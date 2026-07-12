@@ -64,4 +64,4 @@ python .\bibliografia\validate_research.py
 
 ## Próximo gate
 
-**G1 — Mercado concreto:** el usuario ratifica subtipo de contrato (O-20), venue+plan de datos (O-18) y frecuencia (O-09) con las matrices de `docs/research/`. Después: `git init` + primer commit (G0, decisión humana; los agentes no lo ejecutan). Roadmap completo: [docs/roadmaps/ROADMAP.md](docs/roadmaps/ROADMAP.md).
+**G1 — Mercado concreto (EN CURSO, rama `gate/g1-market-contract-venue`):** el paquete de decisión está listo en [docs/decisions/G1_DECISION_PACKET.md](docs/decisions/G1_DECISION_PACKET.md); el usuario ratifica O-20/O-18/O-09 llenando [docs/decisions/G1_RATIFICATION_TEMPLATE.md](docs/decisions/G1_RATIFICATION_TEMPLATE.md). G0 (repo + tag `v1.2`) quedó cerrado por el usuario. Roadmap completo: [docs/roadmaps/ROADMAP.md](docs/roadmaps/ROADMAP.md).

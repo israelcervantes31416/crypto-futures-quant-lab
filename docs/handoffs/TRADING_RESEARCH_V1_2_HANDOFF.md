@@ -2,6 +2,8 @@
 
 **Fecha:** 2026-07-12 · **Autosuficiente:** se entiende sin el chat. Proyecto: `~\OneDrive\Escritorio\Trading`.
 
+> **Nota posterior (misma fecha):** G0 fue cerrado por el usuario (repo privado, `main` con tag `v1.2`). El trabajo de G1 vive en la rama `gate/g1-market-contract-venue`; su paquete de decisión: `../decisions/G1_DECISION_PACKET.md`.
+
 ## 1. Qué es este proyecto y dónde está
 
 Investigación previa a un sistema de trading cuantitativo de **futuros de criptomonedas** en Python (valor: metodología, reproducibilidad, riesgo controlado; sin promesa de rentabilidad). Tras v1 (Codex), v1.1 (revisión independiente) y v1.2 (esta fase), el expediente queda: decisiones humanas registradas, carpeta depurada y preparada para Git, due diligence de mercado completada y roadmap por gates. **Sin trading implementado; dinero real bloqueado; producción condicionada a G9/G10.**
