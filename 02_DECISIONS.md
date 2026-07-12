@@ -246,7 +246,7 @@
 
 ## D-16 — Subtipo de contrato de futuros cripto
 
-- **Estado:** PROPUESTA
+- **Estado:** CERRADA en G1 por D-20 (perpetuo lineal USDT ratificado); se conserva como historia de la comparación
 - **Fecha:** 2026-07-12
 - **Problema:** «futuros de criptomonedas» no determina el subtipo: perpetuos vs con vencimiento, lineales vs inversos, margen en stablecoin vs en cripto, margen aislado vs cruzado.
 - **Alternativas:** perpetuo lineal (USDT/USDC-margined); perpetuo inverso (coin-margined); futuro con vencimiento lineal o inverso; combinaciones de modo de margen.
@@ -308,19 +308,66 @@
 - **Pruebas necesarias:** verificación en cada gate de ausencia de credenciales/endpoints live (escaneo de secretos del validador).
 - **Ratificación requerida:** ninguna adicional para el registro; G9/G10 exigirán mandato explícito nuevo.
 
+## D-20 — Contrato del MVP: perpetuo lineal USDT-margined
+
+- **Estado:** RATIFICADA (en rama `gate/g1-market-contract-venue`; ver `docs/decisions/G1_RATIFICATION_TEMPLATE.md`)
+- **Fecha:** 2026-07-12
+- **Problema:** D-16 dejó abierto el subtipo de contrato (O-20): perpetuo/vencimiento, lineal/inverso, moneda y modo de margen.
+- **Alternativas:** perpetuo lineal USDT; perpetuo lineal USDC; perpetuo inverso coin-margined; futuro con vencimiento lineal; futuro con vencimiento inverso.
+- **Evidencia:** matriz comparativa del paquete G1 (§5) sobre la due diligence v1.2 §1 (19 fuentes oficiales) y la verificación directa del 2026-07-12 de la cadena de datos del perpetuo USDT (klines/mark/index/premium/funding/metrics en Binance Data Vision).
+- **Decisión:** [DECISIÓN] el contrato del MVP es el **perpetuo lineal USDT-margined**, con **isolated margin** para simulación/backtesting conceptual. Alternativa documentada: USDC-margined si el usuario decide reducir exposición al emisor USDT.
+- **Justificación:** P&L lineal, sin roll, compatible con LONG/SHORT/FLAT, menor complejidad que los inversos, datos oficiales disponibles, trazabilidad para golden datasets y funding tratable como costo explícito de primer orden.
+- **Consecuencias:** `CostModel`/`LiquidationModel`/`ExecutionSimulator` se parametrizan con specs de perp lineal USDT; los golden datasets de G3–G4 replican P&L y liquidación oficiales del venue; el funding entra al modelo de costos por intervalo oficial.
+- **Riesgos:** riesgo del emisor USDT (aceptado, con alternativa USDC); funding dominante en posiciones sostenidas (escenarios de estrés en O-14); ADL/insurance fund como colas operativas.
+- **Condición de reversión:** decisión explícita del usuario; el cambio a USDC es de bajo costo; el cambio a inverso/dated exige rehacer costos/liquidación y golden datasets.
+- **Impacto arquitectónico:** especificación de contrato como parámetro del dominio (no hardcode); mark price como precio de liquidación en el simulador.
+- **Pruebas necesarias:** P&L largo/corto contra ejemplos oficiales; conciliación de funding aplicado vs histórico oficial; liquidación evaluada con mark price y tiers.
+- **Ratificación requerida:** completada por el usuario (2026-07-12); D-16 queda cerrada por esta ADR. No autoriza dinero real ni live trading.
+
+## D-21 — Venue y datos G1: Binance condicionado, OKX fallback
+
+- **Estado:** RATIFICADA (en rama; condición de verificación manual activa)
+- **Fecha:** 2026-07-12
+- **Problema:** O-18 exigía venue/API/datos verificados para un residente en México dentro del presupuesto D-18.
+- **Alternativas:** Binance, OKX, Bybit, Deribit, Kraken Futures, Bitget, Coinbase; proveedores de pago (Tardis/Kaiko/CoinAPI) vs datos oficiales gratuitos.
+- **Evidencia:** matrices del paquete G1 (§6, §12): OKX re-verificado directo (2026-07-12) como elegible para México; testnet de Binance y Data Vision re-verificados directo; Bybit/Deribit heredados de v1.2 con fecha; Coinbase no verificable para el caso.
+- **Decisión:** [DECISIÓN] **venue principal: Binance, CONDICIONADO** a la verificación manual final de elegibilidad para México (fuente oficial o sesión del usuario). **Venue alternativo: OKX.** **Regla de fallback:** si Binance no queda verificable oficialmente, OKX pasa a principal sin cambio de arquitectura. **Fuente primaria de datos:** datos oficiales gratuitos del venue (si Binance se confirma: Data Vision + endpoints oficiales). **Auditoría cruzada:** OKX/Bybit/Deribit según disponibilidad equivalente. **Tardis.dev:** opción futura post-G4/G5, no dependencia inicial.
+- **Justificación:** única cadena de datos completa y gratuita verificada de primera mano; testnet documentado idéntico al live; fallback verificado que elimina el punto único de fallo regulatorio.
+- **Consecuencias:** G3 descarga de la fuente primaria con checksums y auditoría cruzada; el `ExchangeAdapter` (G7) nace contra el testnet del venue confirmado; las velas OHLCV no habilitan scalping (requeriría trades/L2/latencia/presupuesto adicional).
+- **Riesgos:** elegibilidad formal de Binance pendiente (mitigada por fallback); cambios de términos/fees (revalidación fechada antes de G7/G9); calidad point-in-time de datos gratuitos (checksums + cruce independiente).
+- **Condición de reversión:** activación automática del fallback si la verificación falla; cualquier otro cambio de venue exige nueva ratificación.
+- **Impacto arquitectónico:** puertos de datos/ejecución neutrales al venue; specs por contrato parametrizadas.
+- **Pruebas necesarias:** verificación de checksums de descargas; cruce Data Vision vs API REST; comparación con muestras independientes; revalidación fechada de términos antes de G7.
+- **Ratificación requerida:** completada por el usuario (2026-07-12). **Ningún venue queda aprobado para live trading**; alcance: datos históricos y futuro testnet.
+
+## D-22 — Frecuencia del MVP: 4h primaria, daily secundaria
+
+- **Estado:** RATIFICADA (en rama)
+- **Fecha:** 2026-07-12
+- **Problema:** O-09 exigía elegir frecuencia ex ante (por datos/costos/operación), sin optimizarla sobre el histórico que después evaluará la estrategia.
+- **Alternativas:** daily, 4h, 1h, 15m, 5m, event-based/scalping.
+- **Evidencia:** matriz del paquete G1 (§7) sobre `docs/research/MVP_STRATEGY_AND_FREQUENCY.md` §1: 4h y daily son las únicas frecuencias honestas con el plan de datos $0; 4h da ~6× observaciones vs daily y se alinea con el funding de 8h (2 barras/intervalo).
+- **Decisión:** [DECISIÓN] **frecuencia primaria del MVP: 4h; secundaria de control: daily.** Excluidas del MVP: 1h, 15m, 5m y scalping/event-based. **Scalping solo reabrible en v2** con: datos propios de trades/L2 ≥3–6 meses, presupuesto ampliado, simulación de microestructura realista, G5 cerrado y nueva ratificación humana.
+- **Justificación:** balance entre potencia estadística, costos modelables con OHLCV+funding, realismo de fills, alineación con funding y capacidad operativa de 40 h/semana con revisión humana.
+- **Consecuencias:** el pipeline de G3 descarga klines 4h/1d (+funding/mark/index/metrics); la señal debe sobrevivir en ambas frecuencias como control de robustez; sin infraestructura 24/7 en el MVP.
+- **Riesgos:** menor número de observaciones que intradía fino (mitigado con historia larga y panel si O-08 lo admite); tentación de bajar de frecuencia tras ver resultados (bloqueada: requeriría nueva ratificación y cuenta como trials).
+- **Condición de reversión:** nueva ratificación humana; bajar a 1h exige incorporar trades tick y recalibrar costos (condición del paquete §10).
+- **Impacto arquitectónico:** reloj de simulación en barras de 4h con eventos de funding en timestamps oficiales; contratos temporales de G3 definidos a 4h/1d.
+- **Pruebas necesarias:** alineación exacta de barras 4h con intervalos de funding del venue; no-anticipación en el remuestreo diario; golden datasets en ambas frecuencias.
+- **Ratificación requerida:** completada por el usuario (2026-07-12).
+
 ## DECISIONES BLOQUEANTES PENDIENTES DEL USUARIO
 
-Solo se listan preguntas que modifican el diseño; el detalle y el orden están en `04_OPEN_DECISIONS.md`. En v1.2 quedaron resueltas: clase de activo (D-15), jurisdicción declarada (D-17), presupuesto (D-18), dedicación y cortos/derivados en investigación (D-19). Siguen pendientes:
+Solo se listan preguntas que modifican el diseño; el detalle y el orden están en `04_OPEN_DECISIONS.md`. Resueltas en v1.2: D-15/D-17/D-18/D-19. Resueltas en G1 (2026-07-12): contrato (D-20), venue/datos (D-21), frecuencia (D-22). Siguen pendientes (Gate G2 en adelante):
 
-1. ¿Qué subtipo de contrato (perpetuo/vencimiento, lineal/inverso, moneda de margen) usará el MVP? (O-20)
-2. ¿Qué exchange/venue, API y proveedor de datos, verificados para residentes de México? (O-18)
-3. ¿Qué frecuencia primaria tras comparar daily/4h/1h/15m/5m/scalping? (O-09)
-4. ¿Qué familia de estrategia e hipótesis falsable se investigará primero? (O-06/O-07)
-5. ¿Qué universo de contratos/monedas point-in-time? (O-08)
-6. ¿Qué función objetivo, benchmarks, métricas y criterios de rechazo se congelarán antes del test? (O-10/O-11)
-7. ¿Cuál será el presupuesto de ensayos y el mecanismo de control del test final? (O-12/O-13)
-8. ¿Qué capital hipotético y límites de riesgo finales —incluido apalancamiento numérico— ratifica el usuario? (O-15/O-16)
-9. ¿Qué fallos exigen degradación o pausa en simulación/testnet? (O-17)
+1. ¿Qué familia de estrategia e hipótesis falsable se investigará primero? (O-06/O-07)
+2. ¿Qué universo de contratos/monedas point-in-time? (O-08)
+3. ¿Qué función objetivo, benchmarks, métricas y criterios de rechazo se congelarán antes del test? (O-10/O-11)
+4. ¿Cuál será el presupuesto de ensayos y el mecanismo de control del test final? (O-12/O-13)
+5. ¿Qué modelo de costos calibrado y escenarios de estrés? (O-14)
+6. ¿Qué capital hipotético y límites de riesgo finales —incluido apalancamiento numérico— ratifica el usuario? (O-15/O-16)
+7. ¿Qué fallos exigen degradación o pausa en simulación/testnet? (O-17)
+8. Verificación manual pendiente: elegibilidad formal de México en Binance (condición de D-21; si falla, OKX pasa a principal).
 
 ## Registro de decisiones históricas reabiertas o rechazadas
 

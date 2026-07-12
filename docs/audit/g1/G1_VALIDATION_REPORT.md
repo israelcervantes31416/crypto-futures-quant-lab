@@ -32,6 +32,32 @@
 
 - Sin código de trading (único `.py`: validador read-only, verificado por el propio validador) ✔ · sin credenciales/secretos (escaneo del validador: 0) ✔ · sin conexión API de trading, sin descargas masivas, sin backtest/testnet/optimización ✔ · sin `git commit`/merge/PR ✔ · `02_DECISIONS.md` sin ratificaciones ✔
 
-## Estado de git al cierre
+## Estado de git al cierre de la preparación del paquete
 
-Rama `gate/g1-market-contract-venue`; cambios **sin commitear** (working tree con los archivos listados arriba), a la espera de revisión humana. Siguiente comando sugerido para el usuario tras revisar: `git add . && git commit -m "G1: paquete de decisión contrato/venue/datos/frecuencia (sin ratificar)"`.
+Rama `gate/g1-market-contract-venue`; el paquete quedó commiteado por el usuario como `1e53fff` y pusheado a `origin`.
+
+---
+
+# Complemento — Ratificación formal G1 (2026-07-12)
+
+**Autoridad:** el usuario (Israel Cervantes) revisó el paquete y autorizó expresamente registrar la ratificación en esta rama. **Commit base:** `1e53fff`.
+
+## Decisiones ratificadas
+
+- **O-20 → D-20:** perpetuo lineal USDT-margined, isolated margin conceptual; alternativa documentada USDC.
+- **O-18 → D-21:** Binance principal **condicionado** a verificación manual de elegibilidad MX (fallback automático: OKX); datos oficiales gratuitos como fuente primaria; auditoría cruzada OKX/Bybit/Deribit; Tardis solo post-G4/G5.
+- **O-09 → D-22:** 4h primaria, daily secundaria; 1h/15m/5m/scalping excluidas del MVP; scalping solo reabrible en v2 (datos propios ≥3–6 meses + presupuesto + microestructura realista + G5 cerrado + nueva ratificación).
+
+## Archivos modificados en la ratificación
+
+`docs/decisions/G1_RATIFICATION_TEMPLATE.md` (llenada y firmada), `02_DECISIONS.md` (D-20/D-21/D-22 nuevos; D-16 cerrada; lista de pendientes actualizada), `04_OPEN_DECISIONS.md` (O-20/O-18/O-09 → RESUELTAS; O-06…O-14 reagrupadas hacia G2; próximo gate G2), `README.md` (estado G0 cerrado/G1 ratificado en rama; próximo gate G2), `01_EXECUTIVE_SUMMARY.md` (consistencia), `docs/roadmaps/ROADMAP.md` (G0 CERRADO, G1 RATIFICADO EN RAMA), `docs/handoffs/TRADING_RESEARCH_V1_2_HANDOFF.md` (nota), `bibliografia/validate_research.py` (esperados: 22 ADR, ≥9 resueltas), este reporte.
+
+## Cumplimiento
+
+Sin código de trading, sin credenciales, sin endpoints live, sin datos masivos, sin tocar respaldos, sin tocar `main`, sin merge/PR. **Ningún venue aprobado para live trading; dinero real prohibido.**
+
+## Validación final y git
+
+- Validador: `PASS: 52 BibTeX entries; 52 cited keys; 25 downloads; 22 ADR; 6 P0 notes; 20 decision rows (9 resolved)`.
+- Commit de ratificación: `G1: ratificar contrato venue datos y frecuencia` en `gate/g1-market-contract-venue` (hash: ver `git log -1`).
+- **Push: PENDIENTE de ejecución por el usuario.** Tres intentos automatizados se colgaron porque el remoto HTTPS exige el prompt interactivo del credential manager de Windows, no disponible en sesión no interactiva (diagnóstico: `fatal: could not read Username for 'https://github.com'` con prompts desactivados). Comando para el usuario desde su terminal: `git push`. Merge/PR a `main`: pendiente, decisión del usuario.

@@ -1,53 +1,65 @@
-# Plantilla de ratificación — Gate G1
+# Ratificación del Gate G1 — REGISTRADA
 
-**Instrucciones:** llena cada campo tachando lo que no aplique o escribiendo tu elección. Este documento, una vez completado y firmado por ti, es la autoridad para que un agente actualice `02_DECISIONS.md` y `04_OPEN_DECISIONS.md`. Si dejas un campo vacío, esa decisión sigue ABIERTA. Insumo: `G1_DECISION_PACKET.md` (mismas opciones, evidencia y riesgos).
+**Estado:** **RATIFICADO EN RAMA G1** (pendiente de merge/PR a `main`, acción del usuario)
+**Fecha:** 2026-07-12
+**Rama:** `gate/g1-market-contract-venue` · **Commit base del paquete:** `1e53fff` (sobre tag `v1.2`, `429516f`)
+**Usuario:** Israel Cervantes
+**Insumo revisado:** `G1_DECISION_PACKET.md` (matrices O-20/O-18/O-09, revalidación fechada 2026-07-12, riesgos y alternativas)
+**Registro derivado:** ADR D-20, D-21 y D-22 en `02_DECISIONS.md`; O-20/O-18/O-09 → RESUELTAS en `04_OPEN_DECISIONS.md`.
 
 ---
 
 ## O-20 — Contrato
 
-- **Subtipo de contrato elegido:** ☐ Perpetuo lineal ☐ Perpetuo inverso ☐ Futuro con vencimiento lineal ☐ Futuro con vencimiento inverso
-  → Elección: ______________________________________
-- **Moneda de margen:** ☐ USDT ☐ USDC ☐ Moneda base (coin-margined) ☐ Otra: ________
-- **Modo de margen inicial para investigación/simulación:** ☐ Aislado ☐ Cruzado
-  (recomendación del paquete: aislado; puede revisarse en G4 con evidencia)
+- **Subtipo de contrato elegido:** Perpetuo lineal.
+- **Moneda de margen:** USDT.
+- **Modo de margen inicial:** Isolated margin, para simulación/backtesting conceptual (revisable en G4 con evidencia).
+- **Justificación:** P&L lineal; sin roll de vencimiento; compatible con LONG/SHORT/FLAT; menor complejidad que los contratos inversos; datos históricos oficiales disponibles y verificados; mejor trazabilidad para golden datasets; el funding se trata como costo explícito de primer orden.
+- **Alternativa documentada:** USDC-margined, si el usuario decide reducir exposición operativa al emisor USDT o si el venue/datos lo hacen más conveniente.
 
-## O-18 — Venue y datos
+## O-18 — Venue, API y datos
 
-- **Venue principal (datos + futuro testnet):** ☐ Binance ☐ OKX ☐ Otro: ________
-  - Si eliges Binance: **confirmo que verifiqué personalmente que México no está en su lista oficial de países prohibidos** (fecha de mi verificación: ____________ ; método: ______________________)
-- **Venue alternativo:** ☐ OKX ☐ Binance ☐ Otro: ________
-- **Fuente primaria de datos históricos:** ☐ Binance Data Vision ☐ Portal OKX ☐ Otra: ________
-- **Auditoría cruzada de datos:** ☐ Bybit (bulk) + muestras Tardis (día 1 de mes) ☐ Otra: ______________
-- **Recolector propio read-only de liquidaciones/top-of-book desde G3:** ☐ Sí (VPS ≤ presupuesto D-18) ☐ No ☐ Decidir en G3
+- **Venue principal:** **Binance, CONDICIONADO** a verificación manual final de elegibilidad para México desde fuente oficial o sesión del usuario.
+- **Venue alternativo:** OKX (elegibilidad re-verificada en documento oficial el 2026-07-12).
+- **Regla de fallback:** si Binance no queda verificable oficialmente para México, **OKX pasa a venue principal sin cambiar la arquitectura general del MVP** (adapter por puerto).
+- **Fuente primaria de datos:** datos oficiales gratuitos del venue; si Binance queda confirmado, Binance Data Vision + endpoints oficiales (cadena klines/mark/index/premium/funding/metrics verificada carpeta a carpeta el 2026-07-12).
+- **Auditoría cruzada:** OKX, Bybit o Deribit según disponibilidad de datos equivalentes (mercados distintos: plausibilidad, no igualdad). **Tardis.dev queda como opción futura posterior a G4/G5, no como dependencia inicial.**
+- **Scalping y datos:** las velas OHLCV NO cubren scalping; requeriría trades, order book/L2, datos propios, latencia medida, spreads/fills y presupuesto adicional.
 
 ## O-09 — Frecuencia
 
-- **Frecuencia primaria del MVP:** ☐ 4h ☐ Daily ☐ Otra: ________
-- **Frecuencia secundaria (control de robustez):** ☐ Daily ☐ 4h ☐ Otra: ________
-- **Excluidas del MVP (confirmar):** ☐ 1h ☐ 15m ☐ 5m ☐ Scalping/event-based
-- **Condición para reabrir scalping en v2:** ☐ Acepto la condición del paquete (§7) ☐ La modifico así: ______________________________________
+- **Primaria del MVP:** 4h.
+- **Secundaria (control de robustez):** daily.
+- **Excluidas del MVP:** 1h, 15m, 5m y scalping/event-based.
+- **Condición para reabrir scalping (solo v2):** datos propios de trades/L2 durante ≥3–6 meses + presupuesto ampliado + simulación de microestructura más realista + G5 cerrado + **nueva ratificación humana**.
 
 ## Elementos explícitamente descartados en G1
 
-(lo que quede aquí NO se rediscute sin nueva decisión formal)
+- **Contratos:** perpetuo inverso coin-margined; futuros con vencimiento (lineales e inversos) — para el MVP.
+- **Venues:** Coinbase (elegibilidad MX de derivados no verificable; sandbox institucional); Bitget sin ventaja diferencial; Kraken solo como demo de respaldo.
+- **Frecuencias:** 1h/15m/5m/scalping para el MVP.
+- **Dependencias de pago:** ningún proveedor de datos de pago en el MVP.
 
-- Contratos descartados: ______________________________________
-- Venues descartados: ______________________________________
-- Frecuencias descartadas: ______________________________________
+## Riesgos aceptados
 
-## Cierre
+1. Exposición al emisor USDT como colateral (alternativa USDC documentada).
+2. Funding como costo dominante en posiciones sostenidas (se modela como costo de primer orden con escenarios de estrés, O-14).
+3. Ausencia de liquidaciones históricas a costo $0 (limitación explícita del MVP; recolector propio read-only desde G3).
+4. Datos gratuitos del venue como fuente primaria (mitigado con checksums y auditoría cruzada independiente).
 
-- **Justificación breve de mis elecciones (2–5 líneas):**
+## Riesgos pendientes (no aceptados, con acción)
 
-  ______________________________________________________________________
-  ______________________________________________________________________
+1. **Elegibilidad formal de México en Binance:** pendiente de verificación manual del usuario; hasta entonces la condición de fallback a OKX permanece activa.
+2. Cambios de términos/fees de los venues (Deribit anuncia nuevo esquema 2026-08-01; OKX mostró texto distinto intra-día): revalidación fechada obligatoria antes de G7 y G9.
 
-- **Entiendo que:** esta ratificación no autoriza dinero real ni trading en vivo; solo habilita G2 (hipótesis) y G3 (datos/golden datasets) del roadmap; toda cifra de fees/términos se revalidará con fecha antes de G7/G9.
+## Restricciones de seguridad (sin cambio)
 
-- **Fecha:** ____________
-- **Nombre/firma del usuario:** ______________________________
+- **Dinero real: PROHIBIDO en esta fase.**
+- **Live trading: PROHIBIDO en esta fase.** Binance/OKX quedan ratificados solo como fuente de datos y futuro testnet (G7); **ningún venue queda aprobado para live trading**.
+- **Producción:** solo objetivo futuro condicionado a G9/G10 con mandato humano nuevo.
+- Esta ratificación habilita únicamente G2 (hipótesis/universo/protocolo) y G3 (datos y golden datasets) del roadmap.
 
----
+## Firma
 
-*Uso por agentes: al recibir esta plantilla completa, (1) actualizar D-16 → RATIFICADA con la elección exacta y crear los ADR de venue/datos/frecuencia; (2) marcar O-20/O-18/O-09 → RESUELTAS con referencia a este archivo; (3) registrar la fecha de revalidación de fees; (4) dejar el commit y merge del gate al usuario.*
+- **Fecha:** 2026-07-12
+- **Usuario:** Israel Cervantes — ratificación autorizada expresamente para registro en la rama `gate/g1-market-contract-venue` (merge a `main` pendiente, decisión del usuario).

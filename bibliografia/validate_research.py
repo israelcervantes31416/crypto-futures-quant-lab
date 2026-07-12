@@ -103,7 +103,7 @@ def main() -> int:
         "Consecuencias", "Riesgos", "Condición de reversión", "Impacto arquitectónico",
         "Pruebas necesarias", "Ratificación requerida",
     ]
-    check(len(blocks) == 19, f"expected 19 ADR, found {len(blocks)}", failures)
+    check(len(blocks) == 22, f"expected 22 ADR, found {len(blocks)}", failures)
     for block in blocks:
         decision = re.search(r"D-\d+", block).group(0)
         for label in labels:
@@ -122,7 +122,7 @@ def main() -> int:
     check(len(open_dec) == 20, f"expected 20 open-decision rows, found {len(open_dec)}", failures)
     check(len(set(open_dec)) == len(open_dec), "duplicate open decision IDs", failures)
     resolved = len(re.findall(r"(?m)^\|\s*O-\d+\s*\|[^|]*\|\s*RESUELTA", open_doc))
-    check(resolved >= 6, f"expected >=6 resolved decisions, found {resolved}", failures)
+    check(resolved >= 9, f"expected >=9 resolved decisions (v1.2: 6, G1: 3), found {resolved}", failures)
 
     # --- archived docs stay out of active tree ---
     for stale in ("00_RESEARCH_MERGE_PLAN.md", "bibliografia/BIBLIOGRAPHY_CONSISTENCY_REPORT.md"):
