@@ -103,7 +103,7 @@ def main() -> int:
         "Consecuencias", "Riesgos", "Condición de reversión", "Impacto arquitectónico",
         "Pruebas necesarias", "Ratificación requerida",
     ]
-    check(len(blocks) == 19, f"expected 19 ADR, found {len(blocks)}", failures)
+    check(len(blocks) == 22, f"expected 22 ADR, found {len(blocks)}", failures)
     for block in blocks:
         decision = re.search(r"D-\d+", block).group(0)
         for label in labels:
@@ -122,7 +122,7 @@ def main() -> int:
     check(len(open_dec) == 20, f"expected 20 open-decision rows, found {len(open_dec)}", failures)
     check(len(set(open_dec)) == len(open_dec), "duplicate open decision IDs", failures)
     resolved = len(re.findall(r"(?m)^\|\s*O-\d+\s*\|[^|]*\|\s*RESUELTA", open_doc))
-    check(resolved >= 6, f"expected >=6 resolved decisions, found {resolved}", failures)
+    check(resolved >= 9, f"expected >=9 resolved decisions (v1.2: 6, G1: 3), found {resolved}", failures)
 
     # --- archived docs stay out of active tree ---
     for stale in ("00_RESEARCH_MERGE_PLAN.md", "bibliografia/BIBLIOGRAPHY_CONSISTENCY_REPORT.md"):
@@ -143,7 +143,8 @@ def main() -> int:
     check(root_md == expected_root, f"unexpected root markdown set: {root_md}", failures)
     for cfg in (".gitignore", ".gitattributes"):
         check((ROOT / cfg).exists(), f"missing {cfg}", failures)
-    check(not (ROOT / ".git").exists(), ".git exists (git init must be a human action)", failures)
+    # G0 cerrado por el usuario (2026-07): el repositorio Git ya existe legítimamente.
+    check((ROOT / ".git").exists(), "missing .git (G0 was closed; repository expected)", failures)
 
     # --- v1.2: expected structure files ---
     expected_files = [

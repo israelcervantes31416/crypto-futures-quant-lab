@@ -33,7 +33,7 @@
 
 ## Decisiones abiertas
 
-[PENDIENTE DE RATIFICACIÓN] Continúan abiertos: subtipo de contrato (O-20), venue/API y proveedores de datos verificados para México (O-18), frecuencia primaria (O-09), familia de estrategia e hipótesis (O-06/O-07), universo point-in-time de contratos (O-08), función objetivo/benchmarks/métricas (O-10/O-11), particiones y test bloqueado (O-12), presupuesto de ensayos (O-13), modelo de costos calibrado (O-14), capital hipotético (O-15), límites de riesgo incluido apalancamiento numérico (O-16) y taxonomía de fallos (O-17). Detalle en `04_OPEN_DECISIONS.md`; resueltas en v1.2: O-01…O-05 y O-19.
+[G1 RATIFICADO EN RAMA — 2026-07-12] Contrato (O-20: perpetuo lineal USDT, isolated), venue/datos (O-18: Binance condicionado a verificación manual MX, fallback OKX; datos oficiales gratuitos) y frecuencia (O-09: 4h primaria, daily control) quedaron resueltos; registro en D-20/D-21/D-22 y `docs/decisions/G1_RATIFICATION_TEMPLATE.md`. [PENDIENTE DE RATIFICACIÓN] Continúan abiertos: familia de estrategia e hipótesis (O-06/O-07), universo point-in-time (O-08), función objetivo/benchmarks/métricas (O-10/O-11), particiones y test bloqueado (O-12), presupuesto de ensayos (O-13), modelo de costos calibrado (O-14) — Gate G2 —; capital hipotético (O-15), límites incluido apalancamiento numérico (O-16) y taxonomía de fallos (O-17) — G4+. Detalle en `04_OPEN_DECISIONS.md`.
 
 ## Enfoque metodológico
 
