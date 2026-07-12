@@ -143,7 +143,8 @@ def main() -> int:
     check(root_md == expected_root, f"unexpected root markdown set: {root_md}", failures)
     for cfg in (".gitignore", ".gitattributes"):
         check((ROOT / cfg).exists(), f"missing {cfg}", failures)
-    check(not (ROOT / ".git").exists(), ".git exists (git init must be a human action)", failures)
+    # G0 cerrado por el usuario (2026-07): el repositorio Git ya existe legítimamente.
+    check((ROOT / ".git").exists(), "missing .git (G0 was closed; repository expected)", failures)
 
     # --- v1.2: expected structure files ---
     expected_files = [

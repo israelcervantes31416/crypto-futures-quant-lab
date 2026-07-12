@@ -18,11 +18,13 @@
 
 ## Gate 1b — Concreción del mercado cripto
 
+**[G1 en curso]** El paquete de decisión con matrices, recomendaciones y revalidación fechada está en `docs/decisions/G1_DECISION_PACKET.md`; la ratificación se registra en `docs/decisions/G1_RATIFICATION_TEMPLATE.md`. Nada queda ratificado hasta que el usuario firme la plantilla.
+
 | ID | Pregunta bloqueante | Por qué cambia el diseño | Evidencia necesaria antes de ratificar |
 |---|---|---|---|
-| O-20 | ¿Qué subtipo de contrato usará el MVP: perpetuo o con vencimiento; lineal o inverso; margen en stablecoin o en cripto; aislado o cruzado? | Cambia P&L, colateral, funding, datos requeridos (mark price/funding history), riesgo de liquidación y complejidad del simulador. | matriz comparativa de contratos (`docs/research/CRYPTO_FUTURES_DUE_DILIGENCE.md`) y disponibilidad de histórico |
-| O-18 | ¿Qué venue/exchange, API y proveedor(es) de datos, verificados para residentes de México? | Cambia elegibilidad, testnet, schemas, límites, fees, datos masivos y auditoría cruzada. | matriz de exchanges y matriz de proveedores con fuentes oficiales fechadas; presupuesto D-18 |
-| O-09 | ¿Qué frecuencia primaria y secundaria: daily, 4h, 1h, 15m, 5m o event-based/scalping? | Cambia número de observaciones, costos, microestructura, latencia, realismo de fills, riesgo de sobreajuste y tiempo de construcción. | comparación de frecuencias (`docs/research/MVP_STRATEGY_AND_FREQUENCY.md`); no se optimiza la frecuencia sobre el histórico que después evaluará la estrategia |
+| O-20 | ¿Qué subtipo de contrato usará el MVP: perpetuo o con vencimiento; lineal o inverso; margen en stablecoin o en cripto; aislado o cruzado? | Cambia P&L, colateral, funding, datos requeridos (mark price/funding history), riesgo de liquidación y complejidad del simulador. | **paquete G1 §5** (candidato: perpetuo lineal USDT, margen aislado) |
+| O-18 | ¿Qué venue/exchange, API y proveedor(es) de datos, verificados para residentes de México? | Cambia elegibilidad, testnet, schemas, límites, fees, datos masivos y auditoría cruzada. | **paquete G1 §6 y §12** (candidato: Binance condicionado a verificación formal MX por el usuario; alterno OKX re-verificado hoy; datos: Data Vision $0 + auditoría Bybit/Tardis) |
+| O-09 | ¿Qué frecuencia primaria y secundaria: daily, 4h, 1h, 15m, 5m o event-based/scalping? | Cambia número de observaciones, costos, microestructura, latencia, realismo de fills, riesgo de sobreajuste y tiempo de construcción. | **paquete G1 §7** (candidato: 4h primaria + daily control; scalping excluido del MVP con condición de reapertura); comparación ex ante, nunca por desempeño histórico |
 
 ## Gate 2 — Hipótesis y datos
 
