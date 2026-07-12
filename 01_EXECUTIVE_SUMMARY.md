@@ -1,0 +1,75 @@
+# Resumen ejecutivo
+
+**Versión:** investigación v1.2 — dirección ratificada: futuros de criptomonedas; expediente preparado para primer commit  
+**Fecha de corte:** 2026-07-12  
+**Estado:** base documental consolidada, auditada (v1.1) y reconciliada con las decisiones humanas del 2026-07-12; diseño empírico concreto pendiente de ratificación por gates. Auditorías: `docs/audit/`. Due diligence de mercado: `docs/research/`.
+
+## Objetivo
+
+[DECISIÓN] Construir un proyecto profesional de trading cuantitativo en Python cuyo valor demostrable sea la calidad metodológica: evidencia trazable, backtests honestos, reproducibilidad, control de riesgos, arquitectura auditable y comunicación explícita de incertidumbre. No se promete rentabilidad.
+
+## Alcance y exclusiones
+
+- [DECISIÓN] La clase de activo objetivo son los **derivados/futuros de criptomonedas** (D-15, ratificada por el usuario el 2026-07-12); la investigación cubrirá posiciones LONG, SHORT y FLAT. La antigua ambigüedad histórica (O-19) quedó resuelta: el «ignora esto» solo descartaba una propuesta concreta, no la clase, los exchanges ni las APIs.
+- [DECISIÓN] El alcance vigente se limita a investigación, backtesting, simulación y testnet/paper/shadow. La producción es un objetivo estratégico posterior condicionado a un gate independiente con mandato explícito (D-19).
+- [DECISIÓN] El uso de dinero real está bloqueado en la fase actual.
+- [DECISIÓN] Esta fase solo entrega investigación, bibliografía, decisiones, due diligence y arquitectura conceptual. No implementa bot, exchange adapters, órdenes, ejecución ni estrategias productivas.
+- [DECISIÓN] Restricciones declaradas: jurisdicción México (verificación por venue con fuentes oficiales fechadas, D-17); presupuesto ≤ 1,000 MXN/mes para datos/herramientas con libros aparte (D-18); dedicación ≈ 40 h/semana (D-19). Subtipo de contrato, venue, datos, frecuencia y estrategia siguen abiertos (O-20, O-18, O-09, O-06).
+
+## Estado actual
+
+[HECHO] Se auditaron los seis archivos iniciales, se preservaron en un respaldo con SHA-256 y se revisaron íntegramente ambos PDF. Se verificó la bibliografía núcleo, se descargaron únicamente copias legales o documentos oficiales, se documentaron las fuentes restringidas y se generaron notas operativas P0.
+
+[HECHO medio] La base teórica permite diseñar un protocolo, pero todavía no existe evidencia empírica propia que justifique mercado, estrategia, parámetros o expectativa de desempeño.
+
+## Decisiones estables
+
+1. [DECISIÓN] Separar en el futuro datos, investigación, estrategia, riesgo, ejecución, reconciliación y observabilidad.
+2. [DECISIÓN] Exigir datos versionados, linaje, configuración inmutable, semillas y artefactos reproducibles.
+3. [DECISIÓN] Registrar todos los ensayos y reportar resultados brutos y netos de costos.
+4. [DECISIÓN] Aplicar revisión adversarial y pruebas de idempotencia, reconciliación, desconexión, recuperación y estados degradados.
+5. [DECISIÓN] Mantener un test final bloqueado bajo autoridad del usuario; su existencia no sustituye una evaluación verdaderamente prospectiva.
+6. [DECISIÓN] Distinguir siempre hechos, inferencias, supuestos, limitaciones y asuntos pendientes de ratificación.
+
+## Decisiones abiertas
+
+[PENDIENTE DE RATIFICACIÓN] Continúan abiertos: subtipo de contrato (O-20), venue/API y proveedores de datos verificados para México (O-18), frecuencia primaria (O-09), familia de estrategia e hipótesis (O-06/O-07), universo point-in-time de contratos (O-08), función objetivo/benchmarks/métricas (O-10/O-11), particiones y test bloqueado (O-12), presupuesto de ensayos (O-13), modelo de costos calibrado (O-14), capital hipotético (O-15), límites de riesgo incluido apalancamiento numérico (O-16) y taxonomía de fallos (O-17). Detalle en `04_OPEN_DECISIONS.md`; resueltas en v1.2: O-01…O-05 y O-19.
+
+## Enfoque metodológico
+
+El flujo previsto es: formular una hipótesis falsable; verificar disponibilidad y linaje de datos; preinscribir universo, transformaciones, costos, benchmarks y métricas; construir baselines simples; evaluar cronológicamente; registrar multiplicidad; aplicar diagnósticos compatibles con los supuestos; realizar análisis de sensibilidad y fallos; y solo entonces abrir una evaluación bloqueada.
+
+## Filosofía anti-sobreajuste
+
+- [DECISIÓN] Ninguna métrica aislada valida una estrategia.
+- [DECISIÓN] DSR, PBO/CSCV, Reality Check, SPA y pruebas de precisión predictiva se usarán solo cuando sus insumos y supuestos sean defendibles; no como sellos automáticos.
+- [DECISIÓN] El número y dependencia de todos los ensayos forman parte del resultado.
+- [DECISIÓN] La separación temporal debe respetar disponibilidad real de información, labels, revisiones, acciones corporativas y latencias.
+- [DECISIÓN] La evaluación debe incluir costos, capacidad, escenarios adversos, subperiodos y alternativas simples.
+- [LIMITACIÓN] Un holdout deja de ser confirmatorio si se consulta repetidamente; paper/shadow prospectivo aporta evidencia distinta, aunque tampoco garantiza desempeño real.
+
+## Entregables de esta fase
+
+- auditoría y plan de fusión;
+- resumen, ADR cuantitativos y decisiones abiertas;
+- bibliografía verificada, BibTeX consistente, manifest de descargas y solicitudes de adquisición;
+- notas P0 y trazabilidad fuente → resultado → decisión → módulo → prueba;
+- changelog y reporte de consistencia.
+
+## Riesgos principales
+
+1. Data snooping y selección retrospectiva de universo o parámetros.
+2. Look-ahead, leakage, survivorship bias y timestamps mal alineados.
+3. Modelos de costos incompletos y capacidad no demostrada.
+4. Regime shifts, degradación fuera de muestra y dependencia de una ventana histórica.
+5. Inferencia inválida por autocorrelación, no normalidad, múltiple testing o trials no declarados.
+6. Riesgo operativo incluso en simulación: datos obsoletos, duplicados, reconexión, estados inconsistentes y fallos silenciosos.
+7. Complejidad arquitectónica prematura antes de congelar la pregunta científica.
+
+## Expectativa honesta
+
+[INFERENCIA] El resultado valioso puede ser una estrategia rechazada con rigor o un prototipo sin ventaja económica después de costos. El éxito de esta fase consiste en que cualquier conclusión —positiva, negativa o inconclusa— sea reproducible, falsable y revisable por terceros.
+
+## Próximo gate
+
+[PENDIENTE DE RATIFICACIÓN] Próximo gate (G1): ratificar subtipo de contrato, venue/datos y frecuencia (O-20/O-18/O-09) usando las matrices de `docs/research/`; después una sola hipótesis candidata y preinscripción del protocolo. El roadmap completo por gates está en `docs/roadmaps/ROADMAP.md`. No debe comenzar la implementación de trading antes de G1, y ningún componente operativo antes de sus gates respectivos.

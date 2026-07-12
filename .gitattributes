@@ -1,0 +1,23 @@
+# Normalización de fin de línea: texto en LF, salvo scripts de Windows
+* text=auto eol=lf
+*.md text eol=lf
+*.bib text eol=lf
+*.py text eol=lf
+*.csv text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+
+# Binarios
+*.pdf binary
+*.png binary
+*.jpg binary
+*.parquet binary
+*.pkl binary
+
+# Diffs útiles
+*.csv diff
+*.bib diff

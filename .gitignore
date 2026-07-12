@@ -1,0 +1,98 @@
+# ============================================================
+# Secretos y credenciales — NUNCA versionar
+# ============================================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+secrets/
+credentials/
+*credential*
+*apikey*
+*api_key*
+token.txt
+*.token
+wallet*.json
+*mnemonic*
+
+# ============================================================
+# Bibliografía NO redistribuible (política: bibliografia/REDISTRIBUTION_POLICY.md)
+# Los PDF descargados se conservan LOCALES; los manifests y notas SÍ se versionan.
+# ============================================================
+bibliografia/open_access/*.pdf
+bibliografia/official_documents/*.pdf
+bibliografia/user_provided/*
+!bibliografia/user_provided/inbox/
+bibliografia/user_provided/inbox/*
+!bibliografia/user_provided/inbox/README.md
+
+# ============================================================
+# Datos de mercado, outputs y artefactos regenerables
+# ============================================================
+data/
+!data/schemas/
+!data/fixtures/
+datasets/
+*.parquet
+*.feather
+*.h5
+*.hdf5
+*.db
+*.sqlite*
+outputs/
+results/
+reports/generated/
+logs/
+*.log
+models/
+*.pkl
+*.joblib
+cache/
+.cache/
+__marimo__/
+
+# ============================================================
+# Python
+# ============================================================
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.python-version
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# ============================================================
+# IDE / SO / OneDrive
+# ============================================================
+.claude/
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+~$*
+*.tmp
+*.laccdb
+.DS_Store
+
+# ============================================================
+# Respaldos locales del expediente (historia local, no del repo)
+# ============================================================
+_baseline_original_*/
+_pre_claude_review_*/
+_archive_deprecated_*/
+_pre_v12_cleanup_*/
