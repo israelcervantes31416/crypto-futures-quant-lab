@@ -1,6 +1,6 @@
 # Trading cuantitativo de futuros de criptomonedas — expediente de investigación
 
-**Versión activa:** investigación v1.2 (2026-07-12) — dirección ratificada: **derivados/futuros de criptomonedas**; expediente depurado y listo para primer commit.
+**Versión activa:** investigación v1.2 + Gate G1 ratificado en rama (2026-07-12) — derivados/futuros de criptomonedas; contrato, venue/datos y frecuencia decididos.
 **Propósito de este archivo:** mapa operativo. El resumen vive en [01_EXECUTIVE_SUMMARY.md](01_EXECUTIVE_SUMMARY.md).
 
 ## Qué es
@@ -9,10 +9,10 @@ Fase de investigación previa a un sistema profesional de trading cuantitativo d
 
 ## Estado en una línea
 
-Clase de activo ratificada (futuros cripto, LONG/SHORT/FLAT); due diligence de contratos/exchanges/datos completada con fuentes oficiales fechadas; MVP propuesto (momentum 4h en perpetuo lineal, pendiente de ratificación); **nada de trading implementado; dinero real bloqueado; producción condicionada a un gate futuro (G9/G10)**.
+**G0 cerrado** (repo privado, `main` con tag `v1.2`) y **G1 ratificado en la rama `gate/g1-market-contract-venue`** (merge a `main` pendiente, decisión del usuario): contrato = **perpetuo lineal USDT (isolated)**, venue = **Binance condicionado** con fallback **OKX**, datos oficiales gratuitos con auditoría cruzada, frecuencia = **4h + daily**. **Nada de trading implementado; dinero real y live trading prohibidos; producción condicionada a G9/G10.**
 
-- **Ratificado:** D-01…D-07, D-14 (principios metodológicos); D-15 clase de activo; D-17 jurisdicción declarada México; D-18 presupuesto ≤1,000 MXN/mes (libros aparte); D-19 dedicación 40 h/sem y producción condicionada. Registro: [02_DECISIONS.md](02_DECISIONS.md).
-- **Abierto (14 preguntas):** subtipo de contrato (O-20), venue/API/datos (O-18), frecuencia (O-09), hipótesis y universo (O-06/O-07/O-08), protocolo (O-10…O-14), capital/límites/apalancamiento numérico (O-15/O-16), fallos (O-17). Registro: [04_OPEN_DECISIONS.md](04_OPEN_DECISIONS.md).
+- **Ratificado:** D-01…D-07, D-14 (principios); D-15 clase de activo; D-17 México; D-18 presupuesto; D-19 dedicación/producción condicionada; **D-20 contrato, D-21 venue/datos (condición activa: verificación manual Binance-MX), D-22 frecuencia** — [docs/decisions/G1_RATIFICATION_TEMPLATE.md](docs/decisions/G1_RATIFICATION_TEMPLATE.md). Registro: [02_DECISIONS.md](02_DECISIONS.md).
+- **Abierto (11 preguntas):** hipótesis y universo (O-06/O-07/O-08) y protocolo (O-10…O-14) — Gate G2; capital/límites/apalancamiento numérico (O-15/O-16) y fallos (O-17) — G4+. Registro: [04_OPEN_DECISIONS.md](04_OPEN_DECISIONS.md).
 - **Prohibido en esta fase:** bot, backtester completo, adapters, órdenes, testnet conectado, credenciales, rutas live, optimización de parámetros.
 
 ## Estructura
@@ -64,4 +64,4 @@ python .\bibliografia\validate_research.py
 
 ## Próximo gate
 
-**G1 — Mercado concreto:** el usuario ratifica subtipo de contrato (O-20), venue+plan de datos (O-18) y frecuencia (O-09) con las matrices de `docs/research/`. Después: `git init` + primer commit (G0, decisión humana; los agentes no lo ejecutan). Roadmap completo: [docs/roadmaps/ROADMAP.md](docs/roadmaps/ROADMAP.md).
+**G2 — Hipótesis, universo y protocolo falsable** (O-06/O-07/O-08 sobre el contrato/venue/frecuencia ratificados en G1). Antes: el usuario decide el merge/PR de la rama G1 a `main` y completa la verificación manual de Binance-MX (condición de D-21). Roadmap completo: [docs/roadmaps/ROADMAP.md](docs/roadmaps/ROADMAP.md).
