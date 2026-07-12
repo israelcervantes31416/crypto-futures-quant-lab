@@ -1,0 +1,338 @@
+# Registro de decisiones cuantitativas y arquitectónicas
+
+**Versión:** investigación v1.2 — reconciliación de decisiones humanas y preparación pre-Git  
+**Fecha de corte:** 2026-07-12  
+**Convención:** `RATIFICADA` significa estable dentro del alcance documental actual; no autoriza dinero real. `PROPUESTA` requiere resolución posterior. Las cifras del material histórico no se heredan por defecto.
+
+## D-01 — Objetivo profesional y criterio de éxito
+
+- **Estado:** RATIFICADA
+- **Fecha:** 2026-07-11
+- **Problema:** definir éxito sin confundir un backtest favorable con valor profesional.
+- **Alternativas:** maximizar rentabilidad aparente; construir un demo operativo; demostrar método reproducible y crítico.
+- **Evidencia:** la literatura de multiplicidad muestra que seleccionar el mejor ensayo infla resultados [@bailey2014deflated; @bailey2017probability; @harvey2016cross].
+- **Decisión:** [DECISIÓN] el valor principal será metodología, auditabilidad, reproducibilidad, control de riesgos y honestidad; una conclusión negativa puede ser exitosa.
+- **Justificación:** es falsable, revisable y no depende de prometer alpha.
+- **Consecuencias:** se publicarán trials fallidos, limitaciones e incertidumbre.
+- **Riesgos:** sobre-documentación sin experimento útil; confundir transparencia con validez estadística.
+- **Condición de reversión:** solo una redefinición explícita del objetivo por el usuario, conservando seguridad y trazabilidad.
+- **Impacto arquitectónico:** provenance, configuración, reportes y artefactos serán componentes de primera clase.
+- **Pruebas necesarias:** reproducción desde un entorno limpio; correspondencia entre reporte y artefactos.
+- **Ratificación requerida:** ya ratificada por el encargo; el usuario ratifica métricas concretas después.
+
+## D-02 — Alcance seguro y prohibición de dinero real
+
+- **Estado:** RATIFICADA
+- **Fecha:** 2026-07-11
+- **Problema:** evitar que investigación incompleta pueda producir exposición financiera.
+- **Alternativas:** live trading; paper desde el inicio; investigación → backtest → simulación → paper/shadow.
+- **Evidencia:** requisito explícito del proyecto; no es una conclusión bibliográfica.
+- **Decisión:** [DECISIÓN] dinero real, credenciales reales y órdenes live quedan fuera de alcance y bloqueados. El máximo alcance posterior es paper/shadow.
+- **Justificación:** reduce daño y separa evidencia científica de despliegue.
+- **Consecuencias:** no habrá adapters live ni rutas configurables que puedan activarse accidentalmente.
+- **Riesgos:** un simulador no reproduce todos los efectos de ejecución real.
+- **Condición de reversión:** no reversible dentro de este proyecto/fase; requeriría un mandato separado, nueva auditoría y controles independientes.
+- **Impacto arquitectónico:** interfaces de ejecución deben admitir implementaciones nulas/simuladas y deny-by-default.
+- **Pruebas necesarias:** ausencia de secretos; bloqueo de endpoints live; pruebas de configuración insegura.
+- **Ratificación requerida:** ninguna adicional para mantener el bloqueo.
+
+## D-03 — Separación de responsabilidades
+
+- **Estado:** RATIFICADA
+- **Fecha:** 2026-07-11
+- **Problema:** prevenir acoplamiento que permita a señales alterar controles o a ejecución contaminar investigación.
+- **Alternativas:** script monolítico; capas mínimas; módulos con contratos explícitos.
+- **Evidencia:** requisito arquitectónico rescatado de los PDF tras revisión; coherente con auditabilidad, pero no prueba alpha.
+- **Decisión:** [DECISIÓN] separar datos/linaje, features, estrategia, portafolio/sizing, riesgo, costos, backtesting, ejecución simulada, reconciliación, observabilidad y reporting.
+- **Justificación:** permite pruebas unitarias, reemplazo de componentes y revisión independiente.
+- **Consecuencias:** más contratos y fixtures; menor velocidad inicial, mayor trazabilidad.
+- **Riesgos:** abstracción prematura y fronteras equivocadas antes de elegir mercado.
+- **Condición de reversión:** fusionar módulos solo si perfiles y pruebas muestran complejidad sin beneficio, conservando contratos críticos.
+- **Impacto arquitectónico:** arquitectura por puertos/adaptadores a definir después del protocolo.
+- **Pruebas necesarias:** contratos, invariantes, integración y prohibición de que estrategia envíe órdenes directamente.
+- **Ratificación requerida:** principio ratificado; interfaces concretas requieren revisión técnica posterior.
+
+## D-04 — Reproducibilidad, datos y linaje
+
+- **Estado:** RATIFICADA
+- **Fecha:** 2026-07-11
+- **Problema:** resultados irreproducibles por revisiones de datos, configuración o orden de ejecución.
+- **Alternativas:** notebooks manuales; snapshots parciales; pipeline determinista y versionado.
+- **Evidencia:** diagnósticos temporales requieren convenciones y disponibilidad bien definidas [@tsay2010analysis; @hyndman2021fpp3].
+- **Decisión:** [DECISIÓN] versionar datos o sus hashes/manifests, timestamps, zona horaria, calendario, transformaciones, configuración, dependencias, código, semillas y artefactos.
+- **Justificación:** permite atribuir diferencias y auditar leakage.
+- **Consecuencias:** almacenamiento adicional y disciplina de metadatos.
+- **Riesgos:** una ejecución determinista puede reproducir un error; licencias pueden impedir redistribuir datos.
+- **Condición de reversión:** cambiar mecanismo de almacenamiento si mantiene equivalencia verificable y términos de licencia.
+- **Impacto arquitectónico:** dataset registry, schema validation, run manifest y artifact store.
+- **Pruebas necesarias:** hash estable; reconstrucción; monotonicidad y unicidad temporal; disponibilidad point-in-time; DST/calendario.
+- **Ratificación requerida:** no para el principio; usuario/proveedor ratifican licencia y retención.
+
+## D-05 — Protocolo anti-sobreajuste y registro de ensayos
+
+- **Estado:** RATIFICADA
+- **Fecha:** 2026-07-11
+- **Problema:** selección repetida sobre el mismo historial y reporte del ganador.
+- **Alternativas:** split único; cross-validation aleatoria; evaluación temporal registrada con multiplicidad explícita.
+- **Evidencia:** DSR, PBO/CSCV, Reality Check, SPA y stationary bootstrap atienden aspectos diferentes y tienen supuestos propios [@bailey2014deflated; @bailey2017probability; @white2000realitycheck; @hansen2005spa; @politis1994stationary].
+- **Decisión:** [DECISIÓN] preinscribir hipótesis, universo, costes, benchmarks y métricas; registrar todos los trials; usar divisiones cronológicas compatibles con la información; reservar una evaluación final de una sola apertura; complementar con evidencia prospectiva paper/shadow.
+- **Justificación:** reduce grados de libertad ocultos y permite interpretar ajustes de multiplicidad.
+- **Consecuencias:** el proceso puede rechazar resultados atractivos y exige disciplina antes de computar.
+- **Riesgos:** falsa seguridad por aplicar una fórmula; N efectivo mal estimado; holdout contaminado; CSCV con pocas configuraciones.
+- **Condición de reversión:** el método concreto puede cambiar si la estructura de datos invalida sus supuestos; nunca se elimina el registro completo de ensayos.
+- **Impacto arquitectónico:** trial registry, split registry, acceso controlado al test y reportes de multiplicidad.
+- **Pruebas necesarias:** no solapamiento/leakage; casos límite DSR; reconstrucción CSCV; sensibilidad de bootstrap; auditoría de acceso al holdout.
+- **Ratificación requerida:** usuario ratifica hipótesis, grid/presupuesto de trials, umbrales y apertura del test.
+
+## D-06 — Resultados netos de costos y benchmarks adecuados
+
+- **Estado:** RATIFICADA
+- **Fecha:** 2026-07-11
+- **Problema:** desempeño bruto o benchmark inadecuado puede crear una ventaja ficticia.
+- **Alternativas:** ignorar costos; haircut fijo; modelo desagregado y escenarios.
+- **Evidencia:** el spread efectivo y su estimación dependen de supuestos de microestructura [@roll1984effective]; las fuentes de estrategia también advierten turnover y fricciones [@moskowitz2012timeseries; @gatev2006pairs].
+- **Decisión:** [DECISIÓN] reportar bruto y neto; modelar, según mercado, comisiones, spread, slippage, impacto, financiación/borrow, roll y latencia; elegir benchmarks después de conocer exposiciones.
+- **Justificación:** viabilidad y atribución requieren costos y comparadores coherentes.
+- **Consecuencias:** se necesitan datos adicionales e intervalos, no un costo puntual universal.
+- **Riesgos:** precisión falsa; doble conteo; capacidad no modelada; usar SPY como comparador universal.
+- **Condición de reversión:** simplificar solo si se demuestra inmaterialidad conservadora para la escala simulada.
+- **Impacto arquitectónico:** interfaz de costos versionada, attribution y escenarios.
+- **Pruebas necesarias:** identidad P&L bruto–costos–neto; signos/unidades; estrés; monotonicidad del costo con turnover/tamaño.
+- **Ratificación requerida:** usuario ratifica escenarios y benchmarks; datos/broker dependen de mercado.
+
+## D-07 — Resiliencia operativa en simulación
+
+- **Estado:** RATIFICADA
+- **Fecha:** 2026-07-11
+- **Problema:** paper/shadow puede producir estados inconsistentes aun sin dinero real.
+- **Alternativas:** happy path; reintentos simples; máquina de estados idempotente y reconciliada.
+- **Evidencia:** ideas rescatadas del expediente operativo; son requisitos de ingeniería, no evidencia de estrategia.
+- **Decisión:** [DECISIÓN] diseñar idempotencia, deduplicación, reconciliación, heartbeats, stale-data detection, estados degradados y recuperación segura.
+- **Justificación:** hace visibles los fallos y evita duplicación de acciones simuladas.
+- **Consecuencias:** persistencia de eventos, identificadores y procedimientos de recovery.
+- **Riesgos:** lógica excesiva antes de conocer semántica del proveedor; reintento no idempotente.
+- **Condición de reversión:** adaptar la máquina de estados a la API elegida sin perder invariantes de seguridad.
+- **Impacto arquitectónico:** event log, state store, reconciliation service y observability.
+- **Pruebas necesarias:** desconexión, mensajes duplicados/fuera de orden, restart, clock skew, datos stale, partial fill simulado y recuperación.
+- **Ratificación requerida:** usuario ratifica acciones de pausa/cierre simulado y tolerancias operativas.
+
+## D-08 — Mercado, clase de activo e instrumentos
+
+- **Estado:** SUSTITUIDA en v1.2 por D-15 (clase de activo, ratificada) y D-16 (subtipo de contrato, abierta); se conserva íntegra como historia
+- **Fecha:** 2026-07-11 (sustituida 2026-07-12)
+- **Problema:** los documentos heredados fijaban forex y siete pares; el PDF fijaba EWA/EWC retrospectivamente.
+- **Alternativas:** forex, futuros, ETF, acciones, criptoactivos u otra clase elegible.
+- **Evidencia:** BIS describe el mercado FX agregado, no una ventaja de estrategia [@bis2025fx]; EWA/EWC no queda validado por su selección histórica [@gatev2006pairs].
+- **Decisión:** [PENDIENTE DE RATIFICACIÓN] mantener todas las clases elegibles, incluidos los criptoactivos. La exclusión de cripto que constaba en v1 carecía de autoridad: la frase histórica «ignora esto» respondía a una propuesta concreta, no demostradamente a la clase de activo completa; su estado correcto es [PENDIENTE DE RATIFICACIÓN — AMBIGÜEDAD DEL HISTORIAL]. No ratificar instrumentos ni universo.
+- **Justificación:** residencia, licencias, datos, shorting, costos y capacidad todavía son desconocidos.
+- **Consecuencias:** broker, calendario, benchmarks y esquema de datos quedan abiertos.
+- **Riesgos:** análisis demasiado amplio; disponibilidad aparente pero no point-in-time.
+- **Condición de reversión:** ratificación del usuario tras due diligence comparativa y evidencia de acceso.
+- **Impacto arquitectónico:** no fijar tipos específicos de venue/instrumento en el núcleo.
+- **Pruebas necesarias:** matriz de disponibilidad, historia, survivorship, costos, shortability, timestamps y licencias.
+- **Ratificación requerida:** usuario obligatoriamente.
+
+## D-09 — Familia de estrategia
+
+- **Estado:** PROPUESTA
+- **Fecha:** 2026-07-11
+- **Problema:** TSMOM y pairs trading aparecían como si fueran decisiones.
+- **Alternativas:** tendencia/momentum, pairs/cointegración, otra hipótesis simple o no continuar.
+- **Evidencia:** existe evidencia académica para ambas familias, junto con limitaciones y sensibilidad [@moskowitz2012timeseries; @hurst2017century; @menkhoff2012currency; @engle1987cointegration; @gatev2006pairs; @gregory1996residual].
+- **Decisión:** [PENDIENTE DE RATIFICACIÓN] no escoger estrategia. Preparar una comparación por falsabilidad, disponibilidad, fricciones, complejidad y riesgo de selección.
+- **Justificación:** una publicación histórica no prueba replicabilidad ni viabilidad para el universo futuro.
+- **Consecuencias:** no hay señales, ventanas ni reglas congeladas.
+- **Riesgos:** escoger después de observar demasiados resultados; declarar market neutrality sin medir exposiciones.
+- **Condición de reversión:** usuario ratifica una hipótesis preinscrita; se reabre ante inviabilidad de datos o falsación temprana.
+- **Impacto arquitectónico:** contrato de estrategia genérico, sin implementación productiva en esta fase.
+- **Pruebas necesarias:** baseline, réplica, estabilidad, costos, subperiodos, exposiciones, falsificación y controles negativos.
+- **Ratificación requerida:** usuario obligatoriamente.
+
+## D-10 — Datos, frecuencia, calendario, proveedor y broker
+
+- **Estado:** PROPUESTA
+- **Fecha:** 2026-07-11
+- **Problema:** decisiones técnicas dependen del mercado y de la información realmente observable.
+- **Alternativas:** datos diarios/intradiarios; proveedores gratuitos/comerciales; distintos brokers paper.
+- **Evidencia:** la inferencia temporal cambia con frecuencia, dependencia y convenciones [@tsay2010analysis; @hyndman2021fpp3]. La documentación oficial solo es pertinente tras elegir jurisdicción y mercado.
+- **Decisión:** [PENDIENTE DE RATIFICACIÓN] no fijar frecuencia, calendario, fuente ni broker. Exigir evaluación point-in-time, timestamps, revisiones, corporate actions, cobertura, licencia, API y costo.
+- **Justificación:** evita adaptar la hipótesis a una fuente cómoda pero inadecuada.
+- **Consecuencias:** el esquema canónico se define después de due diligence.
+- **Riesgos:** datos gratuitos con huecos/survivorship; API cambiante; timezone/leakage.
+- **Condición de reversión:** ratificación después de D-08 y una prueba de calidad reproducible.
+- **Impacto arquitectónico:** puertos de datos/ejecución, schemas versionados y calendar service.
+- **Pruebas necesarias:** completeness, duplicados, orden, timezone/DST, revisiones, acciones corporativas, rate limits y fallos de red.
+- **Ratificación requerida:** usuario para proveedor/broker/frecuencia; revisión legal de términos si aplica.
+
+## D-11 — Construcción de portafolio y límites de riesgo
+
+- **Estado:** PROPUESTA
+- **Fecha:** 2026-07-11
+- **Problema:** NAV 100 000, volatilidad 10 % y límites heredados carecen de calibración y ratificación.
+- **Alternativas:** exposición fija; volatility scaling; optimización; reglas conservadoras simples.
+- **Evidencia:** medidas coherentes formalizan propiedades, no tolerancias [@artzner1999coherent]; Kelly supone probabilidades conocidas [@kelly1956new]; EWMA y shrinkage son estimadores, no límites [@longerstaey1996riskmetrics; @ledoit2004honey]. Volatility management no mejora universalmente [@moreira2017volatility; @cederburg2020performance].
+- **Decisión:** [PENDIENTE DE RATIFICACIÓN] no fijar capital, target, leverage, drawdown, concentración ni kill switches numéricos. Exigir unidades, estimación, sensibilidad, estrés y límites externos.
+- **Justificación:** las cifras dependen de utilidad, mercado, liquidez, error y propósito.
+- **Consecuencias:** el futuro risk engine comienza con invariantes y parámetros explícitos no prellenados.
+- **Riesgos:** optimización inestable; procyclicality; falsa precisión; usar Kelly sin incertidumbre.
+- **Condición de reversión:** ratificación humana documentada; reabrir ante cambio de mercado/datos o evidencia de inestabilidad.
+- **Impacto arquitectónico:** risk engine independiente, constraints, scenario analysis y audit log.
+- **Pruebas necesarias:** unidades/signos, PSD, shocks, missing data, drawdown, límites simultáneos, lag estricto y escenarios extremos.
+- **Ratificación requerida:** usuario obligatoriamente para capital hipotético y límites finales.
+
+## D-12 — Grid, stack y backtester
+
+- **Estado:** PROPUESTA
+- **Fecha:** 2026-07-11
+- **Problema:** un grid de 12 y una tecnología concreta fueron adelantados sin hipótesis congelada.
+- **Alternativas:** motor propio mínimo; framework existente; combinación validada; grids discretos o modelos sin tuning.
+- **Evidencia:** la multiplicidad depende de todos los ensayos, no del número que se reporta [@bailey2014deflated; @bailey2017probability; @bailey2014pseudo].
+- **Decisión:** [PENDIENTE DE RATIFICACIÓN] no congelar grid ni backtester. Primero especificar semántica temporal, ejecución, costos y presupuesto de investigación; después comparar herramientas.
+- **Justificación:** evita que la herramienta defina silenciosamente la pregunta o el llenado de órdenes.
+- **Consecuencias:** no se implementa backtester completo en esta fase.
+- **Riesgos:** framework con leakage; motor propio defectuoso; grid diseñado tras mirar resultados.
+- **Condición de reversión:** ADR posterior con prueba de concepto y casos de referencia.
+- **Impacto arquitectónico:** interfaz mínima de simulación y golden datasets antes de seleccionar stack.
+- **Pruebas necesarias:** no-lookahead, timestamps, fills, P&L, costos, acciones corporativas, cash/margin, reproducibilidad y parity test.
+- **Ratificación requerida:** usuario ratifica grid; Codex propone stack; Claude Code audita semántica.
+
+## D-13 — Benchmarks, aceptación y apertura del test final
+
+- **Estado:** PROPUESTA
+- **Fecha:** 2026-07-11
+- **Problema:** SPY único, umbrales y fechas fijas pueden favorecer una conclusión elegida retrospectivamente.
+- **Alternativas:** benchmark universal; comparadores por exposición; múltiples métricas descriptivas sin regla; protocolo confirmatorio ex ante.
+- **Evidencia:** comparación predictiva y data-snooping requieren pérdida/benchmark/universo definidos [@diebold1995comparing; @white2000realitycheck; @hansen2005spa].
+- **Decisión:** [PENDIENTE DE RATIFICACIÓN] seleccionar benchmarks simples y exposición-específicos; fijar criterios y splits antes de abrir el test. Solo el usuario autoriza la apertura.
+- **Justificación:** separa investigación exploratoria de evaluación confirmatoria.
+- **Consecuencias:** resultados posteriores no podrán redefinir la regla de éxito sin registrar una nueva generación de hipótesis.
+- **Riesgos:** test corto o no representativo; criterio multidimensional ambiguo; intervención manual.
+- **Condición de reversión:** antes de abrir el test puede revisarse con nueva versión; después de abrirlo, cualquier cambio crea un nuevo protocolo y el bloque deja de ser confirmatorio.
+- **Impacto arquitectónico:** policy de acceso, signed manifest y reporte de decisión.
+- **Pruebas necesarias:** hash del protocolo/dataset, log de acceso, benchmark attribution, métricas netas y decisión reproducible.
+- **Ratificación requerida:** usuario obligatoriamente para benchmarks, criterios, fechas y apertura.
+
+## D-14 — Jerarquía de fuentes y control epistémico
+
+- **Estado:** RATIFICADA
+- **Fecha:** 2026-07-11
+- **Problema:** material secundario y referencias débiles sostenían afirmaciones importantes.
+- **Alternativas:** conservar toda cita; priorizar popularidad; jerarquía primaria/oficial con estado de verificación.
+- **Evidencia:** auditoría de `03_BIBLIOGRAPHY.md`, PDFs y `references.bib`.
+- **Decisión:** [DECISIÓN] priorizar artículos originales, libros canónicos, working papers autorizados y documentación oficial; marcar acceso parcial y rechazar blogs/Wikipedia/Medium/Scribd como fundamento.
+- **Justificación:** reduce errores de transmisión y permite localizar supuestos/páginas.
+- **Consecuencias:** algunas notas quedan pendientes hasta acceso legal.
+- **Riesgos:** paywalls; confundir prestigio con aplicabilidad; sesgo de publicación.
+- **Condición de reversión:** una fuente secundaria puede incluirse solo como contexto o localizador, nunca reemplazar una primaria disponible.
+- **Impacto arquitectónico:** citas con claves estables, manifest, hashes, notas y trazabilidad.
+- **Pruebas necesarias:** consistencia BibTeX/Markdown, DOI/ISBN, hashes y revisión periódica de documentación web.
+- **Ratificación requerida:** ninguna para la política; usuario decide adquisiciones.
+
+## D-15 — Clase de activo: derivados/futuros de criptomonedas
+
+- **Estado:** RATIFICADA
+- **Fecha:** 2026-07-12
+- **Problema:** v1/v1.1 mantenían la clase de activo abierta y una ambigüedad histórica sobre criptoactivos (O-19).
+- **Alternativas:** forex, futuros tradicionales, ETF, acciones, criptoactivos spot, derivados de criptomonedas.
+- **Evidencia:** decisión explícita del usuario (2026-07-12): el proyecto se orienta a derivados/futuros de criptomonedas; aclaró que el «ignora esto» histórico solo descartaba aquella propuesta concreta, no la clase, los exchanges, las APIs ni los venues. No es una conclusión bibliográfica.
+- **Decisión:** [DECISIÓN] la clase de activo objetivo es derivados/futuros de criptomonedas. La investigación debe poder representar posiciones LONG, SHORT y FLAT. O-19 queda RESUELTA; los criptoactivos dejan de estar en ambigüedad.
+- **Justificación:** autoridad del usuario sobre clase de activo; cierra el espacio de búsqueda y habilita due diligence específica.
+- **Consecuencias:** la due diligence de mercado/datos/venue se especializa en cripto (`docs/research/`); las fuentes de estrategia en otras clases pasan a contexto metodológico.
+- **Riesgos:** mercado 24/7 con microestructura propia, funding, liquidaciones y riesgo regulatorio; la evidencia académica de otras clases no se traslada automáticamente.
+- **Condición de reversión:** solo por decisión explícita del usuario; la reversión reabre O-01 y invalida la due diligence específica.
+- **Impacto arquitectónico:** el dominio debe modelar contratos, margen, funding, mark/index price y liquidación como conceptos de primera clase.
+- **Pruebas necesarias:** las futuras pruebas de dominio usan contratos cripto (especificaciones de venue) y P&L de derivados verificado contra documentación oficial.
+- **Ratificación requerida:** ninguna adicional; ratificada por el usuario.
+
+## D-16 — Subtipo de contrato de futuros cripto
+
+- **Estado:** PROPUESTA
+- **Fecha:** 2026-07-12
+- **Problema:** «futuros de criptomonedas» no determina el subtipo: perpetuos vs con vencimiento, lineales vs inversos, margen en stablecoin vs en cripto, margen aislado vs cruzado.
+- **Alternativas:** perpetuo lineal (USDT/USDC-margined); perpetuo inverso (coin-margined); futuro con vencimiento lineal o inverso; combinaciones de modo de margen.
+- **Evidencia:** comparación técnica en `docs/research/CRYPTO_FUTURES_DUE_DILIGENCE.md` (mecánica de funding, convexidad del inverso, datos requeridos para simulación honesta).
+- **Decisión:** [PENDIENTE DE RATIFICACIÓN] no se congela subtipo. Candidato principal del MVP propuesto: perpetuo lineal con margen en stablecoin, por simplicidad de P&L y de simulación; el usuario ratifica tras leer la comparación.
+- **Justificación:** el subtipo cambia P&L, colateral, datos necesarios (funding/mark price), riesgo de liquidación y complejidad del backtester.
+- **Consecuencias:** el modelo de costos y el motor de simulación dependen de esta elección; los golden datasets deben cubrir el subtipo elegido.
+- **Riesgos:** elegir por familiaridad y no por comparación; subestimar la convexidad de contratos inversos; ignorar el costo de funding en perpetuos.
+- **Condición de reversión:** ratificación del usuario; reabrible si la due diligence de datos muestra que el subtipo elegido no tiene histórico suficiente.
+- **Impacto arquitectónico:** `LiquidationModel`, `CostModel` y `ExecutionSimulator` parametrizados por especificación de contrato, no hardcodeados.
+- **Pruebas necesarias:** P&L de contrato lineal e inverso contra ejemplos oficiales del venue; conciliación funding contra histórico oficial.
+- **Ratificación requerida:** usuario, tras la matriz de contratos.
+
+## D-17 — Jurisdicción declarada y verificación por venue
+
+- **Estado:** RATIFICADA (como restricción declarada, no como asesoría legal)
+- **Fecha:** 2026-07-12
+- **Problema:** la elegibilidad de venues, derivados y KYC depende de la residencia.
+- **Alternativas:** no registrar jurisdicción; asumir elegibilidad global; registrar y verificar por venue.
+- **Evidencia:** el usuario declara residencia en México y experiencia previa de trading manual; considera viable operar desde México.
+- **Decisión:** [DECISIÓN] México queda registrado como jurisdicción declarada. Toda afirmación de disponibilidad/elegibilidad/KYC/restricción por venue debe respaldarse con documentación oficial vigente y fecha de consulta; el expediente no emite asesoría legal concluyente.
+- **Justificación:** separa el dato declarado (residencia) de las verificaciones factuales por venue, que cambian con el tiempo.
+- **Consecuencias:** la matriz de exchanges incluye columna de aceptación de residentes mexicanos con fuente oficial y fecha; distingue disponibilidad técnica, aceptación formal, KYC y restricciones de producto.
+- **Riesgos:** cambios regulatorios (México o el venue) pueden invalidar la matriz; mitigación: fechar toda verificación y repetirla antes de cada gate operativo.
+- **Condición de reversión:** cambio de residencia declarado por el usuario o cambio regulatorio documentado.
+- **Impacto arquitectónico:** ninguno directo en esta fase; en fases operativas, los adapters se limitan a venues verificados.
+- **Pruebas necesarias:** revalidación fechada de términos de servicio antes de G7 (testnet) y G9 (revisión de producción).
+- **Ratificación requerida:** ninguna adicional para el registro; el usuario decide venue en O-18.
+
+## D-18 — Presupuesto operativo y política de libros
+
+- **Estado:** RATIFICADA
+- **Fecha:** 2026-07-12
+- **Problema:** la due diligence de datos/herramientas necesita una restricción presupuestaria explícita.
+- **Alternativas:** sin presupuesto; presupuesto por proyecto; presupuesto mensual con libros aparte.
+- **Evidencia:** decisión del usuario (2026-07-12): hasta 1,000 MXN mensuales para datos, herramientas o infraestructura; la compra de libros va aparte y está dispuesta a realizarse; primero muchas pruebas; sin dinero real en esta fase.
+- **Decisión:** [DECISIÓN] presupuesto inicial ≤ 1,000 MXN/mes para datos/herramientas/infraestructura; libros fuera de ese tope y sujetos a solicitud específica (`bibliografia/manual_acquisition/`). Cualquier conversión a USD debe citar fuente y fecha del tipo de cambio, nunca un valor recordado.
+- **Justificación:** restringe el espacio de proveedores de datos de forma verificable y evita compromisos financieros implícitos.
+- **Consecuencias:** la matriz de proveedores marca cada opción como dentro/fuera de presupuesto; el plan de datos del MVP prioriza fuentes gratuitas oficiales.
+- **Riesgos:** un plan gratuito puede degradar la calidad point-in-time; mitigación: auditoría cruzada de dos fuentes y registro de huecos.
+- **Condición de reversión:** el usuario puede ampliar o reducir el tope; el cambio se registra aquí con fecha.
+- **Impacto arquitectónico:** el pipeline de datos debe funcionar con descargas masivas gratuitas (archivos oficiales) sin depender de un plan de pago.
+- **Pruebas necesarias:** verificación mensual del gasto comprometido contra el tope (proceso, no código).
+- **Ratificación requerida:** ninguna adicional.
+
+## D-19 — Dedicación, ritmo y producción condicionada
+
+- **Estado:** RATIFICADA
+- **Fecha:** 2026-07-12
+- **Problema:** el roadmap necesita capacidad real y una frontera explícita hacia producción.
+- **Alternativas:** proyecto sin horizonte; producción implícita; producción condicionada a gate independiente.
+- **Evidencia:** decisión del usuario (2026-07-12): dedicación de tiempo completo ≈ 40 h/semana; quiere avanzar lo antes posible sin omitir validaciones bloqueantes; objetivo estratégico posterior: producción si la evidencia y la operación son sólidas.
+- **Decisión:** [DECISIÓN] el roadmap se planifica para ~40 h/semana. El alcance vigente sigue siendo investigación → backtest → simulación → testnet/paper/shadow. La producción es un objetivo estratégico futuro condicionado a un gate independiente (G9/G10) con autorización humana explícita, revisión de seguridad, límites ratificados, evidencia prospectiva, procedimientos operativos, credenciales separadas y despliegue deny-by-default. El dinero real permanece PROHIBIDO en la fase actual.
+- **Justificación:** registra la ambición sin abrir ninguna ruta operativa ahora; la velocidad no elimina gates.
+- **Consecuencias:** `docs/roadmaps/ROADMAP.md` estima horas por gate bajo 40 h/semana y define G9/G10 como compuertas duras.
+- **Riesgos:** presión de velocidad contra rigor; mitigación: criterios de salida por gate no negociables.
+- **Condición de reversión:** cambio de disponibilidad declarado por el usuario; la prohibición de dinero real solo se revisa en G9/G10 con mandato nuevo.
+- **Impacto arquitectónico:** interfaces de ejecución siguen siendo simuladas/nulas; ninguna ruta live configurable en esta fase.
+- **Pruebas necesarias:** verificación en cada gate de ausencia de credenciales/endpoints live (escaneo de secretos del validador).
+- **Ratificación requerida:** ninguna adicional para el registro; G9/G10 exigirán mandato explícito nuevo.
+
+## DECISIONES BLOQUEANTES PENDIENTES DEL USUARIO
+
+Solo se listan preguntas que modifican el diseño; el detalle y el orden están en `04_OPEN_DECISIONS.md`. En v1.2 quedaron resueltas: clase de activo (D-15), jurisdicción declarada (D-17), presupuesto (D-18), dedicación y cortos/derivados en investigación (D-19). Siguen pendientes:
+
+1. ¿Qué subtipo de contrato (perpetuo/vencimiento, lineal/inverso, moneda de margen) usará el MVP? (O-20)
+2. ¿Qué exchange/venue, API y proveedor de datos, verificados para residentes de México? (O-18)
+3. ¿Qué frecuencia primaria tras comparar daily/4h/1h/15m/5m/scalping? (O-09)
+4. ¿Qué familia de estrategia e hipótesis falsable se investigará primero? (O-06/O-07)
+5. ¿Qué universo de contratos/monedas point-in-time? (O-08)
+6. ¿Qué función objetivo, benchmarks, métricas y criterios de rechazo se congelarán antes del test? (O-10/O-11)
+7. ¿Cuál será el presupuesto de ensayos y el mecanismo de control del test final? (O-12/O-13)
+8. ¿Qué capital hipotético y límites de riesgo finales —incluido apalancamiento numérico— ratifica el usuario? (O-15/O-16)
+9. ¿Qué fallos exigen degradación o pausa en simulación/testnet? (O-17)
+
+## Registro de decisiones históricas reabiertas o rechazadas
+
+| Elemento heredado | Estado v1 | Motivo |
+|---|---|---|
+| forex spot y siete cruces USD | SUSTITUIDA por D-08 abierta | no ratificado; dependencias de residencia, datos y costos |
+| TSMOM y volatilidad objetivo | SUSTITUIDA por D-09/D-11 abiertas | evidencia general no determina implementación ni parámetros |
+| OANDA | SUSTITUIDA por D-10 abierta | broker depende de mercado y jurisdicción |
+| EWA/EWC | RECHAZADA como selección | elección retrospectiva sin protocolo point-in-time |
+| SPY como único benchmark | RECHAZADA | no representa todas las exposiciones posibles |
+| market neutrality declarada | RECHAZADA | neutralidad debe medirse en múltiples exposiciones y regímenes |
+| NAV 100 000, vol 10 %, límites y grid 12 | RECHAZADA como decisión | números sin calibración ni ratificación |
+| splits 2005–2026 y embargo fijo | SUSTITUIDA por D-05/D-13 | deben derivarse de datos, labels y fecha de preinscripción |
+| criptoactivos "descartados explícitamente" (v1) | REABIERTA en v1.1 como ambigüedad; RESUELTA en v1.2 por aclaración del usuario | el «ignora esto» solo descartaba aquella propuesta concreta; la clase quedó RATIFICADA como objetivo en D-15 |
+| D-08 (mercado/clase abierta) | SUSTITUIDA en v1.2 | dividida en D-15 (clase ratificada) y D-16 (subtipo de contrato abierto) |
