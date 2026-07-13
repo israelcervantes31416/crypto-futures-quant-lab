@@ -1,159 +1,194 @@
-"""Read-only consistency checks for the research dossier (v1.2)."""
+"""Read-only consistency checks for the post-G1 research dossier.
+
+Modes:
+  repo       checks only reproducible, Git-tracked repository state.
+  local-full adds ignored downloads, local-only material and backup integrity.
+"""
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import re
+import subprocess
 from collections import Counter
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 
 ROOT = Path(__file__).resolve().parent.parent
-BASELINE = ROOT / "_baseline_original_20260711_111802"
-EXCLUDED_PREFIXES = ("_baseline_original", "_pre_claude_review", "_archive_deprecated", "_pre_v12_cleanup", "_pre_expert_consolidation", ".claude")
+ALLOWED_LEDGER_STATES = {
+    "COMPLETE_ARTICLE",
+    "RELEVANT_CHAPTERS_COMPLETE",
+    "DIRECTED_READING",
+    "PARTIAL",
+    "UNREADABLE",
+    "ACCESS_PENDING",
+    "VERIFIED_METADATA_ONLY",
+}
+ALLOWED_TRACKED_BINARIES = {
+    "docs/source_material/Marco de investigación a fondo.pdf",
+    "docs/source_material/MVP Trading Cuantitativo en Python.pdf",
+}
+PRIVATE_BINARY_SUFFIXES = {
+    ".pdf", ".epub", ".mobi", ".jpg", ".jpeg", ".png", ".doc", ".docx"
+}
+TEXT_SUFFIXES = {
+    ".md", ".py", ".csv", ".bib", ".txt", ".json", ".yml", ".yaml", ".toml", ".ini", ".cfg"
+}
+LOCAL_EXCLUDED_PREFIXES = (
+    "_baseline_original", "_pre_claude_review", "_archive_deprecated",
+    "_pre_v12_cleanup", "_pre_expert_consolidation", ".git", ".claude",
+)
 
 
-def is_active(path: Path) -> bool:
-    rel = path.relative_to(ROOT)
-    return not str(rel).startswith(EXCLUDED_PREFIXES)
+class Results:
+    def __init__(self) -> None:
+        self.failures: list[str] = []
+        self.warnings: list[str] = []
+        self.info: list[str] = []
+
+    def check(self, condition: bool, message: str) -> None:
+        if not condition:
+            self.failures.append(message)
+
+    def warn(self, condition: bool, message: str) -> None:
+        if not condition:
+            self.warnings.append(message)
 
 
 def digest(path: Path) -> str:
-    h = hashlib.sha256()
+    hasher = hashlib.sha256()
     with path.open("rb") as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            h.update(chunk)
-    return h.hexdigest().upper()
+            hasher.update(chunk)
+    return hasher.hexdigest().upper()
 
 
-def bib_entries(text: str):
+def read_text(path: Path) -> str:
+    return path.read_text(encoding="utf-8", errors="strict")
+
+
+def git_tracked(results: Results) -> set[str]:
+    try:
+        process = subprocess.run(
+            ["git", "ls-files", "-z"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+        )
+    except (OSError, subprocess.CalledProcessError) as exc:
+        results.failures.append(f"git ls-files failed: {exc}")
+        return set()
+    return {item.decode("utf-8").replace("\\", "/") for item in process.stdout.split(b"\0") if item}
+
+
+def bib_entries(text: str) -> list[tuple[str, str, dict[str, str]]]:
     starts = list(re.finditer(r"(?m)^@(\w+)\s*\{\s*([^,\s]+)\s*,", text))
-    parsed = []
+    parsed: list[tuple[str, str, dict[str, str]]] = []
     for index, match in enumerate(starts):
         end = starts[index + 1].start() if index + 1 < len(starts) else len(text)
         body = text[match.end():end]
-        fields = {name.lower(): value.strip() for name, value in re.findall(
-            r"(?m)^\s*(\w+)\s*=\s*\{([^}]*(?:\}[^,\n]*)?)\}\s*,?", body
-        )}
+        fields = {
+            name.lower(): value.strip()
+            for name, value in re.findall(
+                r"(?m)^\s*(\w+)\s*=\s*\{([^}]*(?:\}[^,\n]*)?)\}\s*,?", body
+            )
+        }
         parsed.append((match.group(1).lower(), match.group(2), fields))
     return parsed
 
 
-def check(condition: bool, message: str, failures: list[str]):
-    if not condition:
-        failures.append(message)
+def tracked_paths(tracked: set[str], suffixes: set[str] | None = None) -> list[Path]:
+    paths: list[Path] = []
+    for rel in sorted(tracked):
+        path = ROOT / rel
+        if not path.is_file():
+            continue
+        if suffixes is None or path.suffix.lower() in suffixes:
+            paths.append(path)
+    return paths
 
 
-def main() -> int:
-    failures: list[str] = []
-    warnings: list[str] = []
+def is_active_local(path: Path) -> bool:
+    rel = path.relative_to(ROOT).as_posix()
+    return not rel.startswith(LOCAL_EXCLUDED_PREFIXES)
 
-    # --- BibTeX ---
-    entries = bib_entries((ROOT / "references.bib").read_text(encoding="utf-8"))
+
+def check_bibtex_and_citations(results: Results, tracked: set[str]) -> tuple[int, int]:
+    bib_path = ROOT / "references.bib"
+    results.check("references.bib" in tracked and bib_path.is_file(), "references.bib is not tracked/present")
+    if not bib_path.is_file():
+        return 0, 0
+
+    entries = bib_entries(read_text(bib_path))
     keys = [key for _, key, _ in entries]
-    check(not [k for k, n in Counter(keys).items() if n > 1], "duplicate BibTeX key", failures)
-    dois = []
+    results.check(not [key for key, count in Counter(keys).items() if count > 1], "duplicate BibTeX key")
+
+    dois: list[str] = []
     for entry_type, key, fields in entries:
         required = {"author", "title", "year"}
-        required |= {"journal", "volume", "pages"} if entry_type == "article" else set()
-        required |= {"publisher"} if entry_type == "book" else set()
-        required |= {"institution"} if entry_type == "techreport" else set()
-        check(required <= fields.keys(), f"missing required field: {key}", failures)
+        if entry_type == "article":
+            required |= {"journal", "volume", "pages"}
+        elif entry_type == "book":
+            required.add("publisher")
+        elif entry_type == "techreport":
+            required.add("institution")
+        results.check(required <= fields.keys(), f"missing required BibTeX field: {key}")
         if "doi" in fields:
             dois.append(fields["doi"].lower().removeprefix("https://doi.org/"))
-    check(not [d for d, n in Counter(dois).items() if n > 1], "duplicate DOI", failures)
+    results.check(not [doi for doi, count in Counter(dois).items() if count > 1], "duplicate DOI")
 
-    # --- citations across active markdown ---
-    cited = set()
-    markdown = [p for p in ROOT.rglob("*.md") if is_active(p)]
-    for path in markdown:
-        for group in re.findall(r"\[\s*@([^\]]+)\]", path.read_text(encoding="utf-8")):
+    cited: set[str] = set()
+    for path in tracked_paths(tracked, {".md"}):
+        for group in re.findall(r"\[\s*@([^\]]+)\]", read_text(path)):
             cited |= set(re.findall(r"@?([A-Za-z][A-Za-z0-9_:-]*)", group))
-    check(not (cited - set(keys)), f"orphan citations: {sorted(cited - set(keys))}", failures)
-    check(not (set(keys) - cited), f"unused entries: {sorted(set(keys) - cited)}", failures)
+    results.check(not (cited - set(keys)), f"orphan citations: {sorted(cited - set(keys))}")
+    results.check(not (set(keys) - cited), f"unused entries: {sorted(set(keys) - cited)}")
+    return len(entries), len(cited)
 
-    # --- downloads manifest ---
-    with (ROOT / "bibliografia" / "sources_manifest.csv").open(encoding="utf-8-sig", newline="") as stream:
-        manifest = list(csv.DictReader(stream))
-    for row in manifest:
-        path = ROOT / "bibliografia" / row["relative_path"]
-        check(path.exists(), f"missing download: {row['relative_path']}", failures)
-        if not path.exists():
-            continue
-        check(path.stat().st_size == int(row["size_bytes"]), f"size mismatch: {path.name}", failures)
-        check(digest(path) == row["sha256"].upper(), f"hash mismatch: {path.name}", failures)
-        check(path.suffix.lower() != ".pdf" or path.read_bytes()[:5] == b"%PDF-", f"bad PDF: {path.name}", failures)
 
-    # --- baseline integrity; original PDFs now live in docs/source_material/ ---
-    initial_docs = ["01_EXECUTIVE_SUMMARY.md", "02_DECISIONS.md", "03_BIBLIOGRAPHY.md", "references.bib"]
-    original_pdfs = ["Marco de investigación a fondo.pdf", "MVP Trading Cuantitativo en Python.pdf"]
-    for name in initial_docs + original_pdfs:
-        check((BASELINE / name).exists(), f"missing baseline: {name}", failures)
-    for name in original_pdfs:
-        active_pdf = ROOT / "docs" / "source_material" / name
-        check(active_pdf.exists(), f"missing original PDF: docs/source_material/{name}", failures)
-        if active_pdf.exists():
-            check(digest(active_pdf) == digest(BASELINE / name), f"original PDF changed: {name}", failures)
+def load_download_manifest(results: Results) -> list[dict[str, str]]:
+    path = ROOT / "bibliografia" / "sources_manifest.csv"
+    if not path.is_file():
+        results.failures.append("missing bibliografia/sources_manifest.csv")
+        return []
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    required = {"title", "sha256", "size_bytes", "relative_path", "verification_status"}
+    results.check(bool(rows) and required <= set(rows[0]), "download manifest missing required columns")
+    results.check(len(rows) == 27, f"expected 27 download rows, found {len(rows)}")
+    relative_paths = [row.get("relative_path", "") for row in rows]
+    hashes = [row.get("sha256", "").upper() for row in rows]
+    results.check(not [item for item, count in Counter(relative_paths).items() if count > 1], "duplicate download path")
+    results.check(not [item for item, count in Counter(hashes).items() if count > 1], "duplicate download SHA-256")
+    for row in rows:
+        rel = row.get("relative_path", "")
+        sha = row.get("sha256", "")
+        size = row.get("size_bytes", "")
+        results.check(bool(rel) and not Path(rel).is_absolute() and ".." not in Path(rel).parts, f"unsafe download path: {rel}")
+        results.check(bool(re.fullmatch(r"[A-Fa-f0-9]{64}", sha)), f"invalid manifest SHA-256: {rel}")
+        results.check(size.isdigit(), f"invalid manifest size: {rel}")
+    return rows
 
-    # --- ADR ---
-    decisions = (ROOT / "02_DECISIONS.md").read_text(encoding="utf-8")
-    blocks = re.split(r"(?m)(?=^## D-\d+ —)", decisions)[1:]
-    labels = [
-        "Estado", "Fecha", "Problema", "Alternativas", "Evidencia", "Decisión", "Justificación",
-        "Consecuencias", "Riesgos", "Condición de reversión", "Impacto arquitectónico",
-        "Pruebas necesarias", "Ratificación requerida",
-    ]
-    check(len(blocks) == 22, f"expected 22 ADR, found {len(blocks)}", failures)
-    for block in blocks:
-        decision = re.search(r"D-\d+", block).group(0)
-        for label in labels:
-            check(f"**{label}:**" in block, f"{decision} missing {label}", failures)
 
-    # --- P0 notes ---
-    notes = sorted((ROOT / "bibliografia" / "notes").glob("*.md"))
-    check(len(notes) == 6, f"expected 6 P0 notes, found {len(notes)}", failures)
-    for note in notes:
-        present = {int(n) for n in re.findall(r"(?m)^(\d+)\.\s+\*\*", note.read_text(encoding="utf-8"))}
-        check(present == set(range(1, 19)), f"incomplete P0 note: {note.name}", failures)
-
-    # --- open decisions: 20 unique IDs, >=6 resolved ---
-    open_doc = (ROOT / "04_OPEN_DECISIONS.md").read_text(encoding="utf-8")
-    open_dec = re.findall(r"(?m)^\|\s*(O-\d+)\s*\|", open_doc)
-    check(len(open_dec) == 20, f"expected 20 open-decision rows, found {len(open_dec)}", failures)
-    check(len(set(open_dec)) == len(open_dec), "duplicate open decision IDs", failures)
-    resolved = len(re.findall(r"(?m)^\|\s*O-\d+\s*\|[^|]*\|\s*RESUELTA", open_doc))
-    check(resolved >= 9, f"expected >=9 resolved decisions (v1.2: 6, G1: 3), found {resolved}", failures)
-
-    # --- archived docs stay out of active tree ---
-    for stale in ("00_RESEARCH_MERGE_PLAN.md", "bibliografia/BIBLIOGRAPHY_CONSISTENCY_REPORT.md"):
-        check(not (ROOT / stale).exists(), f"archived file still active: {stale}", failures)
-
-    # --- backups with manifests ---
-    pre = sorted(ROOT.glob("_pre_claude_review_*"))
-    check(bool(pre) and (pre[0] / "PRE_REVIEW_MANIFEST.txt").exists(), "missing pre-review backup manifest", failures)
-    pre12 = sorted(ROOT.glob("_pre_v12_cleanup_*"))
-    check(bool(pre12) and (pre12[0] / "PRE_V12_MANIFEST.txt").exists(), "missing pre-v12 backup manifest", failures)
-    for arc in sorted(ROOT.glob("_archive_deprecated_*")):
-        check((arc / "ARCHIVE_MANIFEST.md").exists(), f"archive without manifest: {arc.name}", failures)
-
-    # --- v1.2: root hygiene ---
-    root_md = sorted(p.name for p in ROOT.glob("*.md"))
-    expected_root = ["01_EXECUTIVE_SUMMARY.md", "02_DECISIONS.md", "03_BIBLIOGRAPHY.md",
-                     "04_OPEN_DECISIONS.md", "05_SOURCE_TRACEABILITY.md", "AGENTS.md", "README.md"]
-    check(root_md == expected_root, f"unexpected root markdown set: {root_md}", failures)
-    for cfg in (".gitignore", ".gitattributes"):
-        check((ROOT / cfg).exists(), f"missing {cfg}", failures)
-    # G0 cerrado por el usuario (2026-07): el repositorio Git ya existe legítimamente.
-    check((ROOT / ".git").exists(), "missing .git (G0 was closed; repository expected)", failures)
-
-    # --- v1.2: expected structure files ---
-    expected_files = [
+def check_structure_and_decisions(results: Results, tracked: set[str]) -> tuple[int, int, int]:
+    expected_root = {
+        "01_EXECUTIVE_SUMMARY.md", "02_DECISIONS.md", "03_BIBLIOGRAPHY.md",
+        "04_OPEN_DECISIONS.md", "05_SOURCE_TRACEABILITY.md", "AGENTS.md", "README.md",
+    }
+    root_markdown = {path.name for path in ROOT.glob("*.md") if path.is_file()}
+    results.check(root_markdown == expected_root, f"unexpected root markdown set: {sorted(root_markdown)}")
+    for rel in (
+        ".gitignore", ".gitattributes",
         "docs/research/CRYPTO_FUTURES_DUE_DILIGENCE.md",
         "docs/research/MVP_STRATEGY_AND_FREQUENCY.md",
         "docs/architecture/SYSTEM_BLUEPRINT.md",
         "docs/architecture/LEVERAGE_AND_RISK_POLICY.md",
         "docs/architecture/COST_MODEL_SPEC.md",
         "docs/roadmaps/ROADMAP.md",
+        "docs/decisions/G1_RATIFICATION_TEMPLATE.md",
+        "docs/history/CHANGELOG_POST_G1.md",
         "bibliografia/REDISTRIBUTION_POLICY.md",
         "bibliografia/user_provided/inbox/README.md",
         "bibliografia/user_provided/manifests/manual_bibliography_manifest.csv",
@@ -161,49 +196,357 @@ def main() -> int:
         "docs/audit/v1/00_AUDIT_REPORT.md",
         "docs/audit/v1_1/06_CLAUDE_REVIEW_REPORT.md",
         "docs/history/CHANGELOG_RESEARCH_V1.md",
-        "AGENTS.md",
         "docs/knowledge/QUANT_CRYPTO_FUTURES_DOMAIN_DOSSIER.md",
         "docs/knowledge/QUANT_RESEARCH_METHODS_PLAYBOOK.md",
         "docs/knowledge/READING_LEDGER.md",
         "docs/knowledge/G2_READINESS_BRIEF.md",
-    ]
-    manual_notes = list((ROOT / "bibliografia" / "notes" / "manual").glob("*.md"))
-    check(len(manual_notes) >= 4, f"expected >=4 manual notes, found {len(manual_notes)}", failures)
-    for rel in expected_files:
-        check((ROOT / rel).exists(), f"missing expected file: {rel}", failures)
+    ):
+        results.check(rel in tracked and (ROOT / rel).is_file(), f"missing/untracked expected file: {rel}")
 
-    # --- v1.2: no trading code, no secrets ---
-    py_files = [p for p in ROOT.rglob("*.py") if is_active(p)]
-    allowed_py = {ROOT / "bibliografia" / "validate_research.py"}
-    extra_py = [str(p.relative_to(ROOT)) for p in py_files if p not in allowed_py]
-    check(not extra_py, f"unexpected python files (no trading code allowed): {extra_py}", failures)
+    for stale in ("00_RESEARCH_MERGE_PLAN.md", "bibliografia/BIBLIOGRAPHY_CONSISTENCY_REPORT.md"):
+        results.check(stale not in tracked and not (ROOT / stale).exists(), f"archived file still active: {stale}")
+
+    decisions_path = ROOT / "02_DECISIONS.md"
+    if not decisions_path.is_file():
+        results.failures.append("missing 02_DECISIONS.md")
+        return 0, 0, 0
+    decisions = read_text(decisions_path)
+    blocks = re.split(r"(?m)(?=^## D-\d+ —)", decisions)[1:]
+    labels = [
+        "Estado", "Fecha", "Problema", "Alternativas", "Evidencia", "Decisión", "Justificación",
+        "Consecuencias", "Riesgos", "Condición de reversión", "Impacto arquitectónico",
+        "Pruebas necesarias", "Ratificación requerida",
+    ]
+    results.check(len(blocks) == 22, f"expected 22 ADR, found {len(blocks)}")
+    for block in blocks:
+        match = re.search(r"D-\d+", block)
+        decision = match.group(0) if match else "unknown ADR"
+        for label in labels:
+            results.check(f"**{label}:**" in block, f"{decision} missing {label}")
+
+    open_path = ROOT / "04_OPEN_DECISIONS.md"
+    if not open_path.is_file():
+        results.failures.append("missing 04_OPEN_DECISIONS.md")
+        return len(blocks), 0, 0
+    open_doc = read_text(open_path)
+    rows = re.findall(r"(?m)^\|\s*(O-\d+)\s*\|", open_doc)
+    results.check(len(rows) == 20, f"expected 20 open-decision rows, found {len(rows)}")
+    results.check(len(set(rows)) == len(rows), "duplicate open decision IDs")
+    resolved = len(re.findall(r"(?m)^\|\s*O-\d+\s*\|[^|]*\|\s*RESUELTA", open_doc))
+    results.check(resolved >= 9, f"expected >=9 resolved decisions, found {resolved}")
+    return len(blocks), len(rows), resolved
+
+
+def check_notes_and_ledger(results: Results, tracked: set[str]) -> tuple[int, int]:
+    p0_notes = sorted((ROOT / "bibliografia" / "notes").glob("*.md"))
+    results.check(len(p0_notes) == 6, f"expected 6 P0 notes, found {len(p0_notes)}")
+    for note in p0_notes:
+        rel = note.relative_to(ROOT).as_posix()
+        results.check(rel in tracked, f"P0 note is not tracked: {rel}")
+        fields = {int(number) for number in re.findall(r"(?m)^(\d+)\.\s+\*\*", read_text(note))}
+        results.check(fields == set(range(1, 19)), f"incomplete P0 note: {note.name}")
+
+    manual_notes = sorted((ROOT / "bibliografia" / "notes" / "manual").glob("*.md"))
+    results.check(len(manual_notes) >= 4, f"expected >=4 manual notes, found {len(manual_notes)}")
+    for note in manual_notes:
+        rel = note.relative_to(ROOT).as_posix()
+        results.check(rel in tracked, f"manual note is not tracked: {rel}")
+        numbers = [int(number) for number in re.findall(r"(?m)^(\d+)\.\s+\*\*", read_text(note))]
+        results.check(numbers == list(range(1, 26)), f"manual note must have exactly ordered fields 1..25: {note.name}")
+
+    ledger_path = ROOT / "docs" / "knowledge" / "READING_LEDGER.md"
+    if not ledger_path.is_file():
+        results.failures.append("missing READING_LEDGER.md")
+        return len(p0_notes), len(manual_notes)
+    ledger = read_text(ledger_path)
+    for note_ref in sorted(set(re.findall(r"`(notes/(?:manual/)?[^`]+\.md)`", ledger))):
+        note_path = ROOT / "bibliografia" / note_ref
+        results.check(note_path.is_file(), f"ledger cites missing note: {note_ref}")
+        results.check(note_path.relative_to(ROOT).as_posix() in tracked, f"ledger cites untracked note: {note_ref}")
+
+    for line_number, line in enumerate(ledger.splitlines(), start=1):
+        if not line.startswith("|") or re.match(r"^\|\s*[-:]+", line):
+            continue
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if not cells or cells[0].lower() in {"clave", "fuente"}:
+            continue
+        state_cell = cells[2] if len(cells) >= 4 else cells[1] if len(cells) >= 3 else ""
+        state = state_cell.strip("`")
+        results.check(state in ALLOWED_LEDGER_STATES, f"invalid ledger state at line {line_number}: {state_cell}")
+        if state == "COMPLETE_ARTICLE":
+            refs = re.findall(r"`(notes/(?:manual/)?[^`]+\.md)`", line)
+            results.check(bool(refs), f"COMPLETE_ARTICLE without note at ledger line {line_number}")
+    return len(p0_notes), len(manual_notes)
+
+
+def check_markdown_links(results: Results, tracked: set[str]) -> None:
+    link_pattern = re.compile(r"!?\[[^\]]*\]\((<[^>]+>|[^)\s]+)(?:\s+[\"'][^\"']*[\"'])?\)")
+    for path in tracked_paths(tracked, {".md"}):
+        text = read_text(path)
+        for match in link_pattern.finditer(text):
+            raw = match.group(1).strip("<>")
+            if raw.startswith("#"):
+                continue
+            parsed = urlsplit(raw)
+            if parsed.scheme or raw.startswith("//"):
+                continue
+            target_text = unquote(raw.split("#", 1)[0])
+            if not target_text:
+                continue
+            target = (ROOT / target_text.lstrip("/")) if target_text.startswith("/") else (path.parent / target_text)
+            results.check(target.exists(), f"broken Markdown link in {path.relative_to(ROOT)}: {raw}")
+
+
+def check_post_g1_language(results: Results, tracked: set[str]) -> None:
+    canonical = [
+        "01_EXECUTIVE_SUMMARY.md", "02_DECISIONS.md", "04_OPEN_DECISIONS.md",
+        "05_SOURCE_TRACEABILITY.md", "README.md", "AGENTS.md", "docs/history/CHANGELOG_POST_G1.md",
+    ]
+    for rel in canonical:
+        path = ROOT / rel
+        if path.is_file():
+            results.check("g1 cerrado y ratificado" in read_text(path).lower(), f"missing post-G1 marker in {rel}")
+
+    current_markdown = [
+        path for path in tracked_paths(tracked, {".md"})
+        if not path.relative_to(ROOT).as_posix().startswith(("docs/audit/", "docs/history/", "docs/handoffs/"))
+    ]
+    forbidden = {
+        r"g1\s+ratificado\s+en\s+rama": "G1 ratificado en rama",
+        r"g1\s+cerrado\s+en\s+rama": "G1 cerrado en rama",
+        r"d-16\s+abierta": "D-16 abierta",
+    }
+    for path in current_markdown:
+        text = read_text(path)
+        for pattern, label in forbidden.items():
+            results.check(not re.search(pattern, text, flags=re.IGNORECASE), f"obsolete active phrase '{label}' in {path.relative_to(ROOT)}")
+
+    readme = read_text(ROOT / "README.md")
+    brief = read_text(ROOT / "docs" / "knowledge" / "G2_READINESS_BRIEF.md")
+    results.check("G2 — NO LISTO / NO ABIERTO" in readme, "README must mark G2 as NO LISTO / NO ABIERTO")
+    results.check("Estado actual: NO LISTO" in brief, "G2 brief must keep Estado actual: NO LISTO")
+    results.check("origin/main" in readme and "pendiente" in readme.lower(), "README must state origin/main publication is pending")
+
+
+def check_security_and_tracked_files(results: Results, tracked: set[str]) -> None:
+    private = sorted(
+        rel for rel in tracked
+        if Path(rel).suffix.lower() in PRIVATE_BINARY_SUFFIXES and rel not in ALLOWED_TRACKED_BINARIES
+    )
+    results.check(not private, f"tracked private binary files: {private}")
+    for allowed in ALLOWED_TRACKED_BINARIES:
+        results.check(allowed in tracked, f"allowed historical PDF is unexpectedly untracked/missing: {allowed}")
+
+    python_files = {rel for rel in tracked if Path(rel).suffix.lower() == ".py"}
+    results.check(python_files == {"bibliografia/validate_research.py"}, f"unexpected Python files (trading code prohibited): {sorted(python_files)}")
 
     secret_patterns = [
-        re.compile(r'(?i)api[_-]?key\s*[:=]\s*["\']?[A-Za-z0-9/+_\-]{16,}'),
-        re.compile(r'(?i)(secret|token)\s*[:=]\s*["\']?[A-Za-z0-9._/+\-]{16,}'),
+        re.compile(r"(?i)api[_-]?key\s*[:=]\s*[\"']?[A-Za-z0-9/+_\-]{16,}"),
+        re.compile(r"(?i)(secret|token)\s*[:=]\s*[\"']?[A-Za-z0-9._/+\-]{16,}"),
         re.compile(r"-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----"),
         re.compile(r"AKIA[0-9A-Z]{16}"),
         re.compile(r"(?i)(mnemonic|seed phrase)\s*[:=]"),
     ]
-    for path in [p for p in ROOT.rglob("*") if p.is_file() and is_active(p)
-                 and p.suffix.lower() in (".md", ".py", ".csv", ".bib", ".txt", ".json", ".yml", ".yaml", ".toml")]:
+    for path in tracked_paths(tracked, TEXT_SUFFIXES):
         text = path.read_text(encoding="utf-8", errors="ignore")
-        for rx in secret_patterns:
-            if rx.search(text):
-                failures.append(f"possible secret pattern in {path.relative_to(ROOT)} (redacted)")
+        for pattern in secret_patterns:
+            if pattern.search(text):
+                results.failures.append(f"possible secret pattern in {path.relative_to(ROOT)} (redacted)")
                 break
-    for env in ROOT.rglob(".env*"):
-        if is_active(env) and env.name != ".env.example":
-            failures.append(f"env file present: {env.relative_to(ROOT)}")
 
-    status = "PASS" if not failures else "FAIL"
-    print(f"{status}: {len(entries)} BibTeX entries; {len(cited)} cited keys; {len(manifest)} downloads; "
-          f"{len(blocks)} ADR; {len(notes)} P0 notes; {len(open_dec)} decision rows ({resolved} resolved)")
-    for failure in failures:
-        print(f"- {failure}")
-    for warning in warnings:
-        print(f"~ {warning}")
-    return 0 if not failures else 1
+    env_files = [rel for rel in tracked if Path(rel).name.startswith(".env") and Path(rel).name != ".env.example"]
+    results.check(not env_files, f"tracked environment files: {env_files}")
+
+    config_suffixes = {".py", ".json", ".yml", ".yaml", ".toml", ".ini", ".cfg"}
+    live_endpoint_patterns = [
+        re.compile(r"(?i)https?://(?:api|fapi|dapi|stream|fstream)\.binance\.com"),
+        re.compile(r"(?i)https?://(?:www\.)?okx\.com/api"),
+        re.compile(r"(?i)https?://api\.bybit\.com"),
+        re.compile(r"(?i)wss://(?:stream|fstream)\.binance\.com"),
+    ]
+    for path in tracked_paths(tracked, config_suffixes):
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        if any(pattern.search(text) for pattern in live_endpoint_patterns):
+            results.failures.append(f"live endpoint configured in {path.relative_to(ROOT)}")
+
+
+def verify_file_against_row(results: Results, path: Path, sha: str, size: str, label: str) -> None:
+    results.check(path.is_file(), f"missing local file: {label}")
+    if not path.is_file():
+        return
+    try:
+        expected_size = int(size)
+    except ValueError:
+        results.failures.append(f"invalid expected size for {label}")
+        return
+    results.check(path.stat().st_size == expected_size, f"size mismatch: {label}")
+    results.check(digest(path) == sha.upper(), f"hash mismatch: {label}")
+    if path.suffix.lower() == ".pdf":
+        with path.open("rb") as stream:
+            results.check(stream.read(5) == b"%PDF-", f"bad PDF header: {label}")
+
+
+def verify_pipe_manifest(results: Results, backup: Path, manifest_name: str) -> None:
+    manifest = backup / manifest_name
+    results.check(manifest.is_file(), f"missing backup manifest: {backup.name}/{manifest_name}")
+    if not manifest.is_file():
+        return
+    for line_number, line in enumerate(read_text(manifest).splitlines(), start=1):
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split("|")
+        results.check(len(parts) >= 4, f"malformed backup manifest line: {manifest}:{line_number}")
+        if len(parts) < 4:
+            continue
+        sha, size, rel = parts[0], parts[1], parts[-1]
+        results.check(bool(re.fullmatch(r"[A-Fa-f0-9]{64}", sha)), f"invalid backup hash: {manifest}:{line_number}")
+        verify_file_against_row(results, backup / rel, sha, size, f"{backup.name}/{rel}")
+
+
+def check_local_full(results: Results, downloads: list[dict[str, str]]) -> None:
+    for row in downloads:
+        rel = row["relative_path"]
+        verify_file_against_row(
+            results,
+            ROOT / "bibliografia" / rel,
+            row["sha256"],
+            row["size_bytes"],
+            f"bibliografia/{rel}",
+        )
+
+    manual_manifest_path = ROOT / "bibliografia" / "user_provided" / "manifests" / "manual_bibliography_manifest.csv"
+    with manual_manifest_path.open(encoding="utf-8-sig", newline="") as stream:
+        manual_rows = list(csv.DictReader(stream))
+    results.check(bool(manual_rows), "manual bibliography manifest is empty")
+    for row in manual_rows:
+        rel = row.get("new_path", "")
+        if not rel:
+            results.failures.append("manual bibliography row without new_path")
+            continue
+        verify_file_against_row(results, ROOT / rel, row.get("sha256", ""), row.get("size_bytes", ""), rel)
+        provenance = " ".join((row.get("recommended_action", ""), row.get("notes", ""))).lower()
+        if "procedencia" in provenance and "confirm" in provenance:
+            results.warn(False, f"local provenance confirmation pending: {rel}")
+
+    backup_specs = [
+        ("_pre_claude_review_*", "PRE_REVIEW_MANIFEST.txt"),
+        ("_pre_v12_cleanup_*", "PRE_V12_MANIFEST.txt"),
+        ("_pre_expert_consolidation_*", "PRE_CONSOLIDATION_MANIFEST.txt"),
+    ]
+    for pattern, manifest_name in backup_specs:
+        backups = sorted(path for path in ROOT.glob(pattern) if path.is_dir())
+        results.check(bool(backups), f"missing local backup: {pattern}")
+        for backup in backups:
+            verify_pipe_manifest(results, backup, manifest_name)
+
+    archives = sorted(path for path in ROOT.glob("_archive_deprecated_*") if path.is_dir())
+    results.check(bool(archives), "missing deprecated archive backup")
+    for archive in archives:
+        manifest = archive / "ARCHIVE_MANIFEST.md"
+        results.check(manifest.is_file(), f"archive without manifest: {archive.name}")
+        if not manifest.is_file():
+            continue
+        for line in read_text(manifest).splitlines():
+            if not line.startswith("|") or "SHA-256" in line or re.match(r"^\|\s*[-:]+", line):
+                continue
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            if len(cells) < 3 or not re.fullmatch(r"[A-Fa-f0-9]{64}", cells[2]):
+                continue
+            target = archive / cells[0]
+            results.check(target.is_file(), f"archived file missing: {archive.name}/{cells[0]}")
+            if target.is_file():
+                results.check(digest(target) == cells[2].upper(), f"archive hash mismatch: {archive.name}/{cells[0]}")
+
+    baseline_dirs = sorted(path for path in ROOT.glob("_baseline_original_*") if path.is_dir())
+    results.check(bool(baseline_dirs), "missing original baseline backup")
+    original_pdfs = ["Marco de investigación a fondo.pdf", "MVP Trading Cuantitativo en Python.pdf"]
+    for baseline in baseline_dirs:
+        for name in ["01_EXECUTIVE_SUMMARY.md", "02_DECISIONS.md", "03_BIBLIOGRAPHY.md", "references.bib", *original_pdfs]:
+            results.check((baseline / name).is_file(), f"missing baseline file: {baseline.name}/{name}")
+        for name in original_pdfs:
+            baseline_pdf = baseline / name
+            active_pdf = ROOT / "docs" / "source_material" / name
+            if baseline_pdf.is_file() and active_pdf.is_file():
+                results.check(digest(active_pdf) == digest(baseline_pdf), f"historical source PDF changed: {name}")
+
+    # Preserve the original validator's local safety sweep without making repo mode
+    # depend on ignored files. Backups and editor-local state remain excluded.
+    local_python = [
+        path.relative_to(ROOT).as_posix()
+        for path in ROOT.rglob("*.py")
+        if path.is_file() and is_active_local(path)
+    ]
+    results.check(local_python == ["bibliografia/validate_research.py"], f"unexpected local Python files: {local_python}")
+
+    secret_patterns = [
+        re.compile(r"(?i)api[_-]?key\s*[:=]\s*[\"']?[A-Za-z0-9/+_\-]{16,}"),
+        re.compile(r"(?i)(secret|token)\s*[:=]\s*[\"']?[A-Za-z0-9._/+\-]{16,}"),
+        re.compile(r"-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----"),
+        re.compile(r"AKIA[0-9A-Z]{16}"),
+        re.compile(r"(?i)(mnemonic|seed phrase)\s*[:=]"),
+    ]
+    live_endpoint_patterns = [
+        re.compile(r"(?i)https?://(?:api|fapi|dapi|stream|fstream)\.binance\.com"),
+        re.compile(r"(?i)https?://(?:www\.)?okx\.com/api"),
+        re.compile(r"(?i)https?://api\.bybit\.com"),
+        re.compile(r"(?i)wss://(?:stream|fstream)\.binance\.com"),
+    ]
+    config_suffixes = {".py", ".json", ".yml", ".yaml", ".toml", ".ini", ".cfg"}
+    for path in ROOT.rglob("*"):
+        if not path.is_file() or not is_active_local(path):
+            continue
+        if path.suffix.lower() in TEXT_SUFFIXES:
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            if any(pattern.search(text) for pattern in secret_patterns):
+                results.failures.append(f"possible secret pattern in local file {path.relative_to(ROOT)} (redacted)")
+            if path.suffix.lower() in config_suffixes and any(pattern.search(text) for pattern in live_endpoint_patterns):
+                results.failures.append(f"live endpoint configured in local file {path.relative_to(ROOT)}")
+        if path.name.startswith(".env") and path.name != ".env.example":
+            results.failures.append(f"local environment file present: {path.relative_to(ROOT)}")
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mode", choices=("repo", "local-full"), default="repo")
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+    results = Results()
+    tracked = git_tracked(results)
+
+    entry_count, cited_count = check_bibtex_and_citations(results, tracked)
+    downloads = load_download_manifest(results)
+    adr_count, decision_rows, resolved = check_structure_and_decisions(results, tracked)
+    p0_count, manual_count = check_notes_and_ledger(results, tracked)
+    check_markdown_links(results, tracked)
+    check_post_g1_language(results, tracked)
+    check_security_and_tracked_files(results, tracked)
+    if args.mode == "local-full":
+        check_local_full(results, downloads)
+    else:
+        results.info.append("repo mode: ignored/local-only files and backups intentionally not inspected")
+
+    if results.failures:
+        status = "FAIL"
+    elif results.warnings:
+        status = "PASS WITH WARNINGS"
+    else:
+        status = "PASS"
+
+    print(
+        f"{status} [{args.mode}]: {entry_count} BibTeX entries; {cited_count} cited keys; "
+        f"{len(downloads)} manifest downloads; {adr_count} ADR; {p0_count} P0 notes; "
+        f"{manual_count} manual notes; {decision_rows} decision rows ({resolved} resolved)"
+    )
+    for message in results.failures:
+        print(f"- {message}")
+    for message in results.warnings:
+        print(f"~ {message}")
+    for message in results.info:
+        print(f"i {message}")
+    return 1 if results.failures else 0
 
 
 if __name__ == "__main__":

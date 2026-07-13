@@ -1,6 +1,6 @@
 # Decisiones abiertas que cambian el diseño
 
-**Versión:** Gate G1 cerrado en rama — 2026-07-12
+**Versión:** Gate G1 cerrado y ratificado — 2026-07-13; publicación remota de la consolidación local pendiente
 **Autoridad final:** usuario, como matemático aplicado.
 **Regla:** no se contestan por defecto ni mediante parámetros heredados. Las resueltas conservan su ID como historia y remiten al ADR que las registra.
 **Próximo gate:** **G2 — hipótesis, universo y protocolo falsable** (O-06…O-08 bloqueantes; O-10…O-14 se preinscriben al cierre de G2/G3).

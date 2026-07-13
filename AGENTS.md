@@ -1,6 +1,6 @@
 # AGENTS.md — contexto operativo para agentes (Claude Code, Codex y futuros)
 
-**Actualizado:** 2026-07-12 (post-G1, rama de consolidación). Este archivo es el punto de entrada de cualquier agente. Léelo completo antes de actuar.
+**Actualizado:** 2026-07-13 (post-G1; G1 cerrado y ratificado; publicación remota de la consolidación pendiente). Este archivo es el punto de entrada de cualquier agente. Léelo completo antes de actuar.
 
 ## 1. Qué es este proyecto
 
@@ -11,8 +11,8 @@ Investigación previa a un sistema profesional de trading cuantitativo de **futu
 | Gate | Estado |
 |---|---|
 | G0 (repo) | CERRADO — repo privado, `main`, tags `v1.2` y `g1-ratified` |
-| G1 (contrato/venue/datos/frecuencia) | **RATIFICADO** (D-20/D-21/D-22; `docs/decisions/G1_RATIFICATION_TEMPLATE.md`) |
-| G2 (hipótesis/universo/protocolo) | SIGUIENTE — ver `docs/knowledge/G2_READINESS_BRIEF.md` |
+| G1 (contrato/venue/datos/frecuencia) | **CERRADO Y RATIFICADO** (D-20/D-21/D-22; `docs/decisions/G1_RATIFICATION_TEMPLATE.md`) |
+| G2 (hipótesis/universo/protocolo) | **NO LISTO / NO ABIERTO** — ver `docs/knowledge/G2_READINESS_BRIEF.md` |
 | G3–G8 | pendientes (`docs/roadmaps/ROADMAP.md`) |
 | G9/G10 (producción) | BLOQUEADOS: exigen mandato humano nuevo |
 
@@ -50,7 +50,7 @@ _*/                  → respaldos locales inmutables (ignorados)
 - Rama por tarea: `gate/<nombre>`, `bibliografia/<nombre>`, `research/<nombre>`. Nunca trabajar directo en `main`.
 - Commit con mensaje imperativo corto; PR a `main`; merge normal (`--merge`), sin rebase ni force-push; borrar rama remota tras merge.
 - **Limitación conocida del entorno:** los `git push` desde sesiones de agente fallan (el credential manager exige prompt interactivo). Deja commits locales listos y pide al usuario ejecutar `git push`. `gh` no está instalado y `winget` no está disponible: los PR se crean con el enlace `https://github.com/israelcervantes31416/crypto-futures-quant-lab/pull/new/<rama>`.
-- Antes de cada commit: `python .\bibliografia\validate_research.py` debe dar PASS (o documentarse el warning) y `git diff --cached --name-only` no debe contener PDFs/imágenes/DOCX privados.
+- Antes de cada commit: ejecutar `python .\bibliografia\validate_research.py --mode repo` y, cuando existan materiales locales, `--mode local-full`; ambos deben dar PASS o PASS WITH WARNINGS documentado. `git diff --cached --name-only` no debe contener PDFs/imágenes/DOCX privados.
 
 ## 8. Validación
 
