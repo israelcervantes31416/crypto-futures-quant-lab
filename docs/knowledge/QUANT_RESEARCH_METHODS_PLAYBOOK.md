@@ -5,7 +5,7 @@
 ## 1. Retornos y series
 
 - Log-retornos para agregación temporal; simples para agregación transversal; convención única documentada en G3 (contratos temporales). Reloj UTC; barras 4h alineadas EXACTAMENTE con timestamps de funding (00/04/08/12/16/20).
-- [HECHO] Series cripto: colas pesadas, vol clustering, saltos agrupados ⇒ nada de inferencia gaussiana ingenua; dependencia ⇒ errores estándar HAC o bootstrap por bloques. [PENDIENTE P0] Las convenciones finas se congelan cuando Tsay caps. 1–3 esté disponible.
+- [HECHO limitado] La fuente local de Scaillet documenta saltos agrupados en Mt.Gox 2011–2013 y RiskMetrics reconoce que la normal infrarrepresenta extremos. [INFERENCIA de diseño] No usar inferencia gaussiana ingenua; la dependencia exige HAC/bootstrap compatible. [PENDIENTE P0] Las convenciones finas se congelan cuando Tsay caps. 1–3 y el primario de stationary bootstrap estén disponibles.
 
 ## 2. Validación temporal
 
@@ -30,13 +30,13 @@
 ## 5. Costos y funding (netos, siempre)
 
 - Identidad contable verificable: `neto = bruto − Σ costos` (prueba automática en G4). Reportar bruto y neto; sensibilidad base/adverso/estrés (O-14).
-- En perpetuos, **funding es costo de primer orden** [he2024perpetual; schmeling2023cryptocarry]: se aplica por intervalo oficial en su timestamp exacto; una estrategia larga con funding positivo persistente paga carry continuamente.
+- En perpetuos, **funding es flujo de primer orden** [he2024perpetual + documentación oficial]: se aplica por intervalo oficial en su timestamp exacto. Schmeling et al. documenta basis de futuros con vencimiento y riesgo de margen; no se usa como autoridad del pago perpetuo.
 - Maker fills NO se asumen sin L2; taker fee + spread conservador es el default honesto del MVP.
 
 ## 6. Métricas y función objetivo (O-11, abierta)
 
 - **win rate ≠ esperanza**: WR 30% con payoff 4:1 es positivo; WR 70% con 1:4 es negativo. Prohibido reportar WR sin payoff/esperanza.
-- Candidatas y fallos típicos: esperanza neta+IC (ignora colas), Sharpe/Sortino (manipulable, frágil con dependencia; base del DSR), log-growth (Kelly-consistente; hipersensible a colas estimadas [kelly1956new + error paramétrico]), MaxDD/Calmar (muestra única), ES+prob. de liquidación (correcto para futuros; difícil de estimar [artzner1999coherent; gkillas2018evt]), prob. de ruina.
+- Candidatas y fallos típicos: esperanza neta+IC (puede omitir colas), Sharpe/Sortino (frágil con dependencia; base del DSR), log-growth (Kelly-consistente bajo probabilidades conocidas; hipersensible al error), MaxDD/Calmar (muestra única), ES+probabilidad de liquidación (relevante pero difícil de estimar; Artzner aporta axiomas, no calibración), probabilidad de ruina.
 - Recomendación vigente (propuesta): reporte multi-criterio PREINSCRITO en G2; DSR/PBO como diagnósticos; drawdown y distancia de liquidación como restricciones; esperanza neta con IC como criterio primario de continuar/parar.
 
 ## 7. Riesgo y sizing
@@ -47,7 +47,7 @@
 
 ## 8. Baselines y benchmarks (O-10)
 
-Obligatorios en G5: FLAT permanente; LONG permanente CON funding pagado; la señal sin filtros. Benchmarks por exposición (no un índice único); factores cripto como vara de alfa incremental [liu2022commonrisk]. Controles negativos: señal aleatorizada y datos sintéticos sin señal (el pipeline no debe "encontrar" nada).
+Propuestos para ratificación en G2 y, si se ratifican, obligatorios en G5: FLAT; LONG con funding; señal sin filtros. Benchmarks por exposición; factores cripto de Liu et al. como referencia histórica que exige reconstrucción point-in-time y short viable, no vara automática de “alpha”. Controles negativos: señal aleatorizada y datos sintéticos sin señal.
 
 ## 9. Golden datasets (G3, previo a todo backtest)
 

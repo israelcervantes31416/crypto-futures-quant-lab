@@ -38,11 +38,11 @@
 | Fuente | Resultado relevante | Decisión relacionada | Documento | Módulo futuro | Prueba futura | Estado |
 |---|---|---|---|---|---|---|
 | He et al. [@he2024perpetual] | pricing sin arbitraje del perpetuo y anclaje por funding | D-16 abierta; O-14 | 03 §H; due diligence §1 | `costs` (funding), `LiquidationModel` | conciliación de funding aplicado vs histórico oficial | P1; arXiv descargado |
-| Schmeling et al. [@schmeling2023cryptocarry] | carry de funding/basis y margin spirals | O-06 (familia carry); O-16 (funding stress) | 03 §H; estrategia §2 | `strategy_candidate`, `risk` | réplica del carry neto de costos; estrés de funding | P1; BIS WP descargado |
-| Liu y Tsyvinski [@liu2021risks] | momentum temporal en cripto | O-06/O-07 (familia primaria) | 03 §H; estrategia §2 | `strategy_candidate` | réplica sin leakage, neta de funding/fees | P1; preprint pendiente de descarga manual |
-| Liu, Tsyvinski y Wu [@liu2022commonrisk] | factores cripto (mercado/tamaño/momentum) | O-10/O-11 (benchmarks) | 03 §H | `benchmark`, `reporting` | atribución contra factores antes de declarar alfa | P1; preprint pendiente |
+| Schmeling et al. [@schmeling2023cryptocarry] | basis/carry de futuros con vencimiento, límites de arbitraje y margin spirals; no funding perpetuo directo | O-06 (familia carry); O-16 (stress) | 03 §H; dossier C7 | `strategy_candidate`, `risk` | separar basis de vencimiento y funding; estrés de margen | P1; cuerpo del BIS WP leído completo |
+| Liu y Tsyvinski [@liu2021risks] | momentum temporal spot histórico, sensible al bootstrap | O-06/O-07 | 03 §H; dossier C2 | `strategy_candidate` | réplica reciente sin leakage, neta de funding/fees | P1; NBER WP oficial con nota dirigida |
+| Liu, Tsyvinski y Wu [@liu2022commonrisk] | factores spot históricos y restricciones de shorting | O-10/O-11 | 03 §H | `benchmark`, `reporting` | atribución point-in-time y sensibilidad a short viable | P1; working paper Yale con nota dirigida |
 | Soska et al. [@soska2021bitmex] | distribución de apalancamiento y pérdidas por liquidación | O-16; D-16 | 03 §H | `LiquidationModel`, `LeveragePolicy` | escenarios de liquidación contra evidencia empírica | P1; ACM open, descarga manual |
-| Gkillas y Katsiampa [@gkillas2018evt] | colas extremas no gaussianas | O-16 (liquidation distance) | 03 §H; leverage policy §4 | `risk` | distancia de liquidación calibrada a percentiles empíricos | P2; restringido |
+| Gkillas y Katsiampa [@gkillas2018evt] | fuente candidata sobre EVT; contenido no consultado | O-16 | 03 §H | `risk` | ninguna hasta obtener texto legal | P2; metadatos/abstract solamente |
 | Scaillet et al. [@scaillet2020jumps] | saltos agrupados predichos por order flow | O-09 (límites intradía) | 03 §H; estrategia §1 | `risk`, `execution_sim` | estrés de gaps/saltos en golden datasets | P2; arXiv descargado |
 | BIS [@bis2023cryptoecosystem] / FSB [@fsb2025thematicreview] / IOSCO [@iosco2023recommendations; @iosco2025thematic] | estructura de mercado y estado regulatorio | D-17 (verificación por venue) | 03 §H; due diligence §2 | `market_due_diligence` | revalidación fechada antes de G7/G9 | P2; BIS/FSB descargados, IOSCO manual |
 

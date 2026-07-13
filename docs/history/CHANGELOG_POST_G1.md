@@ -1,5 +1,14 @@
 # Changelog — post-G1: auditoría bibliográfica fusionada y consolidación experta
 
+## 2026-07-13 · Auditoría independiente y cierre de lectura prioritaria
+
+- Se verificaron los commits `3eae7f7` y `07d6ab8`: no agregan binarios privados ni alteran D-20/D-21/D-22; el validador de la rama no debilitó controles, solo incorporó estructura esperada y excluyó el respaldo inmutable.
+- Se obtuvieron legalmente Liu–Tsyvinski desde NBER y Liu–Tsyvinski–Wu desde Yale; ambos PDF, igual que todos los materiales locales, permanecen ignorados. Se registraron URL, tamaño, SHA-256 y notas dirigidas.
+- Se añadieron 12 notas manuales: Liu×2, He, Schmeling, Hull, Moreira, Artzner, Kelly, Harvey, RiskMetrics, Qin y BIS 2023. Solo se declara `COMPLETE_ARTICLE` cuando corresponde; Hull no tiene capítulos completos.
+- Correcciones adversariales: Schmeling trata principalmente basis de futuros con vencimiento, no funding perpetuo; Gkillas permanece metadata-only; Gregory/Diebold fallaron extracción normal; Hull no es autoridad de perpetuos y su procedencia local sigue pendiente.
+- Se corrigieron estados obsoletos post-G1 en README/resumen, bibliografía, trazabilidad, ledger, dossier, playbook y brief. G2 queda **NO LISTO** hasta verificación Binance-MX/fallback explícito y plantilla de preinscripción; no se abrió el gate.
+- El intento de validar `main` antes de su push falló porque su validador anterior inspecciona el respaldo `_pre_expert_consolidation_...`; no se tocó el respaldo y no se forzó el push.
+
 ## 2026-07-12 · Merge de `bibliografia/manual-audit` (Operación A)
 
 - Revisión completa del diff (9 archivos de texto, +291/-0), manifests (20/20 hashes, sin SHA duplicados, inbox limpio), sin binarios privados en el índice; validación PASS.

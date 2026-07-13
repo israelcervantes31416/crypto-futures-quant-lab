@@ -10,6 +10,11 @@
 - **Cederburg et al. (2020):** versión editorial (JFE 138(1):95–117) descargada de la página del coautor Yan en Lehigh (`https://www.lehigh.edu/~xuy219/research/COWY.pdf`).
 - **Ledoit y Wolf (2004):** copia de autor localizada y verificada en el servidor de la Universidad de Zúrich (`https://www.econ.uzh.ch/dam/jcr:ffffffff-961c-1dd9-ffff-ffffb4762fbf/honey.pdf`); la descarga automatizada agotó el tiempo de espera — basta descargarla manualmente desde el navegador (P2, no urgente).
 
+**Resueltas el 2026-07-13:**
+
+- **Liu y Tsyvinski, *Risks and Returns of Cryptocurrency*:** NBER WP 24877 descargado desde NBER, SHA-256 y nota manual registrados.
+- **Liu, Tsyvinski y Wu, *Common Risk Factors in Cryptocurrency*:** working paper descargado desde Yale Economics, SHA-256 y nota manual registrados.
+
 ## P0 - bloqueantes metodológicos
 
 ### Tsay - *Analysis of Financial Time Series*, 3rd ed.

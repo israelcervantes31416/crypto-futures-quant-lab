@@ -14,7 +14,7 @@
 - [DECISIÓN] El alcance vigente se limita a investigación, backtesting, simulación y testnet/paper/shadow. La producción es un objetivo estratégico posterior condicionado a un gate independiente con mandato explícito (D-19).
 - [DECISIÓN] El uso de dinero real está bloqueado en la fase actual.
 - [DECISIÓN] Esta fase solo entrega investigación, bibliografía, decisiones, due diligence y arquitectura conceptual. No implementa bot, exchange adapters, órdenes, ejecución ni estrategias productivas.
-- [DECISIÓN] Restricciones declaradas: jurisdicción México (verificación por venue con fuentes oficiales fechadas, D-17); presupuesto ≤ 1,000 MXN/mes para datos/herramientas con libros aparte (D-18); dedicación ≈ 40 h/semana (D-19). Subtipo de contrato, venue, datos, frecuencia y estrategia siguen abiertos (O-20, O-18, O-09, O-06).
+- [DECISIÓN] Restricciones declaradas: jurisdicción México (verificación por venue con fuentes oficiales fechadas, D-17); presupuesto ≤ 1,000 MXN/mes para datos/herramientas con libros aparte (D-18); dedicación ≈ 40 h/semana (D-19). Contrato, venue/datos y frecuencia están ratificados (D-20/D-21/D-22); hipótesis, universo y protocolo continúan abiertos para G2 (O-06…O-14).
 
 ## Estado actual
 
@@ -72,4 +72,4 @@ El flujo previsto es: formular una hipótesis falsable; verificar disponibilidad
 
 ## Próximo gate
 
-[PENDIENTE DE RATIFICACIÓN] Próximo gate (G1): ratificar subtipo de contrato, venue/datos y frecuencia (O-20/O-18/O-09) usando las matrices de `docs/research/`; después una sola hipótesis candidata y preinscripción del protocolo. El roadmap completo por gates está en `docs/roadmaps/ROADMAP.md`. No debe comenzar la implementación de trading antes de G1, y ningún componente operativo antes de sus gates respectivos.
+[PENDIENTE DE RATIFICACIÓN] Próximo gate (G2, todavía no abierto): seleccionar una sola hipótesis candidata, universo point-in-time y protocolo falsable (O-06…O-14) cuando se cumpla el criterio de `docs/knowledge/G2_READINESS_BRIEF.md`. El roadmap completo está en `docs/roadmaps/ROADMAP.md`; ningún componente puede adelantarse a su gate.
