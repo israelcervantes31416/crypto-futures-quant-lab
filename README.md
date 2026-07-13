@@ -1,6 +1,6 @@
 # Trading cuantitativo de futuros de criptomonedas — expediente de investigación
 
-**Versión activa:** investigación v1.2 + Gate G1 ratificado en rama (2026-07-12) — derivados/futuros de criptomonedas; contrato, venue/datos y frecuencia decididos.
+**Versión activa:** investigación post-G1 (2026-07-13) — derivados/futuros de criptomonedas; contrato, venue/datos y frecuencia ratificados.
 **Propósito de este archivo:** mapa operativo. El resumen vive en [01_EXECUTIVE_SUMMARY.md](01_EXECUTIVE_SUMMARY.md).
 
 ## Qué es
@@ -36,9 +36,9 @@ Trading/
 
 | Tema | Documento |
 |---|---|
-| Decisiones (ADR D-01…D-19) | [02_DECISIONS.md](02_DECISIONS.md) |
+| Decisiones (ADR D-01…D-22) | [02_DECISIONS.md](02_DECISIONS.md) |
 | Preguntas abiertas (O-xx) | [04_OPEN_DECISIONS.md](04_OPEN_DECISIONS.md) |
-| Bibliografía anotada (52 refs) | [03_BIBLIOGRAPHY.md](03_BIBLIOGRAPHY.md) + [references.bib](references.bib) |
+| Bibliografía anotada (53 refs) | [03_BIBLIOGRAPHY.md](03_BIBLIOGRAPHY.md) + [references.bib](references.bib) |
 | Due diligence contratos/exchanges/datos | [docs/research/CRYPTO_FUTURES_DUE_DILIGENCE.md](docs/research/CRYPTO_FUTURES_DUE_DILIGENCE.md) |
 | Frecuencia/estrategia/función objetivo (propuesta MVP) | [docs/research/MVP_STRATEGY_AND_FREQUENCY.md](docs/research/MVP_STRATEGY_AND_FREQUENCY.md) |
 | Blueprint del sistema (21 componentes) | [docs/architecture/SYSTEM_BLUEPRINT.md](docs/architecture/SYSTEM_BLUEPRINT.md) |
@@ -53,7 +53,7 @@ Trading/
 
 ## Orden de lectura
 
-- **Usuario:** `01` → `04` (ratificar G1: O-20/O-18/O-09) → due diligence → estrategia/frecuencia → roadmap.
+- **Usuario:** `01` → `04` (decisiones abiertas de G2) → brief G2 → roadmap.
 - **Codex (implementación futura):** handoff v1.2 → `02` → blueprint → cost model → roadmap G3–G4.
 - **Revisor externo:** `01` → docs/audit/ (v1 → v1.1 → v1.2) → `03` → validación.
 
@@ -66,4 +66,4 @@ python .\bibliografia\validate_research.py
 
 ## Próximo gate
 
-**G2 — Hipótesis, universo y protocolo falsable** (O-06/O-07/O-08). Criterio de apertura y pendientes del usuario: [docs/knowledge/G2_READINESS_BRIEF.md](docs/knowledge/G2_READINESS_BRIEF.md) — falta descargar Liu×2 (SSRN, manual) y confirmar Binance-MX (condición D-21). Roadmap completo: [docs/roadmaps/ROADMAP.md](docs/roadmaps/ROADMAP.md).
+**G2 — Hipótesis, universo y protocolo falsable** (O-06/O-07/O-08). Criterio de apertura y pendientes: [docs/knowledge/G2_READINESS_BRIEF.md](docs/knowledge/G2_READINESS_BRIEF.md) — Liu×2 ya tiene copia legal y nota; siguen pendientes la verificación Binance-MX (condición D-21) y una plantilla de preinscripción aún inexistente. Roadmap completo: [docs/roadmaps/ROADMAP.md](docs/roadmaps/ROADMAP.md).
