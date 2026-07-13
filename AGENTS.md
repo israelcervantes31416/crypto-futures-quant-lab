@@ -1,6 +1,6 @@
 # AGENTS.md — contexto operativo para agentes (Claude Code, Codex y futuros)
 
-**Actualizado:** 2026-07-13 (post-G1; G1 cerrado y ratificado; publicación remota de la consolidación pendiente). Este archivo es el punto de entrada de cualquier agente. Léelo completo antes de actuar.
+**Actualizado:** 2026-07-13 (post-G1; G1 cerrado y ratificado). Este archivo es el punto de entrada de cualquier agente. Léelo completo antes de actuar.
 
 ## 1. Qué es este proyecto
 
