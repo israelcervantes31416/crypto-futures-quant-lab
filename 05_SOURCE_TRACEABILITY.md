@@ -46,6 +46,12 @@
 | Scaillet et al. [@scaillet2020jumps] | saltos agrupados predichos por order flow | O-09 (límites intradía) | 03 §H; estrategia §1 | `risk`, `execution_sim` | estrés de gaps/saltos en golden datasets | P2; arXiv descargado |
 | BIS [@bis2023cryptoecosystem] / FSB [@fsb2025thematicreview] / IOSCO [@iosco2023recommendations; @iosco2025thematic] | estructura de mercado y estado regulatorio | D-17 (verificación por venue) | 03 §H; due diligence §2 | `market_due_diligence` | revalidación fechada antes de G7/G9 | P2; BIS/FSB descargados, IOSCO manual |
 
+## Fuentes aportadas por el usuario (auditoría 2026-07-12)
+
+| Fuente | Resultado relevante | Decisión relacionada | Documento | Módulo futuro | Prueba futura | Estado |
+|---|---|---|---|---|---|---|
+| Hull, 9.ª ed. [@hull2015options] | mecánica de futuros, margen y valuación (contexto formativo, no autoridad sobre perpetuos) | D-20 (contexto), G2 | 03 §H | `market_due_diligence`, formación | ninguna directa; lectura previa a G2 | P1; ejemplar local (procedencia por confirmar) |
+
 ## Reglas de uso
 
 - [DECISIÓN] Cada implementación futura deberá enlazar requisitos y pruebas a una fila de esta tabla o a una decisión explícitamente nueva.
