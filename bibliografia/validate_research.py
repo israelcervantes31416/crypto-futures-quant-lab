@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASELINE = ROOT / "_baseline_original_20260711_111802"
-EXCLUDED_PREFIXES = ("_baseline_original", "_pre_claude_review", "_archive_deprecated", "_pre_v12_cleanup", ".claude")
+EXCLUDED_PREFIXES = ("_baseline_original", "_pre_claude_review", "_archive_deprecated", "_pre_v12_cleanup", "_pre_expert_consolidation", ".claude")
 
 
 def is_active(path: Path) -> bool:
@@ -139,7 +139,7 @@ def main() -> int:
     # --- v1.2: root hygiene ---
     root_md = sorted(p.name for p in ROOT.glob("*.md"))
     expected_root = ["01_EXECUTIVE_SUMMARY.md", "02_DECISIONS.md", "03_BIBLIOGRAPHY.md",
-                     "04_OPEN_DECISIONS.md", "05_SOURCE_TRACEABILITY.md", "README.md"]
+                     "04_OPEN_DECISIONS.md", "05_SOURCE_TRACEABILITY.md", "AGENTS.md", "README.md"]
     check(root_md == expected_root, f"unexpected root markdown set: {root_md}", failures)
     for cfg in (".gitignore", ".gitattributes"):
         check((ROOT / cfg).exists(), f"missing {cfg}", failures)
@@ -161,7 +161,14 @@ def main() -> int:
         "docs/audit/v1/00_AUDIT_REPORT.md",
         "docs/audit/v1_1/06_CLAUDE_REVIEW_REPORT.md",
         "docs/history/CHANGELOG_RESEARCH_V1.md",
+        "AGENTS.md",
+        "docs/knowledge/QUANT_CRYPTO_FUTURES_DOMAIN_DOSSIER.md",
+        "docs/knowledge/QUANT_RESEARCH_METHODS_PLAYBOOK.md",
+        "docs/knowledge/READING_LEDGER.md",
+        "docs/knowledge/G2_READINESS_BRIEF.md",
     ]
+    manual_notes = list((ROOT / "bibliografia" / "notes" / "manual").glob("*.md"))
+    check(len(manual_notes) >= 4, f"expected >=4 manual notes, found {len(manual_notes)}", failures)
     for rel in expected_files:
         check((ROOT / rel).exists(), f"missing expected file: {rel}", failures)
 

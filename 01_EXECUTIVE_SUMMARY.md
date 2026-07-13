@@ -1,6 +1,6 @@
 # Resumen ejecutivo
 
-**Versión:** investigación v1.2 — dirección ratificada: futuros de criptomonedas; expediente preparado para primer commit  
+**Versión:** post-G1 — G0 y G1 cerrados (contrato, venue/datos y frecuencia ratificados); expediente consolidado para G2  
 **Fecha de corte:** 2026-07-12  
 **Estado:** base documental consolidada, auditada (v1.1) y reconciliada con las decisiones humanas del 2026-07-12; diseño empírico concreto pendiente de ratificación por gates. Auditorías: `docs/audit/`. Due diligence de mercado: `docs/research/`.
 
