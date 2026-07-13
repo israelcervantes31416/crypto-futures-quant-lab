@@ -9,7 +9,7 @@ Fase de investigación previa a un sistema profesional de trading cuantitativo d
 
 ## Estado en una línea
 
-**G0 y G1 cerrados** (tags `v1.2` y `g1-ratified` en `main`; auditoría bibliográfica manual fusionada): contrato = **perpetuo lineal USDT (isolated)**, venue = **Binance condicionado** con fallback **OKX**, datos oficiales gratuitos con auditoría cruzada, frecuencia = **4h + daily**. **Nada de trading implementado; dinero real y live trading prohibidos; producción condicionada a G9/G10.**
+**G0 cerrado; G1 cerrado y ratificado** (tags locales `v1.2` y `g1-ratified`; consolidación post-G1 pendiente de publicación remota): contrato = **perpetuo lineal USDT (isolated)**, venue = **Binance condicionado** con fallback **OKX**, datos oficiales gratuitos con auditoría cruzada, frecuencia = **4h + daily**. `origin/main` aún no contiene la consolidación local. **Nada de trading implementado; dinero real y live trading prohibidos; producción condicionada a G9/G10.**
 
 - **Ratificado:** D-01…D-07, D-14 (principios); D-15 clase de activo; D-17 México; D-18 presupuesto; D-19 dedicación/producción condicionada; **D-20 contrato, D-21 venue/datos (condición activa: verificación manual Binance-MX), D-22 frecuencia** — [docs/decisions/G1_RATIFICATION_TEMPLATE.md](docs/decisions/G1_RATIFICATION_TEMPLATE.md). Registro: [02_DECISIONS.md](02_DECISIONS.md).
 - **Abierto (11 preguntas):** hipótesis y universo (O-06/O-07/O-08) y protocolo (O-10…O-14) — Gate G2; capital/límites/apalancamiento numérico (O-15/O-16) y fallos (O-17) — G4+. Registro: [04_OPEN_DECISIONS.md](04_OPEN_DECISIONS.md).
@@ -28,7 +28,7 @@ Trading/
 │   ├── research/ (CRYPTO_FUTURES_DUE_DILIGENCE, MVP_STRATEGY_AND_FREQUENCY, propuestas v1.1)
 │   ├── roadmaps/ROADMAP.md (G0–G10) · handoffs/ · history/ (changelogs)
 │   └── source_material/ (2 PDF originales del usuario)
-├── bibliografia/ (manifest 25 descargas · notes/ 6 P0 · REDISTRIBUTION_POLICY · user_provided/inbox/)
+├── bibliografia/ (manifest 27 descargas · notes/ 6 P0 · REDISTRIBUTION_POLICY · user_provided/inbox/)
 └── _baseline_original_* · _pre_claude_review_* · _archive_deprecated_* · _pre_v12_cleanup_*  (respaldos inmutables, fuera de Git)
 ```
 
@@ -61,9 +61,10 @@ Trading/
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'
-python .\bibliografia\validate_research.py
+python .\bibliografia\validate_research.py --mode repo
+python .\bibliografia\validate_research.py --mode local-full
 ```
 
 ## Próximo gate
 
-**G2 — Hipótesis, universo y protocolo falsable** (O-06/O-07/O-08). Criterio de apertura y pendientes: [docs/knowledge/G2_READINESS_BRIEF.md](docs/knowledge/G2_READINESS_BRIEF.md) — Liu×2 ya tiene copia legal y nota; siguen pendientes la verificación Binance-MX (condición D-21) y una plantilla de preinscripción aún inexistente. Roadmap completo: [docs/roadmaps/ROADMAP.md](docs/roadmaps/ROADMAP.md).
+**G2 — NO LISTO / NO ABIERTO.** Hipótesis, universo y protocolo falsable (O-06/O-07/O-08). Criterio de apertura y pendientes: [docs/knowledge/G2_READINESS_BRIEF.md](docs/knowledge/G2_READINESS_BRIEF.md) — Liu×2 ya tiene copia legal y nota; siguen pendientes la verificación Binance-MX (condición D-21) y una plantilla de preinscripción aún inexistente. Roadmap completo: [docs/roadmaps/ROADMAP.md](docs/roadmaps/ROADMAP.md).

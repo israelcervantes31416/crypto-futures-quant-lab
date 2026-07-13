@@ -1,5 +1,11 @@
 # Changelog — post-G1: auditoría bibliográfica fusionada y consolidación experta
 
+## 2026-07-13 · Reconciliación final y validador de dos modos
+
+- Se normalizó el estado como **G1 cerrado y ratificado**, distinguiendo el historial local de la publicación todavía pendiente en `origin/main`.
+- D-08/D-10 quedan preservadas como texto histórico no vigente; D-15/D-20/D-21/D-22 y O-06…O-14 son las referencias actuales. FX queda como contexto no prioritario.
+- El validador incorpora modos `repo` (reproducible desde clon limpio) y `local-full` (hashes/tamaños/materiales y respaldos locales), estados PASS/PASS WITH WARNINGS/FAIL y controles de notas, ledger, enlaces, frases obsoletas, secretos, endpoints y binarios rastreados.
+
 ## 2026-07-13 · Auditoría independiente y cierre de lectura prioritaria
 
 - Se verificaron los commits `3eae7f7` y `07d6ab8`: no agregan binarios privados ni alteran D-20/D-21/D-22; el validador de la rama no debilitó controles, solo incorporó estructura esperada y excluyó el respaldo inmutable.
@@ -25,7 +31,7 @@
 - Los 5 lotes de lectura fueron interrumpidos por el límite de sesión de la cuenta (reset 11:40 pm): qin/bis2023 leídos sin nota; hull caps. 1–2 parcial; resto PARTIAL. Cobertura honesta y plan de reanudación en `READING_LEDGER.md` §2–§4. **Ninguna lectura está exagerada.**
 
 ### Reconciliación documental post-G1
-- `02_DECISIONS.md`: D-20/D-21/D-22 ahora dicen "fusionado a main"; `03_BIBLIOGRAPHY.md` ya no muestra versión v1.1 (encabezado post-G1, 53 entradas); `05_SOURCE_TRACEABILITY.md` refleja G1 ratificado; `01`, `README.md`, `ROADMAP` (G0/G1 CERRADOS), `MVP_STRATEGY_AND_FREQUENCY` (O-09 resuelta), `CRYPTO_FUTURES_DUE_DILIGENCE` (estado G1 cerrado), `G1_RATIFICATION_TEMPLATE` (fusionado), handoff v1.2 (nota).
+- `02_DECISIONS.md` registró entonces el cierre local de D-20/D-21/D-22; `03_BIBLIOGRAPHY.md` dejó atrás la versión v1.1 (encabezado post-G1, 53 entradas); `05_SOURCE_TRACEABILITY.md` reflejó G1 ratificado; `01`, `README.md`, `ROADMAP` (G0/G1 CERRADOS), `MVP_STRATEGY_AND_FREQUENCY` (O-09 resuelta), `CRYPTO_FUTURES_DUE_DILIGENCE` (estado G1 cerrado), `G1_RATIFICATION_TEMPLATE` (cierre local), handoff v1.2 (nota). La publicación remota seguía pendiente.
 - Respaldo local ignorado `_pre_expert_consolidation_20260712_193709/` (46 archivos + manifest SHA-256 con estado de versionado).
 - Validador extendido: AGENTS.md + 4 docs de conocimiento + ≥4 notas manuales esperados; raíz incluye AGENTS.md; nuevo prefijo de respaldo excluido.
 
