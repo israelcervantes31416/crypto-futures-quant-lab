@@ -406,6 +406,12 @@ Incorporadas el 2026-07-12 tras la ratificación de la clase de activo (D-15); m
 - **IOSCO (2023)** [@iosco2023recommendations] y **IOSCO (2025)** [@iosco2025thematic] — P2; URLs oficiales (el sitio devuelve 403 a clientes automatizados; descarga manual pendiente). Integridad de mercado y estado regulatorio por jurisdicción.
 - **FSB (2025)** [@fsb2025thematicreview] — P2; oficial descargado. Fragmentación regulatoria; contexto para D-17. PARCIAL.
 
+### Libros aportados por el usuario (auditoría 2026-07-12)
+
+- **Hull (2015), *Options, Futures, and Other Derivatives*, 9.ª ed.** [@hull2015options] — **P1**; texto canónico de futuros/derivados (mecánica de futuros, margen, pricing, hedging): contexto formativo directo para G2 sobre el contrato ratificado en D-20. Ejemplar local del usuario (`user_provided/accepted_p1/`, local-only, nunca versionado); metadatos verificados contra la página legal del ejemplar (ISBN 978-0-13-345631-8, © 2015 Pearson). **Procedencia del PDF pendiente de confirmación por el usuario**; la cita es válida con independencia del ejemplar. No es autoridad sobre perpetuos cripto (eso viene de [@he2024perpetual; @alexander2020bitmex] y docs oficiales de venues).
+- **Aceptadas P2 (locales, aún NO canónicas; entrarán aquí cuando se usen):** Pascucci–Runggaldier 2012 (Springer, DOI 10.1007/978-88-470-2538-7), Rosazza Gianin–Sgarra 2013 (DOI 10.1007/978-3-319-01357-2; apoyo a O-16), Petters–Dong 2016 (DOI 10.1007/978-1-4939-3783-7), Brzeźniak–Zastawniak 1999 (DOI 10.1007/978-1-4471-0533-6). Registro completo: `bibliografia/user_provided/manifests/manual_bibliography_manifest.csv`.
+- **No evidencia:** el material práctico/secundario/rechazado del inbox (chartismo, cursos, motivacional) queda clasificado en `user_provided/` y **no puede citarse como fundamento** — detalle en `docs/audit/bibliography_manual/MANUAL_BIBLIOGRAPHY_AUDIT_REPORT.md`.
+
 ### Flujo para libros recomendados al usuario
 
 Los libros que lleguen de grupos/videos NO se aceptan por recomendación: se depositan en `bibliografia/user_provided/inbox/` y se auditan según su README (edición/ISBN/autor/editorial, sesgos comerciales, contenido original vs fuentes académicas, prioridad, conservar/rechazar). Solo tras esa auditoría entran aquí, al BibTeX y al manifest.

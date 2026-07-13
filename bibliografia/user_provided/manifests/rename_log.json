@@ -1,0 +1,122 @@
+[
+ {
+  "original_path": "inbox/John C. Hull - Options, Futures, and Other Derivatives (2014, Prentice Hall) (1).pdf",
+  "new_path": "accepted_p1/Hull_2015_OptionsFuturesOtherDerivatives_9ed.pdf",
+  "sha256": "7FECA358324F69BFDC5DCB18F8A2299E05311964E5C38EA45637BE5DD5370445",
+  "verified": true
+ },
+ {
+  "original_path": "inbox/Financial Mathematics.pdf",
+  "new_path": "accepted_p2/Pascucci_Runggaldier_2012_FinancialMathematics_MultiPeriodModels.pdf",
+  "sha256": "BF1AA400CC2A1ADEC191F2D310E7777EB42CD4ED2CBC9B7C341FB36DF1A23A69",
+  "verified": true
+ },
+ {
+  "original_path": "inbox/Mathematical Finance-Theory Review and Exercises.pdf",
+  "new_path": "accepted_p2/RosazzaGianin_Sgarra_2013_MathematicalFinance_TheoryReviewExercises.pdf",
+  "sha256": "98B0595D8125937C8664BFE4525E14859A503E8F75A77EE102D90AFB36D84708",
+  "verified": true
+ },
+ {
+  "original_path": "inbox/SpringerMathFinancial.pdf",
+  "new_path": "accepted_p2/Petters_Dong_2016_IntroMathematicalFinanceApplications.pdf",
+  "sha256": "7C30189DBDBC25935E76A037D1B27B0A7FFC7B7236E3AE6437304EAE5942B803",
+  "verified": true
+ },
+ {
+  "original_path": "inbox/Springer - Basic Stochastic Processes.pdf",
+  "new_path": "accepted_p2/Brzezniak_Zastawniak_1999_BasicStochasticProcesses.pdf",
+  "sha256": "E6E74FFD674A2049F67F0991111E3899E4AF30F43A0EB6BF8F1D96DF9136A35B",
+  "verified": true
+ },
+ {
+  "original_path": "inbox/Econometrics & Machine Learning.pdf",
+  "new_path": "practical/Flachaire_2021_EconometricsMachineLearning_Practical.pdf",
+  "sha256": "C6D48279F025F2D16CD517F92A32781ED88AEE922289CE2F5846AA54D8BEFB39",
+  "verified": true
+ },
+ {
+  "original_path": "inbox/Analisis_tecnico_de_los_mercados_financier_-_John_J_Murphy.pdf",
+  "new_path": "secondary_context/Murphy_AnalisisTecnicoMercadosFinancieros_ES.pdf",
+  "sha256": "FFE85F34B752CC87CE3A9F3A29F964D553FB2EE4BD02D514FE8B0F8196D43862",
+  "verified": true
+ },
+ {
+  "original_path": "inbox/Procesos de Ramificación.pdf",
+  "new_path": "secondary_context/Anon_ProcesosRamificacion_Notas.pdf",
+  "sha256": "CE583E7DC5F3AD73FA3010D8C4A3A9DC6A8100F5293D84D2C6CCA13B537FFD65",
+  "verified": true
+ },
+ {
+  "original_path": "inbox/Stock Price Predictions using a Geometric.pdf",
+  "new_path": "secondary_context/UppsalaUUDM_2018_StockPricePredictionsGBM_Tesis.pdf",
+  "sha256": "7C62CA43D681F83473DC3F4E72050D4B863D0DA86F90C3B72A66248A51659A77",
+  "verified": true
+ },
+ {
+  "original_path": "inbox/Teoría de la subasta.docx",
+  "new_path": "secondary_context/Anon_TeoriaDeLaSubasta_ApuntesCurso.docx",
+  "sha256": "520A8183BCD648AD36383BB1FC493F4808C88BA6A6E1AFD2FE7C0346356EA283",
+  "verified": true
+ },
+ {
+  "original_path": "inbox/John C. Hull - Fundamentals of Futures and Options Markets, Sixth Edition  -Prentice Hall (2007).pdf",
+  "new_path": "duplicates/Hull_2007_FundamentalsFuturesOptionsMarkets_6ed.pdf",
+  "sha256": "DF57534AA3759D3DAF55B952F1AA8AE4372E2B9F369EC43EFF2FDF32A2AD2475",
+  "verified": true
+ },
+ {
+  "original_path": "inbox/Manual De Chartismo.pdf",
+  "new_path": "rejected/Gallofre_ManualDeChartismo_Comercial.pdf",
+  "sha256": "74CAE4BF0FEC311671EBFBE2732068B883C2B5D545EFCE760CE137DAD4DD5807",
+  "verified": true
+ },
+ {
+  "original_path": "inbox/Soportes y Resistencias.pdf",
+  "new_path": "rejected/Anon_SoportesYResistencias_Forex.pdf",
+  "sha256": "EC4705E35DB5F52A84B4BA4035AAE8BF419E3E14C88475CE296D159D380FB213",
+  "verified": true
+ },
+ {
+  "original_path": "inbox/Trading en la zona.pdf",
+  "new_path": "rejected/Douglas_TradingEnLaZona_ES.pdf",
+  "sha256": "D19099D57EE6B6476ACA504AD5C4A3DA3CB51F4D0C5E21D768C4BE2AA14D9D3F",
+  "verified": true
+ },
+ {
+  "original_path": "inbox/Forecasting Nestle Stock Price by using Brownian Motion Model during Pandemic Covid-19.pdf",
+  "new_path": "rejected/MJoSHT_2021_ForecastingNestleGBM.pdf",
+  "sha256": "18CB4E23EDDC77C397EF5BC77FCFA5E2FF2150CB69F2415E3EC1306E9B5FE146",
+  "verified": true
+ },
+ {
+  "original_path": "inbox/Mathematics of investment.pdf",
+  "new_path": "rejected/Anon_MathematicsOfInvestment_Escaneado.pdf",
+  "sha256": "958935810D6ECC0C72E36D66B8517D407350C89A2E983DEC72FC9717DC3B0AD8",
+  "verified": true
+ },
+ {
+  "original_path": "inbox/The Theory of Interest (Third Edition).pdf",
+  "new_path": "pending_identification/TheoryOfInterest_3ed_PorIdentificar.pdf",
+  "sha256": "822C3DC9A84FD6944EB6EFAF338088F94E3A71216674D752B1391B001865BF62",
+  "verified": true
+ },
+ {
+  "original_path": "inbox/Liquidez.pdf",
+  "new_path": "non_bibliographic/courses/Course_SinIdentificar_Liquidez_Modulo2.pdf",
+  "sha256": "4BB71181F5B2042B795ACA3AC529A8E420151F4F29A32DB4756145D71ABE7B1C",
+  "verified": true
+ },
+ {
+  "original_path": "inbox/IMG_20220127_142638_830.jpg",
+  "new_path": "non_bibliographic/courses/Course_EaglesEyes_2022_Temario.jpg",
+  "sha256": "7116BD2860C47E4C1E43191283FE76B89B09C2A2E0ED8BC05C359216D3DC4812",
+  "verified": true
+ },
+ {
+  "original_path": "inbox/Screenshot_2022-06-16-18-16-36-146_org.telegram.messenger.jpg",
+  "new_path": "non_bibliographic/courses/Course_CryptoNova_2022_TemarioTelegram.jpg",
+  "sha256": "73D85B55777F6EB33923F8811ECDD07A98903F8CF569A89B7F962650F05D8F16",
+  "verified": true
+ }
+]
