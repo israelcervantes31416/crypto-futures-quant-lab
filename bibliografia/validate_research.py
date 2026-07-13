@@ -156,6 +156,8 @@ def main() -> int:
         "docs/roadmaps/ROADMAP.md",
         "bibliografia/REDISTRIBUTION_POLICY.md",
         "bibliografia/user_provided/inbox/README.md",
+        "bibliografia/user_provided/manifests/manual_bibliography_manifest.csv",
+        "bibliografia/user_provided/manifests/rename_log.json",
         "docs/audit/v1/00_AUDIT_REPORT.md",
         "docs/audit/v1_1/06_CLAUDE_REVIEW_REPORT.md",
         "docs/history/CHANGELOG_RESEARCH_V1.md",
