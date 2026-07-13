@@ -310,7 +310,7 @@
 
 ## D-20 — Contrato del MVP: perpetuo lineal USDT-margined
 
-- **Estado:** RATIFICADA (en rama `gate/g1-market-contract-venue`; ver `docs/decisions/G1_RATIFICATION_TEMPLATE.md`)
+- **Estado:** RATIFICADA (G1 fusionado a `main`, tag `g1-ratified`; ver `docs/decisions/G1_RATIFICATION_TEMPLATE.md`)
 - **Fecha:** 2026-07-12
 - **Problema:** D-16 dejó abierto el subtipo de contrato (O-20): perpetuo/vencimiento, lineal/inverso, moneda y modo de margen.
 - **Alternativas:** perpetuo lineal USDT; perpetuo lineal USDC; perpetuo inverso coin-margined; futuro con vencimiento lineal; futuro con vencimiento inverso.
@@ -326,7 +326,7 @@
 
 ## D-21 — Venue y datos G1: Binance condicionado, OKX fallback
 
-- **Estado:** RATIFICADA (en rama; condición de verificación manual activa)
+- **Estado:** RATIFICADA (G1 fusionado a `main`; condición de verificación manual Binance-MX activa)
 - **Fecha:** 2026-07-12
 - **Problema:** O-18 exigía venue/API/datos verificados para un residente en México dentro del presupuesto D-18.
 - **Alternativas:** Binance, OKX, Bybit, Deribit, Kraken Futures, Bitget, Coinbase; proveedores de pago (Tardis/Kaiko/CoinAPI) vs datos oficiales gratuitos.
@@ -342,7 +342,7 @@
 
 ## D-22 — Frecuencia del MVP: 4h primaria, daily secundaria
 
-- **Estado:** RATIFICADA (en rama)
+- **Estado:** RATIFICADA (G1 fusionado a `main`)
 - **Fecha:** 2026-07-12
 - **Problema:** O-09 exigía elegir frecuencia ex ante (por datos/costos/operación), sin optimizarla sobre el histórico que después evaluará la estrategia.
 - **Alternativas:** daily, 4h, 1h, 15m, 5m, event-based/scalping.

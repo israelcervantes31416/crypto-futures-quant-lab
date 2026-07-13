@@ -1,6 +1,6 @@
 # Ratificación del Gate G1 — REGISTRADA
 
-**Estado:** **RATIFICADO EN RAMA G1** (pendiente de merge/PR a `main`, acción del usuario)
+**Estado:** **RATIFICADO Y FUSIONADO A MAIN** (merge `7957aa4`, tag `g1-ratified`)
 **Fecha:** 2026-07-12
 **Rama:** `gate/g1-market-contract-venue` · **Commit base del paquete:** `1e53fff` (sobre tag `v1.2`, `429516f`)
 **Usuario:** Israel Cervantes

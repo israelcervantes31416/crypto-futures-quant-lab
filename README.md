@@ -9,7 +9,7 @@ Fase de investigación previa a un sistema profesional de trading cuantitativo d
 
 ## Estado en una línea
 
-**G0 cerrado** (repo privado, `main` con tag `v1.2`) y **G1 ratificado en la rama `gate/g1-market-contract-venue`** (merge a `main` pendiente, decisión del usuario): contrato = **perpetuo lineal USDT (isolated)**, venue = **Binance condicionado** con fallback **OKX**, datos oficiales gratuitos con auditoría cruzada, frecuencia = **4h + daily**. **Nada de trading implementado; dinero real y live trading prohibidos; producción condicionada a G9/G10.**
+**G0 y G1 cerrados** (tags `v1.2` y `g1-ratified` en `main`; auditoría bibliográfica manual fusionada): contrato = **perpetuo lineal USDT (isolated)**, venue = **Binance condicionado** con fallback **OKX**, datos oficiales gratuitos con auditoría cruzada, frecuencia = **4h + daily**. **Nada de trading implementado; dinero real y live trading prohibidos; producción condicionada a G9/G10.**
 
 - **Ratificado:** D-01…D-07, D-14 (principios); D-15 clase de activo; D-17 México; D-18 presupuesto; D-19 dedicación/producción condicionada; **D-20 contrato, D-21 venue/datos (condición activa: verificación manual Binance-MX), D-22 frecuencia** — [docs/decisions/G1_RATIFICATION_TEMPLATE.md](docs/decisions/G1_RATIFICATION_TEMPLATE.md). Registro: [02_DECISIONS.md](02_DECISIONS.md).
 - **Abierto (11 preguntas):** hipótesis y universo (O-06/O-07/O-08) y protocolo (O-10…O-14) — Gate G2; capital/límites/apalancamiento numérico (O-15/O-16) y fallos (O-17) — G4+. Registro: [04_OPEN_DECISIONS.md](04_OPEN_DECISIONS.md).
@@ -45,6 +45,8 @@ Trading/
 | Apalancamiento y riesgo | [docs/architecture/LEVERAGE_AND_RISK_POLICY.md](docs/architecture/LEVERAGE_AND_RISK_POLICY.md) |
 | Modelo de costos | [docs/architecture/COST_MODEL_SPEC.md](docs/architecture/COST_MODEL_SPEC.md) |
 | Roadmap por gates | [docs/roadmaps/ROADMAP.md](docs/roadmaps/ROADMAP.md) |
+| Contexto para agentes | [AGENTS.md](AGENTS.md) |
+| Base de conocimiento (dossier, playbook, ledger de lectura, brief G2) | [docs/knowledge/](docs/knowledge/QUANT_CRYPTO_FUTURES_DOMAIN_DOSSIER.md) |
 | Política de redistribución bibliográfica | [bibliografia/REDISTRIBUTION_POLICY.md](bibliografia/REDISTRIBUTION_POLICY.md) |
 | Validación vigente | [docs/audit/v1_2/VALIDATION_REPORT_RESEARCH_V1_2.md](docs/audit/v1_2/VALIDATION_REPORT_RESEARCH_V1_2.md) |
 | Handoff vigente | [docs/handoffs/TRADING_RESEARCH_V1_2_HANDOFF.md](docs/handoffs/TRADING_RESEARCH_V1_2_HANDOFF.md) |
@@ -64,4 +66,4 @@ python .\bibliografia\validate_research.py
 
 ## Próximo gate
 
-**G2 — Hipótesis, universo y protocolo falsable** (O-06/O-07/O-08 sobre el contrato/venue/frecuencia ratificados en G1). Antes: el usuario decide el merge/PR de la rama G1 a `main` y completa la verificación manual de Binance-MX (condición de D-21). Roadmap completo: [docs/roadmaps/ROADMAP.md](docs/roadmaps/ROADMAP.md).
+**G2 — Hipótesis, universo y protocolo falsable** (O-06/O-07/O-08). Criterio de apertura y pendientes del usuario: [docs/knowledge/G2_READINESS_BRIEF.md](docs/knowledge/G2_READINESS_BRIEF.md) — falta descargar Liu×2 (SSRN, manual) y confirmar Binance-MX (condición D-21). Roadmap completo: [docs/roadmaps/ROADMAP.md](docs/roadmaps/ROADMAP.md).

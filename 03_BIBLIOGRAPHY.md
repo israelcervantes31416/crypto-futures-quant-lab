@@ -1,7 +1,7 @@
 # Bibliografía anotada y política de evidencia
 
-**Versión:** investigación v1.1 — revisión independiente de Claude Code  
-**Fecha de verificación:** 2026-07-11/12 (28 entradas v1 recomprobadas contra Crossref/editoriales; 1 corregida)  
+**Versión:** post-G1 (consolidación experta, 2026-07-12) — 53 entradas: 28 de v1 recomprobadas contra Crossref/editoriales (1 corregida), 23 de derivados cripto (v1.2), Politis 2003 y Hull 2015 (auditoría manual)  
+**Notas de lectura:** `bibliografia/notes/` (P0 v1) y `bibliografia/notes/manual/` (consolidación); cobertura real por fuente en `docs/knowledge/READING_LEDGER.md`  
 **Citas canónicas:** `references.bib`  
 **Procedencia de archivos:** `bibliografia/sources_manifest.csv`
 

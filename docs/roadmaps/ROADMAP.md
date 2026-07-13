@@ -8,7 +8,7 @@
 | Gate | Objetivo | Autoridad de cierre | Horas est. (rec.) |
 |---|---|---|---|
 | G0 | Expediente v1.2 congelado y primer commit | usuario | **CERRADO** (repo privado, tag `v1.2`) |
-| G1 | Contrato, venue/datos y frecuencia ratificados | usuario | **RATIFICADO EN RAMA** `gate/g1-market-contract-venue` (2026-07-12; D-20/D-21/D-22; merge pendiente) |
+| G1 | Contrato, venue/datos y frecuencia ratificados | usuario | **CERRADO** (2026-07-12; D-20/D-21/D-22; fusionado a `main`, tag `g1-ratified`) |
 | G2 | Hipótesis preinscrita y universo point-in-time | usuario | 20–30 |
 | G3 | Datos descargados/verificados + golden datasets + contratos temporales | Claude Code audita; usuario ratifica | 40–60 |
 | G4 | Backtester con costos/funding/liquidación verificado | auditoría adversarial | 60–90 |
