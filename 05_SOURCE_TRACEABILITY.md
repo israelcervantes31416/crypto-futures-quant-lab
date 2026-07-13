@@ -1,6 +1,6 @@
 # Trazabilidad de fuentes a pruebas futuras
 
-**Versión:** post-G1 (G1 cerrado y ratificado: D-20 contrato · D-21 venue/datos · D-22 frecuencia; publicación remota pendiente)
+**Versión:** post-G1 (G1 cerrado y ratificado: D-20 contrato · D-21 venue/datos · D-22 frecuencia)
 **Fecha de corte:** 2026-07-13
 **Convención:** una fuente sustenta un método o una cautela; no prueba que una estrategia futura funcione. Las fuentes cripto v1.2 completas están anotadas en `03_BIBLIOGRAPHY.md` §H; aquí se trazan las que ya sustentan decisiones o módulos.
 

@@ -1,6 +1,6 @@
 # Registro de decisiones cuantitativas y arquitectónicas
 
-**Versión:** post-G1 — G1 cerrado y ratificado; reconciliación final previa a publicación remota
+**Versión:** post-G1 — G1 cerrado y ratificado
 **Fecha de corte:** 2026-07-13
 **Convención:** `RATIFICADA` significa estable dentro del alcance documental actual; no autoriza dinero real. `PROPUESTA` requiere resolución posterior. Las cifras del material histórico no se heredan por defecto.
 
@@ -313,7 +313,7 @@
 
 ## D-20 — Contrato del MVP: perpetuo lineal USDT-margined
 
-- **Estado:** RATIFICADA; G1 cerrado (tag `g1-ratified`; ver `docs/decisions/G1_RATIFICATION_TEMPLATE.md`). La consolidación local posterior aún no está publicada en `origin/main`.
+- **Estado:** RATIFICADA; G1 cerrado (tag `g1-ratified`; ver `docs/decisions/G1_RATIFICATION_TEMPLATE.md`).
 - **Fecha:** 2026-07-12
 - **Problema:** D-16 dejó abierto el subtipo de contrato (O-20): perpetuo/vencimiento, lineal/inverso, moneda y modo de margen.
 - **Alternativas:** perpetuo lineal USDT; perpetuo lineal USDC; perpetuo inverso coin-margined; futuro con vencimiento lineal; futuro con vencimiento inverso.
@@ -329,7 +329,7 @@
 
 ## D-21 — Venue y datos G1: Binance condicionado, OKX fallback
 
-- **Estado:** RATIFICADA; G1 cerrado. Condición de verificación manual Binance-MX activa y publicación remota de la consolidación local pendiente.
+- **Estado:** RATIFICADA; G1 cerrado. Condición de verificación manual Binance-MX activa.
 - **Fecha:** 2026-07-12
 - **Problema:** O-18 exigía venue/API/datos verificados para un residente en México dentro del presupuesto D-18.
 - **Alternativas:** Binance, OKX, Bybit, Deribit, Kraken Futures, Bitget, Coinbase; proveedores de pago (Tardis/Kaiko/CoinAPI) vs datos oficiales gratuitos.
@@ -345,7 +345,7 @@
 
 ## D-22 — Frecuencia del MVP: 4h primaria, daily secundaria
 
-- **Estado:** RATIFICADA; G1 cerrado. Publicación remota de la consolidación local pendiente.
+- **Estado:** RATIFICADA; G1 cerrado.
 - **Fecha:** 2026-07-12
 - **Problema:** O-09 exigía elegir frecuencia ex ante (por datos/costos/operación), sin optimizarla sobre el histórico que después evaluará la estrategia.
 - **Alternativas:** daily, 4h, 1h, 15m, 5m, event-based/scalping.

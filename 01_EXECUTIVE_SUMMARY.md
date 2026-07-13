@@ -33,7 +33,7 @@
 
 ## Decisiones abiertas
 
-[G1 CERRADO Y RATIFICADO — 2026-07-12] Contrato (O-20: perpetuo lineal USDT, isolated), venue/datos (O-18: Binance condicionado a verificación manual MX, fallback OKX; datos oficiales gratuitos) y frecuencia (O-09: 4h primaria, daily control) quedaron resueltos; registro en D-20/D-21/D-22 y `docs/decisions/G1_RATIFICATION_TEMPLATE.md`. La consolidación posterior existe localmente y su publicación remota sigue pendiente; no se atribuye todavía a `origin/main`. [PENDIENTE DE RATIFICACIÓN] Continúan abiertos: familia de estrategia e hipótesis (O-06/O-07), universo point-in-time (O-08), función objetivo/benchmarks/métricas (O-10/O-11), particiones y test bloqueado (O-12), presupuesto de ensayos (O-13), modelo de costos calibrado (O-14) — Gate G2 —; capital hipotético (O-15), límites incluido apalancamiento numérico (O-16) y taxonomía de fallos (O-17) — G4+. Detalle en `04_OPEN_DECISIONS.md`.
+[G1 CERRADO Y RATIFICADO — 2026-07-12] Contrato (O-20: perpetuo lineal USDT, isolated), venue/datos (O-18: Binance condicionado a verificación manual MX, fallback OKX; datos oficiales gratuitos) y frecuencia (O-09: 4h primaria, daily control) quedaron resueltos; registro en D-20/D-21/D-22 y `docs/decisions/G1_RATIFICATION_TEMPLATE.md`. [PENDIENTE DE RATIFICACIÓN] Continúan abiertos: familia de estrategia e hipótesis (O-06/O-07), universo point-in-time (O-08), función objetivo/benchmarks/métricas (O-10/O-11), particiones y test bloqueado (O-12), presupuesto de ensayos (O-13), modelo de costos calibrado (O-14) — Gate G2 —; capital hipotético (O-15), límites incluido apalancamiento numérico (O-16) y taxonomía de fallos (O-17) — G4+. Detalle en `04_OPEN_DECISIONS.md`.
 
 ## Enfoque metodológico
 
