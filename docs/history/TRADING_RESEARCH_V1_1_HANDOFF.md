@@ -1,5 +1,7 @@
 # Handoff — investigación v1.1 (revisión independiente de Claude Code)
 
+> **HISTÓRICO / SUPERADO.** Conservado como evidencia de entrega v1.1. No describe el estado operativo actual; usar `AGENTS.md`, `README.md` y `docs/preregistration/`.
+
 **Fecha:** 2026-07-12
 **Autosuficiencia:** este documento se entiende sin acceso al chat. Directorio del proyecto: `C:\Users\israe\OneDrive\Escritorio\Trading`.
 

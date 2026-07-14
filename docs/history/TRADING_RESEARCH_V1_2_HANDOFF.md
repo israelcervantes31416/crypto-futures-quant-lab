@@ -1,5 +1,7 @@
 # Handoff — investigación v1.2 (expediente listo para primer commit)
 
+> **HISTÓRICO / SUPERADO.** Conservado como evidencia de entrega v1.2. Sus próximos pasos ya no son vigentes; el estado operativo vive en `AGENTS.md` y el paquete G2 en `docs/preregistration/`.
+
 **Fecha:** 2026-07-12 · **Autosuficiente:** se entiende sin el chat. Proyecto: `C:\Users\israe\OneDrive\Escritorio\Trading`.
 
 > **Nota posterior (misma fecha):** G0 cerrado; **G1 RATIFICADO y FUSIONADO a `main`** (tag `g1-ratified`); auditoría bibliográfica manual fusionada; consolidación experta en `research/consolidation-expert-context` (handoff más reciente: `docs/history/CHANGELOG_POST_G1.md`). Nota original de rama (D-20 perpetuo lineal USDT · D-21 Binance condicionado/OKX fallback · D-22 4h+daily), pendiente de merge/PR a `main` por decisión del usuario. Ratificación: `../decisions/G1_RATIFICATION_TEMPLATE.md`; paquete: `../decisions/G1_DECISION_PACKET.md`.

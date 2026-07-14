@@ -18,7 +18,7 @@
 
 - `04_OPEN_DECISIONS.md` — filas O-20/O-18/O-09 ahora referencian el paquete G1; nota "[G1 en curso]".
 - `README.md` — sección "Próximo gate" apunta al paquete y la plantilla; registra G0 cerrado.
-- `docs/handoffs/TRADING_RESEARCH_V1_2_HANDOFF.md` — nota de rama.
+- `docs/history/TRADING_RESEARCH_V1_2_HANDOFF.md` — nota histórica de rama, archivada tras G1.
 - `bibliografia/validate_research.py` — único cambio: check de `.git` invertido (obsoleto tras G0). Sigue read-only.
 - `02_DECISIONS.md` — **intencionalmente sin tocar** (solo se actualiza tras la plantilla firmada).
 
@@ -50,7 +50,7 @@ Rama `gate/g1-market-contract-venue`; el paquete quedó commiteado por el usuari
 
 ## Archivos modificados en la ratificación
 
-`docs/decisions/G1_RATIFICATION_TEMPLATE.md` (llenada y firmada), `02_DECISIONS.md` (D-20/D-21/D-22 nuevos; D-16 cerrada; lista de pendientes actualizada), `04_OPEN_DECISIONS.md` (O-20/O-18/O-09 → RESUELTAS; O-06…O-14 reagrupadas hacia G2; próximo gate G2), `README.md` (estado G0 cerrado/G1 ratificado en rama; próximo gate G2), `01_EXECUTIVE_SUMMARY.md` (consistencia), `docs/roadmaps/ROADMAP.md` (G0 CERRADO, G1 RATIFICADO EN RAMA), `docs/handoffs/TRADING_RESEARCH_V1_2_HANDOFF.md` (nota), `bibliografia/validate_research.py` (esperados: 22 ADR, ≥9 resueltas), este reporte.
+`docs/decisions/G1_RATIFICATION_TEMPLATE.md` (llenada y firmada), `02_DECISIONS.md` (D-20/D-21/D-22 nuevos; D-16 cerrada; lista de pendientes actualizada), `04_OPEN_DECISIONS.md` (O-20/O-18/O-09 → RESUELTAS; O-06…O-14 reagrupadas hacia G2; próximo gate G2), `README.md` (estado G0 cerrado/G1 ratificado en rama; próximo gate G2), `01_EXECUTIVE_SUMMARY.md` (consistencia), `docs/roadmaps/ROADMAP.md` (G0 CERRADO, G1 RATIFICADO EN RAMA), `docs/history/TRADING_RESEARCH_V1_2_HANDOFF.md` (nota histórica), `bibliografia/validate_research.py` (esperados: 22 ADR, ≥9 resueltas), este reporte.
 
 ## Cumplimiento
 

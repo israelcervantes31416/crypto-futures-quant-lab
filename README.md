@@ -1,6 +1,6 @@
 # Trading cuantitativo de futuros de criptomonedas — expediente de investigación
 
-**Versión activa:** investigación post-G1 (2026-07-13) — derivados/futuros de criptomonedas; contrato, venue/datos y frecuencia ratificados.
+**Versión activa:** preparación G2 (2026-07-14) — paquete listo para ratificación humana, todavía no abierto ni congelado.
 **Propósito de este archivo:** mapa operativo. El resumen vive en [01_EXECUTIVE_SUMMARY.md](01_EXECUTIVE_SUMMARY.md).
 
 ## Qué es
@@ -10,8 +10,6 @@ Fase de investigación previa a un sistema profesional de trading cuantitativo d
 ## Estado en una línea
 
 **G0 cerrado; G1 cerrado y ratificado** (tags `v1.2` y `g1-ratified`): contrato = **perpetuo lineal USDT (isolated)**, venue = **Binance condicionado** con fallback **OKX**, datos oficiales gratuitos con auditoría cruzada, frecuencia = **4h + daily**. **Nada de trading implementado; dinero real y live trading prohibidos; producción condicionada a G9/G10.**
-
-El estado de ramas y remotos, incluido `origin/main`, se consulta en Git y no forma parte del estado canónico de este expediente.
 
 - **Ratificado:** D-01…D-07, D-14 (principios); D-15 clase de activo; D-17 México; D-18 presupuesto; D-19 dedicación/producción condicionada; **D-20 contrato, D-21 venue/datos condicionado (Binance con fallback OKX), D-22 frecuencia** — [docs/decisions/G1_RATIFICATION_TEMPLATE.md](docs/decisions/G1_RATIFICATION_TEMPLATE.md). El acceso autenticado para investigación quedó documentado sin sustituir futuras revalidaciones jurídicas/operativas. Registro: [02_DECISIONS.md](02_DECISIONS.md).
 - **Abierto (11 preguntas):** hipótesis y universo (O-06/O-07/O-08) y protocolo (O-10…O-14) — Gate G2; capital/límites/apalancamiento numérico (O-15/O-16) y fallos (O-17) — G4+. Registro: [04_OPEN_DECISIONS.md](04_OPEN_DECISIONS.md).
@@ -26,11 +24,11 @@ Trading/
 ├── .gitignore · .gitattributes
 ├── docs/
 │   ├── audit/v1/ (auditoría Codex) · audit/v1_1/ (revisión Claude) · audit/v1_2/ (limpieza+validación)
-│   ├── architecture/ (SYSTEM_BLUEPRINT, LEVERAGE_AND_RISK_POLICY, COST_MODEL_SPEC, propuesta documental)
+│   ├── architecture/ (SYSTEM_BLUEPRINT, LEVERAGE_AND_RISK_POLICY, COST_MODEL_SPEC)
 │   ├── evidence/ (evidencia operativa sanitizada, sin capturas ni datos privados)
 │   ├── preregistration/ (plantilla G2, paquete de decisión y estado legible por máquina)
-│   ├── research/ (CRYPTO_FUTURES_DUE_DILIGENCE, MVP_STRATEGY_AND_FREQUENCY, propuestas v1.1)
-│   ├── roadmaps/ROADMAP.md (G0–G10) · handoffs/ · history/ (changelogs)
+│   ├── research/ (CRYPTO_FUTURES_DUE_DILIGENCE, MVP_STRATEGY_AND_FREQUENCY)
+│   ├── roadmaps/ROADMAP.md (G0–G10) · history/ (changelogs, handoffs y propuestas superadas)
 │   └── source_material/ (2 PDF originales del usuario)
 ├── bibliografia/ (manifest 27 descargas · notes/ 6 P0 · REDISTRIBUTION_POLICY · user_provided/inbox/)
 └── _baseline_original_* · _pre_claude_review_* · _archive_deprecated_* · _pre_v12_cleanup_*  (respaldos inmutables, fuera de Git)
@@ -54,13 +52,13 @@ Trading/
 | Contexto para agentes | [AGENTS.md](AGENTS.md) |
 | Base de conocimiento (dossier, playbook, ledger de lectura, brief G2) | [docs/knowledge/](docs/knowledge/QUANT_CRYPTO_FUTURES_DOMAIN_DOSSIER.md) |
 | Política de redistribución bibliográfica | [bibliografia/REDISTRIBUTION_POLICY.md](bibliografia/REDISTRIBUTION_POLICY.md) |
-| Validación vigente | [docs/audit/v1_2/VALIDATION_REPORT_RESEARCH_V1_2.md](docs/audit/v1_2/VALIDATION_REPORT_RESEARCH_V1_2.md) |
-| Handoff vigente | [docs/handoffs/TRADING_RESEARCH_V1_2_HANDOFF.md](docs/handoffs/TRADING_RESEARCH_V1_2_HANDOFF.md) |
+| Validación ejecutable actual | [bibliografia/validate_research.py](bibliografia/validate_research.py) + [tests/](tests/test_hash_preregistration.py) |
+| Historia y auditorías (no operativas) | [docs/history/](docs/history/CHANGELOG_POST_G1.md) + [docs/audit/](docs/audit/g1/G1_VALIDATION_REPORT.md) |
 
 ## Orden de lectura
 
 - **Usuario:** `01` → `04` (decisiones abiertas de G2) → brief G2 → roadmap.
-- **Codex (implementación futura):** handoff v1.2 → `02` → blueprint → cost model → roadmap G3–G4.
+- **Agente futuro:** `AGENTS.md` → este mapa → `02`/`04` → documento canónico de la tarea. Para G2: brief → paquete de preinscripción.
 - **Revisor externo:** `01` → docs/audit/ (v1 → v1.1 → v1.2) → `03` → validación.
 
 ## Cómo repetir la validación
