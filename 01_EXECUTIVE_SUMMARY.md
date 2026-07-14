@@ -1,7 +1,7 @@
 # Resumen ejecutivo
 
-**Versión:** investigación v1.2 — dirección ratificada: futuros de criptomonedas; expediente preparado para primer commit  
-**Fecha de corte:** 2026-07-12  
+**Versión:** post-G1 — G0 y G1 cerrados (contrato, venue/datos y frecuencia ratificados); expediente consolidado para G2  
+**Fecha de corte:** 2026-07-13
 **Estado:** base documental consolidada, auditada (v1.1) y reconciliada con las decisiones humanas del 2026-07-12; diseño empírico concreto pendiente de ratificación por gates. Auditorías: `docs/audit/`. Due diligence de mercado: `docs/research/`.
 
 ## Objetivo
@@ -14,7 +14,7 @@
 - [DECISIÓN] El alcance vigente se limita a investigación, backtesting, simulación y testnet/paper/shadow. La producción es un objetivo estratégico posterior condicionado a un gate independiente con mandato explícito (D-19).
 - [DECISIÓN] El uso de dinero real está bloqueado en la fase actual.
 - [DECISIÓN] Esta fase solo entrega investigación, bibliografía, decisiones, due diligence y arquitectura conceptual. No implementa bot, exchange adapters, órdenes, ejecución ni estrategias productivas.
-- [DECISIÓN] Restricciones declaradas: jurisdicción México (verificación por venue con fuentes oficiales fechadas, D-17); presupuesto ≤ 1,000 MXN/mes para datos/herramientas con libros aparte (D-18); dedicación ≈ 40 h/semana (D-19). Subtipo de contrato, venue, datos, frecuencia y estrategia siguen abiertos (O-20, O-18, O-09, O-06).
+- [DECISIÓN] Restricciones declaradas: jurisdicción México (verificación por venue con fuentes oficiales fechadas, D-17); presupuesto ≤ 1,000 MXN/mes para datos/herramientas con libros aparte (D-18); dedicación ≈ 40 h/semana (D-19). Contrato, venue/datos y frecuencia están ratificados (D-20/D-21/D-22); hipótesis, universo y protocolo continúan abiertos para G2 (O-06…O-14).
 
 ## Estado actual
 
@@ -33,7 +33,7 @@
 
 ## Decisiones abiertas
 
-[G1 RATIFICADO EN RAMA — 2026-07-12] Contrato (O-20: perpetuo lineal USDT, isolated), venue/datos (O-18: Binance condicionado a verificación manual MX, fallback OKX; datos oficiales gratuitos) y frecuencia (O-09: 4h primaria, daily control) quedaron resueltos; registro en D-20/D-21/D-22 y `docs/decisions/G1_RATIFICATION_TEMPLATE.md`. [PENDIENTE DE RATIFICACIÓN] Continúan abiertos: familia de estrategia e hipótesis (O-06/O-07), universo point-in-time (O-08), función objetivo/benchmarks/métricas (O-10/O-11), particiones y test bloqueado (O-12), presupuesto de ensayos (O-13), modelo de costos calibrado (O-14) — Gate G2 —; capital hipotético (O-15), límites incluido apalancamiento numérico (O-16) y taxonomía de fallos (O-17) — G4+. Detalle en `04_OPEN_DECISIONS.md`.
+[G1 CERRADO Y RATIFICADO — 2026-07-12] Contrato (O-20: perpetuo lineal USDT, isolated), venue/datos (O-18: Binance condicionado a verificación manual MX, fallback OKX; datos oficiales gratuitos) y frecuencia (O-09: 4h primaria, daily control) quedaron resueltos; registro en D-20/D-21/D-22 y `docs/decisions/G1_RATIFICATION_TEMPLATE.md`. [PENDIENTE DE RATIFICACIÓN] Continúan abiertos: familia de estrategia e hipótesis (O-06/O-07), universo point-in-time (O-08), función objetivo/benchmarks/métricas (O-10/O-11), particiones y test bloqueado (O-12), presupuesto de ensayos (O-13), modelo de costos calibrado (O-14) — Gate G2 —; capital hipotético (O-15), límites incluido apalancamiento numérico (O-16) y taxonomía de fallos (O-17) — G4+. Detalle en `04_OPEN_DECISIONS.md`.
 
 ## Enfoque metodológico
 
@@ -72,4 +72,4 @@ El flujo previsto es: formular una hipótesis falsable; verificar disponibilidad
 
 ## Próximo gate
 
-[PENDIENTE DE RATIFICACIÓN] Próximo gate (G1): ratificar subtipo de contrato, venue/datos y frecuencia (O-20/O-18/O-09) usando las matrices de `docs/research/`; después una sola hipótesis candidata y preinscripción del protocolo. El roadmap completo por gates está en `docs/roadmaps/ROADMAP.md`. No debe comenzar la implementación de trading antes de G1, y ningún componente operativo antes de sus gates respectivos.
+[PENDIENTE DE RATIFICACIÓN] Próximo gate (G2, todavía no abierto): seleccionar una sola hipótesis candidata, universo point-in-time y protocolo falsable (O-06…O-14) cuando se cumpla el criterio de `docs/knowledge/G2_READINESS_BRIEF.md`. El roadmap completo está en `docs/roadmaps/ROADMAP.md`; ningún componente puede adelantarse a su gate.

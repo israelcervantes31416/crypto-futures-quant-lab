@@ -1,7 +1,7 @@
 # Bibliografía anotada y política de evidencia
 
-**Versión:** investigación v1.1 — revisión independiente de Claude Code  
-**Fecha de verificación:** 2026-07-11/12 (28 entradas v1 recomprobadas contra Crossref/editoriales; 1 corregida)  
+**Versión:** post-G1 (consolidación experta, 2026-07-12) — 53 entradas: 28 de v1 recomprobadas contra Crossref/editoriales (1 corregida), 23 de derivados cripto (v1.2), Politis 2003 y Hull 2015 (auditoría manual)  
+**Notas de lectura:** `bibliografia/notes/` (P0 v1) y `bibliografia/notes/manual/` (consolidación); cobertura real por fuente en `docs/knowledge/READING_LEDGER.md`  
 **Citas canónicas:** `references.bib`  
 **Procedencia de archivos:** `bibliografia/sources_manifest.csv`
 
@@ -73,7 +73,7 @@
 - **Supuestos/limitaciones:** historia, universo, roll, volatilidad, costos y capacidad condicionan la réplica.
 - **Aplicación:** hipótesis candidata y benchmark de réplica, no plantilla automática.
 - **Roles:** Codex replica; Claude Code audita roll/leakage/costos; Usuario ratifica familia y variantes.
-- **Estado:** PARCIAL; metadatos verificados y lectura dirigida (versión del editor alojada por el autor); no ratifica TSMOM.
+- **Estado:** COMPLETE_ARTICLE; nota: `bibliografia/notes/manual/moskowitz2012timeseries.md`; no ratifica TSMOM.
 
 ### Hurst, Ooi y Pedersen — evidencia secular de tendencia [@hurst2017century]
 
@@ -84,7 +84,7 @@
 - **Supuestos/limitaciones:** datos reconstruidos, costos históricos, publication/selection bias y menor relevancia operativa contemporánea.
 - **Aplicación:** evidencia de robustez temporal a intentar falsar, no promesa de persistencia.
 - **Roles:** Codex prueba subperiodos/recencia; Claude Code audita reconstrucción; Usuario juzga pertinencia.
-- **Estado:** PARCIAL; texto consultado, replicación propia pendiente.
+- **Estado:** COMPLETE_ARTICLE; nota: `bibliografia/notes/manual/hurst2017century.md`; replicación propia pendiente.
 
 ### Menkhoff et al. — currency momentum [@menkhoff2012currency]
 
@@ -106,18 +106,18 @@
 - **Supuestos/limitaciones:** turnover, estimación y condiciones de retorno; no justifica target de 10 % ni ventana fija.
 - **Aplicación:** candidato de riesgo sujeto a comparación sin escalado y costos.
 - **Roles:** Codex prueba sensibilidad; Claude Code audita lag/unidades; Usuario ratifica target si procede.
-- **Estado:** PARCIAL; fuente VERIFICADA, parámetros abiertos.
+- **Estado:** DIRECTED_READING; nota: `bibliografia/notes/manual/moreira2017volatility.md`; parámetros abiertos.
 
 ### Cederburg et al. — evidencia crítica de volatility management [@cederburg2020performance]
 
 - **Referencia verificada:** Scott Cederburg, Michael S. O’Doherty, Feifei Wang y Xuemin (Sterling) Yan, *Journal of Financial Economics* 138(1), 2020, 95–117; DOI `10.1016/j.jfineco.2020.04.015`.
 - **Prioridad/acceso:** P1 crítico; [v1.1] versión editorial (JFE 138(1):95–117) alojada en la página del coautor Yan (Lehigh) descargada; paginación coincide con la cita canónica.
 - **Secciones/resultados:** la mejora no es uniforme entre factores/portfolios; contrapeso a extrapolaciones universales.
-- **Ecuaciones:** comparación de estrategias escaladas/no escaladas y estimación OOS; extracción dirigida pendiente.
+- **Ecuaciones:** comparación de estrategias escaladas/no escaladas y estimación OOS; cotejadas en la nota manual.
 - **Supuestos/limitaciones:** conjunto de portfolios y diseño empírico propios; no decide el caso futuro.
 - **Aplicación:** control adversarial obligatorio si se propone volatility targeting.
 - **Roles:** Codex reproduce comparación; Claude Code audita selección; Usuario decide si el beneficio es suficiente.
-- **Estado:** PARCIAL; texto disponible, lectura dirigida pendiente.
+- **Estado:** COMPLETE_ARTICLE; nota: `bibliografia/notes/manual/cederburg2020performance.md`.
 
 ### Engle y Granger — cointegración [@engle1987cointegration]
 
@@ -150,7 +150,7 @@
 - **Supuestos/limitaciones:** una ruptura, trimming y valores críticos específicos; detectar ruptura no salva una estrategia.
 - **Aplicación:** diagnóstico de estabilidad y criterio de rechazo.
 - **Roles:** Codex implementa/valida; Claude Code audita búsqueda de breakpoint; Usuario define consecuencia.
-- **Estado:** PARCIAL; copia de autor consultada; prueba futura pendiente.
+- **Estado:** UNREADABLE con extracción normal (escaneo sin capa útil); no se usa para ecuaciones ni conclusiones; OCR diferido por prioridad post-G1.
 
 ## C. Validación y prevención de sobreajuste
 
@@ -196,7 +196,7 @@
 - **Supuestos/limitaciones:** especificación de pérdida, benchmark y dependencia; no elimina selection bias del universo.
 - **Aplicación:** comparación adversarial con Reality Check.
 - **Roles:** Codex implementa; Claude Code audita variants/bootstrap; Usuario ratifica pérdida.
-- **Estado:** PARCIAL; texto disponible, lectura dirigida pendiente.
+- **Estado:** COMPLETE_ARTICLE; nota: `bibliografia/notes/manual/hansen2005spa.md`.
 
 ### Politis — revisión del bootstrap para series temporales [@politis2003impact]
 
@@ -229,7 +229,7 @@
 - **Supuestos/limitaciones:** elección de pérdida, HAC/horizonte y tamaño muestral; no es una prueba universal de estrategia.
 - **Aplicación:** comparación de pronósticos/baselines si existe variable y pérdida bien definidas.
 - **Roles:** Codex implementa; Claude Code audita alineación/HAC; Usuario ratifica pérdida.
-- **Estado:** PARCIAL; working paper NBER consultado; la paginación canónica es la de la versión editorial.
+- **Estado:** UNREADABLE con extracción normal (working paper escaneado); no se usa para ecuaciones ni conclusiones; buscar versión textual legal antes de implementarlo.
 
 ### Harvey, Liu y Zhu — múltiple testing en retornos [@harvey2016cross]
 
@@ -240,7 +240,7 @@
 - **Supuestos/limitaciones:** contexto cross-sectional/factor zoo; traslado a una estrategia temporal requiere justificación.
 - **Aplicación:** disciplina de evidencia y sensibilidad a multiplicidad.
 - **Roles:** Codex reporta ajustes; Claude Code audita conteo; Usuario ratifica umbral.
-- **Estado:** PARCIAL; copia alojada por el autor (Duke) consultada.
+- **Estado:** DIRECTED_READING; nota: `bibliografia/notes/manual/harvey2016cross.md`.
 
 ## D. Riesgo y construcción de portafolio
 
@@ -253,7 +253,7 @@
 - **Supuestos/limitaciones:** marco estático y convenciones de signo; coherencia no equivale a estimabilidad/robustez.
 - **Aplicación:** invariantes del risk engine y revisión crítica de métricas.
 - **Roles:** Codex implementa property tests; Claude Code audita signos; Usuario elige medida/límite.
-- **Estado:** PARCIAL; se consultó el preprint de autor (ETH), cuya paginación puede diferir de la versión editorial.
+- **Estado:** DIRECTED_READING; nota: `bibliografia/notes/manual/artzner1999coherent.md`; la paginación del preprint puede diferir.
 
 ### Kelly — crecimiento logarítmico [@kelly1956new]
 
@@ -264,7 +264,7 @@
 - **Supuestos/limitaciones:** probabilidades/distribución conocidas, repetición y utilidad log; error de estimación y drawdown hacen peligroso el uso directo.
 - **Aplicación:** límite teórico/sensitivity study, no sizing final.
 - **Roles:** Codex prueba fraccional/error; Claude Code audita dominios; Usuario decide si se usa.
-- **Estado:** PARCIAL; copia institucional consultada con lectura dirigida incompleta.
+- **Estado:** COMPLETE_ARTICLE; nota: `bibliografia/notes/manual/kelly1956new.md`.
 
 ### RiskMetrics — EWMA/VaR [@longerstaey1996riskmetrics]
 
@@ -275,7 +275,7 @@
 - **Supuestos/limitaciones:** parámetros históricos y normalidad/linealización en partes; no justifica lambda ni límite universal.
 - **Aplicación:** baseline reproducible y comparación con estimadores alternativos.
 - **Roles:** Codex implementa recursión; Claude Code audita inicialización/unidades; Usuario ratifica parámetros.
-- **Estado:** PARCIAL; lectura dirigida de las secciones EWMA/correlación, no del documento completo. La atribución errónea a autores secundarios queda corregida en BibTeX; Longerstaey (J.P. Morgan) y Spencer (Reuters) figuran en portada como contactos y los emisores formales son J.P. Morgan/Reuters.
+- **Estado:** DIRECTED_READING; nota: `bibliografia/notes/manual/longerstaey1996riskmetrics.md`; no se leyó el documento completo. Longerstaey y Spencer figuran en portada y los emisores son J.P. Morgan/Reuters.
 
 ### Ledoit y Wolf — shrinkage de covarianza [@ledoit2004honey]
 
@@ -368,11 +368,11 @@ Incorporadas el 2026-07-12 tras la ratificación de la clase de activo (D-15); m
 
 ### Perpetuos: pricing y funding
 
-- **He, Manela, Ross y von Wachter (2024)** [@he2024perpetual] — P1; arXiv descargado. Precio sin arbitraje del perpetuo, anclaje por funding y cotas con costos de transacción. Fundamento del funding como costo de primer orden (O-14). PARCIAL.
+- **He, Manela, Ross y von Wachter (2024)** [@he2024perpetual] — P1; arXiv descargado. Precio sin arbitraje del perpetuo, anclaje por funding y cotas con costos de transacción. DIRECTED_READING; nota manual.
 - **Angeris, Chitra, Evans y Lorig (2023)** [@angeris2023primer] — P2; arXiv descargado (versión de *SIAM J. Financial Math.* 14(1)). Expresiones model-free del funding y replicación. PARCIAL.
 - **Alexander, Choi, Park y Sohn (2020)** [@alexander2020bitmex] — P1; RESTRINGIDO (JFM); solicitud en adquisición manual. Price discovery y eficiencia del perpetuo de BitMEX.
 - **BitMEX, Perpetual Contracts Guide** [@bitmex2016perpetual] — P2; documentación técnica oficial del mecanismo original; **no** es fuente académica.
-- **Schmeling, Schrimpf y Todorov (2023)** [@schmeling2023cryptocarry] — P1; BIS WP 1087 descargado (versión de revista: *Management Science* 2026). Carry de funding/basis >10% anual, margin spirals y riesgo de liquidación: evidencia primaria para la familia funding/carry (O-06) y para el estrés de funding de la política de leverage. PARCIAL.
+- **Schmeling, Schrimpf y Todorov (2023)** [@schmeling2023cryptocarry] — P1; BIS WP 1087 descargado (versión de revista: *Management Science* 2026). Estudia principalmente basis/carry de futuros con vencimiento, límites de arbitraje y margin spirals; **no es evidencia directa del pago de funding de perpetuos**. DIRECTED_READING (cuerpo completo, apéndice dirigido); nota manual.
 
 ### Microestructura y eficiencia
 
@@ -384,31 +384,31 @@ Incorporadas el 2026-07-12 tras la ratificación de la clase de activo (D-15); m
 ### Liquidaciones y apalancamiento
 
 - **Soska et al. (2021)** [@soska2021bitmex] — P1; proceedings ACM (WWW '21) de acceso abierto; descarga manual pendiente. Distribución de apalancamiento y pérdidas por liquidación en BitMEX; insumo del `LiquidationModel`.
-- **Qin et al. (2021)** [@qin2021defiliquidations] — P2; arXiv descargado. Mecánica e incentivos de liquidaciones (DeFi); base para modelar cascadas. PARCIAL.
+- **Qin et al. (2021)** [@qin2021defiliquidations] — P2; arXiv descargado. Mecánica e incentivos de liquidaciones DeFi; analogía, no calibración de CEX. COMPLETE_ARTICLE; nota manual.
 
 ### Momentum, factores y estacionalidad
 
-- **Liu y Tsyvinski (2021)** [@liu2021risks] — P1; preprint SSRN. Momentum temporal y efecto atención en cripto: punto de partida de la familia primaria del MVP. PENDIENTE de descarga.
-- **Liu, Tsyvinski y Wu (2022)** [@liu2022commonrisk] — P1; preprint SSRN. Tres factores cripto (mercado/tamaño/momentum): vara para descartar alfa espurio (O-10/O-11). PENDIENTE de descarga.
+- **Liu y Tsyvinski (2021)** [@liu2021risks] — P1; NBER WP 24877 oficial descargado. Evidencia histórica spot de momentum/atención con resultados sensibles al bootstrap; no prueba persistencia. DIRECTED_READING; nota manual.
+- **Liu, Tsyvinski y Wu (2022)** [@liu2022commonrisk] — P1; working paper oficial de Yale descargado. Factores spot históricos y fuerte cautela de shorting/selección. DIRECTED_READING; nota manual.
 - **Baur, Cahill, Godfrey y Liu (2019)** [@baur2019timeofday] — P2; RESTRINGIDO (FRL); preprint SSRN. Estacionalidad intradía/semanal **inestable entre submuestras**: solo como ablación controlada, nunca señal principal.
 - **Caporale y Plastun (2019)** [@caporale2019dayofweek] — P2; RESTRINGIDO (FRL); preprint SSRN. Efecto día-de-semana frágil; misma cautela.
 
 ### Riesgo y volatilidad
 
-- **Gkillas y Katsiampa (2018)** [@gkillas2018evt] — P2; RESTRINGIDO (Econ. Letters). EVT en colas cripto; justifica márgenes/stops no gaussianos y colas empíricas de la política de leverage.
+- **Gkillas y Katsiampa (2018)** [@gkillas2018evt] — P2; RESTRINGIDO (Econ. Letters), metadatos/abstract solamente. Fuente candidata sobre EVT; **no se usa aún** para ecuaciones, magnitudes ni decisiones de margen.
 - **Scaillet, Treccani y Trevisan (2020)** [@scaillet2020jumps] — P2; arXiv v2 descargado (paginación distinta de la editorial). Saltos frecuentes y agrupados, predichos por order flow y spread. PARCIAL.
 - **Borri (2019)** [@borri2019tailrisk] — P2; preprint SSRN. CoVaR: riesgo de cola común del ecosistema (correlación de bloque para el PortfolioAllocator). PENDIENTE de descarga.
 - **Katsiampa (2017)** [@katsiampa2017garch] — P2; RESTRINGIDO. Comparativa GARCH para BTC; baseline de volatilidad.
 
 ### Informes institucionales
 
-- **BIS (2023)** [@bis2023cryptoecosystem] — P2; oficial descargado. Mapa del ecosistema (exchanges, derivados, DeFi). PARCIAL.
+- **BIS (2023)** [@bis2023cryptoecosystem] — P2; oficial descargado. Mapa institucional, riesgos y lagunas de datos; no evidencia de rendimiento. COMPLETE_ARTICLE; nota manual.
 - **IOSCO (2023)** [@iosco2023recommendations] y **IOSCO (2025)** [@iosco2025thematic] — P2; URLs oficiales (el sitio devuelve 403 a clientes automatizados; descarga manual pendiente). Integridad de mercado y estado regulatorio por jurisdicción.
 - **FSB (2025)** [@fsb2025thematicreview] — P2; oficial descargado. Fragmentación regulatoria; contexto para D-17. PARCIAL.
 
 ### Libros aportados por el usuario (auditoría 2026-07-12)
 
-- **Hull (2015), *Options, Futures, and Other Derivatives*, 9.ª ed.** [@hull2015options] — **P1**; texto canónico de futuros/derivados (mecánica de futuros, margen, pricing, hedging): contexto formativo directo para G2 sobre el contrato ratificado en D-20. Ejemplar local del usuario (`user_provided/accepted_p1/`, local-only, nunca versionado); metadatos verificados contra la página legal del ejemplar (ISBN 978-0-13-345631-8, © 2015 Pearson). **Procedencia del PDF pendiente de confirmación por el usuario**; la cita es válida con independencia del ejemplar. No es autoridad sobre perpetuos cripto (eso viene de [@he2024perpetual; @alexander2020bitmex] y docs oficiales de venues).
+- **Hull (2015), *Options, Futures, and Other Derivatives*, 9.ª ed.** [@hull2015options] — **P1**; DIRECTED_READING de secciones de futuros, margen, hedging y pricing; ningún capítulo/libro se declara completo. Ejemplar local-only, procedencia del PDF pendiente; por ello sus contenidos no se promueven a fundamento canónico. Contexto clásico únicamente: no es autoridad sobre perpetuos cripto. Nota manual.
 - **Aceptadas P2 (locales, aún NO canónicas; entrarán aquí cuando se usen):** Pascucci–Runggaldier 2012 (Springer, DOI 10.1007/978-88-470-2538-7), Rosazza Gianin–Sgarra 2013 (DOI 10.1007/978-3-319-01357-2; apoyo a O-16), Petters–Dong 2016 (DOI 10.1007/978-1-4939-3783-7), Brzeźniak–Zastawniak 1999 (DOI 10.1007/978-1-4471-0533-6). Registro completo: `bibliografia/user_provided/manifests/manual_bibliography_manifest.csv`.
 - **No evidencia:** el material práctico/secundario/rechazado del inbox (chartismo, cursos, motivacional) queda clasificado en `user_provided/` y **no puede citarse como fundamento** — detalle en `docs/audit/bibliography_manual/MANUAL_BIBLIOGRAPHY_AUDIT_REPORT.md`.
 

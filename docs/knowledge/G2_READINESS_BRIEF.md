@@ -1,0 +1,50 @@
+# Brief de preparación para G2 — hipótesis, universo y protocolo
+
+**Actualizado:** 2026-07-13 (auditoría independiente post-G1) · **Propósito:** decir con honestidad si el expediente está listo para abrir G2 y qué falta. Complementa: `../audit/bibliography_manual/MANUAL_BIBLIOGRAPHY_G2_RECOMMENDATIONS.md` y `READING_LEDGER.md`.
+
+## 1. Qué sabemos (verificado)
+
+Mecánica documentada del contrato ratificado (perp lineal USDT: funding, mark/index, tiers, liquidación parcial, ADL) con fuentes oficiales fechadas; cadena de datos $0 verificada documentalmente (sin descargar mercado); 16 costos inventariados; evidencia spot histórica de momentum/factores cripto con limitaciones de bootstrap, shorting y antigüedad; teoría dirigida de perpetuos; evidencia de basis/carry de futuros con vencimiento y su riesgo de margen; disciplina anti-multiplicidad (DSR/PBO/MinBTL) y política conceptual de leverage. Esto es preparación documental, no evidencia de alpha ni validación del sistema.
+
+## 2. Qué NO sabemos
+
+La hipótesis concreta y su condición de falsación (O-07); el universo point-in-time y su regla ex ante (O-08); la función objetivo y umbrales (O-11); particiones/embargo definitivos (O-12, bloqueado parcialmente por López de Prado P0); presupuesto de ensayos (O-13); calibración numérica de costos del venue al día de la preinscripción (O-14); elegibilidad formal Binance-MX (condición D-21).
+
+## 3. Fuentes suficientes vs insuficientes
+
+- **Cobertura útil ya disponible:** He (teoría dirigida de perpetuos); Bailey×3/Hansen (multiplicidad); Moskowitz/Hurst (TSMOM histórico); Liu×2 (spot cripto histórico, con notas y límites); Moreira/Cederburg (tensión de vol targeting); Harvey (contexto de múltiples tests); Qin/BIS (liquidación DeFi/contexto, no calibración CEX); due diligence propia.
+- **No confundir:** Schmeling estudia principalmente basis de futuros con vencimiento, no funding perpetuo; Hull es contexto clásico local con procedencia pendiente, no autoridad sobre perpetuos; Gkillas está en metadatos solamente.
+- **Insuficientes/pendientes:** White 2000, Soska 2021 y fuentes microestructurales; Tsay/López de Prado/Politis P0 para gates posteriores. Ninguna ausencia autoriza completar contenido por inferencia.
+
+## 4. P0 bloqueantes (por gate, no todos bloquean G2)
+
+| Fuente | Bloquea | Nota |
+|---|---|---|
+| Politis–Romano 1994 | G6 (protocolo bootstrap definitivo) | NO bloquea abrir G2 |
+| Tsay caps. 1–3 | G3/G4 (convenciones finas de series) | NO bloquea preinscribir hipótesis |
+| López de Prado caps. 7/11/12/14 | G6 (purging/embargo definitivos) | O-12 puede preinscribirse como propuesta revisable pre-G6 |
+| Liu & Tsyvinski ×2 | resuelto para preparar G2 | NBER/Yale oficiales, SHA y notas dirigidas |
+
+## 5. Familias defendibles hoy (para O-06)
+
+Familias que podrían presentarse al usuario como alternativas, sin recomendación ni apertura: momentum L/S/F 4h con funding como costo; breakout de volatilidad; carry de perpetuo como extensión que exige evidencia directa adicional y diseño de cola. No defendibles hoy: reversión intradía fina, market making, order-flow, liquidaciones como señal y estacionalidad principal.
+
+## 6. Baselines y universo candidatos
+
+Baselines obligatorios: FLAT; LONG permanente con funding; señal sin filtros; señal aleatorizada (control negativo). Universo candidato para O-08: BTCUSDT-perp solo, o BTC+ETH (panel mínimo); regla ex ante por liquidez/antigüedad de listado — decisión del usuario.
+
+## 7. Datos requeridos para G2→G5 (todo $0, verificado)
+
+Klines 4h/1d + fundingRate + mark/index/premium klines + metrics(OI) de Binance Data Vision con checksums; cruce con muestras Tardis día-1 y API REST; arranque del recolector propio de liquidaciones/top-of-book (decisión de VPS ≤ D-18 en G3).
+
+## 8. Decisiones que debe ratificar el usuario en G2
+
+O-06 (familia), O-07 (hipótesis y falsación), O-08 (universo/regla), y al cierre de G2/G3: O-10 (benchmarks), O-11 (función objetivo/umbrales), O-12 (particiones/una-apertura), O-13 (presupuesto de trials), O-14 (modelo de costos calibrado y escenarios).
+
+## 9. Riesgos de abrir G2 demasiado pronto
+
+Convertir los resultados spot 2011/2014–2018 de Liu en expectativa actual → extrapolación indebida; definir O-12 fino sin López de Prado → embargo arbitrario; fijar O-11 mirando resultados → p-hacking; arrancar G3 sin verificación Binance-MX → posible cambio al fallback; llamar “funding carry” al basis con vencimiento de Schmeling → mecanismo equivocado.
+
+## 10. Criterio objetivo de "listo para G2"
+
+G2 puede abrirse cuando: (a) Liu×2 estén locales y con nota; (b) el usuario confirme Binance-MX o active explícitamente el fallback OKX; (c) exista una plantilla vacía de preinscripción con mecanismo de hash (hipótesis, falsación, universo, baselines y presupuesto inicial de trials); (d) validador PASS. **Estado actual: NO LISTO**: (a) está resuelto; (b) y (c) siguen pendientes; (d) se evalúa en cada commit. Los P0 de compra no bloquean abrir G2, pero sí pasos metodológicos posteriores según la tabla.
