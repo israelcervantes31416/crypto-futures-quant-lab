@@ -1,6 +1,6 @@
 # Frecuencias, familias de estrategia y propuesta de MVP
 
-**Versión:** v1.2 · 2026-07-12 · **Estado:** análisis y PROPUESTA; nada de este documento queda ratificado (O-09, O-06/O-07, O-11 abiertas).
+**Versión:** v1.2 · 2026-07-12 · **Estado:** análisis y PROPUESTA. **[Actualización post-G1]** O-09 quedó RATIFICADA (D-22: 4h primaria, daily control; scalping fuera del MVP); siguen abiertas O-06/O-07 (familia/hipótesis) y O-11 (función objetivo) — este documento es el insumo de esa preinscripción en G2.
 **Insumos:** `CRYPTO_FUTURES_DUE_DILIGENCE.md` (contratos/datos), `../architecture/COST_MODEL_SPEC.md` (qué costo exige qué dato).
 **Regla anti-circularidad:** la frecuencia se elige por costos, datos y capacidad operativa — **no** por desempeño histórico de ninguna señal; optimizar la frecuencia sobre el mismo histórico que luego evaluará la estrategia es una capa extra de selección que invalida el test.
 

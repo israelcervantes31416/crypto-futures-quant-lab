@@ -1,7 +1,7 @@
 # Due diligence — futuros de criptomonedas, exchanges y datos
 
 **Versión:** v1.2 · fecha de consulta de todas las fuentes: **2026-07-12** · investigación con fuentes oficiales (URLs al final de cada sección).
-**Estado:** insumo para que el usuario ratifique O-20 (contrato), O-18 (venue/datos) y O-09 (frecuencia). **Nada aquí es una decisión ni asesoría legal/financiera.** Lo no confirmable en fuente oficial se marca `NO VERIFICADO`.
+**Estado:** [G1 CERRADO 2026-07-12] O-20/O-18/O-09 fueron ratificadas (D-20/D-21/D-22) usando este documento como insumo; se conserva como referencia técnica — fees/términos son instantáneas fechadas que exigen revalidación antes de G7/G9. **Nada aquí es una decisión ni asesoría legal/financiera.** Lo no confirmable en fuente oficial se marca `NO VERIFICADO`.
 **Tipo de cambio de referencia:** 1 USD = 17.4963 MXN (open.er-api.com, 2026-07-12) ⇒ presupuesto D-18 ≈ **57 USD/mes**.
 
 ## 1. Tipos de contrato

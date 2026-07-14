@@ -1,7 +1,7 @@
 # Registro de decisiones cuantitativas y arquitectónicas
 
-**Versión:** investigación v1.2 — reconciliación de decisiones humanas y preparación pre-Git  
-**Fecha de corte:** 2026-07-12  
+**Versión:** post-G1 — G1 cerrado y ratificado
+**Fecha de corte:** 2026-07-13
 **Convención:** `RATIFICADA` significa estable dentro del alcance documental actual; no autoriza dinero real. `PROPUESTA` requiere resolución posterior. Las cifras del material histórico no se heredan por defecto.
 
 ## D-01 — Objetivo profesional y criterio de éxito
@@ -118,7 +118,8 @@
 
 ## D-08 — Mercado, clase de activo e instrumentos
 
-- **Estado:** SUSTITUIDA en v1.2 por D-15 (clase de activo, ratificada) y D-16 (subtipo de contrato, abierta); se conserva íntegra como historia
+- **Estado:** SUSTITUIDA por D-15; D-16 fue cerrada posteriormente por D-20. Se conserva íntegra como historia.
+- **Advertencia de vigencia:** el texto de decisión que sigue refleja el estado de 2026-07-11 y **no es una decisión vigente**. La clase actual es D-15 y el contrato actual es D-20; FX queda como contexto histórico/no prioritario.
 - **Fecha:** 2026-07-11 (sustituida 2026-07-12)
 - **Problema:** los documentos heredados fijaban forex y siete pares; el PDF fijaba EWA/EWC retrospectivamente.
 - **Alternativas:** forex, futuros, ETF, acciones, criptoactivos u otra clase elegible.
@@ -134,7 +135,8 @@
 
 ## D-09 — Familia de estrategia
 
-- **Estado:** PROPUESTA
+- **Estado:** PROPUESTA HISTÓRICA; la decisión vigente continúa abierta en O-06/O-07
+- **Advertencia de vigencia:** el texto se conserva como origen de la comparación, pero la familia y la hipótesis solo pueden resolverse mediante O-06/O-07 en G2.
 - **Fecha:** 2026-07-11
 - **Problema:** TSMOM y pairs trading aparecían como si fueran decisiones.
 - **Alternativas:** tendencia/momentum, pairs/cointegración, otra hipótesis simple o no continuar.
@@ -150,7 +152,8 @@
 
 ## D-10 — Datos, frecuencia, calendario, proveedor y broker
 
-- **Estado:** PROPUESTA
+- **Estado:** PARCIALMENTE SUSTITUIDA por D-21/D-22; se conserva íntegra como historia
+- **Advertencia de vigencia:** el texto de decisión que sigue refleja el estado de 2026-07-11 y **no es vigente** en contrato, venue/fuente primaria ni frecuencia: D-20/D-21/D-22 ya los ratificaron. Permanecen abiertos únicamente detalles point-in-time, calendario operativo, calibración y proveedor complementario, gobernados por O-08/O-12/O-14.
 - **Fecha:** 2026-07-11
 - **Problema:** decisiones técnicas dependen del mercado y de la información realmente observable.
 - **Alternativas:** datos diarios/intradiarios; proveedores gratuitos/comerciales; distintos brokers paper.
@@ -310,7 +313,7 @@
 
 ## D-20 — Contrato del MVP: perpetuo lineal USDT-margined
 
-- **Estado:** RATIFICADA (en rama `gate/g1-market-contract-venue`; ver `docs/decisions/G1_RATIFICATION_TEMPLATE.md`)
+- **Estado:** RATIFICADA; G1 cerrado (tag `g1-ratified`; ver `docs/decisions/G1_RATIFICATION_TEMPLATE.md`).
 - **Fecha:** 2026-07-12
 - **Problema:** D-16 dejó abierto el subtipo de contrato (O-20): perpetuo/vencimiento, lineal/inverso, moneda y modo de margen.
 - **Alternativas:** perpetuo lineal USDT; perpetuo lineal USDC; perpetuo inverso coin-margined; futuro con vencimiento lineal; futuro con vencimiento inverso.
@@ -326,7 +329,7 @@
 
 ## D-21 — Venue y datos G1: Binance condicionado, OKX fallback
 
-- **Estado:** RATIFICADA (en rama; condición de verificación manual activa)
+- **Estado:** RATIFICADA; G1 cerrado. Condición de verificación manual Binance-MX activa.
 - **Fecha:** 2026-07-12
 - **Problema:** O-18 exigía venue/API/datos verificados para un residente en México dentro del presupuesto D-18.
 - **Alternativas:** Binance, OKX, Bybit, Deribit, Kraken Futures, Bitget, Coinbase; proveedores de pago (Tardis/Kaiko/CoinAPI) vs datos oficiales gratuitos.
@@ -342,7 +345,7 @@
 
 ## D-22 — Frecuencia del MVP: 4h primaria, daily secundaria
 
-- **Estado:** RATIFICADA (en rama)
+- **Estado:** RATIFICADA; G1 cerrado.
 - **Fecha:** 2026-07-12
 - **Problema:** O-09 exigía elegir frecuencia ex ante (por datos/costos/operación), sin optimizarla sobre el histórico que después evaluará la estrategia.
 - **Alternativas:** daily, 4h, 1h, 15m, 5m, event-based/scalping.
@@ -373,13 +376,13 @@ Solo se listan preguntas que modifican el diseño; el detalle y el orden están 
 
 | Elemento heredado | Estado v1 | Motivo |
 |---|---|---|
-| forex spot y siete cruces USD | SUSTITUIDA por D-08 abierta | no ratificado; dependencias de residencia, datos y costos |
-| TSMOM y volatilidad objetivo | SUSTITUIDA por D-09/D-11 abiertas | evidencia general no determina implementación ni parámetros |
-| OANDA | SUSTITUIDA por D-10 abierta | broker depende de mercado y jurisdicción |
+| forex spot y siete cruces USD | HISTÓRICA; D-08 sustituida por D-15/D-20 | FX no es clase elegible vigente; solo contexto no prioritario |
+| TSMOM y volatilidad objetivo | HISTÓRICA; familia y parámetros viven en O-06/O-07/O-11/O-16 | evidencia general no determina implementación ni parámetros |
+| OANDA | HISTÓRICA; venue/fuente primaria sustituidos por D-21 | no es venue vigente; Binance condicionado con fallback OKX |
 | EWA/EWC | RECHAZADA como selección | elección retrospectiva sin protocolo point-in-time |
 | SPY como único benchmark | RECHAZADA | no representa todas las exposiciones posibles |
 | market neutrality declarada | RECHAZADA | neutralidad debe medirse en múltiples exposiciones y regímenes |
 | NAV 100 000, vol 10 %, límites y grid 12 | RECHAZADA como decisión | números sin calibración ni ratificación |
 | splits 2005–2026 y embargo fijo | SUSTITUIDA por D-05/D-13 | deben derivarse de datos, labels y fecha de preinscripción |
 | criptoactivos "descartados explícitamente" (v1) | REABIERTA en v1.1 como ambigüedad; RESUELTA en v1.2 por aclaración del usuario | el «ignora esto» solo descartaba aquella propuesta concreta; la clase quedó RATIFICADA como objetivo en D-15 |
-| D-08 (mercado/clase abierta) | SUSTITUIDA en v1.2 | dividida en D-15 (clase ratificada) y D-16 (subtipo de contrato abierto) |
+| D-08 (mercado/clase abierta) | SUSTITUIDA en v1.2/G1 | D-15 ratificó la clase y D-20 cerró el subtipo antes abierto en D-16 |

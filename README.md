@@ -1,6 +1,6 @@
 # Trading cuantitativo de futuros de criptomonedas — expediente de investigación
 
-**Versión activa:** investigación v1.2 + Gate G1 ratificado en rama (2026-07-12) — derivados/futuros de criptomonedas; contrato, venue/datos y frecuencia decididos.
+**Versión activa:** investigación post-G1 (2026-07-13) — derivados/futuros de criptomonedas; contrato, venue/datos y frecuencia ratificados.
 **Propósito de este archivo:** mapa operativo. El resumen vive en [01_EXECUTIVE_SUMMARY.md](01_EXECUTIVE_SUMMARY.md).
 
 ## Qué es
@@ -9,7 +9,9 @@ Fase de investigación previa a un sistema profesional de trading cuantitativo d
 
 ## Estado en una línea
 
-**G0 cerrado** (repo privado, `main` con tag `v1.2`) y **G1 ratificado en la rama `gate/g1-market-contract-venue`** (merge a `main` pendiente, decisión del usuario): contrato = **perpetuo lineal USDT (isolated)**, venue = **Binance condicionado** con fallback **OKX**, datos oficiales gratuitos con auditoría cruzada, frecuencia = **4h + daily**. **Nada de trading implementado; dinero real y live trading prohibidos; producción condicionada a G9/G10.**
+**G0 cerrado; G1 cerrado y ratificado** (tags `v1.2` y `g1-ratified`): contrato = **perpetuo lineal USDT (isolated)**, venue = **Binance condicionado** con fallback **OKX**, datos oficiales gratuitos con auditoría cruzada, frecuencia = **4h + daily**. **Nada de trading implementado; dinero real y live trading prohibidos; producción condicionada a G9/G10.**
+
+El estado de ramas y remotos, incluido `origin/main`, se consulta en Git y no forma parte del estado canónico de este expediente.
 
 - **Ratificado:** D-01…D-07, D-14 (principios); D-15 clase de activo; D-17 México; D-18 presupuesto; D-19 dedicación/producción condicionada; **D-20 contrato, D-21 venue/datos (condición activa: verificación manual Binance-MX), D-22 frecuencia** — [docs/decisions/G1_RATIFICATION_TEMPLATE.md](docs/decisions/G1_RATIFICATION_TEMPLATE.md). Registro: [02_DECISIONS.md](02_DECISIONS.md).
 - **Abierto (11 preguntas):** hipótesis y universo (O-06/O-07/O-08) y protocolo (O-10…O-14) — Gate G2; capital/límites/apalancamiento numérico (O-15/O-16) y fallos (O-17) — G4+. Registro: [04_OPEN_DECISIONS.md](04_OPEN_DECISIONS.md).
@@ -28,7 +30,7 @@ Trading/
 │   ├── research/ (CRYPTO_FUTURES_DUE_DILIGENCE, MVP_STRATEGY_AND_FREQUENCY, propuestas v1.1)
 │   ├── roadmaps/ROADMAP.md (G0–G10) · handoffs/ · history/ (changelogs)
 │   └── source_material/ (2 PDF originales del usuario)
-├── bibliografia/ (manifest 25 descargas · notes/ 6 P0 · REDISTRIBUTION_POLICY · user_provided/inbox/)
+├── bibliografia/ (manifest 27 descargas · notes/ 6 P0 · REDISTRIBUTION_POLICY · user_provided/inbox/)
 └── _baseline_original_* · _pre_claude_review_* · _archive_deprecated_* · _pre_v12_cleanup_*  (respaldos inmutables, fuera de Git)
 ```
 
@@ -36,22 +38,24 @@ Trading/
 
 | Tema | Documento |
 |---|---|
-| Decisiones (ADR D-01…D-19) | [02_DECISIONS.md](02_DECISIONS.md) |
+| Decisiones (ADR D-01…D-22) | [02_DECISIONS.md](02_DECISIONS.md) |
 | Preguntas abiertas (O-xx) | [04_OPEN_DECISIONS.md](04_OPEN_DECISIONS.md) |
-| Bibliografía anotada (52 refs) | [03_BIBLIOGRAPHY.md](03_BIBLIOGRAPHY.md) + [references.bib](references.bib) |
+| Bibliografía anotada (53 refs) | [03_BIBLIOGRAPHY.md](03_BIBLIOGRAPHY.md) + [references.bib](references.bib) |
 | Due diligence contratos/exchanges/datos | [docs/research/CRYPTO_FUTURES_DUE_DILIGENCE.md](docs/research/CRYPTO_FUTURES_DUE_DILIGENCE.md) |
 | Frecuencia/estrategia/función objetivo (propuesta MVP) | [docs/research/MVP_STRATEGY_AND_FREQUENCY.md](docs/research/MVP_STRATEGY_AND_FREQUENCY.md) |
 | Blueprint del sistema (21 componentes) | [docs/architecture/SYSTEM_BLUEPRINT.md](docs/architecture/SYSTEM_BLUEPRINT.md) |
 | Apalancamiento y riesgo | [docs/architecture/LEVERAGE_AND_RISK_POLICY.md](docs/architecture/LEVERAGE_AND_RISK_POLICY.md) |
 | Modelo de costos | [docs/architecture/COST_MODEL_SPEC.md](docs/architecture/COST_MODEL_SPEC.md) |
 | Roadmap por gates | [docs/roadmaps/ROADMAP.md](docs/roadmaps/ROADMAP.md) |
+| Contexto para agentes | [AGENTS.md](AGENTS.md) |
+| Base de conocimiento (dossier, playbook, ledger de lectura, brief G2) | [docs/knowledge/](docs/knowledge/QUANT_CRYPTO_FUTURES_DOMAIN_DOSSIER.md) |
 | Política de redistribución bibliográfica | [bibliografia/REDISTRIBUTION_POLICY.md](bibliografia/REDISTRIBUTION_POLICY.md) |
 | Validación vigente | [docs/audit/v1_2/VALIDATION_REPORT_RESEARCH_V1_2.md](docs/audit/v1_2/VALIDATION_REPORT_RESEARCH_V1_2.md) |
 | Handoff vigente | [docs/handoffs/TRADING_RESEARCH_V1_2_HANDOFF.md](docs/handoffs/TRADING_RESEARCH_V1_2_HANDOFF.md) |
 
 ## Orden de lectura
 
-- **Usuario:** `01` → `04` (ratificar G1: O-20/O-18/O-09) → due diligence → estrategia/frecuencia → roadmap.
+- **Usuario:** `01` → `04` (decisiones abiertas de G2) → brief G2 → roadmap.
 - **Codex (implementación futura):** handoff v1.2 → `02` → blueprint → cost model → roadmap G3–G4.
 - **Revisor externo:** `01` → docs/audit/ (v1 → v1.1 → v1.2) → `03` → validación.
 
@@ -59,9 +63,10 @@ Trading/
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'
-python .\bibliografia\validate_research.py
+python .\bibliografia\validate_research.py --mode repo
+python .\bibliografia\validate_research.py --mode local-full
 ```
 
 ## Próximo gate
 
-**G2 — Hipótesis, universo y protocolo falsable** (O-06/O-07/O-08 sobre el contrato/venue/frecuencia ratificados en G1). Antes: el usuario decide el merge/PR de la rama G1 a `main` y completa la verificación manual de Binance-MX (condición de D-21). Roadmap completo: [docs/roadmaps/ROADMAP.md](docs/roadmaps/ROADMAP.md).
+**G2 — NO LISTO / NO ABIERTO.** Hipótesis, universo y protocolo falsable (O-06/O-07/O-08). Criterio de apertura y pendientes: [docs/knowledge/G2_READINESS_BRIEF.md](docs/knowledge/G2_READINESS_BRIEF.md) — Liu×2 ya tiene copia legal y nota; siguen pendientes la verificación Binance-MX (condición D-21) y una plantilla de preinscripción aún inexistente. Roadmap completo: [docs/roadmaps/ROADMAP.md](docs/roadmaps/ROADMAP.md).

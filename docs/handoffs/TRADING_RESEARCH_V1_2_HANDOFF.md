@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-07-12 · **Autosuficiente:** se entiende sin el chat. Proyecto: `~\OneDrive\Escritorio\Trading`.
 
-> **Nota posterior (misma fecha):** G0 fue cerrado por el usuario (repo privado, `main` con tag `v1.2`). **G1 quedó RATIFICADO en la rama `gate/g1-market-contract-venue`** (D-20 perpetuo lineal USDT · D-21 Binance condicionado/OKX fallback · D-22 4h+daily), pendiente de merge/PR a `main` por decisión del usuario. Ratificación: `../decisions/G1_RATIFICATION_TEMPLATE.md`; paquete: `../decisions/G1_DECISION_PACKET.md`.
+> **Nota posterior (misma fecha):** G0 cerrado; **G1 RATIFICADO y FUSIONADO a `main`** (tag `g1-ratified`); auditoría bibliográfica manual fusionada; consolidación experta en `research/consolidation-expert-context` (handoff más reciente: `docs/history/CHANGELOG_POST_G1.md`). Nota original de rama (D-20 perpetuo lineal USDT · D-21 Binance condicionado/OKX fallback · D-22 4h+daily), pendiente de merge/PR a `main` por decisión del usuario. Ratificación: `../decisions/G1_RATIFICATION_TEMPLATE.md`; paquete: `../decisions/G1_DECISION_PACKET.md`.
 
 ## 1. Qué es este proyecto y dónde está
 
