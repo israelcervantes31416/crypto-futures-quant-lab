@@ -56,4 +56,4 @@
 
 24. **Prioridad.** P1 (coincide con manifest). Sube a P0 en el momento en que cualquier propuesta de sizing para O-16 incluya escalado por volatilidad: entonces esta nota es la barrera de evidencia a superar.
 
-25. **Próxima acción.** Registrar en el borrador de `LEVERAGE_AND_RISK_POLICY.md` (O-16) que toda política de volatility scaling requiere: evaluación real-time con ventana expansiva, test de rupturas de spanning y estrés de funding; añadir a la matriz de familias de O-06 la condición diagnóstica "persistencia de varianza + relación riesgo-retorno plana" medible en los datos 4h de G3.
+25. **Implicación canónica.** `docs/specs/RISK_POLICY.md` exige que toda política futura de volatility scaling use evaluación real-time con ventana expansiva, test de rupturas de spanning y estrés de funding; la condición diagnóstica pertenece a O-16 y no autoriza datos G3.

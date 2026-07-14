@@ -1,0 +1,62 @@
+# Índice canónico y router documental
+
+**Estado:** ACTIVE_CANONICAL
+**Canónico para:** routing, autoridad y alcance de la documentación activa
+**Autoridad:** `CANONICAL_DOCS.json` y AGENTS
+**Última revisión:** 2026-07-14
+**Sustituye:** mapas, handoffs y propuestas documentales anteriores
+**No contiene:** teoría, decisiones completas, estado detallado ni historia
+
+## Entry points y reglas
+
+| Documento | Propósito | Autoridad | Cuándo leer | No contiene | Sustituye | Estado | Revisión |
+|---|---|---|---|---|---|---|---|
+| `../AGENTS.md` | entrada automática/routing | reglas repo | toda tarea de agente | teoría/historia | contexto anterior | ACTIVE | 2026-07-14 |
+| `../CLAUDE.md` | import y diferencias Claude | AGENTS | Claude Code | duplicación | ninguno | ACTIVE | 2026-07-14 |
+| `../README.md` | mapa humano | canon enlazado | orientación | expediente | README largo | ACTIVE | 2026-07-14 |
+| `DOCS_INDEX.md` | router completo | manifest | elegir lectura | contenido temático | handoffs/mapas | ACTIVE_CANONICAL | 2026-07-14 |
+| `AGENTS.md` | reglas bajo docs | reglas repo | editar docs | teoría | reglas dispersas | ACTIVE | 2026-07-14 |
+| `CLAUDE.md` | diferencias Claude bajo docs | docs/AGENTS | Claude edita docs | reglas duplicadas | ninguno | ACTIVE | 2026-07-14 |
+
+## Canon temático
+
+| Documento | Propósito | Autoridad | Cuándo leer | No contiene | Sustituye | Estado | Revisión |
+|---|---|---|---|---|---|---|---|
+| `core/PROJECT_CHARTER.md` | propósito/alcance | D-01…D-20 | alcance/éxito | estado fino | resumen ejecutivo | ACTIVE_CANONICAL | 2026-07-14 |
+| `core/CURRENT_STATE.md` | estado operativo único | JSON G2 + ADR | gate/acción actual | teoría | estados/handoffs | ACTIVE_CANONICAL | 2026-07-14 |
+| `core/DECISIONS.md` | ADR D-01…D-22 | usuario/tag G1 | cambio normativo | O-xx completas | 02_DECISIONS | ACTIVE_CANONICAL | 2026-07-14 |
+| `core/OPEN_DECISIONS.md` | registro O-xx | usuario | bloqueos/autoridad | propuestas completas | 04_OPEN_DECISIONS | ACTIVE_CANONICAL | 2026-07-14 |
+| `core/ROADMAP.md` | gates G0–G10 | ADR/usuario | secuencia | calendario comprometido | roadmap v1.2 | ACTIVE_CANONICAL | 2026-07-14 |
+| `theory/DOMAIN_MODEL.md` | mecánica de perpetuos | fuentes+D-20…22 | datos/backtest/riesgo | fees permanentes | dossier/due diligence | ACTIVE_CANONICAL | 2026-07-14 |
+| `theory/RESEARCH_METHODS.md` | método estadístico | D-01…07/14 | hipótesis/validación | protocolo elegido | playbook | ACTIVE_CANONICAL | 2026-07-14 |
+| `theory/EVIDENCE_MAP.md` | fuente→requisito/prueba | ledger/notas | justificar afirmación | bibliografía completa | 05_TRACEABILITY | ACTIVE_CANONICAL | 2026-07-14 |
+| `specs/SYSTEM_ARCHITECTURE.md` | módulos/dependencias | D-03/04/07/12 | diseño futuro | endpoints live | blueprint | ACTIVE_CANONICAL | 2026-07-14 |
+| `specs/DATA_CONTRACT.md` | schema/tiempo/linaje | D-04/21/22 | G3 futuro | descargas | reglas dispersas | ACTIVE_CANONICAL | 2026-07-14 |
+| `specs/BACKTEST_CONTRACT.md` | semántica motor | D-03…07/12 | G4 futuro | implementación/resultados | reglas dispersas | ACTIVE_CANONICAL | 2026-07-14 |
+| `specs/COST_AND_FUNDING_MODEL.md` | fricciones/signos | D-06/20…22 | costos/backtest | tarifas vigentes | COST_MODEL_SPEC | ACTIVE_CANONICAL | 2026-07-14 |
+| `specs/RISK_POLICY.md` | sizing/límites/pausa | D-02/03/07/20 | riesgo | valores O-15…17 | leverage policy | ACTIVE_CANONICAL | 2026-07-14 |
+| `specs/TEST_STRATEGY.md` | verificación por gate | requisitos specs | pruebas/review | código de tests | pruebas dispersas | ACTIVE_CANONICAL | 2026-07-14 |
+| `gates/g2/README.md` | proceso G2 | state machine | cualquier tarea G2 | decisiones resueltas | prereg README | ACTIVE_CANONICAL | 2026-07-14 |
+| `gates/g2/G2_READINESS.md` | preparación/bloqueos | evidencia+ledger | decisión humana G2 | ratificación | readiness brief | ACTIVE_CANONICAL | 2026-07-14 |
+| `gates/g2/G2_DECISION_PACKET.md` | alternativas O-06…14 | usuario | decidir G2 | selección | paquete anterior | ACTIVE_CANONICAL | 2026-07-14 |
+| `gates/g2/G2_PREREGISTRATION_TEMPLATE.md` | plantilla editable | usuario futuro | ratificación | hash/resultados | template anterior | ACTIVE_CANONICAL | 2026-07-14 |
+| `gates/g2/G2_PREREGISTRATION_STATUS.json` | estado machine-readable | schema 1.1 | validar gate | narrativa | JSON anterior | ACTIVE_CANONICAL | 2026-07-14 |
+| `evidence/BINANCE_USDM_AUTHENTICATED_ACCESS_2026-07-13.md` | evidencia limitada | atestación fechada | D-21/venue | elegibilidad jurídica | ninguno | ACTIVE_CANONICAL | 2026-07-14 |
+| `references/BIBLIOGRAPHY.md` | bibliografía anotada | references.bib | fuentes | cobertura total | 03_BIBLIOGRAPHY | ACTIVE_CANONICAL | 2026-07-14 |
+| `references/READING_LEDGER.md` | cobertura real | notas/manifests | atribución | bibliografía completa | ledger anterior | ACTIVE_CANONICAL | 2026-07-14 |
+| `workflows/CHANGE_PROTOCOL.md` | cambio científico/spec | AGENTS/ADR | cambios normativos | autorización | procedimientos dispersos | ACTIVE_CANONICAL | 2026-07-14 |
+| `workflows/EXECUTION_PLAN_TEMPLATE.md` | plan complejo | workflow | multitarea | plan activo | handoffs | ACTIVE_CANONICAL | 2026-07-14 |
+| `workflows/CODE_REVIEW_CHECKLIST.md` | pre-commit | AGENTS/specs | antes de commit | aprobación/merge | checklists históricos | ACTIVE_CANONICAL | 2026-07-14 |
+
+## Rutas de lectura
+
+- **Nuevo agente:** `../AGENTS.md` → `core/CURRENT_STATE.md` → documento de routing.
+- **Investigación estadística:** `core/OPEN_DECISIONS.md` → `theory/RESEARCH_METHODS.md` → `theory/EVIDENCE_MAP.md`.
+- **Implementación de datos futura:** `core/CURRENT_STATE.md` → `specs/DATA_CONTRACT.md` → `theory/DOMAIN_MODEL.md` → `specs/TEST_STRATEGY.md`.
+- **Implementación de backtester futura:** `specs/BACKTEST_CONTRACT.md` → costos → riesgo → test strategy.
+- **Revisión adversarial:** `workflows/CODE_REVIEW_CHECKLIST.md` → specs afectadas → evidencia → diff/tests.
+- **Decisión humana de gate:** `core/CURRENT_STATE.md` → `core/OPEN_DECISIONS.md` → `gates/g2/` → `core/ROADMAP.md`.
+
+## Archivo
+
+`archive/` se consulta solo para linaje explícito. Sus documentos no son autoridad y no forman parte de ninguna ruta normal.

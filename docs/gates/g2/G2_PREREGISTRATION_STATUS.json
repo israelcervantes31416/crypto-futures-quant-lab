@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.1",
+  "gate": "G2",
+  "preregistration_id": "G2-CRYPTO-PERP-MVP",
+  "preregistration_version": "0.1-draft",
+  "status": "G2_READY_FOR_HUMAN_RATIFICATION",
+  "ratified": false,
+  "frozen": false,
+  "g3_transition_authorized": false,
+  "document_path": "docs/gates/g2/G2_PREREGISTRATION_TEMPLATE.md",
+  "hash_algorithm": "SHA-256",
+  "hash_path": null,
+  "hash_value": null,
+  "created_at": "2026-07-13",
+  "ratified_at": null,
+  "frozen_at": null,
+  "g3_authorized_at": null,
+  "ratification_authority": "USER",
+  "ratification_record_path": null,
+  "g3_authorization_record_path": null,
+  "unresolved_decisions": [
+    "O-06",
+    "O-07",
+    "O-08",
+    "O-10",
+    "O-11",
+    "O-12",
+    "O-13",
+    "O-14"
+  ],
+  "next_allowed_gate": null,
+  "g3_blocked": true
+}
