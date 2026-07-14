@@ -15,7 +15,7 @@
 - `validate_research.py`: comprobación read-only de BibTeX/citas, manifest, respaldo, ADR, notas P0, decisiones abiertas, estructura y ausencia de secretos.
 - `REDISTRIBUTION_POLICY.md`: qué se versiona en Git y qué permanece local (los PDF descargados NO se versionan).
 - `user_provided/inbox/`: bandeja para libros aportados por el usuario (ver su README; excluida de Git).
-- El último resultado de validación vive en `../docs/audit/v1_2/VALIDATION_REPORT_RESEARCH_V1_2.md`; los históricos en `../docs/audit/` y `../_archive_deprecated_20260712_013625/`.
+- La validación vigente se ejecuta con `validate_research.py`; los reportes antiguos son archivo histórico y no autoridad operativa.
 
 ## Reglas de uso
 

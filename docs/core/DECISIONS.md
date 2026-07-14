@@ -7,6 +7,10 @@
 **Sustituye:** `02_DECISIONS.md`
 **No contiene:** preguntas O-xx completas, estado operativo ni autorización implícita de gates
 
+## Linaje histórico
+
+Los paquetes firmados de G1 se preservan exclusivamente como evidencia no operativa en [`../archive/history/g1/`](../archive/history/g1/G1_RATIFICATION_TEMPLATE.md). La autoridad normativa actual es este ADR y el baseline Git `g1-ratified`.
+
 **Versión:** post-G1 — G1 cerrado y ratificado
 **Fecha de corte:** 2026-07-13
 **Convención:** `RATIFICADA` significa estable dentro del alcance documental actual; no autoriza dinero real. `PROPUESTA` requiere resolución posterior. Las cifras del material histórico no se heredan por defecto.
@@ -228,7 +232,7 @@
 - **Fecha:** 2026-07-11
 - **Problema:** material secundario y referencias débiles sostenían afirmaciones importantes.
 - **Alternativas:** conservar toda cita; priorizar popularidad; jerarquía primaria/oficial con estado de verificación.
-- **Evidencia:** auditoría de `03_BIBLIOGRAPHY.md`, PDFs y `references.bib`.
+- **Evidencia:** auditoría de `docs/references/BIBLIOGRAPHY.md`, PDFs permitidos y `references.bib`.
 - **Decisión:** [DECISIÓN] priorizar artículos originales, libros canónicos, working papers autorizados y documentación oficial; marcar acceso parcial y rechazar blogs/Wikipedia/Medium/Scribd como fundamento.
 - **Justificación:** reduce errores de transmisión y permite localizar supuestos/páginas.
 - **Consecuencias:** algunas notas quedan pendientes hasta acceso legal.
@@ -247,7 +251,7 @@
 - **Evidencia:** decisión explícita del usuario (2026-07-12): el proyecto se orienta a derivados/futuros de criptomonedas; aclaró que el «ignora esto» histórico solo descartaba aquella propuesta concreta, no la clase, los exchanges, las APIs ni los venues. No es una conclusión bibliográfica.
 - **Decisión:** [DECISIÓN] la clase de activo objetivo es derivados/futuros de criptomonedas. La investigación debe poder representar posiciones LONG, SHORT y FLAT. O-19 queda RESUELTA; los criptoactivos dejan de estar en ambigüedad.
 - **Justificación:** autoridad del usuario sobre clase de activo; cierra el espacio de búsqueda y habilita due diligence específica.
-- **Consecuencias:** la due diligence de mercado/datos/venue se especializa en cripto (`docs/research/`); las fuentes de estrategia en otras clases pasan a contexto metodológico.
+- **Consecuencias:** `docs/theory/DOMAIN_MODEL.md` y `docs/specs/DATA_CONTRACT.md` especializan mercado/datos/venue en cripto; otras clases quedan como contexto metodológico.
 - **Riesgos:** mercado 24/7 con microestructura propia, funding, liquidaciones y riesgo regulatorio; la evidencia académica de otras clases no se traslada automáticamente.
 - **Condición de reversión:** solo por decisión explícita del usuario; la reversión reabre O-01 y invalida la due diligence específica.
 - **Impacto arquitectónico:** el dominio debe modelar contratos, margen, funding, mark/index price y liquidación como conceptos de primera clase.
@@ -260,7 +264,7 @@
 - **Fecha:** 2026-07-12
 - **Problema:** «futuros de criptomonedas» no determina el subtipo: perpetuos vs con vencimiento, lineales vs inversos, margen en stablecoin vs en cripto, margen aislado vs cruzado.
 - **Alternativas:** perpetuo lineal (USDT/USDC-margined); perpetuo inverso (coin-margined); futuro con vencimiento lineal o inverso; combinaciones de modo de margen.
-- **Evidencia:** comparación técnica en `docs/research/CRYPTO_FUTURES_DUE_DILIGENCE.md` (mecánica de funding, convexidad del inverso, datos requeridos para simulación honesta).
+- **Evidencia:** comparación técnica migrada a `docs/theory/DOMAIN_MODEL.md` (funding, contrato inverso y requisitos de simulación).
 - **Decisión:** [PENDIENTE DE RATIFICACIÓN] no se congela subtipo. Candidato principal del MVP propuesto: perpetuo lineal con margen en stablecoin, por simplicidad de P&L y de simulación; el usuario ratifica tras leer la comparación.
 - **Justificación:** el subtipo cambia P&L, colateral, datos necesarios (funding/mark price), riesgo de liquidación y complejidad del backtester.
 - **Consecuencias:** el modelo de costos y el motor de simulación dependen de esta elección; los golden datasets deben cubrir el subtipo elegido.
@@ -311,7 +315,7 @@
 - **Evidencia:** decisión del usuario (2026-07-12): dedicación de tiempo completo ≈ 40 h/semana; quiere avanzar lo antes posible sin omitir validaciones bloqueantes; objetivo estratégico posterior: producción si la evidencia y la operación son sólidas.
 - **Decisión:** [DECISIÓN] el roadmap se planifica para ~40 h/semana. El alcance vigente sigue siendo investigación → backtest → simulación → testnet/paper/shadow. La producción es un objetivo estratégico futuro condicionado a un gate independiente (G9/G10) con autorización humana explícita, revisión de seguridad, límites ratificados, evidencia prospectiva, procedimientos operativos, credenciales separadas y despliegue deny-by-default. El dinero real permanece PROHIBIDO en la fase actual.
 - **Justificación:** registra la ambición sin abrir ninguna ruta operativa ahora; la velocidad no elimina gates.
-- **Consecuencias:** `docs/roadmaps/ROADMAP.md` estima horas por gate bajo 40 h/semana y define G9/G10 como compuertas duras.
+- **Consecuencias:** `docs/core/ROADMAP.md` usa 40 h/semana como capacidad, no calendario, y define G9/G10 como compuertas duras.
 - **Riesgos:** presión de velocidad contra rigor; mitigación: criterios de salida por gate no negociables.
 - **Condición de reversión:** cambio de disponibilidad declarado por el usuario; la prohibición de dinero real solo se revisa en G9/G10 con mandato nuevo.
 - **Impacto arquitectónico:** interfaces de ejecución siguen siendo simuladas/nulas; ninguna ruta live configurable en esta fase.
@@ -320,7 +324,7 @@
 
 ## D-20 — Contrato del MVP: perpetuo lineal USDT-margined
 
-- **Estado:** RATIFICADA; G1 cerrado (tag `g1-ratified`; ver `docs/decisions/G1_RATIFICATION_TEMPLATE.md`).
+- **Estado:** RATIFICADA; G1 cerrado (tag `g1-ratified`; evidencia firmada en la sección de linaje).
 - **Fecha:** 2026-07-12
 - **Problema:** D-16 dejó abierto el subtipo de contrato (O-20): perpetuo/vencimiento, lineal/inverso, moneda y modo de margen.
 - **Alternativas:** perpetuo lineal USDT; perpetuo lineal USDC; perpetuo inverso coin-margined; futuro con vencimiento lineal; futuro con vencimiento inverso.
@@ -356,7 +360,7 @@
 - **Fecha:** 2026-07-12
 - **Problema:** O-09 exigía elegir frecuencia ex ante (por datos/costos/operación), sin optimizarla sobre el histórico que después evaluará la estrategia.
 - **Alternativas:** daily, 4h, 1h, 15m, 5m, event-based/scalping.
-- **Evidencia:** matriz del paquete G1 (§7) sobre `docs/research/MVP_STRATEGY_AND_FREQUENCY.md` §1: 4h y daily son las únicas frecuencias honestas con el plan de datos $0; 4h da ~6× observaciones vs daily y se alinea con el funding de 8h (2 barras/intervalo).
+- **Evidencia:** matriz G1 consolidada en `docs/theory/DOMAIN_MODEL.md` y `docs/specs/DATA_CONTRACT.md`: 4h/daily son compatibles con el plan $0 y 4h se alinea en UTC con eventos de funding separados.
 - **Decisión:** [DECISIÓN] **frecuencia primaria del MVP: 4h; secundaria de control: daily.** Excluidas del MVP: 1h, 15m, 5m y scalping/event-based. **Scalping solo reabrible en v2** con: datos propios de trades/L2 ≥3–6 meses, presupuesto ampliado, simulación de microestructura realista, G5 cerrado y nueva ratificación humana.
 - **Justificación:** balance entre potencia estadística, costos modelables con OHLCV+funding, realismo de fills, alineación con funding y capacidad operativa de 40 h/semana con revisión humana.
 - **Consecuencias:** el pipeline de G3 descarga klines 4h/1d (+funding/mark/index/metrics); la señal debe sobrevivir en ambas frecuencias como control de robustez; sin infraestructura 24/7 en el MVP.
@@ -368,7 +372,7 @@
 
 ## DECISIONES BLOQUEANTES PENDIENTES DEL USUARIO
 
-Solo se listan preguntas que modifican el diseño; el detalle y el orden están en `04_OPEN_DECISIONS.md`. Resueltas en v1.2: D-15/D-17/D-18/D-19. Resueltas en G1 (2026-07-12): contrato (D-20), venue/datos (D-21), frecuencia (D-22). Siguen pendientes (Gate G2 en adelante):
+Solo se listan preguntas que modifican el diseño; el detalle y el orden están en `docs/core/OPEN_DECISIONS.md`. Resueltas en v1.2: D-15/D-17/D-18/D-19. Resueltas en G1 (2026-07-12): contrato (D-20), venue/datos (D-21), frecuencia (D-22). Siguen pendientes (Gate G2 en adelante):
 
 1. ¿Qué familia de estrategia e hipótesis falsable se investigará primero? (O-06/O-07)
 2. ¿Qué universo de contratos/monedas point-in-time? (O-08)

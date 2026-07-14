@@ -417,7 +417,7 @@ Incorporadas el 2026-07-12 tras la ratificación de la clase de activo (D-15); m
 
 - **Hull (2015), *Options, Futures, and Other Derivatives*, 9.ª ed.** [@hull2015options] — **P1**; DIRECTED_READING de secciones de futuros, margen, hedging y pricing; ningún capítulo/libro se declara completo. Ejemplar local-only, procedencia del PDF pendiente; por ello sus contenidos no se promueven a fundamento canónico. Contexto clásico únicamente: no es autoridad sobre perpetuos cripto. Nota manual.
 - **Aceptadas P2 (locales, aún NO canónicas; entrarán aquí cuando se usen):** Pascucci–Runggaldier 2012 (Springer, DOI 10.1007/978-88-470-2538-7), Rosazza Gianin–Sgarra 2013 (DOI 10.1007/978-3-319-01357-2; apoyo a O-16), Petters–Dong 2016 (DOI 10.1007/978-1-4939-3783-7), Brzeźniak–Zastawniak 1999 (DOI 10.1007/978-1-4471-0533-6). Registro completo: `bibliografia/user_provided/manifests/manual_bibliography_manifest.csv`.
-- **No evidencia:** el material práctico/secundario/rechazado del inbox (chartismo, cursos, motivacional) queda clasificado en `user_provided/` y **no puede citarse como fundamento** — detalle en `docs/audit/bibliography_manual/MANUAL_BIBLIOGRAPHY_AUDIT_REPORT.md`.
+- **No evidencia:** el material práctico/secundario/rechazado del inbox (chartismo, cursos, motivacional) queda clasificado por los manifests de `bibliografia/user_provided/` y **no puede citarse como fundamento**.
 
 ### Flujo para libros recomendados al usuario
 
