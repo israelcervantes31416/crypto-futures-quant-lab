@@ -10,7 +10,7 @@
 | G0 | Expediente v1.2 congelado y primer commit | usuario | **CERRADO** (repo privado, tag `v1.2`) |
 | G1 | Contrato, venue/datos y frecuencia ratificados | usuario | **CERRADO** (2026-07-12; D-20/D-21/D-22; fusionado a `main`, tag `g1-ratified`) |
 | G2 | **READY_FOR_HUMAN_RATIFICATION / NO ABIERTO**: paquete preparado; hipótesis/universo/protocolo sin ratificar ni congelar | usuario | 20–30 |
-| G3 | Datos descargados/verificados + golden datasets + contratos temporales | Claude Code audita; usuario ratifica | 40–60 |
+| G3 | **BLOQUEADO**: datos verificados + golden datasets + contratos temporales; requiere autorización humana separada después del cierre/freeze de G2 | Claude Code audita; usuario autoriza | 40–60 |
 | G4 | Backtester con costos/funding/liquidación verificado | auditoría adversarial | 60–90 |
 | G5 | Baseline + hipótesis primaria evaluadas (exploratorio) | usuario | 40–60 |
 | G6 | Validación (multiplicidad, sensibilidad) + test bloqueado de una apertura | usuario (única apertura) | 30–50 |
@@ -31,7 +31,7 @@
 
 ### G2 — Hipótesis y universo (O-06, O-07, O-08)
 - **Entradas:** comparación de familias; bibliografía cripto. **Entregables:** UNA hipótesis falsable preinscrita (documento con hash), universo point-in-time por regla, presupuesto inicial de trials (O-13 preliminar).
-- **Estado 2026-07-13:** plantilla y paquete de decisión preparados sin resultados; el usuario debe ratificar O-06/O-07/O-08/O-10…O-14 antes de generar el hash. G3 permanece bloqueado.
+- **Estado 2026-07-14:** plantilla y paquete preparados sin resultados. Ratificación, freeze versionado y autorización de G3 son actos separados; solo el último, mediante registro humano externo, permite la transición. G3 permanece bloqueado.
 - **Pruebas:** la preinscripción especifica qué observación falsaría la hipótesis. **Salida:** ratificación del usuario. **Riesgo:** hipótesis vaga que todo lo explica → rechazo en revisión adversarial.
 
 ### G3 — Datos y fixtures (primer código; read-only)

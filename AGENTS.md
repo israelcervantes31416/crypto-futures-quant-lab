@@ -13,7 +13,8 @@ Investigación previa a un sistema profesional de trading cuantitativo de **futu
 | G0 (repo) | CERRADO — repo privado, `main`, tags `v1.2` y `g1-ratified` |
 | G1 (contrato/venue/datos/frecuencia) | **CERRADO Y RATIFICADO** (D-20/D-21/D-22; `docs/decisions/G1_RATIFICATION_TEMPLATE.md`) |
 | G2 (hipótesis/universo/protocolo) | **G2_READY_FOR_HUMAN_RATIFICATION / NO ABIERTO** — paquete sin ratificar ni congelar en `docs/preregistration/` |
-| G3–G8 | pendientes (`docs/roadmaps/ROADMAP.md`) |
+| G3 | **BLOQUEADO** — incluso después del freeze de G2 exige autorización humana separada y registrada |
+| G4–G8 | pendientes (`docs/roadmaps/ROADMAP.md`) |
 | G9/G10 (producción) | BLOQUEADOS: exigen mandato humano nuevo |
 
 ## 3. Decisiones ratificadas (no se alteran sin ADR nuevo firmado por el usuario)
@@ -62,7 +63,7 @@ _*/                  → respaldos locales inmutables (ignorados)
 
 ## 10. Acciones que requieren autorización humana explícita
 
-Resolver cualquier O-xx abierta; cambiar una decisión D-xx ratificada; abrir el test bloqueado (una sola vez, G6); pasar a testnet (G7), shadow (G8) o producción (G9/G10); gastar dinero (datos, VPS, libros); publicar cualquier contenido; `git push`/merge cuando la autenticación lo exija.
+Resolver cualquier O-xx abierta; cambiar una decisión D-xx ratificada; congelar una preinscripción; **autorizar la transición a G3 mediante un registro separado** (ratificar/freeze no basta); abrir el test bloqueado (una sola vez, G6); pasar a testnet (G7), shadow (G8) o producción (G9/G10); gastar dinero (datos, VPS, libros); publicar cualquier contenido; `git push`/merge cuando la autenticación lo exija.
 
 ## 11. "No implementar trading todavía" significa
 

@@ -73,4 +73,4 @@ python .\bibliografia\validate_research.py --mode local-full
 
 ## Próximo gate
 
-**G2_READY_FOR_HUMAN_RATIFICATION / NO ABIERTO.** Existe evidencia autenticada sanitizada, plantilla vacía, paquete de decisión, estado JSON y mecanismo de hash probado. O-06/O-07/O-08/O-10…O-14 siguen sin resolver; no existe ratificación ni hash final y G3 está bloqueado. Ver [brief G2](docs/knowledge/G2_READINESS_BRIEF.md) y [paquete de preinscripción](docs/preregistration/README.md). Roadmap: [docs/roadmaps/ROADMAP.md](docs/roadmaps/ROADMAP.md).
+**G2_READY_FOR_HUMAN_RATIFICATION / NO ABIERTO.** Existe evidencia autenticada sanitizada, plantilla editable, paquete de decisión, estado JSON y mecanismo de hash probado. O-06/O-07/O-08/O-10…O-14 siguen sin resolver; no existe ratificación, copia frozen ni hash final. Ratificar no equivale a congelar y congelar no autoriza G3: la transición requiere otro registro humano explícito. G3 permanece bloqueado. Ver [brief G2](docs/knowledge/G2_READINESS_BRIEF.md) y [paquete de preinscripción](docs/preregistration/README.md).

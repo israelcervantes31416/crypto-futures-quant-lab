@@ -58,7 +58,13 @@ def generate_manifest(root: Path, source: str, output: str) -> str:
     if not output_path.parent.is_dir():
         raise ManifestError(f"manifest parent does not exist: {Path(output_rel).parent.as_posix()}")
     digest = sha256_exact(source_path)
-    output_path.write_bytes(f"{digest}  {source_rel}\n".encode("ascii"))
+    try:
+        with output_path.open("xb") as stream:
+            stream.write(f"{digest}  {source_rel}\n".encode("ascii"))
+    except FileExistsError as exc:
+        raise ManifestError(
+            f"manifest already exists and will not be overwritten: {output_rel}"
+        ) from exc
     return digest
 
 

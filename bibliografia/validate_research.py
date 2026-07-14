@@ -13,7 +13,8 @@ import json
 import re
 import subprocess
 from collections import Counter
-from pathlib import Path
+from datetime import datetime
+from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlsplit
 
 
@@ -47,11 +48,24 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_hash_preregistration.py",
 }
 G2_UNRESOLVED = ["O-06", "O-07", "O-08", "O-10", "O-11", "O-12", "O-13", "O-14"]
-G1_PROTECTED_BLOCK_HASHES = {
-    "D-20": "C519D2566E534774F48D9982306756C6607A5D157062D90EB62E32F22A826B66",
-    "D-21": "79BB55098A03BC6540D1EDBD085F29ADA1EFED5697013C5D97F09080F9CA1E2A",
-    "D-22": "79FAA0B538688CBAD7DA5EDE7575B078EF8B5B2783CF22F9043C384F30546118",
+G2_STATE_NAMES = {
+    "G2_READY_FOR_HUMAN_RATIFICATION",
+    "G2_RATIFIED_PENDING_FREEZE",
+    "G2_RATIFIED_AND_FROZEN",
+    "G2_CLOSED_G3_AUTHORIZED",
 }
+G2_STATUS_KEYS = {
+    "schema_version", "gate", "preregistration_id", "preregistration_version", "status",
+    "ratified", "frozen", "g3_transition_authorized", "document_path", "hash_algorithm",
+    "hash_path", "hash_value", "created_at", "ratified_at", "frozen_at", "g3_authorized_at",
+    "ratification_authority", "ratification_record_path", "g3_authorization_record_path",
+    "unresolved_decisions", "next_allowed_gate", "g3_blocked",
+}
+G1_NORMATIVE_FIELDS = (
+    "Alternativas", "Decisión", "Justificación", "Consecuencias", "Riesgos",
+    "Condición de reversión", "Impacto arquitectónico", "Pruebas necesarias",
+    "Ratificación requerida",
+)
 
 
 class Results:
@@ -79,6 +93,135 @@ def digest(path: Path) -> str:
 
 def read_text(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="strict")
+
+
+def is_safe_posix_relative(value: object) -> bool:
+    if not isinstance(value, str) or not value or "\\" in value or "\x00" in value:
+        return False
+    path = PurePosixPath(value)
+    return (
+        not path.is_absolute()
+        and ".." not in path.parts
+        and path != PurePosixPath(".")
+        and path.as_posix() == value
+    )
+
+
+def is_iso_timestamp(value: object) -> bool:
+    if not isinstance(value, str) or not value:
+        return False
+    try:
+        datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    return True
+
+
+def validate_preregistration_state(status: object) -> list[str]:
+    """Validate the G2 state machine without reading repository files."""
+    errors: list[str] = []
+    if not isinstance(status, dict):
+        return ["status root must be a JSON object"]
+
+    keys = set(status)
+    if keys != G2_STATUS_KEYS:
+        errors.append(f"schema keys differ: {sorted(keys ^ G2_STATUS_KEYS)}")
+    if status.get("schema_version") != "1.1":
+        errors.append("schema_version must be 1.1")
+    if status.get("gate") != "G2":
+        errors.append("gate must be G2")
+    if status.get("preregistration_id") != "G2-CRYPTO-PERP-MVP":
+        errors.append("unexpected preregistration_id")
+    if not isinstance(status.get("preregistration_version"), str) or not status.get("preregistration_version"):
+        errors.append("preregistration_version must be a non-empty string")
+    if status.get("hash_algorithm") != "SHA-256":
+        errors.append("hash_algorithm must be SHA-256")
+    if status.get("ratification_authority") != "USER":
+        errors.append("ratification_authority must be USER")
+    if not is_iso_timestamp(status.get("created_at")):
+        errors.append("created_at must be an ISO date or timestamp")
+
+    for field in ("ratified", "frozen", "g3_transition_authorized", "g3_blocked"):
+        if type(status.get(field)) is not bool:
+            errors.append(f"{field} must be boolean")
+    for field in (
+        "document_path", "hash_path", "ratification_record_path", "g3_authorization_record_path"
+    ):
+        value = status.get(field)
+        if value is not None and not is_safe_posix_relative(value):
+            errors.append(f"{field} must be a canonical repository-relative POSIX path")
+
+    state_name = status.get("status")
+    if state_name not in G2_STATE_NAMES:
+        errors.append(f"unsupported state: {state_name}")
+        return errors
+
+    expected = {
+        "G2_READY_FOR_HUMAN_RATIFICATION": (False, False, False, True, None),
+        "G2_RATIFIED_PENDING_FREEZE": (True, False, False, True, None),
+        "G2_RATIFIED_AND_FROZEN": (True, True, False, True, None),
+        "G2_CLOSED_G3_AUTHORIZED": (True, True, True, False, "G3"),
+    }[state_name]
+    for field, value in zip(
+        ("ratified", "frozen", "g3_transition_authorized", "g3_blocked", "next_allowed_gate"),
+        expected,
+    ):
+        if status.get(field) != value:
+            errors.append(f"{field} is incompatible with {state_name}")
+
+    ratified, frozen, g3_authorized = expected[:3]
+    expected_unresolved = [] if ratified else G2_UNRESOLVED
+    if status.get("unresolved_decisions") != expected_unresolved:
+        errors.append("unresolved_decisions is incompatible with ratification state")
+
+    if ratified:
+        if not is_iso_timestamp(status.get("ratified_at")):
+            errors.append("ratified_at is required after ratification")
+        if not is_safe_posix_relative(status.get("ratification_record_path")):
+            errors.append("ratification_record_path is required after ratification")
+    else:
+        if status.get("ratified_at") is not None:
+            errors.append("ratified_at must be null before ratification")
+        if status.get("ratification_record_path") is not None:
+            errors.append("ratification_record_path must be null before ratification")
+
+    if frozen:
+        if not is_iso_timestamp(status.get("frozen_at")):
+            errors.append("frozen_at is required after freeze")
+        if not re.fullmatch(r"[0-9a-f]{64}", str(status.get("hash_value"))):
+            errors.append("hash_value must be lowercase SHA-256 after freeze")
+        document_path = status.get("document_path")
+        hash_path = status.get("hash_path")
+        frozen_pattern = r"docs/preregistration/frozen/G2_PREREGISTRATION_v\d+\.\d+\.md"
+        if not isinstance(document_path, str) or not re.fullmatch(frozen_pattern, document_path):
+            errors.append("frozen document_path must use a versioned frozen filename")
+        expected_hash_path = (
+            document_path.removesuffix(".md") + ".sha256"
+            if isinstance(document_path, str) and document_path.endswith(".md") else None
+        )
+        if hash_path != expected_hash_path:
+            errors.append("hash_path must be the version-matched .sha256 manifest")
+    else:
+        if status.get("frozen_at") is not None:
+            errors.append("frozen_at must be null before freeze")
+        if status.get("hash_value") is not None:
+            errors.append("hash_value must be null before freeze")
+        if status.get("hash_path") is not None:
+            errors.append("hash_path must be null before freeze")
+        if status.get("document_path") != "docs/preregistration/G2_PREREGISTRATION_TEMPLATE.md":
+            errors.append("unfrozen document_path must reference the editable template")
+
+    if g3_authorized:
+        if not is_iso_timestamp(status.get("g3_authorized_at")):
+            errors.append("g3_authorized_at is required for G3 authorization")
+        if not is_safe_posix_relative(status.get("g3_authorization_record_path")):
+            errors.append("g3_authorization_record_path is required for G3 authorization")
+    else:
+        if status.get("g3_authorized_at") is not None:
+            errors.append("g3_authorized_at must be null without G3 authorization")
+        if status.get("g3_authorization_record_path") is not None:
+            errors.append("g3_authorization_record_path must be null without G3 authorization")
+    return errors
 
 
 def git_tracked(results: Results) -> set[str]:
@@ -243,15 +386,37 @@ def check_structure_and_decisions(results: Results, tracked: set[str]) -> tuple[
         for label in labels:
             results.check(f"**{label}:**" in block, f"{decision} missing {label}")
 
-    for decision, expected_hash in G1_PROTECTED_BLOCK_HASHES.items():
-        match = re.search(rf"(?ms)^## {decision} —.*?(?=^## |\Z)", decisions)
-        results.check(bool(match), f"missing protected decision block: {decision}")
-        if match:
-            actual_hash = hashlib.sha256(match.group(0).encode("utf-8")).hexdigest().upper()
-            results.check(
-                actual_hash == expected_hash,
-                f"protected decision changed without a new ratified ADR: {decision}",
-            )
+    try:
+        tagged_process = subprocess.run(
+            ["git", "show", "g1-ratified:02_DECISIONS.md"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+        )
+        tagged_decisions = tagged_process.stdout.decode("utf-8", errors="strict")
+    except (OSError, subprocess.CalledProcessError, UnicodeError) as exc:
+        tagged_decisions = ""
+        results.failures.append(
+            f"cannot load ratified Git baseline g1-ratified:02_DECISIONS.md: {exc}"
+        )
+    for decision in ("D-20", "D-21", "D-22"):
+        current_match = re.search(rf"(?ms)^## {decision} —.*?(?=^## |\Z)", decisions)
+        tagged_match = re.search(rf"(?ms)^## {decision} —.*?(?=^## |\Z)", tagged_decisions)
+        results.check(bool(current_match), f"missing current protected decision block: {decision}")
+        results.check(bool(tagged_match), f"missing {decision} in g1-ratified baseline")
+        if not current_match or not tagged_match:
+            continue
+        for label in G1_NORMATIVE_FIELDS:
+            pattern = rf"(?m)^- \*\*{re.escape(label)}:\*\*.*$"
+            current_field = re.search(pattern, current_match.group(0))
+            tagged_field = re.search(pattern, tagged_match.group(0))
+            results.check(bool(current_field), f"{decision} current block missing normative field {label}")
+            results.check(bool(tagged_field), f"{decision} tag baseline missing normative field {label}")
+            if current_field and tagged_field:
+                results.check(
+                    current_field.group(0) == tagged_field.group(0),
+                    f"{decision} normative field differs from g1-ratified: {label}",
+                )
 
     open_path = ROOT / "04_OPEN_DECISIONS.md"
     if not open_path.is_file():
@@ -367,7 +532,6 @@ def check_preregistration(results: Results, tracked: set[str]) -> None:
     template_rel = "docs/preregistration/G2_PREREGISTRATION_TEMPLATE.md"
     packet_rel = "docs/preregistration/G2_DECISION_PACKET.md"
     evidence_rel = "docs/evidence/BINANCE_USDM_AUTHENTICATED_ACCESS_2026-07-13.md"
-    reserved_hash_rel = "docs/preregistration/G2_PREREGISTRATION_FROZEN.sha256"
     for rel in (status_rel, template_rel, packet_rel, evidence_rel):
         results.check(rel in tracked and (ROOT / rel).is_file(), f"missing/untracked G2 artifact: {rel}")
     if not (ROOT / status_rel).is_file():
@@ -378,59 +542,47 @@ def check_preregistration(results: Results, tracked: set[str]) -> None:
     except (json.JSONDecodeError, UnicodeError) as exc:
         results.failures.append(f"invalid G2 status JSON: {exc}")
         return
-    required_keys = {
-        "schema_version", "gate", "preregistration_id", "preregistration_version", "status",
-        "ratified", "frozen", "document_path", "hash_algorithm", "hash_path", "hash_value",
-        "created_at", "ratified_at", "frozen_at", "ratification_authority",
-        "unresolved_decisions", "next_allowed_gate", "g3_blocked",
-    }
-    results.check(set(status) == required_keys, f"G2 status schema keys differ: {sorted(set(status) ^ required_keys)}")
-    results.check(status.get("schema_version") == "1.0", "unsupported G2 status schema_version")
-    results.check(status.get("gate") == "G2", "G2 status gate must be G2")
-    results.check(status.get("preregistration_id") == "G2-CRYPTO-PERP-MVP", "unexpected preregistration_id")
-    results.check(status.get("hash_algorithm") == "SHA-256", "G2 hash algorithm must be SHA-256")
-    results.check(status.get("document_path") == template_rel, "G2 document_path must reference canonical template")
-    results.check(status.get("ratification_authority") == "USER", "G2 ratification authority must be USER")
-    results.check(status.get("unresolved_decisions") == G2_UNRESOLVED, "G2 unresolved decision catalog changed")
-    results.check(isinstance(status.get("ratified"), bool), "G2 ratified must be boolean")
-    results.check(isinstance(status.get("frozen"), bool), "G2 frozen must be boolean")
-    results.check(isinstance(status.get("g3_blocked"), bool), "G2 g3_blocked must be boolean")
+    for message in validate_preregistration_state(status):
+        results.failures.append(f"G2 status: {message}")
 
     ratified = status.get("ratified") is True
     frozen = status.get("frozen") is True
-    results.check(not frozen or ratified, "unratified G2 preregistration cannot be frozen")
-    if not ratified:
-        results.check(status.get("status") == "G2_READY_FOR_HUMAN_RATIFICATION", "unratified G2 has invalid status")
-        results.check(status.get("ratified_at") is None, "unratified G2 cannot have ratified_at")
-    if not frozen:
-        results.check(status.get("hash_path") is None, "unfrozen G2 cannot have hash_path")
-        results.check(status.get("hash_value") is None, "unfrozen G2 cannot have hash_value")
-        results.check(status.get("frozen_at") is None, "unfrozen G2 cannot have frozen_at")
-        results.check(reserved_hash_rel not in tracked, "draft G2 cannot track a final hash manifest")
-        results.check(not (ROOT / reserved_hash_rel).exists(), "draft G2 cannot contain a final hash manifest")
-    results.check(status.get("g3_blocked") is (not (ratified and frozen)), "G3 block is inconsistent with G2 ratification/freeze")
-    expected_next = "G3" if ratified and frozen else None
-    results.check(status.get("next_allowed_gate") == expected_next, "next_allowed_gate is inconsistent")
+    for field in ("ratification_record_path", "g3_authorization_record_path"):
+        rel = status.get(field)
+        if isinstance(rel, str) and is_safe_posix_relative(rel):
+            results.check(rel in tracked and (ROOT / rel).is_file(), f"G2 {field} is missing/untracked: {rel}")
 
+    obsolete_manifest = "docs/preregistration/G2_PREREGISTRATION_FROZEN.sha256"
+    results.check(
+        obsolete_manifest not in tracked and not (ROOT / obsolete_manifest).exists(),
+        "unversioned preregistration manifest is prohibited",
+    )
     if frozen:
+        document_rel = status.get("document_path")
         hash_rel = status.get("hash_path")
         hash_value = status.get("hash_value")
-        results.check(hash_rel == reserved_hash_rel, "frozen G2 must use the reserved manifest path")
-        results.check(bool(re.fullmatch(r"[0-9a-f]{64}", str(hash_value))), "frozen G2 hash_value must be lowercase SHA-256")
-        if hash_rel == reserved_hash_rel and (ROOT / hash_rel).is_file():
-            manifest_lines = read_text(ROOT / hash_rel).splitlines()
-            results.check(len(manifest_lines) == 1, "G2 hash manifest must contain exactly one line")
-            expected_line = f"{hash_value}  {template_rel}"
-            results.check(manifest_lines == [expected_line], "G2 hash manifest differs from status/template")
-            results.check(digest(ROOT / template_rel).lower() == hash_value, "G2 template hash mismatch")
-        else:
-            results.failures.append("frozen G2 hash manifest is missing")
+        if isinstance(document_rel, str) and isinstance(hash_rel, str):
+            document_path = ROOT / document_rel
+            manifest_path = ROOT / hash_rel
+            results.check(document_rel in tracked and document_path.is_file(), f"frozen document missing/untracked: {document_rel}")
+            results.check(hash_rel in tracked and manifest_path.is_file(), f"frozen manifest missing/untracked: {hash_rel}")
+            if document_path.is_file() and manifest_path.is_file():
+                try:
+                    manifest_text = manifest_path.read_bytes().decode("ascii")
+                except UnicodeDecodeError:
+                    results.failures.append(f"frozen manifest must be ASCII: {hash_rel}")
+                else:
+                    lines = manifest_text.splitlines()
+                    results.check(len(lines) == 1, f"frozen manifest must contain one line: {hash_rel}")
+                    expected_line = f"{hash_value}  {document_rel}"
+                    results.check(lines == [expected_line], f"frozen manifest differs from JSON/document: {hash_rel}")
+                    results.check(digest(document_path).lower() == hash_value, f"frozen document hash mismatch: {document_rel}")
 
     if (ROOT / template_rel).is_file():
         template = read_text(ROOT / template_rel)
         results.check("PREREGISTRATION_STATE: DRAFT_UNRATIFIED" in template if not ratified else True, "draft template marker missing")
         results.check("RESULTS_PRESENT: false" in template, "template must explicitly state no results")
-        results.check("G3_BLOCKED: true" in template if not (ratified and frozen) else True, "template must block G3 before freeze")
+        results.check("G3_BLOCKED: true" in template, "editable template must keep G3 blocked")
         results.check("NOT_AVAILABLE_NO_EXPERIMENT_RUN" in template, "template conclusion must remain unavailable")
         results.check("PENDING_HUMAN_RATIFICATION" in template if not ratified else True, "draft template lacks human placeholders")
         required_template_fields = (
@@ -446,7 +598,7 @@ def check_preregistration(results: Results, tracked: set[str]) -> None:
             "**Validación temporal (sin random split):**", "**TrialRegistry y campos obligatorios:**",
             "**Impacto de mercado y umbral de materialidad:**",
             "**Redondeo de precio/cantidad/nocional:**", "**Control negativo y semillas:**",
-            "**Protocolo de cambios materiales:**", "**SHA-256 final:**",
+            "**Protocolo de cambios materiales:**", "**Referencia externa de ratificación:**",
         )
         for field in required_template_fields:
             results.check(field in template, f"G2 template missing required field: {field}")
@@ -456,6 +608,15 @@ def check_preregistration(results: Results, tracked: set[str]) -> None:
         ]
         for pattern in forbidden_empirical:
             results.check(not re.search(pattern, template, flags=re.IGNORECASE), f"template contains premature empirical result: {pattern}")
+        for forbidden_text in (
+            "**SHA-256 final:**", "**Ruta del manifest final:**", "Commit ratificado",
+            "copiar el valor a este registro", "next_allowed_gate=\"G3\"",
+        ):
+            results.check(forbidden_text not in template, f"template contains self-referential/future metadata: {forbidden_text}")
+        results.check(
+            "nunca se incrusta en los bytes del documento congelado" in template,
+            "template must state that SHA-256 is recorded externally",
+        )
 
     if (ROOT / packet_rel).is_file():
         packet = read_text(ROOT / packet_rel)

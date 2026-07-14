@@ -74,4 +74,4 @@ El flujo previsto es: formular una hipótesis falsable; verificar disponibilidad
 
 ## Próximo gate
 
-[PENDIENTE DE RATIFICACIÓN] Estado `G2_READY_FOR_HUMAN_RATIFICATION`, todavía no abierto: el usuario debe resolver O-06/O-07/O-08/O-10…O-14, completar y ratificar `docs/preregistration/G2_PREREGISTRATION_TEMPLATE.md` sin observar resultados y solo después congelar sus bytes con SHA-256. G3 permanece bloqueado. El roadmap está en `docs/roadmaps/ROADMAP.md`.
+[PENDIENTE DE RATIFICACIÓN] Estado `G2_READY_FOR_HUMAN_RATIFICATION`, todavía no abierto: el usuario debe resolver O-06/O-07/O-08/O-10…O-14 y ratificar la plantilla sin observar resultados. Después se crea y hashea una copia frozen versionada; el digest vive fuera del documento. Ni la ratificación ni el freeze autorizan G3: esa transición requiere un acto humano posterior y separado. G3 permanece bloqueado.

@@ -28,9 +28,7 @@
 | Decisor humano | `PENDING_HUMAN_RATIFICATION` |
 | Fecha/hora UTC | `PENDING_HUMAN_RATIFICATION` |
 | Declaración explícita | `PENDING_HUMAN_RATIFICATION` |
-| Commit ratificado | `PENDING_HUMAN_RATIFICATION` |
-| SHA-256 de bytes exactos | `PENDING_HUMAN_RATIFICATION` |
-| Manifest | `PENDING_HUMAN_RATIFICATION` |
+| Referencia externa de ratificación humana/ADR | `PENDING_HUMAN_RATIFICATION` |
 
 ## 3. Familia de estrategia — O-06
 
@@ -118,11 +116,14 @@
 
 ## 11. Presupuesto de ensayos — O-13
 
-**Unidad contable de trial:** `PENDING_HUMAN_RATIFICATION`
-**Familias incluidas:** `PENDING_HUMAN_RATIFICATION`
-**Variantes por familia:** `PENDING_HUMAN_RATIFICATION`
-**Presupuesto máximo total:** `PENDING_HUMAN_RATIFICATION`
-**Regla para modificaciones:** `PENDING_HUMAN_RATIFICATION`
+**Trial de selección:** especificación candidata cuyo desempeño puede influir en la variante elegida; definición final `PENDING_HUMAN_RATIFICATION`.
+**Dimensiones candidatas que pueden contar como selección:** familia, universo, feature, lookback, threshold, entrada, salida, holding, sizing, filtro y toda regla escogida después de observar desempeño.
+**Evaluación obligatoria de robustez:** costo base/adverso/estrés, subperiodos, sensibilidades, escenarios de funding y diagnósticos ejecutados/reportados para todas las especificaciones relevantes. Se registran, pero no multiplican automáticamente estrategias competidoras si no se usan para seleccionar retrospectivamente.
+**Réplica o semilla de control:** se registra como réplica del mismo control y no como estrategia nueva, salvo que las semillas se inspeccionen o seleccionen por desempeño.
+**Reintento técnico:** puede no consumir trial solo si el fallo queda registrado, la clasificación es reproducible, no reveló desempeño utilizable y la corrección no altera la hipótesis.
+**Cambio material:** todo cambio motivado por desempeño consume presupuesto y puede exigir nueva versión/ADR.
+**Presupuesto máximo total y subpresupuestos:** `PENDING_HUMAN_RATIFICATION`; no existe fórmula ni número ratificado.
+**Regla para modificaciones y exceso de presupuesto:** `PENDING_HUMAN_RATIFICATION`
 **TrialRegistry y campos obligatorios:** `PENDING_HUMAN_RATIFICATION`
 **Registro obligatorio de resultados negativos:** `PENDING_HUMAN_RATIFICATION`
 
@@ -152,14 +153,16 @@
 ## 14. Congelación, versionado y SHA-256
 
 1. Completar todos los campos decisorios sin consultar resultados y registrar la ratificación humana.
-2. No editar una versión congelada. Cualquier cambio posterior requiere nueva versión, nuevo SHA-256 y ADR ratificada que explique el cambio y su efecto sobre el presupuesto de trials.
-3. Calcular el hash sobre los **bytes exactos** del archivo, sin normalización automática. Encoding, saltos de línea o espacios distintos producen un hash distinto.
-4. Ejecutar el CLI documentado en `README.md`, verificar el manifest y copiar el valor a este registro/JSON de forma consistente.
-5. El test final no puede abrirse antes de G6 y requiere autorización humana única.
+2. Crear una copia versionada nueva, por ejemplo `frozen/G2_PREREGISTRATION_v1.0.md`; la plantilla editable no es el artefacto congelado.
+3. No editar ni sobrescribir una versión congelada. Cualquier cambio posterior requiere otro nombre de versión, otro manifest y ADR ratificada que explique el cambio y su efecto sobre trials.
+4. Calcular el hash sobre los **bytes exactos** de la copia versionada, sin normalización automática. Encoding, saltos de línea o espacios distintos producen un hash distinto.
+5. Registrar el digest exclusivamente en `frozen/G2_PREREGISTRATION_v1.0.sha256` y en `G2_PREREGISTRATION_STATUS.json`.
+6. **El SHA-256 se registra externamente en el manifest y en el estado JSON; nunca se incrusta en los bytes del documento congelado.** Tampoco se inserta el hash del commit que contiene ese mismo documento.
+7. Ratificar no equivale a congelar. Congelar tampoco autoriza G3: esa transición exige un registro humano posterior, separado y explícito.
+8. El test final no puede abrirse antes de G6 y requiere autorización humana única.
 
 **Procedimiento confirmado por el usuario:** `PENDING_HUMAN_RATIFICATION`
-**SHA-256 final:** `PENDING_HUMAN_RATIFICATION`
-**Ruta del manifest final:** `PENDING_HUMAN_RATIFICATION`
+**Referencia externa de ratificación:** `PENDING_HUMAN_RATIFICATION`
 
 ## 15. Resultados y conclusiones
 
