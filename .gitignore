@@ -84,7 +84,13 @@ htmlcov/
 # ============================================================
 # IDE / SO / OneDrive
 # ============================================================
-.claude/
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/quant-research-change/
+!.claude/skills/quant-research-change/**
+!.claude/skills/pre-commit-audit/
+!.claude/skills/pre-commit-audit/**
 .vscode/
 .idea/
 *.swp

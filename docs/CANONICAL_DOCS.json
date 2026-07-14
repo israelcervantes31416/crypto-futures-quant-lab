@@ -1,0 +1,601 @@
+{
+  "schema_version": "1.0",
+  "last_reviewed": "2026-07-14",
+  "documents": [
+    {
+      "path": "AGENTS.md",
+      "title": "Agent entrypoint",
+      "canonical_for": "agent routing and repository constraints",
+      "status": "ACTIVE_RULES",
+      "authority": "Repository governance",
+      "required_for_tasks": [
+        "all-agent-tasks"
+      ],
+      "supersedes": [
+        "legacy agent context"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "GLOBAL",
+      "validation_ids": [
+        "DOC-ROOT-001"
+      ]
+    },
+    {
+      "path": "CLAUDE.md",
+      "title": "Claude Code entrypoint",
+      "canonical_for": "Claude Code import and deltas",
+      "status": "ACTIVE_RULES",
+      "authority": "AGENTS.md",
+      "required_for_tasks": [
+        "claude-code"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-14",
+      "gate": "GLOBAL",
+      "validation_ids": [
+        "DOC-ROOT-002"
+      ]
+    },
+    {
+      "path": "README.md",
+      "title": "Repository map",
+      "canonical_for": "human orientation and reading route",
+      "status": "ACTIVE_RULES",
+      "authority": "Canonical documentation",
+      "required_for_tasks": [
+        "onboarding"
+      ],
+      "supersedes": [
+        "long-form README"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "GLOBAL",
+      "validation_ids": [
+        "DOC-ROOT-003"
+      ]
+    },
+    {
+      "path": "docs/DOCS_INDEX.md",
+      "title": "Canonical docs router",
+      "canonical_for": "document routing and authority map",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "CANONICAL_DOCS.json",
+      "required_for_tasks": [
+        "all-documentation-tasks"
+      ],
+      "supersedes": [
+        "handoffs",
+        "documentation proposal"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "GLOBAL",
+      "validation_ids": [
+        "DOC-MANIFEST-001"
+      ]
+    },
+    {
+      "path": "docs/AGENTS.md",
+      "title": "Documentation rules",
+      "canonical_for": "rules scoped to docs",
+      "status": "ACTIVE_RULES",
+      "authority": "AGENTS.md",
+      "required_for_tasks": [
+        "documentation-change"
+      ],
+      "supersedes": [
+        "dispersed doc rules"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "GLOBAL",
+      "validation_ids": [
+        "DOC-RULE-001"
+      ]
+    },
+    {
+      "path": "docs/CLAUDE.md",
+      "title": "Claude docs rules",
+      "canonical_for": "Claude deltas scoped to docs",
+      "status": "ACTIVE_RULES",
+      "authority": "docs/AGENTS.md",
+      "required_for_tasks": [
+        "claude-documentation-change"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-14",
+      "gate": "GLOBAL",
+      "validation_ids": [
+        "DOC-RULE-002"
+      ]
+    },
+    {
+      "path": "docs/core/PROJECT_CHARTER.md",
+      "title": "Project charter",
+      "canonical_for": "project purpose scope and success",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "D-01 D-02 D-15 D-17 D-18 D-19",
+      "required_for_tasks": [
+        "scope",
+        "project-governance"
+      ],
+      "supersedes": [
+        "01_EXECUTIVE_SUMMARY.md"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "GLOBAL",
+      "validation_ids": [
+        "DOC-META-001"
+      ]
+    },
+    {
+      "path": "docs/core/CURRENT_STATE.md",
+      "title": "Current state",
+      "canonical_for": "current operational and gate state",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "G2 status JSON and ratified ADR",
+      "required_for_tasks": [
+        "state",
+        "gate"
+      ],
+      "supersedes": [
+        "transient state summaries",
+        "handoffs"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "G2",
+      "validation_ids": [
+        "DOC-STATE-001"
+      ]
+    },
+    {
+      "path": "docs/core/DECISIONS.md",
+      "title": "Decision register",
+      "canonical_for": "ratified D-01 through D-22",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "Human ratification and g1-ratified",
+      "required_for_tasks": [
+        "decision",
+        "architecture",
+        "gate"
+      ],
+      "supersedes": [
+        "02_DECISIONS.md"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "GLOBAL",
+      "validation_ids": [
+        "DOC-ADR-001",
+        "G1-PROTECT"
+      ]
+    },
+    {
+      "path": "docs/core/OPEN_DECISIONS.md",
+      "title": "Open decisions",
+      "canonical_for": "single O-xx register",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "User",
+      "required_for_tasks": [
+        "state",
+        "gate",
+        "research-change"
+      ],
+      "supersedes": [
+        "04_OPEN_DECISIONS.md"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "G2+",
+      "validation_ids": [
+        "DOC-OPEN-001"
+      ]
+    },
+    {
+      "path": "docs/core/ROADMAP.md",
+      "title": "Gate roadmap",
+      "canonical_for": "gate sequence outputs and authority",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "Ratified decisions and user gates",
+      "required_for_tasks": [
+        "gate",
+        "planning"
+      ],
+      "supersedes": [
+        "docs/roadmaps/ROADMAP.md"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "G0-G10",
+      "validation_ids": [
+        "DOC-GATE-001"
+      ]
+    },
+    {
+      "path": "docs/theory/DOMAIN_MODEL.md",
+      "title": "Domain model",
+      "canonical_for": "crypto futures mechanisms and equations",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "Primary sources venue snapshots D-20 D-22",
+      "required_for_tasks": [
+        "data",
+        "backtester",
+        "risk"
+      ],
+      "supersedes": [
+        "domain dossier",
+        "due diligence"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "G2+",
+      "validation_ids": [
+        "EQ-DOM-01",
+        "EQ-DOM-07"
+      ]
+    },
+    {
+      "path": "docs/theory/RESEARCH_METHODS.md",
+      "title": "Research methods",
+      "canonical_for": "statistical protocol and multiplicity",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "D-01 through D-07 D-14",
+      "required_for_tasks": [
+        "statistics",
+        "research-change"
+      ],
+      "supersedes": [
+        "methods playbook"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "G2+",
+      "validation_ids": [
+        "RM-001",
+        "RM-008"
+      ]
+    },
+    {
+      "path": "docs/theory/EVIDENCE_MAP.md",
+      "title": "Evidence map",
+      "canonical_for": "source to requirement module and test",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "references.bib reading notes and ledger",
+      "required_for_tasks": [
+        "statistics",
+        "evidence",
+        "bibliography"
+      ],
+      "supersedes": [
+        "05_SOURCE_TRACEABILITY.md"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "GLOBAL",
+      "validation_ids": [
+        "DOC-EVIDENCE-001"
+      ]
+    },
+    {
+      "path": "docs/specs/SYSTEM_ARCHITECTURE.md",
+      "title": "System architecture",
+      "canonical_for": "module boundaries dependencies and ports",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "D-03 D-04 D-07 D-12",
+      "required_for_tasks": [
+        "architecture",
+        "backtester",
+        "data"
+      ],
+      "supersedes": [
+        "SYSTEM_BLUEPRINT.md"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "G3+",
+      "validation_ids": [
+        "SA-001",
+        "SA-008"
+      ]
+    },
+    {
+      "path": "docs/specs/DATA_CONTRACT.md",
+      "title": "Data contract",
+      "canonical_for": "schemas timestamps lineage and quality",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "D-04 D-21 D-22",
+      "required_for_tasks": [
+        "data"
+      ],
+      "supersedes": [
+        "due diligence data rules"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "G3",
+      "validation_ids": [
+        "DATA-001",
+        "DATA-010"
+      ]
+    },
+    {
+      "path": "docs/specs/BACKTEST_CONTRACT.md",
+      "title": "Backtest contract",
+      "canonical_for": "causal simulation and accounting semantics",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "D-03 through D-07 D-12",
+      "required_for_tasks": [
+        "backtester"
+      ],
+      "supersedes": [
+        "backtest rules dispersed"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "G4",
+      "validation_ids": [
+        "BT-001",
+        "BT-012"
+      ]
+    },
+    {
+      "path": "docs/specs/COST_AND_FUNDING_MODEL.md",
+      "title": "Cost and funding model",
+      "canonical_for": "frictions funding and gross-to-net identity",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "D-06 D-20 D-21 D-22 and future O-14",
+      "required_for_tasks": [
+        "backtester",
+        "costs"
+      ],
+      "supersedes": [
+        "COST_MODEL_SPEC.md"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "G2+",
+      "validation_ids": [
+        "CF-001",
+        "CF-009"
+      ]
+    },
+    {
+      "path": "docs/specs/RISK_POLICY.md",
+      "title": "Risk policy",
+      "canonical_for": "sizing exposure margin and pause policy",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "D-02 D-03 D-07 D-20 and future O-15 O-16 O-17",
+      "required_for_tasks": [
+        "risk"
+      ],
+      "supersedes": [
+        "LEVERAGE_AND_RISK_POLICY.md"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "G4+",
+      "validation_ids": [
+        "RP-001",
+        "RP-010"
+      ]
+    },
+    {
+      "path": "docs/specs/TEST_STRATEGY.md",
+      "title": "Test strategy",
+      "canonical_for": "test taxonomy coverage and gate acceptance",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "All specification requirements",
+      "required_for_tasks": [
+        "data",
+        "backtester",
+        "risk",
+        "code-review"
+      ],
+      "supersedes": [
+        "dispersed future tests"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "G3+",
+      "validation_ids": [
+        "TS-001",
+        "TS-005"
+      ]
+    },
+    {
+      "path": "docs/gates/g2/README.md",
+      "title": "G2 process",
+      "canonical_for": "G2 artifacts and transition separation",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "G2 state machine",
+      "required_for_tasks": [
+        "g2",
+        "gate"
+      ],
+      "supersedes": [
+        "docs/preregistration/README.md"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "G2",
+      "validation_ids": [
+        "G2-PROCESS-001"
+      ]
+    },
+    {
+      "path": "docs/gates/g2/G2_READINESS.md",
+      "title": "G2 readiness",
+      "canonical_for": "documentary readiness and remaining blockers",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "Evidence and reading ledger",
+      "required_for_tasks": [
+        "g2",
+        "gate"
+      ],
+      "supersedes": [
+        "G2_READINESS_BRIEF.md"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "G2",
+      "validation_ids": [
+        "G2-READY-001"
+      ]
+    },
+    {
+      "path": "docs/gates/g2/G2_DECISION_PACKET.md",
+      "title": "G2 decision packet",
+      "canonical_for": "human alternatives for O-06 through O-14",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "User",
+      "required_for_tasks": [
+        "g2",
+        "human-decision"
+      ],
+      "supersedes": [
+        "prior G2 decision packet"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "G2",
+      "validation_ids": [
+        "G2-PACKET-001"
+      ]
+    },
+    {
+      "path": "docs/gates/g2/G2_PREREGISTRATION_TEMPLATE.md",
+      "title": "G2 preregistration template",
+      "canonical_for": "editable preregistration form",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "User ratification",
+      "required_for_tasks": [
+        "g2",
+        "human-decision"
+      ],
+      "supersedes": [
+        "prior G2 template"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "G2",
+      "validation_ids": [
+        "G2-TEMPLATE-001"
+      ]
+    },
+    {
+      "path": "docs/gates/g2/G2_PREREGISTRATION_STATUS.json",
+      "title": "G2 status",
+      "canonical_for": "machine-readable G2 state",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "Schema 1.1 and human records",
+      "required_for_tasks": [
+        "g2",
+        "validation",
+        "gate"
+      ],
+      "supersedes": [
+        "prior status path"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "G2",
+      "validation_ids": [
+        "G2-STATE-001"
+      ]
+    },
+    {
+      "path": "docs/evidence/BINANCE_USDM_AUTHENTICATED_ACCESS_2026-07-13.md",
+      "title": "Binance access evidence",
+      "canonical_for": "dated limited authenticated-access observation",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "User attestation",
+      "required_for_tasks": [
+        "venue",
+        "g2",
+        "evidence"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-14",
+      "gate": "G1-G2",
+      "validation_ids": [
+        "EVIDENCE-BINANCE-001"
+      ]
+    },
+    {
+      "path": "docs/references/BIBLIOGRAPHY.md",
+      "title": "Annotated bibliography",
+      "canonical_for": "annotated evidence catalog",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "references.bib and verified sources",
+      "required_for_tasks": [
+        "bibliography",
+        "statistics"
+      ],
+      "supersedes": [
+        "03_BIBLIOGRAPHY.md"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "GLOBAL",
+      "validation_ids": [
+        "BIB-001"
+      ]
+    },
+    {
+      "path": "docs/references/READING_LEDGER.md",
+      "title": "Reading ledger",
+      "canonical_for": "actual reading coverage",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "Versioned notes and manifests",
+      "required_for_tasks": [
+        "bibliography",
+        "evidence"
+      ],
+      "supersedes": [
+        "docs/knowledge/READING_LEDGER.md"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "GLOBAL",
+      "validation_ids": [
+        "LEDGER-001"
+      ]
+    },
+    {
+      "path": "docs/workflows/CHANGE_PROTOCOL.md",
+      "title": "Change protocol",
+      "canonical_for": "scientific and specification change workflow",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "AGENTS decisions and gates",
+      "required_for_tasks": [
+        "research-change",
+        "specification-change"
+      ],
+      "supersedes": [
+        "dispersed remediation procedures"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "GLOBAL",
+      "validation_ids": [
+        "WF-CHANGE-001"
+      ]
+    },
+    {
+      "path": "docs/workflows/EXECUTION_PLAN_TEMPLATE.md",
+      "title": "Execution plan template",
+      "canonical_for": "complex task planning",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "CHANGE_PROTOCOL.md",
+      "required_for_tasks": [
+        "planning"
+      ],
+      "supersedes": [
+        "transient handoff plans"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "GLOBAL",
+      "validation_ids": [
+        "WF-PLAN-001"
+      ]
+    },
+    {
+      "path": "docs/workflows/CODE_REVIEW_CHECKLIST.md",
+      "title": "Code review checklist",
+      "canonical_for": "pre-commit adversarial audit",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "AGENTS and TEST_STRATEGY",
+      "required_for_tasks": [
+        "code-review",
+        "pre-commit"
+      ],
+      "supersedes": [
+        "historical checklists"
+      ],
+      "last_reviewed": "2026-07-14",
+      "gate": "GLOBAL",
+      "validation_ids": [
+        "WF-REVIEW-001"
+      ]
+    }
+  ]
+}
+

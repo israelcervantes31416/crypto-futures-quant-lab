@@ -1,0 +1,93 @@
+# Estrategia de pruebas
+
+**Estado:** ACTIVE_CANONICAL
+**Canónico para:** taxonomía, cobertura y criterios de aceptación de ingeniería
+**Autoridad:** requisitos `SA-*`, `DATA-*`, `BT-*`, `CF-*`, `RP-*`, `RM-*`, `TS-*`, ecuaciones `EQ-DOM-*` y gates
+**Última revisión:** 2026-07-14
+**Sustituye:** pruebas futuras dispersas en blueprint, costos, riesgo, playbook y roadmap
+**No contiene:** implementación de pruebas, datos reales ni criterios científicos O-xx
+
+## Alcance, entradas y salidas
+
+Entradas futuras: requisito ID, fixture, config, expected oracle y gate. Salidas: resultado determinista, evidencia y artifacts. Un requisito MUST tener al menos una prueba; una prueba MUST enlazar requisitos. Skips requieren razón y no pueden ocultar gates.
+
+## Taxonomía
+
+- **Unitarias:** fórmulas, parsers, redondeo, estados.
+- **Propiedades:** invariantes sobre dominios generados.
+- **Integración:** schemas→catálogo→motor→ledger.
+- **Golden:** casos pequeños con oracle independiente y ejemplos oficiales versionados.
+- **Metamórficas:** transformaciones que preservan/cambian resultados de forma conocida.
+- **Regresión:** defectos y outputs canónicos versionados.
+- **Parity:** implementación simple/externa o testnet, nunca como única verdad.
+- **Fault/security/gate:** errores, secretos, endpoints, permisos y transiciones.
+
+## Golden datasets sintéticos
+
+MUST incluir: retorno cero con costos; lineal long/short/partial-close/flip; funding recibido/pagado/pending→settled; fee y liquidation fee; mark≠last; liquidación partial/total, tier boundary y equity negativa; partial fill; rounding buy/sell/limit/qty/residual; salto; hueco/duplicado/conflicto; listing/delisting/warm-up/liquidez futura inválida; out-of-order; stale; restart; misma seed; JSON/Decimal/float/NaN/Infinity/-0.0/locale/LF. No contienen mercado.
+
+## Matriz de cobertura normativa
+
+| Suite | IDs cubiertos | Tipo principal | Oracle |
+|---|---|---|---|
+| `architecture` | SA-001, SA-002, SA-003, SA-004, SA-005, SA-006, SA-007, SA-008 | import graph, unit, fault | dependency policy/state machine |
+| `data_time` | DATA-001, DATA-002, DATA-003 | property/boundary/metamorphic | UTC/event envelope/schedules |
+| `data_integrity` | DATA-004, DATA-005, DATA-006, DATA-007, DATA-008, DATA-009, DATA-010 | integration/security | manifests/schema/lineage |
+| `backtest_causality` | BT-001, BT-002, BT-003 | metamorphic/state | prefix invariance/manual events |
+| `ledger_pnl` | BT-004, BT-005, BT-006, BT-007, BT-008, CF-001, CF-002, CF-003, CF-004, CF-005 | golden/property | independent ledger/examples |
+| `cost_capability` | CF-006, CF-007, CF-008, CF-009 | precondition/regression | snapshot/category contracts |
+| `backtest_ops` | BT-009, BT-010, BT-011, BT-012 | fault/repro/gate | state/authorization/canonical bytes |
+| `risk` | RP-001, RP-002, RP-003, RP-004, RP-005, RP-006, RP-007, RP-008, RP-009, RP-010 | property/stress/state | inequalities and flatten state machine |
+| `research` | RM-001, RM-002, RM-003, RM-004, RM-005, RM-006, RM-007, RM-008 | temporal/registry/report | prereg + artifact schemas |
+| `domain_equations` | EQ-DOM-01, EQ-DOM-02, EQ-DOM-03, EQ-DOM-04, EQ-DOM-05, EQ-DOM-06, EQ-DOM-07 | dimensional/golden/property | source-localized equations and accounting identities |
+| `test_governance` | TS-001, TS-002, TS-003, TS-004, TS-005 | validator/meta/security | coverage manifest and runner policy |
+
+## Pruebas de causalidad y timestamps
+
+Truncar todos los datos después de `t` MUST dejar idéntico el prefijo de señales/fills. Desplazar `available_time` hacia adelante MUST retrasar o eliminar decisiones, nunca adelantarlas. Se prueban `funding_estimate` disponible antes/después de decisión, `funding_settlement` distinto, estimate revisada/ausente, `premium_index` separado y prohibición de settlement final como feature. UTC, DST, intervalos `[start,end)`, correcciones tardías y resolución `int64` epoch ms se prueban explícitamente.
+
+Funding usa fixtures de schedules versionados 8h, 4h, 2h y 1h; cambio histórico; evento coincidente con bar close; frontera sin evento; y símbolos con schedules diferentes. `00/08/16 UTC` MAY aparecer solo como fixture representativo de un schedule 8h, nunca como regla universal.
+
+## P&L, funding, margen y costos
+
+Ledger se reconcilia después de cada evento. Se muta wallet/pending para detectar doble conteo y se cubren pending→settled, funding recibido/pagado, fee, partial close, flip, liquidación y restart. Estrategia con precio constante termina exactamente en suma firmada de fees/funding. Liquidación prueba snapshot inmutable, breach sin fee, fee posterior, partial/total, tier boundary y equity negativa; el dependency graph rechaza ciclo Ledger/Liquidation/CostModel.
+
+## Universo y reproducibilidad
+
+Añadir un activo listado o volumen/retorno futuro MUST NOT cambiar universos pasados. Liquidez usa ventana estrictamente rezagada, warm-up y `available_time<=universe_decision_time`. Misma entrada lógica produce mismo hash lógico Windows/Linux aunque `ingested_at` cambie; igualdad byte a byte exige JSON/Decimal/timestamps/LF canónicos y environment lock. Cambiar una seed solo afecta componentes declaradamente aleatorios y conserva la categoría de réplica.
+
+## Seguridad y gates
+
+Escaneos MUST rechazar secretos, endpoints live, adapters de órdenes, `LiveOrderTransport` durante G0–G9, binarios privados y archivos frozen prematuros. Estado G2 inconsistente o tag `g1-ratified` ausente es FAIL. G3/G4/G5 MUST bloquearse sin registros humanos correspondientes; G10 pertenece a proyecto separado y mandato humano explícito.
+
+## Criterios por gate
+
+| Gate | Aceptación mínima |
+|---|---|
+| G3 | schemas, UTC, calidad, checksums, lineage, universo y golden data PASS; sin trading |
+| G4 | todas SA/DATA/BT/CF/RP aplicables PASS; auditoría adversarial; cero evaluación económica |
+| G5 | verifica que el protocolo ratificado y congelado en G2 gobierna la evaluación; no crea ni modifica la preinscripción; TrialRegistry completo, baselines/costos y reporte positivo/negativo/inconcluso; cambio exige versión/ADR y clasificación material |
+| G6 | métodos condicionados verifican supuestos; log de única apertura; sensibilidad/multiplicidad |
+| G7 | contract/parity/fault/reconciliation testnet; diferencias documentadas |
+
+## Revisión adversarial
+
+El revisor intenta introducir look-ahead, double count wallet/pending, universo/liquidez futura, settlement como feature, schedule universal, fill/FLAT presumido, tier stale, fee antes del breach, trial omitido, seed no registrada, `ingested_at` en hash lógico, rounding favorable, restart duplicado y gate bypass. Un oracle derivado del mismo código no basta para golden/parity.
+
+## Requisitos del propio sistema de pruebas
+
+| ID | Requisito | Verificación |
+|---|---|---|
+| TS-001 | todo requisito y ecuación aparece individualmente en esta matriz o excepción justificada | set-based authority/coverage/orphan/range linter |
+| TS-002 | fixture y oracle tienen hash/version | artifact validation |
+| TS-003 | failures no se convierten en warnings | runner exit-code test |
+| TS-004 | skip requiere plataforma/razón y no gate crítico | skip audit |
+| TS-005 | pruebas no acceden a red/secretos por defecto | sandbox/network denial |
+
+## Supuestos, limitaciones y decisiones abiertas
+
+Los nombres de suites son contratos, no código existente. O-12/O-13/O-14 y O-17 completarán criterios. Testnet no demuestra fills live; parity solo identifica divergencias.
+
+## Referencias
+
+La matriz cubre los IDs normativos de [`SYSTEM_ARCHITECTURE.md`](SYSTEM_ARCHITECTURE.md), [`DATA_CONTRACT.md`](DATA_CONTRACT.md), [`BACKTEST_CONTRACT.md`](BACKTEST_CONTRACT.md), [`COST_AND_FUNDING_MODEL.md`](COST_AND_FUNDING_MODEL.md), [`RISK_POLICY.md`](RISK_POLICY.md) y [`../theory/RESEARCH_METHODS.md`](../theory/RESEARCH_METHODS.md).

@@ -1,0 +1,87 @@
+# Roadmap por gates — trading cuantitativo de futuros cripto
+
+**Estado:** ACTIVE_CANONICAL
+**Canónico para:** secuencia, entradas, salidas y autoridad de gates G0–G10
+**Autoridad:** decisiones D-01…D-22 y actos humanos de cierre
+**Última revisión:** 2026-07-14
+**Sustituye:** `docs/roadmaps/ROADMAP.md`
+**No contiene:** calendario comprometido, estado detallado ni parámetros científicos abiertos
+
+**Capacidad planificada:** ~40 h/semana (D-19), no promesa de calendario.
+**Regla:** ningún gate se salta ni se cierra sin criterios de salida y acto de autoridad. Un artefacto técnico no autoriza por sí solo el gate siguiente.
+
+## Vista general
+
+| Gate | Objetivo | Autoridad de cierre | Estado |
+|---|---|---|---|
+| G0 | Expediente y repositorio | usuario | **CERRADO** |
+| G1 | Contrato, venue/datos y frecuencia | usuario | **CERRADO Y RATIFICADO** (D-20/D-21/D-22) |
+| G2 | Hipótesis, universo y protocolo | usuario | **READY_FOR_HUMAN_RATIFICATION / NO ABIERTO** |
+| G3 | Datos verificados, contratos temporales y golden fixtures | autorización humana separada post-freeze | **BLOQUEADO** |
+| G4 | Backtester con costos/funding/liquidación verificado | auditoría adversarial | pendiente |
+| G5 | Baseline + hipótesis primaria evaluados | usuario | pendiente |
+| G6 | Multiplicidad/sensibilidad + test bloqueado de una apertura | usuario | pendiente |
+| G7 | Testnet: simulador vs testnet reconciliados | usuario | pendiente |
+| G8 | Shadow prospectivo firmado, sin órdenes | usuario | pendiente |
+| G9 | Revisión de producción | mandato humano nuevo | **BLOQUEADO** |
+| G10 | Producción limitada | proyecto separado autorizado | **BLOQUEADO** |
+
+## Detalle por gate
+
+### G0 — Expediente y repositorio (CERRADO)
+
+- **Salida:** repositorio privado, políticas bibliográficas/Git y validación reproducible.
+- **Control vigente:** material no redistribuible fuera de Git; secretos y binarios escaneados.
+
+### G1 — Mercado concreto (CERRADO Y RATIFICADO)
+
+- **Salida:** D-20 perpetuo lineal USDT/isolated conceptual; D-21 Binance condicionado con fallback OKX y fuentes oficiales gratuitas; D-22 4h primaria/daily control.
+- **Riesgo:** términos, elegibilidad, fees y specs cambian; MUST revalidarse antes de G7/G9.
+
+### G2 — Hipótesis, universo y protocolo (O-06/O-07/O-08/O-10/O-11/O-12/O-13/O-14)
+
+- **Entradas:** paquete de decisión, teoría, evidencia y contratos canónicos.
+- **Entregables:** familia, hipótesis/falsación, universo point-in-time, benchmarks, métricas/umbrales, particiones/test bloqueado, presupuesto y taxonomía completa de trials, costos/escenarios; todos ratificados en G2 antes de resultados.
+- **Freeze:** tras ratificación se crea una copia versionada y hash externo. El manifest nunca se sobrescribe. O-13 no es preliminar.
+- **Salida:** protocolo científico cerrado; G3 sigue bloqueado hasta otro acto humano explícito.
+- **Riesgo:** definición vaga o discrecional se rechaza; G3 solo materializa cifras/fechas por reglas deterministas frozen.
+
+### G3 — Datos y fixtures (primer código; read-only)
+
+- **Precondición:** registro separado de autorización G3; freeze por sí solo no basta.
+- **Entregables:** ingesta read-only según `../specs/DATA_CONTRACT.md`, manifests/checksums, schemas, snapshots de universo y golden datasets sintéticos.
+- **Pruebas:** completitud, duplicados, orden, UTC, huecos, linaje, idempotencia y causalidad.
+- **Prohibido:** órdenes, testnet, señales, selección por desempeño y modificación discrecional de G2.
+
+### G4 — Backtester honesto
+
+- **Entregables:** motor según `../specs/BACKTEST_CONTRACT.md`, costos/funding, mark/tiers, riesgo y TrialRegistry append-only.
+- **Pruebas:** estrategia nula termina en `-Σcostos`; sin look-ahead; liquidaciones replican ejemplos oficiales; parity independiente.
+- **Prohibido:** evaluar hipótesis o reportar resultados económicos antes de G5.
+
+### G5 — Baseline e hipótesis (exploratorio)
+
+- **Entregables:** baselines y única hipótesis preinscrita, netos de costos/funding; todas las ablaciones registradas.
+- **Salida:** continuar, replantear o abandonar. Un resultado negativo bien documentado es válido.
+
+### G6 — Validación y test bloqueado
+
+- **Entregables:** diagnósticos de multiplicidad/sensibilidad cuando cumplan supuestos y una sola apertura autorizada del test reservado.
+- **Riesgo:** el holdout es reservado, no ciego; G8 aporta evidencia prospectiva.
+
+### G7 — Testnet
+
+- **Entregables:** adapter solo testnet, credenciales fuera del repo, reconciliación y catálogo de divergencias/fallos.
+- **Limitación:** testnet no prueba fills ni economía live.
+
+### G8 — Shadow prospectivo
+
+- **Entregables:** decisiones simuladas registradas antes de resultados, calendario preinscrito y cero órdenes.
+
+### G9/G10 — Producción (fuera de alcance)
+
+Requieren mandato humano nuevo, revisión de seguridad independiente, límites ratificados y procedimientos deny-by-default. Nada de G0–G8 los autoriza implícitamente.
+
+## Dependencias duras
+
+G1→G2→autorización separada→G3→G4→G5→G6→G7→G8. Las estimaciones históricas están archivadas y no son compromisos.
