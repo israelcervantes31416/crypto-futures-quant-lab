@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import json
 import re
 import subprocess
 from collections import Counter
@@ -40,6 +41,17 @@ LOCAL_EXCLUDED_PREFIXES = (
     "_baseline_original", "_pre_claude_review", "_archive_deprecated",
     "_pre_v12_cleanup", "_pre_expert_consolidation", ".git", ".claude",
 )
+EXPECTED_PYTHON_FILES = {
+    "bibliografia/hash_preregistration.py",
+    "bibliografia/validate_research.py",
+    "tests/test_hash_preregistration.py",
+}
+G2_UNRESOLVED = ["O-06", "O-07", "O-08", "O-10", "O-11", "O-12", "O-13", "O-14"]
+G1_PROTECTED_BLOCK_HASHES = {
+    "D-20": "C519D2566E534774F48D9982306756C6607A5D157062D90EB62E32F22A826B66",
+    "D-21": "79BB55098A03BC6540D1EDBD085F29ADA1EFED5697013C5D97F09080F9CA1E2A",
+    "D-22": "79FAA0B538688CBAD7DA5EDE7575B078EF8B5B2783CF22F9043C384F30546118",
+}
 
 
 class Results:
@@ -200,6 +212,13 @@ def check_structure_and_decisions(results: Results, tracked: set[str]) -> tuple[
         "docs/knowledge/QUANT_RESEARCH_METHODS_PLAYBOOK.md",
         "docs/knowledge/READING_LEDGER.md",
         "docs/knowledge/G2_READINESS_BRIEF.md",
+        "docs/evidence/BINANCE_USDM_AUTHENTICATED_ACCESS_2026-07-13.md",
+        "docs/preregistration/README.md",
+        "docs/preregistration/G2_PREREGISTRATION_TEMPLATE.md",
+        "docs/preregistration/G2_DECISION_PACKET.md",
+        "docs/preregistration/G2_PREREGISTRATION_STATUS.json",
+        "bibliografia/hash_preregistration.py",
+        "tests/test_hash_preregistration.py",
     ):
         results.check(rel in tracked and (ROOT / rel).is_file(), f"missing/untracked expected file: {rel}")
 
@@ -223,6 +242,16 @@ def check_structure_and_decisions(results: Results, tracked: set[str]) -> tuple[
         decision = match.group(0) if match else "unknown ADR"
         for label in labels:
             results.check(f"**{label}:**" in block, f"{decision} missing {label}")
+
+    for decision, expected_hash in G1_PROTECTED_BLOCK_HASHES.items():
+        match = re.search(rf"(?ms)^## {decision} —.*?(?=^## |\Z)", decisions)
+        results.check(bool(match), f"missing protected decision block: {decision}")
+        if match:
+            actual_hash = hashlib.sha256(match.group(0).encode("utf-8")).hexdigest().upper()
+            results.check(
+                actual_hash == expected_hash,
+                f"protected decision changed without a new ratified ADR: {decision}",
+            )
 
     open_path = ROOT / "04_OPEN_DECISIONS.md"
     if not open_path.is_file():
@@ -323,9 +352,135 @@ def check_post_g1_language(results: Results, tracked: set[str]) -> None:
 
     readme = read_text(ROOT / "README.md")
     brief = read_text(ROOT / "docs" / "knowledge" / "G2_READINESS_BRIEF.md")
-    results.check("G2 — NO LISTO / NO ABIERTO" in readme, "README must mark G2 as NO LISTO / NO ABIERTO")
-    results.check("Estado actual: NO LISTO" in brief, "G2 brief must keep Estado actual: NO LISTO")
-    results.check("origin/main" in readme and "pendiente" in readme.lower(), "README must state origin/main publication is pending")
+    results.check(
+        "G2_READY_FOR_HUMAN_RATIFICATION / NO ABIERTO" in readme,
+        "README must mark G2 ready for human ratification but not open",
+    )
+    results.check(
+        "Estado actual: G2_READY_FOR_HUMAN_RATIFICATION" in brief,
+        "G2 brief must mark readiness for human ratification",
+    )
+
+
+def check_preregistration(results: Results, tracked: set[str]) -> None:
+    status_rel = "docs/preregistration/G2_PREREGISTRATION_STATUS.json"
+    template_rel = "docs/preregistration/G2_PREREGISTRATION_TEMPLATE.md"
+    packet_rel = "docs/preregistration/G2_DECISION_PACKET.md"
+    evidence_rel = "docs/evidence/BINANCE_USDM_AUTHENTICATED_ACCESS_2026-07-13.md"
+    reserved_hash_rel = "docs/preregistration/G2_PREREGISTRATION_FROZEN.sha256"
+    for rel in (status_rel, template_rel, packet_rel, evidence_rel):
+        results.check(rel in tracked and (ROOT / rel).is_file(), f"missing/untracked G2 artifact: {rel}")
+    if not (ROOT / status_rel).is_file():
+        return
+
+    try:
+        status = json.loads(read_text(ROOT / status_rel))
+    except (json.JSONDecodeError, UnicodeError) as exc:
+        results.failures.append(f"invalid G2 status JSON: {exc}")
+        return
+    required_keys = {
+        "schema_version", "gate", "preregistration_id", "preregistration_version", "status",
+        "ratified", "frozen", "document_path", "hash_algorithm", "hash_path", "hash_value",
+        "created_at", "ratified_at", "frozen_at", "ratification_authority",
+        "unresolved_decisions", "next_allowed_gate", "g3_blocked",
+    }
+    results.check(set(status) == required_keys, f"G2 status schema keys differ: {sorted(set(status) ^ required_keys)}")
+    results.check(status.get("schema_version") == "1.0", "unsupported G2 status schema_version")
+    results.check(status.get("gate") == "G2", "G2 status gate must be G2")
+    results.check(status.get("preregistration_id") == "G2-CRYPTO-PERP-MVP", "unexpected preregistration_id")
+    results.check(status.get("hash_algorithm") == "SHA-256", "G2 hash algorithm must be SHA-256")
+    results.check(status.get("document_path") == template_rel, "G2 document_path must reference canonical template")
+    results.check(status.get("ratification_authority") == "USER", "G2 ratification authority must be USER")
+    results.check(status.get("unresolved_decisions") == G2_UNRESOLVED, "G2 unresolved decision catalog changed")
+    results.check(isinstance(status.get("ratified"), bool), "G2 ratified must be boolean")
+    results.check(isinstance(status.get("frozen"), bool), "G2 frozen must be boolean")
+    results.check(isinstance(status.get("g3_blocked"), bool), "G2 g3_blocked must be boolean")
+
+    ratified = status.get("ratified") is True
+    frozen = status.get("frozen") is True
+    results.check(not frozen or ratified, "unratified G2 preregistration cannot be frozen")
+    if not ratified:
+        results.check(status.get("status") == "G2_READY_FOR_HUMAN_RATIFICATION", "unratified G2 has invalid status")
+        results.check(status.get("ratified_at") is None, "unratified G2 cannot have ratified_at")
+    if not frozen:
+        results.check(status.get("hash_path") is None, "unfrozen G2 cannot have hash_path")
+        results.check(status.get("hash_value") is None, "unfrozen G2 cannot have hash_value")
+        results.check(status.get("frozen_at") is None, "unfrozen G2 cannot have frozen_at")
+        results.check(reserved_hash_rel not in tracked, "draft G2 cannot track a final hash manifest")
+        results.check(not (ROOT / reserved_hash_rel).exists(), "draft G2 cannot contain a final hash manifest")
+    results.check(status.get("g3_blocked") is (not (ratified and frozen)), "G3 block is inconsistent with G2 ratification/freeze")
+    expected_next = "G3" if ratified and frozen else None
+    results.check(status.get("next_allowed_gate") == expected_next, "next_allowed_gate is inconsistent")
+
+    if frozen:
+        hash_rel = status.get("hash_path")
+        hash_value = status.get("hash_value")
+        results.check(hash_rel == reserved_hash_rel, "frozen G2 must use the reserved manifest path")
+        results.check(bool(re.fullmatch(r"[0-9a-f]{64}", str(hash_value))), "frozen G2 hash_value must be lowercase SHA-256")
+        if hash_rel == reserved_hash_rel and (ROOT / hash_rel).is_file():
+            manifest_lines = read_text(ROOT / hash_rel).splitlines()
+            results.check(len(manifest_lines) == 1, "G2 hash manifest must contain exactly one line")
+            expected_line = f"{hash_value}  {template_rel}"
+            results.check(manifest_lines == [expected_line], "G2 hash manifest differs from status/template")
+            results.check(digest(ROOT / template_rel).lower() == hash_value, "G2 template hash mismatch")
+        else:
+            results.failures.append("frozen G2 hash manifest is missing")
+
+    if (ROOT / template_rel).is_file():
+        template = read_text(ROOT / template_rel)
+        results.check("PREREGISTRATION_STATE: DRAFT_UNRATIFIED" in template if not ratified else True, "draft template marker missing")
+        results.check("RESULTS_PRESENT: false" in template, "template must explicitly state no results")
+        results.check("G3_BLOCKED: true" in template if not (ratified and frozen) else True, "template must block G3 before freeze")
+        results.check("NOT_AVAILABLE_NO_EXPERIMENT_RUN" in template, "template conclusion must remain unavailable")
+        results.check("PENDING_HUMAN_RATIFICATION" in template if not ratified else True, "draft template lacks human placeholders")
+        required_template_fields = (
+            "**Gate:**", "**Fecha de ratificación:**", "**Autor de preparación:**",
+            "**Regla de inclusión ex ante:**", "**Regla de exclusión ex ante:**",
+            "**Tratamiento de listings:**", "**Tratamiento de delistings:**",
+            "**Activos sin historia suficiente:**", "**Datos permitidos:**", "**Datos prohibidos:**",
+            "**Timestamps y zona horaria:**", "**Regla de conocimiento point-in-time:**",
+            "**Latencia de disponibilidad:**", "**Features permitidas:**",
+            "**Transformaciones permitidas:**", "**Warm-up separado de evaluación:**",
+            "**Reglas de entrada:**", "**Reglas de salida:**", "**Reglas de permanencia/holding:**",
+            "**Función objetivo:**", "**Métricas primarias:**", "**Métricas secundarias:**",
+            "**Validación temporal (sin random split):**", "**TrialRegistry y campos obligatorios:**",
+            "**Impacto de mercado y umbral de materialidad:**",
+            "**Redondeo de precio/cantidad/nocional:**", "**Control negativo y semillas:**",
+            "**Protocolo de cambios materiales:**", "**SHA-256 final:**",
+        )
+        for field in required_template_fields:
+            results.check(field in template, f"G2 template missing required field: {field}")
+        forbidden_empirical = [
+            r"RESULTS_PRESENT:\s*true", r"Sharpe\s+observado\s*[:=]\s*[-+0-9]",
+            r"P&L\s+observado\s*[:=]\s*[-+0-9]", r"alpha\s+(confirmad[oa]|demostrad[oa])",
+        ]
+        for pattern in forbidden_empirical:
+            results.check(not re.search(pattern, template, flags=re.IGNORECASE), f"template contains premature empirical result: {pattern}")
+
+    if (ROOT / packet_rel).is_file():
+        packet = read_text(ROOT / packet_rel)
+        for decision in G2_UNRESOLVED:
+            results.check(f"## {decision} —" in packet, f"decision packet missing section {decision}")
+            match = re.search(rf"(?ms)^## {decision} —.*?(?=^## |\Z)", packet)
+            if match:
+                for label in (
+                    "**Pregunta:**", "**Alternativas:**", "**Evidencia disponible:**",
+                    "**Ventajas:**", "**Riesgos:**", "**Limitaciones:**",
+                    "**Recomendación técnica:**", "**Opción que selecciona el usuario:**",
+                    "**Consecuencias para módulos/pruebas:**", "**Estado:**",
+                ):
+                    results.check(label in match.group(0), f"{decision} decision packet missing {label}")
+        results.check(packet.count("PENDING_HUMAN_RATIFICATION") >= len(G2_UNRESOLVED), "decision packet may imply premature resolution")
+
+    if (ROOT / evidence_rel).is_file():
+        evidence = read_text(ROOT / evidence_rel)
+        for marker in ("USER_ATTESTED", "AUTHENTICATED_UI_OBSERVATION", "SCREENSHOTS_REVIEWED_OUTSIDE_REPOSITORY"):
+            results.check(marker in evidence, f"Binance evidence missing class: {marker}")
+        for marker in ("[HECHO", "[DECISIÓN]", "[INFERENCIA]", "[LIMITACIÓN]", "[PROHIBICIÓN]"):
+            results.check(marker in evidence, f"Binance evidence missing epistemic label: {marker}")
+        amount_pattern = re.compile(r"(?i)(?:\b(?:USDT|MXN|USD)\s*[-+]?\d|\b[-+]?\d[\d.,]*\s*(?:USDT|MXN|USD)\b)")
+        results.check(not amount_pattern.search(evidence), "Binance evidence contains a private monetary amount")
+        results.check("20x" in evidence and "no son parámetros del proyecto" in evidence, "UI leverage value must be explicitly non-normative")
 
 
 def check_security_and_tracked_files(results: Results, tracked: set[str]) -> None:
@@ -338,7 +493,7 @@ def check_security_and_tracked_files(results: Results, tracked: set[str]) -> Non
         results.check(allowed in tracked, f"allowed historical PDF is unexpectedly untracked/missing: {allowed}")
 
     python_files = {rel for rel in tracked if Path(rel).suffix.lower() == ".py"}
-    results.check(python_files == {"bibliografia/validate_research.py"}, f"unexpected Python files (trading code prohibited): {sorted(python_files)}")
+    results.check(python_files == EXPECTED_PYTHON_FILES, f"unexpected Python files (trading code prohibited): {sorted(python_files)}")
 
     secret_patterns = [
         re.compile(r"(?i)api[_-]?key\s*[:=]\s*[\"']?[A-Za-z0-9/+_\-]{16,}"),
@@ -476,7 +631,7 @@ def check_local_full(results: Results, downloads: list[dict[str, str]]) -> None:
         for path in ROOT.rglob("*.py")
         if path.is_file() and is_active_local(path)
     ]
-    results.check(local_python == ["bibliografia/validate_research.py"], f"unexpected local Python files: {local_python}")
+    results.check(set(local_python) == EXPECTED_PYTHON_FILES, f"unexpected local Python files: {local_python}")
 
     secret_patterns = [
         re.compile(r"(?i)api[_-]?key\s*[:=]\s*[\"']?[A-Za-z0-9/+_\-]{16,}"),
@@ -522,6 +677,7 @@ def main() -> int:
     p0_count, manual_count = check_notes_and_ledger(results, tracked)
     check_markdown_links(results, tracked)
     check_post_g1_language(results, tracked)
+    check_preregistration(results, tracked)
     check_security_and_tracked_files(results, tracked)
     if args.mode == "local-full":
         check_local_full(results, downloads)

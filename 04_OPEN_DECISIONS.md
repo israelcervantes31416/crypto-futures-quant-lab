@@ -3,7 +3,7 @@
 **Versión:** Gate G1 cerrado y ratificado — 2026-07-13
 **Autoridad final:** usuario, como matemático aplicado.
 **Regla:** no se contestan por defecto ni mediante parámetros heredados. Las resueltas conservan su ID como historia y remiten al ADR que las registra.
-**Próximo gate:** **G2 — hipótesis, universo y protocolo falsable** (O-06…O-08 bloqueantes; O-10…O-14 se preinscriben al cierre de G2/G3).
+**Próximo gate:** **G2_READY_FOR_HUMAN_RATIFICATION / NO ABIERTO** — el paquete presenta O-06…O-08 y O-10…O-14 sin resolverlas.
 
 ## Resueltas
 
@@ -26,7 +26,7 @@
 | O-18 | ¿Venue, API y datos? | RESUELTA: **Binance principal CONDICIONADO** a verificación manual de elegibilidad MX (fallback automático: **OKX**); datos oficiales gratuitos del venue como fuente primaria; auditoría cruzada OKX/Bybit/Deribit; Tardis solo post-G4/G5 | D-21 |
 | O-09 | ¿Frecuencia? | RESUELTA: **4h primaria, daily secundaria**; 1h/15m/5m/scalping excluidas del MVP; scalping solo reabrible en v2 bajo condiciones estrictas | D-22 |
 
-**Condición pendiente de D-21 (no es una decisión nueva):** el usuario debe completar la verificación manual de México en la lista oficial de Binance; si falla, OKX pasa a principal sin nueva ratificación.
+**Evidencia de la condición D-21 (no es una decisión nueva):** el acceso práctico autenticado del usuario desde México quedó documentado para investigación en `docs/evidence/BINANCE_USDM_AUTHENTICATED_ACCESS_2026-07-13.md`. No constituye elegibilidad legal general; Binance sigue condicionado, se revalida antes de G7/G9 y, si falla, OKX pasa a principal sin nueva ratificación.
 
 ## Gate G2 — Hipótesis, universo y protocolo falsable (bloqueantes ahora)
 
@@ -57,4 +57,4 @@
 
 ## Secuencia recomendada
 
-G2: responder O-06/O-07/O-08 (preinscripción con hash) y proponer O-10…O-14 para congelarse a más tardar al cierre de G3. O-15…O-17 se ratifican antes de diseñar testnet/shadow (G4+). No se congela ningún grid mientras O-06…O-14 sigan abiertos.
+El paquete `docs/preregistration/G2_DECISION_PACKET.md` permite al usuario responder O-06/O-07/O-08/O-10…O-14. Solo después se completa, ratifica y hashea la plantilla; hasta entonces G2 no está abierto y G3 permanece bloqueado. O-15…O-17 se ratifican antes de diseñar testnet/shadow (G4+). No se congela ningún grid mientras O-06…O-14 sigan abiertas.

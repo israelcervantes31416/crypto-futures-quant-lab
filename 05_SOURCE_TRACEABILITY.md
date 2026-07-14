@@ -45,6 +45,7 @@
 | Gkillas y Katsiampa [@gkillas2018evt] | fuente candidata sobre EVT; contenido no consultado | O-16 | 03 §H | `risk` | ninguna hasta obtener texto legal | P2; metadatos/abstract solamente |
 | Scaillet et al. [@scaillet2020jumps] | saltos agrupados predichos por order flow | D-22 (límites intradía ya ratificados); O-16 | 03 §H; estrategia §1 | `risk`, `execution_sim` | estrés de gaps/saltos en golden datasets | P2; arXiv descargado |
 | BIS [@bis2023cryptoecosystem] / FSB [@fsb2025thematicreview] / IOSCO [@iosco2023recommendations; @iosco2025thematic] | estructura de mercado y estado regulatorio | D-17 (verificación por venue) | 03 §H; due diligence §2 | `market_due_diligence` | revalidación fechada antes de G7/G9 | P2; BIS/FSB descargados, IOSCO manual |
+| Binance USDⓈ-M, sesión autenticada del usuario + documentación oficial fechada | acceso práctico observado a BTCUSDT Perpetual, mark/index/funding y panel LONG/SHORT; sin ejecución | D-21 se conserva condicionado; preparación de O-14 | `docs/evidence/BINANCE_USDM_AUTHENTICATED_ACCESS_2026-07-13.md`; preinscripción G2 | `market_due_diligence`, futuro `costs` | revalidación jurídica/operativa antes de G7/G9; specs y fees point-in-time antes de calibrar | USER_ATTESTED + AUTHENTICATED_UI_OBSERVATION; capturas fuera del repo; no prueba elegibilidad legal general |
 
 ## Fuentes aportadas por el usuario (auditoría 2026-07-12)
 
