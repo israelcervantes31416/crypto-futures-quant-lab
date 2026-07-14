@@ -84,15 +84,15 @@
 
 ## O-13 — Presupuesto de trials
 
-1. **Pregunta:** ¿qué cuenta como trial, cuál es el total/subpresupuesto y cómo se gobiernan errores/cambios?
-2. **Alternativas:** (A) `N_total` igual al producto cartesiano exacto de alternativas ratificadas; (B) A más reserva porcentual explícita antes de resultados; (C) cap fijo humano después de inventariar grados de libertad; si el total es excesivo, reducir variantes antes de ejecutar.
-3. **Evidencia disponible:** DSR/PBO/MinBTL dependen del conjunto real de trials, incluidos fallidos/no publicados [@bailey2014deflated; @bailey2017probability; @bailey2014pseudo].
-4. **Ventajas:** A es trazable y no arbitraria; B permite errores previstos pero amplía multiplicidad; C es fácil de comunicar, aunque requiere justificación externa.
-5. **Riesgos:** no contar familia, variante, universo, feature, lookback, threshold, entrada, salida, holding, sizing, filtro, costo o decisión posterior al desempeño; reclasificar fallos como “no trials”.
-6. **Limitaciones:** no puede darse un entero honesto antes de ratificar el inventario. Propuesta de subpresupuestos: producto por familia y universo, con cada combinación de los demás grados registrada; errores puramente técnicos reproducibles no consumen trial solo si no revelaron desempeño utilizable.
-7. **Recomendación técnica:** A, con `N_total=N_familia×N_variante×N_universo×N_feature×N_lookback×N_threshold×N_entrada×N_salida×N_holding×N_sizing×N_filtro×N_costo`; todo cambio material requiere nueva versión/ADR y presupuesto.
-8. **Opción que selecciona el usuario:** A/B/C, inventario, valor resultante, subpresupuestos, reserva si existe y regla para excederlo. Ningún número queda ratificado aquí.
-9. **Consecuencias para módulos/pruebas:** exige `TrialRegistry` append-only, resultados negativos, errores clasificados, IDs deterministas y reconciliación entre configuraciones ejecutadas y conteo.
+1. **Pregunta:** ¿qué cuenta como trial de selección, qué se registra como robustez/réplica/reintento y cómo se gobiernan presupuesto y cambios?
+2. **Alternativas:** (A) presupuesto por inventario explícito de especificaciones candidatas; (B) subpresupuestos por familia/universo antes de cualquier resultado; (C) límite humano fijo después del inventario. No se ratifica fórmula ni número en este paquete.
+3. **Evidencia disponible:** DSR/PBO/MinBTL dependen del conjunto real de alternativas cuyo desempeño pudo influir en la selección, incluidos intentos no publicados [@bailey2014deflated; @bailey2017probability; @bailey2014pseudo].
+4. **Ventajas:** distinguir selección de evaluación obligatoria evita inflar mecánicamente el número de estrategias sin ocultar multiplicidad; registrar réplicas y fallos conserva auditabilidad.
+5. **Riesgos:** omitir una especificación inspeccionada; tratar una sensibilidad usada para elegir como simple robustez; seleccionar semillas; reclasificar como técnico un reintento que reveló desempeño.
+6. **Limitaciones:** el total depende de O-06/O-08/O-11 y de los grados de libertad ratificados. No puede fijarse un entero honesto todavía.
+7. **Recomendación técnica:** (i) **trial de selección** = especificación cuyo desempeño puede influir en la variante preferida; (ii) **robustez obligatoria** = escenarios/subperiodos/sensibilidades reportados para todas y no usados para escoger; (iii) **réplica/semilla** = réplica del mismo control salvo selección retrospectiva; (iv) **reintento técnico** = no consume solo si está registrado, es reproducible, no reveló desempeño utilizable y no cambia la hipótesis; (v) cambio material motivado por desempeño consume presupuesto y puede exigir nueva preinscripción/ADR.
+8. **Opción que selecciona el usuario:** inventario, criterio de clasificación, presupuesto/subpresupuestos y regla para excederlos. Ninguna fórmula ni cifra queda ratificada aquí.
+9. **Consecuencias para módulos/pruebas:** `TrialRegistry` append-only debe separar `selection_trial`, `mandatory_robustness`, `control_replica`, `technical_retry` y `material_change`, registrar resultados negativos y reconciliar clasificación/configuración.
 10. **Estado:** `PENDING_HUMAN_RATIFICATION`.
 
 ## O-14 — Costos y escenarios
