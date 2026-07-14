@@ -1,5 +1,12 @@
 # Paquete de decisión humana para G2
 
+**Estado:** ACTIVE_CANONICAL
+**Canónico para:** alternativas y consecuencias que el usuario debe decidir en G2
+**Autoridad:** usuario; todas las selecciones permanecen abiertas
+**Última revisión:** 2026-07-14
+**Sustituye:** `docs/preregistration/G2_DECISION_PACKET.md` y propuestas G2 dispersas
+**No contiene:** ratificación, resultados, parámetros elegidos ni autorización de G3
+
 **Estado:** propuestas no ratificadas · `G2_READY_FOR_HUMAN_RATIFICATION` · G2 no abierto.
 
 **Regla:** ninguna recomendación resuelve una O-xx. Los parámetros, umbrales y variantes deben ser elegidos expresamente por el usuario antes del hash final; un resultado negativo o inconcluso es válido.

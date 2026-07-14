@@ -1,5 +1,12 @@
 # Evidencia de acceso autenticado a Binance USDⓈ-M — 2026-07-13
 
+**Estado:** ACTIVE_CANONICAL
+**Canónico para:** observación autenticada y limitada de acceso Binance USDⓈ-M del 2026-07-13
+**Autoridad:** atestación del usuario y observación sanitizada; no autoridad jurídica
+**Última revisión:** 2026-07-14
+**Sustituye:** ninguna
+**No contiene:** capturas, credenciales, autorización de trading ni elegibilidad legal general
+
 **Clasificación:** evidencia operativa aportada por el usuario; sin captura, saldo, identificador de cuenta ni dato personal versionado.
 **Alcance:** investigación y preparación de gates. No es asesoría jurídica ni autorización para operar.
 

@@ -1,8 +1,15 @@
 # Bibliografía anotada y política de evidencia
 
-**Versión:** post-G1 (consolidación experta, 2026-07-12) — 53 entradas: 28 de v1 recomprobadas contra Crossref/editoriales (1 corregida), 23 de derivados cripto (v1.2), Politis 2003 y Hull 2015 (auditoría manual)  
-**Notas de lectura:** `bibliografia/notes/` (P0 v1) y `bibliografia/notes/manual/` (consolidación); cobertura real por fuente en `docs/knowledge/READING_LEDGER.md`  
-**Citas canónicas:** `references.bib`  
+**Estado:** ACTIVE_CANONICAL
+**Canónico para:** bibliografía anotada y límites de atribución
+**Autoridad:** `references.bib`, DOI/fuentes oficiales y notas versionadas
+**Última revisión:** 2026-07-14
+**Sustituye:** `03_BIBLIOGRAPHY.md`
+**No contiene:** garantía de cobertura total, decisiones ni resultados
+
+**Versión:** post-G1 (consolidación experta, 2026-07-12) — 53 entradas: 28 de v1 recomprobadas contra Crossref/editoriales (1 corregida), 23 de derivados cripto (v1.2), Politis 2003 y Hull 2015 (auditoría manual)
+**Notas de lectura:** `bibliografia/notes/` y `bibliografia/notes/manual/`; cobertura real por fuente en `docs/references/READING_LEDGER.md`
+**Citas canónicas:** `references.bib`
 **Procedencia de archivos:** `bibliografia/sources_manifest.csv`
 
 ## Cómo leer este documento

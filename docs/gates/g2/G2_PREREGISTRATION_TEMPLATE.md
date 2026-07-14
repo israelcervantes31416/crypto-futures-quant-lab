@@ -1,5 +1,12 @@
 # Preinscripción formal G2 — plantilla para ratificación humana
 
+**Estado:** ACTIVE_CANONICAL
+**Canónico para:** formulario editable previo a ratificación y freeze G2
+**Autoridad:** usuario al completar y ratificar; hoy es solo plantilla
+**Última revisión:** 2026-07-14
+**Sustituye:** `docs/preregistration/G2_PREREGISTRATION_TEMPLATE.md`
+**No contiene:** SHA-256 propio, manifest, commit autorreferencial, resultados ni autorización G3
+
 `PREREGISTRATION_STATE: DRAFT_UNRATIFIED`
 `RESULTS_PRESENT: false`
 `HUMAN_RATIFICATION_REQUIRED: true`

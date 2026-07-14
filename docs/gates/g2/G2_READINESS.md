@@ -1,6 +1,13 @@
 # Brief de preparación para G2 — hipótesis, universo y protocolo
 
-**Actualizado:** 2026-07-13 (paquete formal de preinscripción) · **Propósito:** distinguir preparación, ratificación humana y apertura de G2. Complementa: `../preregistration/README.md`, `../audit/bibliography_manual/MANUAL_BIBLIOGRAPHY_G2_RECOMMENDATIONS.md` y `READING_LEDGER.md`.
+**Estado:** ACTIVE_CANONICAL
+**Canónico para:** suficiencia documental y bloqueos previos a la ratificación G2
+**Autoridad:** evidencia, ledger y estado G2
+**Última revisión:** 2026-07-14
+**Sustituye:** `docs/knowledge/G2_READINESS_BRIEF.md`
+**No contiene:** decisiones humanas, resultados ni permiso para abrir G3
+
+**Actualizado:** 2026-07-14. Distingue preparación, ratificación humana, freeze y autorización separada. Complementa: `README.md`, `../../references/READING_LEDGER.md` y `../../theory/EVIDENCE_MAP.md`.
 
 ## 1. Qué sabemos (verificado)
 
@@ -39,7 +46,7 @@ Klines 4h/1d + fundingRate + mark/index/premium klines + metrics(OI) de Binance 
 
 ## 8. Decisiones que debe ratificar el usuario en G2
 
-O-06 (familia), O-07 (hipótesis y falsación), O-08 (universo/regla), y al cierre de G2/G3: O-10 (benchmarks), O-11 (función objetivo/umbrales), O-12 (particiones/una-apertura), O-13 (presupuesto de trials), O-14 (modelo de costos calibrado y escenarios).
+O-06 (familia), O-07 (hipótesis y falsación), O-08 (universo/regla), O-10 (benchmarks), O-11 (función objetivo/umbrales), O-12 (particiones/una-apertura), O-13 (presupuesto y taxonomía completa de trials) y O-14 (modelo de costos calibrado y escenarios) deben ratificarse dentro de G2. Ninguna puede posponerse a G3 ni tratarse como preliminar. G3 solo puede materializar detalles mediante reglas deterministas ya congeladas, sin observar desempeño.
 
 ## 9. Riesgos de abrir G2 demasiado pronto
 
