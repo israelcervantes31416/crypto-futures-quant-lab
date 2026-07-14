@@ -29,8 +29,8 @@ ALLOWED_LEDGER_STATES = {
     "VERIFIED_METADATA_ONLY",
 }
 ALLOWED_TRACKED_BINARIES = {
-    "docs/source_material/Marco de investigación a fondo.pdf",
-    "docs/source_material/MVP Trading Cuantitativo en Python.pdf",
+    "docs/archive/source_material/Marco de investigación a fondo.pdf",
+    "docs/archive/source_material/MVP Trading Cuantitativo en Python.pdf",
 }
 PRIVATE_BINARY_SUFFIXES = {
     ".pdf", ".epub", ".mobi", ".jpg", ".jpeg", ".png", ".doc", ".docx"
@@ -46,7 +46,21 @@ EXPECTED_PYTHON_FILES = {
     "bibliografia/hash_preregistration.py",
     "bibliografia/validate_research.py",
     "tests/test_hash_preregistration.py",
+    "tests/test_canonical_docs.py",
 }
+CANONICAL_METADATA_FIELDS = (
+    "**Estado:**", "**Canónico para:**", "**Autoridad:**",
+    "**Última revisión:**", "**Sustituye:**", "**No contiene:**",
+)
+CANONICAL_MANIFEST_FIELDS = {
+    "path", "title", "canonical_for", "status", "authority",
+    "required_for_tasks", "supersedes", "last_reviewed", "gate", "validation_ids",
+}
+LEGACY_ACTIVE_PREFIXES = (
+    "docs/architecture/", "docs/audit/", "docs/decisions/", "docs/handoffs/",
+    "docs/history/", "docs/knowledge/", "docs/preregistration/", "docs/research/",
+    "docs/roadmaps/", "docs/source_material/",
+)
 G2_UNRESOLVED = ["O-06", "O-07", "O-08", "O-10", "O-11", "O-12", "O-13", "O-14"]
 G2_STATE_NAMES = {
     "G2_READY_FOR_HUMAN_RATIFICATION",
@@ -192,7 +206,7 @@ def validate_preregistration_state(status: object) -> list[str]:
             errors.append("hash_value must be lowercase SHA-256 after freeze")
         document_path = status.get("document_path")
         hash_path = status.get("hash_path")
-        frozen_pattern = r"docs/preregistration/frozen/G2_PREREGISTRATION_v\d+\.\d+\.md"
+        frozen_pattern = r"docs/gates/g2/frozen/G2_PREREGISTRATION_v\d+\.\d+\.md"
         if not isinstance(document_path, str) or not re.fullmatch(frozen_pattern, document_path):
             errors.append("frozen document_path must use a versioned frozen filename")
         expected_hash_path = (
@@ -208,7 +222,7 @@ def validate_preregistration_state(status: object) -> list[str]:
             errors.append("hash_value must be null before freeze")
         if status.get("hash_path") is not None:
             errors.append("hash_path must be null before freeze")
-        if status.get("document_path") != "docs/preregistration/G2_PREREGISTRATION_TEMPLATE.md":
+        if status.get("document_path") != "docs/gates/g2/G2_PREREGISTRATION_TEMPLATE.md":
             errors.append("unfrozen document_path must reference the editable template")
 
     if g3_authorized:
@@ -221,6 +235,248 @@ def validate_preregistration_state(status: object) -> list[str]:
             errors.append("g3_authorized_at must be null without G3 authorization")
         if status.get("g3_authorization_record_path") is not None:
             errors.append("g3_authorization_record_path must be null without G3 authorization")
+    return errors
+
+
+def validate_canonical_metadata(text: str) -> list[str]:
+    """Validate the visible metadata block of an ACTIVE_CANONICAL Markdown file."""
+    head = "\n".join(text.splitlines()[:14])
+    return [f"missing canonical metadata field {field}" for field in CANONICAL_METADATA_FIELDS if field not in head]
+
+
+def validate_canonical_manifest(manifest: object, root: Path = ROOT) -> list[str]:
+    """Validate canonical-document authority without consulting Git."""
+    errors: list[str] = []
+    if not isinstance(manifest, dict) or manifest.get("schema_version") != "1.0":
+        return ["canonical manifest must be a schema_version 1.0 object"]
+    documents = manifest.get("documents")
+    if not isinstance(documents, list) or not documents:
+        return ["canonical manifest documents must be a non-empty list"]
+
+    paths: list[str] = []
+    authorities: list[str] = []
+    for index, record in enumerate(documents):
+        label = f"canonical record {index}"
+        if not isinstance(record, dict):
+            errors.append(f"{label} must be an object")
+            continue
+        missing = CANONICAL_MANIFEST_FIELDS - set(record)
+        extra = set(record) - CANONICAL_MANIFEST_FIELDS
+        if missing or extra:
+            errors.append(f"{label} fields differ: missing={sorted(missing)} extra={sorted(extra)}")
+            continue
+        path = record.get("path")
+        canonical_for = record.get("canonical_for")
+        if not is_safe_posix_relative(path):
+            errors.append(f"{label} has unsafe path")
+            continue
+        paths.append(path)
+        if not isinstance(canonical_for, str) or not canonical_for.strip():
+            errors.append(f"{label} canonical_for must be non-empty")
+        else:
+            authorities.append(canonical_for.strip().casefold())
+        if record.get("status") not in {"ACTIVE_CANONICAL", "ACTIVE_RULES"}:
+            errors.append(f"{label} has unsupported status")
+        for field in ("required_for_tasks", "supersedes", "validation_ids"):
+            if not isinstance(record.get(field), list):
+                errors.append(f"{label} {field} must be a list")
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(record.get("last_reviewed"))):
+            errors.append(f"{label} last_reviewed must be YYYY-MM-DD")
+        file_path = root / path
+        if not file_path.is_file():
+            errors.append(f"canonical path missing: {path}")
+        elif record.get("status") == "ACTIVE_CANONICAL" and file_path.suffix.lower() == ".md":
+            errors.extend(f"{path}: {message}" for message in validate_canonical_metadata(read_text(file_path)))
+
+    if len(paths) != len(set(paths)):
+        errors.append("duplicate canonical path")
+    if len(authorities) != len(set(authorities)):
+        errors.append("duplicate canonical authority")
+    return errors
+
+
+def validate_archive_banner(text: str) -> list[str]:
+    lines = text.splitlines()
+    expected = (
+        "> HISTÓRICO / NO OPERATIVO.",
+        "> No usar como instrucción actual.",
+    )
+    errors: list[str] = []
+    if tuple(lines[:2]) != expected:
+        errors.append("archive banner missing or malformed")
+    if len(lines) < 3 or not re.fullmatch(r"> Sustituido por: `[^`]+`\.", lines[2]):
+        errors.append("archive canonical replacement missing")
+    return errors
+
+
+def validate_active_archive_links(text: str) -> list[str]:
+    """Allow archive links only under an explicit H2 lineage section."""
+    errors: list[str] = []
+    section = ""
+    link_pattern = re.compile(r"!?\[[^\]]*\]\((<[^>]+>|[^)\s]+)")
+    for line_number, line in enumerate(text.splitlines(), start=1):
+        heading = re.match(r"^##\s+(.+)$", line)
+        if heading:
+            section = heading.group(1).strip().casefold()
+        for match in link_pattern.finditer(line):
+            target = unquote(match.group(1).strip("<>")).replace("\\", "/")
+            if "archive/" in target and not section.startswith("linaje"):
+                errors.append(f"active archive link outside lineage at line {line_number}: {target}")
+    return errors
+
+
+def validate_skill_file(skill_path: Path, root: Path = ROOT) -> list[str]:
+    errors: list[str] = []
+    if not skill_path.is_file():
+        return [f"missing skill: {skill_path}"]
+    text = read_text(skill_path)
+    match = re.match(r"\A---\n(.*?)\n---\n", text, flags=re.DOTALL)
+    if not match:
+        return [f"skill frontmatter missing: {skill_path}"]
+    frontmatter = match.group(1)
+    fields = [line.split(":", 1)[0].strip() for line in frontmatter.splitlines() if ":" in line]
+    if fields != ["name", "description"]:
+        errors.append(f"skill frontmatter must contain only name and description: {skill_path}")
+    name_match = re.search(r"(?m)^name:\s*(\S+)\s*$", frontmatter)
+    description_match = re.search(r"(?m)^description:\s*(.+)$", frontmatter)
+    expected_name = skill_path.parent.name
+    if not name_match or name_match.group(1) != expected_name:
+        errors.append(f"skill name does not match directory: {skill_path}")
+    if not description_match or "TODO" in description_match.group(1) or len(description_match.group(1)) < 40:
+        errors.append(f"skill description is incomplete: {skill_path}")
+    workflow_matches = re.findall(r"`([^`]*docs/workflows/[A-Z_]+\.md)`", text)
+    if len(workflow_matches) != 1:
+        errors.append(f"skill must reference exactly one canonical workflow: {skill_path}")
+    else:
+        workflow = (skill_path.parent / workflow_matches[0]).resolve()
+        try:
+            workflow.relative_to(root.resolve())
+        except ValueError:
+            errors.append(f"skill workflow escapes repository: {skill_path}")
+        else:
+            if not workflow.is_file():
+                errors.append(f"skill workflow missing: {workflow_matches[0]}")
+    if "validator" not in text.casefold() or "git diff --check" not in text:
+        errors.append(f"skill lacks required validation outputs: {skill_path}")
+    if "Never authorize" not in text and "does not" not in text:
+        errors.append(f"skill must deny gate authority: {skill_path}")
+    return errors
+
+
+def validate_agent_entrypoints(root: Path = ROOT) -> list[str]:
+    errors: list[str] = []
+    expected_root = {"AGENTS.md", "CLAUDE.md", "README.md"}
+    actual_root = {path.name for path in root.glob("*.md") if path.is_file()}
+    if actual_root != expected_root:
+        errors.append(f"unexpected root markdown set: {sorted(actual_root)}")
+    agents = root / "AGENTS.md"
+    claude = root / "CLAUDE.md"
+    docs_claude = root / "docs" / "CLAUDE.md"
+    if not agents.is_file() or len(read_text(agents).splitlines()) > 160:
+        errors.append("AGENTS.md must be present and <=160 lines")
+    if not claude.is_file() or len(read_text(claude).splitlines()) > 20:
+        errors.append("CLAUDE.md must be present and <=20 lines")
+    elif not read_text(claude).startswith("@AGENTS.md\n"):
+        errors.append("CLAUDE.md must import @AGENTS.md first")
+    if not docs_claude.is_file() or not read_text(docs_claude).startswith("@AGENTS.md\n"):
+        errors.append("docs/CLAUDE.md must import local @AGENTS.md first")
+    return errors
+
+
+def validate_g1_protected_decisions(current: str, tagged: str) -> list[str]:
+    errors: list[str] = []
+    for decision in ("D-20", "D-21", "D-22"):
+        current_match = re.search(rf"(?ms)^## {decision} —.*?(?=^## |\Z)", current)
+        tagged_match = re.search(rf"(?ms)^## {decision} —.*?(?=^## |\Z)", tagged)
+        if not current_match:
+            errors.append(f"missing current protected decision block: {decision}")
+        if not tagged_match:
+            errors.append(f"missing tagged protected decision block: {decision}")
+        if not current_match or not tagged_match:
+            continue
+        for label in G1_NORMATIVE_FIELDS:
+            pattern = rf"(?m)^- \*\*{re.escape(label)}:\*\*.*$"
+            current_field = re.search(pattern, current_match.group(0))
+            tagged_field = re.search(pattern, tagged_match.group(0))
+            if not current_field or not tagged_field or current_field.group(0) != tagged_field.group(0):
+                errors.append(f"{decision} normative field differs from g1-ratified: {label}")
+    return errors
+
+
+def validate_archive_index(index_text: str, root: Path, tracked: set[str]) -> list[str]:
+    errors: list[str] = []
+    listed: set[str] = set()
+    for line in index_text.splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if len(cells) < 9:
+            continue
+        rel = cells[1].strip("` ")
+        sha = cells[7].strip("` ")
+        if not rel.startswith("docs/archive/"):
+            continue
+        listed.add(rel)
+        path = root / rel
+        if not path.is_file() or rel not in tracked:
+            errors.append(f"archive index target missing/untracked: {rel}")
+            continue
+        if not re.fullmatch(r"[0-9a-f]{64}", sha):
+            errors.append(f"archive index hash malformed: {rel}")
+        elif digest(path).lower() != sha:
+            errors.append(f"archive index hash mismatch: {rel}")
+    archived_files = {
+        rel for rel in tracked
+        if rel.startswith("docs/archive/") and rel != "docs/archive/ARCHIVE_INDEX.md"
+    }
+    if listed != archived_files:
+        errors.append(f"archive index inventory differs: {sorted(listed ^ archived_files)}")
+    return errors
+
+
+def parse_ledger_states(ledger_text: str) -> dict[str, str]:
+    """Return the explicit reading state for each key represented in ledger tables."""
+    states: dict[str, str] = {}
+    for line in ledger_text.splitlines():
+        if not line.startswith("|") or re.match(r"^\|\s*[-:]", line):
+            continue
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if not cells or cells[0].casefold() in {"clave", "fuente"}:
+            continue
+        state = next((cell.strip("`") for cell in cells[1:] if cell.strip("`") in ALLOWED_LEDGER_STATES), None)
+        if state is None:
+            continue
+        for key in re.findall(r"[A-Za-z][A-Za-z0-9_:-]+", cells[0]):
+            states[key] = state
+    return states
+
+
+def validate_evidence_map_coverage(evidence_text: str, ledger_text: str) -> list[str]:
+    """Prevent the evidence map from claiming more reading than the ledger records."""
+    errors: list[str] = []
+    ledger_states = parse_ledger_states(ledger_text)
+    state_pattern = re.compile(r"\b(" + "|".join(sorted(ALLOWED_LEDGER_STATES)) + r")\b")
+    for line_number, line in enumerate(evidence_text.splitlines(), start=1):
+        if not line.startswith("|") or re.match(r"^\|\s*[-:]", line):
+            continue
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if len(cells) < 3:
+            continue
+        keys = re.findall(r"@([A-Za-z][A-Za-z0-9_:-]+)", cells[0])
+        if not keys:
+            continue
+        coverage = cells[2]
+        claimed_states = set(state_pattern.findall(coverage))
+        for key in keys:
+            expected = ledger_states.get(key)
+            if expected is None:
+                if "NOT_LEDGERED" not in coverage:
+                    errors.append(f"evidence map line {line_number}: {key} is absent from ledger without NOT_LEDGERED")
+            elif claimed_states != {expected}:
+                errors.append(
+                    f"evidence map line {line_number}: {key} coverage {sorted(claimed_states)} "
+                    f"differs from ledger {expected}"
+                )
     return errors
 
 
@@ -327,72 +583,73 @@ def load_download_manifest(results: Results) -> list[dict[str, str]]:
     return rows
 
 
+def check_canonical_documentation(results: Results, tracked: set[str]) -> None:
+    for message in validate_agent_entrypoints():
+        results.failures.append(message)
+
+    manifest_rel = "docs/CANONICAL_DOCS.json"
+    manifest_path = ROOT / manifest_rel
+    results.check(manifest_rel in tracked and manifest_path.is_file(), "canonical manifest missing/untracked")
+    manifest: object = {}
+    if manifest_path.is_file():
+        try:
+            manifest = json.loads(read_text(manifest_path))
+        except (json.JSONDecodeError, UnicodeError) as exc:
+            results.failures.append(f"invalid canonical manifest JSON: {exc}")
+        else:
+            for message in validate_canonical_manifest(manifest):
+                results.failures.append(f"canonical manifest: {message}")
+            if isinstance(manifest, dict) and isinstance(manifest.get("documents"), list):
+                for record in manifest["documents"]:
+                    if isinstance(record, dict) and isinstance(record.get("path"), str):
+                        results.check(record["path"] in tracked, f"canonical document is untracked: {record['path']}")
+
+    legacy = sorted(rel for rel in tracked if rel.startswith(LEGACY_ACTIVE_PREFIXES))
+    results.check(not legacy, f"legacy canonical paths remain active: {legacy}")
+
+    archive_markdown = sorted(rel for rel in tracked if rel.startswith("docs/archive/") and rel.endswith(".md"))
+    results.check(bool(archive_markdown), "archive must retain historical Markdown")
+    for rel in archive_markdown:
+        for message in validate_archive_banner(read_text(ROOT / rel)):
+            results.failures.append(f"{rel}: {message}")
+
+    index_rel = "docs/archive/ARCHIVE_INDEX.md"
+    index_path = ROOT / index_rel
+    if index_path.is_file():
+        index_text = read_text(index_path)
+        results.check("PENDING_COMMIT" not in index_text, "archive index contains unresolved commit placeholder")
+        for message in validate_archive_index(index_text, ROOT, tracked):
+            results.failures.append(message)
+
+    migration = ROOT / "docs" / "archive" / "audits" / "CANONICAL_DOCUMENTATION_MIGRATION_REPORT.md"
+    if migration.is_file():
+        migration_text = read_text(migration)
+        results.check("PENDING_COMMIT" not in migration_text, "migration report contains unresolved commit placeholder")
+        results.check(len(re.findall(r"(?m)^\| `", migration_text)) == 67, "migration report must contain 67 baseline Markdown rows")
+
+    skill_paths = [
+        ROOT / root / "skills" / name / "SKILL.md"
+        for root in (".claude", ".agents")
+        for name in ("quant-research-change", "pre-commit-audit")
+    ]
+    for skill_path in skill_paths:
+        for message in validate_skill_file(skill_path):
+            results.failures.append(message)
+
+
 def check_structure_and_decisions(results: Results, tracked: set[str]) -> tuple[int, int, int]:
-    expected_root = {
-        "01_EXECUTIVE_SUMMARY.md", "02_DECISIONS.md", "03_BIBLIOGRAPHY.md",
-        "04_OPEN_DECISIONS.md", "05_SOURCE_TRACEABILITY.md", "AGENTS.md", "README.md",
-    }
-    root_markdown = {path.name for path in ROOT.glob("*.md") if path.is_file()}
-    results.check(root_markdown == expected_root, f"unexpected root markdown set: {sorted(root_markdown)}")
-    canonical_required = (
-        ".gitignore", ".gitattributes",
-        "docs/research/CRYPTO_FUTURES_DUE_DILIGENCE.md",
-        "docs/research/MVP_STRATEGY_AND_FREQUENCY.md",
-        "docs/architecture/SYSTEM_BLUEPRINT.md",
-        "docs/architecture/LEVERAGE_AND_RISK_POLICY.md",
-        "docs/architecture/COST_MODEL_SPEC.md",
-        "docs/roadmaps/ROADMAP.md",
-        "docs/decisions/G1_RATIFICATION_TEMPLATE.md",
-        "docs/decisions/G1_DECISION_PACKET.md",
-        "bibliografia/REDISTRIBUTION_POLICY.md",
-        "bibliografia/user_provided/inbox/README.md",
-        "bibliografia/user_provided/manifests/manual_bibliography_manifest.csv",
-        "bibliografia/user_provided/manifests/rename_log.json",
-        "docs/knowledge/QUANT_CRYPTO_FUTURES_DOMAIN_DOSSIER.md",
-        "docs/knowledge/QUANT_RESEARCH_METHODS_PLAYBOOK.md",
-        "docs/knowledge/READING_LEDGER.md",
-        "docs/knowledge/G2_READINESS_BRIEF.md",
-        "docs/evidence/BINANCE_USDM_AUTHENTICATED_ACCESS_2026-07-13.md",
-        "docs/preregistration/README.md",
-        "docs/preregistration/G2_PREREGISTRATION_TEMPLATE.md",
-        "docs/preregistration/G2_DECISION_PACKET.md",
-        "docs/preregistration/G2_PREREGISTRATION_STATUS.json",
-        "bibliografia/hash_preregistration.py",
-        "tests/test_hash_preregistration.py",
-    )
-    for rel in canonical_required:
-        results.check(rel in tracked and (ROOT / rel).is_file(), f"missing/untracked expected file: {rel}")
+    check_canonical_documentation(results, tracked)
+    for rel in (
+        ".gitignore", ".gitattributes", "references.bib",
+        "bibliografia/REDISTRIBUTION_POLICY.md", "bibliografia/hash_preregistration.py",
+        "bibliografia/validate_research.py", "tests/test_hash_preregistration.py",
+        "tests/test_canonical_docs.py",
+    ):
+        results.check(rel in tracked and (ROOT / rel).is_file(), f"missing/untracked required support file: {rel}")
 
-    audit_records = {rel for rel in tracked if rel.startswith("docs/audit/")}
-    history_records = {rel for rel in tracked if rel.startswith("docs/history/")}
-    results.check(bool(audit_records), "docs/audit must retain audit records")
-    results.check(bool(history_records), "docs/history must retain historical records")
-    for rel in sorted(audit_records | history_records):
-        results.check(
-            Path(rel).suffix.lower() in {".md", ".json"},
-            f"unexpected non-text audit/history artifact: {rel}",
-        )
-    results.check(
-        not any(rel.startswith("docs/handoffs/") for rel in tracked),
-        "superseded handoffs must live under docs/history, not an active handoffs directory",
-    )
-    superseded_active_paths = {
-        "docs/architecture/DOCUMENTATION_ARCHITECTURE_PROPOSAL.md",
-        "docs/research/08_PROPOSALS_AND_RECOMMENDATIONS.md",
-        "docs/handoffs/TRADING_RESEARCH_V1_1_HANDOFF.md",
-        "docs/handoffs/TRADING_RESEARCH_V1_2_HANDOFF.md",
-    }
-    results.check(
-        not (tracked & superseded_active_paths),
-        f"superseded documents remain in active paths: {sorted(tracked & superseded_active_paths)}",
-    )
-
-    for stale in ("00_RESEARCH_MERGE_PLAN.md", "bibliografia/BIBLIOGRAPHY_CONSISTENCY_REPORT.md"):
-        results.check(stale not in tracked and not (ROOT / stale).exists(), f"archived file still active: {stale}")
-
-    decisions_path = ROOT / "02_DECISIONS.md"
+    decisions_path = ROOT / "docs" / "core" / "DECISIONS.md"
     if not decisions_path.is_file():
-        results.failures.append("missing 02_DECISIONS.md")
+        results.failures.append("missing docs/core/DECISIONS.md")
         return 0, 0, 0
     decisions = read_text(decisions_path)
     blocks = re.split(r"(?m)(?=^## D-\d+ —)", decisions)[1:]
@@ -421,28 +678,12 @@ def check_structure_and_decisions(results: Results, tracked: set[str]) -> tuple[
         results.failures.append(
             f"cannot load ratified Git baseline g1-ratified:02_DECISIONS.md: {exc}"
         )
-    for decision in ("D-20", "D-21", "D-22"):
-        current_match = re.search(rf"(?ms)^## {decision} —.*?(?=^## |\Z)", decisions)
-        tagged_match = re.search(rf"(?ms)^## {decision} —.*?(?=^## |\Z)", tagged_decisions)
-        results.check(bool(current_match), f"missing current protected decision block: {decision}")
-        results.check(bool(tagged_match), f"missing {decision} in g1-ratified baseline")
-        if not current_match or not tagged_match:
-            continue
-        for label in G1_NORMATIVE_FIELDS:
-            pattern = rf"(?m)^- \*\*{re.escape(label)}:\*\*.*$"
-            current_field = re.search(pattern, current_match.group(0))
-            tagged_field = re.search(pattern, tagged_match.group(0))
-            results.check(bool(current_field), f"{decision} current block missing normative field {label}")
-            results.check(bool(tagged_field), f"{decision} tag baseline missing normative field {label}")
-            if current_field and tagged_field:
-                results.check(
-                    current_field.group(0) == tagged_field.group(0),
-                    f"{decision} normative field differs from g1-ratified: {label}",
-                )
+    for message in validate_g1_protected_decisions(decisions, tagged_decisions):
+        results.failures.append(message)
 
-    open_path = ROOT / "04_OPEN_DECISIONS.md"
+    open_path = ROOT / "docs" / "core" / "OPEN_DECISIONS.md"
     if not open_path.is_file():
-        results.failures.append("missing 04_OPEN_DECISIONS.md")
+        results.failures.append("missing docs/core/OPEN_DECISIONS.md")
         return len(blocks), 0, 0
     open_doc = read_text(open_path)
     rows = re.findall(r"(?m)^\|\s*(O-\d+)\s*\|", open_doc)
@@ -470,7 +711,7 @@ def check_notes_and_ledger(results: Results, tracked: set[str]) -> tuple[int, in
         numbers = [int(number) for number in re.findall(r"(?m)^(\d+)\.\s+\*\*", read_text(note))]
         results.check(numbers == list(range(1, 26)), f"manual note must have exactly ordered fields 1..25: {note.name}")
 
-    ledger_path = ROOT / "docs" / "knowledge" / "READING_LEDGER.md"
+    ledger_path = ROOT / "docs" / "references" / "READING_LEDGER.md"
     if not ledger_path.is_file():
         results.failures.append("missing READING_LEDGER.md")
         return len(p0_notes), len(manual_notes)
@@ -492,13 +733,24 @@ def check_notes_and_ledger(results: Results, tracked: set[str]) -> tuple[int, in
         if state == "COMPLETE_ARTICLE":
             refs = re.findall(r"`(notes/(?:manual/)?[^`]+\.md)`", line)
             results.check(bool(refs), f"COMPLETE_ARTICLE without note at ledger line {line_number}")
+
+    evidence_path = ROOT / "docs" / "theory" / "EVIDENCE_MAP.md"
+    results.check(evidence_path.is_file(), "missing docs/theory/EVIDENCE_MAP.md")
+    if evidence_path.is_file():
+        for message in validate_evidence_map_coverage(read_text(evidence_path), ledger):
+            results.failures.append(message)
     return len(p0_notes), len(manual_notes)
 
 
 def check_markdown_links(results: Results, tracked: set[str]) -> None:
     link_pattern = re.compile(r"!?\[[^\]]*\]\((<[^>]+>|[^)\s]+)(?:\s+[\"'][^\"']*[\"'])?\)")
     for path in tracked_paths(tracked, {".md"}):
+        rel = path.relative_to(ROOT).as_posix()
+        if rel.startswith("docs/archive/"):
+            continue
         text = read_text(path)
+        for message in validate_active_archive_links(text):
+            results.failures.append(f"{rel}: {message}")
         for match in link_pattern.finditer(text):
             raw = match.group(1).strip("<>")
             if raw.startswith("#"):
@@ -514,23 +766,17 @@ def check_markdown_links(results: Results, tracked: set[str]) -> None:
 
 
 def check_post_g1_language(results: Results, tracked: set[str]) -> None:
-    canonical = [
-        "01_EXECUTIVE_SUMMARY.md", "02_DECISIONS.md", "04_OPEN_DECISIONS.md",
-        "05_SOURCE_TRACEABILITY.md", "README.md", "AGENTS.md",
-    ]
-    for rel in canonical:
-        path = ROOT / rel
-        if path.is_file():
-            results.check("g1 cerrado y ratificado" in read_text(path).lower(), f"missing post-G1 marker in {rel}")
-
     current_markdown = [
         path for path in tracked_paths(tracked, {".md"})
-        if not path.relative_to(ROOT).as_posix().startswith(("docs/audit/", "docs/history/", "docs/handoffs/"))
+        if not path.relative_to(ROOT).as_posix().startswith("docs/archive/")
     ]
     forbidden = {
         r"g1\s+ratificado\s+en\s+rama": "G1 ratificado en rama",
         r"g1\s+cerrado\s+en\s+rama": "G1 cerrado en rama",
         r"d-16\s+abierta": "D-16 abierta",
+        r"g2\s+no\s+est[aá].{0,20}listo": "G2 no está listo",
+        r"cierre\s+de\s+g2/g3": "cierre de G2/G3",
+        r"alpha\s+confirmad[oa]": "alpha confirmado",
     }
     for path in current_markdown:
         text = read_text(path)
@@ -538,21 +784,30 @@ def check_post_g1_language(results: Results, tracked: set[str]) -> None:
             results.check(not re.search(pattern, text, flags=re.IGNORECASE), f"obsolete active phrase '{label}' in {path.relative_to(ROOT)}")
 
     readme = read_text(ROOT / "README.md")
-    brief = read_text(ROOT / "docs" / "knowledge" / "G2_READINESS_BRIEF.md")
+    agents = read_text(ROOT / "AGENTS.md")
+    brief = read_text(ROOT / "docs" / "gates" / "g2" / "G2_READINESS.md")
+    state = read_text(ROOT / "docs" / "core" / "CURRENT_STATE.md")
     results.check(
-        "G2_READY_FOR_HUMAN_RATIFICATION / NO ABIERTO" in readme,
+        "listo para ratificación humana" in readme and "G3 permanece bloqueado" in readme,
         "README must mark G2 ready for human ratification but not open",
     )
     results.check(
         "Estado actual: G2_READY_FOR_HUMAN_RATIFICATION" in brief,
         "G2 brief must mark readiness for human ratification",
     )
+    for rel, text in (("AGENTS.md", agents), ("docs/core/CURRENT_STATE.md", state)):
+        results.check(
+            bool(re.search(r"G1.{0,40}CERRADO.{0,20}RATIFICADO", text, flags=re.IGNORECASE)),
+            f"missing G1 closed/ratified marker in {rel}",
+        )
+    for decision in G2_UNRESOLVED:
+        results.check(decision in state and decision in brief, f"G2 blocker missing from current state/readiness: {decision}")
 
 
 def check_preregistration(results: Results, tracked: set[str]) -> None:
-    status_rel = "docs/preregistration/G2_PREREGISTRATION_STATUS.json"
-    template_rel = "docs/preregistration/G2_PREREGISTRATION_TEMPLATE.md"
-    packet_rel = "docs/preregistration/G2_DECISION_PACKET.md"
+    status_rel = "docs/gates/g2/G2_PREREGISTRATION_STATUS.json"
+    template_rel = "docs/gates/g2/G2_PREREGISTRATION_TEMPLATE.md"
+    packet_rel = "docs/gates/g2/G2_DECISION_PACKET.md"
     evidence_rel = "docs/evidence/BINANCE_USDM_AUTHENTICATED_ACCESS_2026-07-13.md"
     for rel in (status_rel, template_rel, packet_rel, evidence_rel):
         results.check(rel in tracked and (ROOT / rel).is_file(), f"missing/untracked G2 artifact: {rel}")
@@ -574,7 +829,7 @@ def check_preregistration(results: Results, tracked: set[str]) -> None:
         if isinstance(rel, str) and is_safe_posix_relative(rel):
             results.check(rel in tracked and (ROOT / rel).is_file(), f"G2 {field} is missing/untracked: {rel}")
 
-    obsolete_manifest = "docs/preregistration/G2_PREREGISTRATION_FROZEN.sha256"
+    obsolete_manifest = "docs/gates/g2/G2_PREREGISTRATION_FROZEN.sha256"
     results.check(
         obsolete_manifest not in tracked and not (ROOT / obsolete_manifest).exists(),
         "unversioned preregistration manifest is prohibited",
@@ -803,7 +1058,7 @@ def check_local_full(results: Results, downloads: list[dict[str, str]]) -> None:
             results.check((baseline / name).is_file(), f"missing baseline file: {baseline.name}/{name}")
         for name in original_pdfs:
             baseline_pdf = baseline / name
-            active_pdf = ROOT / "docs" / "source_material" / name
+            active_pdf = ROOT / "docs" / "archive" / "source_material" / name
             if baseline_pdf.is_file() and active_pdf.is_file():
                 results.check(digest(active_pdf) == digest(baseline_pdf), f"historical source PDF changed: {name}")
 

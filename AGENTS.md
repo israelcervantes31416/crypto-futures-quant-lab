@@ -1,74 +1,82 @@
-# AGENTS.md — contexto operativo para agentes (Claude Code, Codex y futuros)
+# AGENTS.md — entrada operativa
 
-**Actualizado:** 2026-07-14 (post-G1; G1 cerrado y ratificado). Punto de entrada operativo único para cualquier agente; léelo completo antes de actuar.
+## Objetivo
 
-## 1. Qué es este proyecto
+Laboratorio reproducible de investigación cuantitativa sobre futuros cripto en Python. El éxito es metodológico: evidencia trazable, simulación honesta, riesgo controlado y resultados positivos, negativos o inconclusos reproducibles. Nunca afirmar alpha ni rentabilidad.
 
-Investigación previa a un sistema profesional de trading cuantitativo de **futuros de criptomonedas** en Python. El valor es metodológico (reproducibilidad, honestidad estadística, control de riesgo, resultados negativos documentados). **No se promete rentabilidad y ningún documento puede afirmar que existe alpha.**
-
-## 2. Estado de gates
+## Estado de gates
 
 | Gate | Estado |
 |---|---|
-| G0 (repo) | CERRADO — repo privado, `main`, tags `v1.2` y `g1-ratified` |
-| G1 (contrato/venue/datos/frecuencia) | **CERRADO Y RATIFICADO** (D-20/D-21/D-22; `docs/decisions/G1_RATIFICATION_TEMPLATE.md`) |
-| G2 (hipótesis/universo/protocolo) | **G2_READY_FOR_HUMAN_RATIFICATION / NO ABIERTO** — paquete sin ratificar ni congelar en `docs/preregistration/` |
-| G3 | **BLOQUEADO** — incluso después del freeze de G2 exige autorización humana separada y registrada |
-| G4–G8 | pendientes (`docs/roadmaps/ROADMAP.md`) |
-| G9/G10 (producción) | BLOQUEADOS: exigen mandato humano nuevo |
+| G0 | CERRADO |
+| G1 | CERRADO Y RATIFICADO — D-20/D-21/D-22 |
+| G2 | `G2_READY_FOR_HUMAN_RATIFICATION / NO ABIERTO`; sin ratificar ni freeze |
+| G3 | BLOQUEADO; freeze de G2 no lo autoriza |
+| G4–G8 | pendientes |
+| G9/G10 | BLOQUEADOS; requieren mandato humano nuevo |
 
-## 3. Decisiones ratificadas (no se alteran sin ADR nuevo firmado por el usuario)
+Fuente única del estado: `docs/core/CURRENT_STATE.md` y `docs/gates/g2/G2_PREREGISTRATION_STATUS.json`.
 
-Clase de activo: derivados/futuros cripto, investigación LONG/SHORT/FLAT (D-15). Contrato MVP: **perpetuo lineal USDT-margined, isolated margin conceptual** (D-20). Venue: **Binance condicionado** a verificación manual de elegibilidad de México por el usuario; **fallback automático OKX**; datos oficiales gratuitos como fuente primaria (D-21). Frecuencia: **4h primaria, daily control**; 1h/15m/5m/scalping fuera del MVP (D-22). Jurisdicción declarada: México (D-17). Presupuesto: ≤1,000 MXN/mes, libros aparte (D-18). Dedicación ~40 h/sem; producción condicionada (D-19). Registro completo: `02_DECISIONS.md` (D-01…D-22).
+## Invariantes ratificados
 
-## 4. Prohibiciones vigentes (para TODO agente)
+- D-15: derivados/futuros cripto; LONG/SHORT/FLAT.
+- D-20: perpetuo lineal USDT-margined, isolated margin conceptual.
+- D-21: Binance condicionado a verificación México; fallback automático OKX; datos oficiales gratuitos primarios.
+- D-22: 4h primaria, daily control; 1h/15m/5m/scalping fuera del MVP.
+- D-17: jurisdicción México. D-18: ≤1,000 MXN/mes, libros aparte. D-19: ~40 h/sem y producción condicionada.
+- D-20/D-21/D-22 MUST NOT cambiar sin ADR humano nuevo; el validador compara `g1-ratified`.
 
-Dinero real; live trading; conexión a APIs de trading; testnet conectado (hasta G7); credenciales/secretos; descargas masivas de datos de mercado (hasta G3); backtests y optimización (hasta G4/G5); entrenar modelos; versionar PDFs privados, libros del usuario o imágenes; copiar texto extenso de fuentes protegidas; ratificar decisiones del usuario (O-xx abiertas); `git push --force`; borrar archivos únicos; tocar respaldos `_*/`.
+## Prohibiciones
 
-## 5. Estructura y documentos canónicos (una sola fuente por tema)
+MUST NOT: dinero real; live trading; endpoints/adapters de órdenes; testnet antes de G7; credenciales/secretos; datos de mercado antes de G3 autorizado; backtests antes de G4; resultados antes de G5; optimización/modelos entrenados; resolver O-xx; crear frozen/manifest G2; autorizar gates; inventar fees/límites; versionar binarios privados; tocar `_*/`; force-push o merge automático.
 
+## Mapa mínimo
+
+- `README.md`: mapa humano; `docs/DOCS_INDEX.md`: router completo.
+- `docs/core/`: charter, estado, ADR, abiertas y roadmap.
+- `docs/theory/`: dominio, métodos y evidencia.
+- `docs/specs/`: contratos implementables y pruebas.
+- `docs/gates/g2/`: readiness, paquete, plantilla y estado.
+- `docs/references/`: bibliografía y ledger; notas/manifests viven en `bibliografia/`.
+- `docs/workflows/`: protocolos reutilizables.
+- `docs/archive/`: historia no operativa. **No leer salvo solicitud explícita o investigación de linaje.**
+
+## Routing
+
+| Tipo de tarea | Leer |
+|---|---|
+| Estado/gate | `docs/core/CURRENT_STATE.md` + `docs/core/OPEN_DECISIONS.md` |
+| Datos | `docs/specs/DATA_CONTRACT.md` + `docs/theory/DOMAIN_MODEL.md` |
+| Backtester | `docs/specs/BACKTEST_CONTRACT.md` + `docs/specs/COST_AND_FUNDING_MODEL.md` + `docs/specs/TEST_STRATEGY.md` |
+| Riesgo | `docs/specs/RISK_POLICY.md` |
+| Arquitectura | `docs/specs/SYSTEM_ARCHITECTURE.md` |
+| Estadística | `docs/theory/RESEARCH_METHODS.md` + `docs/theory/EVIDENCE_MAP.md` |
+| G2 | `docs/gates/g2/` |
+| Bibliografía | `docs/references/BIBLIOGRAPHY.md` + `docs/references/READING_LEDGER.md` |
+
+Para cambios científicos/especificaciones, usar `quant-research-change`. Antes de commit, usar `pre-commit-audit`.
+
+## Validación
+
+```powershell
+python -m py_compile .\bibliografia\hash_preregistration.py
+python -m py_compile .\bibliografia\validate_research.py
+python -m unittest discover -s tests -v
+python .\bibliografia\validate_research.py --mode repo
+python .\bibliografia\validate_research.py --mode local-full
+git diff --check
 ```
-README.md            → índice operativo          02_DECISIONS.md      → ADR (decisiones)
-01_EXECUTIVE_SUMMARY → resumen                   04_OPEN_DECISIONS.md → preguntas abiertas O-xx
-03_BIBLIOGRAPHY.md   → bibliografía anotada      05_SOURCE_TRACEABILITY.md → fuente→decisión→módulo→prueba
-references.bib       → BibTeX canónico           AGENTS.md            → este archivo
-docs/research/       → due diligence + estrategia/frecuencia (CRYPTO_FUTURES_DUE_DILIGENCE, MVP_STRATEGY_AND_FREQUENCY)
-docs/architecture/   → SYSTEM_BLUEPRINT (21 componentes), COST_MODEL_SPEC, LEVERAGE_AND_RISK_POLICY
-docs/roadmaps/ROADMAP.md · docs/decisions/ (G1) · docs/audit/ (v1, v1.1, v1.2, g1, bibliography_manual)
-docs/knowledge/      → DOSSIER de dominio, PLAYBOOK metodológico, READING_LEDGER, G2_READINESS_BRIEF
-docs/evidence/       → evidencia sanitizada     docs/preregistration/ → paquete y estado G2
-docs/history/        → changelogs, handoffs y propuestas superadas; nunca estado operativo
-docs/source_material/ → 2 PDF históricos permitidos
-bibliografia/        → manifest de descargas (SHA-256), notes/ (P0) y notes/manual/ (por fuente), REDISTRIBUTION_POLICY
-bibliografia/user_provided/ → material local del usuario (NUNCA versionado salvo README/manifests)
-_*/                  → respaldos locales inmutables (ignorados)
-```
 
-## 6. Jerarquía de fuentes
+Repo debe dar PASS; local-full puede dar PASS WITH WARNINGS solo por procedencia Hull conocida. Failures nunca se degradan a warnings.
 
-1) Artículos académicos primarios verificados (Crossref/DOI); 2) libros canónicos; 3) working papers institucionales (BIS/NBER/SSRN/arXiv identificables); 4) documentación oficial de venues (SIEMPRE fechada: cambia); 5) informes oficiales (BIS/FSB/IOSCO). **Nunca autoridad:** blogs, cursos, videos, Telegram/Reddit, chartismo comercial, material sin autor. Los PDFs locales del usuario son local-only; su procedencia debe estar declarada antes de usarlos como contenido. Toda afirmación importante se etiqueta: HECHO / DECISIÓN / INFERENCIA / SUPUESTO / LIMITACIÓN / PENDIENTE.
+## Git
 
-## 7. Git y flujo de trabajo
+Trabajar en rama de tarea; nunca directo en `main`. Commits pequeños, PR con merge normal, sin rebase/force-push. No staged PDFs/imágenes/DOCX privados; solo los dos PDF históricos permitidos bajo `docs/archive/source_material/`. El entorno puede no autenticar push: intentar una vez y entregar comando manual.
 
-- Rama por tarea: `gate/<nombre>`, `bibliografia/<nombre>`, `research/<nombre>`. Nunca trabajar directo en `main`.
-- Commit con mensaje imperativo corto; PR a `main`; merge normal (`--merge`), sin rebase ni force-push; borrar rama remota tras merge.
-- **Limitación conocida del entorno:** los `git push` desde sesiones de agente fallan (el credential manager exige prompt interactivo). Deja commits locales listos y pide al usuario ejecutar `git push`. `gh` no está instalado y `winget` no está disponible: los PR se crean con el enlace `https://github.com/israelcervantes31416/crypto-futures-quant-lab/pull/new/<rama>`.
-- Antes de cada commit: ejecutar `python .\bibliografia\validate_research.py --mode repo` y, cuando existan materiales locales, `--mode local-full`; ambos deben dar PASS o PASS WITH WARNINGS documentado. `git diff --cached --name-only` no debe contener PDFs/imágenes/DOCX privados.
+## Definición de terminado
 
-## 8. Validación
+Canon/manifest/enlaces actualizados; requisito enlazado a decisión/evidencia/prueba; tests y ambos validadores aceptables; diff sin whitespace; gates intactos; cero secretos/endpoints/binarios privados; árbol limpio; limitaciones reportadas.
 
-`PASS` del validador significa: BibTeX consistente (claves/DOIs únicos, sin huérfanas ni entradas sin uso), manifests con SHA-256 correctos, ADR y notas completos, decisiones abiertas coherentes, estructura esperada presente, sin secretos ni `.py` de trading, raíz limpia. **PASS ≠ corrección metodológica ni contenido leído**: eso vive en auditorías y en `READING_LEDGER.md`.
+## Siguiente acción autorizada
 
-## 9. Qué leer antes de actuar (orden mínimo)
-
-1) Este archivo; 2) `README.md`; 3) `02_DECISIONS.md` y `04_OPEN_DECISIONS.md`; 4) el documento canónico del tema que vayas a tocar; 5) para G2: `docs/knowledge/G2_READINESS_BRIEF.md` + `MANUAL_BIBLIOGRAPHY_G2_RECOMMENDATIONS.md`.
-
-## 10. Acciones que requieren autorización humana explícita
-
-Resolver cualquier O-xx abierta; cambiar una decisión D-xx ratificada; congelar una preinscripción; **autorizar la transición a G3 mediante un registro separado** (ratificar/freeze no basta); abrir el test bloqueado (una sola vez, G6); pasar a testnet (G7), shadow (G8) o producción (G9/G10); gastar dinero (datos, VPS, libros); publicar cualquier contenido; `git push`/merge cuando la autenticación lo exija.
-
-## 11. "No implementar trading todavía" significa
-
-Hasta que el roadmap lo habilite gate a gate: nada de señales operativas, órdenes, adapters de exchange, WebSockets de trading ni ejecución simulada conectada. El primer código permitido (G3) es read-only: descarga verificada de datos, golden datasets sintéticos y validadores. El backtester llega en G4 con auditoría adversarial; la estrategia se evalúa en G5; el test bloqueado en G6.
-
-**Siguiente acción:** revisión y ratificación humana del paquete G2. No reabrir G0/G1 ni implementar G3 mientras no exista autorización separada.
+Revisión y ratificación humana de O-06/O-07/O-08/O-10/O-11/O-12/O-13/O-14. No ratificar, congelar ni implementar G3. Tras un freeze futuro, G3 seguirá bloqueado hasta autorización humana separada.

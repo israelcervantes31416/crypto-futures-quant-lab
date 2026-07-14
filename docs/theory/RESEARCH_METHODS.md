@@ -53,7 +53,7 @@ O-13 debe ratificar taxonomía y presupuesto completos en G2; no es preliminar.
 ## Dependencia e incertidumbre
 
 - **Stationary bootstrap** [@politis1994stationary]: `SOURCE_PENDING`; bloques geométricos bajo estacionariedad débil. Longitud esperada es sensible y no repara rupturas. Implementación bloqueada hasta el primario.
-- **Diebold–Mariano** [@diebold1995comparing]: `CONDITIONAL`; compara una pérdida pronosticada bien definida. No rankea estrategias genéricas. HAC/horizonte deben ser compatibles.
+- **Diebold–Mariano** [@diebold1995comparing]: `SOURCE_PENDING`; se conserva como método candidato de comparación de pronósticos, pero la extracción disponible es ilegible. MUST NOT implementarse ni atribuirle condiciones finas hasta obtener una versión textual legal y registrar su lectura.
 - Intervalos MUST respetar autocorrelación/heterocedasticidad y reportar sensibilidad. Normalidad gaussiana ingenua MUST NOT gobernar colas cripto.
 
 ## Costos, funding y causalidad

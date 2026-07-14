@@ -85,3 +85,7 @@ Cada ejecución MUST producir config, commit, environment lock, data manifest, u
 ## Supuestos, limitaciones y decisiones abiertas
 
 Interfaces son conceptuales hasta G3/G4. O-06…O-14 determinan estrategia/protocolo; O-15…O-17 determinan risk/fallos. El mapa de módulos no autoriza implementarlos.
+
+## Referencias
+
+Autoridad y trazabilidad: [`../core/DECISIONS.md`](../core/DECISIONS.md), [`../theory/EVIDENCE_MAP.md`](../theory/EVIDENCE_MAP.md) y [`TEST_STRATEGY.md`](TEST_STRATEGY.md). Los contratos temáticos, no este mapa, gobiernan datos, backtest, costos y riesgo.

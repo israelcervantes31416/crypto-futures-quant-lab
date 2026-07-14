@@ -83,3 +83,7 @@ El revisor intenta introducir look-ahead, double count, universo futuro, fill op
 ## Supuestos, limitaciones y decisiones abiertas
 
 Los nombres de suites son contratos, no código existente. O-12/O-13/O-14 y O-17 completarán criterios. Testnet no demuestra fills live; parity solo identifica divergencias.
+
+## Referencias
+
+La matriz cubre los IDs normativos de [`SYSTEM_ARCHITECTURE.md`](SYSTEM_ARCHITECTURE.md), [`DATA_CONTRACT.md`](DATA_CONTRACT.md), [`BACKTEST_CONTRACT.md`](BACKTEST_CONTRACT.md), [`COST_AND_FUNDING_MODEL.md`](COST_AND_FUNDING_MODEL.md), [`RISK_POLICY.md`](RISK_POLICY.md) y [`../theory/RESEARCH_METHODS.md`](../theory/RESEARCH_METHODS.md).
