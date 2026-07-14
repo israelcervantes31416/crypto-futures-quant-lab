@@ -1,5 +1,7 @@
 # Propuesta de arquitectura documental
 
+> **HISTÓRICO / SUPERADO.** Registra la decisión documental v1.1; no es la arquitectura operativa actual. La jerarquía vigente está en `AGENTS.md` y `README.md`.
+
 **Versión:** investigación v1.1 — revisión independiente de Claude Code
 **Fecha:** 2026-07-11
 **Propósito:** comparar alternativas de estructura documental, seleccionar una y registrar la migración.

@@ -1,5 +1,7 @@
 # Propuestas y recomendaciones — v1.1
 
+> **HISTÓRICO / SUPERADO.** Se conserva para trazabilidad; no usar sus “próximos pasos” como instrucciones actuales. Consultar `AGENTS.md`, `04_OPEN_DECISIONS.md` y `docs/preregistration/`.
+
 **Estado v1.2 (2026-07-12):** documento histórico de la fase v1.1, conservado por trazabilidad. Estado de sus propuestas: PR-01/PR-02 **RESUELTAS** (el usuario ratificó la clase de activo = futuros cripto, D-15; la matriz comparativa ahora es `CRYPTO_FUTURES_DUE_DILIGENCE.md`); PR-05 parcialmente resuelta (BIS reclasificado; descargar la revisión final de dic-2025 sigue propuesto); PR-04→G1/O-18, PR-06→G2, PR-07/PR-08→G3–G4, PR-09→`../architecture/SYSTEM_BLUEPRINT.md` (hecho), PR-10→G4, PR-11→G8, PR-12→O-16, PR-13→O-17, PR-14→G5, PR-15 vigente. La recomendación principal de v1.1 (sesión de Gate 1) **se ejecutó** el 2026-07-12; la vigente vive en `../roadmaps/ROADMAP.md` (G1).
 
 **Autoridad:** ninguna. Este documento no ratifica decisiones; toda propuesta requiere decisión humana explícita salvo que se indique lo contrario.

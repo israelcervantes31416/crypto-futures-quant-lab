@@ -21,9 +21,9 @@
 
 ## Detalle por gate
 
-### G0 — Expediente y repositorio (ahora)
-- **Entradas:** expediente v1.2 validado. **Entregables:** este expediente + `.gitignore`/`.gitattributes` + política bibliográfica; el usuario ejecuta `git init` + primer commit (los agentes no lo hacen: decisión humana).
-- **Pruebas:** validador v1.2 PASS; escaneo de secretos limpio. **Salida:** commit inicial etiquetado. **Rollback:** respaldos `_pre_*`. **Riesgo:** subir material no redistribuible → mitigado por `.gitignore` y política.
+### G0 — Expediente y repositorio (CERRADO)
+- **Resultado histórico:** expediente v1.2 validado, repositorio privado inicializado y commit inicial etiquetado como `v1.2`.
+- **Controles vigentes:** validador del repositorio, escaneo de secretos, `.gitignore`, `.gitattributes` y política bibliográfica. El material no redistribuible permanece fuera de Git.
 
 ### G1 — Mercado concreto (O-20, O-18, O-09)
 - **Entradas:** matrices de `docs/research/CRYPTO_FUTURES_DUE_DILIGENCE.md` y comparación de frecuencias. **Entregables:** ADR de contrato (D-16 cerrada), venue primario+alterno, plan de datos $0, frecuencia primaria/secundaria.

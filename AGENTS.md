@@ -1,6 +1,6 @@
 # AGENTS.md — contexto operativo para agentes (Claude Code, Codex y futuros)
 
-**Actualizado:** 2026-07-13 (post-G1; G1 cerrado y ratificado). Este archivo es el punto de entrada de cualquier agente. Léelo completo antes de actuar.
+**Actualizado:** 2026-07-14 (post-G1; G1 cerrado y ratificado). Punto de entrada operativo único para cualquier agente; léelo completo antes de actuar.
 
 ## 1. Qué es este proyecto
 
@@ -36,7 +36,9 @@ docs/research/       → due diligence + estrategia/frecuencia (CRYPTO_FUTURES_D
 docs/architecture/   → SYSTEM_BLUEPRINT (21 componentes), COST_MODEL_SPEC, LEVERAGE_AND_RISK_POLICY
 docs/roadmaps/ROADMAP.md · docs/decisions/ (G1) · docs/audit/ (v1, v1.1, v1.2, g1, bibliography_manual)
 docs/knowledge/      → DOSSIER de dominio, PLAYBOOK metodológico, READING_LEDGER, G2_READINESS_BRIEF
-docs/handoffs/ · docs/history/ (changelogs) · docs/source_material/ (2 PDF históricos del usuario)
+docs/evidence/       → evidencia sanitizada     docs/preregistration/ → paquete y estado G2
+docs/history/        → changelogs, handoffs y propuestas superadas; nunca estado operativo
+docs/source_material/ → 2 PDF históricos permitidos
 bibliografia/        → manifest de descargas (SHA-256), notes/ (P0) y notes/manual/ (por fuente), REDISTRIBUTION_POLICY
 bibliografia/user_provided/ → material local del usuario (NUNCA versionado salvo README/manifests)
 _*/                  → respaldos locales inmutables (ignorados)
@@ -68,3 +70,5 @@ Resolver cualquier O-xx abierta; cambiar una decisión D-xx ratificada; congelar
 ## 11. "No implementar trading todavía" significa
 
 Hasta que el roadmap lo habilite gate a gate: nada de señales operativas, órdenes, adapters de exchange, WebSockets de trading ni ejecución simulada conectada. El primer código permitido (G3) es read-only: descarga verificada de datos, golden datasets sintéticos y validadores. El backtester llega en G4 con auditoría adversarial; la estrategia se evalúa en G5; el test bloqueado en G6.
+
+**Siguiente acción:** revisión y ratificación humana del paquete G2. No reabrir G0/G1 ni implementar G3 mientras no exista autorización separada.

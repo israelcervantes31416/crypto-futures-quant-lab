@@ -334,7 +334,7 @@ def check_structure_and_decisions(results: Results, tracked: set[str]) -> tuple[
     }
     root_markdown = {path.name for path in ROOT.glob("*.md") if path.is_file()}
     results.check(root_markdown == expected_root, f"unexpected root markdown set: {sorted(root_markdown)}")
-    for rel in (
+    canonical_required = (
         ".gitignore", ".gitattributes",
         "docs/research/CRYPTO_FUTURES_DUE_DILIGENCE.md",
         "docs/research/MVP_STRATEGY_AND_FREQUENCY.md",
@@ -343,14 +343,11 @@ def check_structure_and_decisions(results: Results, tracked: set[str]) -> tuple[
         "docs/architecture/COST_MODEL_SPEC.md",
         "docs/roadmaps/ROADMAP.md",
         "docs/decisions/G1_RATIFICATION_TEMPLATE.md",
-        "docs/history/CHANGELOG_POST_G1.md",
+        "docs/decisions/G1_DECISION_PACKET.md",
         "bibliografia/REDISTRIBUTION_POLICY.md",
         "bibliografia/user_provided/inbox/README.md",
         "bibliografia/user_provided/manifests/manual_bibliography_manifest.csv",
         "bibliografia/user_provided/manifests/rename_log.json",
-        "docs/audit/v1/00_AUDIT_REPORT.md",
-        "docs/audit/v1_1/06_CLAUDE_REVIEW_REPORT.md",
-        "docs/history/CHANGELOG_RESEARCH_V1.md",
         "docs/knowledge/QUANT_CRYPTO_FUTURES_DOMAIN_DOSSIER.md",
         "docs/knowledge/QUANT_RESEARCH_METHODS_PLAYBOOK.md",
         "docs/knowledge/READING_LEDGER.md",
@@ -362,8 +359,33 @@ def check_structure_and_decisions(results: Results, tracked: set[str]) -> tuple[
         "docs/preregistration/G2_PREREGISTRATION_STATUS.json",
         "bibliografia/hash_preregistration.py",
         "tests/test_hash_preregistration.py",
-    ):
+    )
+    for rel in canonical_required:
         results.check(rel in tracked and (ROOT / rel).is_file(), f"missing/untracked expected file: {rel}")
+
+    audit_records = {rel for rel in tracked if rel.startswith("docs/audit/")}
+    history_records = {rel for rel in tracked if rel.startswith("docs/history/")}
+    results.check(bool(audit_records), "docs/audit must retain audit records")
+    results.check(bool(history_records), "docs/history must retain historical records")
+    for rel in sorted(audit_records | history_records):
+        results.check(
+            Path(rel).suffix.lower() in {".md", ".json"},
+            f"unexpected non-text audit/history artifact: {rel}",
+        )
+    results.check(
+        not any(rel.startswith("docs/handoffs/") for rel in tracked),
+        "superseded handoffs must live under docs/history, not an active handoffs directory",
+    )
+    superseded_active_paths = {
+        "docs/architecture/DOCUMENTATION_ARCHITECTURE_PROPOSAL.md",
+        "docs/research/08_PROPOSALS_AND_RECOMMENDATIONS.md",
+        "docs/handoffs/TRADING_RESEARCH_V1_1_HANDOFF.md",
+        "docs/handoffs/TRADING_RESEARCH_V1_2_HANDOFF.md",
+    }
+    results.check(
+        not (tracked & superseded_active_paths),
+        f"superseded documents remain in active paths: {sorted(tracked & superseded_active_paths)}",
+    )
 
     for stale in ("00_RESEARCH_MERGE_PLAN.md", "bibliografia/BIBLIOGRAPHY_CONSISTENCY_REPORT.md"):
         results.check(stale not in tracked and not (ROOT / stale).exists(), f"archived file still active: {stale}")
@@ -494,7 +516,7 @@ def check_markdown_links(results: Results, tracked: set[str]) -> None:
 def check_post_g1_language(results: Results, tracked: set[str]) -> None:
     canonical = [
         "01_EXECUTIVE_SUMMARY.md", "02_DECISIONS.md", "04_OPEN_DECISIONS.md",
-        "05_SOURCE_TRACEABILITY.md", "README.md", "AGENTS.md", "docs/history/CHANGELOG_POST_G1.md",
+        "05_SOURCE_TRACEABILITY.md", "README.md", "AGENTS.md",
     ]
     for rel in canonical:
         path = ROOT / rel
