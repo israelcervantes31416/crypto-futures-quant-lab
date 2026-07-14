@@ -17,7 +17,11 @@ Una hipótesis MUST declarar mecanismo, población, horizonte, variable observab
 
 ## Point-in-time y amenazas de leakage
 
-Datos, universo y features MUST usar lo disponible en `available_time`, no solo `event_time`. Listings/delistings y elegibilidad MUST reconstruirse por fecha. MUST prohibirse: ffill a través de información no publicada, revisiones retroactivas, normalización con muestra futura, universe selection retrospectiva, labels solapados sin control, benchmark o cortes elegidos ex post.
+Datos, universo y features MUST usar lo disponible en `available_time`, no solo `event_time`. Listings/delistings y elegibilidad MUST reconstruirse por fecha. Toda métrica de liquidez usa una ventana estrictamente rezagada y únicamente observaciones con `available_time <= universe_decision_time`; ventana, agregación y umbral se ratifican en O-08. Listing, delisting y falta de warm-up se aplican antes de evaluar elegibilidad; retornos futuros, volumen futuro y una lista actual MUST NOT influir en universos pasados.
+
+`funding_settlement`, `funding_estimate` y `premium_index` son variables distintas. Settlement final MAY contabilizarse retrospectivamente, pero MUST NOT ser feature antes de su `available_time`. Una señal de carry futura solo podrá usar la observación de estimate preinscrita que cumpla `available_time <= decision_time`, conservar revisiones y medir estimate→settlement; ausencia de estimate no se rellena con settlement ni premium.
+
+MUST prohibirse: ffill a través de información no publicada, revisiones retroactivas, normalización con muestra futura, universe selection retrospectiva, labels solapados sin control, benchmark o cortes elegidos ex post.
 
 ## Validación temporal, warm-up, purging y embargo
 
@@ -76,7 +80,7 @@ O-10 ratificará baselines. Candidatos: FLAT, LONG permanente con funding, seña
 
 | ID | Requisito | Prueba prevista |
 |---|---|---|
-| RM-001 | features y universo solo usan `available_time≤decision_time` | `T-CAUSAL-PREFIX`: truncar futuro no cambia prefijo |
+| RM-001 | features y universo usan solo `available_time≤decision_time`; liquidez estrictamente rezagada y settlement final nunca retrotraído como feature | `T-CAUSAL-PREFIX`, funding estimate/settlement leakage y universo por volumen futuro |
 | RM-002 | splits cronológicos y solapamientos purgados | `T-SPLIT-NO-OVERLAP` sobre intervalos de label |
 | RM-003 | warm-up no entra en métricas | `T-WARMUP-EXCLUSION` |
 | RM-004 | todo ensayo genera registro inmutable | `T-TRIAL-APPEND-ONLY` y detección de huecos |

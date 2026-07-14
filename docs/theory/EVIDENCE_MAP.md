@@ -49,7 +49,7 @@ Los estados del ledger son `COMPLETE_ARTICLE`, `RELEVANT_CHAPTERS_COMPLETE`, `DI
 
 - Puede especificarse ahora: modelo de dominio, contratos causales, esquema de datos, pruebas sintéticas y estado de gates.
 - Permanece bloqueado: parámetros O-06…O-17; fórmulas operativas sin snapshot de venue; stationary bootstrap/Reality Check/purging fino sin lectura primaria; cualquier resultado.
-- Toda implementación MUST enlazar un ID de requisito, una decisión y una fila de evidencia. Si una fuente está `METADATA_ONLY` o `PENDING_ACCESS`, no puede aportar ecuaciones ni magnitudes.
+- Toda implementación MUST enlazar un ID de requisito, una decisión y una fila de evidencia. Si una fuente está `VERIFIED_METADATA_ONLY` o `ACCESS_PENDING`, no puede aportar ecuaciones ni magnitudes.
 
 ## Fuentes mutables
 

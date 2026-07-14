@@ -36,7 +36,7 @@ Ninguna feature/señal puede escribir parámetros de riesgo. Cambiar un límite 
 | RISK-09 | funding stress | exposición cae ante costo adverso | O-14/O-16 |
 | RISK-10 | drawdown de-risking | recorte monotónico y rearme controlado | O-16/O-17 |
 | RISK-11 | no-trade zone | stale/liquidez/mantenimiento/spec ausente | O-17 |
-| RISK-12 | kill switch | límite/invariante/dato crítico→FLAT simulado+pausa | O-17 |
+| RISK-12 | kill switch | bloquear exposición y emitir intención de reducción/flatten; nunca declarar FLAT sin evento reconciliado | O-17 |
 
 ## Sizing y leverage
 
@@ -52,21 +52,33 @@ Drawdown se calcula desde equity reconciliada, no retorno aislado. De-risking MU
 
 ## Pausa, degradación y rearme
 
-Condiciones mínimas candidatas: checksum inválido, datos stale, specs vencidas, breach contable, límite duro, distancia insuficiente, discrepancia de reconciliación. Hasta O-17, la respuesta conservadora es `PAUSED/FAILED_CLOSED`. Rearme MUST requerir causa resuelta, nueva validación y autoridad registrada; nunca temporizador silencioso.
+Estados/intenciones separados:
+
+- `BLOCK_NEW_EXPOSURE`: veta aumento; no cierra por sí mismo.
+- `REDUCE_ONLY_INTENT`: solicita solo menor exposición.
+- `EMERGENCY_FLATTEN_INTENT`: solicita cierre total, pero todavía no es fill.
+- `FLATTEN_PENDING`: existe intención/evento pendiente y la posición puede seguir abierta.
+- `CONFIRMED_FLAT`: solo después de fills/eventos reconciliados que prueban posición cero.
+- `PAUSED`: detiene nuevas acciones autorizadas; puede coexistir con posición abierta.
+- `FAILED_CLOSED`: falla cerrado respecto a nueva exposición/operación, sin borrar estado económico.
+
+Condiciones mínimas candidatas: checksum inválido, datos stale, specs vencidas, breach contable, límite duro, distancia insuficiente, discrepancia de reconciliación. Una intención de cierre no equivale a ejecución. Con stale/outage MUST NOT presumirse fill; en G4 solo se simula bajo reglas explícitas y en G7/G9 tampoco se asume fill. Bloquear nueva exposición es distinto de liquidar y el kill switch nunca borra posición, wallet, pending ni equity.
+
+Hasta O-17, la respuesta conservadora es `PAUSED`/`FAILED_CLOSED` y, si procede, una intención registrada. Rearme MUST requerir causa resuelta, nueva validación y autoridad registrada; nunca temporizador silencioso.
 
 ## Requisitos y pruebas
 
 | ID | Requisito | Prueba prevista |
 |---|---|---|
-| RP-001 | riesgo solo reduce exposición | property test `abs(out)≤abs(in)` y signo |
+| RP-001 | riesgo y redondeo solo reducen exposición; qty hacia cero y residual explícito | property test `abs(out)≤abs(in)`, signo, flip explícito y residual |
 | RP-002 | leverage efectivo nunca supera hard max | fuzz por posiciones/timestamps |
 | RP-003 | margen respeta buffer/tier | boundary tests de tier/mark |
 | RP-004 | distancia a liquidación se mantiene o veta | stress/gap fixtures |
 | RP-005 | correlación uno no crea diversificación | covariance stress test |
 | RP-006 | de-risking es monotónico | state/property test |
-| RP-007 | stale/breach dispara pausa | fault injection |
+| RP-007 | stale/breach bloquea nueva exposición y puede pausar/fallar cerrado sin presumir fill ni FLAT | state-machine fault injection con posición abierta |
 | RP-008 | señal no modifica límites | architecture/config immutability test |
-| RP-009 | rearme exige registro | state-machine authorization test |
+| RP-009 | `CONFIRMED_FLAT` exige fills/eventos reconciliados y rearme exige registro | intent→pending→confirmed, failed fill y authorization tests |
 | RP-010 | sin valores O-15/O-16 no hay ejecución | configuration/gate test |
 
 ## Supuestos, limitaciones y decisiones abiertas
