@@ -16,7 +16,9 @@ Arquitectura conceptual para G3–G8. Entradas: configuraciones congeladas, dato
 ```text
 Sources -> Ingestion -> ValidatedData -> Universe/Features -> DirectionIntent
 DirectionIntent -> Risk/Allocation -> SimulatedIntent -> ExecutionSimulator
-ExecutionSimulator <-> Cost/Liquidation -> Ledger -> Reporting
+LedgerStateSnapshot -> MarginEvaluator/LiquidationModel -> LiquidationIntent
+LiquidationIntent -> ExecutionSimulator -> Fill/LiquidationEvent -> Ledger -> LedgerStateSnapshot
+Fill/LiquidationEvent -> CostModel -> signed fee cashflow -> Ledger
 Every run -> TrialRegistry + Artifacts + Observability + Reconciliation
 ```
 
@@ -37,7 +39,7 @@ I/O vive en adapters; dominio y simulación son puros respecto al sistema. El re
 | ARC-09 | `PortfolioAllocator` | presupuesto entre contratos | ARC-08, risk inputs | G4 |
 | ARC-10 | `RiskEngine` | veto/recorte/pausa; autoridad final | ARC-09, risk state | G4 |
 | ARC-11 | `CostModel` | cashflows disjuntos de costos/funding | data/spec snapshots | G4 |
-| ARC-12 | `LiquidationModel` | margen, tiers y eventos por mark | ARC-11, mark data | G4 |
+| ARC-12 | `MarginEvaluator/LiquidationModel` | consumir `LedgerStateSnapshot` inmutable y producir `LiquidationIntent`; nunca mutar Ledger | `LedgerStateSnapshot`, mark, tier y specs versionados | G4 |
 | ARC-13 | `ExecutionSimulator` | intenciones→fills simulados | ARC-10/11/12, clock | G4 |
 | ARC-14 | `BacktestEngine` | orquestar eventos sin decidir estrategia | ARC-03…13 | G4 |
 | ARC-15 | `Ledger` | asientos, posiciones, cashflows y equity | ARC-13 | G4 |
@@ -55,11 +57,22 @@ I/O vive en adapters; dominio y simulación son puros respecto al sistema. El re
 - Adapters MUST NOT contener reglas de estrategia.
 - Dominio MUST NOT importar SDKs de venue, sistema de archivos, red o reloj del sistema.
 - Reporting MUST NOT recalcular resultados con reglas distintas del Ledger.
+- LiquidationModel MUST NOT mutar Ledger, consumir fees para decidir un breach ni depender de CostModel; maintenance requirement y equity del snapshot determinan el breach.
 - Ningún módulo MUST depender de `docs/archive/` como autoridad.
+
+## Liquidación sin ciclo
+
+El flujo normativo es unidireccional:
+
+`LedgerStateSnapshot → MarginEvaluator/LiquidationModel → LiquidationIntent → ExecutionSimulator → Fill/LiquidationEvent → Ledger.apply(event) → nuevo LedgerStateSnapshot`.
+
+`LedgerStateSnapshot` es inmutable e incluye como mínimo: `position_qty`, `average_entry`, `wallet_balance`, `unrealized_pnl`, `pending_cashflows`, `equity`, `eligible_collateral`, `mark`, `tier`, `maintenance_requirement` y `specs_version`. Maintenance requirement y equity determinan el breach incluso si `liquidation_fee` todavía es desconocida. La fee se calcula después como consecuencia del `LiquidationEvent`; el Ledger aplica fill, realized P&L, fee y transición de estado una sola vez y reconcilia antes de emitir el snapshot siguiente.
+
+Una liquidación parcial o total MUST producir una intención antes de producir un evento. `ExecutionSimulator` materializa cantidad/precio solo según la regla y snapshot versionados; equity negativa no autoriza saltarse el ledger ni fabricar un fill.
 
 ## Puertos conceptuales
 
-`Clock`, `ReadOnlyMarketSource`, `ArtifactStore`, `ManifestStore`, `EventSink`, `SecretProvider` y, desde G7, `TestnetTransport`. Sus contratos MUST aceptar objetos inmutables y devolver resultados tipados con fuente/as-of/error. No existe `LiveOrderTransport` en esta arquitectura.
+`Clock`, `ReadOnlyMarketSource`, `ArtifactStore`, `ManifestStore`, `EventSink`, `SecretProvider` y, desde G7, `TestnetTransport`. Sus contratos MUST aceptar objetos inmutables y devolver resultados tipados con fuente/as-of/error. G0–G9 MUST NOT contener `LiveOrderTransport` ni endpoints de órdenes reales. G9 únicamente prepara y revisa producción. G10 exige un proyecto separado y mandato humano explícito; esta rama y este roadmap no lo autorizan. No se añade ningún puerto live.
 
 ## Estados y degradación
 
@@ -76,10 +89,10 @@ Cada ejecución MUST producir config, commit, environment lock, data manifest, u
 | SA-001 | núcleo no realiza I/O implícito | test de imports/dependency graph |
 | SA-002 | una señal no puentea RiskEngine | architecture test con dependencias prohibidas |
 | SA-003 | reloj único inyectado | ejecución con reloj falso reproducible |
-| SA-004 | config/inputs inmutables | property test de mutación rechazada |
+| SA-004 | config, inputs y `LedgerStateSnapshot` inmutables | property test de mutación rechazada y snapshot de liquidación |
 | SA-005 | fallos críticos cierran | fault injection por checksum/stale/desorden |
 | SA-006 | cada resultado traza artefactos | schema/link integrity del run manifest |
-| SA-007 | no existe ruta live antes de G9 | escaneo de puertos/endpoints y gate test |
+| SA-007 | G0–G9 carecen de `LiveOrderTransport` y endpoints reales; G10 requiere proyecto separado y mandato humano explícito | escaneo de puertos/endpoints y gate boundary G9/G10 |
 | SA-008 | reconciliación detiene ante diferencia | parity/fault test G7 |
 
 ## Supuestos, limitaciones y decisiones abiertas

@@ -80,6 +80,24 @@ G1_NORMATIVE_FIELDS = (
     "Condición de reversión", "Impacto arquitectónico", "Pruebas necesarias",
     "Ratificación requerida",
 )
+REQUIREMENT_AUTHORITIES = {
+    "SA": "docs/specs/SYSTEM_ARCHITECTURE.md",
+    "DATA": "docs/specs/DATA_CONTRACT.md",
+    "BT": "docs/specs/BACKTEST_CONTRACT.md",
+    "CF": "docs/specs/COST_AND_FUNDING_MODEL.md",
+    "RP": "docs/specs/RISK_POLICY.md",
+    "RM": "docs/theory/RESEARCH_METHODS.md",
+    "TS": "docs/specs/TEST_STRATEGY.md",
+    "EQ-DOM": "docs/theory/DOMAIN_MODEL.md",
+}
+REQUIREMENT_FORMATS = {
+    family: re.compile(rf"{re.escape(family)}-\d{{{2 if family == 'EQ-DOM' else 3}}}")
+    for family in REQUIREMENT_AUTHORITIES
+}
+REQUIREMENT_ID_PATTERN = re.compile(
+    r"\b(?:EQ-DOM-\d{2}|(?:SA|DATA|BT|CF|RP|RM|TS)-\d{3})\b"
+)
+SPECIAL_EVIDENCE_STATES = {"NOT_LEDGERED", "VENUE_SNAPSHOT"}
 
 
 class Results:
@@ -480,6 +498,286 @@ def validate_evidence_map_coverage(evidence_text: str, ledger_text: str) -> list
     return errors
 
 
+def h2_section(text: str, title: str) -> str:
+    """Return an exact H2 section body, or an empty string when absent."""
+    match = re.search(rf"(?ms)^## {re.escape(title)}\s*\n(.*?)(?=^## |\Z)", text)
+    return match.group(1) if match else ""
+
+
+def markdown_table_rows(text: str) -> list[list[str]]:
+    rows: list[list[str]] = []
+    for line in text.splitlines():
+        if not line.startswith("|") or re.match(r"^\|\s*[-:]", line):
+            continue
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if cells:
+            rows.append(cells)
+    return rows
+
+
+def table_row(text: str, first_cell: str) -> list[str] | None:
+    for cells in markdown_table_rows(text):
+        if cells[0].strip("` ") == first_cell:
+            return cells
+    return None
+
+
+def require_tokens(errors: list[str], label: str, text: str, tokens: set[str]) -> None:
+    missing = sorted(token for token in tokens if token not in text)
+    if missing:
+        errors.append(f"{label} missing structured tokens: {missing}")
+
+
+def require_table_contract(
+    errors: list[str], label: str, section: str, rows: dict[str, set[str]]
+) -> None:
+    """Require named Markdown-table rows and the semantic fields within each row."""
+    for name, tokens in rows.items():
+        cells = table_row(section, name)
+        if cells is None:
+            errors.append(f"{label} missing structured row: {name}")
+            continue
+        require_tokens(errors, f"{label} row {name}", " ".join(cells[1:]), tokens)
+
+
+def validate_evidence_states(evidence_text: str) -> list[str]:
+    """Require one exact canonical coverage state per evidence-map row."""
+    errors: list[str] = []
+    allowed = ALLOWED_LEDGER_STATES | SPECIAL_EVIDENCE_STATES
+    state_tokens = re.compile(r"\b[A-Z]+(?:_[A-Z]+)+\b")
+    section = h2_section(evidence_text, "Mapa operativo")
+    if not section:
+        return ["evidence map is missing Mapa operativo"]
+    for line_number, cells in enumerate(markdown_table_rows(section), start=1):
+        if len(cells) < 3 or cells[0].casefold() == "fuente":
+            continue
+        declared = cells[2].split("+", 1)[0].strip("` ")
+        if declared not in allowed:
+            errors.append(
+                f"evidence row {line_number} has non-canonical state: {declared or '<empty>'}"
+            )
+    for forbidden in ("METADATA_ONLY", "PENDING_ACCESS"):
+        if forbidden in state_tokens.findall(evidence_text):
+            errors.append(f"evidence map uses obsolete state: {forbidden}")
+    return errors
+
+
+def extract_requirement_definitions(text: str, family: str) -> tuple[list[str], list[str]]:
+    """Extract definition IDs from the first cell of Markdown tables."""
+    definitions: list[str] = []
+    errors: list[str] = []
+    pattern = REQUIREMENT_FORMATS[family]
+    prefix = f"{family}-"
+    for cells in markdown_table_rows(text):
+        candidate = cells[0].strip("` ")
+        if not candidate.startswith(prefix):
+            continue
+        if not pattern.fullmatch(candidate):
+            errors.append(f"malformed {family} definition ID: {candidate}")
+        else:
+            definitions.append(candidate)
+    return definitions, errors
+
+
+def validate_requirement_coverage(
+    authority_texts: dict[str, str], test_strategy: str
+) -> tuple[list[str], dict[str, int]]:
+    """Validate individual requirement/equation authority and TEST_STRATEGY coverage."""
+    errors: list[str] = []
+    counts: dict[str, int] = {}
+    definitions: set[str] = set()
+
+    for family, path in REQUIREMENT_AUTHORITIES.items():
+        text = authority_texts.get(path)
+        if text is None:
+            errors.append(f"missing requirement authority input: {path}")
+            counts[family] = 0
+            continue
+        ids, format_errors = extract_requirement_definitions(text, family)
+        errors.extend(f"{path}: {message}" for message in format_errors)
+        duplicates = sorted(item for item, count in Counter(ids).items() if count > 1)
+        if duplicates:
+            errors.append(f"{path}: duplicate definition IDs: {duplicates}")
+        counts[family] = len(set(ids))
+        definitions.update(ids)
+
+    coverage = h2_section(test_strategy, "Matriz de cobertura normativa")
+    if not coverage:
+        errors.append("TEST_STRATEGY missing Matriz de cobertura normativa")
+        return errors, counts
+    id_atom = r"(?:EQ-DOM-\d{2}|(?:SA|DATA|BT|CF|RP|RM|TS)-\d{3})"
+    if re.search(rf"{id_atom}\s*(?:…|\.\.|–|—|-)\s*{id_atom}", coverage):
+        errors.append("TEST_STRATEGY coverage must not use requirement ID ranges")
+    coverage_ids = REQUIREMENT_ID_PATTERN.findall(coverage)
+    duplicate_coverage = sorted(item for item, count in Counter(coverage_ids).items() if count > 1)
+    if duplicate_coverage:
+        errors.append(f"duplicate individual coverage IDs: {duplicate_coverage}")
+    missing = sorted(definitions - set(coverage_ids))
+    orphan = sorted(set(coverage_ids) - definitions)
+    if missing:
+        errors.append(f"requirements without individual TEST_STRATEGY coverage: {missing}")
+    if orphan:
+        errors.append(f"orphan TEST_STRATEGY coverage IDs: {orphan}")
+    return errors, counts
+
+
+def validate_engineering_contracts(documents: dict[str, str]) -> list[str]:
+    """Validate the structured hardening contracts without implementing them."""
+    errors: list[str] = []
+    required_paths = set(REQUIREMENT_AUTHORITIES.values()) | {"docs/theory/EVIDENCE_MAP.md"}
+    missing_paths = sorted(required_paths - set(documents))
+    if missing_paths:
+        return [f"missing engineering contract input: {path}" for path in missing_paths]
+
+    domain = documents["docs/theory/DOMAIN_MODEL.md"]
+    research = documents["docs/theory/RESEARCH_METHODS.md"]
+    evidence = documents["docs/theory/EVIDENCE_MAP.md"]
+    architecture = documents["docs/specs/SYSTEM_ARCHITECTURE.md"]
+    data = documents["docs/specs/DATA_CONTRACT.md"]
+    backtest = documents["docs/specs/BACKTEST_CONTRACT.md"]
+    costs = documents["docs/specs/COST_AND_FUNDING_MODEL.md"]
+    risk = documents["docs/specs/RISK_POLICY.md"]
+    tests = documents["docs/specs/TEST_STRATEGY.md"]
+
+    accounting_tokens = {
+        "wallet_balance_t", "unrealized_pnl_t", "pending_cashflows_t", "equity_t",
+        "realized_price_pnl", "settled_funding", "pending_funding", "trading_fee",
+        "liquidation_fee", "hypothetical_transfer_deposit", "other_signed_cashflow",
+    }
+    accounting_rows = {
+        "wallet_balance_t": {"saldo realizado", "liquidados"},
+        "unrealized_pnl_t": {"posiciones abiertas", "mark"},
+        "pending_cashflows_t": {"únicamente", "no asentados"},
+        "equity_t": {"wallet_balance_t", "unrealized_pnl_t", "pending_cashflows_t"},
+        "cashflow_exact_once": {"exactamente una vez", "wallet_balance_t", "pending_cashflows_t", "nunca en ambos"},
+        "pending_to_settled": {"pendiente", "wallet"},
+    }
+    domain_accounting = h2_section(domain, "Semántica contable de equity y cashflows")
+    backtest_ledger = h2_section(backtest, "Ledger, posiciones y P&L")
+    require_tokens(errors, "DOMAIN_MODEL accounting", domain_accounting, accounting_tokens)
+    require_tokens(errors, "BACKTEST ledger", backtest_ledger, accounting_tokens)
+    require_table_contract(errors, "DOMAIN_MODEL accounting", domain_accounting, accounting_rows)
+    require_table_contract(errors, "BACKTEST ledger", backtest_ledger, accounting_rows)
+    require_tokens(errors, "COST accounting", h2_section(costs, "Identidad y signos"), accounting_tokens - {"equity_t"})
+
+    envelope = h2_section(data, "Envelope común")
+    temporal = h2_section(data, "Contrato temporal por dataset")
+    require_tokens(
+        errors,
+        "DATA envelope",
+        envelope,
+        {"event_time", "available_time", "observed_at", "ingested_at", "valid_from", "valid_to", "interval_start", "interval_end", "int64", "milisegundos"},
+    )
+    temporal_fields = (
+        "event_time", "available_time", "observed_at", "ingested_at",
+        "valid_from", "valid_to", "interval_start", "interval_end",
+    )
+    for field in temporal_fields:
+        row = table_row(envelope, field)
+        if row is None or len(row) < 3:
+            errors.append(f"DATA envelope missing temporal field row: {field}")
+            continue
+        if "int64" not in row[1] or "epoch ms UTC" not in row[1]:
+            errors.append(f"DATA envelope temporal field is not canonical int64 epoch ms UTC: {field}")
+    if "ns/ms declarado" in data:
+        errors.append("DATA_CONTRACT retains ambiguous normalized ns/ms representation")
+    require_tokens(
+        errors,
+        "DATA temporal contract",
+        temporal,
+        {"event_time=interval_end", "event_time=funding_time", "event_time=observed_at", "event_time=valid_from", "source_version"},
+    )
+    require_table_contract(
+        errors,
+        "DATA temporal contract",
+        temporal,
+        {
+            "barras": {"interval_start", "inclusivo", "interval_end", "exclusivo", "event_time=interval_end", "latencia"},
+            "funding settlement": {"event_time=funding_time", "available_time"},
+            "funding estimate": {"event_time=observed_at", "target_funding_time", "available_time", "revision_id"},
+            "open interest": {"event_time=observed_at", "available_time"},
+            "specs, tiers y schedule": {"event_time=valid_from", "valid_to", "observed_at", "available_time"},
+            "corrección del proveedor": {"event_time", "source_version", "available_time", "raw anterior"},
+        },
+    )
+    for dataset in ("funding_settlement", "funding_estimate", "premium_index", "funding_schedule"):
+        if table_row(h2_section(data, "Datasets requeridos"), dataset) is None:
+            errors.append(f"DATA_CONTRACT missing distinct dataset row: {dataset}")
+
+    funding_tokens = {"funding_settlement", "funding_estimate", "premium_index"}
+    for label, text in (
+        ("DOMAIN_MODEL funding", h2_section(domain, "Funding")),
+        ("RESEARCH_METHODS point-in-time", h2_section(research, "Point-in-time y amenazas de leakage")),
+        ("DATA temporal", temporal),
+        ("BACKTEST funding", h2_section(backtest, "Costos y funding")),
+        ("COST funding", h2_section(costs, "Funding")),
+        ("TEST timestamps", h2_section(tests, "Pruebas de causalidad y timestamps")),
+    ):
+        require_tokens(errors, label, text, funding_tokens)
+
+    liquidation = h2_section(architecture, "Liquidación sin ciclo")
+    flow = [
+        "LedgerStateSnapshot", "MarginEvaluator/LiquidationModel", "LiquidationIntent",
+        "ExecutionSimulator", "Fill/LiquidationEvent", "Ledger.apply(event)",
+    ]
+    require_tokens(errors, "SYSTEM liquidations", liquidation, set(flow) | {"maintenance_requirement", "equity", "liquidation_fee"})
+    positions = [liquidation.find(token) for token in flow]
+    if any(position < 0 for position in positions) or positions != sorted(positions):
+        errors.append("SYSTEM liquidation flow is missing or out of order")
+    arc12 = table_row(h2_section(architecture, "Módulos y responsabilidades"), "ARC-12")
+    if arc12 is None or len(arc12) < 4:
+        errors.append("SYSTEM_ARCHITECTURE missing ARC-12 module row")
+    elif "CostModel" in arc12[3] or "ARC-11" in arc12[3]:
+        errors.append("LiquidationModel dependency cell must not include CostModel/ARC-11")
+
+    risk_states = {
+        "BLOCK_NEW_EXPOSURE", "REDUCE_ONLY_INTENT", "EMERGENCY_FLATTEN_INTENT",
+        "FLATTEN_PENDING", "CONFIRMED_FLAT", "PAUSED", "FAILED_CLOSED",
+    }
+    require_tokens(errors, "RISK pause state machine", h2_section(risk, "Pausa, degradación y rearme"), risk_states | {"fills/eventos reconciliados"})
+
+    schedule_text = temporal + h2_section(tests, "Pruebas de causalidad y timestamps")
+    require_tokens(errors, "funding schedules", schedule_text, {"8h", "4h", "2h", "1h", "schedule", "símbolos"})
+    for line in tests.splitlines():
+        if "00/08/16" in line and ("fixture" not in line or "universal" not in line):
+            errors.append("00/08/16 may appear only as a non-universal representative fixture")
+
+    numeric = h2_section(backtest, "Contrato numérico y de serialización")
+    require_tokens(
+        errors,
+        "BACKTEST numeric contract",
+        numeric,
+        {"Decimal", "float", "NaN", "infinito", "-0.0", "UTF-8", "claves ordenadas", "int64", "locale", "LF", "Windows/Linux", "normalized_logical_hash", "artifact_byte_hash", "ingested_at", "versión de Python", "environment lock"},
+    )
+    rounding = h2_section(backtest, "Reglas exactas de redondeo")
+    for intent in ("cantidad", "precio ejecutable buy", "precio ejecutable sell", "orden límite simulada"):
+        if table_row(rounding, intent) is None:
+            errors.append(f"BACKTEST rounding table missing intent: {intent}")
+    require_tokens(errors, "BACKTEST rounding validation", rounding, {"tickSize", "stepSize", "minQty", "maxQty", "minNotional", "multiplier", "residual"})
+
+    sa007 = table_row(h2_section(architecture, "Requisitos y pruebas"), "SA-007")
+    if sa007 is None:
+        errors.append("SYSTEM_ARCHITECTURE missing SA-007")
+    else:
+        require_tokens(errors, "SA-007", " ".join(sa007), {"G0–G9", "LiveOrderTransport", "G10", "proyecto separado", "mandato humano"})
+
+    g5 = table_row(h2_section(tests, "Criterios por gate"), "G5")
+    if g5 is None:
+        errors.append("TEST_STRATEGY missing G5 acceptance row")
+    else:
+        g5_text = " ".join(g5)
+        require_tokens(errors, "G5 acceptance", g5_text, {"verifica", "congelado en G2", "no crea ni modifica", "versión/ADR", "clasificación material"})
+
+    universe_tokens = {"estrictamente rezagada", "available_time <= universe_decision_time", "warm-up", "retornos futuros"}
+    require_tokens(errors, "DATA point-in-time universe", h2_section(data, "Universo point-in-time"), universe_tokens)
+    require_tokens(errors, "RESEARCH point-in-time universe", h2_section(research, "Point-in-time y amenazas de leakage"), universe_tokens)
+
+    hashes = h2_section(data, "Versionado, checksums y manifests")
+    require_tokens(errors, "DATA hash layers", hashes, {"source_byte_hash", "normalized_logical_hash", "artifact_byte_hash", "ingested_at", "metadata externa"})
+    errors.extend(validate_evidence_states(evidence))
+    return errors
+
+
 def git_tracked(results: Results) -> set[str]:
     try:
         process = subprocess.run(
@@ -637,8 +935,38 @@ def check_canonical_documentation(results: Results, tracked: set[str]) -> None:
             results.failures.append(message)
 
 
+def check_engineering_contracts(results: Results, tracked: set[str]) -> None:
+    paths = sorted(set(REQUIREMENT_AUTHORITIES.values()) | {"docs/theory/EVIDENCE_MAP.md"})
+    documents: dict[str, str] = {}
+    for rel in paths:
+        path = ROOT / rel
+        results.check(rel in tracked and path.is_file(), f"engineering contract missing/untracked: {rel}")
+        if path.is_file():
+            documents[rel] = read_text(path)
+    if set(paths) != set(documents):
+        return
+
+    for message in validate_engineering_contracts(documents):
+        results.failures.append(f"engineering contract: {message}")
+    test_strategy = documents["docs/specs/TEST_STRATEGY.md"]
+    coverage_errors, counts = validate_requirement_coverage(documents, test_strategy)
+    for message in coverage_errors:
+        results.failures.append(f"requirement coverage: {message}")
+
+    normative_families = ("SA", "DATA", "BT", "CF", "RP", "RM")
+    normative = sum(counts.get(family, 0) for family in normative_families)
+    test_system = counts.get("TS", 0)
+    equations = counts.get("EQ-DOM", 0)
+    breakdown = ", ".join(f"{family}={counts.get(family, 0)}" for family in REQUIREMENT_AUTHORITIES)
+    results.info.append(
+        f"engineering IDs: normative={normative}; TS={test_system}; "
+        f"EQ-DOM={equations}; combined={normative + test_system + equations} ({breakdown})"
+    )
+
+
 def check_structure_and_decisions(results: Results, tracked: set[str]) -> tuple[int, int, int]:
     check_canonical_documentation(results, tracked)
+    check_engineering_contracts(results, tracked)
     for rel in (
         ".gitignore", ".gitattributes", "references.bib",
         "bibliografia/REDISTRIBUTION_POLICY.md", "bibliografia/hash_preregistration.py",

@@ -40,7 +40,15 @@ Cada observación MUST tener `event_time`, `available_time`, fuente y versión. 
 
 ## Funding
 
-Funding positivo normalmente implica que longs pagan shorts; el signo MUST verificarse en la fuente del venue. Solo una posición abierta en el timestamp oficial genera el flujo. Intervalo, cap, componentes y redondeo cambian por símbolo. El backtester MUST aplicar el evento una vez, con la tasa conocida según `available_time`, sin prorratearlo por conveniencia ni contarlo como fee.
+Funding positivo normalmente implica que longs pagan shorts; el signo MUST verificarse en la fuente del venue. Intervalo, cap, componentes, schedule y redondeo cambian por símbolo y vigencia. El backtester MUST aplicar el evento una vez en el `funding_time` contractual del schedule point-in-time, sin interpolarlo, prorratearlo por vela ni contarlo como fee.
+
+Tres conceptos MUST permanecer separados:
+
+- `funding_settlement`: tasa contractual efectivamente usada para liquidar el cashflow. Sirve retrospectivamente para contabilidad desde su `available_time`; MUST NOT convertirse en feature antes de entonces.
+- `funding_estimate`: estimación publicada antes del evento, identificada por `observed_at` y `available_time`. Solo MAY ser feature cuando `available_time <= decision_time`; una revisión crea otra observación y no reescribe la conocida.
+- `premium_index`: observación del mecanismo de anclaje con timestamp, unidad y fuente propios. No es settlement ni estimate.
+
+Una tasa final publicada después del evento no puede retrotraerse como señal. Si O-06 ratifica carry, el protocolo MUST fijar qué observación de `funding_estimate` usa y cómo registra el error `estimate→settlement`. Ausencia de estimate significa feature no disponible, no sustitución por settlement final.
 
 He et al. [@he2024perpetual] aporta teoría del anclaje perpetuo; documentación oficial aporta la fórmula operativa fechada. Schmeling et al. [@schmeling2023cryptocarry] estudia principalmente basis/carry de vencimiento y margin spirals: MUST NOT usarse como autoridad del funding perpetuo.
 
@@ -52,13 +60,28 @@ He et al. [@he2024perpetual] aporta teoría del anclaje perpetuo; documentación
 
 Maintenance margin depende de tiers de nocional, no solo del leverage elegido. El motor futuro MUST seleccionar el tier con reglas point-in-time y evaluar el estado con mark price. Si el margen elegible cae bajo el requerido, el venue puede reducir parcialmente, liquidar totalmente y cobrar una fee. Insurance fund absorbe déficits según reglas; ADL puede cerrar posiciones contrarias rentables. Liquidación parcial/total, fee, bankruptcy price y ranking ADL son `[VENUE]`, no constantes universales.
 
+## Semántica contable de equity y cashflows
+
+Por moneda de margen y después de procesar todos los eventos con prioridad hasta `t`:
+
+| Elemento | Definición normativa | Regla de inclusión |
+|---|---|---|
+| `wallet_balance_t` | saldo realizado después de aplicar todos los asientos ya liquidados hasta `t` | incluye `realized_price_pnl`, `settled_funding`, `trading_fee`, `liquidation_fee`, `other_signed_cashflow` y cualquier `transfer/deposit` hipotético ya asentados |
+| `unrealized_pnl_t` | P&L no realizado de posiciones abiertas valoradas con el mark vigente | excluye realized y cashflows liquidados o pendientes |
+| `pending_cashflows_t` | únicamente cashflows devengados pero todavía no asentados en `wallet_balance_t` | incluye `pending_funding` cuando corresponda; excluye todo asiento ya liquidado |
+| `equity_t` | `wallet_balance_t + unrealized_pnl_t + pending_cashflows_t` | usa las tres magnitudes del mismo snapshot/as-of |
+| `cashflow_exact_once` | cada cashflow aparece exactamente una vez | o está liquidado dentro de `wallet_balance_t` o permanece en `pending_cashflows_t`; nunca en ambos |
+| `pending_to_settled` | transición atómica del cashflow pendiente al liquidado | elimina primero el pendiente y aplica un único asiento al wallet |
+
+`realized_price_pnl`, `unrealized_price_pnl`, `settled_funding`, `pending_funding`, `trading_fee`, `liquidation_fee`, `hypothetical_transfer_deposit` y `other_signed_cashflow` son tipos distintos y no intercambiables. No existen depósitos, retiros ni transferencias reales en este proyecto.
+
 ## Open interest y microestructura
 
 Open interest es contratos/posición abierta agregada; unidades, frecuencia y tratamiento de expiraciones difieren por endpoint. No equivale a volumen. Trades, bid/ask, L1 y L2 tienen información creciente: OHLCV destruye secuencia, cola y spread intrabar. Maker fills, impacto y queue position MUST NOT inferirse de velas.
 
 ## Frecuencia 4h/daily
 
-`[DECISIÓN D-22]` 4h es primaria y daily control. Barras 4h se alinean en UTC `00/04/08/12/16/20`; los eventos de funding se insertan por timestamp real, no porque “caigan dentro” de una vela. Esta frecuencia permite modelar OHLCV/funding con datos gratuitos, pero spread y slippage siguen siendo supuestos conservadores hasta contar con quotes. 1h/15m/5m/scalping están fuera del MVP.
+`[DECISIÓN D-22]` 4h es primaria y daily control. Barras 4h se alinean en UTC `00/04/08/12/16/20`; esas fronteras describen barras, no un schedule universal de funding. Los eventos de funding se insertan exclusivamente desde el schedule point-in-time versionado por símbolo y pueden coincidir o no con un cierre de barra. Esta frecuencia permite modelar OHLCV/funding con datos gratuitos, pero spread y slippage siguen siendo supuestos conservadores hasta contar con quotes. 1h/15m/5m/scalping están fuera del MVP.
 
 ## Riesgos 24/7 y diferencias de venue
 
@@ -74,9 +97,9 @@ Cada fila es un contrato de conocimiento; si la fuente operativa mutable no est�
 | EQ-DOM-02 | `PnL_long_USDsize=N·(1/P_in-1/P_out)` | spec oficial “Inverse contract P&L”; URL/sección/snapshot `PENDING_G3` | `N`: USD; `P`: USD/base; resultado base; signo long | fills observados; contrato inverso exacto | `P≤0`, multiplier, conversión de colateral | `T-DOM-INVERSE` reproduce golden oficial; no se usa en MVP |
 | EQ-DOM-03 | `basis=F-S` | Hull [@hull2015options], cap. 3 (basis/hedging); página exacta no registrada, por lo que no es fórmula operativa del MVP | `F,S`: misma moneda/base y timestamp; resultado cotización | precios sincronizados; instrumento fechado identificado | mercados/as-of distintos, anualización | `T-DATA-BASIS-ALIGN` rechaza timestamps/unidades incompatibles |
 | EQ-DOM-04 | `CF_funding=-s·q·P_mark·r` | He [@he2024perpetual], §§2–6 (mecanismo, no convención discreta) + spec oficial funding/signo `PENDING_G3` | `s=+1` long/`-1` short; `q` base; `P` USDT/base; `r` decimal; flujo USDT | posición inmediatamente antes del timestamp; convención de signo versionada | posición cero, cambio exacto en timestamp, cap/redondeo | `T-COST-FUNDING-SIGN` y `T-COST-FUNDING-TIME` |
-| EQ-DOM-05 | `equity=wallet+UPnL+cashflows_accrued` | spec oficial de margen/equity; URL/sección/snapshot `PENDING_G3` | todos los términos en moneda de margen; fees/funding con signo | mark y balance del mismo as-of | multiasset, transferencias, depeg | `T-BT-EQUITY-IDENTITY` reconcilia cada evento |
+| EQ-DOM-05 | `equity_t=wallet_balance_t+unrealized_pnl_t+pending_cashflows_t` | semántica contable canónica anterior + spec oficial de margen/equity; URL/sección/snapshot `PENDING_G3` | todos en moneda de margen; wallet incluye solo asientos liquidados y pending solo devengados no asentados | mark, wallet y pendientes del mismo snapshot/as-of; cashflow presente una vez | pending→settled, fee, partial close, flip, liquidación, restart, equity negativa | `T-BT-EQUITY-IDENTITY` reconcilia después de cada evento y muta para detectar doble conteo |
 | EQ-DOM-06 | `margin_ratio=maintenance_margin/equity_eligible` | definición conceptual; fórmula/sección operativa del venue `PENDING_G3` | ambos en USDT; mayor ratio implica menor buffer | tier, mark y collateral haircut point-in-time | equity≤0, tier boundary, partial liquidation | `T-RISK-MARGIN-TIER` replica ejemplos oficiales antes de G4 |
-| EQ-DOM-07 | `net=gross-fees-spread-slippage+funding_CF-other_CF` | D-06, campo **Decisión**; `../specs/COST_AND_FUNDING_MODEL.md`, § “Identidad y signos” | moneda de margen; cada término firmado y disjunto | todos los eventos registrados una vez | rebates, funding recibido, liquidation fee | `T-BT-NET-IDENTITY` exige reconciliación exacta |
+| EQ-DOM-07 | `net_pnl=gross_price_pnl+settled_funding-trading_fees-spread_cost-slippage_cost-impact_cost-liquidation_fees+other_signed_cashflows` | D-06, campo **Decisión**; `../specs/COST_AND_FUNDING_MODEL.md`, § “Identidad y signos” | moneda de margen; cada término firmado, liquidado y disjunto; pending no entra hasta settlement | cada evento registrado una vez y cada cashflow en wallet o pending, nunca ambos | rebate, funding recibido/pagado, residual, partial close, liquidation fee | `T-BT-NET-IDENTITY` y `CF-001` exigen reconciliación por componente sin doble conteo |
 
 ## Límites de extrapolación
 
