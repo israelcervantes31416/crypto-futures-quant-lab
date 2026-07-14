@@ -22,5 +22,5 @@
 
 1. Nuevas descargas: siempre registrar procedencia, condición de acceso, SHA-256 y tamaño en `sources_manifest.csv` antes de citarlas.
 2. Libros comprados: flujo de `user_provided/inbox/README.md`; jamás preparados para publicación.
-3. Los PDF originales del proyecto (`docs/source_material/`) son material propio del usuario: versionables, pero el repositorio debe permanecer **privado** mientras contengan material que el usuario no quiera publicar.
+3. Los dos PDF históricos permitidos viven en `docs/archive/source_material/`: son material propio del usuario y exigen repositorio **privado** mientras el usuario no autorice publicación. Ningún otro PDF privado se versiona.
 4. Datos de mercado descargados en fases futuras: NO se versionan (ver `.gitignore`); se versionan sus manifests/hashes/schemas.

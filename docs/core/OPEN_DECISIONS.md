@@ -25,7 +25,7 @@
 | O-05 | ¿Horizonte y tiempo disponible? | RESUELTA: ≈40 h/semana; producción condicionada a G9/G10 | D-19 |
 | O-19 | ¿Alcance del «ignora esto» histórico? | RESUELTA: solo descartaba aquella propuesta concreta | D-15 |
 
-### En G1 (ratificación del usuario, 2026-07-12; `docs/decisions/G1_RATIFICATION_TEMPLATE.md`)
+### En G1 (ratificación del usuario, 2026-07-12; evidencia histórica enlazada desde `DECISIONS.md`)
 
 | ID | Pregunta | Resolución | Registro |
 |---|---|---|---|
