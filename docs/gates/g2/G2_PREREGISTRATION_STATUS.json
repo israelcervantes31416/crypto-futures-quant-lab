@@ -7,7 +7,7 @@
   "ratified": false,
   "frozen": false,
   "g3_transition_authorized": false,
-  "document_path": "docs/preregistration/G2_PREREGISTRATION_TEMPLATE.md",
+  "document_path": "docs/gates/g2/G2_PREREGISTRATION_TEMPLATE.md",
   "hash_algorithm": "SHA-256",
   "hash_path": null,
   "hash_value": null,

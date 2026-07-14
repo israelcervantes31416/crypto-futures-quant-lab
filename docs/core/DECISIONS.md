@@ -1,5 +1,12 @@
 # Registro de decisiones cuantitativas y arquitectónicas
 
+**Estado:** ACTIVE_CANONICAL
+**Canónico para:** decisiones D-01…D-22 y su historial normativo
+**Autoridad:** ratificación humana; D-20/D-21/D-22 protegidas por el tag `g1-ratified`
+**Última revisión:** 2026-07-14
+**Sustituye:** `02_DECISIONS.md`
+**No contiene:** preguntas O-xx completas, estado operativo ni autorización implícita de gates
+
 **Versión:** post-G1 — G1 cerrado y ratificado
 **Fecha de corte:** 2026-07-13
 **Convención:** `RATIFICADA` significa estable dentro del alcance documental actual; no autoriza dinero real. `PROPUESTA` requiere resolución posterior. Las cifras del material histórico no se heredan por defecto.

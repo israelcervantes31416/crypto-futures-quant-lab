@@ -1,5 +1,12 @@
 # Decisiones abiertas que cambian el diseño
 
+**Estado:** ACTIVE_CANONICAL
+**Canónico para:** registro único de preguntas O-xx, autoridad y evidencia requerida
+**Autoridad:** usuario; los agentes no resuelven filas abiertas
+**Última revisión:** 2026-07-14
+**Sustituye:** `04_OPEN_DECISIONS.md`
+**No contiene:** desarrollo completo de alternativas ni decisiones D-xx
+
 **Versión:** Gate G1 cerrado y ratificado — 2026-07-13
 **Autoridad final:** usuario, como matemático aplicado.
 **Regla:** no se contestan por defecto ni mediante parámetros heredados. Las resueltas conservan su ID como historia y remiten al ADR que las registra.
@@ -32,21 +39,21 @@
 
 | ID | Pregunta bloqueante | Por qué cambia el diseño | Evidencia necesaria antes de ratificar |
 |---|---|---|---|
-| O-06 | ¿Qué familia se investigará primero (momentum/tendencia, breakout, reversión, funding/carry u otra)? | Cambia hipótesis nula, features, estadística, riesgos y benchmarks. | comparación de familias (`docs/research/MVP_STRATEGY_AND_FREQUENCY.md` §2); propuesta vigente: momentum L/S/F con funding como costo |
+| O-06 | ¿Qué familia se investigará primero (momentum/tendencia, breakout, reversión, funding/carry u otra)? | Cambia hipótesis nula, features, estadística, riesgos y benchmarks. | alternativas en `docs/gates/g2/G2_DECISION_PACKET.md`; ninguna elegida |
 | O-07 | ¿Cuál es la hipótesis económica o conductual, y qué observación la falsaría? | Evita que el backtest sea búsqueda retrospectiva de patrones. | preinscripción breve con hash (G2) y resultado mínimo relevante |
 | O-08 | ¿Universo elegible de contratos point-in-time (BTC solo, BTC+ETH, panel)? | Evita selection/survivorship bias; determina número real de ensayos. | regla ex ante sobre listados/delistings del venue ratificado (D-21) |
 | O-10 | ¿Qué benchmarks corresponden a las exposiciones (BTC buy-and-hold, cash, señal permanente)? | Un único benchmark oculta beta cripto, funding y estacionalidad. | descomposición de exposición; factores cripto como vara |
-| O-11 | ¿Qué función objetivo, métricas y umbrales de aceptación/rechazo? | Cambia selección de modelos y riesgo de sobreajuste. | alternativas comparadas (`MVP_STRATEGY_AND_FREQUENCY.md` §3); congeladas ANTES del test |
+| O-11 | ¿Qué función objetivo, métricas y umbrales de aceptación/rechazo? | Cambia selección de modelos y riesgo de sobreajuste. | alternativas en el paquete G2; deben congelarse antes de cualquier resultado |
 | O-12 | ¿Particiones temporales y control del test final bloqueado? | Un test reutilizado deja de ser confirmatorio. | cronología con embargo según solapamiento real; una sola apertura autorizada |
-| O-13 | ¿Presupuesto de ensayos (familias/variantes) antes de congelar protocolo? | DSR/PBO dependen del conjunto real de trials. | TrialRegistry (G4) y presupuesto explícito |
-| O-14 | ¿Modelo de costos calibrado y escenarios de estrés? | El desempeño bruto no informa viabilidad; el funding puede dominar. | `COST_MODEL_SPEC.md` calibrado a specs de perp lineal USDT del venue ratificado |
+| O-13 | ¿Presupuesto y taxonomía de ensayos antes de congelar protocolo? | DSR/PBO dependen del conjunto real de trials. | decisión completa en G2 y futuro TrialRegistry append-only; no es preliminar |
+| O-14 | ¿Modelo de costos calibrado y escenarios de estrés? | El desempeño bruto no informa viabilidad; el funding puede dominar. | `docs/specs/COST_AND_FUNDING_MODEL.md` y parámetros point-in-time ratificados en G2 |
 
 ## Gate G4+ — Riesgo y operación simulada
 
 | ID | Pregunta bloqueante | Por qué cambia el diseño | Evidencia necesaria antes de ratificar |
 |---|---|---|---|
 | O-15 | ¿Capital hipotético y unidades de exposición? | Afecta redondeo (min notional/step), margen y relevancia de costos. | specs del contrato ratificado; no implica autorización real |
-| O-16 | ¿Límites finales de riesgo, incluido apalancamiento numérico máximo? | Determina sizing, kill switches, distancia a liquidación y criterios de rechazo. | `LEVERAGE_AND_RISK_POLICY.md` + tolerancias explícitas del usuario |
+| O-16 | ¿Límites finales de riesgo, incluido apalancamiento numérico máximo? | Determina sizing, kill switches, distancia a liquidación y criterios de rechazo. | `docs/specs/RISK_POLICY.md` + tolerancias explícitas del usuario |
 | O-17 | ¿Qué fallos obligan a degradación, pausa o cierre simulado? | Define máquina de estados, reconciliación y resiliencia. | taxonomía de fallos y recovery objectives |
 
 ## Decisiones que no están abiertas
@@ -57,4 +64,4 @@
 
 ## Secuencia recomendada
 
-El paquete `docs/preregistration/G2_DECISION_PACKET.md` permite al usuario responder O-06/O-07/O-08/O-10…O-14. Solo después se completa, ratifica y hashea la plantilla; hasta entonces G2 no está abierto y G3 permanece bloqueado. O-15…O-17 se ratifican antes de diseñar testnet/shadow (G4+). No se congela ningún grid mientras O-06…O-14 sigan abiertas.
+El paquete `docs/gates/g2/G2_DECISION_PACKET.md` permite al usuario responder O-06/O-07/O-08/O-10…O-14. Todas deben resolverse y ratificarse en G2. Solo después se crea una copia versionada y se registra su hash externo; incluso entonces G3 permanece bloqueado hasta una autorización humana separada. O-15…O-17 se ratifican en G4+ antes de su uso. No se congela ningún grid mientras O-06…O-14 sigan abiertas.

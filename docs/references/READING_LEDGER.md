@@ -1,5 +1,12 @@
 # Ledger de lectura — cobertura REAL por fuente
 
+**Estado:** ACTIVE_CANONICAL
+**Canónico para:** grado real de lectura y uso permitido por fuente
+**Autoridad:** notas versionadas, manifests y verificación de procedencia
+**Última revisión:** 2026-07-14
+**Sustituye:** `docs/knowledge/READING_LEDGER.md`
+**No contiene:** bibliografía completa, decisiones ni afirmación de cobertura total
+
 **Actualizado:** 2026-07-13 (auditoría independiente post-G1) · **Regla:** ninguna fuente se declara leída más allá de lo registrado aquí. Estados: `COMPLETE_ARTICLE` · `RELEVANT_CHAPTERS_COMPLETE` · `DIRECTED_READING` · `PARTIAL` · `UNREADABLE` · `ACCESS_PENDING` · `VERIFIED_METADATA_ONLY`.
 
 ## 1. Lectura documentada con nota
@@ -54,4 +61,4 @@
 
 ## 4. Resultado de cobertura
 
-Se cerró la interrupción prioritaria de P1 y las notas solicitadas de Qin/BIS. Permanecen accesos P0 que bloquean gates posteriores y P2 no prioritarios; no impiden conservar este expediente, pero sí impiden afirmar cobertura bibliográfica total. Liu×2 ya no está `ACCESS_PENDING`. G2 **no está abierto ni listo todavía**: ver criterio completo en `G2_READINESS_BRIEF.md`.
+Se cerró la interrupción prioritaria de P1 y las notas solicitadas de Qin/BIS. Permanecen accesos P0 que bloquean gates posteriores y P2 no prioritarios; impiden afirmar cobertura bibliográfica total. Liu×2 ya no está `ACCESS_PENDING`. G2 está **listo para ratificación humana y NO ABIERTO**; el criterio completo vive en `../gates/g2/G2_READINESS.md`.
