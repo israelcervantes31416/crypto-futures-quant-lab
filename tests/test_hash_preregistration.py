@@ -25,7 +25,7 @@ def draft_state() -> dict[str, object]:
         "ratified": False,
         "frozen": False,
         "g3_transition_authorized": False,
-        "document_path": "docs/preregistration/G2_PREREGISTRATION_TEMPLATE.md",
+        "document_path": "docs/gates/g2/G2_PREREGISTRATION_TEMPLATE.md",
         "hash_algorithm": "SHA-256",
         "hash_path": None,
         "hash_value": None,
@@ -49,7 +49,7 @@ def ratified_state() -> dict[str, object]:
         ratified=True,
         preregistration_version="1.0-ratified",
         ratified_at="2026-07-14T12:00:00+00:00",
-        ratification_record_path="docs/decisions/G2_RATIFICATION_RECORD.md",
+        ratification_record_path="docs/gates/g2/G2_RATIFICATION_RECORD.md",
         unresolved_decisions=[],
     )
     return state
@@ -61,8 +61,8 @@ def frozen_state() -> dict[str, object]:
         status="G2_RATIFIED_AND_FROZEN",
         frozen=True,
         preregistration_version="1.0",
-        document_path="docs/preregistration/frozen/G2_PREREGISTRATION_v1.0.md",
-        hash_path="docs/preregistration/frozen/G2_PREREGISTRATION_v1.0.sha256",
+        document_path="docs/gates/g2/frozen/G2_PREREGISTRATION_v1.0.md",
+        hash_path="docs/gates/g2/frozen/G2_PREREGISTRATION_v1.0.sha256",
         hash_value="0" * 64,
         frozen_at="2026-07-14T12:05:00+00:00",
     )
@@ -75,7 +75,7 @@ def authorized_state() -> dict[str, object]:
         status="G2_CLOSED_G3_AUTHORIZED",
         g3_transition_authorized=True,
         g3_authorized_at="2026-07-14T13:00:00+00:00",
-        g3_authorization_record_path="docs/decisions/G3_TRANSITION_AUTHORIZATION.md",
+        g3_authorization_record_path="docs/gates/g3/G3_TRANSITION_AUTHORIZATION.md",
         g3_blocked=False,
         next_allowed_gate="G3",
     )
@@ -86,9 +86,9 @@ class HashPreregistrationTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
-        (self.root / "docs" / "preregistration").mkdir(parents=True)
-        self.source = "docs/preregistration/template.md"
-        self.manifest = "docs/preregistration/template.sha256"
+        (self.root / "docs" / "gates" / "g2").mkdir(parents=True)
+        self.source = "docs/gates/g2/template.md"
+        self.manifest = "docs/gates/g2/template.sha256"
         (self.root / self.source).write_bytes(b"line one\r\nline two\n")
 
     def tearDown(self) -> None:
@@ -141,7 +141,7 @@ class HashPreregistrationTests(unittest.TestCase):
         self.assertEqual(self.run_cli(["verify", self.manifest]), 1)
 
     def test_09_verification_rejects_noncanonical_path(self) -> None:
-        raw = "docs/preregistration/./template.md"
+        raw = "docs/gates/g2/./template.md"
         self.write_manifest(f"{'0' * 64}  {raw}\n".encode("ascii"))
         self.assertEqual(self.run_cli(["verify", self.manifest]), 1)
 
@@ -173,19 +173,19 @@ class HashPreregistrationTests(unittest.TestCase):
         self.assertEqual(self.run_cli(["verify", self.manifest]), 1)
 
     def test_15_verification_rejects_missing_target(self) -> None:
-        self.write_manifest(f"{'0' * 64}  docs/preregistration/missing.md\n".encode("ascii"))
+        self.write_manifest(f"{'0' * 64}  docs/gates/g2/missing.md\n".encode("ascii"))
         self.assertEqual(self.run_cli(["verify", self.manifest]), 1)
 
     def test_symlink_escape_is_rejected_when_supported(self) -> None:
         with tempfile.TemporaryDirectory() as outside_temp:
             outside = Path(outside_temp) / "outside.md"
             outside.write_bytes(b"outside")
-            link = self.root / "docs" / "preregistration" / "link.md"
+            link = self.root / "docs" / "gates" / "g2" / "link.md"
             try:
                 link.symlink_to(outside)
             except (OSError, NotImplementedError) as exc:
                 self.skipTest(f"symlinks unavailable: {exc}")
-            self.write_manifest(f"{'0' * 64}  docs/preregistration/link.md\n".encode("ascii"))
+            self.write_manifest(f"{'0' * 64}  docs/gates/g2/link.md\n".encode("ascii"))
             self.assertEqual(self.run_cli(["verify", self.manifest]), 1)
 
 

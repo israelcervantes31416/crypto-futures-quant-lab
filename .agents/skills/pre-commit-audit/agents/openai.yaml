@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pre-commit Audit"
+  short_description: "Audit gates, security, docs, and tests"
+  default_prompt: "Run the canonical pre-commit audit for this repository."

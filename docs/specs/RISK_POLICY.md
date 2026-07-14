@@ -72,3 +72,7 @@ Condiciones mínimas candidatas: checksum inválido, datos stale, specs vencidas
 ## Supuestos, limitaciones y decisiones abiertas
 
 O-15 capital; O-16 límites/sizing/leverage; O-17 taxonomía/recovery. Las medidas de riesgo no son límites hasta ratificación. Este documento no autoriza testnet ni producción.
+
+## Referencias
+
+Autoridad y abiertas: [`../core/DECISIONS.md`](../core/DECISIONS.md) y [`../core/OPEN_DECISIONS.md`](../core/OPEN_DECISIONS.md). Mecánica/evidencia: [`../theory/DOMAIN_MODEL.md`](../theory/DOMAIN_MODEL.md) y [`../theory/EVIDENCE_MAP.md`](../theory/EVIDENCE_MAP.md). Pruebas: [`TEST_STRATEGY.md`](TEST_STRATEGY.md).

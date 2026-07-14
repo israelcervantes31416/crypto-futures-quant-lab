@@ -1,0 +1,4 @@
+interface:
+  display_name: "Quant Research Change"
+  short_description: "Govern scientific and specification changes"
+  default_prompt: "Apply the canonical research change protocol to this task."

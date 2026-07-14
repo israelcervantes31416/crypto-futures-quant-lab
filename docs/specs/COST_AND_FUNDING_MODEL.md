@@ -79,3 +79,7 @@ Cada calibración registra venue, símbolo, account tier hipotético, URL, as-of
 ## Supuestos, limitaciones y decisiones abiertas
 
 O-14 ratifica parámetros y escenarios; O-15 capital afecta redondeo/capacidad; O-16 margen/riesgo. Liquidaciones/L2 históricos pueden faltar. Ninguna tarifa del expediente histórico es autoridad permanente.
+
+## Referencias
+
+Fuentes y nivel de lectura: [`../theory/EVIDENCE_MAP.md`](../theory/EVIDENCE_MAP.md); signos/mecánica: [`../theory/DOMAIN_MODEL.md`](../theory/DOMAIN_MODEL.md); autoridad D-06/D-20…D-22: [`../core/DECISIONS.md`](../core/DECISIONS.md); pruebas: [`TEST_STRATEGY.md`](TEST_STRATEGY.md).

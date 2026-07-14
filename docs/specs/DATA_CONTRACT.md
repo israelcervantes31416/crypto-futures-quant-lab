@@ -90,3 +90,7 @@ Antes de datos reales MUST existir fixtures sintéticos versionados: barras vál
 ## Supuestos, limitaciones y decisiones abiertas
 
 O-08 define universo; O-12 tiempo; O-14 escenarios/costos. Cobertura real se confirmará en G3. Liquidaciones y L2 históricos pueden faltar. Las specs del venue MUST revalidarse; ninguna cifra del legado se convierte aquí en constante.
+
+## Referencias
+
+Mecánica y evidencia: [`../theory/DOMAIN_MODEL.md`](../theory/DOMAIN_MODEL.md) y [`../theory/EVIDENCE_MAP.md`](../theory/EVIDENCE_MAP.md). Autoridad: D-04/D-21/D-22 en [`../core/DECISIONS.md`](../core/DECISIONS.md); verificación: [`TEST_STRATEGY.md`](TEST_STRATEGY.md).
