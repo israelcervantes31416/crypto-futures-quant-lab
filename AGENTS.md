@@ -12,7 +12,7 @@ Investigación previa a un sistema profesional de trading cuantitativo de **futu
 |---|---|
 | G0 (repo) | CERRADO — repo privado, `main`, tags `v1.2` y `g1-ratified` |
 | G1 (contrato/venue/datos/frecuencia) | **CERRADO Y RATIFICADO** (D-20/D-21/D-22; `docs/decisions/G1_RATIFICATION_TEMPLATE.md`) |
-| G2 (hipótesis/universo/protocolo) | **NO LISTO / NO ABIERTO** — ver `docs/knowledge/G2_READINESS_BRIEF.md` |
+| G2 (hipótesis/universo/protocolo) | **G2_READY_FOR_HUMAN_RATIFICATION / NO ABIERTO** — paquete sin ratificar ni congelar en `docs/preregistration/` |
 | G3–G8 | pendientes (`docs/roadmaps/ROADMAP.md`) |
 | G9/G10 (producción) | BLOQUEADOS: exigen mandato humano nuevo |
 

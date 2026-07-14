@@ -40,7 +40,7 @@
 
 | Exchange | MX derivados | Perps | Testnet/demo público | Datos masivos gratis | Maker/Taker base | Calidad API |
 |---|---|---|---|---|---|---|
-| Binance | técnico sí (UI es-MX operativa); lista formal de países prohibidos no renderizable sin sesión → `NO VERIFICADO` formal | sí (USDT-M/COIN-M) | sí (`demo-fapi.binance.com`) | **sí** (data.binance.vision) | 0.02%/0.05% | alta |
+| Binance | acceso autenticado del usuario desde México observado el 2026-07-13; no equivale a elegibilidad legal general y exige revalidación G7/G9 | sí (USDT-M/COIN-M) | sí (`demo-fapi.binance.com`) | **sí** (data.binance.vision) | cifras históricas; recalibrar O-14 desde fuente oficial/account tier | alta |
 | Bybit | sí (no listado en "Service Restricted Countries", Service Agreement §11.3 act. 2026-05) | sí (lineal, inverso) | sí (demo API `api-demo.bybit.com` + testnet aparte) | sí (public.bybit.com, ticks) | 0.02%/0.055% | alta |
 | OKX | **sí, verificación directa** (Risk & Compliance Disclosure: derivados restringidos solo AU/BR/KR/UK; ToS con entidad para México) | sí (lineal/inverso, dated, opciones) | sí (demo sobre la MISMA API con header `x-simulated-trading: 1`) | sí (portal historical-data: ticks 2021-09+, funding 2022-03+, L2 2023-03+) | 0.02%/0.05% | alta |
 | Kraken Futures | sí (MX ausente de la lista de no elegibles) | sí (multi-colateral, inversos, dated) | sí (`demo-futures.kraken.com`, API idéntica) | no portal masivo (API sí) | 0.02%/0.05% | media-alta |
@@ -52,7 +52,7 @@ Contexto regulatorio MX: reforma fintech en curso (2025–2026); los venues inte
 
 ### 2.2 Propuesta (decisión del usuario en O-18)
 
-- **Candidato principal: Binance** — único portal masivo de datos gratuitos confirmado (klines/trades/aggTrades de futuros; funding/metrics listados en el repo oficial), testnet de futuros documentado con API igual a la live, fees base 0.02/0.05, docs/SDKs maduros. **Tarea previa a ratificar:** confirmar formalmente la aceptación de México en su lista oficial (requiere sesión/soporte del usuario).
+- **Candidato principal: Binance** — portal masivo de datos gratuitos confirmado (klines/trades/aggTrades de futuros; funding/metrics listados en el repo oficial), testnet documentado y docs/SDKs maduros. El acceso práctico autenticado del usuario quedó evidenciado el 2026-07-13; no se interpreta como elegibilidad jurídica general. Fees, términos y acceso se revalidan point-in-time antes de calibrar O-14 y antes de G7/G9.
 - **Alterno: OKX** — la aceptación de México mejor verificada hoy en documento oficial; demo sobre la misma API productiva; portal histórico con ticks/funding/L2.
 - **Auditoría cruzada de datos: Bybit (public.bybit.com) y Deribit (API)**; Kraken Futures como demo de respaldo con API idéntica a producción.
 - **Descartado por ahora: Coinbase** (elegibilidad MX no verificada; sandbox institucional).

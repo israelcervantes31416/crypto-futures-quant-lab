@@ -2,7 +2,7 @@
 
 **Versión:** post-G1 — G0 y G1 cerrados (contrato, venue/datos y frecuencia ratificados); expediente consolidado para G2  
 **Fecha de corte:** 2026-07-13
-**Estado:** base documental consolidada, auditada (v1.1) y reconciliada con las decisiones humanas del 2026-07-12; diseño empírico concreto pendiente de ratificación por gates. Auditorías: `docs/audit/`. Due diligence de mercado: `docs/research/`.
+**Estado:** `G2_READY_FOR_HUMAN_RATIFICATION`, sin abrir G2: base documental reconciliada, evidencia autenticada sanitizada y preinscripción vacía verificable; diseño empírico concreto pendiente de decisión humana. Auditorías: `docs/audit/`. Due diligence: `docs/research/`.
 
 ## Objetivo
 
@@ -21,6 +21,8 @@
 [HECHO] Se auditaron los seis archivos iniciales, se preservaron en un respaldo con SHA-256 y se revisaron íntegramente ambos PDF. Se verificó la bibliografía núcleo, se descargaron únicamente copias legales o documentos oficiales, se documentaron las fuentes restringidas y se generaron notas operativas P0.
 
 [HECHO medio] La base teórica permite diseñar un protocolo, pero todavía no existe evidencia empírica propia que justifique mercado, estrategia, parámetros o expectativa de desempeño.
+
+[HECHO] La sesión autenticada del usuario mostró acceso práctico a Binance USDⓈ-M para investigación; la evidencia sanitizada está en `docs/evidence/BINANCE_USDM_AUTHENTICATED_ACCESS_2026-07-13.md`. No prueba elegibilidad legal general, no autoriza operaciones y no sustituye revalidaciones antes de G7/G9.
 
 ## Decisiones estables
 
@@ -72,4 +74,4 @@ El flujo previsto es: formular una hipótesis falsable; verificar disponibilidad
 
 ## Próximo gate
 
-[PENDIENTE DE RATIFICACIÓN] Próximo gate (G2, todavía no abierto): seleccionar una sola hipótesis candidata, universo point-in-time y protocolo falsable (O-06…O-14) cuando se cumpla el criterio de `docs/knowledge/G2_READINESS_BRIEF.md`. El roadmap completo está en `docs/roadmaps/ROADMAP.md`; ningún componente puede adelantarse a su gate.
+[PENDIENTE DE RATIFICACIÓN] Estado `G2_READY_FOR_HUMAN_RATIFICATION`, todavía no abierto: el usuario debe resolver O-06/O-07/O-08/O-10…O-14, completar y ratificar `docs/preregistration/G2_PREREGISTRATION_TEMPLATE.md` sin observar resultados y solo después congelar sus bytes con SHA-256. G3 permanece bloqueado. El roadmap está en `docs/roadmaps/ROADMAP.md`.

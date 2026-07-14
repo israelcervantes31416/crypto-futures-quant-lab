@@ -1,6 +1,6 @@
 # Brief de preparación para G2 — hipótesis, universo y protocolo
 
-**Actualizado:** 2026-07-13 (auditoría independiente post-G1) · **Propósito:** decir con honestidad si el expediente está listo para abrir G2 y qué falta. Complementa: `../audit/bibliography_manual/MANUAL_BIBLIOGRAPHY_G2_RECOMMENDATIONS.md` y `READING_LEDGER.md`.
+**Actualizado:** 2026-07-13 (paquete formal de preinscripción) · **Propósito:** distinguir preparación, ratificación humana y apertura de G2. Complementa: `../preregistration/README.md`, `../audit/bibliography_manual/MANUAL_BIBLIOGRAPHY_G2_RECOMMENDATIONS.md` y `READING_LEDGER.md`.
 
 ## 1. Qué sabemos (verificado)
 
@@ -8,7 +8,7 @@ Mecánica documentada del contrato ratificado (perp lineal USDT: funding, mark/i
 
 ## 2. Qué NO sabemos
 
-La hipótesis concreta y su condición de falsación (O-07); el universo point-in-time y su regla ex ante (O-08); la función objetivo y umbrales (O-11); particiones/embargo definitivos (O-12, bloqueado parcialmente por López de Prado P0); presupuesto de ensayos (O-13); calibración numérica de costos del venue al día de la preinscripción (O-14); elegibilidad formal Binance-MX (condición D-21).
+La hipótesis concreta y su condición de falsación (O-07); el universo point-in-time y su regla ex ante (O-08); la función objetivo y umbrales (O-11); particiones/embargo definitivos (O-12, bloqueado parcialmente por López de Prado P0); presupuesto de ensayos (O-13); calibración numérica de costos del venue al día de la preinscripción (O-14); elegibilidad jurídica general Binance-MX y permanencia futura del acceso (D-21 continúa condicionado).
 
 ## 3. Fuentes suficientes vs insuficientes
 
@@ -43,8 +43,8 @@ O-06 (familia), O-07 (hipótesis y falsación), O-08 (universo/regla), y al cier
 
 ## 9. Riesgos de abrir G2 demasiado pronto
 
-Convertir los resultados spot 2011/2014–2018 de Liu en expectativa actual → extrapolación indebida; definir O-12 fino sin López de Prado → embargo arbitrario; fijar O-11 mirando resultados → p-hacking; arrancar G3 sin verificación Binance-MX → posible cambio al fallback; llamar “funding carry” al basis con vencimiento de Schmeling → mecanismo equivocado.
+Convertir los resultados spot 2011/2014–2018 de Liu en expectativa actual → extrapolación indebida; definir O-12 fino sin López de Prado → embargo arbitrario; fijar O-11 mirando resultados → p-hacking; confundir acceso autenticado con elegibilidad legal general → falsa certeza; llamar “funding carry” al basis con vencimiento de Schmeling → mecanismo equivocado.
 
 ## 10. Criterio objetivo de "listo para G2"
 
-G2 puede abrirse cuando: (a) Liu×2 estén locales y con nota; (b) el usuario confirme Binance-MX o active explícitamente el fallback OKX; (c) exista una plantilla vacía de preinscripción con mecanismo de hash (hipótesis, falsación, universo, baselines y presupuesto inicial de trials); (d) validador PASS. **Estado actual: NO LISTO**: (a) está resuelto; (b) y (c) siguen pendientes; (d) se evalúa en cada commit. Los P0 de compra no bloquean abrir G2, pero sí pasos metodológicos posteriores según la tabla.
+Los prerrequisitos documentales están satisfechos: (a) Liu×2 tienen copia legal y nota; (b) existe evidencia sanitizada de acceso autenticado del usuario a Binance USDⓈ-M para investigación, manteniendo D-21 condicionado y fallback OKX; (c) existe plantilla vacía, paquete de decisión, JSON y CLI de hash probado; (d) el validador comprueba coherencia y ausencia de resultados. **Estado actual: G2_READY_FOR_HUMAN_RATIFICATION / NO ABIERTO.** Falta que el usuario resuelva O-06/O-07/O-08/O-10…O-14, ratifique la plantilla y después genere/verifique el hash final. Hasta entonces `ratified=false`, `frozen=false`, `next_allowed_gate=null` y G3 está bloqueado. Los P0 de compra no impiden esta ratificación, pero sí pasos posteriores según la tabla.

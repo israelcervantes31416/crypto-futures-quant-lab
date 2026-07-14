@@ -13,7 +13,7 @@ Fase de investigación previa a un sistema profesional de trading cuantitativo d
 
 El estado de ramas y remotos, incluido `origin/main`, se consulta en Git y no forma parte del estado canónico de este expediente.
 
-- **Ratificado:** D-01…D-07, D-14 (principios); D-15 clase de activo; D-17 México; D-18 presupuesto; D-19 dedicación/producción condicionada; **D-20 contrato, D-21 venue/datos (condición activa: verificación manual Binance-MX), D-22 frecuencia** — [docs/decisions/G1_RATIFICATION_TEMPLATE.md](docs/decisions/G1_RATIFICATION_TEMPLATE.md). Registro: [02_DECISIONS.md](02_DECISIONS.md).
+- **Ratificado:** D-01…D-07, D-14 (principios); D-15 clase de activo; D-17 México; D-18 presupuesto; D-19 dedicación/producción condicionada; **D-20 contrato, D-21 venue/datos condicionado (Binance con fallback OKX), D-22 frecuencia** — [docs/decisions/G1_RATIFICATION_TEMPLATE.md](docs/decisions/G1_RATIFICATION_TEMPLATE.md). El acceso autenticado para investigación quedó documentado sin sustituir futuras revalidaciones jurídicas/operativas. Registro: [02_DECISIONS.md](02_DECISIONS.md).
 - **Abierto (11 preguntas):** hipótesis y universo (O-06/O-07/O-08) y protocolo (O-10…O-14) — Gate G2; capital/límites/apalancamiento numérico (O-15/O-16) y fallos (O-17) — G4+. Registro: [04_OPEN_DECISIONS.md](04_OPEN_DECISIONS.md).
 - **Prohibido en esta fase:** bot, backtester completo, adapters, órdenes, testnet conectado, credenciales, rutas live, optimización de parámetros.
 
@@ -27,6 +27,8 @@ Trading/
 ├── docs/
 │   ├── audit/v1/ (auditoría Codex) · audit/v1_1/ (revisión Claude) · audit/v1_2/ (limpieza+validación)
 │   ├── architecture/ (SYSTEM_BLUEPRINT, LEVERAGE_AND_RISK_POLICY, COST_MODEL_SPEC, propuesta documental)
+│   ├── evidence/ (evidencia operativa sanitizada, sin capturas ni datos privados)
+│   ├── preregistration/ (plantilla G2, paquete de decisión y estado legible por máquina)
 │   ├── research/ (CRYPTO_FUTURES_DUE_DILIGENCE, MVP_STRATEGY_AND_FREQUENCY, propuestas v1.1)
 │   ├── roadmaps/ROADMAP.md (G0–G10) · handoffs/ · history/ (changelogs)
 │   └── source_material/ (2 PDF originales del usuario)
@@ -47,6 +49,8 @@ Trading/
 | Apalancamiento y riesgo | [docs/architecture/LEVERAGE_AND_RISK_POLICY.md](docs/architecture/LEVERAGE_AND_RISK_POLICY.md) |
 | Modelo de costos | [docs/architecture/COST_MODEL_SPEC.md](docs/architecture/COST_MODEL_SPEC.md) |
 | Roadmap por gates | [docs/roadmaps/ROADMAP.md](docs/roadmaps/ROADMAP.md) |
+| Preinscripción G2 y paquete de decisión | [docs/preregistration/README.md](docs/preregistration/README.md) |
+| Evidencia autenticada Binance USDⓈ-M | [docs/evidence/BINANCE_USDM_AUTHENTICATED_ACCESS_2026-07-13.md](docs/evidence/BINANCE_USDM_AUTHENTICATED_ACCESS_2026-07-13.md) |
 | Contexto para agentes | [AGENTS.md](AGENTS.md) |
 | Base de conocimiento (dossier, playbook, ledger de lectura, brief G2) | [docs/knowledge/](docs/knowledge/QUANT_CRYPTO_FUTURES_DOMAIN_DOSSIER.md) |
 | Política de redistribución bibliográfica | [bibliografia/REDISTRIBUTION_POLICY.md](bibliografia/REDISTRIBUTION_POLICY.md) |
@@ -69,4 +73,4 @@ python .\bibliografia\validate_research.py --mode local-full
 
 ## Próximo gate
 
-**G2 — NO LISTO / NO ABIERTO.** Hipótesis, universo y protocolo falsable (O-06/O-07/O-08). Criterio de apertura y pendientes: [docs/knowledge/G2_READINESS_BRIEF.md](docs/knowledge/G2_READINESS_BRIEF.md) — Liu×2 ya tiene copia legal y nota; siguen pendientes la verificación Binance-MX (condición D-21) y una plantilla de preinscripción aún inexistente. Roadmap completo: [docs/roadmaps/ROADMAP.md](docs/roadmaps/ROADMAP.md).
+**G2_READY_FOR_HUMAN_RATIFICATION / NO ABIERTO.** Existe evidencia autenticada sanitizada, plantilla vacía, paquete de decisión, estado JSON y mecanismo de hash probado. O-06/O-07/O-08/O-10…O-14 siguen sin resolver; no existe ratificación ni hash final y G3 está bloqueado. Ver [brief G2](docs/knowledge/G2_READINESS_BRIEF.md) y [paquete de preinscripción](docs/preregistration/README.md). Roadmap: [docs/roadmaps/ROADMAP.md](docs/roadmaps/ROADMAP.md).

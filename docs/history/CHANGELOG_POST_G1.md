@@ -1,5 +1,13 @@
 # Changelog — post-G1: auditoría bibliográfica fusionada y consolidación experta
 
+## 2026-07-13 · Paquete formal de preinscripción G2 listo para decisión humana
+
+- Se documentó, sin capturas ni datos privados, la observación autenticada del usuario sobre Binance USDⓈ-M. La evidencia confirma acceso práctico para investigación, no elegibilidad legal general ni autorización live; D-21 sigue condicionado con fallback OKX.
+- Se creó `docs/preregistration/` con plantilla formal sin resultados, paquete comparativo para O-06/O-07/O-08/O-10…O-14 y estado JSON `G2_READY_FOR_HUMAN_RATIFICATION` (`ratified=false`, `frozen=false`, G3 bloqueado).
+- Se añadió un CLI SHA-256 sobre bytes exactos y pruebas adversariales. El manifest final no se generó: requiere ratificación humana previa.
+- El validador conserva los controles post-G1 y añade esquema/consistencia de preinscripción, evidencia sanitizada, ausencia de resultados prematuros, verificación del hash cuando exista y hashes protectores de D-20/D-21/D-22.
+- G1 permanece cerrado y ratificado; G2 no fue abierto ni ratificado y no se implementó trading.
+
 ## 2026-07-13 · Reconciliación final y validador de dos modos
 
 - Se normalizó el estado como **G1 cerrado y ratificado** y se retiraron de los documentos canónicos los estados Git transitorios.

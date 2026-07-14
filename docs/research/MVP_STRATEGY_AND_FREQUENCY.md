@@ -61,3 +61,5 @@ Evaluación por criterios fijos; evidencia citada solo como motivación falsable
 | Multi-criterio preinscrito | umbrales simultáneos (p. ej. esperanza>0 con IC, DD<X, ES<Y, PBO<Z como diagnóstico) | evita optimizar un solo número | si se define DESPUÉS de ver resultados, es p-hacking |
 
 **Recomendación conceptual:** función de REPORTE multi-criterio preinscrita en G2 (no una sola cifra a optimizar), con DSR/PBO como diagnósticos de multiplicidad, drawdown y distancia a liquidación como restricciones, y la esperanza neta con intervalo como criterio primario de continuar/parar. El usuario ratifica en O-11.
+
+**Paquete de decisión vigente:** `../preregistration/G2_DECISION_PACKET.md` compara O-06/O-07/O-08/O-10…O-14 sin resolverlas. El estado es `G2_READY_FOR_HUMAN_RATIFICATION`; no hay estrategia ratificada ni G2 abierto.
