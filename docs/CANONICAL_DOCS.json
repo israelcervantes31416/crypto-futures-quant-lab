@@ -762,6 +762,18 @@
    "last_reviewed": "2026-07-15",
    "gate": "G4",
    "validation_ids": ["DOC-G4-007"]
+  },
+  {
+   "path": "docs/gates/g4/closures/G4_CLOSURE_2026-07-15.md",
+   "title": "G4 human closure record",
+   "canonical_for": "human authority and final audit evidence for formal G4 closure",
+   "status": "HUMAN_GATE_CLOSURE_RECORD",
+   "authority": "USER conditional closure act dated 2026-07-15",
+   "required_for_tasks": ["g4-closure", "gate-status"],
+   "supersedes": ["G4_READY_FOR_FINAL_AUDIT"],
+   "last_reviewed": "2026-07-15",
+   "gate": "G4",
+   "validation_ids": ["DOC-G4-008"]
   }
  ]
 }

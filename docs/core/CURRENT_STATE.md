@@ -13,7 +13,7 @@
 - G1: **CERRADO Y RATIFICADO**; D-20/D-21/D-22 son invariantes.
 - G2: **`G2_CLOSED_G3_AUTHORIZED`**. Cerrado, ratificado y congelado; v1.0 y su SHA-256 fueron verificados.
 - G3: **`G3_CLOSED_G4_BLOCKED`**. Cerrado tras auditoría final independiente y acto humano condicionado; evidencia en [`../gates/g3/closures/G3_CLOSURE_2026-07-15.md`](../gates/g3/closures/G3_CLOSURE_2026-07-15.md).
-- G4: **`G4_READY_FOR_FINAL_AUDIT`**. Implementación causal exclusivamente sintética completa; pendiente de auditoría final y cierre condicionado USER; sin evaluación de mercado.
+- G4: **`G4_CLOSED_G5_BLOCKED`**. Cerrado tras implementación causal sintética, tres suites, auditoría adversarial y registro USER condicionado; sin evaluación de mercado.
 - G5: **BLOQUEADO**. No hay autorización de señales, TSMOM sobre datos reales ni resultados económicos.
 
 ## Estado G2 vinculante
@@ -50,6 +50,14 @@ G4 MAY implementar y probar con fixtures sintéticos el reloj, eventos, sizing,
 allocation, riesgo, costos, funding, margen, liquidación, ejecución simulada,
 Ledger, posiciones, TrialRegistry, artefactos y orquestación mecánica. El estado
 legible por máquina es [`../gates/g4/G4_STATUS.json`](../gates/g4/G4_STATUS.json).
+
+## Cierre resultante de G4
+
+- 60 fixtures sintéticos y 12 golden; 249 pruebas en cada una de tres suites finales.
+- Perfil D-31/D-32/D-33 SHA-256 `05b9112f26e4ad075dca4433466a26f15b8af78b31fb91b8458e409341c73a20`.
+- Repo validator PASS; local-full PASS WITH WARNINGS solo por Hull histórico.
+- Registro USER: [`../gates/g4/closures/G4_CLOSURE_2026-07-15.md`](../gates/g4/closures/G4_CLOSURE_2026-07-15.md).
+- Resultado permitido: `MECHANICAL_FIXTURE_ONLY`; no se produjo evidencia de desempeño.
 
 ## Acciones prohibidas
 

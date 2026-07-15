@@ -7,10 +7,10 @@
 **Sustituye:** `04_OPEN_DECISIONS.md`
 **No contiene:** desarrollo completo de alternativas ni decisiones D-xx
 
-**Versión:** G2 cerrado/ratificado/frozen — G3 cerrado — G4 autorizado — 2026-07-15
+**Versión:** G2 cerrado/ratificado/frozen — G3 cerrado — G4 cerrado — 2026-07-15
 **Autoridad final:** usuario, como matemático aplicado.
 **Regla:** no se contestan por defecto ni mediante parámetros heredados. Las resueltas conservan su ID como historia y remiten al ADR que las registra.
-**Estado de transición:** **G4_READY_FOR_FINAL_AUDIT** — el acto USER de G4 resolvió O-15/O-16/O-17; G5 permanece bloqueado.
+**Estado de transición:** **G4_CLOSED_G5_BLOCKED** — O-15/O-16/O-17 están ratificadas y la mecánica sintética fue auditada; G5 permanece bloqueado.
 
 ## Resueltas
 

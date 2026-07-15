@@ -12,7 +12,7 @@ Laboratorio reproducible de investigación cuantitativa sobre futuros cripto en 
 | G1 | CERRADO Y RATIFICADO — D-20/D-21/D-22 |
 | G2 | `G2_CLOSED_G3_AUTHORIZED`; CERRADO, RATIFICADO Y CONGELADO en v1.0 |
 | G3 | `G3_CLOSED_G4_BLOCKED`; CERRADO tras auditoría final y acto USER |
-| G4 | `G4_READY_FOR_FINAL_AUDIT`; implementación mecánica sintética completa, cierre aún no registrado |
+| G4 | `G4_CLOSED_G5_BLOCKED`; CERRADO tras implementación sintética, auditoría final y acto USER |
 | G5–G8 | BLOQUEADOS o pendientes según roadmap; G5 no autorizado |
 | G9/G10 | BLOQUEADOS; requieren mandato humano nuevo |
 
@@ -82,4 +82,4 @@ Canon/manifest/enlaces actualizados; requisito enlazado a decisión/evidencia/pr
 
 ## Siguiente acción autorizada
 
-La única acción vigente es auditar/corregir/cerrar G4 bajo el acto USER ya registrado. G5 permanece bloqueado: no cargar datos reales en el motor, calcular señales, ejecutar la hipótesis/selection trial ni abrir validation/test final sin otro acto humano explícito.
+No hay transición técnica adicional autorizada. G5 permanece bloqueado: no cargar datos reales en el motor, calcular señales, ejecutar la hipótesis/selection trial ni abrir validation/test final sin otro acto humano explícito.

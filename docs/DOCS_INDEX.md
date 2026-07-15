@@ -53,6 +53,7 @@
 | `gates/g4/G4_VALIDATION_REPORT.md` | evidencia final G4 | suites/validator/auditoría | verificar cierre | resultados económicos | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
 | `gates/g4/G4_LIMITATIONS.md` | fronteras y claims prohibidos | gate USER | interpretar alcance | autorización G5 | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
 | `gates/g4/G4_STATUS.json` | estado G4 machine-readable | validador + acto USER | validar gate | narrativa | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g4/closures/G4_CLOSURE_2026-07-15.md` | auditoría y cierre humano G4 | USER + evidencia final | verificar cierre G4 | autorización G5 | ninguno | HUMAN_GATE_CLOSURE_RECORD | 2026-07-15 |
 | `evidence/BINANCE_USDM_AUTHENTICATED_ACCESS_2026-07-13.md` | evidencia limitada | atestación fechada | D-21/venue | elegibilidad jurídica | ninguno | ACTIVE_CANONICAL | 2026-07-14 |
 | `references/BIBLIOGRAPHY.md` | bibliografía anotada | references.bib | fuentes | cobertura total | 03_BIBLIOGRAPHY | ACTIVE_CANONICAL | 2026-07-14 |
 | `references/READING_LEDGER.md` | cobertura real | notas/manifests | atribución | bibliografía completa | ledger anterior | ACTIVE_CANONICAL | 2026-07-14 |
