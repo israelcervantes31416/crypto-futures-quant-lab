@@ -3,7 +3,7 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** secuencia, entradas, salidas y autoridad de gates G0–G10
 **Autoridad:** decisiones D-01…D-30 y actos humanos de cierre
-**Última revisión:** 2026-07-14
+**Última revisión:** 2026-07-15
 **Sustituye:** `docs/roadmaps/ROADMAP.md`
 **No contiene:** calendario comprometido, estado detallado ni parámetros científicos abiertos
 
@@ -17,7 +17,7 @@
 | G0 | Expediente y repositorio | usuario | **CERRADO** |
 | G1 | Contrato, venue/datos y frecuencia | usuario | **CERRADO Y RATIFICADO** (D-20/D-21/D-22) |
 | G2 | Hipótesis, universo y protocolo | usuario | **CERRADO, RATIFICADO Y CONGELADO** (D-23…D-30; v1.0) |
-| G3 | Datos verificados, contratos temporales y golden fixtures | autorización humana separada post-freeze | **AUTORIZADO / NO INICIADO** |
+| G3 | Datos verificados, contratos temporales y golden fixtures | autorización humana separada post-freeze | **CERRADO — `G3_CLOSED_G4_BLOCKED`** |
 | G4 | Backtester con costos/funding/liquidación verificado | autorización y auditoría adversarial | **BLOQUEADO** |
 | G5 | Baseline + hipótesis primaria evaluados | usuario | pendiente |
 | G6 | Multiplicidad/sensibilidad + test bloqueado de una apertura | usuario | pendiente |
@@ -46,11 +46,12 @@
 - **Salida:** protocolo científico cerrado; la transición read-only a G3 quedó autorizada por un acto humano posterior y separado.
 - **Riesgo:** definición vaga o discrecional se rechaza; G3 solo materializa cifras/fechas por reglas deterministas frozen.
 
-### G3 — Datos y fixtures (AUTORIZADO / NO INICIADO; primer código read-only)
+### G3 — Datos y fixtures (estado vinculante: `../gates/g3/G3_STATUS.json`; superficie: `../gates/g3/G3_README.md`)
 
 - **Precondición:** satisfecha por registro humano separado posterior al freeze.
 - **Entregables:** ingesta read-only según `../specs/DATA_CONTRACT.md`, manifests/checksums, schemas, snapshots de universo y golden datasets sintéticos.
 - **Pruebas:** completitud, duplicados, orden, UTC, huecos, linaje, idempotencia y causalidad.
+- **Salida:** auditoría final satisfactoria y cierre humano en `../gates/g3/closures/G3_CLOSURE_2026-07-15.md`; G4 continúa bloqueado.
 - **Prohibido:** órdenes, testnet, señales, selección por desempeño y modificación discrecional de G2.
 
 ### G4 — Backtester honesto
