@@ -1,13 +1,13 @@
 # G4 — Backtester causal mecánico
 
-**Estado:** ACTIVE_CANONICAL — `G4_READY_FOR_FINAL_AUDIT` mientras se ejecuta la auditoría
+**Estado:** ACTIVE_CANONICAL — `G4_CLOSED_G5_BLOCKED`
 **Canónico para:** routing, alcance y superficie documental G4
 **Autoridad:** autorización USER G4, D-31/D-32/D-33 y `G4_STATUS.json`
 **Última revisión:** 2026-07-15
 **Sustituye:** ninguna superficie G4 anterior
 **No contiene:** resultados de mercado, autorización G5 ni estrategia
 
-El cierre solo es válido cuando `G4_STATUS.json` declare `G4_CLOSED_G5_BLOCKED` y exista el registro USER en `closures/`.
+G4 está cerrado por el registro USER condicionado en [`closures/G4_CLOSURE_2026-07-15.md`](closures/G4_CLOSURE_2026-07-15.md). Este cierre no autoriza G5.
 
 G4 implementa y verifica mecánica sintética: reloj lógico, eventos causales, sizing, asignación, riesgo, ejecución simulada, posiciones, ledger, costos, funding, margen, liquidación, TrialRegistry y artefactos. Todos sus resultados llevan `MECHANICAL_FIXTURE_ONLY`.
 

@@ -11,7 +11,7 @@
 
 Los paquetes firmados de G1 se preservan exclusivamente como evidencia no operativa en [`../archive/history/g1/`](../archive/history/g1/G1_RATIFICATION_TEMPLATE.md). La autoridad normativa actual es este ADR y el baseline Git `g1-ratified`.
 
-**Versión:** G2 cerrado, ratificado y congelado — G3 cerrado — G4 implementado y listo para auditoría final
+**Versión:** G2 cerrado, ratificado y congelado — G3 cerrado — G4 cerrado — G5 bloqueado
 **Fecha de corte:** 2026-07-15
 **Convención:** `RATIFICADA` significa estable dentro del alcance documental actual; no autoriza dinero real. `PROPUESTA` requiere resolución posterior. Las cifras del material histórico no se heredan por defecto.
 
