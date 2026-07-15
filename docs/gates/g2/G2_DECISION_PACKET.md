@@ -7,7 +7,7 @@
 **Sustituye:** `docs/preregistration/G2_DECISION_PACKET.md` y propuestas G2 dispersas
 **No contiene:** resultados, datos, código de estrategia, hash de freeze ni autorización de G3
 
-**Estado:** protocolo ratificado · `G2_RATIFIED_PENDING_FREEZE` · copia candidata preparada · G3 bloqueado.
+**Estado:** protocolo ratificado y congelado · `G2_RATIFIED_AND_FROZEN` · v1.0 verificada · G3 bloqueado.
 
 ## Regla de lectura
 
@@ -170,4 +170,4 @@ El usuario emitió el texto siguiente sin haber observado resultados, backtests 
 
 ## Condición de salida
 
-Las ocho decisiones quedaron resueltas por D-23…D-30 y se preparó una copia versionada candidata. El freeze, la generación de su manifest SHA-256 y cualquier autorización de G3 son actos posteriores separados. Estado obligatorio ahora: `ratified=true`, `frozen=false`, `g3_transition_authorized=false`, `g3_blocked=true`, `next_allowed_gate=null`.
+Las ocho decisiones quedaron resueltas por D-23…D-30 y v1.0 fue congelada con manifest SHA-256 verificado. La autorización de G3 continúa siendo un acto posterior separado. Estado obligatorio ahora: `ratified=true`, `frozen=true`, `g3_transition_authorized=false`, `g3_blocked=true`, `next_allowed_gate=null`.

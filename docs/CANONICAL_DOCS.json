@@ -446,22 +446,24 @@
       ]
     },
     {
-      "path": "docs/gates/g2/G2_PREREGISTRATION_TEMPLATE.md",
-      "title": "G2 preregistration template",
-      "canonical_for": "ratified preregistration protocol editable until freeze",
-      "status": "ACTIVE_CANONICAL",
-      "authority": "User ratification",
+      "path": "docs/gates/g2/frozen/G2_PREREGISTRATION_v1.0.md",
+      "title": "Frozen G2 preregistration v1.0",
+      "canonical_for": "immutable ratified G2 preregistration protocol v1.0",
+      "status": "FROZEN_CANONICAL",
+      "authority": "User ratification, user freeze record, and SHA-256 manifest",
       "required_for_tasks": [
         "g2",
-        "human-decision"
+        "validation",
+        "gate"
       ],
       "supersedes": [
-        "prior G2 template"
+        "docs/gates/g2/G2_PREREGISTRATION_TEMPLATE.md",
+        "docs/gates/g2/candidate/G2_PREREGISTRATION_v1.0.md"
       ],
       "last_reviewed": "2026-07-14",
       "gate": "G2",
       "validation_ids": [
-        "G2-TEMPLATE-001"
+        "G2-FROZEN-001"
       ]
     },
     {
@@ -469,7 +471,7 @@
       "title": "G2 status",
       "canonical_for": "machine-readable G2 state",
       "status": "ACTIVE_CANONICAL",
-      "authority": "Schema 1.1 and human records",
+      "authority": "Schema 1.2 and human records",
       "required_for_tasks": [
         "g2",
         "validation",

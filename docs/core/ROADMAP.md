@@ -16,7 +16,7 @@
 |---|---|---|---|
 | G0 | Expediente y repositorio | usuario | **CERRADO** |
 | G1 | Contrato, venue/datos y frecuencia | usuario | **CERRADO Y RATIFICADO** (D-20/D-21/D-22) |
-| G2 | Hipótesis, universo y protocolo | usuario | **RATIFICADO / PENDIENTE DE FREEZE** (D-23…D-30) |
+| G2 | Hipótesis, universo y protocolo | usuario | **RATIFICADO Y CONGELADO** (D-23…D-30; v1.0) |
 | G3 | Datos verificados, contratos temporales y golden fixtures | autorización humana separada post-freeze | **BLOQUEADO** |
 | G4 | Backtester con costos/funding/liquidación verificado | auditoría adversarial | pendiente |
 | G5 | Baseline + hipótesis primaria evaluados | usuario | pendiente |
@@ -42,7 +42,7 @@
 
 - **Entradas:** paquete de decisión, teoría, evidencia y contratos canónicos.
 - **Entregables ratificados:** familia, hipótesis/falsación, universo point-in-time, benchmarks, métricas/umbrales, particiones/test bloqueado, presupuesto y taxonomía completa de trials, costos/escenarios (D-23…D-30).
-- **Freeze pendiente:** existe copia candidata versionada; el acto de freeze y el hash externo siguen separados. El manifest nunca se sobrescribe. O-13 no es preliminar.
+- **Freeze completado:** v1.0 inmutable con hash externo verificado. El manifest nunca se sobrescribe. O-13 no es preliminar.
 - **Salida:** protocolo científico cerrado; G3 sigue bloqueado hasta otro acto humano explícito.
 - **Riesgo:** definición vaga o discrecional se rechaza; G3 solo materializa cifras/fechas por reglas deterministas frozen.
 

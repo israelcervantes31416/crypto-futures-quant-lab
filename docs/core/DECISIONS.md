@@ -11,7 +11,7 @@
 
 Los paquetes firmados de G1 se preservan exclusivamente como evidencia no operativa en [`../archive/history/g1/`](../archive/history/g1/G1_RATIFICATION_TEMPLATE.md). La autoridad normativa actual es este ADR y el baseline Git `g1-ratified`.
 
-**Versión:** post-ratificación G2 — pendiente de freeze
+**Versión:** G2 ratificado y congelado — G3 aún bloqueado
 **Fecha de corte:** 2026-07-14
 **Convención:** `RATIFICADA` significa estable dentro del alcance documental actual; no autoriza dinero real. `PROPUESTA` requiere resolución posterior. Las cifras del material histórico no se heredan por defecto.
 
@@ -372,7 +372,7 @@ Los paquetes firmados de G1 se preservan exclusivamente como evidencia no operat
 
 ## D-23 — Familia primaria G2: TSMOM de precio
 
-- **Estado:** RATIFICADA; resuelve O-06; pendiente de freeze G2.
+- **Estado:** RATIFICADA; resuelve O-06; congelada en G2 v1.0.
 - **Fecha:** 2026-07-14 (acto registrado 2026-07-15T04:56:30Z).
 - **Problema:** G2 debía elegir una sola familia primaria antes de observar resultados y separar señal de costos contractuales.
 - **Alternativas:** TSMOM/seguimiento de tendencia; breakout; reversión; funding/carry; indicadores combinados; ML/DL; L2; sentiment; foundation models.
@@ -388,7 +388,7 @@ Los paquetes firmados de G1 se preservan exclusivamente como evidencia no operat
 
 ## D-24 — Hipótesis y falsación G2
 
-- **Estado:** RATIFICADA; resuelve O-07; pendiente de freeze G2.
+- **Estado:** RATIFICADA; resuelve O-07; congelada en G2 v1.0.
 - **Fecha:** 2026-07-14 (acto registrado 2026-07-15T04:56:30Z).
 - **Problema:** la hipótesis, el horizonte, la banda y la regla de falsación debían fijarse antes de medir desempeño.
 - **Alternativas:** horizontes o parámetros abiertos; señal binaria sin banda; múltiples objetivos; especificación única 90/30 con resultado trivalente.
@@ -404,7 +404,7 @@ Los paquetes firmados de G1 se preservan exclusivamente como evidencia no operat
 
 ## D-25 — Universo point-in-time G2
 
-- **Estado:** RATIFICADA; resuelve O-08; pendiente de freeze G2.
+- **Estado:** RATIFICADA; resuelve O-08; congelada en G2 v1.0.
 - **Fecha:** 2026-07-14 (acto registrado 2026-07-15T04:56:30Z).
 - **Problema:** un universo elegido retrospectivamente introduciría sesgo de selección y supervivencia.
 - **Alternativas:** BTCUSDT solo; BTCUSDT+ETHUSDT; panel amplio; selección dinámica por desempeño.
@@ -420,7 +420,7 @@ Los paquetes firmados de G1 se preservan exclusivamente como evidencia no operat
 
 ## D-26 — Benchmarks y controles G2
 
-- **Estado:** RATIFICADA; resuelve O-10; pendiente de freeze G2.
+- **Estado:** RATIFICADA; resuelve O-10; congelada en G2 v1.0.
 - **Fecha:** 2026-07-14 (acto registrado 2026-07-15T04:56:30Z).
 - **Problema:** la comparación debía controlar beta, asignación, banda y sincronización sin introducir variantes seleccionables.
 - **Alternativas:** solo cash; buy-and-hold único; equal-weight; conjunto cerrado con sizing y costos comparables.
@@ -436,7 +436,7 @@ Los paquetes firmados de G1 se preservan exclusivamente como evidencia no operat
 
 ## D-27 — Objetivo, bootstrap y clasificación G2
 
-- **Estado:** RATIFICADA; resuelve O-11; pendiente de freeze G2.
+- **Estado:** RATIFICADA; resuelve O-11; congelada en G2 v1.0.
 - **Fecha:** 2026-07-14 (acto registrado 2026-07-15T04:56:30Z).
 - **Problema:** G2 necesitaba fijar el estimando neto, la incertidumbre, la relevancia económica y los resultados posibles antes del test.
 - **Alternativas:** métricas múltiples sin jerarquía; media directa 4h; umbral solo estadístico; contrato único neto a 30 días con clasificación trivalente.
@@ -452,7 +452,7 @@ Los paquetes firmados de G1 se preservan exclusivamente como evidencia no operat
 
 ## D-28 — Partición temporal y test bloqueado G2
 
-- **Estado:** RATIFICADA; resuelve O-12; pendiente de freeze G2.
+- **Estado:** RATIFICADA; resuelve O-12; congelada en G2 v1.0.
 - **Fecha:** 2026-07-14 (acto registrado 2026-07-15T04:56:30Z).
 - **Problema:** reutilizar o inspeccionar el holdout destruiría su función confirmatoria.
 - **Alternativas:** random split; múltiples aperturas; partición cronológica sin control; 60/20/20 con test bloqueado y una apertura humana.
@@ -468,7 +468,7 @@ Los paquetes firmados de G1 se preservan exclusivamente como evidencia no operat
 
 ## D-29 — Presupuesto y taxonomía de ensayos G2
 
-- **Estado:** RATIFICADA; resuelve O-13; pendiente de freeze G2.
+- **Estado:** RATIFICADA; resuelve O-13; congelada en G2 v1.0.
 - **Fecha:** 2026-07-14 (acto registrado 2026-07-15T04:56:30Z).
 - **Problema:** la multiplicidad real no puede auditarse sin un presupuesto y un registro previo de cada intento.
 - **Alternativas:** trials no acotados; grid; varios candidatos; exactamente un trial de selección con robustez y controles no seleccionables.
@@ -484,7 +484,7 @@ Los paquetes firmados de G1 se preservan exclusivamente como evidencia no operat
 
 ## D-30 — Costos point-in-time y fallback conservador G2
 
-- **Estado:** RATIFICADA; resuelve O-14; pendiente de freeze G2.
+- **Estado:** RATIFICADA; resuelve O-14; congelada en G2 v1.0.
 - **Fecha:** 2026-07-14 (acto registrado 2026-07-15T04:56:30Z).
 - **Problema:** el desempeño bruto no informa viabilidad y una reconstrucción optimista de fees/funding/shortfall sesgaría el resultado.
 - **Alternativas:** costo cero; maker/rebates; tarifa actual aplicada al pasado; schedules mezclados; modelo point-in-time con un único fallback conservador.
@@ -500,7 +500,7 @@ Los paquetes firmados de G1 se preservan exclusivamente como evidencia no operat
 
 ## DECISIONES BLOQUEANTES PENDIENTES DEL USUARIO
 
-Solo se listan preguntas que modifican el diseño; el detalle y el orden están en `docs/core/OPEN_DECISIONS.md`. Resueltas en v1.2: D-15/D-17/D-18/D-19. Resueltas en G1: D-20/D-21/D-22. Resueltas por la ratificación G2, pendientes únicamente de freeze: D-23…D-30. Siguen pendientes para G4+ y como condición externa:
+Solo se listan preguntas que modifican el diseño; el detalle y el orden están en `docs/core/OPEN_DECISIONS.md`. Resueltas en v1.2: D-15/D-17/D-18/D-19. Resueltas en G1: D-20/D-21/D-22. Resueltas y congeladas en G2 v1.0: D-23…D-30. Siguen pendientes para G4+ y como condición externa:
 
 1. ¿Qué capital hipotético y límites de riesgo finales —incluido apalancamiento numérico— ratifica el usuario? (O-15/O-16)
 2. ¿Qué fallos exigen degradación o pausa en simulación/testnet? (O-17)

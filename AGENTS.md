@@ -10,7 +10,7 @@ Laboratorio reproducible de investigación cuantitativa sobre futuros cripto en 
 |---|---|
 | G0 | CERRADO |
 | G1 | CERRADO Y RATIFICADO — D-20/D-21/D-22 |
-| G2 | `G2_RATIFIED_PENDING_FREEZE`; D-23…D-30 ratificadas, sin freeze |
+| G2 | `G2_RATIFIED_AND_FROZEN`; D-23…D-30 ratificadas; freeze v1.0 verificado |
 | G3 | BLOQUEADO; freeze de G2 no lo autoriza |
 | G4–G8 | pendientes |
 | G9/G10 | BLOQUEADOS; requieren mandato humano nuevo |
@@ -29,7 +29,7 @@ Fuente única del estado: `docs/core/CURRENT_STATE.md` y `docs/gates/g2/G2_PRERE
 
 ## Prohibiciones
 
-MUST NOT: dinero real; live trading; endpoints/adapters de órdenes; testnet antes de G7; credenciales/secretos; datos de mercado antes de G3 autorizado; backtests antes de G4; resultados antes de G5; optimización/modelos entrenados; resolver O-xx abiertas; alterar D-23…D-30; crear frozen/manifest G2; autorizar gates; inventar fees/límites; versionar binarios privados; tocar `_*/`; force-push o merge automático.
+MUST NOT: dinero real; live trading; endpoints/adapters de órdenes; testnet antes de G7; credenciales/secretos; datos de mercado antes de G3 autorizado; backtests antes de G4; resultados antes de G5; optimización/modelos entrenados; resolver O-xx abiertas; alterar D-23…D-30; modificar o reemplazar el frozen/manifest G2; autorizar gates sin acto humano; inventar fees/límites; versionar binarios privados; tocar `_*/`; force-push o merge automático.
 
 ## Mapa mínimo
 
@@ -80,4 +80,4 @@ Canon/manifest/enlaces actualizados; requisito enlazado a decisión/evidencia/pr
 
 ## Siguiente acción autorizada
 
-Revisar la copia candidata y solicitar un acto humano separado de freeze. No generar hash, congelar ni implementar G3 sin esa autoridad. Tras el freeze, G3 seguirá bloqueado hasta otra autorización humana separada.
+Conservar el freeze v1.0 inmutable y registrar únicamente una autorización humana posterior y separada para G3. Hasta ese registro, G3 permanece bloqueado.

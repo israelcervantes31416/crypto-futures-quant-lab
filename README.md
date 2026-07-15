@@ -4,7 +4,7 @@ Investigación reproducible en Python sobre futuros de criptomonedas. No promete
 
 ## Estado
 
-G0 está cerrado y G1 está cerrado y ratificado mediante D-20/D-21/D-22. El protocolo G2 fue ratificado mediante D-23…D-30 y está pendiente de un acto separado de freeze. G3 permanece bloqueado y requiere autorización humana adicional incluso después de ese freeze.
+G0 está cerrado y G1 está cerrado y ratificado mediante D-20/D-21/D-22. El protocolo G2 fue ratificado mediante D-23…D-30 y congelado como v1.0 verificada (`G2_RATIFIED_AND_FROZEN`). G3 permanece bloqueado hasta registrar una autorización humana posterior y separada.
 
 Estado detallado: [CURRENT_STATE](docs/core/CURRENT_STATE.md). Paquete humano: [G2](docs/gates/g2/README.md).
 

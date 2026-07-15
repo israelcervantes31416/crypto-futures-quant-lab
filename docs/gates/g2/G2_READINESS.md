@@ -1,11 +1,11 @@
 # Brief de preparación para G2 — hipótesis, universo y protocolo
 
 **Estado:** ACTIVE_CANONICAL
-**Canónico para:** suficiencia documental y bloqueos entre ratificación G2, freeze y G3
+**Canónico para:** suficiencia documental y bloqueo entre freeze G2 y autorización G3
 **Autoridad:** evidencia, ledger y estado G2
 **Última revisión:** 2026-07-14
 **Sustituye:** `docs/knowledge/G2_READINESS_BRIEF.md`
-**No contiene:** resultados, freeze ni permiso para abrir G3
+**No contiene:** resultados ni permiso para abrir G3
 
 **Actualizado:** 2026-07-14. Distingue preparación, ratificación humana, freeze y autorización separada. Complementa: `README.md`, `../../references/READING_LEDGER.md` y `../../theory/EVIDENCE_MAP.md`.
 
@@ -53,6 +53,6 @@ O-06 (familia), O-07 (hipótesis y falsación), O-08 (universo/regla), O-10 (ben
 
 Convertir resultados de spot/futuros tradicionales en expectativa actual; tratar 90/30, 60/20/20 o percentiles como hechos empíricos en vez de elecciones ratificadas ex ante; baja potencia con pocos bloques; calibración L1/fees históricos insuficiente; impacto fuera de capacidad; embargo no validado en implementación; ocultar variantes pese a `N=1`; confundir acceso autenticado con elegibilidad jurídica; o llamar funding al basis dated. Cualquiera puede producir resultado negativo/inconcluso y ninguno autoriza ajustar la especificación post hoc.
 
-## 10. Estado posterior a la ratificación
+## 10. Estado posterior al freeze
 
-Los prerrequisitos documentales están satisfechos: (a) evidencia y límites están trazados; (b) D-21 conserva condición Binance/fallback OKX; (c) D-23…D-30 registran la ratificación y existe una copia candidata versionada; (d) el material local nuevo fue auditado sin promoverlo a canon; (e) el validador comprueba coherencia y ausencia de resultados. **Estado actual: G2_RATIFIED_PENDING_FREEZE.** Ratificar y congelar son actos distintos; el digest se guardará fuera de una copia frozen y el manifest nunca se sobrescribe. Incluso tras el freeze, G3 solo puede autorizarse mediante otro registro humano explícito. Estado real: `ratified=true`, `frozen=false`, `g3_transition_authorized=false`, `next_allowed_gate=null`; G3 bloqueado.
+Los prerrequisitos documentales están satisfechos: (a) evidencia y límites están trazados; (b) D-21 conserva condición Binance/fallback OKX; (c) D-23…D-30 registran la ratificación y v1.0 quedó frozen con digest externo verificado; (d) el material local nuevo fue auditado sin promoverlo a canon; (e) el validador comprueba coherencia y ausencia de resultados. **Estado actual: G2_RATIFIED_AND_FROZEN.** Ratificar, congelar y autorizar G3 son actos distintos. G3 solo puede autorizarse mediante un registro humano posterior explícito. Estado real: `ratified=true`, `frozen=true`, `g3_transition_authorized=false`, `next_allowed_gate=null`; G3 bloqueado.

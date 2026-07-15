@@ -17,7 +17,7 @@ import validate_research as validator  # noqa: E402
 
 def draft_state() -> dict[str, object]:
     return {
-        "schema_version": "1.1",
+        "schema_version": "1.2",
         "gate": "G2",
         "preregistration_id": "G2-CRYPTO-PERP-MVP",
         "preregistration_version": "0.1-draft",
@@ -29,16 +29,25 @@ def draft_state() -> dict[str, object]:
         "hash_algorithm": "SHA-256",
         "hash_path": None,
         "hash_value": None,
+        "freeze_version": None,
         "created_at": "2026-07-13",
         "ratified_at": None,
         "frozen_at": None,
         "g3_authorized_at": None,
         "ratification_authority": "USER",
         "ratification_record_path": None,
+        "freeze_record_path": None,
         "g3_authorization_record_path": None,
         "unresolved_decisions": list(validator.G2_UNRESOLVED),
         "next_allowed_gate": None,
         "g3_blocked": True,
+        "results_present": False,
+        "backtests_authorized": False,
+        "signals_authorized": False,
+        "test_final_locked": True,
+        "testnet_authorized": False,
+        "live_authorized": False,
+        "real_money_authorized": False,
     }
 
 
@@ -64,7 +73,9 @@ def frozen_state() -> dict[str, object]:
         document_path="docs/gates/g2/frozen/G2_PREREGISTRATION_v1.0.md",
         hash_path="docs/gates/g2/frozen/G2_PREREGISTRATION_v1.0.sha256",
         hash_value="0" * 64,
+        freeze_version="1.0",
         frozen_at="2026-07-14T12:05:00+00:00",
+        freeze_record_path="docs/gates/g2/freezes/G2_FREEZE_2026-07-14.md",
     )
     return state
 
