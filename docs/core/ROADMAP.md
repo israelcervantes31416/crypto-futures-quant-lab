@@ -2,7 +2,7 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** secuencia, entradas, salidas y autoridad de gates G0–G10
-**Autoridad:** decisiones D-01…D-22 y actos humanos de cierre
+**Autoridad:** decisiones D-01…D-30 y actos humanos de cierre
 **Última revisión:** 2026-07-14
 **Sustituye:** `docs/roadmaps/ROADMAP.md`
 **No contiene:** calendario comprometido, estado detallado ni parámetros científicos abiertos
@@ -16,7 +16,7 @@
 |---|---|---|---|
 | G0 | Expediente y repositorio | usuario | **CERRADO** |
 | G1 | Contrato, venue/datos y frecuencia | usuario | **CERRADO Y RATIFICADO** (D-20/D-21/D-22) |
-| G2 | Hipótesis, universo y protocolo | usuario | **READY_FOR_HUMAN_RATIFICATION / NO ABIERTO** |
+| G2 | Hipótesis, universo y protocolo | usuario | **RATIFICADO / PENDIENTE DE FREEZE** (D-23…D-30) |
 | G3 | Datos verificados, contratos temporales y golden fixtures | autorización humana separada post-freeze | **BLOQUEADO** |
 | G4 | Backtester con costos/funding/liquidación verificado | auditoría adversarial | pendiente |
 | G5 | Baseline + hipótesis primaria evaluados | usuario | pendiente |
@@ -41,8 +41,8 @@
 ### G2 — Hipótesis, universo y protocolo (O-06/O-07/O-08/O-10/O-11/O-12/O-13/O-14)
 
 - **Entradas:** paquete de decisión, teoría, evidencia y contratos canónicos.
-- **Entregables:** familia, hipótesis/falsación, universo point-in-time, benchmarks, métricas/umbrales, particiones/test bloqueado, presupuesto y taxonomía completa de trials, costos/escenarios; todos ratificados en G2 antes de resultados.
-- **Freeze:** tras ratificación se crea una copia versionada y hash externo. El manifest nunca se sobrescribe. O-13 no es preliminar.
+- **Entregables ratificados:** familia, hipótesis/falsación, universo point-in-time, benchmarks, métricas/umbrales, particiones/test bloqueado, presupuesto y taxonomía completa de trials, costos/escenarios (D-23…D-30).
+- **Freeze pendiente:** existe copia candidata versionada; el acto de freeze y el hash externo siguen separados. El manifest nunca se sobrescribe. O-13 no es preliminar.
 - **Salida:** protocolo científico cerrado; G3 sigue bloqueado hasta otro acto humano explícito.
 - **Riesgo:** definición vaga o discrecional se rechaza; G3 solo materializa cifras/fechas por reglas deterministas frozen.
 

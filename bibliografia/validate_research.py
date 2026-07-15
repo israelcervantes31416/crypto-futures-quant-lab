@@ -986,7 +986,7 @@ def check_structure_and_decisions(results: Results, tracked: set[str]) -> tuple[
         "Consecuencias", "Riesgos", "Condición de reversión", "Impacto arquitectónico",
         "Pruebas necesarias", "Ratificación requerida",
     ]
-    results.check(len(blocks) == 22, f"expected 22 ADR, found {len(blocks)}")
+    results.check(len(blocks) == 30, f"expected 30 ADR, found {len(blocks)}")
     for block in blocks:
         match = re.search(r"D-\d+", block)
         decision = match.group(0) if match else "unknown ADR"
@@ -1018,7 +1018,7 @@ def check_structure_and_decisions(results: Results, tracked: set[str]) -> tuple[
     results.check(len(rows) == 20, f"expected 20 open-decision rows, found {len(rows)}")
     results.check(len(set(rows)) == len(rows), "duplicate open decision IDs")
     resolved = len(re.findall(r"(?m)^\|\s*O-\d+\s*\|[^|]*\|\s*RESUELTA", open_doc))
-    results.check(resolved >= 9, f"expected >=9 resolved decisions, found {resolved}")
+    results.check(resolved == 17, f"expected 17 resolved decisions, found {resolved}")
     return len(blocks), len(rows), resolved
 
 
@@ -1116,12 +1116,12 @@ def check_post_g1_language(results: Results, tracked: set[str]) -> None:
     brief = read_text(ROOT / "docs" / "gates" / "g2" / "G2_READINESS.md")
     state = read_text(ROOT / "docs" / "core" / "CURRENT_STATE.md")
     results.check(
-        "listo para ratificación humana" in readme and "G3 permanece bloqueado" in readme,
-        "README must mark G2 ready for human ratification but not open",
+        "protocolo G2 fue ratificado" in readme and "G3 permanece bloqueado" in readme,
+        "README must mark G2 ratified pending freeze with G3 blocked",
     )
     results.check(
-        "Estado actual: G2_READY_FOR_HUMAN_RATIFICATION" in brief,
-        "G2 brief must mark readiness for human ratification",
+        "Estado actual: G2_RATIFIED_PENDING_FREEZE" in brief,
+        "G2 brief must mark ratified pending freeze",
     )
     for rel, text in (("AGENTS.md", agents), ("docs/core/CURRENT_STATE.md", state)):
         results.check(
@@ -1129,7 +1129,10 @@ def check_post_g1_language(results: Results, tracked: set[str]) -> None:
             f"missing G1 closed/ratified marker in {rel}",
         )
     for decision in G2_UNRESOLVED:
-        results.check(decision in state and decision in brief, f"G2 blocker missing from current state/readiness: {decision}")
+        results.check(decision in state and decision in brief, f"resolved G2 decision missing from current state/readiness: {decision}")
+    decisions = read_text(ROOT / "docs" / "core" / "DECISIONS.md")
+    for number in range(23, 31):
+        results.check(f"## D-{number}" in decisions, f"ratified G2 ADR missing: D-{number}")
 
 
 def validate_g2_protocol_contract(packet: str, template: str) -> list[str]:
@@ -1200,6 +1203,7 @@ def check_preregistration(results: Results, tracked: set[str]) -> None:
     status_rel = "docs/gates/g2/G2_PREREGISTRATION_STATUS.json"
     template_rel = "docs/gates/g2/G2_PREREGISTRATION_TEMPLATE.md"
     packet_rel = "docs/gates/g2/G2_DECISION_PACKET.md"
+    candidate_rel = "docs/gates/g2/candidate/G2_PREREGISTRATION_v1.0.md"
     evidence_rel = "docs/evidence/BINANCE_USDM_AUTHENTICATED_ACCESS_2026-07-13.md"
     for rel in (status_rel, template_rel, packet_rel, evidence_rel):
         results.check(rel in tracked and (ROOT / rel).is_file(), f"missing/untracked G2 artifact: {rel}")
@@ -1226,6 +1230,28 @@ def check_preregistration(results: Results, tracked: set[str]) -> None:
         obsolete_manifest not in tracked and not (ROOT / obsolete_manifest).exists(),
         "unversioned preregistration manifest is prohibited",
     )
+    if ratified and not frozen:
+        record_rel = status.get("ratification_record_path")
+        results.check(candidate_rel in tracked and (ROOT / candidate_rel).is_file(), f"ratified G2 candidate missing/untracked: {candidate_rel}")
+        results.check(
+            not any(rel.startswith("docs/gates/g2/frozen/") for rel in tracked),
+            "frozen G2 artifact tracked before freeze authorization",
+        )
+        if isinstance(record_rel, str) and (ROOT / record_rel).is_file():
+            record = read_text(ROOT / record_rel)
+            for marker in (
+                "Ratifico, sin haber observado resultados, backtests ni señales",
+                "Autorizo registrar estas ocho decisiones y preparar una copia versionada para freeze",
+                "Esta ratificación no congela por sí sola el documento",
+                "no autoriza G3",
+            ):
+                results.check(marker in record, f"G2 ratification record missing declaration marker: {marker}")
+        if (ROOT / candidate_rel).is_file():
+            candidate = read_text(ROOT / candidate_rel)
+            results.check("**Estado:** CANDIDATE_FOR_FREEZE" in candidate, "G2 versioned candidate lacks candidate state")
+            results.check("**Versión candidata:** 1.0" in candidate, "G2 versioned candidate lacks version 1.0")
+            results.check("RESULTS_PRESENT: false" in candidate, "G2 versioned candidate must state no results")
+            results.check("G3_BLOCKED: true" in candidate, "G2 versioned candidate must keep G3 blocked")
     if frozen:
         document_rel = status.get("document_path")
         hash_rel = status.get("hash_path")
@@ -1252,11 +1278,15 @@ def check_preregistration(results: Results, tracked: set[str]) -> None:
         version = status.get("preregistration_version")
         if isinstance(version, str):
             results.check(f"**Versión:** {version}" in template, "G2 template/status version mismatch")
-        results.check("PREREGISTRATION_STATE: DRAFT_UNRATIFIED" in template if not ratified else True, "draft template marker missing")
+        expected_marker = "PREREGISTRATION_STATE: RATIFIED_PENDING_FREEZE" if ratified else "PREREGISTRATION_STATE: DRAFT_UNRATIFIED"
+        results.check(expected_marker in template, f"G2 template state marker missing: {expected_marker}")
         results.check("RESULTS_PRESENT: false" in template, "template must explicitly state no results")
         results.check("G3_BLOCKED: true" in template, "editable template must keep G3 blocked")
         results.check("NOT_AVAILABLE_NO_EXPERIMENT_RUN" in template, "template conclusion must remain unavailable")
-        results.check("PENDING_HUMAN_RATIFICATION" in template if not ratified else True, "draft template lacks human placeholders")
+        results.check(
+            "PENDING_HUMAN_RATIFICATION" not in template if ratified else "PENDING_HUMAN_RATIFICATION" in template,
+            "G2 template human-ratification markers contradict status",
+        )
         required_template_fields = (
             "**Gate:**", "**Fecha de ratificación:**", "**Autor de preparación:**",
             "**Regla de inclusión ex ante:**", "**Regla de exclusión ex ante:**",
@@ -1306,11 +1336,19 @@ def check_preregistration(results: Results, tracked: set[str]) -> None:
                     "**Consecuencias para módulos/pruebas:**", "**Estado:**",
                 ):
                     results.check(label in match.group(0), f"{decision} decision packet missing {label}")
-        results.check(packet.count("PENDING_HUMAN_RATIFICATION") >= len(G2_UNRESOLVED), "decision packet may imply premature resolution")
+        if ratified:
+            results.check("PENDING_HUMAN_RATIFICATION" not in packet, "ratified decision packet retains pending markers")
+            results.check(packet.count("RATIFIED_BY_USER") >= len(G2_UNRESOLVED), "ratified decision packet lacks resolved markers")
+        else:
+            results.check(packet.count("PENDING_HUMAN_RATIFICATION") >= len(G2_UNRESOLVED), "decision packet may imply premature resolution")
         if (ROOT / template_rel).is_file():
             template = read_text(ROOT / template_rel)
             for message in validate_g2_protocol_contract(packet, template):
                 results.failures.append(f"G2 protocol: {message}")
+            if ratified and not frozen and (ROOT / candidate_rel).is_file():
+                candidate = read_text(ROOT / candidate_rel)
+                for message in validate_g2_protocol_contract(packet, candidate):
+                    results.failures.append(f"G2 candidate protocol: {message}")
 
     if (ROOT / evidence_rel).is_file():
         evidence = read_text(ROOT / evidence_rel)

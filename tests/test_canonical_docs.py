@@ -127,15 +127,28 @@ class DocumentationPolicyTests(unittest.TestCase):
 
 
 class GateAndSkillTests(unittest.TestCase):
-    def test_current_g2_remains_unratified_and_blocked(self) -> None:
+    def test_current_g2_is_ratified_pending_freeze_and_blocked(self) -> None:
         state = json.loads((ROOT / "docs" / "gates" / "g2" / "G2_PREREGISTRATION_STATUS.json").read_text(encoding="utf-8"))
-        self.assertEqual(state["status"], "G2_READY_FOR_HUMAN_RATIFICATION")
+        self.assertEqual(state["status"], "G2_RATIFIED_PENDING_FREEZE")
         self.assertEqual(state["preregistration_version"], "0.3-draft")
-        self.assertIs(state["ratified"], False)
+        self.assertIs(state["ratified"], True)
         self.assertIs(state["frozen"], False)
         self.assertIs(state["g3_transition_authorized"], False)
         self.assertIs(state["g3_blocked"], True)
+        self.assertEqual(state["unresolved_decisions"], [])
+        self.assertEqual(
+            state["ratification_record_path"],
+            "docs/gates/g2/ratifications/G2_RATIFICATION_2026-07-15.md",
+        )
         self.assertIsNone(state["next_allowed_gate"])
+
+    def test_ratification_record_and_candidate_exist_without_freeze(self) -> None:
+        record = ROOT / "docs" / "gates" / "g2" / "ratifications" / "G2_RATIFICATION_2026-07-15.md"
+        candidate = ROOT / "docs" / "gates" / "g2" / "candidate" / "G2_PREREGISTRATION_v1.0.md"
+        self.assertTrue(record.is_file())
+        self.assertTrue(candidate.is_file())
+        self.assertIn("CANDIDATE_FOR_FREEZE", candidate.read_text(encoding="utf-8"))
+        self.assertFalse((ROOT / "docs" / "gates" / "g2" / "frozen").exists())
 
     def test_incoherent_g2_is_rejected(self) -> None:
         state = json.loads((ROOT / "docs" / "gates" / "g2" / "G2_PREREGISTRATION_STATUS.json").read_text(encoding="utf-8"))

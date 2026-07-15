@@ -24,22 +24,22 @@
 |---|---|---|---|---|---|---|---|
 | `core/PROJECT_CHARTER.md` | propósito/alcance | D-01…D-20 | alcance/éxito | estado fino | resumen ejecutivo | ACTIVE_CANONICAL | 2026-07-14 |
 | `core/CURRENT_STATE.md` | estado operativo único | JSON G2 + ADR | gate/acción actual | teoría | estados/handoffs | ACTIVE_CANONICAL | 2026-07-14 |
-| `core/DECISIONS.md` | ADR D-01…D-22 | usuario/tag G1 | cambio normativo | O-xx completas | 02_DECISIONS | ACTIVE_CANONICAL | 2026-07-14 |
+| `core/DECISIONS.md` | ADR D-01…D-30 | usuario/tag G1/registro G2 | cambio normativo | O-xx completas | 02_DECISIONS | ACTIVE_CANONICAL | 2026-07-14 |
 | `core/OPEN_DECISIONS.md` | registro O-xx | usuario | bloqueos/autoridad | propuestas completas | 04_OPEN_DECISIONS | ACTIVE_CANONICAL | 2026-07-14 |
 | `core/ROADMAP.md` | gates G0–G10 | ADR/usuario | secuencia | calendario comprometido | roadmap v1.2 | ACTIVE_CANONICAL | 2026-07-14 |
 | `theory/DOMAIN_MODEL.md` | mecánica de perpetuos | fuentes+D-20…22 | datos/backtest/riesgo | fees permanentes | dossier/due diligence | ACTIVE_CANONICAL | 2026-07-14 |
-| `theory/RESEARCH_METHODS.md` | método estadístico | D-01…07/14 | hipótesis/validación | protocolo elegido | playbook | ACTIVE_CANONICAL | 2026-07-14 |
+| `theory/RESEARCH_METHODS.md` | método estadístico | D-01…07/D-14/D-23…30 | hipótesis/validación | protocolo íntegro | playbook | ACTIVE_CANONICAL | 2026-07-14 |
 | `theory/EVIDENCE_MAP.md` | fuente→requisito/prueba | ledger/notas | justificar afirmación | bibliografía completa | 05_TRACEABILITY | ACTIVE_CANONICAL | 2026-07-14 |
 | `specs/SYSTEM_ARCHITECTURE.md` | módulos/dependencias | D-03/04/07/12 | diseño futuro | endpoints live | blueprint | ACTIVE_CANONICAL | 2026-07-14 |
 | `specs/DATA_CONTRACT.md` | schema/tiempo/linaje | D-04/21/22 | G3 futuro | descargas | reglas dispersas | ACTIVE_CANONICAL | 2026-07-14 |
 | `specs/BACKTEST_CONTRACT.md` | semántica motor | D-03…07/12 | G4 futuro | implementación/resultados | reglas dispersas | ACTIVE_CANONICAL | 2026-07-14 |
-| `specs/COST_AND_FUNDING_MODEL.md` | fricciones/signos | D-06/20…22 | costos/backtest | tarifas vigentes | COST_MODEL_SPEC | ACTIVE_CANONICAL | 2026-07-14 |
+| `specs/COST_AND_FUNDING_MODEL.md` | fricciones/signos | D-06/20…22/D-30 | costos/backtest | tarifas vigentes | COST_MODEL_SPEC | ACTIVE_CANONICAL | 2026-07-14 |
 | `specs/RISK_POLICY.md` | sizing/límites/pausa | D-02/03/07/20 | riesgo | valores O-15…17 | leverage policy | ACTIVE_CANONICAL | 2026-07-14 |
 | `specs/TEST_STRATEGY.md` | verificación por gate | requisitos specs | pruebas/review | código de tests | pruebas dispersas | ACTIVE_CANONICAL | 2026-07-14 |
-| `gates/g2/README.md` | proceso G2 | state machine | cualquier tarea G2 | decisiones resueltas | prereg README | ACTIVE_CANONICAL | 2026-07-14 |
-| `gates/g2/G2_READINESS.md` | preparación/bloqueos | evidencia+ledger | decisión humana G2 | ratificación | readiness brief | ACTIVE_CANONICAL | 2026-07-14 |
-| `gates/g2/G2_DECISION_PACKET.md` | alternativas O-06…14 | usuario | decidir G2 | selección | paquete anterior | ACTIVE_CANONICAL | 2026-07-14 |
-| `gates/g2/G2_PREREGISTRATION_TEMPLATE.md` | plantilla editable | usuario futuro | ratificación | hash/resultados | template anterior | ACTIVE_CANONICAL | 2026-07-14 |
+| `gates/g2/README.md` | proceso G2 | state machine | cualquier tarea G2 | freeze/autorización G3 | prereg README | ACTIVE_CANONICAL | 2026-07-14 |
+| `gates/g2/G2_READINESS.md` | preparación/bloqueos | evidencia+ledger+D-23…30 | freeze G2 | resultados | readiness brief | ACTIVE_CANONICAL | 2026-07-14 |
+| `gates/g2/G2_DECISION_PACKET.md` | alternativas y protocolo O-06…14 | usuario | auditar ratificación G2 | freeze | paquete anterior | ACTIVE_CANONICAL | 2026-07-14 |
+| `gates/g2/G2_PREREGISTRATION_TEMPLATE.md` | protocolo ratificado editable | usuario/registro G2 | freeze | hash/resultados | template anterior | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_PREREGISTRATION_STATUS.json` | estado machine-readable | schema 1.1 | validar gate | narrativa | JSON anterior | ACTIVE_CANONICAL | 2026-07-14 |
 | `evidence/BINANCE_USDM_AUTHENTICATED_ACCESS_2026-07-13.md` | evidencia limitada | atestación fechada | D-21/venue | elegibilidad jurídica | ninguno | ACTIVE_CANONICAL | 2026-07-14 |
 | `references/BIBLIOGRAPHY.md` | bibliografía anotada | references.bib | fuentes | cobertura total | 03_BIBLIOGRAPHY | ACTIVE_CANONICAL | 2026-07-14 |
