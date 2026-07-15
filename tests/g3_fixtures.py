@@ -99,10 +99,14 @@ def native_kline_row(open_time: int, *, o="100", h="110", l="90", c="105", v="10
 
 
 def monthly_zip_payload(symbol: str, interval: str, rows: list[list[str]]) -> bytes:
+    """Zip determinista byte a byte (timestamp fijo): como los archivos oficiales,
+    los mismos datos producen exactamente los mismos bytes en cualquier corrida."""
     csv_text = "\n".join(",".join(r) for r in rows) + "\n"
     buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr(f"{symbol}-{interval}-fixture.csv", csv_text)
+    info = zipfile.ZipInfo(f"{symbol}-{interval}-fixture.csv", date_time=(2020, 1, 1, 0, 0, 0))
+    info.compress_type = zipfile.ZIP_DEFLATED
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr(info, csv_text)
     return buf.getvalue()
 
 

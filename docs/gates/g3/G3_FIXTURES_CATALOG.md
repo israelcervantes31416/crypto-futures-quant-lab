@@ -3,6 +3,7 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** casos sintéticos exigidos por el mandato G3 y su cobertura de prueba
 **Autoridad:** `docs/specs/DATA_CONTRACT.md` (golden fixtures) y `docs/specs/TEST_STRATEGY.md`
+**Sustituye:** ninguno
 **Última revisión:** 2026-07-15
 **No contiene:** datos de mercado reales
 
