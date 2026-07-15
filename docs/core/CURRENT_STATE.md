@@ -12,7 +12,7 @@
 - G0: **CERRADO**.
 - G1: **CERRADO Y RATIFICADO**; D-20/D-21/D-22 son invariantes.
 - G2: **`G2_CLOSED_G3_AUTHORIZED`**. Cerrado, ratificado y congelado; v1.0 y su SHA-256 fueron verificados.
-- G3: **`AUTHORIZED_NOT_STARTED`**. Autorizado únicamente para fundación y adquisición controlada read-only de datos.
+- G3: **INICIADO bajo la autorización read-only**; estado vinculante legible por máquina en [`../gates/g3/G3_STATUS.json`](../gates/g3/G3_STATUS.json) y superficie en [`../gates/g3/G3_README.md`](../gates/g3/G3_README.md). El cierre de G3 exige auditoría final independiente y acto humano; el agente no lo cierra.
 - G4: **BLOQUEADO**. No hay autorización de backtesting, señales ni resultados.
 
 ## Estado G2 vinculante

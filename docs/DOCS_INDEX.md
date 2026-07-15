@@ -41,6 +41,10 @@
 | `gates/g2/G2_DECISION_PACKET.md` | alternativas y protocolo O-06…14 | usuario | auditar ratificación G2 | freeze | paquete anterior | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/frozen/G2_PREREGISTRATION_v1.0.md` | protocolo G2 inmutable | ratificación+freeze USER+SHA-256 | G2/G3 | resultados/autorización G3 | template/candidate | FROZEN_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_PREREGISTRATION_STATUS.json` | estado machine-readable | schema 1.2 | validar gate | narrativa | JSON anterior | ACTIVE_CANONICAL | 2026-07-14 |
+| `gates/g3/G3_README.md` | superficie G3: índice/reproducción/readiness/cierre | autorización G3 + specs | trabajo G3 | señales/backtests/autorización G4 | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g3/G3_ACQUISITION_CONTRACT.md` | fuentes/corte/almacenamiento/política Git de datos | DATA_CONTRACT + D-21/D-22 | adquisición G3 | credenciales/endpoints privados | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g3/G3_FIXTURES_CATALOG.md` | 35 casos sintéticos y cobertura de prueba | DATA_CONTRACT/TEST_STRATEGY | pruebas de datos | mercado real | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g3/G3_STATUS.json` | estado G3 machine-readable | validador check_g3_gate | validar gate | autorización de G4 | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
 | `evidence/BINANCE_USDM_AUTHENTICATED_ACCESS_2026-07-13.md` | evidencia limitada | atestación fechada | D-21/venue | elegibilidad jurídica | ninguno | ACTIVE_CANONICAL | 2026-07-14 |
 | `references/BIBLIOGRAPHY.md` | bibliografía anotada | references.bib | fuentes | cobertura total | 03_BIBLIOGRAPHY | ACTIVE_CANONICAL | 2026-07-14 |
 | `references/READING_LEDGER.md` | cobertura real | notas/manifests | atribución | bibliografía completa | ledger anterior | ACTIVE_CANONICAL | 2026-07-14 |

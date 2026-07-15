@@ -17,7 +17,7 @@
 | G0 | Expediente y repositorio | usuario | **CERRADO** |
 | G1 | Contrato, venue/datos y frecuencia | usuario | **CERRADO Y RATIFICADO** (D-20/D-21/D-22) |
 | G2 | Hipótesis, universo y protocolo | usuario | **CERRADO, RATIFICADO Y CONGELADO** (D-23…D-30; v1.0) |
-| G3 | Datos verificados, contratos temporales y golden fixtures | autorización humana separada post-freeze | **AUTORIZADO / NO INICIADO** |
+| G3 | Datos verificados, contratos temporales y golden fixtures | autorización humana separada post-freeze | **EN EJECUCIÓN — estado vinculante en `../gates/g3/G3_STATUS.json`** |
 | G4 | Backtester con costos/funding/liquidación verificado | autorización y auditoría adversarial | **BLOQUEADO** |
 | G5 | Baseline + hipótesis primaria evaluados | usuario | pendiente |
 | G6 | Multiplicidad/sensibilidad + test bloqueado de una apertura | usuario | pendiente |
@@ -46,7 +46,7 @@
 - **Salida:** protocolo científico cerrado; la transición read-only a G3 quedó autorizada por un acto humano posterior y separado.
 - **Riesgo:** definición vaga o discrecional se rechaza; G3 solo materializa cifras/fechas por reglas deterministas frozen.
 
-### G3 — Datos y fixtures (AUTORIZADO / NO INICIADO; primer código read-only)
+### G3 — Datos y fixtures (estado vinculante: `../gates/g3/G3_STATUS.json`; superficie: `../gates/g3/G3_README.md`)
 
 - **Precondición:** satisfecha por registro humano separado posterior al freeze.
 - **Entregables:** ingesta read-only según `../specs/DATA_CONTRACT.md`, manifests/checksums, schemas, snapshots de universo y golden datasets sintéticos.

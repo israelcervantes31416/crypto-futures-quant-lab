@@ -47,7 +47,39 @@ EXPECTED_PYTHON_FILES = {
     "bibliografia/validate_research.py",
     "tests/test_hash_preregistration.py",
     "tests/test_canonical_docs.py",
+    # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
+    "g3data/__init__.py",
+    "g3data/timeutil.py",
+    "g3data/canonical.py",
+    "g3data/pathsafe.py",
+    "g3data/config.py",
+    "g3data/httpclient.py",
+    "g3data/rawstore.py",
+    "g3data/schemas.py",
+    "g3data/runmanifest.py",
+    "g3data/normalize.py",
+    "g3data/quality.py",
+    "g3data/lineage.py",
+    "g3data/acquire.py",
+    "g3data/cli.py",
+    "g3data/venues/__init__.py",
+    "g3data/venues/binance.py",
+    "g3data/venues/okx.py",
+    "tests/g3_fixtures.py",
+    "tests/test_g3_core.py",
+    "tests/test_g3_store_normalize.py",
+    "tests/test_g3_quality.py",
+    "tests/test_g3_acquire_offline.py",
+    "tests/test_g3_gate_guards.py",
+    "tests/test_g3_net_optin.py",
 }
+
+# Hosts públicos read-only autorizados por G3 SOLO dentro de g3data/ y sus tests.
+# Cualquier endpoint de órdenes/privado sigue prohibido en todo el repositorio.
+G3_READONLY_ALLOWED_PREFIXES = ("g3data/", "tests/g3_", "tests/test_g3_", "configs/g3/")
+FORBIDDEN_TRADING_ENDPOINT = re.compile(
+    r"(?i)(/fapi/v1/order|/fapi/v1/batchOrders|/api/v5/trade|listenKey|"
+    r"X-MBX-APIKEY|OK-ACCESS-KEY|/sapi/v1/|withdraw|userDataStream)")
 CANONICAL_METADATA_FIELDS = (
     "**Estado:**", "**Canónico para:**", "**Autoridad:**",
     "**Última revisión:**", "**Sustituye:**", "**No contiene:**",
@@ -1445,6 +1477,45 @@ def check_preregistration(results: Results, tracked: set[str]) -> None:
         results.check("20x" in evidence and "no son parámetros del proyecto" in evidence, "UI leverage value must be explicitly non-normative")
 
 
+G3_ALLOWED_STATUSES = {"G3_IN_PROGRESS", "G3_READY_FOR_FINAL_AUDIT",
+                       "G3_BLOCKED_INCOMPLETE_ACQUISITION"}
+G3_SURFACE_REQUIRED = (
+    "docs/gates/g3/G3_README.md",
+    "docs/gates/g3/G3_ACQUISITION_CONTRACT.md",
+    "docs/gates/g3/G3_FIXTURES_CATALOG.md",
+)
+
+
+def check_g3_gate(results: Results, tracked: set[str]) -> None:
+    """G3: estado legible por máquina coherente, superficie presente y datos reales fuera de Git."""
+    status_rel = "docs/gates/g3/G3_STATUS.json"
+    status_path = ROOT / status_rel
+    tracked_data = sorted(rel for rel in tracked if rel.startswith("data/"))
+    results.check(not tracked_data, f"real market data tracked under data/: {tracked_data[:5]}")
+    if not status_path.is_file():
+        results.check(not any(rel.startswith("docs/gates/g3/") for rel in tracked),
+                      "G3 surface exists without G3_STATUS.json")
+        return
+    try:
+        status = json.loads(read_text(status_path))
+    except json.JSONDecodeError as exc:
+        results.failures.append(f"G3_STATUS.json invalid JSON: {exc}")
+        return
+    results.check(status_rel in tracked, "G3_STATUS.json must be tracked")
+    results.check(status.get("status") in G3_ALLOWED_STATUSES,
+                  f"G3 status not allowed: {status.get('status')}")
+    for flag in ("backtests_authorized", "signals_authorized", "testnet_authorized",
+                 "live_authorized", "real_money_authorized", "results_present"):
+        results.check(status.get(flag) is False, f"G3 invariant must be false: {flag}")
+    results.check(status.get("test_final_locked") is True, "G3 invariant: test_final_locked")
+    results.check(status.get("next_allowed_gate") is None,
+                  "G3 must not authorize a next gate (human act required)")
+    for rel in G3_SURFACE_REQUIRED:
+        results.check(rel in tracked and (ROOT / rel).is_file(), f"missing G3 surface doc: {rel}")
+    results.check(status.get("frozen_g2_hash") == "4164934b91fa0bd42ba8b1d7698cdd34b6f746b4c1aaece6e52c4ad6e5c1db3b",
+                  "G3_STATUS must pin the frozen G2 hash")
+
+
 def check_security_and_tracked_files(results: Results, tracked: set[str]) -> None:
     private = sorted(
         rel for rel in tracked
@@ -1482,9 +1553,21 @@ def check_security_and_tracked_files(results: Results, tracked: set[str]) -> Non
         re.compile(r"(?i)wss://(?:stream|fstream)\.binance\.com"),
     ]
     for path in tracked_paths(tracked, config_suffixes):
+        rel = path.relative_to(ROOT).as_posix()
         text = path.read_text(encoding="utf-8", errors="ignore")
+        # Endpoints de trading/privados: prohibidos SIEMPRE, en todo el repo.
+        # Excepción única: los módulos/pruebas cuyo propósito es DEFINIR y VERIFICAR
+        # la blocklist citan los tokens para rechazarlos.
+        enforcement_files = ("bibliografia/validate_research.py", "g3data/httpclient.py",
+                             "tests/test_g3_gate_guards.py", "tests/test_g3_core.py")
+        if FORBIDDEN_TRADING_ENDPOINT.search(text) and rel not in enforcement_files:
+            results.failures.append(f"forbidden trading/private endpoint token in {rel}")
         if any(pattern.search(text) for pattern in live_endpoint_patterns):
-            results.failures.append(f"live endpoint configured in {path.relative_to(ROOT)}")
+            # G3 (autorización 2026-07-15): hosts públicos read-only permitidos
+            # únicamente dentro del paquete de datos y sus tests/config.
+            if rel.startswith(G3_READONLY_ALLOWED_PREFIXES):
+                continue
+            results.failures.append(f"live endpoint configured in {rel}")
 
 
 def verify_file_against_row(results: Results, path: Path, sha: str, size: str, label: str) -> None:
@@ -1617,7 +1700,9 @@ def check_local_full(results: Results, downloads: list[dict[str, str]]) -> None:
             if any(pattern.search(text) for pattern in secret_patterns):
                 results.failures.append(f"possible secret pattern in local file {path.relative_to(ROOT)} (redacted)")
             if path.suffix.lower() in config_suffixes and any(pattern.search(text) for pattern in live_endpoint_patterns):
-                results.failures.append(f"live endpoint configured in local file {path.relative_to(ROOT)}")
+                rel_local = path.relative_to(ROOT).as_posix()
+                if not rel_local.startswith(G3_READONLY_ALLOWED_PREFIXES):
+                    results.failures.append(f"live endpoint configured in local file {rel_local}")
         if path.name.startswith(".env") and path.name != ".env.example":
             results.failures.append(f"local environment file present: {path.relative_to(ROOT)}")
 
@@ -1640,6 +1725,7 @@ def main() -> int:
     check_markdown_links(results, tracked)
     check_post_g1_language(results, tracked)
     check_preregistration(results, tracked)
+    check_g3_gate(results, tracked)
     check_security_and_tracked_files(results, tracked)
     if args.mode == "local-full":
         check_local_full(results, downloads)
