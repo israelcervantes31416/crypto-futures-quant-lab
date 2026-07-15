@@ -86,7 +86,7 @@ El revisor intenta introducir look-ahead, double count wallet/pending, universo/
 
 ## Supuestos, limitaciones y decisiones abiertas
 
-Los nombres de suites son contratos, no código existente. O-12/O-13/O-14 y O-17 completarán criterios. Testnet no demuestra fills live; parity solo identifica divergencias.
+Los nombres de suites son contratos, no código existente. D-28/D-29/D-30 fijan los criterios G2; O-17 completará criterios de fallo operativo. Testnet no demuestra fills live; parity solo identifica divergencias.
 
 ## Referencias
 

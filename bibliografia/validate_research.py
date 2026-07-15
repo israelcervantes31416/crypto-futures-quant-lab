@@ -71,9 +71,12 @@ G2_STATE_NAMES = {
 G2_STATUS_KEYS = {
     "schema_version", "gate", "preregistration_id", "preregistration_version", "status",
     "ratified", "frozen", "g3_transition_authorized", "document_path", "hash_algorithm",
-    "hash_path", "hash_value", "created_at", "ratified_at", "frozen_at", "g3_authorized_at",
-    "ratification_authority", "ratification_record_path", "g3_authorization_record_path",
-    "unresolved_decisions", "next_allowed_gate", "g3_blocked",
+    "hash_path", "hash_value", "freeze_version", "created_at", "ratified_at", "frozen_at",
+    "g3_authorized_at", "ratification_authority", "ratification_record_path",
+    "freeze_record_path", "g3_authorization_record_path", "unresolved_decisions",
+    "next_allowed_gate", "g3_blocked", "results_present", "backtests_authorized",
+    "signals_authorized", "test_final_locked", "testnet_authorized", "live_authorized",
+    "real_money_authorized",
 }
 G1_NORMATIVE_FIELDS = (
     "Alternativas", "Decisión", "Justificación", "Consecuencias", "Riesgos",
@@ -158,8 +161,8 @@ def validate_preregistration_state(status: object) -> list[str]:
     keys = set(status)
     if keys != G2_STATUS_KEYS:
         errors.append(f"schema keys differ: {sorted(keys ^ G2_STATUS_KEYS)}")
-    if status.get("schema_version") != "1.1":
-        errors.append("schema_version must be 1.1")
+    if status.get("schema_version") != "1.2":
+        errors.append("schema_version must be 1.2")
     if status.get("gate") != "G2":
         errors.append("gate must be G2")
     if status.get("preregistration_id") != "G2-CRYPTO-PERP-MVP":
@@ -173,11 +176,17 @@ def validate_preregistration_state(status: object) -> list[str]:
     if not is_iso_timestamp(status.get("created_at")):
         errors.append("created_at must be an ISO date or timestamp")
 
-    for field in ("ratified", "frozen", "g3_transition_authorized", "g3_blocked"):
+    for field in (
+        "ratified", "frozen", "g3_transition_authorized", "g3_blocked",
+        "results_present", "backtests_authorized", "signals_authorized",
+        "test_final_locked", "testnet_authorized", "live_authorized",
+        "real_money_authorized",
+    ):
         if type(status.get(field)) is not bool:
             errors.append(f"{field} must be boolean")
     for field in (
-        "document_path", "hash_path", "ratification_record_path", "g3_authorization_record_path"
+        "document_path", "hash_path", "ratification_record_path", "freeze_record_path",
+        "g3_authorization_record_path",
     ):
         value = status.get(field)
         if value is not None and not is_safe_posix_relative(value):
@@ -200,6 +209,19 @@ def validate_preregistration_state(status: object) -> list[str]:
     ):
         if status.get(field) != value:
             errors.append(f"{field} is incompatible with {state_name}")
+
+    safety_invariants = {
+        "results_present": False,
+        "backtests_authorized": False,
+        "signals_authorized": False,
+        "test_final_locked": True,
+        "testnet_authorized": False,
+        "live_authorized": False,
+        "real_money_authorized": False,
+    }
+    for field, value in safety_invariants.items():
+        if status.get(field) is not value:
+            errors.append(f"{field} must remain {str(value).lower()} through G3 authorization")
 
     ratified, frozen, g3_authorized = expected[:3]
     expected_unresolved = [] if ratified else G2_UNRESOLVED
@@ -224,9 +246,14 @@ def validate_preregistration_state(status: object) -> list[str]:
             errors.append("hash_value must be lowercase SHA-256 after freeze")
         document_path = status.get("document_path")
         hash_path = status.get("hash_path")
-        frozen_pattern = r"docs/gates/g2/frozen/G2_PREREGISTRATION_v\d+\.\d+\.md"
-        if not isinstance(document_path, str) or not re.fullmatch(frozen_pattern, document_path):
+        frozen_pattern = r"docs/gates/g2/frozen/G2_PREREGISTRATION_v(\d+\.\d+)\.md"
+        frozen_match = re.fullmatch(frozen_pattern, document_path) if isinstance(document_path, str) else None
+        if frozen_match is None:
             errors.append("frozen document_path must use a versioned frozen filename")
+        elif status.get("freeze_version") != frozen_match.group(1):
+            errors.append("freeze_version must match the frozen document filename")
+        if not is_safe_posix_relative(status.get("freeze_record_path")):
+            errors.append("freeze_record_path is required after freeze")
         expected_hash_path = (
             document_path.removesuffix(".md") + ".sha256"
             if isinstance(document_path, str) and document_path.endswith(".md") else None
@@ -240,6 +267,10 @@ def validate_preregistration_state(status: object) -> list[str]:
             errors.append("hash_value must be null before freeze")
         if status.get("hash_path") is not None:
             errors.append("hash_path must be null before freeze")
+        if status.get("freeze_version") is not None:
+            errors.append("freeze_version must be null before freeze")
+        if status.get("freeze_record_path") is not None:
+            errors.append("freeze_record_path must be null before freeze")
         if status.get("document_path") != "docs/gates/g2/G2_PREREGISTRATION_TEMPLATE.md":
             errors.append("unfrozen document_path must reference the editable template")
 
@@ -248,6 +279,11 @@ def validate_preregistration_state(status: object) -> list[str]:
             errors.append("g3_authorized_at is required for G3 authorization")
         if not is_safe_posix_relative(status.get("g3_authorization_record_path")):
             errors.append("g3_authorization_record_path is required for G3 authorization")
+        if is_iso_timestamp(status.get("frozen_at")) and is_iso_timestamp(status.get("g3_authorized_at")):
+            frozen_at = datetime.fromisoformat(str(status["frozen_at"]).replace("Z", "+00:00"))
+            authorized_at = datetime.fromisoformat(str(status["g3_authorized_at"]).replace("Z", "+00:00"))
+            if authorized_at <= frozen_at:
+                errors.append("g3_authorized_at must be later than frozen_at")
     else:
         if status.get("g3_authorized_at") is not None:
             errors.append("g3_authorized_at must be null without G3 authorization")
@@ -293,8 +329,10 @@ def validate_canonical_manifest(manifest: object, root: Path = ROOT) -> list[str
             errors.append(f"{label} canonical_for must be non-empty")
         else:
             authorities.append(canonical_for.strip().casefold())
-        if record.get("status") not in {"ACTIVE_CANONICAL", "ACTIVE_RULES"}:
+        if record.get("status") not in {"ACTIVE_CANONICAL", "ACTIVE_RULES", "FROZEN_CANONICAL"}:
             errors.append(f"{label} has unsupported status")
+        if record.get("status") == "FROZEN_CANONICAL" and not str(path).startswith("docs/gates/g2/frozen/"):
+            errors.append(f"{label} frozen canonical path must live under docs/gates/g2/frozen/")
         for field in ("required_for_tasks", "supersedes", "validation_ids"):
             if not isinstance(record.get(field), list):
                 errors.append(f"{label} {field} must be a list")
@@ -986,7 +1024,7 @@ def check_structure_and_decisions(results: Results, tracked: set[str]) -> tuple[
         "Consecuencias", "Riesgos", "Condición de reversión", "Impacto arquitectónico",
         "Pruebas necesarias", "Ratificación requerida",
     ]
-    results.check(len(blocks) == 22, f"expected 22 ADR, found {len(blocks)}")
+    results.check(len(blocks) == 30, f"expected 30 ADR, found {len(blocks)}")
     for block in blocks:
         match = re.search(r"D-\d+", block)
         decision = match.group(0) if match else "unknown ADR"
@@ -1018,7 +1056,7 @@ def check_structure_and_decisions(results: Results, tracked: set[str]) -> tuple[
     results.check(len(rows) == 20, f"expected 20 open-decision rows, found {len(rows)}")
     results.check(len(set(rows)) == len(rows), "duplicate open decision IDs")
     resolved = len(re.findall(r"(?m)^\|\s*O-\d+\s*\|[^|]*\|\s*RESUELTA", open_doc))
-    results.check(resolved >= 9, f"expected >=9 resolved decisions, found {resolved}")
+    results.check(resolved == 17, f"expected 17 resolved decisions, found {resolved}")
     return len(blocks), len(rows), resolved
 
 
@@ -1115,27 +1153,104 @@ def check_post_g1_language(results: Results, tracked: set[str]) -> None:
     agents = read_text(ROOT / "AGENTS.md")
     brief = read_text(ROOT / "docs" / "gates" / "g2" / "G2_READINESS.md")
     state = read_text(ROOT / "docs" / "core" / "CURRENT_STATE.md")
-    results.check(
-        "listo para ratificación humana" in readme and "G3 permanece bloqueado" in readme,
-        "README must mark G2 ready for human ratification but not open",
-    )
-    results.check(
-        "Estado actual: G2_READY_FOR_HUMAN_RATIFICATION" in brief,
-        "G2 brief must mark readiness for human ratification",
-    )
+    try:
+        g2_status = json.loads(read_text(ROOT / "docs" / "gates" / "g2" / "G2_PREREGISTRATION_STATUS.json"))
+    except (json.JSONDecodeError, UnicodeError):
+        g2_status = {}
+    state_name = g2_status.get("status")
+    for rel, text in (
+        ("README.md", readme),
+        ("AGENTS.md", agents),
+        ("docs/gates/g2/G2_READINESS.md", brief),
+        ("docs/core/CURRENT_STATE.md", state),
+    ):
+        results.check(isinstance(state_name, str) and state_name in text, f"current G2 state marker missing from {rel}")
+    if g2_status.get("g3_transition_authorized") is True:
+        results.check("G3 autorizado" in readme, "README must mark controlled G3 authorization")
+        results.check(bool(re.search(r"G4.{0,40}BLOQUEADO", state, flags=re.IGNORECASE)), "current state must keep G4 blocked")
+    else:
+        results.check("G3 permanece bloqueado" in readme, "README must keep G3 blocked before separate authorization")
     for rel, text in (("AGENTS.md", agents), ("docs/core/CURRENT_STATE.md", state)):
         results.check(
             bool(re.search(r"G1.{0,40}CERRADO.{0,20}RATIFICADO", text, flags=re.IGNORECASE)),
             f"missing G1 closed/ratified marker in {rel}",
         )
     for decision in G2_UNRESOLVED:
-        results.check(decision in state and decision in brief, f"G2 blocker missing from current state/readiness: {decision}")
+        results.check(decision in state and decision in brief, f"resolved G2 decision missing from current state/readiness: {decision}")
+    decisions = read_text(ROOT / "docs" / "core" / "DECISIONS.md")
+    for number in range(23, 31):
+        results.check(f"## D-{number}" in decisions, f"ratified G2 ADR missing: D-{number}")
+
+
+def validate_g2_protocol_contract(packet: str, template: str) -> list[str]:
+    """Reject ambiguous or incompatible variants of the proposed G2 metric/cost contract."""
+    errors: list[str] = []
+    required_template = (
+        "**Versión:** 0.3-draft",
+        "`b(i,t)=fee_taker_round_trip(i,t)+shortfall_adverse_round_trip(i,t)`",
+        "`delta_k=max_{i in E(t_k)} b(i,t_k)`",
+        "para cada bloque `k`, `t_k` es el primer `decision_time`",
+        "El bloque no es evaluable",
+        "`delta_k` no se resta",
+        "mismo universo, reloj, `sigma30`, ponderación inversa a volatilidad, normalización bruta, costos y elegibilidad",
+        "`BOOTSTRAP_INPUT: CHRONOLOGICAL_NET_SIMPLE_RETURNS_4H`",
+        "`BOOTSTRAP_RESAMPLE_BLOCK_LENGTH: 180`",
+        "`BOOTSTRAP_RESAMPLE: CONTIGUOUS_BLOCKS_WITH_REPLACEMENT`",
+        "`BOOTSTRAP_OUTPUT_LENGTH: ORIGINAL_EVALUATED_LENGTH`",
+        "`BOOTSTRAP_TRUNCATE_TO_ORIGINAL_LENGTH: true`",
+        "`BOOTSTRAP_30D_RETURN: GEOMETRIC_COMPOSITION_OF_180_CONSECUTIVE_4H_RETURNS`",
+        "`BOOTSTRAP_30D_FORMULA: RSTAR_K=PRODUCT_J_1_180(1+RSTAR_4H_J)-1`",
+        "`BOOTSTRAP_ESTIMAND: ARITHMETIC_MEAN_OF_NONOVERLAPPING_30D_SIMPLE_RETURNS`",
+        "`BOOTSTRAP_FORBID_DIRECT_4H_MEAN: true`",
+        "`BOOTSTRAP_REPLICATIONS: 10000`",
+        "`BOOTSTRAP_PERCENTILES: 2.5,97.5`",
+        "`BOOTSTRAP_SEED: SHA-256(\"G2-CRYPTO-PERP-MVP|O-11|v0.2\")_FIRST_64_BITS`",
+        "`BOOTSTRAP_MIN_COMPLETE_30D_BLOCKS: 12`",
+        "`ECONOMIC_RELEVANCE_COMPARISON: OBSERVED_MEAN_30D_GTE_MEAN_DELTA_K`",
+        "**Umbral de rechazo:** únicamente límite superior 95 % base `<=0`.",
+        "`CONSERVATIVE_FEE_BACKFILL`",
+        "supera 20 % del turnover total del tramo evaluado",
+        "proporción de fills y turnover afectados",
+        "Ausencia total de documentación oficial verificable invalida el resultado neto",
+    )
+    required_packet = (
+        "`b(i,t)=fee_taker_round_trip(i,t)+shortfall_adverse_round_trip(i,t)`",
+        "`delta_k=max_{i in E(t_k)} b(i,t_k)`",
+        "su única diferencia es retirar `b(i,t)`",
+        "composición geométrica `R*_k=product_{j=1}^{180}(1+r*_{180(k-1)+j})-1`",
+        "Está prohibido promediar directamente retornos 4h",
+        "**NEGATIVO** exige límite superior 95 % base `<=0`",
+        "por sí solo no convierte evidencia base positiva en NEGATIVO",
+        "`CONSERVATIVE_FEE_BACKFILL`",
+        "No se mezclan schedules Binance/OKX",
+        "versión 0.3-draft",
+    )
+    for marker in required_template:
+        if marker not in template:
+            errors.append(f"template missing metric/cost marker: {marker}")
+    for marker in required_packet:
+        if marker not in packet:
+            errors.append(f"packet missing metric/cost marker: {marker}")
+
+    combined = f"{packet}\n{template}"
+    for obsolete in (
+        "`delta=b`",
+        "`b=delta`",
+        "`delta` es `b`",
+        "media base `>=delta`",
+        "pesos iguales entre estados activos",
+        "pesos iguales entre activos activos",
+    ):
+        if obsolete in combined:
+            errors.append(f"obsolete/ambiguous G2 protocol remains: {obsolete}")
+    return errors
 
 
 def check_preregistration(results: Results, tracked: set[str]) -> None:
     status_rel = "docs/gates/g2/G2_PREREGISTRATION_STATUS.json"
     template_rel = "docs/gates/g2/G2_PREREGISTRATION_TEMPLATE.md"
     packet_rel = "docs/gates/g2/G2_DECISION_PACKET.md"
+    candidate_rel = "docs/gates/g2/candidate/G2_PREREGISTRATION_v1.0.md"
     evidence_rel = "docs/evidence/BINANCE_USDM_AUTHENTICATED_ACCESS_2026-07-13.md"
     for rel in (status_rel, template_rel, packet_rel, evidence_rel):
         results.check(rel in tracked and (ROOT / rel).is_file(), f"missing/untracked G2 artifact: {rel}")
@@ -1152,7 +1267,7 @@ def check_preregistration(results: Results, tracked: set[str]) -> None:
 
     ratified = status.get("ratified") is True
     frozen = status.get("frozen") is True
-    for field in ("ratification_record_path", "g3_authorization_record_path"):
+    for field in ("ratification_record_path", "freeze_record_path", "g3_authorization_record_path"):
         rel = status.get(field)
         if isinstance(rel, str) and is_safe_posix_relative(rel):
             results.check(rel in tracked and (ROOT / rel).is_file(), f"G2 {field} is missing/untracked: {rel}")
@@ -1162,10 +1277,34 @@ def check_preregistration(results: Results, tracked: set[str]) -> None:
         obsolete_manifest not in tracked and not (ROOT / obsolete_manifest).exists(),
         "unversioned preregistration manifest is prohibited",
     )
+    if ratified and not frozen:
+        record_rel = status.get("ratification_record_path")
+        results.check(candidate_rel in tracked and (ROOT / candidate_rel).is_file(), f"ratified G2 candidate missing/untracked: {candidate_rel}")
+        results.check(
+            not any(rel.startswith("docs/gates/g2/frozen/") for rel in tracked),
+            "frozen G2 artifact tracked before freeze authorization",
+        )
+        if isinstance(record_rel, str) and (ROOT / record_rel).is_file():
+            record = read_text(ROOT / record_rel)
+            for marker in (
+                "Ratifico, sin haber observado resultados, backtests ni señales",
+                "Autorizo registrar estas ocho decisiones y preparar una copia versionada para freeze",
+                "Esta ratificación no congela por sí sola el documento",
+                "no autoriza G3",
+            ):
+                results.check(marker in record, f"G2 ratification record missing declaration marker: {marker}")
+        if (ROOT / candidate_rel).is_file():
+            candidate = read_text(ROOT / candidate_rel)
+            results.check("**Estado:** CANDIDATE_FOR_FREEZE" in candidate, "G2 versioned candidate lacks candidate state")
+            results.check("**Versión candidata:** 1.0" in candidate, "G2 versioned candidate lacks version 1.0")
+            results.check("RESULTS_PRESENT: false" in candidate, "G2 versioned candidate must state no results")
+            results.check("G3_BLOCKED: true" in candidate, "G2 versioned candidate must keep G3 blocked")
     if frozen:
         document_rel = status.get("document_path")
         hash_rel = status.get("hash_path")
         hash_value = status.get("hash_value")
+        freeze_record_rel = status.get("freeze_record_path")
+        results.check(candidate_rel in tracked and (ROOT / candidate_rel).is_file(), f"frozen G2 source candidate missing/untracked: {candidate_rel}")
         if isinstance(document_rel, str) and isinstance(hash_rel, str):
             document_path = ROOT / document_rel
             manifest_path = ROOT / hash_rel
@@ -1182,14 +1321,50 @@ def check_preregistration(results: Results, tracked: set[str]) -> None:
                     expected_line = f"{hash_value}  {document_rel}"
                     results.check(lines == [expected_line], f"frozen manifest differs from JSON/document: {hash_rel}")
                     results.check(digest(document_path).lower() == hash_value, f"frozen document hash mismatch: {document_rel}")
+                    if (ROOT / candidate_rel).is_file():
+                        results.check(digest(ROOT / candidate_rel).lower() == hash_value, "frozen document differs from authorized candidate bytes")
+                    frozen_text = read_text(document_path)
+                    results.check("RESULTS_PRESENT: false" in frozen_text, "frozen G2 document must state no results")
+                    results.check("NOT_AVAILABLE_NO_EXPERIMENT_RUN" in frozen_text, "frozen G2 document contains an empirical conclusion")
+        if isinstance(freeze_record_rel, str) and (ROOT / freeze_record_rel).is_file():
+            freeze_record = read_text(ROOT / freeze_record_rel)
+            for marker in (
+                "**Autoridad:** USER",
+                "**Versión congelada:** v1.0",
+                str(hash_value),
+                "este freeze no autorizaba por sí solo G3",
+                "G2_RATIFIED_AND_FROZEN",
+            ):
+                results.check(marker in freeze_record, f"G2 freeze record missing marker: {marker}")
+
+    if status.get("g3_transition_authorized") is True:
+        authorization_rel = status.get("g3_authorization_record_path")
+        if isinstance(authorization_rel, str) and (ROOT / authorization_rel).is_file():
+            authorization = read_text(ROOT / authorization_rel)
+            for marker in (
+                "**Autoridad:** USER",
+                "G2_CLOSED_G3_AUTHORIZED",
+                "read-only",
+                "test final",
+                "O-15/O-16/O-17",
+                "D-21 continúa condicionado",
+            ):
+                results.check(marker in authorization, f"G3 authorization record missing marker: {marker}")
 
     if (ROOT / template_rel).is_file():
         template = read_text(ROOT / template_rel)
-        results.check("PREREGISTRATION_STATE: DRAFT_UNRATIFIED" in template if not ratified else True, "draft template marker missing")
+        version = status.get("preregistration_version")
+        if isinstance(version, str):
+            results.check(f"**Versión:** {version}" in template, "G2 template/status version mismatch")
+        expected_marker = "PREREGISTRATION_STATE: RATIFIED_PENDING_FREEZE" if ratified else "PREREGISTRATION_STATE: DRAFT_UNRATIFIED"
+        results.check(expected_marker in template, f"G2 template state marker missing: {expected_marker}")
         results.check("RESULTS_PRESENT: false" in template, "template must explicitly state no results")
         results.check("G3_BLOCKED: true" in template, "editable template must keep G3 blocked")
         results.check("NOT_AVAILABLE_NO_EXPERIMENT_RUN" in template, "template conclusion must remain unavailable")
-        results.check("PENDING_HUMAN_RATIFICATION" in template if not ratified else True, "draft template lacks human placeholders")
+        results.check(
+            "PENDING_HUMAN_RATIFICATION" not in template if ratified else "PENDING_HUMAN_RATIFICATION" in template,
+            "G2 template human-ratification markers contradict status",
+        )
         required_template_fields = (
             "**Gate:**", "**Fecha de ratificación:**", "**Autor de preparación:**",
             "**Regla de inclusión ex ante:**", "**Regla de exclusión ex ante:**",
@@ -1225,6 +1400,9 @@ def check_preregistration(results: Results, tracked: set[str]) -> None:
 
     if (ROOT / packet_rel).is_file():
         packet = read_text(ROOT / packet_rel)
+        version = status.get("preregistration_version")
+        if isinstance(version, str):
+            results.check(f"versión {version}" in packet, "G2 packet/status version mismatch")
         for decision in G2_UNRESOLVED:
             results.check(f"## {decision} —" in packet, f"decision packet missing section {decision}")
             match = re.search(rf"(?ms)^## {decision} —.*?(?=^## |\Z)", packet)
@@ -1236,7 +1414,25 @@ def check_preregistration(results: Results, tracked: set[str]) -> None:
                     "**Consecuencias para módulos/pruebas:**", "**Estado:**",
                 ):
                     results.check(label in match.group(0), f"{decision} decision packet missing {label}")
-        results.check(packet.count("PENDING_HUMAN_RATIFICATION") >= len(G2_UNRESOLVED), "decision packet may imply premature resolution")
+        if ratified:
+            results.check("PENDING_HUMAN_RATIFICATION" not in packet, "ratified decision packet retains pending markers")
+            results.check(packet.count("RATIFIED_BY_USER") >= len(G2_UNRESOLVED), "ratified decision packet lacks resolved markers")
+        else:
+            results.check(packet.count("PENDING_HUMAN_RATIFICATION") >= len(G2_UNRESOLVED), "decision packet may imply premature resolution")
+        if (ROOT / template_rel).is_file():
+            template = read_text(ROOT / template_rel)
+            for message in validate_g2_protocol_contract(packet, template):
+                results.failures.append(f"G2 protocol: {message}")
+            if ratified and not frozen and (ROOT / candidate_rel).is_file():
+                candidate = read_text(ROOT / candidate_rel)
+                for message in validate_g2_protocol_contract(packet, candidate):
+                    results.failures.append(f"G2 candidate protocol: {message}")
+            if frozen:
+                document_rel = status.get("document_path")
+                if isinstance(document_rel, str) and (ROOT / document_rel).is_file():
+                    frozen_text = read_text(ROOT / document_rel)
+                    for message in validate_g2_protocol_contract(packet, frozen_text):
+                        results.failures.append(f"G2 frozen protocol: {message}")
 
     if (ROOT / evidence_rel).is_file():
         evidence = read_text(ROOT / evidence_rel)

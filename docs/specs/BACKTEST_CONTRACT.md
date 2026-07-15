@@ -124,7 +124,7 @@ G4 MAY producir métricas de fixtures y paridad mecánica. MUST NOT evaluar hip�
 
 ## Supuestos, limitaciones y decisiones abiertas
 
-O-06…O-14 definen comportamiento científico; O-15/O-16 riesgo; O-17 errores. Fills sin microestructura son aproximaciones conservadoras. Este contrato no valida realismo económico hasta paridad G7/shadow G8.
+D-23…D-30 definen el comportamiento científico G2; O-15/O-16 riesgo; O-17 errores. Fills sin microestructura son aproximaciones conservadoras. Este contrato no valida realismo económico hasta paridad G7/shadow G8.
 
 ## Referencias
 

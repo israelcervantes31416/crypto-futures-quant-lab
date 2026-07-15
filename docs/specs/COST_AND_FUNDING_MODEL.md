@@ -2,14 +2,14 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** componentes de fricción, signos, timestamps, calibración y escenarios
-**Autoridad:** D-06/D-20…D-22; O-14 permanece abierta
+**Autoridad:** D-06/D-20…D-22/D-30
 **Última revisión:** 2026-07-14
 **Sustituye:** `docs/architecture/COST_MODEL_SPEC.md` y secciones de due diligence/dossier
 **No contiene:** tarifas vigentes ni multiplicadores ratificados
 
 ## Alcance, entradas y salidas
 
-Entradas futuras: fills, posiciones, funding, specs/fees point-in-time, escenarios O-14 y moneda de reporte. Salidas: asientos por componente y reconciliación bruto→neto. Toda cifra mutable MUST venir de snapshot oficial; valores no verificados son parámetros `PENDING`, no defaults.
+Entradas futuras: fills, posiciones, funding, specs/fees point-in-time, escenarios D-30 y moneda de reporte. Salidas: asientos por componente y reconciliación bruto→neto. Toda cifra mutable MUST venir de snapshot oficial; valores no verificados son parámetros `PENDING`, no defaults.
 
 ## Taxonomía
 
@@ -44,7 +44,7 @@ Los tipos `realized_price_pnl`, `unrealized_price_pnl`, `settled_funding`, `pend
 
 Usa `CF_funding=-s·q·P·r` solo cuando el contrato/snapshot confirme qty, notional, mark y signo. `funding_settlement` determina el cashflow en el `funding_time` del schedule point-in-time versionado por símbolo. La tasa no se interpola ni prorratea por barra. Schedules 8h/4h/2h/1h y cambios históricos son casos válidos; una frontera de barra no crea evento.
 
-`funding_estimate` es una publicación/revisión previa con `observed_at`/`available_time`; no es cashflow. `premium_index` es un dato separado del mecanismo. Una tasa final publicada después del evento no puede anticiparse ni reemplazar retrospectivamente una estimate ausente. Si O-06 ratifica carry, la feature y el error estimate→settlement quedan preinscritos.
+`funding_estimate` es una publicación/revisión previa con `observed_at`/`available_time`; no es cashflow. `premium_index` es un dato separado del mecanismo. Una tasa final publicada después del evento no puede anticiparse ni reemplazar retrospectivamente una estimate ausente. D-23 excluye carry como señal v1.0; una versión futura requeriría preinscribir la feature y el error estimate→settlement.
 
 ## Fees, spread y slippage
 
@@ -58,9 +58,9 @@ Qty MUST redondearse hacia cero/menor exposición y nunca aumentar `abs(qty)`; u
 
 Maintenance margin y equity del `LedgerStateSnapshot` determinan el breach; CostModel MUST NOT decidirlo ni ser dependencia de LiquidationModel. `liquidation_fee` se calcula solo después del `LiquidationEvent` y se aplica una vez al Ledger. Stress MAY incluir ADL/insurance-fund outcomes solo como escenarios claramente separados. Tiers desactualizados invalidan la corrida.
 
-## Escenarios O-14
+## Escenarios D-30 (resuelve O-14)
 
-G2 MUST ratificar `base`, `adverse` y `stress`, incluyendo qué componentes varían y por qué. Todos se ejecutan/reportan para cada especificación relevante; si no se usan para elegir, son robustez obligatoria, no estrategias competidoras. Multiplicadores permanecen `PENDING`.
+D-30 ratifica `base`, `adverse` y `stress`, incluyendo qué componentes varían y por qué. Todos se ejecutan/reportan para cada especificación relevante; son robustez obligatoria, no estrategias competidoras. Los valores point-in-time se materializan después de autorización separada y nunca son defaults inventados.
 
 ## Recalibración point-in-time
 
@@ -82,8 +82,8 @@ Cada calibración registra venue, símbolo, account tier hipotético, URL, as-of
 
 ## Supuestos, limitaciones y decisiones abiertas
 
-O-14 ratifica parámetros y escenarios; O-15 capital afecta redondeo/capacidad; O-16 margen/riesgo. Liquidaciones/L2 históricos pueden faltar. Ninguna tarifa del expediente histórico es autoridad permanente.
+D-30 ratifica reglas y escenarios; sus valores point-in-time aún no están materializados. O-15 capital afecta redondeo/capacidad; O-16 margen/riesgo. Liquidaciones/L2 históricos pueden faltar. Ninguna tarifa del expediente histórico es autoridad permanente.
 
 ## Referencias
 
-Fuentes y nivel de lectura: [`../theory/EVIDENCE_MAP.md`](../theory/EVIDENCE_MAP.md); signos/mecánica: [`../theory/DOMAIN_MODEL.md`](../theory/DOMAIN_MODEL.md); autoridad D-06/D-20…D-22: [`../core/DECISIONS.md`](../core/DECISIONS.md); pruebas: [`TEST_STRATEGY.md`](TEST_STRATEGY.md).
+Fuentes y nivel de lectura: [`../theory/EVIDENCE_MAP.md`](../theory/EVIDENCE_MAP.md); signos/mecánica: [`../theory/DOMAIN_MODEL.md`](../theory/DOMAIN_MODEL.md); autoridad D-06/D-20…D-22/D-30: [`../core/DECISIONS.md`](../core/DECISIONS.md); pruebas: [`TEST_STRATEGY.md`](TEST_STRATEGY.md).

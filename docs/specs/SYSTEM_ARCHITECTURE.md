@@ -97,7 +97,7 @@ Cada ejecución MUST producir config, commit, environment lock, data manifest, u
 
 ## Supuestos, limitaciones y decisiones abiertas
 
-Interfaces son conceptuales hasta G3/G4. O-06…O-14 determinan estrategia/protocolo; O-15…O-17 determinan risk/fallos. El mapa de módulos no autoriza implementarlos.
+Interfaces son conceptuales hasta G3/G4. D-23…D-30 determinan estrategia/protocolo; O-15…O-17 determinan risk/fallos. El mapa de módulos no autoriza implementarlos.
 
 ## Referencias
 

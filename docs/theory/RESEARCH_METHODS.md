@@ -2,10 +2,10 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** inferencia, validación temporal, multiplicidad y reporte científico
-**Autoridad:** D-01…D-07/D-14 y fuentes trazadas
+**Autoridad:** D-01…D-07/D-14/D-23…D-30 y fuentes trazadas
 **Última revisión:** 2026-07-14
 **Sustituye:** playbook metodológico y metodología dispersa del expediente/G2
-**No contiene:** hipótesis elegida, umbrales ratificados, implementación ni resultados
+**No contiene:** protocolo G2 íntegro, implementación ni resultados
 
 ## Alcance, estados de método y regla de evidencia
 
@@ -17,7 +17,7 @@ Una hipótesis MUST declarar mecanismo, población, horizonte, variable observab
 
 ## Point-in-time y amenazas de leakage
 
-Datos, universo y features MUST usar lo disponible en `available_time`, no solo `event_time`. Listings/delistings y elegibilidad MUST reconstruirse por fecha. Toda métrica de liquidez usa una ventana estrictamente rezagada y únicamente observaciones con `available_time <= universe_decision_time`; ventana, agregación y umbral se ratifican en O-08. Listing, delisting y falta de warm-up se aplican antes de evaluar elegibilidad; retornos futuros, volumen futuro y una lista actual MUST NOT influir en universos pasados.
+Datos, universo y features MUST usar lo disponible en `available_time`, no solo `event_time`. Listings/delistings y elegibilidad MUST reconstruirse por fecha. Toda métrica de liquidez usa una ventana estrictamente rezagada y únicamente observaciones con `available_time <= universe_decision_time`; D-25 ratifica ventana, agregación y umbral. Listing, delisting y falta de warm-up se aplican antes de evaluar elegibilidad; retornos futuros, volumen futuro y una lista actual MUST NOT influir en universos pasados.
 
 `funding_settlement`, `funding_estimate` y `premium_index` son variables distintas. Settlement final MAY contabilizarse retrospectivamente, pero MUST NOT ser feature antes de su `available_time`. Una señal de carry futura solo podrá usar la observación de estimate preinscrita que cumpla `available_time <= decision_time`, conservar revisiones y medir estimate→settlement; ausencia de estimate no se rellena con settlement ni premium.
 
@@ -29,7 +29,7 @@ Splits MUST ser cronológicos. Warm-up produce estado del estimador pero no obse
 
 ## Test bloqueado
 
-El holdout se abre una sola vez por acto humano O-12, con hash, timestamp y log de acceso. Consultarlo para cambiar la estrategia lo convierte en exploratorio y consume cambio material. La historia es conocida: el test es reservado, no genuinamente ciego. Shadow G8 aporta evidencia prospectiva distinta.
+El holdout se abre una sola vez por acto humano según D-28, con hash, timestamp y log de acceso. Consultarlo para cambiar la estrategia lo convierte en exploratorio y consume cambio material. La historia es conocida: el test es reservado, no genuinamente ciego. Shadow G8 aporta evidencia prospectiva distinta.
 
 ## TrialRegistry y taxonomía
 
@@ -41,7 +41,7 @@ Desde el primer experimento de G4, TrialRegistry MUST ser append-only y registra
 - **Reintento técnico:** no consume trial solo si el fallo quedó registrado, no reveló desempeño utilizable y la corrección no altera hipótesis.
 - **Cambio material:** cambio motivado por desempeño o que altera hipótesis/universo/feature/lookback/threshold/entrada/salida/holding/sizing/filtro; consume presupuesto y MAY requerir nueva preinscripción/ADR.
 
-O-13 debe ratificar taxonomía y presupuesto completos en G2; no es preliminar.
+D-29 ratifica la taxonomía completa y exactamente un trial de selección; no es preliminar.
 
 ## Métodos de multiplicidad
 
@@ -66,15 +66,15 @@ Toda métrica económica usa P&L neto. Funding se aplica en timestamp oficial y 
 
 ## Métricas y resultados
 
-O-11 permanece abierta. Win rate MUST acompañarse de payoff y esperanza. Sharpe/Sortino, drawdown/Calmar, log-growth, ES, probabilidad de liquidación y DSR/PBO son candidatos con fallos distintos. El informe MUST clasificar el resultado:
+D-27 fija el objetivo neto, el bootstrap y la jerarquía de criterios. Win rate MUST acompañarse de payoff y esperanza. Sharpe/Sortino, drawdown/Calmar, log-growth, ES, probabilidad de liquidación y DSR/PBO son métricas secundarias o condicionadas con fallos distintos. El informe MUST clasificar el resultado:
 
-- **Positivo:** supera criterios preinscritos; no implica persistencia ni autorización operativa.
-- **Negativo:** incumple un criterio o queda dominado neto de costos.
-- **Inconcluso:** potencia, datos o supuestos no permiten decisión; MUST NOT reinterpretarse como positivo.
+- **Positivo:** límite inferior 95 % base `>0`, media base observada `>=media(delta_k)` y media adversa `>0`; no implica persistencia ni autorización operativa.
+- **Negativo:** únicamente límite superior 95 % base `<=0`.
+- **Inconcluso:** cualquier otro caso, incluida potencia, datos, costos o provenance insuficientes; MUST NOT reinterpretarse como positivo ni negativo.
 
 ## Baselines y controles
 
-O-10 ratificará baselines. Candidatos: FLAT, LONG permanente con funding, señal sin filtros, señal aleatorizada y datos sintéticos sin señal. Cada benchmark MUST corresponder a exposición y costos comparables.
+D-26 ratifica FLAT, LONG permanente por activo, portafolio LONG, señal sin banda con sizing idéntico y control permutado determinista. Cada benchmark MUST corresponder a exposición y costos comparables.
 
 ## Requisitos y pruebas
 
@@ -91,4 +91,4 @@ O-10 ratificará baselines. Candidatos: FLAT, LONG permanente con funding, seña
 
 ## Supuestos, limitaciones y decisiones abiertas
 
-No existe todavía hipótesis, universo, métrica, split, trial budget ni costo ratificado: O-06…O-14. Textos primarios pendientes limitan stationary bootstrap, purging fino y Reality Check. La fuente y cobertura se consultan en [`EVIDENCE_MAP.md`](EVIDENCE_MAP.md).
+D-23…D-30 ratifican hipótesis, universo, métricas, split, trial budget y costos, pendientes de freeze. O-15…O-17 siguen abiertas; textos primarios pendientes limitan stationary bootstrap, purging fino y Reality Check. La fuente y cobertura se consultan en [`EVIDENCE_MAP.md`](EVIDENCE_MAP.md).

@@ -127,19 +127,88 @@ class DocumentationPolicyTests(unittest.TestCase):
 
 
 class GateAndSkillTests(unittest.TestCase):
-    def test_current_g2_remains_unratified_and_blocked(self) -> None:
+    def test_current_g2_is_closed_and_g3_authorized_not_started(self) -> None:
         state = json.loads((ROOT / "docs" / "gates" / "g2" / "G2_PREREGISTRATION_STATUS.json").read_text(encoding="utf-8"))
-        self.assertEqual(state["status"], "G2_READY_FOR_HUMAN_RATIFICATION")
-        self.assertIs(state["ratified"], False)
-        self.assertIs(state["frozen"], False)
-        self.assertIs(state["g3_transition_authorized"], False)
-        self.assertIs(state["g3_blocked"], True)
-        self.assertIsNone(state["next_allowed_gate"])
+        self.assertEqual(state["schema_version"], "1.2")
+        self.assertEqual(state["status"], "G2_CLOSED_G3_AUTHORIZED")
+        self.assertEqual(state["preregistration_version"], "0.3-draft")
+        self.assertIs(state["ratified"], True)
+        self.assertIs(state["frozen"], True)
+        self.assertIs(state["g3_transition_authorized"], True)
+        self.assertIs(state["g3_blocked"], False)
+        self.assertEqual(state["freeze_version"], "1.0")
+        self.assertEqual(state["unresolved_decisions"], [])
+        self.assertEqual(
+            state["ratification_record_path"],
+            "docs/gates/g2/ratifications/G2_RATIFICATION_2026-07-15.md",
+        )
+        self.assertEqual(state["next_allowed_gate"], "G3")
+        self.assertEqual(
+            state["g3_authorization_record_path"],
+            "docs/gates/g2/authorizations/G3_AUTHORIZATION_2026-07-15.md",
+        )
+        self.assertIs(state["results_present"], False)
+        self.assertIs(state["backtests_authorized"], False)
+        self.assertIs(state["signals_authorized"], False)
+        self.assertIs(state["test_final_locked"], True)
+        self.assertIs(state["testnet_authorized"], False)
+        self.assertIs(state["live_authorized"], False)
+        self.assertIs(state["real_money_authorized"], False)
+
+    def test_ratification_candidate_and_verified_freeze_exist(self) -> None:
+        record = ROOT / "docs" / "gates" / "g2" / "ratifications" / "G2_RATIFICATION_2026-07-15.md"
+        candidate = ROOT / "docs" / "gates" / "g2" / "candidate" / "G2_PREREGISTRATION_v1.0.md"
+        frozen = ROOT / "docs" / "gates" / "g2" / "frozen" / "G2_PREREGISTRATION_v1.0.md"
+        manifest = ROOT / "docs" / "gates" / "g2" / "frozen" / "G2_PREREGISTRATION_v1.0.sha256"
+        freeze_record = ROOT / "docs" / "gates" / "g2" / "freezes" / "G2_FREEZE_2026-07-15.md"
+        authorization = ROOT / "docs" / "gates" / "g2" / "authorizations" / "G3_AUTHORIZATION_2026-07-15.md"
+        self.assertTrue(record.is_file())
+        self.assertTrue(candidate.is_file())
+        self.assertTrue(frozen.is_file())
+        self.assertTrue(manifest.is_file())
+        self.assertTrue(freeze_record.is_file())
+        self.assertTrue(authorization.is_file())
+        self.assertIn("CANDIDATE_FOR_FREEZE", candidate.read_text(encoding="utf-8"))
+        self.assertEqual(candidate.read_bytes(), frozen.read_bytes())
+        digest = hashlib.sha256(frozen.read_bytes()).hexdigest()
+        self.assertEqual(
+            manifest.read_text(encoding="ascii").splitlines(),
+            [f"{digest}  docs/gates/g2/frozen/G2_PREREGISTRATION_v1.0.md"],
+        )
+        self.assertIn("G2_CLOSED_G3_AUTHORIZED", authorization.read_text(encoding="utf-8"))
 
     def test_incoherent_g2_is_rejected(self) -> None:
         state = json.loads((ROOT / "docs" / "gates" / "g2" / "G2_PREREGISTRATION_STATUS.json").read_text(encoding="utf-8"))
-        state["frozen"] = True
+        state["frozen"] = False
         self.assertTrue(validator.validate_preregistration_state(state))
+
+    def test_g2_metric_and_cost_contract_is_complete(self) -> None:
+        packet = (ROOT / "docs" / "gates" / "g2" / "G2_DECISION_PACKET.md").read_text(encoding="utf-8")
+        template = (ROOT / "docs" / "gates" / "g2" / "G2_PREREGISTRATION_TEMPLATE.md").read_text(encoding="utf-8")
+        self.assertEqual(validator.validate_g2_protocol_contract(packet, template), [])
+
+    def test_g2_incompatible_metric_variants_are_rejected(self) -> None:
+        packet = (ROOT / "docs" / "gates" / "g2" / "G2_DECISION_PACKET.md").read_text(encoding="utf-8")
+        template = (ROOT / "docs" / "gates" / "g2" / "G2_PREREGISTRATION_TEMPLATE.md").read_text(encoding="utf-8")
+        mutations = {
+            "bootstrap block": template.replace(
+                "`BOOTSTRAP_RESAMPLE_BLOCK_LENGTH: 180`",
+                "`BOOTSTRAP_RESAMPLE_BLOCK_LENGTH: 179`",
+            ),
+            "benchmark weighting": template.replace(
+                "mismo universo, reloj, `sigma30`, ponderación inversa a volatilidad, normalización bruta, costos y elegibilidad",
+                "mismo universo y reloj, pero ponderación equal-weight",
+            ),
+            "negative classification": template.replace(
+                "**Umbral de rechazo:** únicamente límite superior 95 % base `<=0`.",
+                "**Umbral de rechazo:** límite superior base `<=0` o media adversa `<=0`.",
+            ),
+            "fee fallback": template.replace("`CONSERVATIVE_FEE_BACKFILL`", "`GENERIC_FEE_BACKFILL`"),
+        }
+        for name, altered in mutations.items():
+            with self.subTest(name=name):
+                self.assertNotEqual(altered, template)
+                self.assertTrue(validator.validate_g2_protocol_contract(packet, altered))
 
     def test_altered_g1_decision_is_rejected(self) -> None:
         current = (ROOT / "docs" / "core" / "DECISIONS.md").read_text(encoding="utf-8")

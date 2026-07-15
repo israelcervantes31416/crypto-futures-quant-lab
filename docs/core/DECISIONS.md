@@ -1,8 +1,8 @@
 # Registro de decisiones cuantitativas y arquitectónicas
 
 **Estado:** ACTIVE_CANONICAL
-**Canónico para:** decisiones D-01…D-22 y su historial normativo
-**Autoridad:** ratificación humana; D-20/D-21/D-22 protegidas por el tag `g1-ratified`
+**Canónico para:** decisiones D-01…D-30 y su historial normativo
+**Autoridad:** ratificación humana; D-20/D-21/D-22 protegidas por el tag `g1-ratified`; D-23…D-30 por el registro G2
 **Última revisión:** 2026-07-14
 **Sustituye:** `02_DECISIONS.md`
 **No contiene:** preguntas O-xx completas, estado operativo ni autorización implícita de gates
@@ -11,8 +11,8 @@
 
 Los paquetes firmados de G1 se preservan exclusivamente como evidencia no operativa en [`../archive/history/g1/`](../archive/history/g1/G1_RATIFICATION_TEMPLATE.md). La autoridad normativa actual es este ADR y el baseline Git `g1-ratified`.
 
-**Versión:** post-G1 — G1 cerrado y ratificado
-**Fecha de corte:** 2026-07-13
+**Versión:** G2 cerrado, ratificado y congelado — G3 autorizado read-only
+**Fecha de corte:** 2026-07-14
 **Convención:** `RATIFICADA` significa estable dentro del alcance documental actual; no autoriza dinero real. `PROPUESTA` requiere resolución posterior. Las cifras del material histórico no se heredan por defecto.
 
 ## D-01 — Objetivo profesional y criterio de éxito
@@ -370,18 +370,141 @@ Los paquetes firmados de G1 se preservan exclusivamente como evidencia no operat
 - **Pruebas necesarias:** alineación exacta de barras 4h con intervalos de funding del venue; no-anticipación en el remuestreo diario; golden datasets en ambas frecuencias.
 - **Ratificación requerida:** completada por el usuario (2026-07-12).
 
+## D-23 — Familia primaria G2: TSMOM de precio
+
+- **Estado:** RATIFICADA; resuelve O-06; congelada en G2 v1.0.
+- **Fecha:** 2026-07-14 (acto registrado 2026-07-15T04:56:30Z).
+- **Problema:** G2 debía elegir una sola familia primaria antes de observar resultados y separar señal de costos contractuales.
+- **Alternativas:** TSMOM/seguimiento de tendencia; breakout; reversión; funding/carry; indicadores combinados; ML/DL; L2; sentiment; foundation models.
+- **Evidencia:** propuesta íntegra en `../gates/g2/G2_PREREGISTRATION_TEMPLATE.md` v0.3-draft, límites de transferencia del paquete G2 y declaración humana en `../gates/g2/ratifications/G2_RATIFICATION_2026-07-15.md`.
+- **Decisión:** [DECISIÓN] la única familia primaria v1.0 es TSMOM de precio LONG/SHORT/FLAT. Funding es cashflow contractual observado, no feature ni señal primaria; las demás familias quedan fuera de v1.0.
+- **Justificación:** reduce grados de libertad y conserva una hipótesis simple, causalmente auditable y falsable.
+- **Consecuencias:** `StrategyCandidate` usa únicamente cierres point-in-time; volatilidad solo pondera y funding solo entra al ledger de costos.
+- **Riesgos:** la evidencia histórica puede no transferir a perpetuos cripto ni persistir; un resultado negativo o inconcluso se conserva.
+- **Condición de reversión:** nueva preinscripción y ADR ratificado antes de observar otro resultado; cualquier familia adicional consume selección nueva.
+- **Impacto arquitectónico:** separación obligatoria entre señal de precio, `PositionSizer` y `CostModel`.
+- **Pruebas necesarias:** lags, estados LONG/SHORT/FLAT, invariancia por prefijo y separación señal/funding.
+- **Ratificación requerida:** completada por el usuario sin observar resultados, backtests ni señales; no constituye freeze ni autorización G3.
+
+## D-24 — Hipótesis y falsación G2
+
+- **Estado:** RATIFICADA; resuelve O-07; congelada en G2 v1.0.
+- **Fecha:** 2026-07-14 (acto registrado 2026-07-15T04:56:30Z).
+- **Problema:** la hipótesis, el horizonte, la banda y la regla de falsación debían fijarse antes de medir desempeño.
+- **Alternativas:** horizontes o parámetros abiertos; señal binaria sin banda; múltiples objetivos; especificación única 90/30 con resultado trivalente.
+- **Evidencia:** contrato operacional íntegro de §§4/7/9 de la preinscripción v0.3-draft y registro humano G2.
+- **Decisión:** [DECISIÓN] usar retorno logarítmico de precio estrictamente rezagado de 90 días, banda `b(i,t)` por símbolo, estados LONG/SHORT/FLAT, ponderación inversa a volatilidad y evaluación en bloques de 30 días. `delta_k` es el umbral de relevancia del portafolio, no un costo que se reste dos veces. La clasificación es POSITIVO/NEGATIVO/INCONCLUSO según D-27.
+- **Justificación:** fija ex ante una afirmación falsable y evita optimizar horizontes, banda o sizing sobre resultados.
+- **Consecuencias:** cambiar 90/30, fórmula, banda, ponderación o clasificación es un cambio material.
+- **Riesgos:** baja potencia, estimación imperfecta de fricción y no estacionariedad pueden producir INCONCLUSO.
+- **Condición de reversión:** nueva versión ratificada y holdout nuevo/prospectivo antes de ejecutar una especificación distinta.
+- **Impacto arquitectónico:** feature, reloj, decisión, sizing y P&L deben conservar provenance y disponibilidad temporal.
+- **Pruebas necesarias:** no anticipación, close→barra siguiente, fórmula de `b(i,t)`, `delta_k` y clasificación conjunta.
+- **Ratificación requerida:** completada por el usuario sin observar resultados, backtests ni señales; no constituye freeze ni autorización G3.
+
+## D-25 — Universo point-in-time G2
+
+- **Estado:** RATIFICADA; resuelve O-08; congelada en G2 v1.0.
+- **Fecha:** 2026-07-14 (acto registrado 2026-07-15T04:56:30Z).
+- **Problema:** un universo elegido retrospectivamente introduciría sesgo de selección y supervivencia.
+- **Alternativas:** BTCUSDT solo; BTCUSDT+ETHUSDT; panel amplio; selección dinámica por desempeño.
+- **Evidencia:** reglas completas de inclusión/exclusión/listing/delisting en §5 de la preinscripción v0.3-draft y registro humano G2.
+- **Decisión:** [DECISIÓN] el conjunto candidato v1.0 es BTCUSDT+ETHUSDT, perpetuos lineales USDT del venue activo según D-21, reconstruido point-in-time con mapping trazado si se activa OKX. No se añaden símbolos y no se imputan historias faltantes.
+- **Justificación:** un conjunto fijo pequeño permite auditar elegibilidad, disponibilidad, costos y supervivencia sin seleccionar sobre retornos futuros.
+- **Consecuencias:** snapshots por `decision_time`, warm-up de 90 días y reglas de completitud/liquidez/provenance determinan peso cero o invalidez según la causa.
+- **Riesgos:** cobertura insuficiente, mapping imperfecto y dependencia de pocos activos reducen potencia y generalización.
+- **Condición de reversión:** nueva preinscripción y ADR antes de ampliar, reducir o sustituir el conjunto candidato.
+- **Impacto arquitectónico:** `UniverseSelector` debe ser point-in-time, neutral al venue y emitir razones auditables de elegibilidad.
+- **Pruebas necesarias:** listing/delisting, warm-up, missingness, mutación de retornos/volumen futuros y fallback Binance/OKX.
+- **Ratificación requerida:** completada por el usuario sin observar resultados, backtests ni señales; D-21 mantiene Binance condicionado y fallback OKX.
+
+## D-26 — Benchmarks y controles G2
+
+- **Estado:** RATIFICADA; resuelve O-10; congelada en G2 v1.0.
+- **Fecha:** 2026-07-14 (acto registrado 2026-07-15T04:56:30Z).
+- **Problema:** la comparación debía controlar beta, asignación, banda y sincronización sin introducir variantes seleccionables.
+- **Alternativas:** solo cash; buy-and-hold único; equal-weight; conjunto cerrado con sizing y costos comparables.
+- **Evidencia:** §8 de la preinscripción v0.3-draft, paquete G2 y registro humano G2.
+- **Decisión:** [DECISIÓN] reportar FLAT/cash, LONG permanente por activo, portafolio LONG BTC+ETH, señal `sign(r90)` sin banda y control negativo determinista. La señal sin banda conserva idéntico universo, reloj, `sigma30`, ponderación inversa a volatilidad, normalización bruta, costos y elegibilidad; no se añade equal-weight.
+- **Justificación:** aísla el efecto de la banda y evita comparaciones con exposiciones o sizing incompatibles.
+- **Consecuencias:** cada benchmark paga sus fees y funding efectivos y reporta exposición y turnover; la seed del control es única y determinista.
+- **Riesgos:** cash con retorno cero no representa costo de oportunidad; los controles no prueban causalidad ni rentabilidad futura.
+- **Condición de reversión:** nueva preinscripción/ADR antes de añadir o cambiar benchmarks seleccionables.
+- **Impacto arquitectónico:** el motor de evaluación comparte universo, reloj, sizing y ledger entre candidato y controles.
+- **Pruebas necesarias:** igualdad de configuración salvo banda, seed reproducible, costos por trayectoria y ausencia de seed shopping.
+- **Ratificación requerida:** completada por el usuario sin observar resultados, backtests ni señales; no constituye freeze ni autorización G3.
+
+## D-27 — Objetivo, bootstrap y clasificación G2
+
+- **Estado:** RATIFICADA; resuelve O-11; congelada en G2 v1.0.
+- **Fecha:** 2026-07-14 (acto registrado 2026-07-15T04:56:30Z).
+- **Problema:** G2 necesitaba fijar el estimando neto, la incertidumbre, la relevancia económica y los resultados posibles antes del test.
+- **Alternativas:** métricas múltiples sin jerarquía; media directa 4h; umbral solo estadístico; contrato único neto a 30 días con clasificación trivalente.
+- **Evidencia:** contrato bootstrap y umbrales completos de §9 de la preinscripción v0.3-draft y registro humano G2.
+- **Decisión:** [DECISIÓN] el objetivo es la media aritmética de retornos simples netos de portafolio en bloques no solapados de 30 días. La incertidumbre usa moving-block bootstrap de retornos netos 4h con bloques de 180, composición geométrica a 30 días y 10 000 réplicas. POSITIVO exige límite inferior base `>0`, media observada `>=media(delta_k)` y media adversa `>0`; NEGATIVO exige únicamente límite superior base `<=0`; lo demás es INCONCLUSO.
+- **Justificación:** alinea estimando, remuestreo y relevancia económica y evita convertir un fallo adverso aislado en evidencia negativa.
+- **Consecuencias:** se requieren al menos 12 bloques completos; stress es diagnóstico; DSR/PBO/SPA no son gate con `N=1`.
+- **Riesgos:** pocos bloques, dependencia serial o provenance insuficiente pueden impedir una conclusión.
+- **Condición de reversión:** nueva preinscripción/ADR antes de modificar estimando, bootstrap, percentiles o reglas de clasificación.
+- **Impacto arquitectónico:** `MetricEngine` y reporting deben componer 30 días dentro de cada réplica y conservar todos los resultados trivalentes.
+- **Pruebas necesarias:** oracle de composición, longitud/truncado, seed, prohibición de media directa 4h y límites POSITIVO/NEGATIVO.
+- **Ratificación requerida:** completada por el usuario sin observar resultados, backtests ni señales; no constituye freeze ni autorización G3.
+
+## D-28 — Partición temporal y test bloqueado G2
+
+- **Estado:** RATIFICADA; resuelve O-12; congelada en G2 v1.0.
+- **Fecha:** 2026-07-14 (acto registrado 2026-07-15T04:56:30Z).
+- **Problema:** reutilizar o inspeccionar el holdout destruiría su función confirmatoria.
+- **Alternativas:** random split; múltiples aperturas; partición cronológica sin control; 60/20/20 con test bloqueado y una apertura humana.
+- **Evidencia:** §10 de la preinscripción v0.3-draft, disciplina temporal del paquete G2 y registro humano G2.
+- **Decisión:** [DECISIÓN] después del warm-up común se usa partición cronológica 60 % development, 20 % validation y 20 % test; validation es expanding con purga/embargo según label 30d. El test permanece inaccesible hasta G6 y solo puede abrirse una vez mediante acto humano con timestamp y log.
+- **Justificación:** preserva orden temporal y separa desarrollo, validación y confirmación.
+- **Consecuencias:** un cambio material tras abrir convierte v1 en exploratorio y exige preinscripción v2 con holdout nuevo/prospectivo.
+- **Riesgos:** un solo holdout puede tener baja potencia o representar un régimen particular.
+- **Condición de reversión:** solo una preinscripción posterior ratificada con un holdout no contaminado.
+- **Impacto arquitectónico:** ACL/estado deny-by-default para test, calendarios point-in-time y logs de apertura append-only.
+- **Pruebas necesarias:** fronteras 60/20/20, warm-up fuera de score, purga/embargo, bloqueo y apertura única.
+- **Ratificación requerida:** completada por el usuario; esta ratificación no abre el test final.
+
+## D-29 — Presupuesto y taxonomía de ensayos G2
+
+- **Estado:** RATIFICADA; resuelve O-13; congelada en G2 v1.0.
+- **Fecha:** 2026-07-14 (acto registrado 2026-07-15T04:56:30Z).
+- **Problema:** la multiplicidad real no puede auditarse sin un presupuesto y un registro previo de cada intento.
+- **Alternativas:** trials no acotados; grid; varios candidatos; exactamente un trial de selección con robustez y controles no seleccionables.
+- **Evidencia:** §11 de la preinscripción v0.3-draft, literatura de multiplicidad trazada en el paquete y registro humano G2.
+- **Decisión:** [DECISIÓN] v1.0 dispone exactamente de un `selection_trial`. Base/adverso/stress, subperiodos, activos y daily son `mandatory_robustness`; el control determinista es `control_replica`; reintentos técnicos solo conservan esa categoría si no exponen desempeño utilizable ni cambian entradas lógicas.
+- **Justificación:** limita grados de libertad y hace visible todo intento, fallo, resultado negativo o inconcluso.
+- **Consecuencias:** `TrialRegistry` es append-only; exceder el presupuesto detiene selección y exige nueva ratificación/preinscripción.
+- **Riesgos:** errores mal clasificados o ejecución informal pueden ocultar multiplicidad.
+- **Condición de reversión:** nueva versión ratificada antes de reservar otro trial de selección.
+- **Impacto arquitectónico:** cada corrida futura requiere `trial_id`, categoría, hashes, seed, autorización, estado y artifacts antes de computar.
+- **Pruebas necesarias:** taxonomía cerrada, append-only, detección de huecos y rechazo de un segundo `selection_trial`.
+- **Ratificación requerida:** completada por el usuario sin observar resultados, backtests ni señales; no constituye freeze ni autorización G3.
+
+## D-30 — Costos point-in-time y fallback conservador G2
+
+- **Estado:** RATIFICADA; resuelve O-14; congelada en G2 v1.0.
+- **Fecha:** 2026-07-14 (acto registrado 2026-07-15T04:56:30Z).
+- **Problema:** el desempeño bruto no informa viabilidad y una reconstrucción optimista de fees/funding/shortfall sesgaría el resultado.
+- **Alternativas:** costo cero; maker/rebates; tarifa actual aplicada al pasado; schedules mezclados; modelo point-in-time con un único fallback conservador.
+- **Evidencia:** §12 de la preinscripción v0.3-draft, `../specs/COST_AND_FUNDING_MODEL.md`, documentación oficial mutable exigida por D-21 y registro humano G2.
+- **Decisión:** [DECISIÓN] aplicar fees taker, funding por timestamp/signo, filtros de contrato y shortfall point-in-time en escenarios base/adverso/stress. El único fallback de tarifa es `CONSERVATIVE_FEE_BACKFILL`: mayor taker no-VIP oficialmente documentada del mismo venue/producto, con provenance; nunca se mezclan schedules Binance/OKX. Si afecta más de 20 % del turnover del tramo, el resultado es INCONCLUSO; ausencia total de documentación oficial invalida el neto.
+- **Justificación:** impide tarifas retrospectivas favorables y separa costo efectivo, banda `b(i,t)` y relevancia `delta_k` sin doble conteo.
+- **Consecuencias:** cada fill conserva fee/funding/shortfall, snapshot y etiqueta; capacidad fuera de calibración invalida P&L neto.
+- **Riesgos:** cobertura histórica incompleta, L1 insuficiente y cambios de venue pueden producir tramos inválidos o inconclusos.
+- **Condición de reversión:** nueva preinscripción/ADR antes de cambiar fallback, cuantiles, capacidad o composición de escenarios.
+- **Impacto arquitectónico:** `CostModel` y `Ledger` deben conciliar bruto→neto por componente y fallar cerrados ante provenance/capacidad insuficiente.
+- **Pruebas necesarias:** signos/timestamps de funding, no doble conteo, cuantiles congelados, trazabilidad del fallback y aislamiento por venue.
+- **Ratificación requerida:** completada por el usuario sin observar resultados, backtests ni señales; no constituye freeze ni autorización G3.
+
 ## DECISIONES BLOQUEANTES PENDIENTES DEL USUARIO
 
-Solo se listan preguntas que modifican el diseño; el detalle y el orden están en `docs/core/OPEN_DECISIONS.md`. Resueltas en v1.2: D-15/D-17/D-18/D-19. Resueltas en G1 (2026-07-12): contrato (D-20), venue/datos (D-21), frecuencia (D-22). Siguen pendientes (Gate G2 en adelante):
+Solo se listan preguntas que modifican el diseño; el detalle y el orden están en `docs/core/OPEN_DECISIONS.md`. Resueltas en v1.2: D-15/D-17/D-18/D-19. Resueltas en G1: D-20/D-21/D-22. Resueltas y congeladas en G2 v1.0: D-23…D-30. Siguen pendientes para G4+ y como condición externa:
 
-1. ¿Qué familia de estrategia e hipótesis falsable se investigará primero? (O-06/O-07)
-2. ¿Qué universo de contratos/monedas point-in-time? (O-08)
-3. ¿Qué función objetivo, benchmarks, métricas y criterios de rechazo se congelarán antes del test? (O-10/O-11)
-4. ¿Cuál será el presupuesto de ensayos y el mecanismo de control del test final? (O-12/O-13)
-5. ¿Qué modelo de costos calibrado y escenarios de estrés? (O-14)
-6. ¿Qué capital hipotético y límites de riesgo finales —incluido apalancamiento numérico— ratifica el usuario? (O-15/O-16)
-7. ¿Qué fallos exigen degradación o pausa en simulación/testnet? (O-17)
-8. Verificación manual pendiente: elegibilidad formal de México en Binance (condición de D-21; si falla, OKX pasa a principal).
+1. ¿Qué capital hipotético y límites de riesgo finales —incluido apalancamiento numérico— ratifica el usuario? (O-15/O-16)
+2. ¿Qué fallos exigen degradación o pausa en simulación/testnet? (O-17)
+3. Verificación manual pendiente: elegibilidad formal de México en Binance (condición de D-21; si falla, OKX pasa a principal).
 
 ## Registro de decisiones históricas reabiertas o rechazadas
 

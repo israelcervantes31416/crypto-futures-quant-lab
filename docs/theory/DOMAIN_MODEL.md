@@ -48,7 +48,7 @@ Tres conceptos MUST permanecer separados:
 - `funding_estimate`: estimación publicada antes del evento, identificada por `observed_at` y `available_time`. Solo MAY ser feature cuando `available_time <= decision_time`; una revisión crea otra observación y no reescribe la conocida.
 - `premium_index`: observación del mecanismo de anclaje con timestamp, unidad y fuente propios. No es settlement ni estimate.
 
-Una tasa final publicada después del evento no puede retrotraerse como señal. Si O-06 ratifica carry, el protocolo MUST fijar qué observación de `funding_estimate` usa y cómo registra el error `estimate→settlement`. Ausencia de estimate significa feature no disponible, no sustitución por settlement final.
+Una tasa final publicada después del evento no puede retrotraerse como señal. D-23 excluye carry como señal v1.0; cualquier versión futura MUST preinscribir qué observación de `funding_estimate` usa y cómo registra el error `estimate→settlement`. Ausencia de estimate significa feature no disponible, no sustitución por settlement final.
 
 He et al. [@he2024perpetual] aporta teoría del anclaje perpetuo; documentación oficial aporta la fórmula operativa fechada. Schmeling et al. [@schmeling2023cryptocarry] estudia principalmente basis/carry de vencimiento y margin spirals: MUST NOT usarse como autoridad del funding perpetuo.
 
