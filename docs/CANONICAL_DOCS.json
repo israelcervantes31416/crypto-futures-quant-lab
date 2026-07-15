@@ -661,6 +661,23 @@
    "validation_ids": [
     "DOC-G3-004"
    ]
+  },
+  {
+   "path": "docs/gates/g3/closures/G3_CLOSURE_2026-07-15.md",
+   "title": "G3 human closure record",
+   "canonical_for": "human authority and final audit evidence for formal G3 closure",
+   "status": "HUMAN_GATE_CLOSURE_RECORD",
+   "authority": "USER conditional closure act dated 2026-07-15",
+   "required_for_tasks": [
+    "g3-closure",
+    "gate-status"
+   ],
+   "supersedes": [],
+   "last_reviewed": "2026-07-15",
+   "gate": "G3",
+   "validation_ids": [
+    "DOC-G3-005"
+   ]
   }
  ]
 }

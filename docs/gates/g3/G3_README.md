@@ -14,6 +14,7 @@
 | `G3_ACQUISITION_CONTRACT.md` | fuentes oficiales, corte reproducible, layout local-only, política Git, limitaciones |
 | `G3_FIXTURES_CATALOG.md` | 35 casos sintéticos exigidos y su cobertura de prueba |
 | `G3_STATUS.json` | estado del gate legible por máquina (invariantes de seguridad incluidos) |
+| `closures/G3_CLOSURE_2026-07-15.md` | autoridad humana, auditoría final, limitaciones y bloqueo expreso de G4 |
 | `reports/G3_ACQUISITION_REPORT.md` | inventario real adquirido: datasets, rangos, filas, hashes |
 | `reports/G3_COVERAGE_QUALITY_REPORT.md` | cobertura, gaps clasificados, calidad y schedule de funding observado |
 | `reports/G3_LINEAGE_STORAGE_REPORT.md` | conciliación raw↔normalized y almacenamiento |
@@ -45,7 +46,7 @@ python -m g3data.cli status --run <run_id>
 Mismo `--cutoff` ⇒ mismo conjunto lógico (`logical_summary_hash` idéntico), salvo
 revisión del venue, que produce snapshot nuevo versionado y diff explicable.
 
-## Checklist de readiness (estado en `G3_STATUS.json`)
+## Checklist de cierre (estado en `G3_STATUS.json`)
 
 - [x] Adapters Binance USD-M y OKX implementados y separados (una corrida, un venue).
 - [x] Suite offline completa en verde; pruebas de red opt-in y acotadas.
@@ -58,10 +59,9 @@ revisión del venue, que produce snapshot nuevo versionado y diff explicable.
 - [x] Frozen G2 intacto (hash verificado al inicio y al final).
 - [x] Sin señales, sin backtests, sin P&L, sin métricas de estrategia.
 
-## Criterios de cierre de G3 (para la auditoría final independiente)
+## Cierre formal resultante
 
-1. Todos los puntos del checklist verificables desde el repo + corrida local reproducible.
-2. `python .\bibliografia\hash_preregistration.py verify docs/gates/g2/frozen/G2_PREREGISTRATION_v1.0.sha256` = PASS.
-3. `python -m unittest discover -s tests` = OK; ambos modos de `validate_research.py` aceptables.
-4. Reportes de `reports/` consistentes con los manifests locales (`reproduce` PASS).
-5. Cierre administrativo y transición a G4 requieren auditoría externa (Codex) y acto humano; **este gate no los autoriza**.
+Los criterios fueron verificados y el acto humano condicionado quedó registrado en
+[`closures/G3_CLOSURE_2026-07-15.md`](closures/G3_CLOSURE_2026-07-15.md).
+Estado: **`G3_CLOSED_G4_BLOCKED`**. El cierre de G3 no autoriza la transición a
+G4 ni señales, backtests, validation, test final, testnet, live o dinero real.

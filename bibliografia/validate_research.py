@@ -388,7 +388,8 @@ def validate_canonical_manifest(manifest: object, root: Path = ROOT) -> list[str
             errors.append(f"{label} canonical_for must be non-empty")
         else:
             authorities.append(canonical_for.strip().casefold())
-        if record.get("status") not in {"ACTIVE_CANONICAL", "ACTIVE_RULES", "FROZEN_CANONICAL"}:
+        if record.get("status") not in {"ACTIVE_CANONICAL", "ACTIVE_RULES", "FROZEN_CANONICAL",
+                                        "HUMAN_GATE_CLOSURE_RECORD"}:
             errors.append(f"{label} has unsupported status")
         if record.get("status") == "FROZEN_CANONICAL" and not str(path).startswith("docs/gates/g2/frozen/"):
             errors.append(f"{label} frozen canonical path must live under docs/gates/g2/frozen/")
