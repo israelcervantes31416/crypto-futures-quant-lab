@@ -4,13 +4,13 @@ Investigación reproducible en Python sobre futuros de criptomonedas. No promete
 
 ## Estado
 
-G0 y G1 están cerrados. G2 quedó cerrado, ratificado mediante D-23…D-30 y congelado como v1.0 verificada (`G2_CLOSED_G3_AUTHORIZED`). G3 autorizado pero todavía no iniciado: su alcance se limita a fundación y adquisición oficial read-only de datos. G4 permanece bloqueado.
+G0 y G1 están cerrados. G2 quedó cerrado, ratificado mediante D-23…D-30 y congelado como v1.0 verificada (`G2_CLOSED_G3_AUTHORIZED`). El G3 autorizado read-only quedó cerrado tras adquisición y auditoría final (`G3_CLOSED_G4_BLOCKED`). G4 permanece bloqueado y no autorizado.
 
-Estado detallado: [CURRENT_STATE](docs/core/CURRENT_STATE.md). Paquete humano: [G2](docs/gates/g2/README.md).
+Estado detallado: [CURRENT_STATE](docs/core/CURRENT_STATE.md). Superficies de gate: [G2](docs/gates/g2/README.md) y [G3](docs/gates/g3/G3_README.md).
 
 ## Límites actuales
 
-Todavía no hay datos de mercado adquiridos. Sin backtests, resultados, señales, apertura de validation/test final, testnet, dinero real, endpoints live ni secretos. Binance sigue condicionado para México; OKX es fallback. Frecuencia MVP: 4h + daily.
+La corrida G3 adquirió datos oficiales local-only, siempre fuera de Git. Siguen prohibidos backtests, resultados, señales, apertura de validation/test final, testnet, dinero real, endpoints live y secretos. Binance sigue condicionado para México; OKX es fallback aislado. Frecuencia MVP: 4h + daily.
 
 ## Estructura
 
@@ -19,6 +19,7 @@ docs/core/        propósito, estado, decisiones y roadmap
 docs/theory/      dominio, métodos y evidencia
 docs/specs/       contratos de arquitectura, datos, backtest, costos, riesgo y pruebas
 docs/gates/g2/    readiness, decisiones, plantilla y estado JSON
+docs/gates/g3/    contrato, reportes, cierre y estado JSON de datos
 docs/references/  bibliografía anotada y cobertura real
 docs/workflows/   protocolos reutilizables
 docs/archive/     historia no operativa

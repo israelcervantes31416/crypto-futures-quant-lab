@@ -11,11 +11,11 @@ Laboratorio reproducible de investigación cuantitativa sobre futuros cripto en 
 | G0 | CERRADO |
 | G1 | CERRADO Y RATIFICADO — D-20/D-21/D-22 |
 | G2 | `G2_CLOSED_G3_AUTHORIZED`; CERRADO, RATIFICADO Y CONGELADO en v1.0 |
-| G3 | `AUTHORIZED_NOT_STARTED`; solo fundación/adquisición read-only de datos |
+| G3 | `G3_CLOSED_G4_BLOCKED`; CERRADO tras auditoría final y acto USER |
 | G4–G8 | BLOQUEADOS o pendientes según roadmap; G4 no autorizado |
 | G9/G10 | BLOQUEADOS; requieren mandato humano nuevo |
 
-Fuente única del estado: `docs/core/CURRENT_STATE.md` y `docs/gates/g2/G2_PREREGISTRATION_STATUS.json`.
+Fuente única del estado: `docs/core/CURRENT_STATE.md` y los estados JSON de `docs/gates/g2/` y `docs/gates/g3/`.
 
 ## Invariantes ratificados
 
@@ -80,4 +80,4 @@ Canon/manifest/enlaces actualizados; requisito enlazado a decisión/evidencia/pr
 
 ## Siguiente acción autorizada
 
-Iniciar G3 únicamente con contratos de datos, adquisición oficial read-only, lineage, checksums, normalización, controles de calidad y fixtures. No calcular señales ni ejecutar backtests.
+No hay transición técnica adicional autorizada. G4 permanece bloqueado: no implementar backtester, calcular señales, ejecutar backtests ni abrir validation/test final sin un acto humano posterior y explícito.

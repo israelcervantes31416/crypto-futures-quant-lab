@@ -3,7 +3,7 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** routing, autoridad y alcance de la documentación activa
 **Autoridad:** `CANONICAL_DOCS.json` y AGENTS
-**Última revisión:** 2026-07-14
+**Última revisión:** 2026-07-15
 **Sustituye:** mapas, handoffs y propuestas documentales anteriores
 **No contiene:** teoría, decisiones completas, estado detallado ni historia
 
@@ -23,7 +23,7 @@
 | Documento | Propósito | Autoridad | Cuándo leer | No contiene | Sustituye | Estado | Revisión |
 |---|---|---|---|---|---|---|---|
 | `core/PROJECT_CHARTER.md` | propósito/alcance | D-01…D-20 | alcance/éxito | estado fino | resumen ejecutivo | ACTIVE_CANONICAL | 2026-07-14 |
-| `core/CURRENT_STATE.md` | estado operativo único | JSON G2 + ADR | gate/acción actual | teoría | estados/handoffs | ACTIVE_CANONICAL | 2026-07-14 |
+| `core/CURRENT_STATE.md` | estado operativo único | JSON G2/G3 + ADR + cierre USER | gate/acción actual | teoría | estados/handoffs | ACTIVE_CANONICAL | 2026-07-15 |
 | `core/DECISIONS.md` | ADR D-01…D-30 | usuario/tag G1/registro G2 | cambio normativo | O-xx completas | 02_DECISIONS | ACTIVE_CANONICAL | 2026-07-14 |
 | `core/OPEN_DECISIONS.md` | registro O-xx | usuario | bloqueos/autoridad | propuestas completas | 04_OPEN_DECISIONS | ACTIVE_CANONICAL | 2026-07-14 |
 | `core/ROADMAP.md` | gates G0–G10 | ADR/usuario | secuencia | calendario comprometido | roadmap v1.2 | ACTIVE_CANONICAL | 2026-07-14 |
@@ -45,6 +45,7 @@
 | `gates/g3/G3_ACQUISITION_CONTRACT.md` | fuentes/corte/almacenamiento/política Git de datos | DATA_CONTRACT + D-21/D-22 | adquisición G3 | credenciales/endpoints privados | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
 | `gates/g3/G3_FIXTURES_CATALOG.md` | 35 casos sintéticos y cobertura de prueba | DATA_CONTRACT/TEST_STRATEGY | pruebas de datos | mercado real | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
 | `gates/g3/G3_STATUS.json` | estado G3 machine-readable | validador check_g3_gate | validar gate | autorización de G4 | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g3/closures/G3_CLOSURE_2026-07-15.md` | auditoría y cierre humano G3 | USER + evidencia de validación | verificar cierre G3 | autorización de G4 | ninguno | HUMAN_GATE_CLOSURE_RECORD | 2026-07-15 |
 | `evidence/BINANCE_USDM_AUTHENTICATED_ACCESS_2026-07-13.md` | evidencia limitada | atestación fechada | D-21/venue | elegibilidad jurídica | ninguno | ACTIVE_CANONICAL | 2026-07-14 |
 | `references/BIBLIOGRAPHY.md` | bibliografía anotada | references.bib | fuentes | cobertura total | 03_BIBLIOGRAPHY | ACTIVE_CANONICAL | 2026-07-14 |
 | `references/READING_LEDGER.md` | cobertura real | notas/manifests | atribución | bibliografía completa | ledger anterior | ACTIVE_CANONICAL | 2026-07-14 |

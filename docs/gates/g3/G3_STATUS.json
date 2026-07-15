@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "gate": "G3",
-  "status": "G3_READY_FOR_FINAL_AUDIT",
+  "status": "G3_CLOSED_G4_BLOCKED",
   "scope": "data-foundation-readonly-acquisition",
   "authorized_by": "docs/gates/g2/authorizations/G3_AUTHORIZATION_2026-07-15.md",
   "baseline_commit": "48e560c3eee37174c5031469de96e305ccdd3ca8",
@@ -19,17 +19,25 @@
   "data_cutoff_utc": "2026-07-15T16:00:00Z",
   "acquisition_run_id": "g3run-2026-07-15-376ec39840",
   "results_present": false,
+  "g3_closed": true,
+  "g3_final_audit_passed": true,
+  "g4_authorized": false,
   "backtests_authorized": false,
   "signals_authorized": false,
+  "validation_open": false,
   "test_final_locked": true,
   "testnet_authorized": false,
   "live_authorized": false,
   "real_money_authorized": false,
   "next_allowed_gate": null,
+  "closure_record_path": "docs/gates/g3/closures/G3_CLOSURE_2026-07-15.md",
+  "audit_head": "b280e1b7de68d57ca80faed8a84a2afdc4276832",
+  "closed_at": "2026-07-15T17:25:51.6145091Z",
   "notes": [
-    "G3 no puede cerrarse por autoridad del agente: exige auditoria final independiente y acto humano.",
+    "G3 cerrado por autoridad USER condicionada tras auditoria final independiente satisfactoria; G4 permanece bloqueado.",
     "Los datos reales son local-only e ignorados por Git; el repo versiona codigo, fixtures, manifests resumidos y reportes.",
-    "Adquisicion COMPLETED: 344 snapshots raw verificados, 12 artefactos normalizados, calidad y lineage OK; reportes en docs/gates/g3/reports/."
+    "Adquisicion COMPLETED: 344 snapshots raw verificados, 12 artefactos normalizados, calidad y lineage OK; reportes en docs/gates/g3/reports/.",
+    "El snapshot de tarifas HTTP 202/0 bytes no es evidencia historica; OKX solo tiene mapping aislado y exige adquisicion completa si se activa."
   ],
   "acquisition_logical_summary_hash": "e128b8b9968d73b3d689fea4b026b761fcdadc3f608ca492731a6bd5dfa0f2fe",
   "ready_declared_at": "2026-07-15"

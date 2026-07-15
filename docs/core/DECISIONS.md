@@ -3,7 +3,7 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** decisiones D-01…D-30 y su historial normativo
 **Autoridad:** ratificación humana; D-20/D-21/D-22 protegidas por el tag `g1-ratified`; D-23…D-30 por el registro G2
-**Última revisión:** 2026-07-14
+**Última revisión:** 2026-07-15
 **Sustituye:** `02_DECISIONS.md`
 **No contiene:** preguntas O-xx completas, estado operativo ni autorización implícita de gates
 
@@ -11,8 +11,8 @@
 
 Los paquetes firmados de G1 se preservan exclusivamente como evidencia no operativa en [`../archive/history/g1/`](../archive/history/g1/G1_RATIFICATION_TEMPLATE.md). La autoridad normativa actual es este ADR y el baseline Git `g1-ratified`.
 
-**Versión:** G2 cerrado, ratificado y congelado — G3 autorizado read-only
-**Fecha de corte:** 2026-07-14
+**Versión:** G2 cerrado, ratificado y congelado — G3 cerrado — G4 bloqueado
+**Fecha de corte:** 2026-07-15
 **Convención:** `RATIFICADA` significa estable dentro del alcance documental actual; no autoriza dinero real. `PROPUESTA` requiere resolución posterior. Las cifras del material histórico no se heredan por defecto.
 
 ## D-01 — Objetivo profesional y criterio de éxito
