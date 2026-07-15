@@ -7,10 +7,10 @@
 **Sustituye:** `04_OPEN_DECISIONS.md`
 **No contiene:** desarrollo completo de alternativas ni decisiones D-xx
 
-**Versión:** G2 ratificado y congelado — G3 aún bloqueado — 2026-07-14
+**Versión:** G2 cerrado/ratificado/frozen — G3 autorizado read-only — 2026-07-14
 **Autoridad final:** usuario, como matemático aplicado.
 **Regla:** no se contestan por defecto ni mediante parámetros heredados. Las resueltas conservan su ID como historia y remiten al ADR que las registra.
-**Próximo estado:** **G2_RATIFIED_AND_FROZEN** — O-06…O-08 y O-10…O-14 fueron resueltas y congeladas; G3 permanece bloqueado.
+**Estado de transición:** **G2_CLOSED_G3_AUTHORIZED** — O-06…O-08 y O-10…O-14 fueron resueltas y congeladas; G3 está autorizado solo para datos read-only.
 
 ## Resueltas
 
@@ -64,4 +64,4 @@
 
 ## Secuencia recomendada
 
-O-06/O-07/O-08/O-10…O-14 fueron ratificadas y el protocolo v1.0 quedó congelado con hash externo verificado. G3 permanece bloqueado hasta registrar la autorización humana posterior y separada. O-15…O-17 se ratifican en G4+ antes de su uso.
+O-06/O-07/O-08/O-10…O-14 fueron ratificadas y el protocolo v1.0 quedó congelado con hash externo verificado. Una autorización humana posterior y separada habilitó G3 solo para datos read-only. O-15…O-17 se ratifican en G4+ antes de su uso; G3 no inventa sus valores.

@@ -5,16 +5,16 @@
 **Autoridad:** máquina de estados G2 y actos humanos requeridos
 **Última revisión:** 2026-07-14
 **Sustituye:** `docs/preregistration/README.md`
-**No contiene:** autorización G3, resultados ni permisos operativos
+**No contiene:** resultados, autorización G4 ni permisos de trading
 
-**Estado:** `G2_RATIFIED_AND_FROZEN` · **FREEZE v1.0 VERIFICADO** · **G3 BLOQUEADO**.
+**Estado:** `G2_CLOSED_G3_AUTHORIZED` · **FREEZE v1.0 VERIFICADO** · **G3 READ-ONLY AUTORIZADO/NO INICIADO**.
 
 Este directorio separa cuatro actos que no deben confundirse:
 
 1. **Preparar:** completado sin observar resultados.
 2. **Ratificar:** completado por el usuario para O-06/O-07/O-08/O-10/O-11/O-12/O-13/O-14; registrado en D-23…D-30.
 3. **Congelar:** completado por acto humano A; v1.0 y su SHA-256 quedaron verificados.
-4. **Autorizar G3:** acto humano posterior, explícito y separado. Ratificar o congelar G2 nunca desbloquea G3 automáticamente.
+4. **Autorizar G3:** completado mediante acto humano B posterior y separado; habilita solo fundación/adquisición read-only de datos.
 
 ## Artefactos
 
@@ -23,7 +23,8 @@ Este directorio separa cuatro actos que no deben confundirse:
 - `ratifications/G2_RATIFICATION_2026-07-15.md`: registro externo del acto humano.
 - `candidate/G2_PREREGISTRATION_v1.0.md`: fuente exacta autorizada para el freeze; se conserva para comprobar igualdad de bytes.
 - `freezes/G2_FREEZE_2026-07-15.md`: registro del acto humano A y de la verificación.
-- `G2_PREREGISTRATION_STATUS.json`: estado legible por máquina, schema 1.2, con `ratified=true`, `frozen=true` y G3 bloqueado.
+- `authorizations/G3_AUTHORIZATION_2026-07-15.md`: registro posterior y separado del alcance read-only de G3.
+- `G2_PREREGISTRATION_STATUS.json`: estado legible por máquina, schema 1.2, con G2 cerrado/frozen y G3 autorizado de forma controlada.
 - `frozen/G2_PREREGISTRATION_v1.0.md` y `frozen/G2_PREREGISTRATION_v1.0.sha256`: protocolo inmutable y manifest externo. No se editan, normalizan ni sobrescriben.
 
 ## Mecanismo de hash
@@ -41,4 +42,4 @@ El SHA-256 se almacena exclusivamente en el manifest y el JSON. Nunca se incrust
 
 ## Regla de gate
 
-La máquina de estados distingue draft, ratificación pendiente de freeze, freeze con G3 bloqueado y autorización separada de G3. Solo `G2_CLOSED_G3_AUTHORIZED`, respaldado por un registro humano externo posterior, permite `next_allowed_gate="G3"`. Estado real: `ratified=true`, `frozen=true`, `g3_transition_authorized=false`, `g3_blocked=true` y `next_allowed_gate=null`.
+La máquina de estados distingue draft, ratificación pendiente de freeze, freeze con G3 bloqueado y autorización separada de G3. El registro humano posterior respalda ahora `G2_CLOSED_G3_AUTHORIZED`: `ratified=true`, `frozen=true`, `g3_transition_authorized=true`, `g3_blocked=false` y `next_allowed_gate="G3"`. Esto no autoriza G4, señales, backtests, test final, testnet, live ni dinero real.
