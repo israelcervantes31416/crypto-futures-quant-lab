@@ -1,19 +1,19 @@
 # Paquete integral de decisión humana para G2
 
 **Estado:** ACTIVE_CANONICAL
-**Canónico para:** propuesta operacional, alternativas, evidencia, riesgos y texto de ratificación de O-06…O-14
-**Autoridad:** usuario; todas las propuestas permanecen abiertas
+**Canónico para:** protocolo operacional ratificado, alternativas, evidencia, riesgos y texto de ratificación de O-06…O-14
+**Autoridad:** usuario; ratificación íntegra registrada el 2026-07-15 UTC
 **Última revisión:** 2026-07-14
 **Sustituye:** `docs/preregistration/G2_DECISION_PACKET.md` y propuestas G2 dispersas
-**No contiene:** ratificación, resultados, datos, código de estrategia, hash de freeze ni autorización de G3
+**No contiene:** resultados, datos, código de estrategia, hash de freeze ni autorización de G3
 
-**Estado:** propuesta integral no ratificada · `G2_READY_FOR_HUMAN_RATIFICATION` · G2 no abierto · G3 bloqueado.
+**Estado:** protocolo ratificado · `G2_RATIFIED_PENDING_FREEZE` · copia candidata preparada · G3 bloqueado.
 
 ## Regla de lectura
 
-Este paquete presenta una única especificación primaria para que el usuario pueda decidir las ocho O-xx en una sola revisión. `PROPUESTA` no significa `DECISIÓN`: cada sección conserva `PENDING_HUMAN_RATIFICATION`. Los valores 90 días, 30 días, 60/20/20, 99 %, 1 punto base y los percentiles de costos son elecciones ex ante propuestas, no resultados ni constantes heredadas. No se ha consultado mercado, ejecutado backtest ni calculado señal alguna.
+Este paquete conserva la especificación primaria que el usuario ratificó íntegramente para resolver las ocho O-xx. Los valores 90 días, 30 días, 60/20/20, 99 %, 1 punto base y los percentiles de costos son elecciones ex ante ratificadas, no resultados ni constantes heredadas. No se ha consultado mercado, ejecutado backtest ni calculado señal alguna.
 
-Definiciones comunes de la propuesta:
+Definiciones comunes del protocolo ratificado:
 
 - `L=90 días calendario`: lookback direccional; en 4h equivale a 540 intervalos esperados y en daily a 90.
 - `V=30 días calendario`: ventana de volatilidad y liquidez, estrictamente rezagada.
@@ -56,7 +56,7 @@ También quedan fuera de la familia primaria opciones, COT, curvas Nelson–Sieg
 7. **Recomendación técnica:** **PROPUESTA A**: una sola familia primaria TSMOM de precio, 4h, LONG/SHORT/FLAT. Volatilidad solo normaliza pesos; funding solo entra como cashflow contractual. Breakout, reversión, carry, ML/DL, L2 y foundation models quedan fuera de v1.0.
 8. **Opción que selecciona el usuario:** ratificar o rechazar íntegramente la PROPUESTA A; añadir otra familia exige nueva versión y aumenta el presupuesto de selección.
 9. **Consecuencias para módulos/pruebas:** `StrategyCandidate` recibe cierres point-in-time; `PositionSizer` usa `sigma30`; se prueban lags, estados, prefijo causal y separación señal/funding.
-10. **Estado:** `PENDING_HUMAN_RATIFICATION`.
+10. **Estado:** `RATIFIED_BY_USER` — D-23.
 
 ## O-07 — Hipótesis falsable
 
@@ -69,7 +69,7 @@ También quedan fuera de la familia primaria opciones, COT, curvas Nelson–Sieg
 7. **Recomendación técnica:** para cada contrato elegible, calcular `r90` tras el cierre. Estado objetivo: LONG si `r90>b`, SHORT si `r90<−b`, FLAT en otro caso. Rebalanceo al primer instante ejecutable de la barra siguiente. Pesos entre estados no FLAT: `w(i,t)=[state(i,t)/sigma30(i,t)] / sum_j[1/sigma30(j,t)]`, de modo que la exposición bruta normalizada sea 1; esto es una unidad de investigación, no autorización de leverage. Si `sigma30` no es positiva/válida, el activo queda FLAT. El control daily repite la misma regla con 90 y 30 barras daily. No hay variantes de lookback, banda ni sizing en v1.0.
 8. **Opción que selecciona el usuario:** hipótesis propuesta: “en BTCUSDT y ETHUSDT perpetuos elegibles, el signo del retorno de precio estrictamente rezagado de 90 días, filtrado por `b(i,t)`, produce durante horizontes de 30 días una media de retornos netos de portafolio mayor que cero, al menos igual a la media de los `delta_k` de los bloques evaluables y positiva bajo el escenario adverso”. Nula empírica: la media base es `<=0`; no alcanzar la media de `delta_k` o no resistir el escenario adverso impide un resultado positivo, pero no prueba por sí solo una media base negativa. La clasificación completa vive en O-11.
 9. **Consecuencias para módulos/pruebas:** fija feature, reloj, posición, horizonte, ponderación y pruebas de look-ahead; un cambio de 90/30 días, fórmula, banda o sizing es material.
-10. **Estado:** `PENDING_HUMAN_RATIFICATION`.
+10. **Estado:** `RATIFIED_BY_USER` — D-24.
 
 ## O-08 — Universo point-in-time
 
@@ -82,7 +82,7 @@ También quedan fuera de la familia primaria opciones, COT, curvas Nelson–Sieg
 7. **Recomendación técnica:** **PROPUESTA D**. Candidatos fijos: BTCUSDT y ETHUSDT, perpetuos lineales USDT del venue D-21. El estudio comienza en el primer `decision_time` 4h donde ambos acumulan 90 días calendario de historia utilizable. En cada `decision_time`, un contrato es elegible solo si: (i) el spec oficial conocido lo marca activo; (ii) existen los cierres exactos `t` y `t−90d`; (iii) al menos 99 % de las 180 barras esperadas en los últimos 30 días es válido, sin ffill; (iv) precio y volumen cotizado son positivos/no stale; y (v) todo fee/funding requerido para P&L puede trazarse. La mediana diaria de `quote_volume` de los 30 días previos debe ser positiva. Tras O-15, el nocional hipotético además debe ser `<=1` punto base de esa mediana; de lo contrario no hay afirmación de capacidad.
 8. **Opción que selecciona el usuario:** listings empiezan solo después de cumplir todas las reglas; delistings cesan en el último instante operable conocido, sin eliminación retroactiva. Warm-up insuficiente produce ineligibilidad. Un faltante crítico posterior invalida el intervalo, no se convierte oportunistamente en FLAT. Si tras el inicio uno queda ineligible, el otro puede continuar con peso bruto normalizado 1; si ambos quedan ineligible, el estado es FLAT/no evaluable según la causa. No entran activos nuevos en v1.0.
 9. **Consecuencias para módulos/pruebas:** snapshots point-in-time, mapping Binance/OKX, listing/delisting, future-volume mutation, missingness, warm-up y capacidad.
-10. **Estado:** `PENDING_HUMAN_RATIFICATION`.
+10. **Estado:** `RATIFIED_BY_USER` — D-25.
 
 ## O-10 — Benchmarks y controles
 
@@ -95,7 +95,7 @@ También quedan fuera de la familia primaria opciones, COT, curvas Nelson–Sieg
 7. **Recomendación técnica:** ejecutar y reportar siempre: (1) FLAT/cash de retorno cero; (2) LONG permanente de cada contrato elegible, neto de fees/funding; (3) portafolio LONG permanente BTC+ETH con los mismos pesos inversos a `sigma30`; (4) señal `sign(r90)` sin banda; (5) control negativo que permuta circularmente bloques de 30 días de la trayectoria objetivo por símbolo. El benchmark (4) conserva exactamente universo, reloj, `sigma30`, ponderación inversa a volatilidad, normalización bruta, costos y elegibilidad de la estrategia primaria; su única diferencia es retirar `b(i,t)`: LONG si `r90>0`, SHORT si `r90<0` y FLAT solo si `r90=0`, el activo es ineligible o `sigma30` es inválida. No se añade un benchmark equal-weight. El control usa como seed los primeros 64 bits de `SHA-256("G2-CRYPTO-PERP-MVP|O-10|<symbol>|v0.2")`; no se prueban otras seeds. Daily es control de frecuencia con la misma regla, no otra estrategia. Factores cripto quedan fuera de v1.0.
 8. **Opción que selecciona el usuario:** ratificar el conjunto 1–5 y el control daily; todos usan universo, reloj, ventanas y costos comparables. Ninguno se usa para sustituir la especificación primaria tras observar resultados.
 9. **Consecuencias para módulos/pruebas:** `Benchmark`, `ControlGenerator` y `Reporting` deben demostrar reproducibilidad, igual cronología y conciliación de exposiciones/costos.
-10. **Estado:** `PENDING_HUMAN_RATIFICATION`.
+10. **Estado:** `RATIFIED_BY_USER` — D-26.
 
 ## O-11 — Función objetivo, métricas y umbrales
 
@@ -108,7 +108,7 @@ También quedan fuera de la familia primaria opciones, COT, curvas Nelson–Sieg
 7. **Recomendación técnica:** objetivo primario = media aritmética observada de retornos simples netos del portafolio en bloques no solapados de 30 días, frente a FLAT, bajo escenario base. Para cada bloque evaluable se calcula `delta_k` al inicio; el criterio agregado compara la media base observada con la media aritmética de sus `delta_k` correspondientes. El moving-block bootstrap opera sobre la serie cronológica de retornos simples netos 4h: (i) bloques contiguos de 180 retornos; (ii) muestreo de bloques con reemplazo hasta alcanzar al menos la longitud original `N`; (iii) concatenación y truncamiento exacto a `N`; (iv) dentro de cada réplica, composición geométrica `R*_k=product_{j=1}^{180}(1+r*_{180(k-1)+j})-1` para grupos consecutivos no solapados de 180, descartando únicamente una cola incompleta; (v) media aritmética de esos `R*_k`; (vi) 10 000 réplicas; (vii) percentiles 2.5/97.5; y (viii) seed determinista ya definida, derivada de `SHA-256("G2-CRYPTO-PERP-MVP|O-11|v0.2")`. Está prohibido promediar directamente retornos 4h cuando el estimando declarado es la media de retornos simples de 30 días. Si el bootstrap no supera verificación/oracle, faltan datos/provenance o hay menos de 12 bloques completos evaluables, el resultado es inconcluso y el método no se reemplaza después de ver resultados.
 8. **Opción que selecciona el usuario:** **POSITIVO** exige simultáneamente límite inferior 95 % base `>0`, media base observada `>=media(delta_k)` y media adversa `>0`. **NEGATIVO** exige límite superior 95 % base `<=0`. **INCONCLUSO** cubre todo otro caso, incluidos: base estadísticamente positiva pero media base `<media(delta_k)`; base positiva pero media adversa `<=0`; menos de 12 bloques; o datos, costos, bootstrap/provenance insuficientes. El escenario adverso puede impedir POSITIVO, pero por sí solo no convierte evidencia base positiva en NEGATIVO. Stress es diagnóstico y nunca mejora la clasificación. Métricas secundarias obligatorias: bruto/neto y atribución por fee/spread-slippage/funding, retorno acumulado, volatilidad, Sharpe, Sortino, Calmar, máximo drawdown, tiempo bajo agua, ES, turnover, exposición, número/duración de estados, resultados por activo, subperiodo y daily. DSR/PBO/SPA se reportan `NOT_APPLICABLE_N=1` salvo nueva versión con más trials.
 9. **Consecuencias para módulos/pruebas:** `Metrics`, `Validation` y `Reporting` implementan la jerarquía sin fallback oportunista; las validaciones documentales deben rechazar media directa de 4h, bloque distinto de 180, falta de composición geométrica, benchmark con ponderación distinta, regla negativa basada solo en adverso o umbral global sin índices.
-10. **Estado:** `PENDING_HUMAN_RATIFICATION`.
+10. **Estado:** `RATIFIED_BY_USER` — D-27.
 
 ## O-12 — Particiones temporales y test bloqueado
 
@@ -121,7 +121,7 @@ También quedan fuera de la familia primaria opciones, COT, curvas Nelson–Sieg
 7. **Recomendación técnica:** tras el warm-up común de O-08, ordenar todos los `decision_time` 4h completos y dividir 60 % development, 20 % validation y 20 % test bloqueado. Cada frontera se mueve al primer 00:00 UTC no anterior al percentil. Development calibra únicamente datos/costos, nunca selecciona variantes. Validation se recorre en bloques consecutivos completos de 30 días con origen expanding; el residuo menor a 30 días queda como gap no puntuado y no se transfiere al test. Para cada bloque, toda observación de entrenamiento cuyo label de 30 días alcance el inicio evaluado se purga. Las observaciones de un bloque evaluado permanecen embargadas 30 días antes de poder entrar en una calibración expanding posterior. Warm-up nunca entra en métricas.
 8. **Opción que selecciona el usuario:** test final = último 20 %, inaccesible hasta un único acto humano en G6. No se usan sus datos, metadata de rendimiento ni métricas para cambios. Tras abrirlo, cualquier cambio material vuelve exploratorio ese resultado y exige preinscripción v2 más un holdout nuevo/prospectivo; el test v1 nunca se “resetea”.
 9. **Consecuencias para módulos/pruebas:** calendario determinista, no random split, label overlap, embargo, warm-up exclusion, access log y state machine del holdout.
-10. **Estado:** `PENDING_HUMAN_RATIFICATION`.
+10. **Estado:** `RATIFIED_BY_USER` — D-28.
 
 ## O-13 — Presupuesto de trials
 
@@ -134,7 +134,7 @@ También quedan fuera de la familia primaria opciones, COT, curvas Nelson–Sieg
 7. **Recomendación técnica:** presupuesto v1.0 = **1 `selection_trial` total**, exactamente la especificación O-06/O-07/O-08/O-11 ratificada; cero grids, subpresupuestos o variantes. Benchmarks O-10, daily, BTC/ETH por separado, subperiodos y escenarios base/adverso/stress son `mandatory_robustness`; el control permutado es `control_replica`. Un `technical_retry` no consume solo si el fallo se registra antes de exponer desempeño utilizable y no cambia datos lógicos, hipótesis ni configuración. Todo cambio de familia, universo, feature, 90/30 días, banda, ponderación, benchmark decisorio, objetivo, split o costo motivado por resultados es `material_change`, excede el presupuesto y exige nueva preinscripción/ADR; no reemplaza v1.
 8. **Opción que selecciona el usuario:** TrialRegistry append-only desde el primer experimento futuro, incluidos fallos/negativos/inconclusos. Campos mínimos: `trial_id`, categoría, parent, hipótesis/protocolo/versión, hashes de config/datos/universo/código/environment, seed/generador, tiempos, estado, autorización de gate, motivo, resultado, error y referencia de artifacts. Un reintento que mostró desempeño se conserva como trial y no cabe en v1.
 9. **Consecuencias para módulos/pruebas:** taxonomía cerrada, reconciliación uno-a-uno con configs/artifacts, append-only, prohibición de huecos y `N=1` verificable.
-10. **Estado:** `PENDING_HUMAN_RATIFICATION`.
+10. **Estado:** `RATIFIED_BY_USER` — D-29.
 
 ## O-14 — Costos y escenarios
 
@@ -147,7 +147,7 @@ También quedan fuera de la familia primaria opciones, COT, curvas Nelson–Sieg
 7. **Recomendación técnica:** cada fill usa prioritariamente la tasa taker oficial point-in-time del tier hipotético documentado. Si una tarifa histórica no puede verificarse, el único fallback permitido es la mayor tarifa taker no-VIP oficialmente documentada entre todos los snapshots verificables del mismo venue y producto: cada fill se etiqueta `CONSERVATIVE_FEE_BACKFILL`, conserva URL, fecha de consulta, hash y justificación, y se reportan por separado proporción de fills y turnover afectado. No se mezclan schedules Binance/OKX; la regla se aplica independientemente al venue activo. No hay maker/rebate ni tarifa inferior inferida, el fallback no puede mejorar resultados ni ser feature. Si supera 20 % del turnover de un tramo evaluado, ese tramo es INCONCLUSO; sin documentación oficial verificable, el neto es inválido. Funding usa settlement real por símbolo, signo, notional y timestamp contractual; no se interpola y estimate/premium nunca lo sustituyen ni forman señal. Spread+slippage se contabilizan una sola vez como implementation shortfall agregado respecto del mid disponible en el primer instante ejecutable, calibrado solo con muestra pública read-only L1/trades de development por símbolo, bucket UTC 4h y bucket de participación. No se requiere L2. Impacto no se presume cero: queda incluido solo dentro del bucket calibrado; fuera de él, o sin calibración, no hay afirmación de capacidad ni resultado neto válido. Tick/step/min-notional se aplican adversamente sin aumentar exposición; liquidation fee solo sigue a un evento de liquidación.
 8. **Opción que selecciona el usuario:** escenario **base** = fee taker oficial o su backfill conservador permitido + funding observado + percentil 50 de shortfall one-way; **adverso** = misma fee + receipts de funding llevados a cero, pagos al máximo entre observado y percentil 90 de magnitud pagadora disponible + percentil 90 de shortfall; **stress** = misma fee + receipts cero, pagos al máximo entre observado y percentil 99 disponible + peor shortfall disponible. Los cuantiles se estiman sin resultados de estrategia y se congelan para cada bloque de 30 días usando solo development y bloques anteriores ya liberados por el embargo; no se recalibran dentro del bloque ni con futuro. `b(i,t)` usa ida+vuelta adversa de fee y shortfall por símbolo/decisión y excluye funding; `delta_k` es el máximo de esos `b(i,t_k)` para símbolos elegibles, no un costo adicional. Los tres escenarios se reportan como robustez, nunca seleccionan otra variante.
 9. **Consecuencias para módulos/pruebas:** `CostModel`, `Ledger`, `PositionSizer` y reporting deben conciliar signos/timestamps, evitar doble conteo, fallar por provenance/capacidad y reproducir cuantiles congelados.
-10. **Estado:** `PENDING_HUMAN_RATIFICATION`.
+10. **Estado:** `RATIFIED_BY_USER` — D-30.
 
 ## Tabla final para una sola revisión
 
@@ -164,10 +164,10 @@ También quedan fuera de la familia primaria opciones, COT, curvas Nelson–Sieg
 
 ## Texto único de ratificación humana
 
-El texto siguiente es una propuesta de acto futuro; **no está pronunciado ni aceptado por el usuario en este commit**:
+El usuario emitió el texto siguiente sin haber observado resultados, backtests ni señales; el registro externo está en `ratifications/G2_RATIFICATION_2026-07-15.md`:
 
 > Ratifico, sin haber observado resultados, backtests ni señales, las propuestas O-06, O-07, O-08, O-10, O-11, O-12, O-13 y O-14 descritas íntegramente en `docs/gates/g2/G2_PREREGISTRATION_TEMPLATE.md` versión 0.3-draft: TSMOM 90 días LONG/SHORT/FLAT con `b(i,t)` por símbolo, `delta_k` de portafolio y ponderación inversa a volatilidad; BTCUSDT+ETHUSDT point-in-time; benchmark sin banda con idéntico sizing y control determinista; objetivo neto a 30 días, moving-block bootstrap de 180 retornos 4h con composición geométrica y clasificación POSITIVO/NEGATIVO/INCONCLUSO; partición cronológica 60/20/20 y una única apertura humana del test; un trial de selección; y costos point-in-time base/adverso/stress con el único fallback `CONSERVATIVE_FEE_BACKFILL`. Autorizo registrar estas ocho decisiones y preparar una copia versionada para freeze. Esta ratificación no congela por sí sola el documento, no autoriza G3, no abre el test final y no autoriza datos, backtests, testnet, trading ni live.
 
 ## Condición de salida
 
-Hoy las ocho decisiones siguen abiertas. Solo después de que el usuario emita el texto único y se registre timestamp/referencia podrán actualizarse el ADR y el JSON, crear una copia versionada y generar su manifest SHA-256. Ratificar no equivale a congelar; congelar no autoriza G3. Estado obligatorio mientras tanto: `ratified=false`, `frozen=false`, `g3_transition_authorized=false`, `g3_blocked=true`, `next_allowed_gate=null`.
+Las ocho decisiones quedaron resueltas por D-23…D-30 y se preparó una copia versionada candidata. El freeze, la generación de su manifest SHA-256 y cualquier autorización de G3 son actos posteriores separados. Estado obligatorio ahora: `ratified=true`, `frozen=false`, `g3_transition_authorized=false`, `g3_blocked=true`, `next_allowed_gate=null`.

@@ -1,27 +1,27 @@
-# Preinscripción formal G2 — propuesta integral para ratificación humana
+# Preinscripción formal G2 — protocolo ratificado pendiente de freeze
 
 **Estado:** ACTIVE_CANONICAL
-**Canónico para:** formulario editable prellenado previo a ratificación y freeze G2
-**Autoridad:** usuario al ratificar; hoy contiene solo una propuesta técnica
+**Canónico para:** protocolo G2 ratificado y editable hasta el acto separado de freeze
+**Autoridad:** ratificación explícita del usuario registrada el 2026-07-15 UTC
 **Última revisión:** 2026-07-14
 **Sustituye:** `docs/preregistration/G2_PREREGISTRATION_TEMPLATE.md`
-**No contiene:** ratificación, SHA-256 propio, manifest, resultados, datos, código ni autorización G3
+**No contiene:** SHA-256 propio, manifest, resultados, datos, código ni autorización G3
 
-`PREREGISTRATION_STATE: DRAFT_UNRATIFIED`
+`PREREGISTRATION_STATE: RATIFIED_PENDING_FREEZE`
 `RESULTS_PRESENT: false`
-`HUMAN_RATIFICATION_REQUIRED: true`
+`HUMAN_RATIFICATION_REQUIRED: false`
 `G3_BLOCKED: true`
 
 **ID:** G2-CRYPTO-PERP-MVP
 **Versión:** 0.3-draft
 **Gate:** G2
 **Fecha de preparación:** 2026-07-14
-**Fecha de ratificación:** `null`
+**Fecha de ratificación:** 2026-07-15T04:56:30Z
 **Autor de preparación:** Codex, bajo encargo del usuario
 **Autoridad de ratificación:** usuario
-**Estado:** `G2_READY_FOR_HUMAN_RATIFICATION`; G2 no abierto, documento no ratificado y no congelado.
+**Estado:** `G2_RATIFIED_PENDING_FREEZE`; protocolo ratificado, documento aún no congelado y G3 bloqueado.
 
-Toda selección de las secciones 3–13 está marcada `PROPUESTA_PENDING_HUMAN_RATIFICATION`. El texto operacional permite una revisión única, pero no habla por el usuario.
+Las selecciones de las secciones 3–13 fueron ratificadas íntegramente por el usuario sin observar resultados, backtests ni señales. Esta copia editable conserva la versión 0.3-draft que fue objeto del acto humano; el freeze sigue siendo un acto separado.
 
 ## 1. Invariantes ya ratificados (fuera de G2)
 
@@ -33,16 +33,16 @@ Toda selección de las secciones 3–13 está marcada `PROPUESTA_PENDING_HUMAN_R
 
 ## 2. Registro de ratificación
 
-| Campo | Valor antes de ratificar |
+| Campo | Valor registrado |
 |---|---|
-| Decisor humano | `PENDING_HUMAN_RATIFICATION` |
-| Fecha/hora UTC | `PENDING_HUMAN_RATIFICATION` |
-| Declaración explícita | `PENDING_HUMAN_RATIFICATION` |
-| Referencia externa de ratificación humana/ADR | `PENDING_HUMAN_RATIFICATION` |
+| Decisor humano | usuario |
+| Fecha/hora UTC | `2026-07-15T04:56:30Z` |
+| Declaración explícita | ratificación íntegra de O-06/O-07/O-08/O-10/O-11/O-12/O-13/O-14 sin resultados observados |
+| Referencia externa de ratificación humana/ADR | `ratifications/G2_RATIFICATION_2026-07-15.md`; D-23…D-30 |
 
 ## 3. Familia de estrategia — O-06
 
-**Selección:** `PROPUESTA_PENDING_HUMAN_RATIFICATION` — única familia primaria v1.0: time-series momentum/seguimiento de tendencia de precio, LONG/SHORT/FLAT.
+**Selección:** `RATIFIED_BY_USER` — única familia primaria v1.0: time-series momentum/seguimiento de tendencia de precio, LONG/SHORT/FLAT.
 **Definición operacional completa:** retorno logarítmico de 90 días estrictamente rezagado, banda neutral ligada a fricción adversa, frecuencia 4h y control daily; detalle en §§4/7/12.
 **Mecanismo económico/conductual propuesto:** persistencia asociativa compatible con subreacción o prima de riesgo; no se reclama identificación causal.
 **Alternativas descartadas y motivo ex ante:** breakout, reversión, funding/carry, indicadores combinados, ML/DL, L2, sentiment y foundation models se excluyen para limitar grados de libertad y porque la evidencia no transfiere directamente al MVP. Solo podrán ser challengers en otra versión/ADR.
@@ -50,7 +50,7 @@ Toda selección de las secciones 3–13 está marcada `PROPUESTA_PENDING_HUMAN_R
 
 ## 4. Hipótesis, nula y falsación — O-07
 
-**Hipótesis primaria:** `PROPUESTA_PENDING_HUMAN_RATIFICATION` — en BTCUSDT/ETHUSDT elegibles, `r90(i,t)=ln(close(i,t)/close(i,t−90d))`, filtrado por `b(i,t)`, produce en bloques evaluables de 30 días una media base de retornos netos `>0`, `>=media(delta_k)` y con media adversa `>0`.
+**Hipótesis primaria:** `RATIFIED_BY_USER` — en BTCUSDT/ETHUSDT elegibles, `r90(i,t)=ln(close(i,t)/close(i,t−90d))`, filtrado por `b(i,t)`, produce en bloques evaluables de 30 días una media base de retornos netos `>0`, `>=media(delta_k)` y con media adversa `>0`.
 **Hipótesis nula:** la media base de retornos netos de 30 días es `<=0`. No alcanzar relevancia económica o robustez adversa impide POSITIVO, pero no basta para NEGATIVO.
 **Variable de decisión estrictamente rezagada:** cierres 4h disponibles en `t` y `t−540 barras`; daily usa `t` y `t−90 barras`.
 **Horizonte de evaluación:** 30 días calendario; 180 barras 4h o 30 daily.
@@ -62,7 +62,7 @@ Toda selección de las secciones 3–13 está marcada `PROPUESTA_PENDING_HUMAN_R
 
 ## 5. Universo point-in-time — O-08
 
-**Contratos candidatos:** `PROPUESTA_PENDING_HUMAN_RATIFICATION` — BTCUSDT y ETHUSDT, perpetuos lineales USDT del venue activo según D-21; mapping equivalente y trazado si opera fallback OKX.
+**Contratos candidatos:** `RATIFIED_BY_USER` — BTCUSDT y ETHUSDT, perpetuos lineales USDT del venue activo según D-21; mapping equivalente y trazado si opera fallback OKX.
 **Regla de inclusión ex ante:** spec activo conocido, cierres exactos de 90 días, `>=99 %` de 180 barras válidas en los 30 días previos, precio/quote-volume positivos no stale y provenance de fee/funding suficiente.
 **Regla de exclusión ex ante:** spec inactivo/desconocido, warm-up insuficiente, endpoints del lookback ausentes, ventana bajo 99 %, conflicto/staleness o costo/funding sin trazabilidad.
 **Tratamiento de listings:** solo desde que cumple por primera vez todas las reglas conocidas en ese instante; no se añade ningún símbolo fuera del conjunto fijo v1.0.
@@ -150,7 +150,7 @@ En cada réplica se muestrean bloques contiguos de 180 con reemplazo hasta alcan
 
 ## 11. Presupuesto de ensayos — O-13
 
-**Trial de selección:** `PROPUESTA_PENDING_HUMAN_RATIFICATION` — exactamente 1, la especificación completa de §§3–10/12; cero grid o variantes.
+**Trial de selección:** `RATIFIED_BY_USER` — exactamente 1, la especificación completa de §§3–10/12; cero grid o variantes.
 **Dimensiones candidatas que pueden contar como selección:** cualquier cambio de familia, universo, feature, 90/30 días, banda, entrada/salida, ponderación, objetivo, split o costo motivado por desempeño.
 **Evaluación obligatoria de robustez:** base/adverso/stress, subperiodos, BTC/ETH, daily y métricas secundarias para la única especificación; categoría `mandatory_robustness`.
 **Réplica o semilla de control:** control O-10, categoría `control_replica`; una seed determinista, sin selección.
@@ -197,8 +197,8 @@ En cada réplica se muestrean bloques contiguos de 180 con reemplazo hasta alcan
 7. Ratificar no equivale a congelar. Congelar tampoco autoriza G3: esa transición exige otro registro humano explícito.
 8. El test final no puede abrirse antes de G6 y requiere autorización humana única.
 
-**Procedimiento confirmado por el usuario:** `PENDING_HUMAN_RATIFICATION`
-**Referencia externa de ratificación:** `PENDING_HUMAN_RATIFICATION`
+**Procedimiento confirmado por el usuario:** ratificación registrada; preparar copia versionada candidata sin congelarla ni generar hash.
+**Referencia externa de ratificación:** `ratifications/G2_RATIFICATION_2026-07-15.md`
 
 ## 15. Resultados y conclusiones
 
@@ -206,4 +206,4 @@ En cada réplica se muestrean bloques contiguos de 180 con reemplazo hasta alcan
 **Selección posterior a resultados:** `PROHIBITED`
 **Conclusión empírica:** `NOT_AVAILABLE_NO_EXPERIMENT_RUN`
 
-Esta plantilla no contiene mercado, métricas observadas, P&L, Sharpe, backtests ni afirmaciones de alpha. Estado obligatorio: `ratified=false`, `frozen=false`, `g3_transition_authorized=false`, `g3_blocked=true`, `next_allowed_gate=null`.
+Esta plantilla no contiene mercado, métricas observadas, P&L, Sharpe, backtests ni afirmaciones de alpha. Estado obligatorio: `ratified=true`, `frozen=false`, `g3_transition_authorized=false`, `g3_blocked=true`, `next_allowed_gate=null`.

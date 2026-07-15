@@ -7,10 +7,10 @@
 **Sustituye:** `04_OPEN_DECISIONS.md`
 **No contiene:** desarrollo completo de alternativas ni decisiones D-xx
 
-**Versión:** Gate G1 cerrado y ratificado — 2026-07-13
+**Versión:** post-ratificación G2 — pendiente de freeze — 2026-07-14
 **Autoridad final:** usuario, como matemático aplicado.
 **Regla:** no se contestan por defecto ni mediante parámetros heredados. Las resueltas conservan su ID como historia y remiten al ADR que las registra.
-**Próximo gate:** **G2_READY_FOR_HUMAN_RATIFICATION / NO ABIERTO** — existe una propuesta integral para O-06…O-08 y O-10…O-14; las ocho continúan abiertas hasta un único acto humano explícito.
+**Próximo estado:** **G2_RATIFIED_PENDING_FREEZE** — O-06…O-08 y O-10…O-14 fueron resueltas por el usuario; G3 permanece bloqueado.
 
 ## Resueltas
 
@@ -35,18 +35,18 @@
 
 **Evidencia de la condición D-21 (no es una decisión nueva):** el acceso práctico autenticado del usuario desde México quedó documentado para investigación en `docs/evidence/BINANCE_USDM_AUTHENTICATED_ACCESS_2026-07-13.md`. No constituye elegibilidad legal general; Binance sigue condicionado, se revalida antes de G7/G9 y, si falla, OKX pasa a principal sin nueva ratificación.
 
-## Gate G2 — Hipótesis, universo y protocolo falsable (bloqueantes ahora)
+### En G2 (ratificación del usuario, 2026-07-15 UTC; pendiente de freeze)
 
-| ID | Pregunta bloqueante | Por qué cambia el diseño | Evidencia necesaria antes de ratificar |
+| ID | Pregunta | Resolución | Registro |
 |---|---|---|---|
-| O-06 | ¿Qué familia se investigará primero (momentum/tendencia, breakout, reversión, funding/carry u otra)? | Cambia hipótesis nula, features, estadística, riesgos y benchmarks. | propuesta primaria TSMOM simple y alternativas auditadas en `docs/gates/g2/G2_DECISION_PACKET.md`; pendiente de ratificación |
-| O-07 | ¿Cuál es la hipótesis económica o conductual, y qué observación la falsaría? | Evita que el backtest sea búsqueda retrospectiva de patrones. | propuesta operacional de 90 días, horizonte de 30 días y resultado trivalente; pendiente de ratificación |
-| O-08 | ¿Universo elegible de contratos point-in-time (BTC solo, BTC+ETH, panel)? | Evita selection/survivorship bias; determina número real de ensayos. | propuesta BTCUSDT+ETHUSDT y regla ex ante de elegibilidad; pendiente de ratificación |
-| O-10 | ¿Qué benchmarks corresponden a las exposiciones (BTC buy-and-hold, cash, señal permanente)? | Un único benchmark oculta beta cripto, funding y estacionalidad. | conjunto cerrado de benchmarks y control negativo determinista; pendiente de ratificación |
-| O-11 | ¿Qué función objetivo, métricas y umbrales de aceptación/rechazo? | Cambia selección de modelos y riesgo de sobreajuste. | jerarquía neta, intervalo, margen económico y clasificación positivo/negativo/inconcluso; pendiente de ratificación |
-| O-12 | ¿Particiones temporales y control del test final bloqueado? | Un test reutilizado deja de ser confirmatorio. | regla cronológica 60/20/20, evaluación expanding y una sola apertura humana; pendiente de ratificación |
-| O-13 | ¿Presupuesto y taxonomía de ensayos antes de congelar protocolo? | DSR/PBO dependen del conjunto real de trials. | propuesta de un único trial de selección y TrialRegistry append-only; pendiente de ratificación |
-| O-14 | ¿Modelo de costos calibrado y escenarios de estrés? | El desempeño bruto no informa viabilidad; el funding puede dominar. | regla point-in-time completa y escenarios base/adverso/estrés en `docs/specs/COST_AND_FUNDING_MODEL.md`; pendiente de ratificación |
+| O-06 | ¿Qué familia se investigará primero? | RESUELTA: TSMOM de precio 90 días LONG/SHORT/FLAT; funding solo como cashflow | D-23 |
+| O-07 | ¿Cuál es la hipótesis y qué la falsaría? | RESUELTA: contrato 90/30 con `b(i,t)`, `delta_k`, ponderación inversa a volatilidad y clasificación trivalente | D-24 |
+| O-08 | ¿Universo elegible point-in-time? | RESUELTA: BTCUSDT+ETHUSDT point-in-time del venue activo D-21 | D-25 |
+| O-10 | ¿Qué benchmarks y controles? | RESUELTA: conjunto cerrado, benchmark sin banda con sizing idéntico y control determinista | D-26 |
+| O-11 | ¿Objetivo, métricas y umbrales? | RESUELTA: objetivo neto 30d, moving-block bootstrap 180×4h y POSITIVO/NEGATIVO/INCONCLUSO | D-27 |
+| O-12 | ¿Particiones y control del test final? | RESUELTA: 60/20/20 cronológico, expanding, purga/embargo y una apertura humana en G6 | D-28 |
+| O-13 | ¿Presupuesto y taxonomía de ensayos? | RESUELTA: un `selection_trial` y `TrialRegistry` append-only | D-29 |
+| O-14 | ¿Modelo de costos y estrés? | RESUELTA: costos point-in-time base/adverso/stress y único fallback `CONSERVATIVE_FEE_BACKFILL` | D-30 |
 
 ## Gate G4+ — Riesgo y operación simulada
 
@@ -59,9 +59,9 @@
 ## Decisiones que no están abiertas
 
 - [RATIFICADA] Dinero real prohibido en esta fase; live trading prohibido; producción solo con gate G9/G10 y mandato explícito (D-19). **Ningún venue está aprobado para live trading** (D-21).
-- [RATIFICADA] Clase de activo (D-15), contrato (D-20), venue/datos condicionados (D-21), frecuencia (D-22).
+- [RATIFICADA] Clase de activo (D-15), contrato (D-20), venue/datos condicionados (D-21), frecuencia (D-22) y protocolo G2 (D-23…D-30).
 - [RATIFICADA] Evaluación reproducible, neta de costos incluido funding, auditable; estrategia/riesgo/ejecución separados; el usuario abre el test final.
 
 ## Secuencia recomendada
 
-El paquete `docs/gates/g2/G2_DECISION_PACKET.md` permite ratificar O-06/O-07/O-08/O-10…O-14 en una sola revisión. Todas siguen abiertas hoy. Solo después de la ratificación se crea una copia versionada y se registra su hash externo; incluso entonces G3 permanece bloqueado hasta una autorización humana separada. O-15…O-17 se ratifican en G4+ antes de su uso. No se congela ningún protocolo mientras O-06…O-14 sigan abiertas.
+O-06/O-07/O-08/O-10…O-14 fueron ratificadas en una sola revisión y se preparó una copia versionada candidata. El próximo acto de G2 es un freeze separado con hash externo; incluso después, G3 permanece bloqueado hasta una autorización humana adicional. O-15…O-17 se ratifican en G4+ antes de su uso.

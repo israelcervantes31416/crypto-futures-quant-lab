@@ -149,9 +149,9 @@
     {
       "path": "docs/core/DECISIONS.md",
       "title": "Decision register",
-      "canonical_for": "ratified D-01 through D-22",
+      "canonical_for": "ratified D-01 through D-30",
       "status": "ACTIVE_CANONICAL",
-      "authority": "Human ratification and g1-ratified",
+      "authority": "Human ratification, g1-ratified, and G2 ratification record",
       "required_for_tasks": [
         "decision",
         "architecture",
@@ -332,7 +332,7 @@
       "title": "Cost and funding model",
       "canonical_for": "frictions funding and gross-to-net identity",
       "status": "ACTIVE_CANONICAL",
-      "authority": "D-06 D-20 D-21 D-22 and future O-14",
+      "authority": "D-06 D-20 D-21 D-22 and D-30",
       "required_for_tasks": [
         "backtester",
         "costs"
@@ -410,7 +410,7 @@
     {
       "path": "docs/gates/g2/G2_READINESS.md",
       "title": "G2 readiness",
-      "canonical_for": "documentary readiness and remaining blockers",
+      "canonical_for": "documentary readiness and blockers between G2 ratification, freeze, and G3",
       "status": "ACTIVE_CANONICAL",
       "authority": "Evidence and reading ledger",
       "required_for_tasks": [
@@ -429,7 +429,7 @@
     {
       "path": "docs/gates/g2/G2_DECISION_PACKET.md",
       "title": "G2 decision packet",
-      "canonical_for": "human alternatives for O-06 through O-14",
+      "canonical_for": "ratified alternatives and protocol for O-06 through O-14",
       "status": "ACTIVE_CANONICAL",
       "authority": "User",
       "required_for_tasks": [
@@ -448,7 +448,7 @@
     {
       "path": "docs/gates/g2/G2_PREREGISTRATION_TEMPLATE.md",
       "title": "G2 preregistration template",
-      "canonical_for": "editable preregistration form",
+      "canonical_for": "ratified preregistration protocol editable until freeze",
       "status": "ACTIVE_CANONICAL",
       "authority": "User ratification",
       "required_for_tasks": [
@@ -598,4 +598,3 @@
     }
   ]
 }
-
