@@ -1701,7 +1701,11 @@ def check_local_full(results: Results, downloads: list[dict[str, str]]) -> None:
                 results.failures.append(f"possible secret pattern in local file {path.relative_to(ROOT)} (redacted)")
             if path.suffix.lower() in config_suffixes and any(pattern.search(text) for pattern in live_endpoint_patterns):
                 rel_local = path.relative_to(ROOT).as_posix()
-                if not rel_local.startswith(G3_READONLY_ALLOWED_PREFIXES):
+                # data/: manifests de procedencia local-only cuyo source_url DEBE
+                # registrar la URL oficial consultada (DATA_CONTRACT); es evidencia,
+                # no configuración. Endpoints de trading siguen prohibidos vía
+                # FORBIDDEN_TRADING_ENDPOINT en el barrido tracked.
+                if not rel_local.startswith(G3_READONLY_ALLOWED_PREFIXES + ("data/",)):
                     results.failures.append(f"live endpoint configured in local file {rel_local}")
         if path.name.startswith(".env") and path.name != ".env.example":
             results.failures.append(f"local environment file present: {path.relative_to(ROOT)}")
