@@ -1,10 +1,11 @@
-# Preinscripción formal G2 — protocolo ratificado pendiente de freeze
+# Preinscripción formal G2 — fuente editable pre-freeze
 
-**Estado:** ACTIVE_CANONICAL
-**Canónico para:** protocolo G2 ratificado y editable hasta el acto separado de freeze
+**Estado:** SUPERSEDED_BY_FROZEN
+**Canónico para:** linaje de la fuente editable usada para preparar v1.0
 **Autoridad:** ratificación explícita del usuario registrada el 2026-07-15 UTC
 **Última revisión:** 2026-07-14
 **Sustituye:** `docs/preregistration/G2_PREREGISTRATION_TEMPLATE.md`
+**Sustituida por:** `docs/gates/g2/frozen/G2_PREREGISTRATION_v1.0.md`
 **No contiene:** SHA-256 propio, manifest, resultados, datos, código ni autorización G3
 
 `PREREGISTRATION_STATE: RATIFIED_PENDING_FREEZE`
@@ -21,7 +22,7 @@
 **Autoridad de ratificación:** usuario
 **Estado:** `G2_RATIFIED_PENDING_FREEZE`; protocolo ratificado, documento aún no congelado y G3 bloqueado.
 
-Las selecciones de las secciones 3–13 fueron ratificadas íntegramente por el usuario sin observar resultados, backtests ni señales. Esta copia editable conserva la versión 0.3-draft que fue objeto del acto humano; el freeze sigue siendo un acto separado.
+Las selecciones de las secciones 3–13 fueron ratificadas íntegramente por el usuario sin observar resultados, backtests ni señales. Esta fuente conserva el estado pre-freeze de la versión 0.3-draft; la autoridad vigente y su estado se consultan en el artefacto frozen, su manifest y el JSON.
 
 ## 1. Invariantes ya ratificados (fuera de G2)
 

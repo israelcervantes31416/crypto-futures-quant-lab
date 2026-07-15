@@ -7,10 +7,10 @@
 **Sustituye:** `04_OPEN_DECISIONS.md`
 **No contiene:** desarrollo completo de alternativas ni decisiones D-xx
 
-**Versión:** post-ratificación G2 — pendiente de freeze — 2026-07-14
+**Versión:** G2 ratificado y congelado — G3 aún bloqueado — 2026-07-14
 **Autoridad final:** usuario, como matemático aplicado.
 **Regla:** no se contestan por defecto ni mediante parámetros heredados. Las resueltas conservan su ID como historia y remiten al ADR que las registra.
-**Próximo estado:** **G2_RATIFIED_PENDING_FREEZE** — O-06…O-08 y O-10…O-14 fueron resueltas por el usuario; G3 permanece bloqueado.
+**Próximo estado:** **G2_RATIFIED_AND_FROZEN** — O-06…O-08 y O-10…O-14 fueron resueltas y congeladas; G3 permanece bloqueado.
 
 ## Resueltas
 
@@ -35,7 +35,7 @@
 
 **Evidencia de la condición D-21 (no es una decisión nueva):** el acceso práctico autenticado del usuario desde México quedó documentado para investigación en `docs/evidence/BINANCE_USDM_AUTHENTICATED_ACCESS_2026-07-13.md`. No constituye elegibilidad legal general; Binance sigue condicionado, se revalida antes de G7/G9 y, si falla, OKX pasa a principal sin nueva ratificación.
 
-### En G2 (ratificación del usuario, 2026-07-15 UTC; pendiente de freeze)
+### En G2 (ratificación y freeze v1.0, 2026-07-15 UTC)
 
 | ID | Pregunta | Resolución | Registro |
 |---|---|---|---|
@@ -64,4 +64,4 @@
 
 ## Secuencia recomendada
 
-O-06/O-07/O-08/O-10…O-14 fueron ratificadas en una sola revisión y se preparó una copia versionada candidata. El próximo acto de G2 es un freeze separado con hash externo; incluso después, G3 permanece bloqueado hasta una autorización humana adicional. O-15…O-17 se ratifican en G4+ antes de su uso.
+O-06/O-07/O-08/O-10…O-14 fueron ratificadas y el protocolo v1.0 quedó congelado con hash externo verificado. G3 permanece bloqueado hasta registrar la autorización humana posterior y separada. O-15…O-17 se ratifican en G4+ antes de su uso.
