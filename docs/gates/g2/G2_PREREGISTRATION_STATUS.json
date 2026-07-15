@@ -2,7 +2,7 @@
   "schema_version": "1.1",
   "gate": "G2",
   "preregistration_id": "G2-CRYPTO-PERP-MVP",
-  "preregistration_version": "0.1-draft",
+  "preregistration_version": "0.2-draft",
   "status": "G2_READY_FOR_HUMAN_RATIFICATION",
   "ratified": false,
   "frozen": false,

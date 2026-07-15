@@ -1,120 +1,171 @@
-# Paquete de decisión humana para G2
+# Paquete integral de decisión humana para G2
 
 **Estado:** ACTIVE_CANONICAL
-**Canónico para:** alternativas y consecuencias que el usuario debe decidir en G2
-**Autoridad:** usuario; todas las selecciones permanecen abiertas
+**Canónico para:** propuesta operacional, alternativas, evidencia, riesgos y texto de ratificación de O-06…O-14
+**Autoridad:** usuario; todas las propuestas permanecen abiertas
 **Última revisión:** 2026-07-14
 **Sustituye:** `docs/preregistration/G2_DECISION_PACKET.md` y propuestas G2 dispersas
-**No contiene:** ratificación, resultados, parámetros elegidos ni autorización de G3
+**No contiene:** ratificación, resultados, datos, código de estrategia, hash de freeze ni autorización de G3
 
-**Estado:** propuestas no ratificadas · `G2_READY_FOR_HUMAN_RATIFICATION` · G2 no abierto.
+**Estado:** propuesta integral no ratificada · `G2_READY_FOR_HUMAN_RATIFICATION` · G2 no abierto · G3 bloqueado.
 
-**Regla:** ninguna recomendación resuelve una O-xx. Los parámetros, umbrales y variantes deben ser elegidos expresamente por el usuario antes del hash final; un resultado negativo o inconcluso es válido.
+## Regla de lectura
+
+Este paquete presenta una única especificación primaria para que el usuario pueda decidir las ocho O-xx en una sola revisión. `PROPUESTA` no significa `DECISIÓN`: cada sección conserva `PENDING_HUMAN_RATIFICATION`. Los valores 90 días, 30 días, 60/20/20, 99 %, 1 punto base y los percentiles de costos son elecciones ex ante propuestas, no resultados ni constantes heredadas. No se ha consultado mercado, ejecutado backtest ni calculado señal alguna.
+
+Definiciones comunes de la propuesta:
+
+- `L=90 días calendario`: lookback direccional; en 4h equivale a 540 intervalos esperados y en daily a 90.
+- `V=30 días calendario`: ventana de volatilidad y liquidez, estrictamente rezagada.
+- `H=30 días calendario`: horizonte de evaluación y bloque temporal mínimo.
+- `r90(i,t)=ln(close(i,t)/close(i,t-L))`: retorno de tendencia; ambos cierres deben existir y ser conocidos en `t`.
+- `sigma30(i,t)`: desviación estándar de log-retornos adyacentes disponibles en `V`, sin anualización ni relleno.
+- `b(i,t)`: fricción adversa de ida y vuelta definida en O-14, expresada como retorno y sin funding.
+- Todas las decisiones se toman después de que el cierre y sus metadatos estén disponibles; una posición nueva o modificada se ejecuta como pronto en el primer instante ejecutable de la barra siguiente.
+
+## Auditoría de los dos materiales aportados por el usuario
+
+`investigacion_completa_trading_futuros.md` e `indicadores_y_modelos_predictivos_trading_futuros.md` permanecen en `bibliografia/user_provided/inbox/`, local-only y fuera de Git. Son síntesis secundarias útiles para descubrir líneas de lectura, no evidencia canónica. Se eliminaron 32 parámetros `utm_source=chatgpt.com` de sus URL locales. Ninguna fuente nueva se promovió a `references.bib` porque no fue necesaria para sostener la propuesta y varias requieren verificación independiente.
+
+| Fuente o grupo realmente relevante | Clase | O-xx | Uso en esta propuesta | Límite explícito |
+|---|---|---|---|---|
+| Moskowitz, Ooi y Pedersen [@moskowitz2012timeseries]; Hurst, Ooi y Pedersen [@hurst2017century] | artículos académicos con lectura registrada | O-06/O-07 | motivación histórica para TSMOM simple | futuros tradicionales y otras épocas; no prueban perps cripto 4h ni alpha actual |
+| Liu y Tsyvinski [@liu2021risks]; Liu, Tsyvinski y Wu [@liu2022commonrisk] | working papers académicos con lectura dirigida | O-06/O-08/O-10 | contexto de momentum y factores spot cripto | spot histórico, shorting y universo distintos; no transferencia automática a perps |
+| He et al. [@he2024perpetual] | preprint académico con lectura dirigida | O-14 | mecánica teórica del perpetuo/funding | no prescribe señal ni tarifas de un venue |
+| Bailey/Prado y Hansen [@bailey2014pseudo; @bailey2014deflated; @bailey2017probability; @hansen2005spa] | artículos académicos con lectura registrada | O-11/O-13 | disciplina de multiplicidad y registro | con un solo trial de selección, DSR/PBO/SPA pueden ser no aplicables; no certifican rentabilidad |
+| Documentación oficial del venue ratificado y fallback | documentación comercial oficial y mutable | O-08/O-14 | specs, listado, filtros, fees y funding point-in-time | exige snapshot fechado; no es evidencia de alpha ni de elegibilidad jurídica general |
+| arXiv:1504.04254 y arXiv:1710.07470, citados en el material local | preprints no incorporados al ledger | O-10/O-14 | advertencia secundaria sobre precisión/bruto frente a costos | alta frecuencia y mercados distintos; metadatos/contenido no se verificaron aquí |
+| arXiv:1904.04912 | preprint de deep momentum, no incorporado | O-06/O-13 | challenger futuro únicamente | red neuronal, conjunto de futuros y grados de libertad incompatibles con el MVP simple |
+| arXiv:1011.6402, 2112.13213, 1808.03668 y 2403.09267 | artículos/preprints de order flow o Level 2 | O-06/O-14 | exclusión razonada de microestructura como señal primaria | acciones/L2/horizontes cortos; no se extrapolan a perps 4h y L2 no es requisito MVP |
+| CME y CFTC citados por los materiales | documentación/informe oficial de futuros tradicionales | O-08/O-14 | contexto contractual general | curvas, COT, roll y microestructura CME no describen el perpetuo cripto elegido |
+| TradingView y Wikipedia citados por los materiales | documentación comercial secundaria / fuente terciaria | O-06/O-07 | ninguna autoridad; solo descubrimiento de términos | fórmulas pedagógicas y resúmenes no sustentan decisiones canónicas |
+| Preprints 2026 sobre foundation models y políticas end-to-end citados localmente | preprints recientes no verificados | O-06/O-13 | registro como posible investigación futura | posteriores/recientes, benchmarks generales o CME; no se convierten en hechos ni challengers de G2 |
+
+También quedan fuera de la familia primaria opciones, COT, curvas Nelson–Siegel, Fibonacci/Elliott/Wyckoff, indicadores elegidos por popularidad, GARCH como señal direccional, ML/DL, modelos fundacionales y sentimiento. Pueden reabrirse solo mediante otra preinscripción/ADR y otro presupuesto de trials.
 
 ## O-06 — Familia de estrategia
 
 1. **Pregunta:** ¿qué familia simple y falsable investigar primero bajo D-20/D-21/D-22?
-2. **Alternativas:** (A) momentum/tendencia LONG/SHORT/FLAT; (B) breakout; (C) reversión; (D) funding/carry de perpetuo; (E) otra hipótesis simple formalizada; (F) no proceder si ninguna queda defendible.
-3. **Evidencia disponible:** Liu documenta momentum en spot cripto histórico [@liu2021risks]; Moskowitz y Hurst estudian tendencia en futuros tradicionales/dated [@moskowitz2012timeseries; @hurst2017century]; He estudia el mecanismo del perpetuo [@he2024perpetual]. Schmeling trata principalmente basis/carry de futuros con vencimiento, no funding perpetuo directo [@schmeling2023cryptocarry].
-4. **Ventajas:** A es simple, auditable y compatible con LONG/SHORT/FLAT; B también puede formalizarse; D tiene vínculo directo con el contrato pero exige evidencia y colas específicas; F evita forzar una pregunta débil.
-5. **Riesgos:** extrapolar spot antiguo o futuros dated a perps actuales; selección retrospectiva de familia; confundir persistencia histórica con alpha; subestimar funding/costos.
-6. **Limitaciones:** la evidencia es heterogénea y no demuestra rentabilidad actual; reversión fina, market making, order-flow y liquidaciones carecen hoy de soporte/datos suficientes para el MVP.
-7. **Recomendación técnica:** presentar A como candidata primaria, con señal estrictamente rezagada y funding como costo; sigue siendo `PROPOSED`, no decisión.
-8. **Opción que selecciona el usuario:** A/B/C/D/E/F, definición operacional y motivo ex ante.
-9. **Consecuencias para módulos/pruebas:** determina `strategy_candidate`, features, baselines y tests de no anticipación, falsación, costos, subperiodos y estabilidad; una familia adicional consume trials.
+2. **Alternativas:** (A) TSMOM/tendencia LONG/SHORT/FLAT; (B) breakout; (C) reversión; (D) funding/carry; (E) ML/DL/order flow; (F) no proceder.
+3. **Evidencia disponible:** Moskowitz/Hurst motivan tendencia en futuros históricos y Liu aporta contexto spot cripto [@moskowitz2012timeseries; @hurst2017century; @liu2021risks]. He explica mecánica del perpetuo, no una señal [@he2024perpetual].
+4. **Ventajas:** A usa precio rezagado, una sola escala, estados auditables y pocos grados de libertad; admite costos/funding sin convertirlos en predictores.
+5. **Riesgos:** extrapolación de otros mercados/épocas, whipsaw, colas, funding adverso y falsa impresión de persistencia.
+6. **Limitaciones:** no existe evidencia de rentabilidad actual; la interpretación del mecanismo será asociativa, no causal.
+7. **Recomendación técnica:** **PROPUESTA A**: una sola familia primaria TSMOM de precio, 4h, LONG/SHORT/FLAT. Volatilidad solo normaliza pesos; funding solo entra como cashflow contractual. Breakout, reversión, carry, ML/DL, L2 y foundation models quedan fuera de v1.0.
+8. **Opción que selecciona el usuario:** ratificar o rechazar íntegramente la PROPUESTA A; añadir otra familia exige nueva versión y aumenta el presupuesto de selección.
+9. **Consecuencias para módulos/pruebas:** `StrategyCandidate` recibe cierres point-in-time; `PositionSizer` usa `sigma30`; se prueban lags, estados, prefijo causal y separación señal/funding.
 10. **Estado:** `PENDING_HUMAN_RATIFICATION`.
 
 ## O-07 — Hipótesis falsable
 
-1. **Pregunta:** ¿qué proposición, dirección, horizonte y magnitud refutar o apoyar sin definir éxito como “hallar parámetros rentables”?
-2. **Alternativas:** (A) hipótesis direccional de tendencia; (B) hipótesis de reducción de riesgo; (C) hipótesis de carry; (D) no formularla hasta contar con evidencia adicional.
-3. **Evidencia disponible:** la evidencia histórica de momentum puede motivar A, pero no prescribe señal, horizonte ni umbral para perps 4h; la disciplina DSR/PBO exige declarar alternativas y multiplicidad [@bailey2014deflated; @bailey2017probability].
-4. **Ventajas:** A permite una prueba clara con posiciones LONG ante tendencia positiva, SHORT ante negativa y FLAT en zona neutral; B separa retorno de control de riesgo; D evita una hipótesis artificial.
-5. **Riesgos:** tautología, umbral elegido después de resultados, horizonte retrospectivo, atribuir causalidad conductual sin identificación y tratar ausencia de rechazo como prueba de alpha.
-6. **Limitaciones:** mecanismo candidato (subreacción/persistencia o prima de riesgo), horizonte `H` en barras 4h, zona FLAT y mínimo económico `δ` carecen todavía de ratificación; la interpretación será asociativa.
-7. **Recomendación técnica:** si O-06=A, proponer: “una medida de tendencia estrictamente rezagada cambia en la dirección esperada el retorno futuro neto durante `H`, frente a baselines, por al menos `δ`”; refutar si no supera `δ`, falla controles temporales/estabilidad o solo aparece en variantes no preinscritas.
-8. **Opción que selecciona el usuario:** mecanismo, variable, signo, `H`, regla LONG/SHORT/FLAT, `δ`, estimando e intervalo; resultado positivo, negativo o inconcluso según reglas explícitas.
-9. **Consecuencias para módulos/pruebas:** fija labels, reloj, señal, estimador, tests de leakage y criterio de rechazo/inconclusión; ningún valor puede calibrarse mirando desempeño.
+1. **Pregunta:** ¿qué proposición, dirección, horizonte y magnitud se probarán sin buscar parámetros retrospectivamente?
+2. **Alternativas:** (A) signo de retorno pasado con umbral cero; (B) TSMOM con banda económica fija por costos; (C) combinación de indicadores; (D) no formular.
+3. **Evidencia disponible:** la literatura registrada motiva, pero no determina, lookback, horizonte ni banda para perps cripto 4h [@moskowitz2012timeseries; @hurst2017century; @liu2021risks].
+4. **Ventajas:** B crea una zona FLAT económicamente interpretable y evita un grid de indicadores; `L`, `H` y la banda quedan fijados antes de resultados.
+5. **Riesgos:** el mecanismo de persistencia puede no existir; la banda depende de una calibración de costos válida; 90/30 días son elecciones de diseño y pueden tener baja potencia.
+6. **Limitaciones:** no se identifica causalmente subreacción frente a prima de riesgo; no hay afirmación de alpha.
+7. **Recomendación técnica:** para cada contrato elegible, calcular `r90` tras el cierre. Estado objetivo: LONG si `r90>b`, SHORT si `r90<−b`, FLAT en otro caso. Rebalanceo al primer instante ejecutable de la barra siguiente. Pesos entre estados no FLAT: `w(i,t)=[state(i,t)/sigma30(i,t)] / sum_j[1/sigma30(j,t)]`, de modo que la exposición bruta normalizada sea 1; esto es una unidad de investigación, no autorización de leverage. Si `sigma30` no es positiva/válida, el activo queda FLAT. El control daily repite la misma regla con 90 y 30 barras daily. No hay variantes de lookback, banda ni sizing en v1.0.
+8. **Opción que selecciona el usuario:** hipótesis propuesta: “en BTCUSDT y ETHUSDT perpetuos elegibles, el signo del retorno de precio estrictamente rezagado de 90 días, filtrado por una banda de fricción adversa, produce durante horizontes de 30 días un retorno medio de portafolio neto de todos los costos mayor que cero y al menos igual a `delta`, con `delta=b` para una unidad de exposición”. Nula: el retorno medio neto es `<=0` o `<delta`. Positivo/negativo/inconcluso se define en O-11.
+9. **Consecuencias para módulos/pruebas:** fija feature, reloj, posición, horizonte, ponderación y pruebas de look-ahead; un cambio de 90/30 días, fórmula, banda o sizing es material.
 10. **Estado:** `PENDING_HUMAN_RATIFICATION`.
 
 ## O-08 — Universo point-in-time
 
-1. **Pregunta:** ¿qué contratos son elegibles en cada timestamp y bajo qué reglas de inclusión/exclusión?
-2. **Alternativas:** (A) BTCUSDT perpetual; (B) BTCUSDT+ETHUSDT; (C) panel amplio dinámico; (D) B como MVP y panel posterior mediante nueva versión/ADR.
-3. **Evidencia disponible:** Liu–Tsyvinski–Wu ilustra construcción de panel spot y la necesidad de reglas point-in-time, pero no prescribe universo de perps [@liu2022commonrisk]; el venue ofrece metadatos de contrato que deberán versionarse en G3.
-4. **Ventajas:** A maximiza simplicidad; B añade representatividad y una comprobación transversal mínima; D contiene complejidad; C diversifica pero aumenta datos, selección y multiplicidad.
-5. **Riesgos:** survivorship bias, usar liquidez futura, ignorar listings/delistings, concentración BTC, historia desigual y crecimiento no contado del presupuesto de trials.
-6. **Limitaciones:** no se ha verificado cobertura histórica en G3; faltan antigüedad/liquidez mínimas, faltantes, cambios de símbolo y activos sin warm-up suficiente.
-7. **Recomendación técnica:** B como propuesta preliminar; D si el usuario desea reservar el panel como extensión controlada. No declarar el universo ratificado.
-8. **Opción que selecciona el usuario:** A/B/C/D y regla ex ante completa de listings, delistings, historia, liquidez, faltantes y exclusiones.
-9. **Consecuencias para módulos/pruebas:** define `UniverseBuilder`, snapshots point-in-time, tests de delisting/survivorship, ponderaciones, concentración y número de trials.
+1. **Pregunta:** ¿qué contratos son candidatos y cuándo es elegible cada uno sin survivorship ni liquidez futura?
+2. **Alternativas:** (A) BTCUSDT solo; (B) BTCUSDT+ETHUSDT; (C) panel dinámico; (D) B ahora y panel en otra versión.
+3. **Evidencia disponible:** factores spot ilustran el riesgo de construcción de universo, pero no prescriben perps [@liu2022commonrisk]; specs/listings del venue serán la autoridad point-in-time.
+4. **Ventajas:** D aporta una comprobación transversal mínima sin convertir el MVP en búsqueda de panel.
+5. **Riesgos:** historia desigual, incidentes del venue, sesgo de supervivencia, faltantes tratados como FLAT y capacidad no verificable sin O-15.
+6. **Limitaciones:** no se ha materializado cobertura; Binance sigue condicionado y OKX es fallback según D-21. El símbolo se mapea al contrato equivalente del venue activo sin mezclar mercados.
+7. **Recomendación técnica:** **PROPUESTA D**. Candidatos fijos: BTCUSDT y ETHUSDT, perpetuos lineales USDT del venue D-21. El estudio comienza en el primer `decision_time` 4h donde ambos acumulan 90 días calendario de historia utilizable. En cada `decision_time`, un contrato es elegible solo si: (i) el spec oficial conocido lo marca activo; (ii) existen los cierres exactos `t` y `t−90d`; (iii) al menos 99 % de las 180 barras esperadas en los últimos 30 días es válido, sin ffill; (iv) precio y volumen cotizado son positivos/no stale; y (v) todo fee/funding requerido para P&L puede trazarse. La mediana diaria de `quote_volume` de los 30 días previos debe ser positiva. Tras O-15, el nocional hipotético además debe ser `<=1` punto base de esa mediana; de lo contrario no hay afirmación de capacidad.
+8. **Opción que selecciona el usuario:** listings empiezan solo después de cumplir todas las reglas; delistings cesan en el último instante operable conocido, sin eliminación retroactiva. Warm-up insuficiente produce ineligibilidad. Un faltante crítico posterior invalida el intervalo, no se convierte oportunistamente en FLAT. Si tras el inicio uno queda ineligible, el otro puede continuar con peso bruto normalizado 1; si ambos quedan ineligible, el estado es FLAT/no evaluable según la causa. No entran activos nuevos en v1.0.
+9. **Consecuencias para módulos/pruebas:** snapshots point-in-time, mapping Binance/OKX, listing/delisting, future-volume mutation, missingness, warm-up y capacidad.
 10. **Estado:** `PENDING_HUMAN_RATIFICATION`.
 
 ## O-10 — Benchmarks y controles
 
-1. **Pregunta:** ¿qué comparaciones separan beta, funding, reglas técnicas y capacidad predictiva?
-2. **Alternativas:** FLAT/cash; BTC buy-and-hold; ETH buy-and-hold si entra; LONG permanente por activo; portafolio long-only simple; señal de referencia simple/sin filtros; control negativo aleatorizado; factores cripto point-in-time solo si son reproducibles.
-3. **Evidencia disponible:** Liu–Tsyvinski–Wu aporta contexto de factores spot, con restricciones de shorting que impiden traslado mecánico a perps [@liu2022commonrisk].
-4. **Ventajas:** FLAT es control nulo; buy-and-hold/LONG permanente son benchmarks económicos; long-only simple controla asignación; señal sin filtros es baseline técnico; aleatorización es control negativo; factores son comparación auxiliar.
-5. **Riesgos:** leakage en factores, benchmark único que oculte beta/carry, costos asimétricos o comparación con calendarios/exposiciones incompatibles.
-6. **Limitaciones:** faltan convención cash/colateral, ponderaciones, rebalanceo, semillas y factibilidad point-in-time de factores.
-7. **Recomendación técnica:** exigir FLAT, LONG permanente por activo, portafolio long-only si hay dos activos, señal sin filtros y control aleatorizado; factores solo como atribución secundaria verificable.
-8. **Opción que selecciona el usuario:** conjunto, jerarquía, ponderaciones, reglas de rebalanceo y protocolo de semillas.
-9. **Consecuencias para módulos/pruebas:** fija `benchmark`, `reporting`, mismas ventanas y costos/funding aplicables; tests de exposición, reproducibilidad y comparabilidad.
+1. **Pregunta:** ¿qué comparaciones separan exposición de mercado, filtro económico y alineación espuria?
+2. **Alternativas:** benchmark único; conjunto cerrado simple; factores/modelos complejos; controles seleccionados tras resultados.
+3. **Evidencia disponible:** Liu et al. aporta contexto de factores spot, pero sus restricciones impiden usarlos como benchmark primario mecánico [@liu2022commonrisk].
+4. **Ventajas:** un conjunto cerrado controla beta, asignación, filtro y sincronización sin abrir nuevas familias.
+5. **Riesgos:** exposiciones/calendarios no comparables, semillas escogidas y factores con leakage.
+6. **Limitaciones:** cash se define con retorno cero porque no existe una fuente point-in-time de rendimiento de colateral ratificada; no se atribuye costo de oportunidad inventado.
+7. **Recomendación técnica:** ejecutar y reportar siempre: (1) FLAT/cash de retorno cero; (2) LONG permanente de cada contrato elegible, neto de fees/funding; (3) portafolio LONG permanente BTC+ETH con los mismos pesos inversos a `sigma30`; (4) señal `sign(r90)` sin banda, con pesos iguales entre activos activos; (5) control negativo que permuta circularmente bloques de 30 días de la trayectoria objetivo por símbolo. El control usa como seed los primeros 64 bits de `SHA-256("G2-CRYPTO-PERP-MVP|O-10|<symbol>|v0.2")`; no se prueban otras seeds. Daily es control de frecuencia con la misma regla, no otra estrategia. Factores cripto quedan fuera de v1.0.
+8. **Opción que selecciona el usuario:** ratificar el conjunto 1–5 y el control daily; todos usan universo, reloj, ventanas y costos comparables. Ninguno se usa para sustituir la especificación primaria tras observar resultados.
+9. **Consecuencias para módulos/pruebas:** `Benchmark`, `ControlGenerator` y `Reporting` deben demostrar reproducibilidad, igual cronología y conciliación de exposiciones/costos.
 10. **Estado:** `PENDING_HUMAN_RATIFICATION`.
 
 ## O-11 — Función objetivo, métricas y umbrales
 
-1. **Pregunta:** ¿qué jerarquía decide continuar, rechazar o declarar inconcluso sin convertir una métrica en sello de validez?
-2. **Alternativas:** (A) retorno/esperanza neta con intervalo como criterio primario y restricciones de riesgo; (B) utilidad multiobjetivo explícita; (C) métrica ajustada por riesgo única, desaconsejada por pérdida de información.
-3. **Evidencia disponible:** DSR, PBO, Reality Check y SPA tratan multiplicidad bajo supuestos concretos; no certifican estrategias [@bailey2014deflated; @bailey2017probability; @white2000realitycheck; @hansen2005spa].
-4. **Ventajas:** A separa relevancia económica de riesgo y permite reporte amplio; candidatos descriptivos: retorno neto, Sharpe, Sortino, Calmar, drawdown máximo, volatilidad, turnover, hit rate secundario y exposición LONG/SHORT/FLAT; DSR/PBO/RC/SPA/bootstrap solo si son defendibles.
-5. **Riesgos:** umbrales post hoc, escoger la métrica favorable, ignorar dependencia/no normalidad, tratar p-value como importancia económica o usar pruebas con supuestos inválidos.
-6. **Limitaciones:** no hay base para umbrales numéricos; intervalos/bootstrap, número efectivo de trials y restricciones requieren ratificación y, algunos, lectura/datos posteriores.
-7. **Recomendación técnica:** A con jerarquía explícita: criterio primario, restricciones duras de drawdown/riesgo, métricas secundarias, estabilidad/sensibilidad y regla de inconclusión.
-8. **Opción que selecciona el usuario:** estructura A/B/C, métricas, estimador, intervalos y todos los umbrales numéricos dejados hoy como campos vacíos.
-9. **Consecuencias para módulos/pruebas:** define `metrics`, `validation`, `reporting`, comparación con benchmarks, tests de multiplicidad y obligación de reportar métricas adversas.
+1. **Pregunta:** ¿qué jerarquía clasifica la evidencia como positiva, negativa o inconclusa?
+2. **Alternativas:** (A) retorno neto con intervalo y margen económico; (B) utilidad multiobjetivo; (C) Sharpe u otra razón única.
+3. **Evidencia disponible:** DSR/PBO/SPA son diagnósticos condicionados y no sellos de validez [@bailey2014deflated; @bailey2017probability; @hansen2005spa]. Con un trial de selección no se fuerzan métodos cuya multiplicidad mínima no existe.
+4. **Ventajas:** A separa efecto, incertidumbre, relevancia económica y riesgo; evita elegir la métrica más favorable.
+5. **Riesgos:** potencia baja, dependencia residual, bootstrap mal implementado y convertir métricas secundarias en criterios post hoc.
+6. **Limitaciones:** los umbrales de drawdown/leverage pertenecen a O-15/O-16; aquí se reportan, no se inventan. El método de intervalo debe superar pruebas independientes antes de G5.
+7. **Recomendación técnica:** objetivo primario = media aritmética de retornos simples netos del portafolio en bloques no solapados de 30 días, frente a FLAT, bajo escenario base. Intervalo percentil 95 % mediante moving-block bootstrap sobre retornos 4h netos, bloque de 180 barras, 10 000 réplicas y seed determinista derivada de `SHA-256("G2-CRYPTO-PERP-MVP|O-11|v0.2")`. `delta` es `b`: fee taker de entrada+salida más ejecución adversa de entrada+salida para una unidad bruta, sin funding. Si el bootstrap no supera verificación/oracle o hay menos de 12 bloques completos en el tramo evaluado, el resultado es inconcluso y el método no se reemplaza después de ver resultados.
+8. **Opción que selecciona el usuario:** en validación, “apto para solicitar apertura G6” exige simultáneamente límite inferior 95 % base `>0`, media base `>=delta` y media adversa `>0`. En el test bloqueado, esas mismas condiciones clasifican **positivo**; límite superior 95 % base `<=0` o media adversa `<=0` clasifica **negativo**; cualquier otro caso es **inconcluso**. Stress nunca puede mejorar la clasificación. Métricas secundarias obligatorias: bruto/neto y atribución por fee/spread-slippage/funding, retorno acumulado, volatilidad, Sharpe, Sortino, Calmar, máximo drawdown, tiempo bajo agua, ES, turnover, exposición, número/duración de estados, resultados por activo, subperiodo y daily. DSR/PBO/SPA se reportan `NOT_APPLICABLE_N=1` salvo nueva versión con más trials.
+9. **Consecuencias para módulos/pruebas:** `Metrics`, `Validation` y `Reporting` implementan la jerarquía sin fallback oportunista; pruebas cubren dependencia, seed, mínimo de bloques, costos y clasificación trivalente.
 10. **Estado:** `PENDING_HUMAN_RATIFICATION`.
 
 ## O-12 — Particiones temporales y test bloqueado
 
-1. **Pregunta:** ¿cómo separar warm-up, desarrollo, validación y test final sin random split ni selección retrospectiva de fechas?
-2. **Alternativas:** (A) corte cronológico fijo; (B) expanding/walk-forward para desarrollo/validación; (C) rolling window; todas con purging/embargo ligado al horizonte/holding y test final único.
-3. **Evidencia disponible:** evaluación temporal y multiplicidad exigen separación cronológica; los capítulos finos de López de Prado siguen pendientes, por lo que no se inventa un embargo numérico.
-4. **Ventajas:** B usa varios orígenes temporales y conserva causalidad; A es simple; C permite adaptación pero añade decisiones. Una regla porcentual/calendárica preinscrita puede materializar fechas tras verificar cobertura en G3.
-5. **Riesgos:** mirar eventos/desempeño para escoger cortes, solapamiento de labels, warm-up dentro del score, reutilizar el test o abrirlo antes de G6.
-6. **Limitaciones:** aún no se conoce cobertura exacta, `H`, holding, huecos ni longitud efectiva; por eso se congela ahora la regla y no fechas oportunistas.
-7. **Recomendación técnica:** B para desarrollo/validación, warm-up separado, purging/embargo mecánico según solapamiento y test final bloqueado con una apertura humana en G6.
-8. **Opción que selecciona el usuario:** A/B/C, regla de materialización de fechas, tamaños mínimos, purging, embargo y política posterior a la única apertura.
-9. **Consecuencias para módulos/pruebas:** fija `validation`, calendario point-in-time, tests de no solapamiento/no random split y control criptográfico/operativo del holdout.
+1. **Pregunta:** ¿cómo separar desarrollo, validación y test sin random split ni fechas escogidas por eventos?
+2. **Alternativas:** corte único; rolling; expanding walk-forward; random split (prohibido).
+3. **Evidencia disponible:** el canon exige cronología, `available_time`, warm-up fuera de score, purga de labels y una sola apertura humana; la formulación fina de López de Prado sigue pendiente.
+4. **Ventajas:** una regla porcentual materializa fechas sin mirar retornos y expanding usa solo pasado.
+5. **Riesgos:** pocos bloques, fronteras convenientes, contaminación de labels, reapertura del test y recalibración con test.
+6. **Limitaciones:** las fechas exactas dependen de cobertura verificada futura; la regla, no las fechas, se decide en G2.
+7. **Recomendación técnica:** tras el warm-up común de O-08, ordenar todos los `decision_time` 4h completos y dividir 60 % development, 20 % validation y 20 % test bloqueado. Cada frontera se mueve al primer 00:00 UTC no anterior al percentil. Development calibra únicamente datos/costos, nunca selecciona variantes. Validation se recorre en bloques consecutivos completos de 30 días con origen expanding; el residuo menor a 30 días queda como gap no puntuado y no se transfiere al test. Para cada bloque, toda observación de entrenamiento cuyo label de 30 días alcance el inicio evaluado se purga. Las observaciones de un bloque evaluado permanecen embargadas 30 días antes de poder entrar en una calibración expanding posterior. Warm-up nunca entra en métricas.
+8. **Opción que selecciona el usuario:** test final = último 20 %, inaccesible hasta un único acto humano en G6. No se usan sus datos, metadata de rendimiento ni métricas para cambios. Tras abrirlo, cualquier cambio material vuelve exploratorio ese resultado y exige preinscripción v2 más un holdout nuevo/prospectivo; el test v1 nunca se “resetea”.
+9. **Consecuencias para módulos/pruebas:** calendario determinista, no random split, label overlap, embargo, warm-up exclusion, access log y state machine del holdout.
 10. **Estado:** `PENDING_HUMAN_RATIFICATION`.
 
 ## O-13 — Presupuesto de trials
 
-1. **Pregunta:** ¿qué cuenta como trial de selección, qué se registra como robustez/réplica/reintento y cómo se gobiernan presupuesto y cambios?
-2. **Alternativas:** (A) presupuesto por inventario explícito de especificaciones candidatas; (B) subpresupuestos por familia/universo antes de cualquier resultado; (C) límite humano fijo después del inventario. No se ratifica fórmula ni número en este paquete.
-3. **Evidencia disponible:** DSR/PBO/MinBTL dependen del conjunto real de alternativas cuyo desempeño pudo influir en la selección, incluidos intentos no publicados [@bailey2014deflated; @bailey2017probability; @bailey2014pseudo].
-4. **Ventajas:** distinguir selección de evaluación obligatoria evita inflar mecánicamente el número de estrategias sin ocultar multiplicidad; registrar réplicas y fallos conserva auditabilidad.
-5. **Riesgos:** omitir una especificación inspeccionada; tratar una sensibilidad usada para elegir como simple robustez; seleccionar semillas; reclasificar como técnico un reintento que reveló desempeño.
-6. **Limitaciones:** el total depende de O-06/O-08/O-11 y de los grados de libertad ratificados. No puede fijarse un entero honesto todavía.
-7. **Recomendación técnica:** (i) **trial de selección** = especificación cuyo desempeño puede influir en la variante preferida; (ii) **robustez obligatoria** = escenarios/subperiodos/sensibilidades reportados para todas y no usados para escoger; (iii) **réplica/semilla** = réplica del mismo control salvo selección retrospectiva; (iv) **reintento técnico** = no consume solo si está registrado, es reproducible, no reveló desempeño utilizable y no cambia la hipótesis; (v) cambio material motivado por desempeño consume presupuesto y puede exigir nueva preinscripción/ADR.
-8. **Opción que selecciona el usuario:** inventario, criterio de clasificación, presupuesto/subpresupuestos y regla para excederlos. Ninguna fórmula ni cifra queda ratificada aquí.
-9. **Consecuencias para módulos/pruebas:** `TrialRegistry` append-only debe separar `selection_trial`, `mandatory_robustness`, `control_replica`, `technical_retry` y `material_change`, registrar resultados negativos y reconciliar clasificación/configuración.
+1. **Pregunta:** ¿cuántas especificaciones pueden influir en la selección y cómo se registran robustez, controles y fallos?
+2. **Alternativas:** un trial totalmente fijado; grid pequeño; múltiples familias; presupuesto decidido después de resultados.
+3. **Evidencia disponible:** el número efectivo debe incluir todo resultado que pudo influir [@bailey2014pseudo; @bailey2014deflated; @bailey2017probability].
+4. **Ventajas:** un único trial maximiza falsabilidad y hace innecesaria una búsqueda de hiperparámetros.
+5. **Riesgos:** esconder variantes como robustez, corregir tras resultados, seleccionar seeds o no registrar fallos.
+6. **Limitaciones:** el protocolo puede ser poco potente o estar mal especificado; ese riesgo se acepta en vez de optimizarlo retrospectivamente.
+7. **Recomendación técnica:** presupuesto v1.0 = **1 `selection_trial` total**, exactamente la especificación O-06/O-07/O-08/O-11 ratificada; cero grids, subpresupuestos o variantes. Benchmarks O-10, daily, BTC/ETH por separado, subperiodos y escenarios base/adverso/stress son `mandatory_robustness`; el control permutado es `control_replica`. Un `technical_retry` no consume solo si el fallo se registra antes de exponer desempeño utilizable y no cambia datos lógicos, hipótesis ni configuración. Todo cambio de familia, universo, feature, 90/30 días, banda, ponderación, benchmark decisorio, objetivo, split o costo motivado por resultados es `material_change`, excede el presupuesto y exige nueva preinscripción/ADR; no reemplaza v1.
+8. **Opción que selecciona el usuario:** TrialRegistry append-only desde el primer experimento futuro, incluidos fallos/negativos/inconclusos. Campos mínimos: `trial_id`, categoría, parent, hipótesis/protocolo/versión, hashes de config/datos/universo/código/environment, seed/generador, tiempos, estado, autorización de gate, motivo, resultado, error y referencia de artifacts. Un reintento que mostró desempeño se conserva como trial y no cabe en v1.
+9. **Consecuencias para módulos/pruebas:** taxonomía cerrada, reconciliación uno-a-uno con configs/artifacts, append-only, prohibición de huecos y `N=1` verificable.
 10. **Estado:** `PENDING_HUMAN_RATIFICATION`.
 
 ## O-14 — Costos y escenarios
 
-1. **Pregunta:** ¿qué costos point-in-time y escenarios aplicar al perpetuo lineal USDT sin inventar tarifas?
-2. **Alternativas:** (A) base/adverso/estrés con maker/taker, spread, slippage, funding, redondeo e impacto si material; (B) un solo escenario, desaconsejado; (C) estructura ahora y valores mediante regla oficial en G3 cuando dependan de snapshots.
-3. **Evidencia disponible:** fuentes Binance consultadas el 2026-07-13: [API catalog — Futures USDⓈ-M](https://developers.binance.com/en/docs/catalog), [Introduction — USDⓈ-M Futures](https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/Introduction), [Public endpoints/common definitions](https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/common-definition) y [Get Funding Rate History](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Get-Funding-Rate-History). Alcance: producto, intervalos y filtros dinámicos; no se extrajeron tarifas numéricas.
-4. **Ventajas:** A hace visible incertidumbre de ejecución; C evita falsos números y permite fijar una regla point-in-time antes de datos; funding explícito concilia cashflows por posición/signo/timestamp.
-5. **Riesgos:** fees genéricas, doble conteo spread/slippage, fills incompatibles con 4h/daily, omitir redondeo, impacto o funding, y confundir funding de perpetuo con basis dated [@he2024perpetual; @schmeling2023cryptocarry].
-6. **Limitaciones:** comisión efectiva/tier, filtros por símbolo, spread/slippage e impacto no están calibrados; permanecen `PENDING_OFFICIAL_VERIFICATION` y los multiplicadores carecen de ratificación.
-7. **Recomendación técnica:** A+C: congelar componentes, signos, timestamps, fuentes y regla de actualización; completar cifras solo desde fuente oficial/autenticada fechada, sin consultar resultados.
-8. **Opción que selecciona el usuario:** componentes, fuente de cada parámetro, regla de redondeo/materialidad y escenarios base/adverso/estrés; ningún valor numérico se aprueba aquí.
-9. **Consecuencias para módulos/pruebas:** define futuro `CostModel`, conciliación de funding, identidad P&L neto, golden cases de redondeo y sensibilidad; specs/fees se revalidan antes de G7/G9.
+1. **Pregunta:** ¿cómo obtener P&L neto point-in-time sin inventar tarifas ni asumir ejecución gratuita?
+2. **Alternativas:** un costo fijo genérico; maker optimista; taker+funding+ejecución calibrada con tres escenarios; omitir resultado neto si faltan datos.
+3. **Evidencia disponible:** documentación oficial mutable define specs/fees/funding; He aporta teoría de perpetuos [@he2024perpetual]. Schmeling estudia principalmente basis dated, no el cashflow de funding del MVP [@schmeling2023cryptocarry].
+4. **Ventajas:** taker evita asumir queue/maker; la calibración development-only y tres escenarios hacen visible incertidumbre sin usar resultados de estrategia.
+5. **Riesgos:** ausencia de histórico de fees/L1, doble conteo, tier incorrecto, receipts de funding favorables, impacto fuera del bucket y redondeo beneficioso.
+6. **Limitaciones:** hoy no existen valores calibrados. Si no hay snapshot oficial o muestra legal suficiente, la corrida neta es inválida; no se sustituye por cero ni por cifras del material local.
+7. **Recomendación técnica:** cada fill usa la tasa taker oficial point-in-time del tier hipotético documentado; si el tier no puede acreditarse, usar la mayor tasa no-VIP aplicable del snapshot. No hay maker/rebate. Funding usa settlement real por símbolo, signo, notional y timestamp contractual; no se interpola y estimate/premium nunca lo sustituyen ni forman señal. Spread+slippage se contabilizan una sola vez como implementation shortfall agregado respecto del mid disponible en el primer instante ejecutable, calibrado solo con muestra pública read-only L1/trades de development por símbolo, bucket UTC 4h y bucket de participación. No se requiere L2. Impacto no se presume cero: queda incluido solo dentro del bucket calibrado; fuera de él, o sin calibración, no hay afirmación de capacidad ni resultado neto válido. Tick/step/min-notional se aplican adversamente sin aumentar exposición; liquidation fee solo sigue a un evento de liquidación.
+8. **Opción que selecciona el usuario:** escenario **base** = fee taker oficial + funding observado + percentil 50 de shortfall one-way; **adverso** = misma fee + receipts de funding llevados a cero, pagos al máximo entre observado y percentil 90 de magnitud pagadora disponible + percentil 90 de shortfall; **stress** = misma fee + receipts cero, pagos al máximo entre observado y percentil 99 disponible + peor shortfall disponible. Los cuantiles se estiman sin resultados de estrategia y se congelan para cada bloque de 30 días usando solo development y bloques anteriores ya liberados por el embargo; no se recalibran dentro del bloque ni con futuro. `b`/`delta` usa ida+vuelta adversa de fee y shortfall, excluye funding. Los tres escenarios se reportan como robustez, nunca seleccionan otra variante.
+9. **Consecuencias para módulos/pruebas:** `CostModel`, `Ledger`, `PositionSizer` y reporting deben conciliar signos/timestamps, evitar doble conteo, fallar por provenance/capacidad y reproducir cuantiles congelados.
 10. **Estado:** `PENDING_HUMAN_RATIFICATION`.
+
+## Tabla final para una sola revisión
+
+| ID | Decisión propuesta | Justificación | Alternativa descartada | Riesgo principal | Efecto sobre gates | Texto exacto por decisión |
+|---|---|---|---|---|---|---|
+| O-06 | TSMOM simple LONG/SHORT/FLAT; funding no es señal | mínimo de grados de libertad e interpretación directa | breakout, reversión, carry, ML/DL/L2 | extrapolación y whipsaw | completa familia G2; no abre G3 | “Ratifico O-06: TSMOM de precio es la única familia primaria v1.0; funding es cashflow y las demás familias quedan fuera.” |
+| O-07 | `r90`, banda `b`, horizonte 30d, sizing inverso a `sigma30` | hipótesis única, económica y falsable | grids/indicadores combinados | baja potencia o banda mal calibrada | fija señal/label; sin implementación | “Ratifico O-07: adopto íntegramente la hipótesis, nula, regla 90/30, LONG/SHORT/FLAT, ponderación y falsación propuestas.” |
+| O-08 | BTCUSDT+ETHUSDT point-in-time, 99 %/30d, mapping D-21 | panel mínimo sin búsqueda transversal | BTC solo o panel dinámico | missingness/capacidad/historia desigual | fija UniverseBuilder futuro; G3 bloqueado | “Ratifico O-08: el universo v1.0 y sus reglas de listing, delisting, historia, liquidez, faltantes y fallback son las propuestas.” |
+| O-10 | FLAT, LONG por activo, LONG portafolio, tendencia sin banda, permutación y daily | separa beta, filtro y sincronización | benchmark único/factores complejos | comparabilidad o seed shopping | fija controles futuros | “Ratifico O-10: adopto el conjunto cerrado de benchmarks, control negativo determinista y control daily propuestos.” |
+| O-11 | retorno medio neto 30d, intervalo 95 %, `delta=b`, clasificación trivalente | separa efecto, incertidumbre y relevancia | Sharpe/utility como objetivo único | dependencia/pocos bloques | fija criterio G5/G6; no declara resultado | “Ratifico O-11: adopto objetivo, bootstrap, métricas, delta y reglas positivo/negativo/inconcluso propuestas.” |
+| O-12 | 60/20/20, expanding 30d, purge/embargo 30d, test una vez | cronología determinista sin random split | cortes por eventos/rolling oportunista | test contaminado o muestra corta | conserva G6 bloqueado | “Ratifico O-12: adopto la partición, walk-forward, purga, embargo y política de única apertura propuestas.” |
+| O-13 | un `selection_trial`; robustez/controles no seleccionan | elimina búsqueda ex post | grid o presupuesto posterior | variantes ocultas | fija TrialRegistry futuro; G3 bloqueado | “Ratifico O-13: el presupuesto v1.0 es un único trial de selección y adopto íntegramente su taxonomía/registro.” |
+| O-14 | taker point-in-time, funding real y shortfall p50/p90/worst con stress | costos completos sin cifras inventadas | maker, costo cero o genérico | falta de calibración/provenance | corrida neta falla si faltan costos | “Ratifico O-14: adopto las reglas point-in-time y escenarios base, adverso y stress propuestos, sin aprobar cifras no observadas.” |
+
+## Texto único de ratificación humana
+
+El texto siguiente es una propuesta de acto futuro; **no está pronunciado ni aceptado por el usuario en este commit**:
+
+> Ratifico, sin haber observado resultados, backtests ni señales, las propuestas O-06, O-07, O-08, O-10, O-11, O-12, O-13 y O-14 descritas íntegramente en `docs/gates/g2/G2_PREREGISTRATION_TEMPLATE.md` versión 0.2-draft: TSMOM 90 días LONG/SHORT/FLAT con banda de costos y ponderación inversa a volatilidad; BTCUSDT+ETHUSDT point-in-time; benchmarks y control determinista; objetivo neto a 30 días con criterios trivalentes; partición cronológica 60/20/20 y una única apertura humana del test; un trial de selección; y costos point-in-time base/adverso/stress. Autorizo registrar estas ocho decisiones y preparar una copia versionada para freeze. Esta ratificación no congela por sí sola el documento, no autoriza G3, no abre el test final y no autoriza datos, backtests, testnet, trading ni live.
 
 ## Condición de salida
 
-El usuario debe resolver explícitamente las ocho preguntas, trasladar las selecciones a la plantilla, confirmar que no vio resultados, ratificar/fechar, actualizar el JSON y solo entonces generar/verificar el manifest SHA-256. Hasta completar esa secuencia, G2 sigue no abierto y G3 sigue bloqueado.
+Hoy las ocho decisiones siguen abiertas. Solo después de que el usuario emita el texto único y se registre timestamp/referencia podrán actualizarse el ADR y el JSON, crear una copia versionada y generar su manifest SHA-256. Ratificar no equivale a congelar; congelar no autoriza G3. Estado obligatorio mientras tanto: `ratified=false`, `frozen=false`, `g3_transition_authorized=false`, `g3_blocked=true`, `next_allowed_gate=null`.
