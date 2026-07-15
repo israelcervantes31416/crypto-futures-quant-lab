@@ -2,7 +2,7 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** secuencia, entradas, salidas y autoridad de gates G0–G10
-**Autoridad:** decisiones D-01…D-30 y actos humanos de cierre
+**Autoridad:** decisiones D-01…D-33 y actos humanos de cierre
 **Última revisión:** 2026-07-15
 **Sustituye:** `docs/roadmaps/ROADMAP.md`
 **No contiene:** calendario comprometido, estado detallado ni parámetros científicos abiertos
@@ -18,7 +18,7 @@
 | G1 | Contrato, venue/datos y frecuencia | usuario | **CERRADO Y RATIFICADO** (D-20/D-21/D-22) |
 | G2 | Hipótesis, universo y protocolo | usuario | **CERRADO, RATIFICADO Y CONGELADO** (D-23…D-30; v1.0) |
 | G3 | Datos verificados, contratos temporales y golden fixtures | autorización humana separada post-freeze | **CERRADO — `G3_CLOSED_G4_BLOCKED`** |
-| G4 | Backtester con costos/funding/liquidación verificado | autorización y auditoría adversarial | **BLOQUEADO** |
+| G4 | Backtester con costos/funding/liquidación verificado | autorización y auditoría adversarial | **LISTO PARA AUDITORÍA FINAL — `G4_READY_FOR_FINAL_AUDIT`** |
 | G5 | Baseline + hipótesis primaria evaluados | usuario | pendiente |
 | G6 | Multiplicidad/sensibilidad + test bloqueado de una apertura | usuario | pendiente |
 | G7 | Testnet: simulador vs testnet reconciliados | usuario | pendiente |
@@ -56,8 +56,10 @@
 
 ### G4 — Backtester honesto
 
-- **Entregables:** motor según `../specs/BACKTEST_CONTRACT.md`, costos/funding, mark/tiers, riesgo y TrialRegistry append-only.
-- **Pruebas:** estrategia nula termina en `-Σcostos`; sin look-ahead; liquidaciones replican ejemplos oficiales; parity independiente.
+- **Precondición:** autorización USER registrada; O-15/O-16/O-17 resueltas por D-31/D-32/D-33.
+- **Entregables implementados:** motor según `../specs/BACKTEST_CONTRACT.md`, costos/funding, mark/tiers, riesgo y TrialRegistry append-only, solo fixtures sintéticos.
+- **Pruebas:** zero-return termina en cashflows firmados; sin look-ahead/same-close; liquidación snapshot/fee posterior; oráculos independientes.
+- **Estado:** implementación completa; pendiente auditoría adversarial final y cierre USER condicionado. G5 bloqueado.
 - **Prohibido:** evaluar hipótesis o reportar resultados económicos antes de G5.
 
 ### G5 — Baseline e hipótesis (exploratorio)

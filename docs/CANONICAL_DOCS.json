@@ -131,7 +131,7 @@
    "title": "Current state",
    "canonical_for": "current operational and gate state",
    "status": "ACTIVE_CANONICAL",
-   "authority": "G2 status JSON and ratified ADR",
+   "authority": "G2 G3 G4 status JSON, ratified ADR, and USER gate records",
    "required_for_tasks": [
     "state",
     "gate"
@@ -141,7 +141,7 @@
     "handoffs"
    ],
    "last_reviewed": "2026-07-14",
-   "gate": "G2",
+   "gate": "G2-G4",
    "validation_ids": [
     "DOC-STATE-001"
    ]
@@ -149,9 +149,9 @@
   {
    "path": "docs/core/DECISIONS.md",
    "title": "Decision register",
-   "canonical_for": "ratified D-01 through D-30",
+   "canonical_for": "ratified D-01 through D-33",
    "status": "ACTIVE_CANONICAL",
-   "authority": "Human ratification, g1-ratified, and G2 ratification record",
+   "authority": "Human ratification, g1-ratified, G2 record, and G4 authorization",
    "required_for_tasks": [
     "decision",
     "architecture",
@@ -352,7 +352,7 @@
    "title": "Risk policy",
    "canonical_for": "sizing exposure margin and pause policy",
    "status": "ACTIVE_CANONICAL",
-   "authority": "D-02 D-03 D-07 D-20 and future O-15 O-16 O-17",
+   "authority": "D-02 D-03 D-07 D-20 D-31 D-32 D-33",
    "required_for_tasks": [
     "risk"
    ],
@@ -678,6 +678,90 @@
    "validation_ids": [
     "DOC-G3-005"
    ]
+  },
+  {
+   "path": "docs/gates/g4/README.md",
+   "title": "G4 gate surface index",
+   "canonical_for": "G4 mechanical implementation scope and routing",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER G4 authorization and D-31 D-32 D-33",
+   "required_for_tasks": ["g4-backtester-foundation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-15",
+   "gate": "G4",
+   "validation_ids": ["DOC-G4-001"]
+  },
+  {
+   "path": "docs/gates/g4/G4_IMPLEMENTATION_CONTRACT.md",
+   "title": "G4 implementation contract",
+   "canonical_for": "implemented causal mechanical engine boundaries",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "G4 authorization and specifications",
+   "required_for_tasks": ["g4-backtester-foundation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-15",
+   "gate": "G4",
+   "validation_ids": ["DOC-G4-002"]
+  },
+  {
+   "path": "docs/gates/g4/G4_RISK_DECISION_PACKET.md",
+   "title": "G4 risk decision packet",
+   "canonical_for": "ratified G4 capital risk and failure profile summary",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "D-31 D-32 D-33",
+   "required_for_tasks": ["g4-backtester-foundation", "risk"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-15",
+   "gate": "G4",
+   "validation_ids": ["DOC-G4-003"]
+  },
+  {
+   "path": "docs/gates/g4/G4_FIXTURES_CATALOG.md",
+   "title": "G4 synthetic fixtures catalog",
+   "canonical_for": "G4 60-fixture and golden coverage summary",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "Versioned fixtures independent oracles and requirement map",
+   "required_for_tasks": ["g4-backtester-foundation", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-15",
+   "gate": "G4",
+   "validation_ids": ["DOC-G4-004"]
+  },
+  {
+   "path": "docs/gates/g4/G4_VALIDATION_REPORT.md",
+   "title": "G4 validation report",
+   "canonical_for": "G4 final validation and adversarial audit evidence",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "Tests validators and USER conditional closure",
+   "required_for_tasks": ["g4-closure", "gate-status"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-15",
+   "gate": "G4",
+   "validation_ids": ["DOC-G4-005"]
+  },
+  {
+   "path": "docs/gates/g4/G4_LIMITATIONS.md",
+   "title": "G4 limitations",
+   "canonical_for": "claims and boundaries of synthetic mechanical validation",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "G4 authorization",
+   "required_for_tasks": ["g4-backtester-foundation", "g4-closure"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-15",
+   "gate": "G4",
+   "validation_ids": ["DOC-G4-006"]
+  },
+  {
+   "path": "docs/gates/g4/G4_STATUS.json",
+   "title": "G4 machine-readable status",
+   "canonical_for": "G4 gate state and G5 safety invariants",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "validate_research.py and USER G4 act",
+   "required_for_tasks": ["g4-backtester-foundation", "gate-status"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-15",
+   "gate": "G4",
+   "validation_ids": ["DOC-G4-007"]
   }
  ]
 }

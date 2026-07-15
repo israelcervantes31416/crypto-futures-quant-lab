@@ -50,6 +50,7 @@ datasets/
 *.db
 *.sqlite*
 outputs/
+artifacts/g4/
 results/
 reports/generated/
 logs/

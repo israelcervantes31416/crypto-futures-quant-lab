@@ -2,14 +2,14 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** límites de módulos, dependencias, puertos, artefactos y gates de implementación
-**Autoridad:** D-03/D-04/D-07/D-12 y contratos de `docs/specs/`
-**Última revisión:** 2026-07-14
+**Autoridad:** D-03/D-04/D-07/D-12/D-31/D-32/D-33 y contratos de `docs/specs/`
+**Última revisión:** 2026-07-15
 **Sustituye:** `docs/architecture/SYSTEM_BLUEPRINT.md`
 **No contiene:** endpoints de órdenes, código live, estrategia ratificada ni parámetros
 
 ## Alcance
 
-Arquitectura conceptual para G3–G8. Entradas: configuraciones congeladas, datos versionados y decisiones ratificadas. Salidas: datasets, trials, resultados y reportes con linaje. Hasta autorización de cada gate, los módulos correspondientes MUST permanecer sin implementación.
+Arquitectura normativa para G3–G8. G3 data y G4 mecánico están implementados en sus límites autorizados; G5+ permanece sin autorización. G4 consume únicamente fixtures/intents sintéticos y no ejecuta DirectionModel ni datos reales.
 
 ## Capas y flujo permitido
 
@@ -76,7 +76,7 @@ Una liquidación parcial o total MUST producir una intención antes de producir 
 
 ## Estados y degradación
 
-Estados mínimos: `READY`, `RUNNING`, `DEGRADED`, `PAUSED`, `FAILED_CLOSED`, `COMPLETED`. Datos stale, checksum inválido, evento fuera de orden, divergencia contable o autorización ausente MUST llevar a `FAILED_CLOSED`/`PAUSED`, nunca a continuar silenciosamente. Rearme futuro requiere registro humano según O-17.
+Estados mínimos: `READY`, `RUNNING`, `DEGRADED`, `PAUSED`, `FAILED_CLOSED`, `COMPLETED`. Datos stale, checksum inválido, evento fuera de orden, divergencia contable o autorización ausente MUST llevar a `FAILED_CLOSED`/`PAUSED`, nunca a continuar silenciosamente. Rearme requiere el registro humano definido por D-33.
 
 ## Artefactos y trazabilidad
 
@@ -84,7 +84,7 @@ Cada ejecución MUST producir config, commit, environment lock, data manifest, u
 
 ## Requisitos y pruebas
 
-| ID | Requisito | Prueba futura |
+| ID | Requisito | Prueba G4 |
 |---|---|---|
 | SA-001 | núcleo no realiza I/O implícito | test de imports/dependency graph |
 | SA-002 | una señal no puentea RiskEngine | architecture test con dependencias prohibidas |
@@ -95,9 +95,9 @@ Cada ejecución MUST producir config, commit, environment lock, data manifest, u
 | SA-007 | G0–G9 carecen de `LiveOrderTransport` y endpoints reales; G10 requiere proyecto separado y mandato humano explícito | escaneo de puertos/endpoints y gate boundary G9/G10 |
 | SA-008 | reconciliación detiene ante diferencia | parity/fault test G7 |
 
-## Supuestos, limitaciones y decisiones abiertas
+## Implementación y límites
 
-Interfaces son conceptuales hasta G3/G4. D-23…D-30 determinan estrategia/protocolo; O-15…O-17 determinan risk/fallos. El mapa de módulos no autoriza implementarlos.
+`g4sim/` materializa ARC-08…ARC-16/21 bajo D-31…D-33; `configs/g4/g4_requirement_test_map.json` enlaza cada SA con pruebas ejecutables. ARC-05…07 y ARC-17 permanecen G5; ARC-20 permanece G7. No existe ruta de órdenes live.
 
 ## Referencias
 
