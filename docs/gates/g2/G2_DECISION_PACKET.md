@@ -7,7 +7,7 @@
 **Sustituye:** `docs/preregistration/G2_DECISION_PACKET.md` y propuestas G2 dispersas
 **No contiene:** resultados, datos, código de estrategia, hash de freeze ni autorización de G3
 
-**Estado:** protocolo ratificado y congelado · `G2_RATIFIED_AND_FROZEN` · v1.0 verificada · G3 bloqueado.
+**Estado:** protocolo ratificado y congelado · `G2_CLOSED_G3_AUTHORIZED` · G3 autorizado solo para datos read-only.
 
 ## Regla de lectura
 
@@ -155,11 +155,11 @@ También quedan fuera de la familia primaria opciones, COT, curvas Nelson–Sieg
 |---|---|---|---|---|---|---|
 | O-06 | TSMOM simple LONG/SHORT/FLAT; funding no es señal | mínimo de grados de libertad e interpretación directa | breakout, reversión, carry, ML/DL/L2 | extrapolación y whipsaw | completa familia G2; no abre G3 | “Ratifico O-06: TSMOM de precio es la única familia primaria v1.0; funding es cashflow y las demás familias quedan fuera.” |
 | O-07 | `r90`, `b(i,t)`, `delta_k`, horizonte 30d y sizing inverso a `sigma30` | separa señal, costo efectivo y relevancia de portafolio | umbral global ambiguo | baja potencia o banda mal calibrada | fija señal/label; sin implementación | “Ratifico O-07: adopto íntegramente la hipótesis, nula, reglas 90/30, `b(i,t)`, `delta_k`, LONG/SHORT/FLAT, ponderación y falsación propuestas.” |
-| O-08 | BTCUSDT+ETHUSDT point-in-time, 99 %/30d, mapping D-21 | panel mínimo sin búsqueda transversal | BTC solo o panel dinámico | missingness/capacidad/historia desigual | fija UniverseBuilder futuro; G3 bloqueado | “Ratifico O-08: el universo v1.0 y sus reglas de listing, delisting, historia, liquidez, faltantes y fallback son las propuestas.” |
+| O-08 | BTCUSDT+ETHUSDT point-in-time, 99 %/30d, mapping D-21 | panel mínimo sin búsqueda transversal | BTC solo o panel dinámico | missingness/capacidad/historia desigual | fija UniverseBuilder para G3 read-only | “Ratifico O-08: el universo v1.0 y sus reglas de listing, delisting, historia, liquidez, faltantes y fallback son las propuestas.” |
 | O-10 | FLAT, LONG por activo, LONG portafolio, tendencia sin banda con igual sizing, permutación y daily | aísla la banda sin cambiar pesos | equal-weight simultáneo | comparabilidad o seed shopping | fija controles futuros | “Ratifico O-10: adopto el conjunto cerrado de benchmarks, incluida la señal sin banda con idéntica ponderación, el control determinista y daily.” |
 | O-11 | retorno neto 30d compuesto, bootstrap 180×4h, media `delta_k` y clasificación asimétrica | separa evidencia negativa de falta de relevancia/robustez | media directa 4h o adverso como negativo | dependencia/pocos bloques | fija criterio G5/G6; no declara resultado | “Ratifico O-11: adopto objetivo, bootstrap por composición 30d, métricas, media de `delta_k` y reglas POSITIVO/NEGATIVO/INCONCLUSO propuestas.” |
 | O-12 | 60/20/20, expanding 30d, purge/embargo 30d, test una vez | cronología determinista sin random split | cortes por eventos/rolling oportunista | test contaminado o muestra corta | conserva G6 bloqueado | “Ratifico O-12: adopto la partición, walk-forward, purga, embargo y política de única apertura propuestas.” |
-| O-13 | un `selection_trial`; robustez/controles no seleccionan | elimina búsqueda ex post | grid o presupuesto posterior | variantes ocultas | fija TrialRegistry futuro; G3 bloqueado | “Ratifico O-13: el presupuesto v1.0 es un único trial de selección y adopto íntegramente su taxonomía/registro.” |
+| O-13 | un `selection_trial`; robustez/controles no seleccionan | elimina búsqueda ex post | grid o presupuesto posterior | variantes ocultas | fija TrialRegistry futuro; G3 no ejecuta trials | “Ratifico O-13: el presupuesto v1.0 es un único trial de selección y adopto íntegramente su taxonomía/registro.” |
 | O-14 | taker point-in-time, backfill conservador trazado, funding real y shortfall p50/p90/worst | costos completos sin cifras inventadas | maker, costo cero o tarifa inferior inferida | backfill excesivo/provenance | >20 % turnover backfilled es inconcluso; ausencia total invalida neto | “Ratifico O-14: adopto las tarifas point-in-time, el único fallback `CONSERVATIVE_FEE_BACKFILL`, las reglas `b(i,t)`/`delta_k` y escenarios propuestos.” |
 
 ## Texto único de ratificación humana
@@ -170,4 +170,4 @@ El usuario emitió el texto siguiente sin haber observado resultados, backtests 
 
 ## Condición de salida
 
-Las ocho decisiones quedaron resueltas por D-23…D-30 y v1.0 fue congelada con manifest SHA-256 verificado. La autorización de G3 continúa siendo un acto posterior separado. Estado obligatorio ahora: `ratified=true`, `frozen=true`, `g3_transition_authorized=false`, `g3_blocked=true`, `next_allowed_gate=null`.
+Las ocho decisiones quedaron resueltas por D-23…D-30 y v1.0 fue congelada con manifest SHA-256 verificado. Un acto humano posterior y separado autorizó G3 solo para datos read-only. Estado obligatorio ahora: `ratified=true`, `frozen=true`, `g3_transition_authorized=true`, `g3_blocked=false`, `next_allowed_gate="G3"`; resultados, backtests, señales y test final continúan bloqueados.

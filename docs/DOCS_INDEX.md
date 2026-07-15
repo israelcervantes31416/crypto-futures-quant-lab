@@ -37,7 +37,7 @@
 | `specs/RISK_POLICY.md` | sizing/límites/pausa | D-02/03/07/20 | riesgo | valores O-15…17 | leverage policy | ACTIVE_CANONICAL | 2026-07-14 |
 | `specs/TEST_STRATEGY.md` | verificación por gate | requisitos specs | pruebas/review | código de tests | pruebas dispersas | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/README.md` | proceso G2 | state machine | cualquier tarea G2 | freeze/autorización G3 | prereg README | ACTIVE_CANONICAL | 2026-07-14 |
-| `gates/g2/G2_READINESS.md` | preparación/bloqueos | evidencia+ledger+D-23…30 | transición G3 | resultados | readiness brief | ACTIVE_CANONICAL | 2026-07-14 |
+| `gates/g2/G2_READINESS.md` | preparación/límites | evidencia+ledger+D-23…30+actos G2/G3 | trabajo G3 | resultados/G4 | readiness brief | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_DECISION_PACKET.md` | alternativas y protocolo O-06…14 | usuario | auditar ratificación G2 | freeze | paquete anterior | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/frozen/G2_PREREGISTRATION_v1.0.md` | protocolo G2 inmutable | ratificación+freeze USER+SHA-256 | G2/G3 | resultados/autorización G3 | template/candidate | FROZEN_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_PREREGISTRATION_STATUS.json` | estado machine-readable | schema 1.2 | validar gate | narrativa | JSON anterior | ACTIVE_CANONICAL | 2026-07-14 |

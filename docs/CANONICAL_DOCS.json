@@ -410,7 +410,7 @@
     {
       "path": "docs/gates/g2/G2_READINESS.md",
       "title": "G2 readiness",
-      "canonical_for": "documentary readiness and blockers between G2 ratification, freeze, and G3",
+      "canonical_for": "documentary readiness and limits of the authorized G2 to G3 transition",
       "status": "ACTIVE_CANONICAL",
       "authority": "Evidence and reading ledger",
       "required_for_tasks": [

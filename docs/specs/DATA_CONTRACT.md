@@ -71,7 +71,7 @@ UTC es obligatorio; DST MUST NOT alterar grids. Barras 4h abren `00/04/08/12/16/
 
 ## Universo point-in-time
 
-D-25 ratifica la regla, pendiente de freeze. El selector MUST usar listing, delisting, historia mínima, liquidez y elegibilidad conocidas en cada `universe_decision_time`; MUST emitir snapshot por rebalanceo. Toda métrica de liquidez usa ventana estrictamente rezagada y solo filas con `available_time <= universe_decision_time`; D-25 fija ventana, agregación y umbral. Listing/delisting y warm-up insuficiente se aplican antes de evaluar. Una lista actual, volumen futuro o retornos futuros aplicados al pasado son FAIL. Tras freeze y autorización separada, G3 MAY materializar fechas solo aplicando la regla congelada, sin escoger según desempeño.
+D-25 ratifica la regla, congelada en G2 v1.0. El selector MUST usar listing, delisting, historia mínima, liquidez y elegibilidad conocidas en cada `universe_decision_time`; MUST emitir snapshot por rebalanceo. Toda métrica de liquidez usa ventana estrictamente rezagada y solo filas con `available_time <= universe_decision_time`; D-25 fija ventana, agregación y umbral. Listing/delisting y warm-up insuficiente se aplican antes de evaluar. Una lista actual, volumen futuro o retornos futuros aplicados al pasado son FAIL. En G3 autorizado, las fechas MAY materializarse solo aplicando la regla frozen, sin escoger según desempeño.
 
 ## Calidad y correcciones
 
