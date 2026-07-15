@@ -46,7 +46,8 @@ data/                        ← IGNORADO por Git en su totalidad (salvo schemas
 ```
 
 Snapshots content-addressed e inmutables (temp+rename, verificación de hash antes
-y después de publicar); manifests nunca se sobrescriben. Tres hashes por contrato:
+y después de publicar); los manifests registran rutas POSIX relativas a `data/`
+y la reproducción rechaza escapes o rutas absolutas. Tres hashes por contrato:
 `source_byte_hash`, `normalized_logical_hash` (excluye `ingested_at`) y
 `artifact_byte_hash`.
 
@@ -70,9 +71,13 @@ normalized, quarantine, runs, logs ni ningún byte de mercado real.
   listing por `onboardDate` y por primer archivo mensual queda marcado como
   INFERENCIA con su evidencia de sondeo.
 - La página de tarifas puede requerir verificación humana del contenido
-  renderizado; el snapshot HTML+hash es la evidencia; el endpoint de comisión por
+  renderizado; la corrida auditada recibió cuerpo vacío, por lo que el hash solo
+  prueba esa respuesta vacía y **no** constituye evidencia histórica de tarifa. El endpoint de comisión por
   cuenta es privado y está prohibido. La estructura `CONSERVATIVE_FEE_BACKFILL`
   (D-30/O-14) se aplicará en G4+, nunca en G3.
+- OKX conserva el fallback de D-21, pero G3 materializó únicamente specs y muestras
+  de mapping aisladas. Si se activa como venue principal, preflight bloquea una
+  sustitución silenciosa hasta disponer de una adquisición histórica completa OKX.
 - Liquidaciones históricas y L2 profundo no tienen fuente oficial gratuita:
   ausencia declarada; la muestra L1/trades valida esquema y provenance, no
   calibra costos en G3.

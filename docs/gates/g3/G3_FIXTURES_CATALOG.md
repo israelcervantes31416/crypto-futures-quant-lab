@@ -24,20 +24,20 @@ en memoria con hash verificado en el propio test. Ningún caso descarga red.
 | 8 | volumen negativo | `bar(v="-1")` | `test_g3_quality.test_negative_volume` |
 | 9 | timestamp desalineado | `+60s` | `test_g3_quality.test_misaligned_timestamp` |
 | 10 | listing reciente/warm-up insuficiente | serie corta | `test_g3_quality.EligibilityInfraTests.test_recent_listing_warmup_insufficient` |
-| 11 | delisting | gap clasificado post-último status | `find_bar_gaps` + `test_gap_before_listing_classified` (simétrico documentado) |
+| 11 | delisting | cola posterior a `delisting_hint_ms` | `test_g3_quality.GapAndCoverageTests.test_after_delisting_tail_classified` |
 | 12 | status desconocido | `spec(status="")` | `test_g3_quality.test_unknown_status` |
 | 13 | funding positivo | `funding(rate="0.0001")` | `test_g3_quality.FundingQualityTests.test_signs_preserved_and_zero_ok` |
 | 14 | funding negativo | `funding(rate="-0.0002")` | ídem |
 | 15 | funding cero | `funding(rate="0")` | ídem |
 | 16 | funding duplicado | settlement repetido | `test_g3_quality.test_duplicate_settlement` |
-| 17 | funding faltante | serie con hueco (sin interpolación) | `observed_funding_schedule` en `test_schedule_change_observed_not_interpolated` |
+| 17 | funding faltante | settlement 8h omitido | `test_g3_quality.FundingQualityTests.test_missing_funding_settlement_remains_missing` |
 | 18 | cambio de schedule | `funding_schedule_change(8h→4h)` | ídem |
 | 19 | cambio de tick size | `spec(tick=...)` ×2 | `test_g3_quality.test_tick_and_step_changes_are_new_snapshots` |
 | 20 | cambio de step size | ídem | ídem |
 | 21 | cambio de min notional | ídem | ídem |
 | 22 | snapshot revisado | mismos bytes vs distintos | `test_g3_store_normalize.test_write_verify_and_idempotent_rewrite` + `test_no_overwrite_on_conflict` |
 | 23 | fuente hash corrupto | CHECKSUM oficial falso | `test_g3_acquire_offline.test_checksum_mismatch_detected` |
-| 24 | manifest huérfano (payload alterado) | tamper de payload | `test_g3_store_normalize.test_corruption_detected` |
+| 24 | payload alterado con manifest | tamper de bytes | `test_g3_store_normalize.test_corruption_detected` + `test_idempotent_retry_rejects_corrupted_existing_payload` |
 | 25 | archivo sin manifest | payload suelto | `test_g3_store_normalize.LineageTests.test_orphan_payload_detected` |
 | 26 | available_time posterior | `available_time>decision` | `test_g3_quality.EligibilityInfraTests.test_available_time_respected` |
 | 27 | dato futuro insertado | barra > cutoff | `test_g3_quality.test_future_bar_beyond_cutoff` |
@@ -47,8 +47,8 @@ en memoria con hash verificado en el propio test. Ningún caso descarga red.
 | 31 | rate limit | HTTP 429 → retry | `test_g3_core.test_rate_limit_429_retries` |
 | 32 | reintento idempotente | 500,500,200 | `test_g3_core.test_retry_then_success_is_idempotent` + snapshot idempotente |
 | 33 | orden temporal alterado | serie permutada | `test_g3_quality.test_out_of_order` |
-| 34 | stale quote (sin avance temporal) | monotonicidad estricta | cubierto por `test_out_of_order` (duplicado/no-avance) + unicidad de clave |
-| 35 | fallback completo a OKX sin mezcla | artefactos okx_swap separados | `test_g3_acquire_offline.test_full_acquisition_quality_and_lineage` (aserción de venue por artefacto) |
+| 34 | stale quote | quote L1 con edad superior al límite | `test_g3_quality.L1QualityTests.test_stale_quote_detected_without_cost_calibration` |
+| 35 | fallback OKX no materializado no puede caer silenciosamente a Binance | config `active_venue=okx_swap` + evidencia OKX aislada | `test_g3_acquire_offline.test_unmaterialized_okx_full_fallback_is_blocked_not_mixed` + `test_full_acquisition_quality_and_lineage` |
 
 Complementarios: exclusión de `ingested_at` del hash lógico
 (`test_g3_core.CanonicalTests`), estabilidad de prefijo

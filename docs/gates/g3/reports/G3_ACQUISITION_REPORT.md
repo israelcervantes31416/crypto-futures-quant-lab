@@ -22,8 +22,8 @@
 | binance_usdm | fee_page | ALL | 1 | 0 | 0 |
 | binance_usdm | funding_settlement | BTCUSDT | 8 | 7501 | 725,846 |
 | binance_usdm | funding_settlement | ETHUSDT | 8 | 7267 | 700,853 |
-| binance_usdm | klines_1d | BTCUSDT | 79 | 2387 | 163,978 |
-| binance_usdm | klines_1d | ETHUSDT | 79 | 2387 | 163,608 |
+| binance_usdm | klines_1d | BTCUSDT | 79 | 2388 raw / 2387 elegibles | 163,978 |
+| binance_usdm | klines_1d | ETHUSDT | 79 | 2388 raw / 2387 elegibles | 163,608 |
 | binance_usdm | klines_4h | BTCUSDT | 79 | 14326 | 824,996 |
 | binance_usdm | klines_4h | ETHUSDT | 79 | 14326 | 824,447 |
 | binance_usdm | l1_sample | BTCUSDT | 1 | 12 | 1,977 |
@@ -62,3 +62,8 @@
 - listing-archive-probe ETHUSDT 1d: first=2020-01 (inference)
 
 **Estado de la corrida:** `COMPLETED`
+
+**Reconciliación final:** los dos snapshots REST daily incluyen una fila parcial
+en los bytes raw; sus manifests registran 15 filas fuente y 14 elegibles cada uno.
+La normalización excluye esas dos filas por terminar después del cutoff. El snapshot
+de tarifas tiene 0 bytes y no se usa como evidencia histórica point-in-time.
