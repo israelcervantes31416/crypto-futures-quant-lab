@@ -18,8 +18,8 @@ Este directorio separa cuatro actos que no deben confundirse:
 
 ## Artefactos
 
-- `G2_PREREGISTRATION_TEMPLATE.md`: plantilla editable todavía vacía en los campos decisorios; nunca es el artefacto final congelado.
-- `G2_DECISION_PACKET.md`: alternativas, recomendación razonada y consecuencias; no resuelve ninguna O-xx.
+- `G2_PREREGISTRATION_TEMPLATE.md`: plantilla editable prellenada con una propuesta integral; conserva los campos del acto humano en `PENDING_HUMAN_RATIFICATION` y nunca es el artefacto final congelado.
+- `G2_DECISION_PACKET.md`: auditoría de fuentes, alternativas, propuesta operacional, riesgos y texto único de ratificación; no resuelve ninguna O-xx.
 - `G2_PREREGISTRATION_STATUS.json`: estado legible por máquina. Mientras no exista ratificación humana, `ratified=false`, `frozen=false` y los campos de hash son `null`.
 - `frozen/G2_PREREGISTRATION_v1.0.md` y `frozen/G2_PREREGISTRATION_v1.0.sha256`: rutas futuras de ejemplo para una copia y manifest versionados. **No existen todavía**. Cada versión posterior usa un nombre nuevo; ningún manifest se sobrescribe.
 

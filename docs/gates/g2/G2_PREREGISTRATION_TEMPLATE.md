@@ -1,11 +1,11 @@
-# Preinscripción formal G2 — plantilla para ratificación humana
+# Preinscripción formal G2 — propuesta integral para ratificación humana
 
 **Estado:** ACTIVE_CANONICAL
-**Canónico para:** formulario editable previo a ratificación y freeze G2
-**Autoridad:** usuario al completar y ratificar; hoy es solo plantilla
+**Canónico para:** formulario editable prellenado previo a ratificación y freeze G2
+**Autoridad:** usuario al ratificar; hoy contiene solo una propuesta técnica
 **Última revisión:** 2026-07-14
 **Sustituye:** `docs/preregistration/G2_PREREGISTRATION_TEMPLATE.md`
-**No contiene:** SHA-256 propio, manifest, commit autorreferencial, resultados ni autorización G3
+**No contiene:** ratificación, SHA-256 propio, manifest, resultados, datos, código ni autorización G3
 
 `PREREGISTRATION_STATE: DRAFT_UNRATIFIED`
 `RESULTS_PRESENT: false`
@@ -13,20 +13,23 @@
 `G3_BLOCKED: true`
 
 **ID:** G2-CRYPTO-PERP-MVP
-**Versión:** 0.1-draft
+**Versión:** 0.2-draft
 **Gate:** G2
-**Fecha de preparación:** 2026-07-13
+**Fecha de preparación:** 2026-07-14
 **Fecha de ratificación:** `null`
 **Autor de preparación:** Codex, bajo encargo del usuario
 **Autoridad de ratificación:** usuario
 **Estado:** `G2_READY_FOR_HUMAN_RATIFICATION`; G2 no abierto, documento no ratificado y no congelado.
+
+Toda selección de las secciones 3–13 está marcada `PROPUESTA_PENDING_HUMAN_RATIFICATION`. El texto operacional permite una revisión única, pero no habla por el usuario.
 
 ## 1. Invariantes ya ratificados (fuera de G2)
 
 - D-20: perpetuo lineal USDT-margined, isolated margin conceptual.
 - D-21: Binance condicionado, fallback OKX, datos oficiales gratuitos como fuente primaria.
 - D-22: 4h primaria, daily de control; frecuencias inferiores fuera del MVP.
-- Ninguna ruta live, dinero real, testnet conectado, clave API, backtest o descarga de mercado está autorizada.
+- Ninguna ruta live, dinero real, testnet conectado, clave API, descarga de mercado, backtest o señal está autorizada.
+- O-15/O-16/O-17 siguen abiertas; la exposición bruta unitaria de esta propuesta es una normalización de investigación, no autorización de leverage ni riesgo.
 
 ## 2. Registro de ratificación
 
@@ -39,133 +42,138 @@
 
 ## 3. Familia de estrategia — O-06
 
-**Selección:** `PENDING_HUMAN_RATIFICATION`
-**Definición operacional completa:** `PENDING_HUMAN_RATIFICATION`
-**Mecanismo económico/conductual propuesto:** `PENDING_HUMAN_RATIFICATION`
-**Alternativas descartadas y motivo ex ante:** `PENDING_HUMAN_RATIFICATION`
+**Selección:** `PROPUESTA_PENDING_HUMAN_RATIFICATION` — única familia primaria v1.0: time-series momentum/seguimiento de tendencia de precio, LONG/SHORT/FLAT.
+**Definición operacional completa:** retorno logarítmico de 90 días estrictamente rezagado, banda neutral ligada a fricción adversa, frecuencia 4h y control daily; detalle en §§4/7/12.
+**Mecanismo económico/conductual propuesto:** persistencia asociativa compatible con subreacción o prima de riesgo; no se reclama identificación causal.
+**Alternativas descartadas y motivo ex ante:** breakout, reversión, funding/carry, indicadores combinados, ML/DL, L2, sentiment y foundation models se excluyen para limitar grados de libertad y porque la evidencia no transfiere directamente al MVP. Solo podrán ser challengers en otra versión/ADR.
+**Funding:** cashflow contractual observado; no feature ni señal primaria.
 
 ## 4. Hipótesis, nula y falsación — O-07
 
-**Hipótesis primaria:** `PENDING_HUMAN_RATIFICATION`
-**Hipótesis nula:** `PENDING_HUMAN_RATIFICATION`
-**Variable de decisión estrictamente rezagada:** `PENDING_HUMAN_RATIFICATION`
-**Horizonte de evaluación:** `PENDING_HUMAN_RATIFICATION`
-**Condición de falsación:** `PENDING_HUMAN_RATIFICATION`
-**Mínimo económicamente relevante:** `PENDING_HUMAN_RATIFICATION`
-**Resultado inconcluso si:** `PENDING_HUMAN_RATIFICATION`
+**Hipótesis primaria:** `PROPUESTA_PENDING_HUMAN_RATIFICATION` — en BTCUSDT/ETHUSDT elegibles, `r90(i,t)=ln(close(i,t)/close(i,t−90d))`, filtrado por la banda `b(i,t)`, produce en bloques de 30 días retorno medio de portafolio neto de todos los costos `>0` y `>=delta`, donde `delta=b` para una unidad bruta.
+**Hipótesis nula:** retorno medio neto `<=0` o `<delta`.
+**Variable de decisión estrictamente rezagada:** cierres 4h disponibles en `t` y `t−540 barras`; daily usa `t` y `t−90 barras`.
+**Horizonte de evaluación:** 30 días calendario; 180 barras 4h o 30 daily.
+**Condición de falsación:** clasificación negativa de §9 en validation/test, fallo de causalidad/costos o dependencia exclusiva de una variante no preinscrita.
+**Mínimo económicamente relevante:** `delta=b`: fee taker ida+vuelta más implementation shortfall adverso ida+vuelta, sin funding, expresado como retorno sobre exposición bruta unitaria.
+**Resultado inconcluso si:** no cumple simultáneamente positivo ni negativo, faltan costos/datos point-in-time válidos, el intervalo no supera verificación o hay menos de 12 bloques completos.
 
 ## 5. Universo point-in-time — O-08
 
-**Contratos candidatos:** `PENDING_HUMAN_RATIFICATION`
-**Regla de inclusión ex ante:** `PENDING_HUMAN_RATIFICATION`
-**Regla de exclusión ex ante:** `PENDING_HUMAN_RATIFICATION`
-**Tratamiento de listings:** `PENDING_HUMAN_RATIFICATION`
-**Tratamiento de delistings:** `PENDING_HUMAN_RATIFICATION`
-**Activos sin historia suficiente:** `PENDING_HUMAN_RATIFICATION`
-**Antigüedad y liquidez mínimas:** `PENDING_HUMAN_RATIFICATION`
-**Tratamiento de faltantes:** `PENDING_HUMAN_RATIFICATION`
-**Prevención de survivorship/selection bias:** `PENDING_HUMAN_RATIFICATION`
+**Contratos candidatos:** `PROPUESTA_PENDING_HUMAN_RATIFICATION` — BTCUSDT y ETHUSDT, perpetuos lineales USDT del venue activo según D-21; mapping equivalente y trazado si opera fallback OKX.
+**Regla de inclusión ex ante:** spec activo conocido, cierres exactos de 90 días, `>=99 %` de 180 barras válidas en los 30 días previos, precio/quote-volume positivos no stale y provenance de fee/funding suficiente.
+**Regla de exclusión ex ante:** spec inactivo/desconocido, warm-up insuficiente, endpoints del lookback ausentes, ventana bajo 99 %, conflicto/staleness o costo/funding sin trazabilidad.
+**Tratamiento de listings:** solo desde que cumple por primera vez todas las reglas conocidas en ese instante; no se añade ningún símbolo fuera del conjunto fijo v1.0.
+**Tratamiento de delistings:** cesar en el último instante operable conocido point-in-time; nunca eliminar historia retroactivamente.
+**Activos sin historia suficiente:** ineligible y peso cero; no se imputa historia ni se usa un sustituto.
+**Antigüedad y liquidez mínimas:** 90 días calendario utilizables; mediana de quote-volume diario estrictamente rezagada de 30 días positiva. Tras O-15, nocional hipotético `<=0.0001` de esa mediana; si no, no hay afirmación de capacidad.
+**Tratamiento de faltantes:** warm-up/status ineligible puede producir FLAT; un faltante crítico posterior de mercado/costo invalida el intervalo y no se convierte en FLAT favorable.
+**Prevención de survivorship/selection bias:** conjunto candidato fijo, snapshots por `decision_time`, listing/delisting y liquidez solo con `available_time<=decision_time`; prohibidos volumen/retorno/lista actuales aplicados al pasado.
+**Inicio del estudio:** primer `decision_time` donde ambos candidatos cumplen 90 días y las reglas; después puede continuar uno solo si el otro se vuelve ineligible.
 
 ## 6. Contrato de datos y conocimiento temporal
 
-**Datos permitidos:** `PENDING_HUMAN_RATIFICATION`
-**Datos prohibidos:** `PENDING_HUMAN_RATIFICATION`
-**Timestamps y zona horaria:** `PENDING_HUMAN_RATIFICATION`
-**Regla de conocimiento point-in-time:** `PENDING_HUMAN_RATIFICATION`
-**Latencia de disponibilidad:** `PENDING_HUMAN_RATIFICATION`
-**Features permitidas:** `PENDING_HUMAN_RATIFICATION`
-**Transformaciones permitidas:** `PENDING_HUMAN_RATIFICATION`
-**Warm-up separado de evaluación:** `PENDING_HUMAN_RATIFICATION`
+**Datos permitidos:** tras autorización separada de G3, barras oficiales 4h/daily, specs/listing/delisting, fee schedules, funding settlements y muestra pública read-only L1/trades únicamente para calibrar ejecución; todos con lineage/snapshot.
+**Datos prohibidos:** resultados previos para elegir reglas, lista o liquidez futura, settlement como feature anticipada, ffill crítico, datos sin licencia/provenance, L2 como requisito/señal primaria, endpoints autenticados/live y secretos.
+**Timestamps y zona horaria:** `int64` epoch ms UTC; barras `[interval_start,interval_end)` y decisión después de `available_time`.
+**Regla de conocimiento point-in-time:** toda entrada, universo y parámetro mutable debe tener `available_time<=decision_time`; revisiones conservan versión y disponibilidad.
+**Latencia de disponibilidad:** cierre no utilizable antes de `interval_end` más latencia publicada/medida; target se ejecuta como pronto al primer instante ejecutable de la barra siguiente.
+**Features permitidas:** `r90` de trade close y `sigma30` de log-retornos para peso; status/spec y fricción `b` para elegibilidad/banda. Funding no es feature.
+**Transformaciones permitidas:** log-retorno, desviación estándar de 30 días, comparación con `±b`, inversa de volatilidad y normalización bruta a 1; ninguna normalización usa muestra futura.
+**Warm-up separado de evaluación:** 90 días; nunca entra en métricas ni labels.
 
 ## 7. Señal y posiciones
 
-**Entradas permitidas:** `PENDING_HUMAN_RATIFICATION`
-**Transformación de señal:** `PENDING_HUMAN_RATIFICATION`
-**Regla LONG/SHORT/FLAT:** `PENDING_HUMAN_RATIFICATION`
-**Reglas de entrada:** `PENDING_HUMAN_RATIFICATION`
-**Reglas de salida:** `PENDING_HUMAN_RATIFICATION`
-**Reglas de permanencia/holding:** `PENDING_HUMAN_RATIFICATION`
-**Retardos y disponibilidad temporal:** `PENDING_HUMAN_RATIFICATION`
-**Regla de rebalanceo 4h y control daily:** `PENDING_HUMAN_RATIFICATION`
-**Parámetros y variantes autorizados:** `PENDING_HUMAN_RATIFICATION`
+**Entradas permitidas:** solo las features de §6 para contratos elegibles.
+**Transformación de señal:** `r90` frente a `b`; no ensemble, fit, grid ni threshold alternativo.
+**Regla LONG/SHORT/FLAT:** LONG si `r90>b`; SHORT si `r90<−b`; FLAT en otro caso o si `sigma30` no es positiva/válida.
+**Reglas de entrada:** cambiar al target en el primer instante ejecutable de la barra posterior a la decisión; toda entrada paga costos O-14.
+**Reglas de salida:** target FLAT cierra; flip cierra y abre el lado opuesto como eventos separados con sus costos.
+**Reglas de permanencia/holding:** mantener mientras el target no cambie; no existe stop/take-profit ni holding alternativo en v1.0.
+**Retardos y disponibilidad temporal:** queda prohibido llenar al close que generó la señal o usar información publicada después.
+**Regla de rebalanceo 4h y control daily:** recalcular después de cada cierre 4h; daily repite fórmula con 90/30 barras daily como control no seleccionable.
+**Ponderación:** entre estados no FLAT, `w(i,t)=[state(i,t)/sigma30(i,t)]/sum_j[1/sigma30(j,t)]`; exposición bruta normalizada 1. Si solo uno está activo, `abs(w)=1`; si ninguno, 0.
+**Parámetros y variantes autorizados:** una sola especificación 90/30/banda `b`; cero variantes en v1.0.
 
 ## 8. Benchmarks y controles — O-10
 
-**FLAT/cash:** `PENDING_HUMAN_RATIFICATION`
-**Exposición permanente por activo:** `PENDING_HUMAN_RATIFICATION`
-**Señal sin filtros:** `PENDING_HUMAN_RATIFICATION`
-**Control negativo aleatorizado:** `PENDING_HUMAN_RATIFICATION`
-**Factores cripto, si se usan:** `PENDING_HUMAN_RATIFICATION`
-**Reglas de comparabilidad neta de costos/funding:** `PENDING_HUMAN_RATIFICATION`
+**FLAT/cash:** retorno cero, sin funding ni tasa de colateral inventada.
+**Exposición permanente por activo:** LONG permanente BTCUSDT y ETHUSDT elegibles, individualmente, neto de fee/funding.
+**Portafolio long-only:** LONG BTC+ETH con los mismos pesos inversos a `sigma30`.
+**Señal sin filtros:** `sign(r90)` sin banda, pesos iguales entre estados activos.
+**Control negativo aleatorizado:** permutación circular de bloques de 30 días de cada trayectoria target; seed = primeros 64 bits de `SHA-256("G2-CRYPTO-PERP-MVP|O-10|<symbol>|v0.2")`; no se exploran seeds.
+**Factores cripto, si se usan:** no se usan en v1.0; requieren otra versión y provenance point-in-time.
+**Reglas de comparabilidad neta de costos/funding:** mismo universo, cronología, disponibilidad y escenarios; cada benchmark paga solo sus transacciones/funding efectivos y reporta exposición/turnover.
 
 ## 9. Métricas, objetivo y criterios — O-11
 
-**Función objetivo:** `PENDING_HUMAN_RATIFICATION`
-**Métricas primarias:** `PENDING_HUMAN_RATIFICATION`
-**Criterio primario de continuar/rechazar:** `PENDING_HUMAN_RATIFICATION`
-**Métricas secundarias:** `PENDING_HUMAN_RATIFICATION`
-**Restricciones de drawdown/riesgo:** `PENDING_HUMAN_RATIFICATION`
-**Intervalo de incertidumbre y estimador:** `PENDING_HUMAN_RATIFICATION`
-**Umbral de aceptación:** `PENDING_HUMAN_RATIFICATION`
-**Umbral de rechazo:** `PENDING_HUMAN_RATIFICATION`
-**Tratamiento de multiplicidad (DSR/PBO u otro):** `PENDING_HUMAN_RATIFICATION`
+**Función objetivo:** media aritmética de retornos simples netos de portafolio en bloques no solapados de 30 días, exceso frente a FLAT, escenario base.
+**Métricas primarias:** media neta 30d, intervalo percentil 95 % y `delta=b`; media adversa como requisito conjunto.
+**Criterio primario de continuar/rechazar:** validation apta para solicitar G6 y test positivo solo si límite inferior 95 % base `>0`, media base `>=delta` y media adversa `>0`; negativo si límite superior 95 % base `<=0` o media adversa `<=0`; otro caso inconcluso. Stress no mejora clasificación.
+**Métricas secundarias:** bruto/neto, atribución de fees/shortfall/funding, retorno acumulado, volatilidad, Sharpe, Sortino, Calmar, máximo drawdown, tiempo bajo agua, ES, turnover, exposición, estados/duración, activo, subperiodo y daily.
+**Restricciones de drawdown/riesgo:** no se fija umbral numérico antes de O-15/O-16; drawdown/ES se reportan y una limitación pendiente queda explícita.
+**Intervalo de incertidumbre y estimador:** moving-block bootstrap sobre retornos 4h netos, bloque 180 barras, 10 000 réplicas, seed derivada de `SHA-256("G2-CRYPTO-PERP-MVP|O-11|v0.2")`, percentiles 2.5/97.5; implementación debe superar oracle/sensibilidad antes de G5.
+**Umbral de aceptación:** las tres condiciones positivas simultáneas y al menos 12 bloques completos.
+**Umbral de rechazo:** límite superior base `<=0` o media adversa `<=0`.
+**Tratamiento de multiplicidad (DSR/PBO u otro):** `NOT_APPLICABLE_N=1` para DSR/PBO/SPA como gate; se conserva `N=1` auditado. Si N aumenta, nueva versión recalcula aplicabilidad antes de resultados.
 
 ## 10. Particiones temporales y test bloqueado — O-12
 
-**Regla de periodos development/validation:** `PENDING_HUMAN_RATIFICATION`
-**Calendario point-in-time:** `PENDING_HUMAN_RATIFICATION`
-**Validación temporal (sin random split):** `PENDING_HUMAN_RATIFICATION`
-**Warm-up fuera de los periodos evaluados:** `PENDING_HUMAN_RATIFICATION`
-**Purga/embargo según solapamiento real:** `PENDING_HUMAN_RATIFICATION`
-**Regla de walk-forward o expanding window:** `PENDING_HUMAN_RATIFICATION`
-**Test final bloqueado:** existe conceptualmente, permanece inaccesible hasta G6 y solo el usuario puede autorizar una apertura.
-**Política tras apertura:** `PENDING_HUMAN_RATIFICATION`
+**Regla de periodos development/validation:** después del warm-up común, 60 % development, 20 % validation, 20 % test; frontera al primer 00:00 UTC no anterior al percentil.
+**Calendario point-in-time:** se materializa desde cobertura completa sin mirar retornos/eventos; el rango y sus hashes quedan en artifacts futuros.
+**Validación temporal (sin random split):** validation en bloques consecutivos completos de 30 días y orígenes expanding; residuo menor a 30 días queda gap no puntuado.
+**Warm-up fuera de los periodos evaluados:** 90 días previos; aporta estado, no score.
+**Purga/embargo según solapamiento real:** purgar toda observación cuyo label 30d alcance el inicio del bloque; embargar cada bloque evaluado 30 días antes de incorporarlo a calibración expanding posterior.
+**Regla de walk-forward o expanding window:** solo pasado disponible; costos/parámetros se congelan para cada bloque y no se elige variante.
+**Test final bloqueado:** último 20 %, inaccesible hasta G6; una sola apertura explícita del usuario con timestamp/log.
+**Política tras apertura:** cambio material convierte el resultado v1 en exploratorio y exige preinscripción v2 más holdout nuevo/prospectivo; el test v1 no se reutiliza.
 
 ## 11. Presupuesto de ensayos — O-13
 
-**Trial de selección:** especificación candidata cuyo desempeño puede influir en la variante elegida; definición final `PENDING_HUMAN_RATIFICATION`.
-**Dimensiones candidatas que pueden contar como selección:** familia, universo, feature, lookback, threshold, entrada, salida, holding, sizing, filtro y toda regla escogida después de observar desempeño.
-**Evaluación obligatoria de robustez:** costo base/adverso/estrés, subperiodos, sensibilidades, escenarios de funding y diagnósticos ejecutados/reportados para todas las especificaciones relevantes. Se registran, pero no multiplican automáticamente estrategias competidoras si no se usan para seleccionar retrospectivamente.
-**Réplica o semilla de control:** se registra como réplica del mismo control y no como estrategia nueva, salvo que las semillas se inspeccionen o seleccionen por desempeño.
-**Reintento técnico:** puede no consumir trial solo si el fallo queda registrado, la clasificación es reproducible, no reveló desempeño utilizable y la corrección no altera la hipótesis.
-**Cambio material:** todo cambio motivado por desempeño consume presupuesto y puede exigir nueva versión/ADR.
-**Presupuesto máximo total y subpresupuestos:** `PENDING_HUMAN_RATIFICATION`; no existe fórmula ni número ratificado.
-**Regla para modificaciones y exceso de presupuesto:** `PENDING_HUMAN_RATIFICATION`
-**TrialRegistry y campos obligatorios:** `PENDING_HUMAN_RATIFICATION`
-**Registro obligatorio de resultados negativos:** `PENDING_HUMAN_RATIFICATION`
+**Trial de selección:** `PROPUESTA_PENDING_HUMAN_RATIFICATION` — exactamente 1, la especificación completa de §§3–10/12; cero grid o variantes.
+**Dimensiones candidatas que pueden contar como selección:** cualquier cambio de familia, universo, feature, 90/30 días, banda, entrada/salida, ponderación, objetivo, split o costo motivado por desempeño.
+**Evaluación obligatoria de robustez:** base/adverso/stress, subperiodos, BTC/ETH, daily y métricas secundarias para la única especificación; categoría `mandatory_robustness`.
+**Réplica o semilla de control:** control O-10, categoría `control_replica`; una seed determinista, sin selección.
+**Reintento técnico:** no consume solo si queda registrado antes de exponer desempeño utilizable y no altera entradas lógicas, hipótesis o config.
+**Cambio material:** excede el presupuesto, exige nueva preinscripción/ADR y nunca sustituye el registro v1.
+**Presupuesto máximo total y subpresupuestos:** 1 `selection_trial`; sin subpresupuestos.
+**Regla para modificaciones y exceso de presupuesto:** detener selección; registrar lo ocurrido; solicitar nueva ratificación antes de ejecutar otra especificación.
+**TrialRegistry y campos obligatorios:** append-only con `trial_id`, categoría, parent, protocolo/versión, hashes de config/datos/universo/código/environment, seed/generador, tiempos, estado, autorización, motivo, resultado, error y artifacts.
+**Registro obligatorio de resultados negativos:** sí; negativos, inconclusos, fallos y reintentos permanecen trazables.
 
 ## 12. Costos y escenarios — O-14
 
-**Comisiones maker/taker point-in-time:** `PENDING_HUMAN_RATIFICATION`
-**Funding por timestamp y signo:** `PENDING_HUMAN_RATIFICATION`
-**Spread/slippage compatibles con datos 4h/daily:** `PENDING_HUMAN_RATIFICATION`
-**Impacto de mercado y umbral de materialidad:** `PENDING_HUMAN_RATIFICATION`
-**Redondeo de precio/cantidad/nocional:** `PENDING_HUMAN_RATIFICATION`
-**Filtros de contrato (tick, step, mínimo nocional):** `PENDING_HUMAN_RATIFICATION`
-**Escenario base:** `PENDING_HUMAN_RATIFICATION`
-**Escenario adverso:** `PENDING_HUMAN_RATIFICATION`
-**Escenario de estrés:** `PENDING_HUMAN_RATIFICATION`
-**Fecha y fuentes oficiales:** `PENDING_HUMAN_RATIFICATION`
+**Comisiones maker/taker point-in-time:** solo taker oficial vigente al fill; tier documentado o mayor tasa no-VIP aplicable si no puede acreditarse. Maker/rebate no se supone.
+**Funding por timestamp y signo:** settlement real por símbolo/notional/signo en su schedule versionado; no interpolación; estimate/premium separados y nunca señal.
+**Spread/slippage compatibles con datos 4h/daily:** implementation shortfall one-way agregado contra mid del primer instante ejecutable, calibrado en development con muestra pública L1/trades por símbolo, bucket UTC 4h y participación; no se suma además spread/slippage duplicado.
+**Impacto de mercado y umbral de materialidad:** no se presume cero; cubierto solo dentro del bucket calibrado y con participación `<=1` punto base de mediana diaria quote-volume. Fuera de bucket/sin muestra: capacidad y P&L neto inválidos. No se exige L2.
+**Redondeo de precio/cantidad/nocional:** tick/step/min-notional point-in-time; cantidad hacia cero y precio adverso por side, nunca mayor exposición ni fill favorable.
+**Filtros de contrato (tick, step, mínimo nocional):** snapshot oficial vigente; ausencia/conflicto invalida fill.
+**Escenario base:** fee taker + funding observado + percentil 50 development de shortfall one-way.
+**Escenario adverso:** fee taker + receipts funding=0, pagos=max(observado, percentil 90 pagador development) + percentil 90 shortfall.
+**Escenario de estrés:** fee taker + receipts funding=0, pagos=max(observado, percentil 99 pagador development) + peor shortfall development.
+**Fecha y fuentes oficiales:** snapshot URL/as-of/observed-at/hash/venue/símbolo/tier por versión; valores se materializan sin observar resultados y se congelan por bloque de 30 días usando solo información previa ya liberada por el embargo.
+**Banda y relevancia:** `b=delta` es fee taker ida+vuelta más shortfall adverso ida+vuelta; funding queda fuera de la señal/banda pero dentro del P&L.
 
 ## 13. Robustez y controles adversariales
 
-**Subperiodos/regímenes definidos ex ante:** `PENDING_HUMAN_RATIFICATION`
-**Sensibilidades permitidas:** `PENDING_HUMAN_RATIFICATION`
-**Pruebas de leakage/look-ahead:** `PENDING_HUMAN_RATIFICATION`
-**Controles de universo point-in-time:** `PENDING_HUMAN_RATIFICATION`
-**Control negativo y semillas:** `PENDING_HUMAN_RATIFICATION`
-**Protocolo de cambios materiales:** `PENDING_HUMAN_RATIFICATION`
-**Criterios de invalidez del experimento:** `PENDING_HUMAN_RATIFICATION`
+**Subperiodos/regímenes definidos ex ante:** cada bloque validation/test, dos mitades cronológicas y por activo; descriptivos, no selección.
+**Sensibilidades permitidas:** únicamente escenarios O-14 y controles O-10; no se alteran 90/30/banda/pesos.
+**Pruebas de leakage/look-ahead:** prefix invariance, retraso de `available_time`, close→next-bar, settlement como no-feature y no future-volume.
+**Controles de universo point-in-time:** listing/delisting, warm-up, 99 %, mapping de fallback, faltantes y mutación de retornos/volumen futuros.
+**Control negativo y semillas:** permutación O-10 y seed determinista única; no seed shopping.
+**Protocolo de cambios materiales:** registrar, detener y preparar v2/ADR antes de otro resultado; nunca editar artifacts frozen.
+**Criterios de invalidez del experimento:** gate no autorizado, provenance/hash/schema fallido, costo/funding crítico ausente, fill fuera de capacidad, test abierto antes de G6 o cambio material no ratificado. Menos de 12 bloques no se disfraza como invalidez: obliga a clasificar el resultado como inconcluso.
 
 ## 14. Congelación, versionado y SHA-256
 
-1. Completar todos los campos decisorios sin consultar resultados y registrar la ratificación humana.
-2. Crear una copia versionada nueva, por ejemplo `frozen/G2_PREREGISTRATION_v1.0.md`; la plantilla editable no es el artefacto congelado.
-3. No editar ni sobrescribir una versión congelada. Cualquier cambio posterior requiere otro nombre de versión, otro manifest y ADR ratificada que explique el cambio y su efecto sobre trials.
-4. Calcular el hash sobre los **bytes exactos** de la copia versionada, sin normalización automática. Encoding, saltos de línea o espacios distintos producen un hash distinto.
-5. Registrar el digest exclusivamente en `frozen/G2_PREREGISTRATION_v1.0.sha256` y en `G2_PREREGISTRATION_STATUS.json`.
-6. **El SHA-256 se registra externamente en el manifest y en el estado JSON; nunca se incrusta en los bytes del documento congelado.** Tampoco se inserta el hash del commit que contiene ese mismo documento.
-7. Ratificar no equivale a congelar. Congelar tampoco autoriza G3: esa transición exige un registro humano posterior, separado y explícito.
+1. Registrar primero el acto humano y completar solo los campos de §2.
+2. Crear después una copia versionada nueva, por ejemplo `frozen/G2_PREREGISTRATION_v1.0.md`; esta plantilla editable no es el artefacto congelado.
+3. No editar ni sobrescribir una versión frozen. Un cambio posterior requiere otro nombre, manifest y ADR.
+4. Calcular SHA-256 sobre los bytes exactos de la copia versionada; encoding, saltos de línea y espacios importan.
+5. Guardar el digest exclusivamente en el manifest versionado y el estado JSON.
+6. El SHA-256 se registra externamente y **nunca se incrusta en los bytes del documento congelado**. Tampoco se inserta un commit autorreferencial.
+7. Ratificar no equivale a congelar. Congelar tampoco autoriza G3: esa transición exige otro registro humano explícito.
 8. El test final no puede abrirse antes de G6 y requiere autorización humana única.
 
 **Procedimiento confirmado por el usuario:** `PENDING_HUMAN_RATIFICATION`
@@ -177,4 +185,4 @@
 **Selección posterior a resultados:** `PROHIBITED`
 **Conclusión empírica:** `NOT_AVAILABLE_NO_EXPERIMENT_RUN`
 
-Esta plantilla no contiene resultados, métricas observadas, P&L, Sharpe, backtests ni afirmaciones de alpha. Su única función actual es permitir una decisión humana informada y una congelación posterior verificable.
+Esta plantilla no contiene mercado, métricas observadas, P&L, Sharpe, backtests ni afirmaciones de alpha. Estado obligatorio: `ratified=false`, `frozen=false`, `g3_transition_authorized=false`, `g3_blocked=true`, `next_allowed_gate=null`.
