@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT))
 import unittest
 
 from g3data.quality import (check_bars, check_funding, check_specs,
-                            coverage_metrics, eligibility_inputs_4h,
+                            check_l1_quote, coverage_metrics, eligibility_inputs_4h,
                             find_bar_gaps, observed_funding_schedule)
 from g3data.timeutil import DAY_MS, HOUR_MS
 import g3_fixtures as fx
@@ -79,6 +79,14 @@ class FundingQualityTests(unittest.TestCase):
         self.assertIn(4 * HOUR_MS, sched["intervals_observed_ms"])
         self.assertEqual(sched["n_settlements"], 12)  # nada añadido, nada interpolado
 
+    def test_missing_funding_settlement_remains_missing(self):
+        recs = [fx.funding("BTCUSDT", fx.T0),
+                fx.funding("BTCUSDT", fx.T0 + 8 * HOUR_MS),
+                fx.funding("BTCUSDT", fx.T0 + 24 * HOUR_MS)]
+        sched = observed_funding_schedule(recs)
+        self.assertEqual(sched["n_settlements"], 3)
+        self.assertIn(16 * HOUR_MS, sched["intervals_observed_ms"])
+
 
 class SpecQualityTests(unittest.TestCase):
     def test_valid_spec(self):
@@ -109,7 +117,7 @@ class GapAndCoverageTests(unittest.TestCase):
     def test_internal_gap_detected_and_unknown(self):
         series = fx.bars_series("BTCUSDT", 6)
         with_gap = series[:2] + series[3:]
-        gaps = find_bar_gaps(with_gap, "4h", None, CUT)
+        gaps = find_bar_gaps(with_gap, "4h", None, series[-1]["interval_end"])
         self.assertEqual(len(gaps), 1)
         self.assertEqual(gaps[0]["classification"], "unknown")
 
@@ -117,7 +125,7 @@ class GapAndCoverageTests(unittest.TestCase):
         series = fx.bars_series("BTCUSDT", 6)
         listing = series[2]["interval_start"]
         with_gap = [series[0]] + series[2:]  # falta la barra 1, anterior al listing
-        gaps = find_bar_gaps(with_gap, "4h", listing, CUT)
+        gaps = find_bar_gaps(with_gap, "4h", listing, series[-1]["interval_end"])
         self.assertEqual(gaps[0]["classification"], "before_listing")
 
     def test_coverage_metrics(self):
@@ -126,6 +134,22 @@ class GapAndCoverageTests(unittest.TestCase):
         self.assertEqual(cov["rows"], 12)
         self.assertEqual(cov["missing_total"], 0)
         self.assertEqual(cov["completeness_total"], 1.0)
+
+    def test_after_delisting_tail_classified(self):
+        series = fx.bars_series("BTCUSDT", 3)
+        cutoff = series[-1]["interval_end"] + 3 * 4 * HOUR_MS
+        delisted = series[-1]["interval_end"]
+        gaps = find_bar_gaps(series, "4h", fx.T0, cutoff, delisted)
+        self.assertEqual(len(gaps), 3)
+        self.assertEqual({g["classification"] for g in gaps}, {"after_delisting"})
+
+
+class L1QualityTests(unittest.TestCase):
+    def test_stale_quote_detected_without_cost_calibration(self):
+        observed = fx.T0 + 60_000
+        quote = fx.l1_quote(fx.T0)
+        self.assertIn("stale L1 quote", check_l1_quote(quote, observed, 10_000))
+        self.assertEqual(check_l1_quote(quote, observed, 60_000), [])
 
 
 class EligibilityInfraTests(unittest.TestCase):

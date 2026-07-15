@@ -12,7 +12,7 @@ from pathlib import Path
 
 from . import __version__
 from .canonical import sha256_bytes
-from .config import G3Config
+from .config import G3Config, REPO_ROOT
 from .httpclient import ReadOnlyHttpClient
 from .normalize import (finalize_dataset, normalize_binance_funding,
                         normalize_binance_klines, normalize_binance_specs,
@@ -22,8 +22,8 @@ from .quality import (check_bars, check_funding, check_specs, coverage_metrics,
 from .rawstore import RawStore, snapshot_ref_dict
 from .runmanifest import RunManifest, make_run_id
 from .schemas import SCHEMA_VERSIONS, record_id
-from .timeutil import (DAY_MS, deterministic_cutoff, interval_ms, iso_utc,
-                       month_range_utc, utc_now_ms)
+from .timeutil import (DAY_MS, deterministic_cutoff, interval_ms, is_aligned,
+                       iso_utc, month_range_utc, utc_now_ms)
 from .venues import binance, okx
 
 FUNDING_HISTORY_PROBE_START_MS = 1_567_296_000_000  # 2019-09-01T00:00:00Z: inicio de sondeo, no un hecho de listing
@@ -58,8 +58,13 @@ class G3Acquisition:
             "config_hash": self.cfg.config_hash,
             "estimated_storage_mb": self._storage_budget_mb(),
             "git_data_root_ignored": self._data_root_ignored(),
+            "active_venue_supported": self.cfg.active_venue == binance.VENUE,
         }
-        report["ok"] = bool(report["git_data_root_ignored"])
+        if not report["active_venue_supported"]:
+            report["blocking_reason"] = (
+                "OKX está materializado solo como evidencia aislada de mapping; "
+                "una adquisición histórica completa no puede sustituirse silenciosamente")
+        report["ok"] = bool(report["git_data_root_ignored"] and report["active_venue_supported"])
         return report
 
     def _storage_budget_mb(self) -> dict:
@@ -75,11 +80,12 @@ class G3Acquisition:
 
     def _data_root_ignored(self) -> bool:
         try:
-            rel = self.cfg.data_root_path.relative_to(Path.cwd())
+            rel = self.cfg.data_root_path.relative_to(REPO_ROOT)
         except ValueError:
-            rel = self.cfg.data_root_path
+            return False
         probe = str(rel).replace("\\", "/") + "/raw/probe"
-        result = subprocess.run(["git", "check-ignore", probe], capture_output=True, text=True)
+        result = subprocess.run(["git", "check-ignore", probe], capture_output=True,
+                                text=True, cwd=REPO_ROOT)
         return result.returncode == 0
 
     # ---------- corrida ----------
@@ -87,6 +93,12 @@ class G3Acquisition:
         started = utc_now_ms(self.clock)
         cutoff = cutoff_ms if cutoff_ms is not None else deterministic_cutoff(
             started, "4h", self.cfg.publication_latency_ms)
+        latest_allowed = deterministic_cutoff(started, "4h", self.cfg.publication_latency_ms)
+        if not is_aligned(cutoff, "4h"):
+            raise ValueError("data cutoff must be aligned to the 4h UTC grid")
+        if cutoff > latest_allowed:
+            raise ValueError(
+                f"data cutoff {iso_utc(cutoff)} exceeds last available close {iso_utc(latest_allowed)}")
         run_id = make_run_id(started, self.cfg.active_venue, self.cfg.config_hash)
         manifest = RunManifest(self.cfg.data_root_path, run_id)
         data = manifest.create(
@@ -145,8 +157,9 @@ class G3Acquisition:
         rest_records: list[dict] = []
         if edge_start < cutoff_ms:
             pages = self.binance.fetch_rest_klines(symbol, interval, edge_start, cutoff_ms)
-            for idx, (resp, rows) in enumerate(pages):
-                rows = [r for r in rows if int(r[0]) + interval_ms(interval) <= cutoff_ms]
+            for idx, (resp, source_rows) in enumerate(pages):
+                rows = [r for r in source_rows
+                        if int(r[0]) + interval_ms(interval) <= cutoff_ms]
                 if not rows:
                     continue
                 ref = self.store.write_snapshot(
@@ -156,9 +169,12 @@ class G3Acquisition:
                     source_url=resp.url, request_params={"page": idx},
                     http_status=resp.status, retrieved_at_ms=resp.retrieved_at_ms,
                     run_id=run.run_id, requested_start=edge_start, requested_end=cutoff_ms,
-                    actual_min_time=int(rows[0][0]), actual_max_time=int(rows[-1][0]),
-                    record_count=len(rows), schema_version="binance.klines.rest.v1",
-                    adapter_version=binance.ADAPTER_VERSION)
+                    actual_min_time=int(source_rows[0][0]),
+                    actual_max_time=int(source_rows[-1][0]),
+                    record_count=len(source_rows), schema_version="binance.klines.rest.v1",
+                    adapter_version=binance.ADAPTER_VERSION,
+                    extra={"normalized_eligible_record_count": len(rows),
+                           "excluded_partial_records": len(source_rows) - len(rows)})
                 run.add_snapshot(snapshot_ref_dict(ref))
                 rest_records.extend(normalize_binance_klines(
                     symbol, interval, rows, ref.snapshot_id, resp.url,
@@ -227,6 +243,9 @@ class G3Acquisition:
         for symbol in self.cfg.symbols:
             specs = normalize_binance_specs(info, symbol, ref.snapshot_id, resp.url,
                                             observed, ingested)
+            spec_errors = check_specs(specs)
+            if not specs or spec_errors:
+                raise ValueError(f"invalid Binance specs for {symbol}: {spec_errors or ['missing symbol']}")
             result = finalize_dataset("instrument_specs", specs)
             manifest = write_normalized(self.cfg.data_root_path, result, run.run_id)
             run.add_normalized(manifest)
@@ -261,6 +280,10 @@ class G3Acquisition:
         except Exception as exc:
             run.add_warning(f"fee-page-unavailable: {exc}")
             return {"status": "UNAVAILABLE", "error": str(exc)}
+        if resp.status != 200 or not resp.body:
+            message = f"fee-page-unusable-response: status={resp.status} bytes={len(resp.body)}"
+            run.add_warning(message)
+            return {"status": "UNAVAILABLE", "error": message}
         ref = self.store.write_snapshot(
             venue=binance.VENUE, dataset_type="fee_page", symbol="ALL",
             discriminator=f"asof-{resp.retrieved_at_ms}", payload=resp.body,
@@ -274,6 +297,9 @@ class G3Acquisition:
         run.add_snapshot(snapshot_ref_dict(ref))
         body_low = resp.body.lower()
         detected = b"0.0500" in body_low or b"0.05%" in body_low
+        if not detected:
+            run.add_warning(
+                "fee-page-content-not-verified: snapshot conservado, no es evidencia histórica point-in-time")
         return {"status": "SNAPSHOT_STORED", "snapshot_id": ref.snapshot_id,
                 "taker_rate_detected_in_html": bool(detected),
                 "note": "verificacion humana del contenido renderizado pendiente"}
@@ -332,6 +358,9 @@ class G3Acquisition:
             run.add_snapshot(snapshot_ref_dict(ref))
             specs = normalize_okx_specs(instruments, inst, ref.snapshot_id, resp.url,
                                         resp.retrieved_at_ms, ingested)
+            spec_errors = check_specs(specs)
+            if not specs or spec_errors:
+                raise ValueError(f"invalid OKX specs for {inst}: {spec_errors or ['missing instrument']}")
             result = finalize_dataset("instrument_specs", specs)
             run.add_normalized(write_normalized(self.cfg.data_root_path, result, run.run_id))
             cresp, candles = self.okx.fetch_candles_sample(inst, okx.BAR_MAPPING["4h"], 100)
@@ -375,13 +404,20 @@ class G3Acquisition:
             gaps = find_bar_gaps(records, interval, onboard, cutoff_ms)
             cov = coverage_metrics(records, interval, cutoff_ms)
             entry = {"quality_errors": errs, "gaps": len(gaps),
-                     "gap_classes": {}, "coverage": cov}
+                     "gap_classes": {}, "coverage": cov,
+                     "listing_hint_ms": onboard,
+                     "listing_note": (
+                         "onboardDate es inferencia observada en snapshot actual; "
+                         "la primera barra no se trata como listing oficial")}
             for g in gaps:
                 entry["gap_classes"][g["classification"]] = entry["gap_classes"].get(g["classification"], 0) + 1
             if interval == "4h":
                 entry["eligibility_inputs_at_cutoff"] = eligibility_inputs_4h(records, cutoff_ms)
             report["datasets"][f"bars.{symbol}.{interval}"] = entry
             errors_total.extend(errs)
+            if any(g["classification"] in ("unknown", "acquisition_error", "source_conflict")
+                   for g in gaps):
+                errors_total.append(f"unresolved bar gaps: {symbol} {interval}")
         for symbol, records in funding.items():
             errs = check_funding(records, cutoff_ms)
             report["datasets"][f"funding.{symbol}"] = {

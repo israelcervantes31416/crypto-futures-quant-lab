@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from .timeutil import DAY_MS, expected_bar_starts, interval_ms
+from .timeutil import DAY_MS, expected_bar_starts, floor_to_interval, interval_ms
 
 GAP_CLASSES = ("before_listing", "after_delisting", "known_maintenance",
                "official_absence", "acquisition_error", "source_conflict",
@@ -31,6 +31,8 @@ def check_bars(records: list[dict], interval: str, cutoff_ms: int) -> list[str]:
             errors.append(f"wrong duration bar at {start}")
         if rec["event_time"] != end:
             errors.append(f"event_time != interval_end at {start}")
+        if rec.get("source_close_time") != end - 1:
+            errors.append(f"source_close_time != interval_end-1 at {start}")
         if rec["available_time"] < end:
             errors.append(f"available_time before close at {start}")
         if prev_start is not None and start <= prev_start:
@@ -67,6 +69,8 @@ def check_funding(records: list[dict], cutoff_ms: int) -> list[str]:
             errors.append(f"invalid funding_rate at {ft}")
         if ft > cutoff_ms:
             errors.append(f"funding beyond cutoff at {ft}")
+        if rec.get("available_time", ft) > cutoff_ms:
+            errors.append(f"funding not available by cutoff at {ft}")
     return errors
 
 
@@ -103,17 +107,20 @@ def observed_funding_schedule(records: list[dict]) -> dict:
 
 
 def find_bar_gaps(records: list[dict], interval: str, listing_hint_ms: int | None,
-                  cutoff_ms: int) -> list[dict]:
-    """Gaps entre primera y última barra observada; clasificación conservadora."""
+                  cutoff_ms: int, delisting_hint_ms: int | None = None) -> list[dict]:
+    """Gaps hasta el último cierre final; clasificación conservadora point-in-time."""
     if not records:
         return []
     have = {r["interval_start"] for r in records}
-    first, last = records[0]["interval_start"], records[-1]["interval_start"]
+    first = records[0]["interval_start"]
+    finalized_end = floor_to_interval(cutoff_ms, interval)
     gaps = []
-    for start in expected_bar_starts(first, last + 1, interval):
+    for start in expected_bar_starts(first, finalized_end, interval):
         if start not in have:
             if listing_hint_ms is not None and start < listing_hint_ms:
                 cls = "before_listing"
+            elif delisting_hint_ms is not None and start >= delisting_hint_ms:
+                cls = "after_delisting"
             else:
                 cls = "unknown"
             gaps.append({"interval_start": start, "classification": cls})
@@ -125,11 +132,14 @@ def coverage_metrics(records: list[dict], interval: str, cutoff_ms: int) -> dict
         return {"rows": 0}
     first = records[0]["interval_start"]
     last_end = records[-1]["interval_end"]
-    expected_total = len(expected_bar_starts(first, last_end, interval))
+    finalized_end = floor_to_interval(cutoff_ms, interval)
+    expected_total = len(expected_bar_starts(first, finalized_end, interval))
     win_start = cutoff_ms - 30 * DAY_MS
     rows_30d = [r for r in records if r["interval_start"] >= win_start and r["interval_end"] <= cutoff_ms]
-    expected_30d = len(expected_bar_starts(max(first, win_start), cutoff_ms, interval))
+    expected_30d = len(expected_bar_starts(max(first, win_start), finalized_end, interval))
     return {
+        "coverage_basis": "first_observed_interval_to_last_finalized_close",
+        "first_observed_is_listing": False,
         "rows": len(records),
         "first_interval_start": first,
         "last_interval_end": last_end,
@@ -140,6 +150,24 @@ def coverage_metrics(records: list[dict], interval: str, cutoff_ms: int) -> dict
         "expected_last_30d": expected_30d,
         "completeness_last_30d": round(len(rows_30d) / expected_30d, 6) if expected_30d else None,
     }
+
+
+def check_l1_quote(quote: dict, observed_at_ms: int, max_age_ms: int) -> list[str]:
+    """Valida una muestra L1 de forma descriptiva; no estima ejecución ni costos."""
+    errors: list[str] = []
+    try:
+        bid = Decimal(str(quote["bidPrice"]))
+        ask = Decimal(str(quote["askPrice"]))
+        event_time = int(quote["time"])
+    except (KeyError, ValueError, TypeError):
+        return ["invalid L1 quote schema"]
+    if bid <= 0 or ask <= 0 or bid > ask:
+        errors.append("invalid L1 bid/ask")
+    if event_time > observed_at_ms:
+        errors.append("L1 quote timestamp is in the future")
+    elif observed_at_ms - event_time > max_age_ms:
+        errors.append("stale L1 quote")
+    return errors
 
 
 def eligibility_inputs_4h(records: list[dict], decision_time_ms: int) -> dict:

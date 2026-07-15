@@ -111,11 +111,17 @@ class StatusInvariantsTests(unittest.TestCase):
             self.skipTest("G3_STATUS.json aún no creado")
         status = json.loads(path.read_text(encoding="utf-8"))
         self.assertIn(status["status"], ("G3_IN_PROGRESS", "G3_READY_FOR_FINAL_AUDIT",
-                                         "G3_BLOCKED_INCOMPLETE_ACQUISITION"))
+                                         "G3_BLOCKED_INCOMPLETE_ACQUISITION",
+                                         "G3_CLOSED_G4_BLOCKED"))
         self.assertFalse(status["backtests_authorized"])
         self.assertFalse(status["signals_authorized"])
         self.assertTrue(status["test_final_locked"])
         self.assertEqual(status["next_allowed_gate"], None)
+        if status["status"] == "G3_CLOSED_G4_BLOCKED":
+            self.assertTrue(status["g3_closed"])
+            self.assertTrue(status["g3_final_audit_passed"])
+            self.assertFalse(status["g4_authorized"])
+            self.assertFalse(status["validation_open"])
 
 
 if __name__ == "__main__":

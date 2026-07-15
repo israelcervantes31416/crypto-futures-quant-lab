@@ -5,7 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from .canonical import sha256_bytes
+from .canonical import atomic_write_text, sha256_bytes
 from .pathsafe import safe_join
 from .timeutil import iso_utc
 
@@ -31,7 +31,9 @@ class RunManifest:
             existing = self.load()
             if (existing["data_cutoff_utc"] == data_cutoff_ms
                     and existing["config_hash"] == config_hash
-                    and existing["active_venue"] == active_venue):
+                    and existing["active_venue"] == active_venue
+                    and existing["symbols"] == symbols
+                    and existing["intervals"] == intervals):
                 return existing
             raise FileExistsError(f"run manifest exists with different parameters: {self.path}")
         data = {
@@ -64,23 +66,36 @@ class RunManifest:
 
     def _write(self, data: dict) -> None:
         self._data = data
-        tmp = self.path.with_name(self.path.name + ".part")
-        tmp.write_text(json.dumps(data, sort_keys=True, indent=1, ensure_ascii=True) + "\n", encoding="ascii")
-        tmp.replace(self.path)
+        atomic_write_text(
+            self.path,
+            json.dumps(data, sort_keys=True, indent=1, ensure_ascii=True) + "\n",
+            encoding="ascii",
+        )
 
     def add_snapshot(self, ref_dict: dict) -> None:
         data = self.load()
-        if not any(s["snapshot_id"] == ref_dict["snapshot_id"] for s in data["snapshots"]):
-            data["snapshots"].append(ref_dict)
-            self._write(data)
+        existing = next((s for s in data["snapshots"]
+                         if s["snapshot_id"] == ref_dict["snapshot_id"]), None)
+        if existing is not None:
+            if existing != ref_dict:
+                raise ValueError(f"snapshot reference drift: {ref_dict['snapshot_id']}")
+            return
+        data["snapshots"].append(ref_dict)
+        self._write(data)
 
     def add_normalized(self, artifact: dict) -> None:
         data = self.load()
         key = (artifact["path"], artifact["normalized_logical_hash"])
-        if not any((a["path"], a["normalized_logical_hash"]) == key
-                   for a in data["normalized_artifacts"]):
-            data["normalized_artifacts"].append(artifact)
-            self._write(data)
+        existing = next((a for a in data["normalized_artifacts"]
+                         if (a["path"], a["normalized_logical_hash"]) == key), None)
+        if existing is not None:
+            if existing != artifact:
+                raise ValueError(f"normalized reference drift: {artifact['path']}")
+            return
+        if any(a["path"] == artifact["path"] for a in data["normalized_artifacts"]):
+            raise ValueError(f"normalized path reused with different logical hash: {artifact['path']}")
+        data["normalized_artifacts"].append(artifact)
+        self._write(data)
 
     def add_warning(self, message: str) -> None:
         data = self.load()
