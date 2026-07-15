@@ -21,9 +21,11 @@ import json
 import sys
 from pathlib import Path
 
+from .canonical import atomic_write_text
 from .config import load_config
 from .lineage import reconcile
-from .rawstore import RawStore
+from .pathsafe import relative_posix, resolve_under, safe_join
+from .rawstore import RawStore, snapshot_ref_dict
 from .runmanifest import RunManifest
 from .timeutil import deterministic_cutoff, iso_utc, parse_iso_utc, utc_now_ms
 
@@ -111,10 +113,10 @@ def cmd_fetch_all(args) -> int:
         status = "COMPLETED" if qc["ok"] and lineage_report["ok"] else "COMPLETED_WITH_FINDINGS"
         run.finish(status)
         out_dir = cfg.data_root_path / "runs" / run.run_id
-        (out_dir / "quality_coverage_report.json").write_text(
-            json.dumps(qc, sort_keys=True, indent=1), encoding="ascii")
-        (out_dir / "lineage_report.json").write_text(
-            json.dumps(lineage_report, sort_keys=True, indent=1), encoding="ascii")
+        atomic_write_text(out_dir / "quality_coverage_report.json",
+                          json.dumps(qc, sort_keys=True, indent=1) + "\n", encoding="ascii")
+        atomic_write_text(out_dir / "lineage_report.json",
+                          json.dumps(lineage_report, sort_keys=True, indent=1) + "\n", encoding="ascii")
         _print({"run_id": run.run_id, "cutoff": iso_utc(cutoff), "status": status,
                 "listing": listing, "fees": fees, "l1": l1, "okx_mapping": okx_map,
                 "quality_ok": qc["ok"], "lineage_ok": lineage_report["ok"],
@@ -158,7 +160,7 @@ def cmd_status(args) -> int:
 
 def cmd_coverage(args) -> int:
     cfg = load_config(args.config)
-    path = cfg.data_root_path / "runs" / args.run / "quality_coverage_report.json"
+    path = safe_join(cfg.data_root_path, "runs", args.run) / "quality_coverage_report.json"
     _print(json.loads(path.read_text(encoding="ascii")))
     return 0
 
@@ -179,12 +181,37 @@ def cmd_reproduce(args) -> int:
             errors.append(f"hash drift {snap['snapshot_id']}")
         else:
             errors.extend(store.verify_snapshot(m))
+            expected_ref = snapshot_ref_dict(store.ref_from_manifest(m))
+            if snap != expected_ref:
+                errors.append(f"snapshot reference drift {snap['snapshot_id']}")
+            try:
+                payload = resolve_under(cfg.data_root_path, snap["payload_path"])
+                manifest_path = resolve_under(cfg.data_root_path, snap["manifest_path"])
+                sdir = store.snapshot_dir(m["venue"], m["dataset_type"],
+                                          m["symbol"], m["snapshot_id"])
+                if payload != (sdir / m["payload_name"]).resolve():
+                    errors.append(f"payload path drift {snap['snapshot_id']}")
+                if manifest_path != (sdir / "snapshot_manifest.json").resolve():
+                    errors.append(f"manifest path drift {snap['snapshot_id']}")
+            except (KeyError, TypeError, ValueError) as exc:
+                errors.append(f"unsafe snapshot reference {snap.get('snapshot_id')}: {exc}")
     from .canonical import sha256_file, normalized_logical_hash, read_jsonl
     for art in data["normalized_artifacts"]:
-        p = Path(art["path"])
+        try:
+            p = resolve_under(cfg.data_root_path, art["path"])
+        except (KeyError, TypeError, ValueError) as exc:
+            errors.append(f"unsafe normalized reference: {exc}")
+            continue
         if not p.exists():
             errors.append(f"missing normalized {p}")
             continue
+        mpath = p.with_suffix(".manifest.json")
+        if not mpath.exists():
+            errors.append(f"missing normalized manifest {mpath}")
+        else:
+            ondisk = json.loads(mpath.read_text(encoding="ascii"))
+            if ondisk != art:
+                errors.append(f"normalized manifest drift {mpath}")
         if sha256_file(p) != art["artifact_byte_hash"]:
             errors.append(f"artifact hash drift {p}")
         if normalized_logical_hash(read_jsonl(p)) != art["normalized_logical_hash"]:
@@ -192,6 +219,45 @@ def cmd_reproduce(args) -> int:
     _print({"run_id": args.run, "reproducible": not errors, "errors": errors,
             "logical_summary_hash": manifest.logical_summary_hash()})
     return 0 if not errors else 1
+
+
+def _portable_path(data_root: Path, value: str) -> str:
+    candidate = Path(value)
+    if candidate.is_absolute():
+        return relative_posix(data_root, candidate)
+    resolved = resolve_under(data_root, value)
+    return relative_posix(data_root, resolved)
+
+
+def cmd_migrate_manifest_paths(args) -> int:
+    """Migra manifests G3 heredados de rutas absolutas a POSIX relativas seguras."""
+    if not args.yes:
+        print("ABORTADO: la migración local modifica manifests; añade --yes explícito.")
+        return 2
+    cfg = load_config(args.config)
+    targets = sorted((cfg.data_root_path / "normalized").rglob("*.manifest.json"))
+    targets += sorted((cfg.data_root_path / "runs").rglob("run_manifest.json"))
+    changed = 0
+    for path in targets:
+        payload = json.loads(path.read_text(encoding="ascii"))
+        records = [payload]
+        if path.name == "run_manifest.json":
+            records.extend(payload.get("snapshots", []))
+            records.extend(payload.get("normalized_artifacts", []))
+        dirty = False
+        for record in records:
+            for field in ("path", "payload_path", "manifest_path"):
+                if field in record:
+                    portable = _portable_path(cfg.data_root_path, record[field])
+                    if portable != record[field]:
+                        record[field] = portable
+                        dirty = True
+        if dirty:
+            atomic_write_text(path, json.dumps(payload, sort_keys=True, indent=1,
+                                               ensure_ascii=True) + "\n", encoding="ascii")
+            changed += 1
+    _print({"manifests_scanned": len(targets), "manifests_migrated": changed, "ok": True})
+    return 0
 
 
 def cmd_netsmoke(args) -> int:
@@ -228,6 +294,7 @@ def main(argv=None) -> int:
     p = sub.add_parser("status"); p.add_argument("--run", required=True); p.set_defaults(func=cmd_status)
     p = sub.add_parser("coverage"); p.add_argument("--run", required=True); p.set_defaults(func=cmd_coverage)
     p = sub.add_parser("reproduce"); p.add_argument("--run", required=True); p.set_defaults(func=cmd_reproduce)
+    p = sub.add_parser("migrate-manifest-paths"); p.add_argument("--yes", action="store_true"); p.set_defaults(func=cmd_migrate_manifest_paths)
     p = sub.add_parser("netsmoke"); p.add_argument("--yes", action="store_true"); p.set_defaults(func=cmd_netsmoke)
     args = parser.parse_args(argv)
     return args.func(args)

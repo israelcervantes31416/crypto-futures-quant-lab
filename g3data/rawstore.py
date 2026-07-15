@@ -11,8 +11,9 @@ import json
 from dataclasses import dataclass, asdict
 from pathlib import Path
 
-from .canonical import sha256_bytes, sha256_file
-from .pathsafe import safe_join
+from .canonical import atomic_write_text, sha256_bytes, sha256_file
+from .httpclient import ForbiddenRequestError, validate_public_url
+from .pathsafe import relative_posix, safe_join, safe_segment
 from .timeutil import iso_utc
 
 MANIFEST_NAME = "snapshot_manifest.json"
@@ -41,7 +42,8 @@ def _snapshot_id(venue: str, dataset_type: str, symbol: str, discriminator: str,
 
 class RawStore:
     def __init__(self, data_root: Path):
-        self.raw_root = data_root / "raw"
+        self.data_root = data_root.resolve()
+        self.raw_root = self.data_root / "raw"
 
     def snapshot_dir(self, venue: str, dataset_type: str, symbol: str, snapshot_id: str) -> Path:
         return safe_join(self.raw_root, venue, dataset_type, symbol, snapshot_id)
@@ -59,6 +61,9 @@ class RawStore:
                        license_class: str = "official-free-local-only",
                        extra: dict | None = None) -> SnapshotRef:
         byte_hash = sha256_bytes(payload)
+        for value in (venue, dataset_type, symbol, discriminator, payload_name):
+            safe_segment(value)
+        validate_public_url(source_url)
         snapshot_id = _snapshot_id(venue, dataset_type, symbol, discriminator, byte_hash)
         sdir = self.snapshot_dir(venue, dataset_type, symbol, snapshot_id)
         payload_path = sdir / payload_name
@@ -68,17 +73,28 @@ class RawStore:
             existing = json.loads(manifest_path.read_text(encoding="utf-8"))
             if existing["source_byte_hash"] != byte_hash:
                 raise SnapshotConflictError(snapshot_id)
-            # idempotente: mismo contenido ya almacenado
-            return self._ref_from_manifest(existing)
+            errors = self.verify_snapshot(existing)
+            if errors:
+                raise SnapshotConflictError(
+                    f"existing snapshot failed integrity verification: {'; '.join(errors)}")
+            # idempotente: mismo contenido íntegro ya almacenado
+            return self.ref_from_manifest(existing)
 
         sdir.mkdir(parents=True, exist_ok=True)
-        tmp = payload_path.with_name(payload_path.name + ".part")
-        with open(tmp, "wb") as fh:
-            fh.write(payload)
-        if sha256_file(tmp) != byte_hash:
-            tmp.unlink(missing_ok=True)
-            raise SnapshotConflictError(f"hash mismatch before publish: {snapshot_id}")
-        tmp.replace(payload_path)
+        if payload_path.exists():
+            if sha256_file(payload_path) != byte_hash:
+                raise SnapshotConflictError(f"orphan payload differs: {snapshot_id}")
+        else:
+            tmp = payload_path.with_name(payload_path.name + ".part")
+            with open(tmp, "xb") as fh:
+                fh.write(payload)
+                fh.flush()
+                import os
+                os.fsync(fh.fileno())
+            if sha256_file(tmp) != byte_hash:
+                tmp.unlink(missing_ok=True)
+                raise SnapshotConflictError(f"hash mismatch before publish: {snapshot_id}")
+            tmp.replace(payload_path)
         if sha256_file(payload_path) != byte_hash:
             raise SnapshotConflictError(f"hash mismatch after publish: {snapshot_id}")
 
@@ -111,19 +127,21 @@ class RawStore:
             "license_class": license_class,
             "extra": extra or {},
         }
-        mtmp = manifest_path.with_name(manifest_path.name + ".part")
-        mtmp.write_text(json.dumps(manifest, sort_keys=True, indent=1, ensure_ascii=True) + "\n", encoding="ascii")
-        mtmp.replace(manifest_path)
-        return self._ref_from_manifest(manifest)
+        atomic_write_text(
+            manifest_path,
+            json.dumps(manifest, sort_keys=True, indent=1, ensure_ascii=True) + "\n",
+            encoding="ascii",
+        )
+        return self.ref_from_manifest(manifest)
 
-    def _ref_from_manifest(self, manifest: dict) -> SnapshotRef:
+    def ref_from_manifest(self, manifest: dict) -> SnapshotRef:
         sdir = self.snapshot_dir(manifest["venue"], manifest["dataset_type"],
                                  manifest["symbol"], manifest["snapshot_id"])
         return SnapshotRef(
             snapshot_id=manifest["snapshot_id"], venue=manifest["venue"],
             dataset_type=manifest["dataset_type"], symbol=manifest["symbol"],
-            payload_path=str(sdir / manifest["payload_name"]),
-            manifest_path=str(sdir / MANIFEST_NAME),
+            payload_path=relative_posix(self.data_root, sdir / manifest["payload_name"]),
+            manifest_path=relative_posix(self.data_root, sdir / MANIFEST_NAME),
             source_byte_hash=manifest["source_byte_hash"],
             byte_size=manifest["byte_size"], record_count=manifest.get("record_count"),
         )
@@ -140,6 +158,33 @@ class RawStore:
 
     def verify_snapshot(self, manifest: dict) -> list[str]:
         errors = []
+        required = {
+            "schema", "snapshot_id", "venue", "dataset_type", "symbol",
+            "discriminator", "payload_name", "source_url", "request_params",
+            "http_status", "retrieved_at", "byte_size", "source_byte_hash",
+            "schema_version", "adapter_version", "warnings", "license_class",
+        }
+        missing = sorted(required - manifest.keys())
+        if missing:
+            return [f"snapshot manifest missing fields {missing}"]
+        if manifest.get("schema") != "g3.raw_snapshot_manifest.v1":
+            errors.append(f"snapshot schema mismatch: {manifest.get('snapshot_id')}")
+        try:
+            for field in ("venue", "dataset_type", "symbol", "discriminator", "payload_name"):
+                safe_segment(str(manifest[field]))
+            validate_public_url(str(manifest["source_url"]))
+        except (ValueError, ForbiddenRequestError) as exc:
+            errors.append(f"unsafe snapshot manifest {manifest.get('snapshot_id')}: {exc}")
+            return errors
+        byte_hash = manifest.get("source_byte_hash")
+        if not isinstance(byte_hash, str) or len(byte_hash) != 64:
+            errors.append(f"invalid source_byte_hash: {manifest.get('snapshot_id')}")
+            return errors
+        expected_id = _snapshot_id(
+            manifest["venue"], manifest["dataset_type"], manifest["symbol"],
+            manifest["discriminator"], byte_hash)
+        if manifest["snapshot_id"] != expected_id:
+            errors.append(f"snapshot_id mismatch: {manifest['snapshot_id']}")
         sdir = self.snapshot_dir(manifest["venue"], manifest["dataset_type"],
                                  manifest["symbol"], manifest["snapshot_id"])
         payload = sdir / manifest["payload_name"]
@@ -149,6 +194,13 @@ class RawStore:
             errors.append(f"byte_size mismatch: {manifest['snapshot_id']}")
         if sha256_file(payload) != manifest["source_byte_hash"]:
             errors.append(f"source_byte_hash mismatch: {manifest['snapshot_id']}")
+        official = manifest.get("extra", {}).get("official_checksum_sha256")
+        if official is not None and official != manifest["source_byte_hash"]:
+            errors.append(f"official checksum mismatch: {manifest['snapshot_id']}")
+        expected_files = {MANIFEST_NAME, manifest["payload_name"]}
+        extras = sorted(p.name for p in sdir.iterdir() if p.is_file() and p.name not in expected_files)
+        if extras:
+            errors.append(f"unexpected files in snapshot {manifest['snapshot_id']}: {extras}")
         return errors
 
     def verify_all(self, venue: str | None = None) -> tuple[int, list[str]]:

@@ -12,12 +12,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 
-import io
 import json
 import tempfile
 import unittest
 import urllib.error
 import urllib.parse
+from types import SimpleNamespace
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -87,7 +87,7 @@ class FakeVenueOpener:
             interval = "4h" if "/4h/" in url else "1d"
             mstart, mend = _month_bounds(month)
             if mend <= GENESIS:
-                raise urllib.error.HTTPError(url, 404, "no archive", None, io.BytesIO())
+                raise urllib.error.HTTPError(url, 404, "no archive", None, None)
             rows = (_bars_between(mstart, mend) if interval == "4h"
                     else _daily_between(mstart, mend))
             payload = fx.monthly_zip_payload("SYM", interval, rows)
@@ -102,7 +102,7 @@ class FakeVenueOpener:
             return json.dumps(rows).encode("ascii")
         if path == "/fapi/v1/fundingRate":
             if self.fail_funding:
-                raise urllib.error.HTTPError(url, 500, "boom", None, io.BytesIO())
+                raise urllib.error.HTTPError(url, 500, "boom", None, None)
             start = max(int(qs["startTime"][0]), GENESIS)
             end = int(qs["endTime"][0]) + 1
             out = []
@@ -137,7 +137,7 @@ class FakeVenueOpener:
                      "fundingTime": str(CUTOFF - (i + 1) * 8 * HOUR_MS)}
                     for i in range(int(qs["limit"][0]))]
             return json.dumps({"code": "0", "data": rows}).encode("ascii")
-        raise urllib.error.HTTPError(url, 404, f"unrouted {url}", None, io.BytesIO())
+        raise urllib.error.HTTPError(url, 404, f"unrouted {url}", None, None)
 
 
 class _Resp:
@@ -258,6 +258,32 @@ class AcquireOfflineTests(unittest.TestCase):
         with self.assertRaises(Exception) as ctx:
             acq.acquire_binance_klines(run, "BTCUSDT", "4h", CUTOFF)
         self.assertIn("CHECKSUM", str(ctx.exception))
+
+    def test_future_cutoff_rejected_before_network(self):
+        opener = FakeVenueOpener()
+        acq = _make_acq(self.tmp, opener)
+        with self.assertRaisesRegex(ValueError, "exceeds last available close"):
+            acq.start_run(CUTOFF + 2 * 24 * HOUR_MS)
+        self.assertEqual(opener.calls, [])
+
+    def test_unmaterialized_okx_full_fallback_is_blocked_not_mixed(self):
+        acq = _make_acq(self.tmp, FakeVenueOpener())
+        object.__setattr__(acq.cfg, "active_venue", "okx_swap")
+        report = acq.preflight()
+        self.assertFalse(report["ok"])
+        self.assertFalse(report["active_venue_supported"])
+        self.assertIn("no puede sustituirse silenciosamente", report["blocking_reason"])
+
+    def test_empty_fee_response_is_not_presented_as_evidence(self):
+        acq = _make_acq(self.tmp, FakeVenueOpener())
+        run, _ = acq.start_run(CUTOFF)
+        acq.binance.fetch_fee_page = lambda: SimpleNamespace(
+            status=202, body=b"", retrieved_at_ms=NOW,
+            url="https://www.binance.com/en/support/faq/detail/360033544231")
+        result = acq.acquire_binance_fees(run)
+        self.assertEqual(result["status"], "UNAVAILABLE")
+        self.assertEqual(acq.store.iter_manifests(), [])
+        self.assertTrue(any("fee-page-unusable-response" in w for w in run.load()["warnings"]))
 
 
 if __name__ == "__main__":

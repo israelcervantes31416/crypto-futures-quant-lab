@@ -18,6 +18,7 @@ from g3data.lineage import reconcile
 from g3data.normalize import (NormalizationConflictError, VenueMixError,
                               finalize_dataset, normalize_binance_klines,
                               write_normalized)
+from g3data.pathsafe import resolve_under
 from g3data.rawstore import RawStore, SnapshotConflictError
 import g3_fixtures as fx
 
@@ -61,10 +62,21 @@ class RawStoreTests(unittest.TestCase):
 
     def test_corruption_detected(self):
         ref = _snapshot(self.store, b"payload-1")
-        Path(ref.payload_path).write_bytes(b"payload-X")  # mismo tamaño, bytes distintos
+        resolve_under(self.root, ref.payload_path).write_bytes(b"payload-X")  # mismo tamaño, bytes distintos
         count, errors = self.store.verify_all()
         self.assertTrue(errors)
         self.assertIn("hash mismatch", errors[0])
+
+    def test_idempotent_retry_rejects_corrupted_existing_payload(self):
+        ref = _snapshot(self.store, b"payload-1")
+        resolve_under(self.root, ref.payload_path).write_bytes(b"payload-X")
+        with self.assertRaises(SnapshotConflictError):
+            _snapshot(self.store, b"payload-1")
+
+    def test_snapshot_references_use_portable_relative_paths(self):
+        ref = _snapshot(self.store, b"payload-1")
+        self.assertFalse(Path(ref.payload_path).is_absolute())
+        self.assertNotIn("\\", ref.payload_path)
 
     def test_atomic_no_partial_files(self):
         _snapshot(self.store, b"payload-1")
@@ -123,6 +135,15 @@ class NormalizeTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             write_normalized(self.root, revised, "run-b")
 
+    def test_idempotent_reuse_rejects_corrupted_artifact(self):
+        result = finalize_dataset("bars", fx.bars_series("BTCUSDT", 5))
+        manifest = write_normalized(self.root, result, "run-a")
+        path = resolve_under(self.root, manifest["path"])
+        path.write_text(path.read_text(encoding="ascii").replace("100", "101", 1),
+                        encoding="ascii")
+        with self.assertRaises((ValueError, FileExistsError)):
+            write_normalized(self.root, result, "run-b")
+
     def test_no_synthetic_bars_for_gaps(self):
         """Un hueco en el input permanece hueco: la normalización jamás inventa filas (no ffill)."""
         series = fx.bars_series("BTCUSDT", 5)
@@ -161,32 +182,41 @@ class LineageTests(unittest.TestCase):
 
     def test_reconcile_ok(self):
         self._normalized_with_snapshot()
-        report = reconcile(self.root)
+        report = reconcile(self.root, allow_fixture_sources=True)
         self.assertTrue(report["ok"], report["errors"])
 
     def test_normalized_without_raw_fails(self):
         recs = fx.bars_series("BTCUSDT", 3, snapshot="snap-inexistente")
         write_normalized(self.root, finalize_dataset("bars", recs), "run-test")
-        report = reconcile(self.root)
+        report = reconcile(self.root, allow_fixture_sources=True)
         self.assertFalse(report["ok"])
         self.assertTrue(any("unknown snapshot" in e for e in report["errors"]))
 
     def test_artifact_tamper_detected(self):
         _, manifest = self._normalized_with_snapshot()
-        path = Path(manifest["path"])
+        path = resolve_under(self.root, manifest["path"])
         path.write_text(path.read_text(encoding="ascii").replace("100", "101"),
                         encoding="ascii")
-        report = reconcile(self.root)
+        report = reconcile(self.root, allow_fixture_sources=True)
         self.assertFalse(report["ok"])
 
     def test_orphan_payload_detected(self):
         ref, _ = self._normalized_with_snapshot()
-        orphan = Path(ref.payload_path).parent.parent / "orphan-snap" / "data.bin"
+        orphan = resolve_under(self.root, ref.payload_path).parent.parent / "orphan-snap" / "data.bin"
         orphan.parent.mkdir(parents=True)
         orphan.write_bytes(b"orphan")
-        report = reconcile(self.root)
+        report = reconcile(self.root, allow_fixture_sources=True)
         self.assertFalse(report["ok"])
         self.assertTrue(any("without manifest" in e for e in report["errors"]))
+
+    def test_stale_partial_file_detected(self):
+        self._normalized_with_snapshot()
+        partial = self.root / "raw" / "stale.part"
+        partial.parent.mkdir(parents=True, exist_ok=True)
+        partial.write_bytes(b"partial")
+        report = reconcile(self.root, allow_fixture_sources=True)
+        self.assertFalse(report["ok"])
+        self.assertTrue(any("stale partial" in e for e in report["errors"]))
 
 
 if __name__ == "__main__":

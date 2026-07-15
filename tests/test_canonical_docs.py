@@ -83,6 +83,18 @@ class CanonicalManifestTests(unittest.TestCase):
         self.assertTrue(any("metadata" in error for error in validator.validate_canonical_manifest(manifest, self.root)))
 
 
+class G3ProvenanceValidatorTests(unittest.TestCase):
+    def test_public_readonly_source_url_is_allowed(self) -> None:
+        text = '{"source_url":"https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT"}'
+        self.assertEqual(validator.validate_g3_provenance_urls(text), [])
+
+    def test_private_or_nonallowlisted_provenance_is_rejected(self) -> None:
+        private = '{"source_url":"https://fapi.binance.com/fapi/v1/%6Frder"}'
+        evil = '{"source_url":"https://evil.example.com/data"}'
+        self.assertTrue(validator.validate_g3_provenance_urls(private))
+        self.assertTrue(validator.validate_g3_provenance_urls(evil))
+
+
 class DocumentationPolicyTests(unittest.TestCase):
     def test_active_archive_link_requires_lineage_section(self) -> None:
         bad = "# Active\n\n## Details\n\n[old](../archive/old.md)\n"

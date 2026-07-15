@@ -10,9 +10,10 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from .canonical import (canonical_record_line, normalized_logical_hash,
-                        write_canonical_jsonl, sha256_bytes)
-from .pathsafe import safe_join
+from .canonical import (atomic_write_text, canonical_record_line,
+                        normalized_logical_hash, read_jsonl, sha256_file,
+                        write_canonical_jsonl)
+from .pathsafe import relative_posix, safe_join
 from .schemas import SCHEMA_VERSIONS, record_id, validate_record
 from .timeutil import interval_ms, iso_utc
 
@@ -237,17 +238,19 @@ def write_normalized(data_root: Path, result: NormalizeResult, run_id: str,
             raise NormalizationConflictError(
                 f"{len(result.conflicts)} key conflicts quarantined at {qpath}")
     artifact_path = base / f"{name}.jsonl"
+    artifact_rel = relative_posix(data_root, artifact_path)
     logical = normalized_logical_hash(result.records)
     mpath_existing = artifact_path.with_suffix(".manifest.json")
+    expected_byte_hash = None
     if artifact_path.exists():
-        # append-only + idempotencia: si el contenido lógico es idéntico, se
-        # verifica y reutiliza; si difiere, es una revisión y exige versión nueva.
-        prev = json.loads(mpath_existing.read_text(encoding="utf-8"))
-        if prev["normalized_logical_hash"] == logical:
-            return prev
-        raise FileExistsError(
-            f"normalized artifact exists with different logical hash (revision requires new version): {artifact_path}")
-    artifact_hash = write_canonical_jsonl(artifact_path, result.records)
+        expected_byte_hash = sha256_file(artifact_path)
+        existing_records = read_jsonl(artifact_path)
+        existing_logical = normalized_logical_hash(existing_records)
+        if existing_logical != logical:
+            raise FileExistsError(
+                f"normalized artifact exists with different logical hash (revision requires new version): {artifact_path}")
+    else:
+        expected_byte_hash = write_canonical_jsonl(artifact_path, result.records)
     manifest = {
         "schema": "g3.normalized_manifest.v1",
         "run_id": run_id,
@@ -255,18 +258,30 @@ def write_normalized(data_root: Path, result: NormalizeResult, run_id: str,
         "dataset_type": result.dataset_type,
         "symbol": result.symbol,
         "interval": result.interval,
-        "path": str(artifact_path),
+        "path": artifact_rel,
         "record_count": len(result.records),
         "exact_duplicates_dropped": result.exact_duplicates_dropped,
         "conflict_count": len(result.conflicts),
         "source_snapshot_ids": result.source_snapshot_ids,
         "normalized_logical_hash": logical,
-        "artifact_byte_hash": artifact_hash,
+        "artifact_byte_hash": expected_byte_hash,
         "schema_version": SCHEMA_VERSIONS[result.dataset_type],
         "min_event_time": result.records[0]["event_time"] if result.records else None,
         "max_event_time": result.records[-1]["event_time"] if result.records else None,
     }
     mpath = artifact_path.with_suffix(".manifest.json")
-    mpath.write_text(json.dumps(manifest, sort_keys=True, indent=1, ensure_ascii=True) + "\n",
-                     encoding="ascii")
+    if mpath.exists():
+        previous = json.loads(mpath.read_text(encoding="ascii"))
+        stable_fields = set(manifest) - {"run_id"}
+        drift = sorted(field for field in stable_fields if previous.get(field) != manifest[field])
+        if drift:
+            raise ValueError(f"normalized manifest drift ({drift}): {mpath}")
+        if sha256_file(artifact_path) != previous["artifact_byte_hash"]:
+            raise ValueError(f"normalized artifact hash mismatch: {artifact_path}")
+        return previous
+    atomic_write_text(
+        mpath,
+        json.dumps(manifest, sort_keys=True, indent=1, ensure_ascii=True) + "\n",
+        encoding="ascii",
+    )
     return manifest

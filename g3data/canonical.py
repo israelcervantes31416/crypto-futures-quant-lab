@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from decimal import Decimal
 from pathlib import Path
 
@@ -62,10 +63,23 @@ def write_canonical_jsonl(path: Path, records: list[dict]) -> str:
     payload = "".join(canonical_record_line(r, drop_operational=False) + "\n" for r in records).encode("ascii")
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
-    with open(tmp, "wb") as fh:
+    with open(tmp, "xb") as fh:
         fh.write(payload)
+        fh.flush()
+        os.fsync(fh.fileno())
     tmp.replace(path)
     return sha256_bytes(payload)
+
+
+def atomic_write_text(path: Path, text: str, *, encoding: str) -> None:
+    """Publica texto por temp+fsync+replace; no deja bytes parcialmente escritos."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".part")
+    with open(tmp, "x", encoding=encoding, newline="\n") as fh:
+        fh.write(text)
+        fh.flush()
+        os.fsync(fh.fileno())
+    tmp.replace(path)
 
 
 def read_jsonl(path: Path) -> list[dict]:

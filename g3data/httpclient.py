@@ -49,13 +49,13 @@ class HttpResponse:
     attempts: int
 
 
-def _validate_url(url: str) -> None:
+def validate_public_url(url: str) -> None:
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme != "https":
         raise ForbiddenRequestError(f"only https allowed: {url}")
     if parsed.hostname not in ALLOWED_HOSTS:
         raise ForbiddenRequestError(f"host not in allowlist: {parsed.hostname}")
-    low = url.lower()
+    low = urllib.parse.unquote(url).lower()
     for token in FORBIDDEN_URL_TOKENS:
         if token in low:
             raise ForbiddenRequestError(f"forbidden token {token!r} in url")
@@ -81,7 +81,7 @@ class ReadOnlyHttpClient:
             self._sleep(wait_ms / 1000)
 
     def get(self, url: str, *, extra_headers: dict | None = None) -> HttpResponse:
-        _validate_url(url)
+        validate_public_url(url)
         headers = {"User-Agent": USER_AGENT, "Accept-Encoding": "identity"}
         for key, value in (extra_headers or {}).items():
             if key.lower() in FORBIDDEN_HEADERS:
@@ -95,6 +95,8 @@ class ReadOnlyHttpClient:
             try:
                 with self._opener(req, timeout=self.timeout_s) as resp:
                     status = getattr(resp, "status", resp.getcode())
+                    final_url = resp.geturl() if hasattr(resp, "geturl") else url
+                    validate_public_url(final_url)
                     body = resp.read(self.max_bytes + 1)
                     if len(body) > self.max_bytes:
                         raise TruncatedResponseError(f"response exceeds max_bytes for {url}")
@@ -105,13 +107,18 @@ class ReadOnlyHttpClient:
                             f"truncated response: declared {declared} got {len(body)} for {url}")
                     if status == 429 or status >= 500:
                         raise urllib.error.HTTPError(url, status, "retryable", None, None)
-                    return HttpResponse(url=url, status=status, body=body,
+                    if not 200 <= status < 300:
+                        raise urllib.error.HTTPError(url, status, "non-success", None, None)
+                    return HttpResponse(url=final_url, status=status, body=body,
                                         headers=resp_headers,
                                         retrieved_at_ms=self._now_ms(), attempts=attempt)
             except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError,
                     TruncatedResponseError, ConnectionError, OSError) as exc:
-                if isinstance(exc, urllib.error.HTTPError) and exc.code == 404:
-                    raise  # 404 no es reintentable: significa "no existe"
+                if isinstance(exc, urllib.error.HTTPError):
+                    code = exc.code
+                    exc.close()
+                    if code == 404:
+                        raise  # 404 no es reintentable: significa "no existe"
                 last_error = exc
                 if attempt < self.max_retries:
                     self._sleep(min(2 ** (attempt - 1), 30))  # backoff determinista acotado

@@ -73,6 +73,13 @@ def funding_schedule_change(symbol: str, n8: int, n4: int) -> list[dict]:
     return first + second
 
 
+def l1_quote(event_time: int, *, bid="99.9", ask="100.1", symbol="BTCUSDT") -> dict:
+    return {
+        "symbol": symbol, "bidPrice": bid, "bidQty": "5",
+        "askPrice": ask, "askQty": "7", "time": event_time,
+    }
+
+
 def spec(symbol: str, observed: int, *, tick="0.10", step="0.001", venue="binance_usdm",
          status="TRADING", min_notional="100", snapshot="snap-test") -> dict:
     rec = {
