@@ -1,0 +1,71 @@
+{
+  "schema_version": "g4.simulation_profile.v1",
+  "profile_id": "G4-SIM-RISK-v1.0",
+  "created_at": "2026-07-15T20:07:56.5547673Z",
+  "authority": "USER",
+  "capital": {
+    "initial_wallet_balance": "10000",
+    "currency": "USDT",
+    "hypothetical_only": true,
+    "post_initialization_wallet_movements": false,
+    "collateral_yield": false,
+    "interest_or_loans": false
+  },
+  "exposure_unit": {
+    "name": "gross_reconciled_equity_unit",
+    "definition": "1 gross unit equals 100 percent of reconciled equity immediately before the decision",
+    "target_qty_formula": "target_notional/(executable_price*contract_multiplier)"
+  },
+  "leverage_limits": {
+    "target_gross_max": "1.00",
+    "hard_gross_max": "1.00",
+    "hard_absolute_net_max": "1.00",
+    "hard_per_symbol_absolute_max": "1.00",
+    "portfolio_absolute_sum_max": "1.00",
+    "effective_exposure_leverage_hard_max": "1.00",
+    "stress_correlation": "1.00",
+    "diversification_credit": false
+  },
+  "margin": {
+    "mode": "isolated_conceptual",
+    "isolated_margin_leverage_setting": "2.00",
+    "cross_margin": false,
+    "free_collateral_min_equity_fraction": "0.25",
+    "maintenance_coverage_min": "4.0",
+    "liquidation_distance_min": "0.25"
+  },
+  "drawdown_caps": [
+    {"min_inclusive": "0", "max_exclusive": "0.10", "gross_cap": "1.00", "state": "RUNNING"},
+    {"min_inclusive": "0.10", "max_exclusive": "0.15", "gross_cap": "0.75", "state": "RUNNING"},
+    {"min_inclusive": "0.15", "max_exclusive": "0.20", "gross_cap": "0.50", "state": "RUNNING"},
+    {"min_inclusive": "0.20", "max_exclusive": null, "gross_cap": "0.00", "state": "PAUSED", "human_rearm_required": true}
+  ],
+  "state_machine_policy": {
+    "states": ["READY", "RUNNING", "DEGRADED", "PAUSED", "FAILED_CLOSED", "COMPLETED"],
+    "kill_switch_emits_exit_intent_only": true,
+    "kill_switch_never_presumes_fill": true,
+    "automatic_rearm": false,
+    "rearm_requires_human_record": true,
+    "failures_are_not_warnings": true
+  },
+  "rounding_policy": {
+    "quantity": "toward_zero",
+    "buy_price": "adverse_up_to_tick",
+    "sell_price": "adverse_down_to_tick",
+    "minimums_never_increase_exposure": true,
+    "revalidate_after_rounding": true
+  },
+  "supported_symbols": ["BTCUSDT", "ETHUSDT"],
+  "allowed_trial_categories": ["mechanical_fixture", "golden", "fault_injection", "synthetic_parity", "technical_retry"],
+  "prohibited_capabilities": ["selection_trial", "market_evaluation", "validation", "final_test", "optimization", "testnet", "live", "real_market_data", "tsmom", "r90", "signals", "orders"],
+  "cost_policy": {
+    "liquidity": "taker_only",
+    "maker_or_rebate": false,
+    "shortfall_scenarios": ["base", "adverse", "stress"],
+    "fee_fallback": "CONSERVATIVE_FEE_BACKFILL",
+    "funding_receipt_never_increases_preflight_risk": true
+  },
+  "decision_references": ["D-31", "D-32", "D-33"],
+  "gate_authorization": "docs/gates/g4/authorizations/G4_AUTHORIZATION_2026-07-15.md",
+  "result_classification": "MECHANICAL_FIXTURE_ONLY"
+}

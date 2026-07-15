@@ -1,28 +1,28 @@
 # Contrato del backtester
 
 **Estado:** ACTIVE_CANONICAL
-**Canónico para:** semántica normativa del futuro motor de simulación
-**Autoridad:** D-03…D-07/D-12 y contratos de datos/costos/riesgo
-**Última revisión:** 2026-07-14
+**Canónico para:** semántica normativa del motor de simulación
+**Autoridad:** D-03…D-07/D-12/D-31/D-32/D-33 y contratos de datos/costos/riesgo
+**Última revisión:** 2026-07-15
 **Sustituye:** reglas del backtester dispersas en blueprint, costos, playbook y roadmap
-**No contiene:** implementación, parámetros O-xx, estrategia ejecutable ni resultados
+**No contiene:** estrategia ejecutable, datos reales ni resultados de mercado
 
 ## Alcance
 
-Este contrato rige G4; hoy `IMPLEMENTATION_BLOCKED`. Entradas: configuración G2 frozen, datasets/manifests G3, snapshots de specs, semilla y autorización de gate. Salidas: TrialRegistry entry, event ledger, fills simulados, estados, P&L y reportes con hash.
+Este contrato rige la implementación G4. Sus entradas económicas en G4 son exclusivamente intents, specs, marks, funding y escenarios sintéticos versionados; manifests G3 solo pueden verificarse como metadata, nunca alimentar una corrida. Salidas: TrialRegistry, event ledger, fills simulados, estados, P&L mecánico y reportes con hash, todos `MECHANICAL_FIXTURE_ONLY`.
 
 ## Reloj y orden causal
 
 El motor MUST usar un único `SimulationClock`. Para cada timestamp, el orden MUST ser estable y versionado:
 
-1. publicar datos cuyo `available_time` ha llegado;
-2. aplicar eventos contractuales ya efectivos (`funding_settlement`/spec/schedule changes) según convención congelada; estimates/premium publicados solo actualizan información disponible;
+1. publicar datos cuyo `available_time` ha llegado y specs efectivos;
+2. aplicar funding settlement y cashflow contractual exact-once;
 3. valorar estado con mark disponible;
-4. evaluar margen/riesgo y liquidaciones prioritarias;
-5. cerrar barra y generar features/señal solo con información publicada;
-6. convertir intención en orden simulada tras el lag ratificado;
-7. producir fills, costos y asientos;
-8. reconciliar invariantes y persistir eventos.
+4. evaluar margen/liquidación sobre snapshot inmutable;
+5. evaluar riesgo;
+6. publicar el intent sintético autorizado y convertirlo en orden;
+7. producir fills tras lag positivo, fees, posición y asientos;
+8. reconciliar invariantes y persistir artefactos.
 
 Una señal calculada con close `t` MUST NOT llenar al mismo close salvo que un modelo de subeventos preinscrito pruebe disponibilidad. Empates de timestamp MUST tener prioridad explícita y prueba.
 
@@ -122,9 +122,9 @@ G4 MAY producir métricas de fixtures y paridad mecánica. MUST NOT evaluar hip�
 | BT-011 | todo intento, incluido error, queda registrado | TrialRegistry completeness |
 | BT-012 | gate impide resultados antes de G5 | authorization/state tests |
 
-## Supuestos, limitaciones y decisiones abiertas
+## Implementación y limitaciones
 
-D-23…D-30 definen el comportamiento científico G2; O-15/O-16 riesgo; O-17 errores. Fills sin microestructura son aproximaciones conservadoras. Este contrato no valida realismo económico hasta paridad G7/shadow G8.
+`g4sim/` implementa este contrato bajo D-31/D-32/D-33 y los 60 casos de `docs/gates/g4/G4_FIXTURES_CATALOG.md`. Fills sin microestructura son aproximaciones conservadoras. G4 no valida realismo económico; G5 continúa bloqueado y paridad testnet no puede comenzar antes de G7.
 
 ## Referencias
 

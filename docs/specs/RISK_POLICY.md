@@ -2,14 +2,14 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** autoridad, sizing, exposición, margen, estrés y condiciones de pausa
-**Autoridad:** D-02/D-03/D-07/D-20 y futura ratificación O-15/O-16/O-17
-**Última revisión:** 2026-07-14
+**Autoridad:** D-02/D-03/D-07/D-20/D-31/D-32/D-33
+**Última revisión:** 2026-07-15
 **Sustituye:** `docs/architecture/LEVERAGE_AND_RISK_POLICY.md`
-**No contiene:** capital, leverage, drawdown ni límites numéricos ratificados
+**No contiene:** límites testnet/live ni parámetros de estrategia
 
 ## Alcance y principio
 
-El risk engine es autoridad final sobre exposición simulada. La estrategia propone dirección; sizing calcula exposición base; RiskEngine MAY recortar o vetar y MUST NOT amplificar. Todos los números permanecen `PENDING` hasta O-15/O-16/O-17.
+El risk engine es autoridad final sobre exposición simulada. Un intent propone dirección/cantidad; RiskEngine MAY recortar o vetar y MUST NOT amplificar. D-31/D-32/D-33 fijan el perfil G4 v1.0; no son límites aprobados para testnet o producción.
 
 ## Entradas y salidas
 
@@ -23,20 +23,20 @@ Ninguna feature/señal puede escribir parámetros de riesgo. Cambiar un límite 
 
 ## Componentes
 
-| ID | Componente | Regla conceptual | Autoridad pendiente |
+| ID | Componente | Regla ratificada | Autoridad |
 |---|---|---|---|
-| RISK-01 | capital hipotético | moneda/unidades separadas de dinero real | O-15 |
-| RISK-02 | hard leverage max | tope absoluto por cuenta y composición | O-16 |
-| RISK-03 | max instrumento/lado | nunca supera hard max; reconoce concentración | O-16 |
-| RISK-04 | sizing base | unidades de riesgo; no optimiza leverage | O-15/O-16 |
-| RISK-05 | volatility scaling | lag estricto, acotado; salida es exposición | O-16 |
-| RISK-06 | margin buffer | colchón sobre maintenance point-in-time | O-16 |
-| RISK-07 | liquidation distance | mínimo contra mark/tier bajo stress | O-16 |
-| RISK-08 | correlation stress | correlación→1 consume presupuesto común | O-16 |
-| RISK-09 | funding stress | exposición cae ante costo adverso | O-14/O-16 |
-| RISK-10 | drawdown de-risking | recorte monotónico y rearme controlado | O-16/O-17 |
-| RISK-11 | no-trade zone | stale/liquidez/mantenimiento/spec ausente | O-17 |
-| RISK-12 | kill switch | bloquear exposición y emitir intención de reducción/flatten; nunca declarar FLAT sin evento reconciliado | O-17 |
+| RISK-01 | capital hipotético | 10,000 USDT; unidad bruta=equity reconciliada previa | D-31 |
+| RISK-02 | hard leverage max | gross/net/per-symbol/suma absoluta ≤1.00× equity | D-32 |
+| RISK-03 | margin setting | isolated conceptual 2.00× sin permitir exposición >1.00× | D-32 |
+| RISK-04 | sizing base | qty hacia cero; mínimos nunca aumentan riesgo | D-31/D-32 |
+| RISK-05 | no pyramiding | sin pyramiding, martingale, averaging discrecional o Kelly operativo | D-32 |
+| RISK-06 | margin buffer | free collateral ≥25 % equity | D-32 |
+| RISK-07 | liquidation distance | distance desde mark ≥25 % | D-32 |
+| RISK-08 | maintenance | coverage ≥4.0 y tier vigente | D-32 |
+| RISK-09 | funding stress | funding adverso conocido; receipt favorable no habilita riesgo | D-30/D-32 |
+| RISK-10 | drawdown | caps 1.00/0.75/0.50/0 en 10/15/20 % | D-32 |
+| RISK-11 | no-new-risk | stale/missing/ambigüedad activa PAUSED | D-33 |
+| RISK-12 | kill/rearm | intent sin fill presumido; rearme USER y trial nuevo | D-33 |
 
 ## Sizing y leverage
 
@@ -62,9 +62,7 @@ Estados/intenciones separados:
 - `PAUSED`: detiene nuevas acciones autorizadas; puede coexistir con posición abierta.
 - `FAILED_CLOSED`: falla cerrado respecto a nueva exposición/operación, sin borrar estado económico.
 
-Condiciones mínimas candidatas: checksum inválido, datos stale, specs vencidas, breach contable, límite duro, distancia insuficiente, discrepancia de reconciliación. Una intención de cierre no equivale a ejecución. Con stale/outage MUST NOT presumirse fill; en G4 solo se simula bajo reglas explícitas y en G7/G9 tampoco se asume fill. Bloquear nueva exposición es distinto de liquidar y el kill switch nunca borra posición, wallet, pending ni equity.
-
-Hasta O-17, la respuesta conservadora es `PAUSED`/`FAILED_CLOSED` y, si procede, una intención registrada. Rearme MUST requerir causa resuelta, nueva validación y autoridad registrada; nunca temporizador silencioso.
+Checksum inválido, datos stale, specs vencidas, breach contable, límite duro, distancia insuficiente o discrepancia de reconciliación activan la respuesta D-33. Una intención de cierre no equivale a ejecución. Con stale/outage MUST NOT presumirse fill. Bloquear nueva exposición es distinto de liquidar y el kill switch nunca borra posición, wallet, pending ni equity. Rearme MUST requerir causa resuelta, validación, autoridad USER y trial/technical retry nuevo; nunca temporizador silencioso.
 
 ## Requisitos y pruebas
 
@@ -79,11 +77,11 @@ Hasta O-17, la respuesta conservadora es `PAUSED`/`FAILED_CLOSED` y, si procede,
 | RP-007 | stale/breach bloquea nueva exposición y puede pausar/fallar cerrado sin presumir fill ni FLAT | state-machine fault injection con posición abierta |
 | RP-008 | señal no modifica límites | architecture/config immutability test |
 | RP-009 | `CONFIRMED_FLAT` exige fills/eventos reconciliados y rearme exige registro | intent→pending→confirmed, failed fill y authorization tests |
-| RP-010 | sin valores O-15/O-16 no hay ejecución | configuration/gate test |
+| RP-010 | sin perfil D-31/D-32/D-33 hasheado y autorización USER no hay ejecución | configuration/gate test |
 
-## Supuestos, limitaciones y decisiones abiertas
+## Limitaciones
 
-O-15 capital; O-16 límites/sizing/leverage; O-17 taxonomía/recovery. Las medidas de riesgo no son límites hasta ratificación. Este documento no autoriza testnet ni producción.
+El perfil ratificado gobierna solo simulación G4 sintética. No autoriza G5, testnet ni producción; G7/G9 requieren ratificación nueva.
 
 ## Referencias
 
