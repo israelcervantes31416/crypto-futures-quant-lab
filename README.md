@@ -4,13 +4,13 @@ Investigación reproducible en Python sobre futuros de criptomonedas. No promete
 
 ## Estado
 
-G0 está cerrado y G1 está cerrado y ratificado mediante D-20/D-21/D-22. G2 está listo para ratificación humana, pero no abierto, ratificado ni congelado. G3 permanece bloqueado y requiere autorización humana separada incluso después de un freeze futuro.
+G0 y G1 están cerrados. G2 quedó cerrado, ratificado mediante D-23…D-30 y congelado como v1.0 verificada (`G2_CLOSED_G3_AUTHORIZED`). G3 autorizado pero todavía no iniciado: su alcance se limita a fundación y adquisición oficial read-only de datos. G4 permanece bloqueado.
 
 Estado detallado: [CURRENT_STATE](docs/core/CURRENT_STATE.md). Paquete humano: [G2](docs/gates/g2/README.md).
 
 ## Límites actuales
 
-Sin datos de mercado, backtests, resultados, señales, testnet, dinero real, endpoints live ni secretos. Binance sigue condicionado para México; OKX es fallback. Frecuencia MVP: 4h + daily.
+Todavía no hay datos de mercado adquiridos. Sin backtests, resultados, señales, apertura de validation/test final, testnet, dinero real, endpoints live ni secretos. Binance sigue condicionado para México; OKX es fallback. Frecuencia MVP: 4h + daily.
 
 ## Estructura
 

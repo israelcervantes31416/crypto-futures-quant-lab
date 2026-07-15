@@ -71,7 +71,7 @@ UTC es obligatorio; DST MUST NOT alterar grids. Barras 4h abren `00/04/08/12/16/
 
 ## Universo point-in-time
 
-O-08 congelará la regla. El selector MUST usar listing, delisting, historia mínima, liquidez y elegibilidad conocidas en cada `universe_decision_time`; MUST emitir snapshot por rebalanceo. Toda métrica de liquidez usa ventana estrictamente rezagada y solo filas con `available_time <= universe_decision_time`; O-08 ratifica ventana, agregación y umbral. Listing/delisting y warm-up insuficiente se aplican antes de evaluar. Una lista actual, volumen futuro o retornos futuros aplicados al pasado son FAIL. G3 MAY materializar fechas solo aplicando la regla congelada, sin escoger según desempeño.
+D-25 ratifica la regla, congelada en G2 v1.0. El selector MUST usar listing, delisting, historia mínima, liquidez y elegibilidad conocidas en cada `universe_decision_time`; MUST emitir snapshot por rebalanceo. Toda métrica de liquidez usa ventana estrictamente rezagada y solo filas con `available_time <= universe_decision_time`; D-25 fija ventana, agregación y umbral. Listing/delisting y warm-up insuficiente se aplican antes de evaluar. Una lista actual, volumen futuro o retornos futuros aplicados al pasado son FAIL. En G3 autorizado, las fechas MAY materializarse solo aplicando la regla frozen, sin escoger según desempeño.
 
 ## Calidad y correcciones
 
@@ -116,7 +116,7 @@ Antes de datos reales MUST existir fixtures sintéticos versionados: barras vál
 
 ## Supuestos, limitaciones y decisiones abiertas
 
-O-08 define universo; O-12 tiempo; O-14 escenarios/costos. Cobertura real se confirmará en G3. Liquidaciones y L2 históricos pueden faltar. Las specs del venue MUST revalidarse; ninguna cifra del legado se convierte aquí en constante.
+D-25 define universo; D-28 tiempo; D-30 escenarios/costos. Cobertura real se confirmará solo después de autorización G3. Liquidaciones y L2 históricos pueden faltar. Las specs del venue MUST revalidarse; ninguna cifra del legado se convierte aquí en constante.
 
 ## Referencias
 

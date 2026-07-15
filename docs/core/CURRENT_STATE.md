@@ -9,40 +9,44 @@
 
 ## Corte
 
-- Rama/commit de trabajo informativos: `gate/g2-preregistration` en la migración iniciada desde `a8b1703`. Git, no este documento, es autoridad sobre ramas y remotos.
 - G0: **CERRADO**.
 - G1: **CERRADO Y RATIFICADO**; D-20/D-21/D-22 son invariantes.
-- G2: **`G2_READY_FOR_HUMAN_RATIFICATION` / NO ABIERTO**. El paquete está listo para decisión humana; no está ratificado ni congelado.
-- G3: **BLOQUEADO**. Incluso después de ratificar y congelar G2 requiere una autorización humana posterior, explícita y separada.
+- G2: **`G2_CLOSED_G3_AUTHORIZED`**. Cerrado, ratificado y congelado; v1.0 y su SHA-256 fueron verificados.
+- G3: **`AUTHORIZED_NOT_STARTED`**. Autorizado únicamente para fundación y adquisición controlada read-only de datos.
+- G4: **BLOQUEADO**. No hay autorización de backtesting, señales ni resultados.
 
 ## Estado G2 vinculante
 
 | Campo | Valor |
 |---|---|
-| `ratified` | `false` |
-| `frozen` | `false` |
-| `g3_transition_authorized` | `false` |
-| `g3_blocked` | `true` |
-| `next_allowed_gate` | `null` |
+| `ratified` | `true` |
+| `frozen` | `true` |
+| `g3_transition_authorized` | `true` |
+| `g3_blocked` | `false` |
+| `next_allowed_gate` | `"G3"` |
 
-La fuente legible por máquina es [`../gates/g2/G2_PREREGISTRATION_STATUS.json`](../gates/g2/G2_PREREGISTRATION_STATUS.json). No existe copia frozen ni manifest final.
+La fuente legible por máquina es [`../gates/g2/G2_PREREGISTRATION_STATUS.json`](../gates/g2/G2_PREREGISTRATION_STATUS.json). La autoridad científica fija es [`../gates/g2/frozen/G2_PREREGISTRATION_v1.0.md`](../gates/g2/frozen/G2_PREREGISTRATION_v1.0.md), verificada por su manifest externo.
 
-## Decisiones que deben ratificarse en G2
+Invariantes de seguridad: `results_present=false`, `backtests_authorized=false`, `signals_authorized=false`, `test_final_locked=true`, `testnet_authorized=false`, `live_authorized=false` y `real_money_authorized=false`.
 
-O-06, O-07, O-08, O-10, O-11, O-12, O-13 y O-14 son todas bloqueantes de G2. Ninguna es preliminar ni puede posponerse a G3. G3 MAY materializar cifras o fechas solo mediante reglas deterministas ya congeladas; MUST NOT introducir discrecionalidad ni seleccionar tras observar desempeño.
+## Decisiones ratificadas en G2
+
+O-06, O-07, O-08, O-10, O-11, O-12, O-13 y O-14 fueron resueltas por D-23…D-30. Ninguna es preliminar ni puede trasladarse a G3. Bajo la autorización vigente, G3 MAY materializar cifras o fechas solo mediante reglas deterministas ya congeladas; MUST NOT introducir discrecionalidad ni seleccionar tras observar desempeño.
 
 O-15, O-16 y O-17 permanecen para G4+ y no tienen valores ratificados.
 
-## Trabajo autorizado ahora
+## Trabajo autorizado en G3
 
-- Revisar el paquete G2 y explicar alternativas al usuario sin elegir por él.
-- Corregir documentación, trazabilidad, validadores y pruebas sin alterar decisiones.
-- Verificar integridad del repositorio y preparar el registro humano de ratificación.
+- Verificar el frozen y su manifest sin alterar ninguno de sus bytes.
+- Definir contratos y adaptadores read-only de datos.
+- Adquirir datos oficiales read-only con snapshots, checksums, provenance y lineage.
+- Normalizar, validar calidad, crear fixtures sintéticos/golden datasets y documentar cobertura.
+- Probar únicamente los componentes de datos.
 
 ## Acciones prohibidas
 
-MUST NOT ratificar, congelar, generar el manifest final, autorizar G3, descargar datos de mercado, implementar el recolector, construir el backtester, evaluar estrategias, conectar endpoints de trading ni almacenar secretos.
+MUST NOT alterar la ratificación, el frozen o su manifest; ejecutar estrategia, señales o backtests; observar desempeño; abrir validation/test final; optimizar; usar testnet; enviar órdenes; operar con dinero real; conectar endpoints live ni almacenar secretos.
 
 ## Próximo acto humano
 
-El usuario debe resolver O-06/O-07/O-08/O-10/O-11/O-12/O-13/O-14 y firmar una ratificación externa. Después, en actos separados, podrá crear una copia frozen versionada y decidir si autoriza G3. Ninguno de esos actos se presume.
+El siguiente trabajo permitido es iniciar G3 dentro del alcance read-only. Pasar a G4, calcular señales, ejecutar backtests o abrir el test final exige gates y actos humanos posteriores.
