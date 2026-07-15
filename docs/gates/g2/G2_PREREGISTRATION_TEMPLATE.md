@@ -13,7 +13,7 @@
 `G3_BLOCKED: true`
 
 **ID:** G2-CRYPTO-PERP-MVP
-**Versión:** 0.2-draft
+**Versión:** 0.3-draft
 **Gate:** G2
 **Fecha de preparación:** 2026-07-14
 **Fecha de ratificación:** `null`
@@ -50,13 +50,15 @@ Toda selección de las secciones 3–13 está marcada `PROPUESTA_PENDING_HUMAN_R
 
 ## 4. Hipótesis, nula y falsación — O-07
 
-**Hipótesis primaria:** `PROPUESTA_PENDING_HUMAN_RATIFICATION` — en BTCUSDT/ETHUSDT elegibles, `r90(i,t)=ln(close(i,t)/close(i,t−90d))`, filtrado por la banda `b(i,t)`, produce en bloques de 30 días retorno medio de portafolio neto de todos los costos `>0` y `>=delta`, donde `delta=b` para una unidad bruta.
-**Hipótesis nula:** retorno medio neto `<=0` o `<delta`.
+**Hipótesis primaria:** `PROPUESTA_PENDING_HUMAN_RATIFICATION` — en BTCUSDT/ETHUSDT elegibles, `r90(i,t)=ln(close(i,t)/close(i,t−90d))`, filtrado por `b(i,t)`, produce en bloques evaluables de 30 días una media base de retornos netos `>0`, `>=media(delta_k)` y con media adversa `>0`.
+**Hipótesis nula:** la media base de retornos netos de 30 días es `<=0`. No alcanzar relevancia económica o robustez adversa impide POSITIVO, pero no basta para NEGATIVO.
 **Variable de decisión estrictamente rezagada:** cierres 4h disponibles en `t` y `t−540 barras`; daily usa `t` y `t−90 barras`.
 **Horizonte de evaluación:** 30 días calendario; 180 barras 4h o 30 daily.
-**Condición de falsación:** clasificación negativa de §9 en validation/test, fallo de causalidad/costos o dependencia exclusiva de una variante no preinscrita.
-**Mínimo económicamente relevante:** `delta=b`: fee taker ida+vuelta más implementation shortfall adverso ida+vuelta, sin funding, expresado como retorno sobre exposición bruta unitaria.
-**Resultado inconcluso si:** no cumple simultáneamente positivo ni negativo, faltan costos/datos point-in-time válidos, el intervalo no supera verificación o hay menos de 12 bloques completos.
+**Condición de falsación:** límite superior 95 % base `<=0`, fallo de causalidad/costos o dependencia exclusiva de una variante no preinscrita.
+**Banda por símbolo:** `b(i,t)=fee_taker_round_trip(i,t)+shortfall_adverse_round_trip(i,t)`, sin funding, con calibración/provenance disponible y congelada antes de `decision_time`.
+**Mínimo económicamente relevante:** para cada bloque `k`, `t_k` es el primer `decision_time`, `E(t_k)` contiene los símbolos elegibles y `delta_k=max_{i in E(t_k)} b(i,t_k)`. El bloque no es evaluable si `E(t_k)` está vacío o falta provenance válida para algún `b(i,t_k)` requerido.
+**Uso de `delta_k`:** es un umbral, no un costo adicional; no se vuelve a restar al P&L. La media base observada se compara con la media de los `delta_k` correspondientes, mientras el P&L neto descuenta por separado todos los costos efectivos.
+**Resultado inconcluso si:** no cumple POSITIVO ni NEGATIVO; incluye base positiva pero `<media(delta_k)`, media adversa `<=0`, backfill excesivo, costos/datos/bootstrap/provenance insuficientes o menos de 12 bloques completos.
 
 ## 5. Universo point-in-time — O-08
 
@@ -100,7 +102,7 @@ Toda selección de las secciones 3–13 está marcada `PROPUESTA_PENDING_HUMAN_R
 **FLAT/cash:** retorno cero, sin funding ni tasa de colateral inventada.
 **Exposición permanente por activo:** LONG permanente BTCUSDT y ETHUSDT elegibles, individualmente, neto de fee/funding.
 **Portafolio long-only:** LONG BTC+ETH con los mismos pesos inversos a `sigma30`.
-**Señal sin filtros:** `sign(r90)` sin banda, pesos iguales entre estados activos.
+**Señal sin filtros:** `sign(r90)` sin banda y sin ninguna otra diferencia: mismo universo, reloj, `sigma30`, ponderación inversa a volatilidad, normalización bruta, costos y elegibilidad. LONG si `r90>0`, SHORT si `r90<0`; FLAT solo si `r90=0`, el activo es ineligible o `sigma30` es inválida. No se añade equal-weight.
 **Control negativo aleatorizado:** permutación circular de bloques de 30 días de cada trayectoria target; seed = primeros 64 bits de `SHA-256("G2-CRYPTO-PERP-MVP|O-10|<symbol>|v0.2")`; no se exploran seeds.
 **Factores cripto, si se usan:** no se usan en v1.0; requieren otra versión y provenance point-in-time.
 **Reglas de comparabilidad neta de costos/funding:** mismo universo, cronología, disponibilidad y escenarios; cada benchmark paga solo sus transacciones/funding efectivos y reporta exposición/turnover.
@@ -108,13 +110,31 @@ Toda selección de las secciones 3–13 está marcada `PROPUESTA_PENDING_HUMAN_R
 ## 9. Métricas, objetivo y criterios — O-11
 
 **Función objetivo:** media aritmética de retornos simples netos de portafolio en bloques no solapados de 30 días, exceso frente a FLAT, escenario base.
-**Métricas primarias:** media neta 30d, intervalo percentil 95 % y `delta=b`; media adversa como requisito conjunto.
-**Criterio primario de continuar/rechazar:** validation apta para solicitar G6 y test positivo solo si límite inferior 95 % base `>0`, media base `>=delta` y media adversa `>0`; negativo si límite superior 95 % base `<=0` o media adversa `<=0`; otro caso inconcluso. Stress no mejora clasificación.
+**Métricas primarias:** media observada de retornos simples netos 30d, intervalo percentil 95 %, `media(delta_k)` y media adversa como requisito conjunto.
+**Criterio primario de continuar/rechazar:** POSITIVO solo si límite inferior 95 % base `>0`, media base observada `>=media(delta_k)` y media adversa `>0`; NEGATIVO solo si límite superior 95 % base `<=0`; cualquier otro caso es INCONCLUSO. El escenario adverso puede impedir POSITIVO, pero por sí solo no convierte base positiva en NEGATIVO. Stress es diagnóstico y nunca mejora clasificación.
 **Métricas secundarias:** bruto/neto, atribución de fees/shortfall/funding, retorno acumulado, volatilidad, Sharpe, Sortino, Calmar, máximo drawdown, tiempo bajo agua, ES, turnover, exposición, estados/duración, activo, subperiodo y daily.
 **Restricciones de drawdown/riesgo:** no se fija umbral numérico antes de O-15/O-16; drawdown/ES se reportan y una limitación pendiente queda explícita.
-**Intervalo de incertidumbre y estimador:** moving-block bootstrap sobre retornos 4h netos, bloque 180 barras, 10 000 réplicas, seed derivada de `SHA-256("G2-CRYPTO-PERP-MVP|O-11|v0.2")`, percentiles 2.5/97.5; implementación debe superar oracle/sensibilidad antes de G5.
-**Umbral de aceptación:** las tres condiciones positivas simultáneas y al menos 12 bloques completos.
-**Umbral de rechazo:** límite superior base `<=0` o media adversa `<=0`.
+**Intervalo de incertidumbre y estimador:** moving-block bootstrap sobre la serie cronológica de retornos simples netos 4h; el contrato estructural siguiente es obligatorio y debe superar oracle/sensibilidad antes de G5.
+
+`BOOTSTRAP_INPUT: CHRONOLOGICAL_NET_SIMPLE_RETURNS_4H`
+`BOOTSTRAP_RESAMPLE_BLOCK_LENGTH: 180`
+`BOOTSTRAP_RESAMPLE: CONTIGUOUS_BLOCKS_WITH_REPLACEMENT`
+`BOOTSTRAP_OUTPUT_LENGTH: ORIGINAL_EVALUATED_LENGTH`
+`BOOTSTRAP_TRUNCATE_TO_ORIGINAL_LENGTH: true`
+`BOOTSTRAP_30D_RETURN: GEOMETRIC_COMPOSITION_OF_180_CONSECUTIVE_4H_RETURNS`
+`BOOTSTRAP_30D_FORMULA: RSTAR_K=PRODUCT_J_1_180(1+RSTAR_4H_J)-1`
+`BOOTSTRAP_ESTIMAND: ARITHMETIC_MEAN_OF_NONOVERLAPPING_30D_SIMPLE_RETURNS`
+`BOOTSTRAP_FORBID_DIRECT_4H_MEAN: true`
+`BOOTSTRAP_REPLICATIONS: 10000`
+`BOOTSTRAP_PERCENTILES: 2.5,97.5`
+`BOOTSTRAP_SEED: SHA-256("G2-CRYPTO-PERP-MVP|O-11|v0.2")_FIRST_64_BITS`
+`BOOTSTRAP_MIN_COMPLETE_30D_BLOCKS: 12`
+`ECONOMIC_RELEVANCE_COMPARISON: OBSERVED_MEAN_30D_GTE_MEAN_DELTA_K`
+
+En cada réplica se muestrean bloques contiguos de 180 con reemplazo hasta alcanzar al menos `N`, se concatena, se trunca exactamente a `N`, se agrupa desde el inicio en conjuntos consecutivos no solapados de 180, se compone geométricamente cada grupo y se calcula la media aritmética de esos retornos 30d; solo se descarta una cola final incompleta. Los percentiles 2.5/97.5 de 10 000 medias forman el intervalo. Está prohibido aplicar la media directamente a retornos 4h.
+**Umbral de aceptación:** las tres condiciones POSITIVO simultáneas y al menos 12 bloques completos evaluables.
+**Umbral de rechazo:** únicamente límite superior 95 % base `<=0`.
+**Regla de inconclusión:** cualquier otro caso, incluido base positiva pero media base `<media(delta_k)`, media adversa `<=0`, menos de 12 bloques o insuficiencia de datos/costos/bootstrap/provenance.
 **Tratamiento de multiplicidad (DSR/PBO u otro):** `NOT_APPLICABLE_N=1` para DSR/PBO/SPA como gate; se conserva `N=1` auditado. Si N aumenta, nueva versión recalcula aplicabilidad antes de resultados.
 
 ## 10. Particiones temporales y test bloqueado — O-12
@@ -143,7 +163,8 @@ Toda selección de las secciones 3–13 está marcada `PROPUESTA_PENDING_HUMAN_R
 
 ## 12. Costos y escenarios — O-14
 
-**Comisiones maker/taker point-in-time:** solo taker oficial vigente al fill; tier documentado o mayor tasa no-VIP aplicable si no puede acreditarse. Maker/rebate no se supone.
+**Comisiones maker/taker point-in-time:** prioridad absoluta a taker oficial vigente al fill. Si no puede verificarse una tarifa histórica, usar solo la mayor taker no-VIP oficialmente documentada entre todos los snapshots verificables del mismo venue y producto; nunca mezclar Binance/OKX, usar maker/rebates ni inferir una tasa inferior.
+**Fallback conservador de tarifa:** cada fill se etiqueta `CONSERVATIVE_FEE_BACKFILL` y conserva URL, fecha de consulta, hash y justificación. Se reportan por separado proporción de fills y turnover afectados. Si el fallback supera 20 % del turnover total del tramo evaluado, el resultado del tramo es INCONCLUSO. El fallback no puede mejorar resultados ni ser feature. Ausencia total de documentación oficial verificable invalida el resultado neto.
 **Funding por timestamp y signo:** settlement real por símbolo/notional/signo en su schedule versionado; no interpolación; estimate/premium separados y nunca señal.
 **Spread/slippage compatibles con datos 4h/daily:** implementation shortfall one-way agregado contra mid del primer instante ejecutable, calibrado en development con muestra pública L1/trades por símbolo, bucket UTC 4h y participación; no se suma además spread/slippage duplicado.
 **Impacto de mercado y umbral de materialidad:** no se presume cero; cubierto solo dentro del bucket calibrado y con participación `<=1` punto base de mediana diaria quote-volume. Fuera de bucket/sin muestra: capacidad y P&L neto inválidos. No se exige L2.
@@ -153,7 +174,7 @@ Toda selección de las secciones 3–13 está marcada `PROPUESTA_PENDING_HUMAN_R
 **Escenario adverso:** fee taker + receipts funding=0, pagos=max(observado, percentil 90 pagador development) + percentil 90 shortfall.
 **Escenario de estrés:** fee taker + receipts funding=0, pagos=max(observado, percentil 99 pagador development) + peor shortfall development.
 **Fecha y fuentes oficiales:** snapshot URL/as-of/observed-at/hash/venue/símbolo/tier por versión; valores se materializan sin observar resultados y se congelan por bloque de 30 días usando solo información previa ya liberada por el embargo.
-**Banda y relevancia:** `b=delta` es fee taker ida+vuelta más shortfall adverso ida+vuelta; funding queda fuera de la señal/banda pero dentro del P&L.
+**Banda y relevancia:** `b(i,t)=fee_taker_round_trip(i,t)+shortfall_adverse_round_trip(i,t)` por símbolo/decisión, sin funding. `delta_k=max_{i in E(t_k)} b(i,t_k)` al inicio del bloque y con calibración previa congelada. `delta_k` no se resta: solo compara relevancia; funding y todos los costos efectivos permanecen descontados por separado en P&L.
 
 ## 13. Robustez y controles adversariales
 
@@ -163,7 +184,7 @@ Toda selección de las secciones 3–13 está marcada `PROPUESTA_PENDING_HUMAN_R
 **Controles de universo point-in-time:** listing/delisting, warm-up, 99 %, mapping de fallback, faltantes y mutación de retornos/volumen futuros.
 **Control negativo y semillas:** permutación O-10 y seed determinista única; no seed shopping.
 **Protocolo de cambios materiales:** registrar, detener y preparar v2/ADR antes de otro resultado; nunca editar artifacts frozen.
-**Criterios de invalidez del experimento:** gate no autorizado, provenance/hash/schema fallido, costo/funding crítico ausente, fill fuera de capacidad, test abierto antes de G6 o cambio material no ratificado. Menos de 12 bloques no se disfraza como invalidez: obliga a clasificar el resultado como inconcluso.
+**Criterios de invalidez del experimento:** gate no autorizado, provenance/hash/schema fallido, ausencia total de documentación oficial de tarifas, costo/funding crítico ausente, fill fuera de capacidad, test abierto antes de G6 o cambio material no ratificado. Menos de 12 bloques o backfill sobre 20 % del turnover obliga a INCONCLUSO, no a NEGATIVO.
 
 ## 14. Congelación, versionado y SHA-256
 

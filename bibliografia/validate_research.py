@@ -1132,6 +1132,70 @@ def check_post_g1_language(results: Results, tracked: set[str]) -> None:
         results.check(decision in state and decision in brief, f"G2 blocker missing from current state/readiness: {decision}")
 
 
+def validate_g2_protocol_contract(packet: str, template: str) -> list[str]:
+    """Reject ambiguous or incompatible variants of the proposed G2 metric/cost contract."""
+    errors: list[str] = []
+    required_template = (
+        "**Versión:** 0.3-draft",
+        "`b(i,t)=fee_taker_round_trip(i,t)+shortfall_adverse_round_trip(i,t)`",
+        "`delta_k=max_{i in E(t_k)} b(i,t_k)`",
+        "para cada bloque `k`, `t_k` es el primer `decision_time`",
+        "El bloque no es evaluable",
+        "`delta_k` no se resta",
+        "mismo universo, reloj, `sigma30`, ponderación inversa a volatilidad, normalización bruta, costos y elegibilidad",
+        "`BOOTSTRAP_INPUT: CHRONOLOGICAL_NET_SIMPLE_RETURNS_4H`",
+        "`BOOTSTRAP_RESAMPLE_BLOCK_LENGTH: 180`",
+        "`BOOTSTRAP_RESAMPLE: CONTIGUOUS_BLOCKS_WITH_REPLACEMENT`",
+        "`BOOTSTRAP_OUTPUT_LENGTH: ORIGINAL_EVALUATED_LENGTH`",
+        "`BOOTSTRAP_TRUNCATE_TO_ORIGINAL_LENGTH: true`",
+        "`BOOTSTRAP_30D_RETURN: GEOMETRIC_COMPOSITION_OF_180_CONSECUTIVE_4H_RETURNS`",
+        "`BOOTSTRAP_30D_FORMULA: RSTAR_K=PRODUCT_J_1_180(1+RSTAR_4H_J)-1`",
+        "`BOOTSTRAP_ESTIMAND: ARITHMETIC_MEAN_OF_NONOVERLAPPING_30D_SIMPLE_RETURNS`",
+        "`BOOTSTRAP_FORBID_DIRECT_4H_MEAN: true`",
+        "`BOOTSTRAP_REPLICATIONS: 10000`",
+        "`BOOTSTRAP_PERCENTILES: 2.5,97.5`",
+        "`BOOTSTRAP_SEED: SHA-256(\"G2-CRYPTO-PERP-MVP|O-11|v0.2\")_FIRST_64_BITS`",
+        "`BOOTSTRAP_MIN_COMPLETE_30D_BLOCKS: 12`",
+        "`ECONOMIC_RELEVANCE_COMPARISON: OBSERVED_MEAN_30D_GTE_MEAN_DELTA_K`",
+        "**Umbral de rechazo:** únicamente límite superior 95 % base `<=0`.",
+        "`CONSERVATIVE_FEE_BACKFILL`",
+        "supera 20 % del turnover total del tramo evaluado",
+        "proporción de fills y turnover afectados",
+        "Ausencia total de documentación oficial verificable invalida el resultado neto",
+    )
+    required_packet = (
+        "`b(i,t)=fee_taker_round_trip(i,t)+shortfall_adverse_round_trip(i,t)`",
+        "`delta_k=max_{i in E(t_k)} b(i,t_k)`",
+        "su única diferencia es retirar `b(i,t)`",
+        "composición geométrica `R*_k=product_{j=1}^{180}(1+r*_{180(k-1)+j})-1`",
+        "Está prohibido promediar directamente retornos 4h",
+        "**NEGATIVO** exige límite superior 95 % base `<=0`",
+        "por sí solo no convierte evidencia base positiva en NEGATIVO",
+        "`CONSERVATIVE_FEE_BACKFILL`",
+        "No se mezclan schedules Binance/OKX",
+        "versión 0.3-draft",
+    )
+    for marker in required_template:
+        if marker not in template:
+            errors.append(f"template missing metric/cost marker: {marker}")
+    for marker in required_packet:
+        if marker not in packet:
+            errors.append(f"packet missing metric/cost marker: {marker}")
+
+    combined = f"{packet}\n{template}"
+    for obsolete in (
+        "`delta=b`",
+        "`b=delta`",
+        "`delta` es `b`",
+        "media base `>=delta`",
+        "pesos iguales entre estados activos",
+        "pesos iguales entre activos activos",
+    ):
+        if obsolete in combined:
+            errors.append(f"obsolete/ambiguous G2 protocol remains: {obsolete}")
+    return errors
+
+
 def check_preregistration(results: Results, tracked: set[str]) -> None:
     status_rel = "docs/gates/g2/G2_PREREGISTRATION_STATUS.json"
     template_rel = "docs/gates/g2/G2_PREREGISTRATION_TEMPLATE.md"
@@ -1185,6 +1249,9 @@ def check_preregistration(results: Results, tracked: set[str]) -> None:
 
     if (ROOT / template_rel).is_file():
         template = read_text(ROOT / template_rel)
+        version = status.get("preregistration_version")
+        if isinstance(version, str):
+            results.check(f"**Versión:** {version}" in template, "G2 template/status version mismatch")
         results.check("PREREGISTRATION_STATE: DRAFT_UNRATIFIED" in template if not ratified else True, "draft template marker missing")
         results.check("RESULTS_PRESENT: false" in template, "template must explicitly state no results")
         results.check("G3_BLOCKED: true" in template, "editable template must keep G3 blocked")
@@ -1225,6 +1292,9 @@ def check_preregistration(results: Results, tracked: set[str]) -> None:
 
     if (ROOT / packet_rel).is_file():
         packet = read_text(ROOT / packet_rel)
+        version = status.get("preregistration_version")
+        if isinstance(version, str):
+            results.check(f"versión {version}" in packet, "G2 packet/status version mismatch")
         for decision in G2_UNRESOLVED:
             results.check(f"## {decision} —" in packet, f"decision packet missing section {decision}")
             match = re.search(rf"(?ms)^## {decision} —.*?(?=^## |\Z)", packet)
@@ -1237,6 +1307,10 @@ def check_preregistration(results: Results, tracked: set[str]) -> None:
                 ):
                     results.check(label in match.group(0), f"{decision} decision packet missing {label}")
         results.check(packet.count("PENDING_HUMAN_RATIFICATION") >= len(G2_UNRESOLVED), "decision packet may imply premature resolution")
+        if (ROOT / template_rel).is_file():
+            template = read_text(ROOT / template_rel)
+            for message in validate_g2_protocol_contract(packet, template):
+                results.failures.append(f"G2 protocol: {message}")
 
     if (ROOT / evidence_rel).is_file():
         evidence = read_text(ROOT / evidence_rel)

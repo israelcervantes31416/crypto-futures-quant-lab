@@ -130,6 +130,7 @@ class GateAndSkillTests(unittest.TestCase):
     def test_current_g2_remains_unratified_and_blocked(self) -> None:
         state = json.loads((ROOT / "docs" / "gates" / "g2" / "G2_PREREGISTRATION_STATUS.json").read_text(encoding="utf-8"))
         self.assertEqual(state["status"], "G2_READY_FOR_HUMAN_RATIFICATION")
+        self.assertEqual(state["preregistration_version"], "0.3-draft")
         self.assertIs(state["ratified"], False)
         self.assertIs(state["frozen"], False)
         self.assertIs(state["g3_transition_authorized"], False)
@@ -140,6 +141,34 @@ class GateAndSkillTests(unittest.TestCase):
         state = json.loads((ROOT / "docs" / "gates" / "g2" / "G2_PREREGISTRATION_STATUS.json").read_text(encoding="utf-8"))
         state["frozen"] = True
         self.assertTrue(validator.validate_preregistration_state(state))
+
+    def test_g2_metric_and_cost_contract_is_complete(self) -> None:
+        packet = (ROOT / "docs" / "gates" / "g2" / "G2_DECISION_PACKET.md").read_text(encoding="utf-8")
+        template = (ROOT / "docs" / "gates" / "g2" / "G2_PREREGISTRATION_TEMPLATE.md").read_text(encoding="utf-8")
+        self.assertEqual(validator.validate_g2_protocol_contract(packet, template), [])
+
+    def test_g2_incompatible_metric_variants_are_rejected(self) -> None:
+        packet = (ROOT / "docs" / "gates" / "g2" / "G2_DECISION_PACKET.md").read_text(encoding="utf-8")
+        template = (ROOT / "docs" / "gates" / "g2" / "G2_PREREGISTRATION_TEMPLATE.md").read_text(encoding="utf-8")
+        mutations = {
+            "bootstrap block": template.replace(
+                "`BOOTSTRAP_RESAMPLE_BLOCK_LENGTH: 180`",
+                "`BOOTSTRAP_RESAMPLE_BLOCK_LENGTH: 179`",
+            ),
+            "benchmark weighting": template.replace(
+                "mismo universo, reloj, `sigma30`, ponderación inversa a volatilidad, normalización bruta, costos y elegibilidad",
+                "mismo universo y reloj, pero ponderación equal-weight",
+            ),
+            "negative classification": template.replace(
+                "**Umbral de rechazo:** únicamente límite superior 95 % base `<=0`.",
+                "**Umbral de rechazo:** límite superior base `<=0` o media adversa `<=0`.",
+            ),
+            "fee fallback": template.replace("`CONSERVATIVE_FEE_BACKFILL`", "`GENERIC_FEE_BACKFILL`"),
+        }
+        for name, altered in mutations.items():
+            with self.subTest(name=name):
+                self.assertNotEqual(altered, template)
+                self.assertTrue(validator.validate_g2_protocol_contract(packet, altered))
 
     def test_altered_g1_decision_is_rejected(self) -> None:
         current = (ROOT / "docs" / "core" / "DECISIONS.md").read_text(encoding="utf-8")
