@@ -3,14 +3,14 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** registro único de preguntas O-xx, autoridad y evidencia requerida
 **Autoridad:** usuario; los agentes no resuelven filas abiertas
-**Última revisión:** 2026-07-14
+**Última revisión:** 2026-07-15
 **Sustituye:** `04_OPEN_DECISIONS.md`
 **No contiene:** desarrollo completo de alternativas ni decisiones D-xx
 
-**Versión:** G2 cerrado/ratificado/frozen — G3 autorizado read-only — 2026-07-14
+**Versión:** G2 cerrado/ratificado/frozen — G3 cerrado — G4 bloqueado — 2026-07-15
 **Autoridad final:** usuario, como matemático aplicado.
 **Regla:** no se contestan por defecto ni mediante parámetros heredados. Las resueltas conservan su ID como historia y remiten al ADR que las registra.
-**Estado de transición:** **G2_CLOSED_G3_AUTHORIZED** — O-06…O-08 y O-10…O-14 fueron resueltas y congeladas; G3 está autorizado solo para datos read-only.
+**Estado de transición:** **G3_CLOSED_G4_BLOCKED** — O-06…O-08 y O-10…O-14 fueron resueltas y congeladas; G3 cerró sin autorizar G4.
 
 ## Resueltas
 
@@ -64,4 +64,4 @@
 
 ## Secuencia recomendada
 
-O-06/O-07/O-08/O-10…O-14 fueron ratificadas y el protocolo v1.0 quedó congelado con hash externo verificado. Una autorización humana posterior y separada habilitó G3 solo para datos read-only. O-15…O-17 se ratifican en G4+ antes de su uso; G3 no inventa sus valores.
+O-06/O-07/O-08/O-10…O-14 fueron ratificadas y el protocolo v1.0 quedó congelado con hash externo verificado. G3 cerró tras adquisición read-only y auditoría final. O-15…O-17 se ratifican en G4+ antes de su uso; G4 permanece bloqueado y G3 no inventó sus valores.

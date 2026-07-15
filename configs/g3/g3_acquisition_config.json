@@ -1,0 +1,22 @@
+{
+  "schema": "g3.acquisition_config.v1",
+  "active_venue": "binance_usdm",
+  "symbols": ["BTCUSDT", "ETHUSDT"],
+  "intervals": ["4h", "1d"],
+  "data_root": "data",
+  "publication_latency_ms": 120000,
+  "http_min_interval_ms": 350,
+  "http_timeout_s": 30,
+  "http_max_retries": 5,
+  "max_response_bytes": 67108864,
+  "l1_sample_policy": {
+    "book_ticker_samples": 12,
+    "agg_trades_limit": 1000,
+    "rationale": "muestra reproducible fija para validar esquema/provenance; elegida sin observar retornos"
+  },
+  "notes": [
+    "Sin secretos. Solo endpoints publicos read-only de fuentes oficiales.",
+    "Un venue activo por corrida (D-21). OKX solo evidencia de mapping salvo fallback formal.",
+    "publication_latency_ms es supuesto operativo conservador para available_time; documentado en DATA_CONTRACT."
+  ]
+}
