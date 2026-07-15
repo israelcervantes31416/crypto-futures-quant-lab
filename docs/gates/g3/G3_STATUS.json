@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "gate": "G3",
+  "status": "G3_READY_FOR_FINAL_AUDIT",
+  "scope": "data-foundation-readonly-acquisition",
+  "authorized_by": "docs/gates/g2/authorizations/G3_AUTHORIZATION_2026-07-15.md",
+  "baseline_commit": "48e560c3eee37174c5031469de96e305ccdd3ca8",
+  "frozen_g2_hash": "4164934b91fa0bd42ba8b1d7698cdd34b6f746b4c1aaece6e52c4ad6e5c1db3b",
+  "active_venue": "binance_usdm",
+  "fallback_venue": "okx_swap",
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT"
+  ],
+  "intervals": [
+    "4h",
+    "1d"
+  ],
+  "data_cutoff_utc": "2026-07-15T16:00:00Z",
+  "acquisition_run_id": "g3run-2026-07-15-376ec39840",
+  "results_present": false,
+  "backtests_authorized": false,
+  "signals_authorized": false,
+  "test_final_locked": true,
+  "testnet_authorized": false,
+  "live_authorized": false,
+  "real_money_authorized": false,
+  "next_allowed_gate": null,
+  "notes": [
+    "G3 no puede cerrarse por autoridad del agente: exige auditoria final independiente y acto humano.",
+    "Los datos reales son local-only e ignorados por Git; el repo versiona codigo, fixtures, manifests resumidos y reportes.",
+    "Adquisicion COMPLETED: 344 snapshots raw verificados, 12 artefactos normalizados, calidad y lineage OK; reportes en docs/gates/g3/reports/."
+  ],
+  "acquisition_logical_summary_hash": "e128b8b9968d73b3d689fea4b026b761fcdadc3f608ca492731a6bd5dfa0f2fe",
+  "ready_declared_at": "2026-07-15"
+}
