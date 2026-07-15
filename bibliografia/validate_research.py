@@ -12,6 +12,7 @@ import hashlib
 import json
 import re
 import subprocess
+import sys
 from collections import Counter
 from datetime import datetime
 from pathlib import Path, PurePosixPath
@@ -72,6 +73,33 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_g3_acquire_offline.py",
     "tests/test_g3_gate_guards.py",
     "tests/test_g3_net_optin.py",
+    # G4 (autorización USER 2026-07-15): simulación mecánica sintética, sin G5.
+    "g4sim/__init__.py",
+    "g4sim/types.py",
+    "g4sim/clock.py",
+    "g4sim/events.py",
+    "g4sim/gatekeeper.py",
+    "g4sim/sizing.py",
+    "g4sim/allocation.py",
+    "g4sim/risk.py",
+    "g4sim/costs.py",
+    "g4sim/funding.py",
+    "g4sim/margin.py",
+    "g4sim/liquidation.py",
+    "g4sim/execution.py",
+    "g4sim/positions.py",
+    "g4sim/ledger.py",
+    "g4sim/registry.py",
+    "g4sim/artifacts.py",
+    "g4sim/engine.py",
+    "g4sim/fixtures.py",
+    "g4sim/cli.py",
+    "tests/g4_oracles.py",
+    "tests/test_g4_core.py",
+    "tests/test_g4_accounting.py",
+    "tests/test_g4_risk_execution.py",
+    "tests/test_g4_registry_artifacts.py",
+    "tests/test_g4_gate_guards.py",
 }
 
 # Hosts públicos read-only autorizados por G3 SOLO dentro de g3data/ y sus tests.
@@ -1084,7 +1112,7 @@ def check_structure_and_decisions(results: Results, tracked: set[str]) -> tuple[
         "Consecuencias", "Riesgos", "Condición de reversión", "Impacto arquitectónico",
         "Pruebas necesarias", "Ratificación requerida",
     ]
-    results.check(len(blocks) == 30, f"expected 30 ADR, found {len(blocks)}")
+    results.check(len(blocks) == 33, f"expected 33 ADR, found {len(blocks)}")
     for block in blocks:
         match = re.search(r"D-\d+", block)
         decision = match.group(0) if match else "unknown ADR"
@@ -1116,7 +1144,7 @@ def check_structure_and_decisions(results: Results, tracked: set[str]) -> tuple[
     results.check(len(rows) == 20, f"expected 20 open-decision rows, found {len(rows)}")
     results.check(len(set(rows)) == len(rows), "duplicate open decision IDs")
     resolved = len(re.findall(r"(?m)^\|\s*O-\d+\s*\|[^|]*\|\s*RESUELTA", open_doc))
-    results.check(resolved == 17, f"expected 17 resolved decisions, found {resolved}")
+    results.check(resolved == 20, f"expected 20 resolved decisions, found {resolved}")
     return len(blocks), len(rows), resolved
 
 
@@ -1226,8 +1254,24 @@ def check_post_g1_language(results: Results, tracked: set[str]) -> None:
     ):
         results.check(isinstance(state_name, str) and state_name in text, f"current G2 state marker missing from {rel}")
     if g2_status.get("g3_transition_authorized") is True:
-        results.check("G3 autorizado" in readme, "README must mark controlled G3 authorization")
-        results.check(bool(re.search(r"G4.{0,40}BLOQUEADO", state, flags=re.IGNORECASE)), "current state must keep G4 blocked")
+        results.check(bool(re.search(r"G3.{0,60}(CERRADO|autorizado)", readme,
+                                     flags=re.IGNORECASE)),
+                      "README must state controlled G3 authorization/closure")
+        try:
+            g4_status = json.loads(read_text(ROOT / "docs/gates/g4/G4_STATUS.json"))
+        except (OSError, UnicodeError, json.JSONDecodeError):
+            g4_status = {}
+        if g4_status.get("g4_authorized") is True:
+            results.check(bool(re.search(r"G4.{0,80}(AUTORIZADO|CERRADO|AUDITORÍA)",
+                                         state, flags=re.IGNORECASE)),
+                          "current state must state authorized/closed G4")
+            results.check(bool(re.search(r"G5.{0,40}BLOQUEADO", state,
+                                         flags=re.IGNORECASE)),
+                          "current state must keep G5 blocked")
+        else:
+            results.check(bool(re.search(r"G4.{0,40}BLOQUEADO", state,
+                                         flags=re.IGNORECASE)),
+                          "current state must keep G4 blocked")
     else:
         results.check("G3 permanece bloqueado" in readme, "README must keep G3 blocked before separate authorization")
     for rel, text in (("AGENTS.md", agents), ("docs/core/CURRENT_STATE.md", state)):
@@ -1240,6 +1284,8 @@ def check_post_g1_language(results: Results, tracked: set[str]) -> None:
     decisions = read_text(ROOT / "docs" / "core" / "DECISIONS.md")
     for number in range(23, 31):
         results.check(f"## D-{number}" in decisions, f"ratified G2 ADR missing: D-{number}")
+    for number in range(31, 34):
+        results.check(f"## D-{number}" in decisions, f"ratified G4 ADR missing: D-{number}")
 
 
 def validate_g2_protocol_contract(packet: str, template: str) -> list[str]:
@@ -1556,6 +1602,140 @@ def check_g3_gate(results: Results, tracked: set[str]) -> None:
                   "G3_STATUS must pin the frozen G2 hash")
 
 
+G4_ALLOWED_STATUSES = {"G4_IN_PROGRESS_G5_BLOCKED", "G4_READY_FOR_FINAL_AUDIT",
+                       "G4_CLOSED_G5_BLOCKED"}
+G4_SURFACE_REQUIRED = (
+    "docs/gates/g4/README.md",
+    "docs/gates/g4/G4_IMPLEMENTATION_CONTRACT.md",
+    "docs/gates/g4/G4_RISK_DECISION_PACKET.md",
+    "docs/gates/g4/G4_FIXTURES_CATALOG.md",
+    "docs/gates/g4/G4_VALIDATION_REPORT.md",
+    "docs/gates/g4/G4_LIMITATIONS.md",
+)
+
+
+def check_g4_gate(results: Results, tracked: set[str]) -> None:
+    """G4: USER authorization, hashed profile, exact coverage and G5 boundary."""
+    status_rel = "docs/gates/g4/G4_STATUS.json"
+    status_path = ROOT / status_rel
+    if not status_path.is_file():
+        results.check(not any(rel.startswith("g4sim/") for rel in tracked),
+                      "G4 code exists without G4_STATUS.json")
+        return
+    try:
+        status = json.loads(read_text(status_path))
+    except json.JSONDecodeError as exc:
+        results.failures.append(f"G4_STATUS.json invalid JSON: {exc}")
+        return
+    results.check(status_rel in tracked, "G4_STATUS.json must be tracked")
+    results.check(status.get("status") in G4_ALLOWED_STATUSES,
+                  f"G4 status not allowed: {status.get('status')}")
+    results.check(status.get("g4_authorized") is True,
+                  "G4 must retain explicit human authorization")
+    results.check(status.get("authorization_authority") == "USER",
+                  "G4 authorization authority must be USER")
+    results.check(status.get("frozen_g2_hash") ==
+                  "4164934b91fa0bd42ba8b1d7698cdd34b6f746b4c1aaece6e52c4ad6e5c1db3b",
+                  "G4_STATUS must pin frozen G2 hash")
+    results.check(status.get("g3_status") == "G3_CLOSED_G4_BLOCKED",
+                  "G4 must pin the closed historical G3 status")
+    results.check(status.get("decision_ids") == ["D-31", "D-32", "D-33"],
+                  "G4 decision IDs must be D-31/D-32/D-33")
+    for flag in ("g5_authorized", "real_market_execution", "selection_trial_executed",
+                 "signals_evaluated", "backtest_market_results_present", "validation_open",
+                 "testnet_authorized", "live_authorized", "real_money_authorized"):
+        results.check(status.get(flag) is False, f"G4 invariant must be false: {flag}")
+    results.check(status.get("test_final_locked") is True,
+                  "G4 invariant: test_final_locked=true")
+    results.check(status.get("next_allowed_gate") is None,
+                  "G4 must not authorize a next gate")
+
+    authorization_rel = status.get("authorized_by")
+    results.check(isinstance(authorization_rel, str) and authorization_rel in tracked
+                  and (ROOT / authorization_rel).is_file(),
+                  "G4 authorization record must be tracked")
+    if isinstance(authorization_rel, str) and (ROOT / authorization_rel).is_file():
+        auth_text = read_text(ROOT / authorization_rel)
+        results.check("**Autoridad:** USER" in auth_text,
+                      "G4 authorization record must name USER authority")
+        for marker in ("G5", "datos reales", "validation", "test final", "testnet", "live"):
+            results.check(marker.casefold() in auth_text.casefold(),
+                          f"G4 authorization record missing prohibition: {marker}")
+
+    for path_key, hash_key in (("profile_path", "profile_sha256"),
+                               ("requirement_test_map_path",
+                                "requirement_test_map_sha256")):
+        rel = status.get(path_key)
+        expected_hash = status.get(hash_key)
+        results.check(isinstance(rel, str) and rel in tracked and (ROOT / rel).is_file(),
+                      f"G4 {path_key} missing/untracked")
+        if isinstance(rel, str) and (ROOT / rel).is_file():
+            results.check(isinstance(expected_hash, str)
+                          and digest(ROOT / rel).casefold() == expected_hash.casefold(),
+                          f"G4 {path_key} SHA-256 mismatch")
+
+    coverage_rel = status.get("requirement_test_map_path")
+    if isinstance(coverage_rel, str) and (ROOT / coverage_rel).is_file():
+        try:
+            coverage = json.loads(read_text(ROOT / coverage_rel))
+        except json.JSONDecodeError as exc:
+            results.failures.append(f"G4 requirement map invalid JSON: {exc}")
+        else:
+            required = ({f"SA-{n:03d}" for n in range(1, 9)}
+                        | {f"DATA-{n:03d}" for n in range(1, 11)}
+                        | {f"BT-{n:03d}" for n in range(1, 13)}
+                        | {f"CF-{n:03d}" for n in range(1, 10)}
+                        | {f"RP-{n:03d}" for n in range(1, 11)}
+                        | {f"TS-{n:03d}" for n in range(1, 6)})
+            mapping = coverage.get("requirements", {})
+            results.check(isinstance(mapping, dict) and set(mapping) == required,
+                          "G4 requirement map must contain the exact 55 applicable IDs")
+            results.check(isinstance(mapping, dict)
+                          and all(isinstance(value, list) and value for value in mapping.values()),
+                          "G4 requirement map contains an empty/non-list test mapping")
+
+    for rel in G4_SURFACE_REQUIRED:
+        results.check(rel in tracked and (ROOT / rel).is_file(),
+                      f"missing G4 surface doc: {rel}")
+    results.check("g4sim/engine.py" in tracked and "g4sim/gatekeeper.py" in tracked,
+                  "G4 mechanical engine/gatekeeper missing")
+    results.check("tests/test_g4_gate_guards.py" in tracked,
+                  "G4 gate/security tests missing")
+    try:
+        catalog_process = subprocess.run(
+            [sys.executable, "-c",
+             "import json; from g4sim.fixtures import verify_catalog; "
+             "print(json.dumps(verify_catalog(), sort_keys=True))"],
+            cwd=ROOT, check=True, capture_output=True, text=True,
+        )
+        catalog = json.loads(catalog_process.stdout)
+    except (OSError, subprocess.CalledProcessError, json.JSONDecodeError) as exc:
+        results.failures.append(f"G4 fixture catalog validation failed: {exc}")
+    else:
+        results.check(catalog.get("fixtures") == 60 and catalog.get("golden") == 12,
+                      "G4 fixture catalog must contain 60 fixtures and 12 golden")
+        results.check(catalog.get("catalog_hash") ==
+                      status.get("fixture_catalog_logical_hash"),
+                      "G4 fixture catalog logical hash mismatch")
+
+    if status.get("status") in {"G4_READY_FOR_FINAL_AUDIT", "G4_CLOSED_G5_BLOCKED"}:
+        results.check(status.get("g4_implemented") is True,
+                      "ready/closed G4 must set g4_implemented=true")
+    if status.get("status") == "G4_CLOSED_G5_BLOCKED":
+        results.check(status.get("g4_final_audit_passed") is True,
+                      "closed G4 must set g4_final_audit_passed=true")
+        results.check(status.get("g4_closed") is True,
+                      "closed G4 must set g4_closed=true")
+        closure_rel = status.get("closure_record_path")
+        results.check(isinstance(closure_rel, str) and closure_rel in tracked
+                      and (ROOT / closure_rel).is_file(),
+                      "closed G4 must reference a tracked closure record")
+        if isinstance(closure_rel, str) and (ROOT / closure_rel).is_file():
+            closure = read_text(ROOT / closure_rel)
+            results.check("**Autoridad:** USER" in closure and "G5" in closure,
+                          "G4 closure must preserve USER authority and G5 block")
+
+
 def check_security_and_tracked_files(results: Results, tracked: set[str]) -> None:
     private = sorted(
         rel for rel in tracked
@@ -1795,6 +1975,7 @@ def main() -> int:
     check_post_g1_language(results, tracked)
     check_preregistration(results, tracked)
     check_g3_gate(results, tracked)
+    check_g4_gate(results, tracked)
     check_security_and_tracked_files(results, tracked)
     if args.mode == "local-full":
         check_local_full(results, downloads)

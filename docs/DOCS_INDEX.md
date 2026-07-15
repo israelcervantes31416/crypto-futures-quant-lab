@@ -24,7 +24,7 @@
 |---|---|---|---|---|---|---|---|
 | `core/PROJECT_CHARTER.md` | propósito/alcance | D-01…D-20 | alcance/éxito | estado fino | resumen ejecutivo | ACTIVE_CANONICAL | 2026-07-14 |
 | `core/CURRENT_STATE.md` | estado operativo único | JSON G2/G3 + ADR + cierre USER | gate/acción actual | teoría | estados/handoffs | ACTIVE_CANONICAL | 2026-07-15 |
-| `core/DECISIONS.md` | ADR D-01…D-30 | usuario/tag G1/registro G2 | cambio normativo | O-xx completas | 02_DECISIONS | ACTIVE_CANONICAL | 2026-07-14 |
+| `core/DECISIONS.md` | ADR D-01…D-33 | usuario/tag G1/registros G2/G4 | cambio normativo | O-xx completas | 02_DECISIONS | ACTIVE_CANONICAL | 2026-07-15 |
 | `core/OPEN_DECISIONS.md` | registro O-xx | usuario | bloqueos/autoridad | propuestas completas | 04_OPEN_DECISIONS | ACTIVE_CANONICAL | 2026-07-14 |
 | `core/ROADMAP.md` | gates G0–G10 | ADR/usuario | secuencia | calendario comprometido | roadmap v1.2 | ACTIVE_CANONICAL | 2026-07-14 |
 | `theory/DOMAIN_MODEL.md` | mecánica de perpetuos | fuentes+D-20…22 | datos/backtest/riesgo | fees permanentes | dossier/due diligence | ACTIVE_CANONICAL | 2026-07-14 |
@@ -32,9 +32,9 @@
 | `theory/EVIDENCE_MAP.md` | fuente→requisito/prueba | ledger/notas | justificar afirmación | bibliografía completa | 05_TRACEABILITY | ACTIVE_CANONICAL | 2026-07-14 |
 | `specs/SYSTEM_ARCHITECTURE.md` | módulos/dependencias | D-03/04/07/12 | diseño futuro | endpoints live | blueprint | ACTIVE_CANONICAL | 2026-07-14 |
 | `specs/DATA_CONTRACT.md` | schema/tiempo/linaje | D-04/21/22 | G3 futuro | descargas | reglas dispersas | ACTIVE_CANONICAL | 2026-07-14 |
-| `specs/BACKTEST_CONTRACT.md` | semántica motor | D-03…07/12 | G4 futuro | implementación/resultados | reglas dispersas | ACTIVE_CANONICAL | 2026-07-14 |
+| `specs/BACKTEST_CONTRACT.md` | semántica motor | D-03…07/12/D-31…33 | G4 | estrategia/resultados de mercado | reglas dispersas | ACTIVE_CANONICAL | 2026-07-15 |
 | `specs/COST_AND_FUNDING_MODEL.md` | fricciones/signos | D-06/20…22/D-30 | costos/backtest | tarifas vigentes | COST_MODEL_SPEC | ACTIVE_CANONICAL | 2026-07-14 |
-| `specs/RISK_POLICY.md` | sizing/límites/pausa | D-02/03/07/20 | riesgo | valores O-15…17 | leverage policy | ACTIVE_CANONICAL | 2026-07-14 |
+| `specs/RISK_POLICY.md` | sizing/límites/pausa | D-02/03/07/20/D-31…33 | riesgo | límites live | leverage policy | ACTIVE_CANONICAL | 2026-07-15 |
 | `specs/TEST_STRATEGY.md` | verificación por gate | requisitos specs | pruebas/review | código de tests | pruebas dispersas | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/README.md` | proceso G2 | state machine | cualquier tarea G2 | freeze/autorización G3 | prereg README | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_READINESS.md` | preparación/límites | evidencia+ledger+D-23…30+actos G2/G3 | trabajo G3 | resultados/G4 | readiness brief | ACTIVE_CANONICAL | 2026-07-14 |
@@ -46,6 +46,14 @@
 | `gates/g3/G3_FIXTURES_CATALOG.md` | 35 casos sintéticos y cobertura de prueba | DATA_CONTRACT/TEST_STRATEGY | pruebas de datos | mercado real | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
 | `gates/g3/G3_STATUS.json` | estado G3 machine-readable | validador check_g3_gate | validar gate | autorización de G4 | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
 | `gates/g3/closures/G3_CLOSURE_2026-07-15.md` | auditoría y cierre humano G3 | USER + evidencia de validación | verificar cierre G3 | autorización de G4 | ninguno | HUMAN_GATE_CLOSURE_RECORD | 2026-07-15 |
+| `gates/g4/README.md` | superficie e índice G4 | autorización USER + D-31…33 | trabajo/auditoría G4 | G5/resultados de mercado | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g4/G4_IMPLEMENTATION_CONTRACT.md` | arquitectura G4 implementada | specs + código/pruebas | backtester mecánico | DirectionModel/G5 | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g4/G4_RISK_DECISION_PACKET.md` | resumen normativo O-15…17 | D-31/D-32/D-33 | riesgo G4 | límites live | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g4/G4_FIXTURES_CATALOG.md` | catálogo 60 fixtures/12 golden | fixtures + oráculos | pruebas G4 | datos reales | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g4/G4_VALIDATION_REPORT.md` | evidencia final G4 | suites/validator/auditoría | verificar cierre | resultados económicos | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g4/G4_LIMITATIONS.md` | fronteras y claims prohibidos | gate USER | interpretar alcance | autorización G5 | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g4/G4_STATUS.json` | estado G4 machine-readable | validador + acto USER | validar gate | narrativa | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g4/closures/G4_CLOSURE_2026-07-15.md` | auditoría y cierre humano G4 | USER + evidencia final | verificar cierre G4 | autorización G5 | ninguno | HUMAN_GATE_CLOSURE_RECORD | 2026-07-15 |
 | `evidence/BINANCE_USDM_AUTHENTICATED_ACCESS_2026-07-13.md` | evidencia limitada | atestación fechada | D-21/venue | elegibilidad jurídica | ninguno | ACTIVE_CANONICAL | 2026-07-14 |
 | `references/BIBLIOGRAPHY.md` | bibliografía anotada | references.bib | fuentes | cobertura total | 03_BIBLIOGRAPHY | ACTIVE_CANONICAL | 2026-07-14 |
 | `references/READING_LEDGER.md` | cobertura real | notas/manifests | atribución | bibliografía completa | ledger anterior | ACTIVE_CANONICAL | 2026-07-14 |
@@ -58,7 +66,7 @@
 - **Nuevo agente:** `../AGENTS.md` → `core/CURRENT_STATE.md` → documento de routing.
 - **Investigación estadística:** `core/OPEN_DECISIONS.md` → `theory/RESEARCH_METHODS.md` → `theory/EVIDENCE_MAP.md`.
 - **Implementación de datos futura:** `core/CURRENT_STATE.md` → `specs/DATA_CONTRACT.md` → `theory/DOMAIN_MODEL.md` → `specs/TEST_STRATEGY.md`.
-- **Implementación de backtester futura:** `specs/BACKTEST_CONTRACT.md` → costos → riesgo → test strategy.
+- **Backtester G4:** `gates/g4/README.md` → `specs/BACKTEST_CONTRACT.md` → costos → riesgo → test strategy.
 - **Revisión adversarial:** `workflows/CODE_REVIEW_CHECKLIST.md` → specs afectadas → evidencia → diff/tests.
 - **Decisión humana de gate:** `core/CURRENT_STATE.md` → `core/OPEN_DECISIONS.md` → `gates/g2/` → `core/ROADMAP.md`.
 

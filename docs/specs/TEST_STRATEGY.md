@@ -3,13 +3,13 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** taxonomía, cobertura y criterios de aceptación de ingeniería
 **Autoridad:** requisitos `SA-*`, `DATA-*`, `BT-*`, `CF-*`, `RP-*`, `RM-*`, `TS-*`, ecuaciones `EQ-DOM-*` y gates
-**Última revisión:** 2026-07-14
+**Última revisión:** 2026-07-15
 **Sustituye:** pruebas futuras dispersas en blueprint, costos, riesgo, playbook y roadmap
 **No contiene:** implementación de pruebas, datos reales ni criterios científicos O-xx
 
 ## Alcance, entradas y salidas
 
-Entradas futuras: requisito ID, fixture, config, expected oracle y gate. Salidas: resultado determinista, evidencia y artifacts. Un requisito MUST tener al menos una prueba; una prueba MUST enlazar requisitos. Skips requieren razón y no pueden ocultar gates.
+Entradas: requisito ID, fixture, config, expected oracle y gate. Salidas: resultado determinista, evidencia y artifacts. G4 usa el mapa exacto `configs/g4/g4_requirement_test_map.json`; un requisito MUST tener al menos una prueba. Skips requieren razón y no pueden ocultar gates.
 
 ## Taxonomía
 
@@ -84,9 +84,9 @@ El revisor intenta introducir look-ahead, double count wallet/pending, universo/
 | TS-004 | skip requiere plataforma/razón y no gate crítico | skip audit |
 | TS-005 | pruebas no acceden a red/secretos por defecto | sandbox/network denial |
 
-## Supuestos, limitaciones y decisiones abiertas
+## Implementación y límites
 
-Los nombres de suites son contratos, no código existente. D-28/D-29/D-30 fijan los criterios G2; O-17 completará criterios de fallo operativo. Testnet no demuestra fills live; parity solo identifica divergencias.
+Las suites G4 viven en `tests/test_g4_*.py`, los oráculos manuales en `tests/g4_oracles.py` y los 60 contratos en `g4sim/fixtures.py`. D-33 completa los criterios de fallo. Los tests G4 no usan red, reloj real del dominio ni datos reales; testnet no está autorizado.
 
 ## Referencias
 

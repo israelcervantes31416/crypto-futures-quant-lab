@@ -7,10 +7,10 @@
 **Sustituye:** `04_OPEN_DECISIONS.md`
 **No contiene:** desarrollo completo de alternativas ni decisiones D-xx
 
-**Versión:** G2 cerrado/ratificado/frozen — G3 cerrado — G4 bloqueado — 2026-07-15
+**Versión:** G2 cerrado/ratificado/frozen — G3 cerrado — G4 cerrado — 2026-07-15
 **Autoridad final:** usuario, como matemático aplicado.
 **Regla:** no se contestan por defecto ni mediante parámetros heredados. Las resueltas conservan su ID como historia y remiten al ADR que las registra.
-**Estado de transición:** **G3_CLOSED_G4_BLOCKED** — O-06…O-08 y O-10…O-14 fueron resueltas y congeladas; G3 cerró sin autorizar G4.
+**Estado de transición:** **G4_CLOSED_G5_BLOCKED** — O-15/O-16/O-17 están ratificadas y la mecánica sintética fue auditada; G5 permanece bloqueado.
 
 ## Resueltas
 
@@ -48,13 +48,13 @@
 | O-13 | ¿Presupuesto y taxonomía de ensayos? | RESUELTA: un `selection_trial` y `TrialRegistry` append-only | D-29 |
 | O-14 | ¿Modelo de costos y estrés? | RESUELTA: costos point-in-time base/adverso/stress y único fallback `CONSERVATIVE_FEE_BACKFILL` | D-30 |
 
-## Gate G4+ — Riesgo y operación simulada
+### En G4 (decisión directa del usuario, 2026-07-15)
 
-| ID | Pregunta bloqueante | Por qué cambia el diseño | Evidencia necesaria antes de ratificar |
+| ID | Pregunta | Resolución | Registro |
 |---|---|---|---|
-| O-15 | ¿Capital hipotético y unidades de exposición? | Afecta redondeo (min notional/step), margen y relevancia de costos. | specs del contrato ratificado; no implica autorización real |
-| O-16 | ¿Límites finales de riesgo, incluido apalancamiento numérico máximo? | Determina sizing, kill switches, distancia a liquidación y criterios de rechazo. | `docs/specs/RISK_POLICY.md` + tolerancias explícitas del usuario |
-| O-17 | ¿Qué fallos obligan a degradación, pausa o cierre simulado? | Define máquina de estados, reconciliación y resiliencia. | taxonomía de fallos y recovery objectives |
+| O-15 | ¿Capital hipotético y unidades de exposición? | RESUELTA: 10,000 USDT simulados; unidad bruta=100 % equity previa; rounding/minimums conservadores | D-31 |
+| O-16 | ¿Límites finales de riesgo y leverage? | RESUELTA: exposición efectiva≤1×; margin setting 2×; buffers 25 %/4.0/25 %; caps DD 10/15/20 % | D-32 |
+| O-17 | ¿Qué fallos degradan, pausan o cierran? | RESUELTA: máquina cerrada, fail-closed crítico, kill switch sin fill presumido y rearme humano | D-33 |
 
 ## Decisiones que no están abiertas
 
@@ -64,4 +64,4 @@
 
 ## Secuencia recomendada
 
-O-06/O-07/O-08/O-10…O-14 fueron ratificadas y el protocolo v1.0 quedó congelado con hash externo verificado. G3 cerró tras adquisición read-only y auditoría final. O-15…O-17 se ratifican en G4+ antes de su uso; G4 permanece bloqueado y G3 no inventó sus valores.
+O-06/O-07/O-08/O-10…O-14 fueron ratificadas y el protocolo v1.0 quedó congelado con hash externo verificado. G3 cerró tras adquisición read-only y auditoría final. O-15…O-17 quedaron ratificadas para G4 por D-31…D-33. Nada de ello autoriza G5.

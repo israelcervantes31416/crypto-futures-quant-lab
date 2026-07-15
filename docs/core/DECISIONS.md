@@ -1,8 +1,8 @@
 # Registro de decisiones cuantitativas y arquitectónicas
 
 **Estado:** ACTIVE_CANONICAL
-**Canónico para:** decisiones D-01…D-30 y su historial normativo
-**Autoridad:** ratificación humana; D-20/D-21/D-22 protegidas por el tag `g1-ratified`; D-23…D-30 por el registro G2
+**Canónico para:** decisiones D-01…D-33 y su historial normativo
+**Autoridad:** ratificación humana; D-20/D-21/D-22 protegidas por el tag `g1-ratified`; D-23…D-30 por el registro G2; D-31…D-33 por la autorización G4
 **Última revisión:** 2026-07-15
 **Sustituye:** `02_DECISIONS.md`
 **No contiene:** preguntas O-xx completas, estado operativo ni autorización implícita de gates
@@ -11,7 +11,7 @@
 
 Los paquetes firmados de G1 se preservan exclusivamente como evidencia no operativa en [`../archive/history/g1/`](../archive/history/g1/G1_RATIFICATION_TEMPLATE.md). La autoridad normativa actual es este ADR y el baseline Git `g1-ratified`.
 
-**Versión:** G2 cerrado, ratificado y congelado — G3 cerrado — G4 bloqueado
+**Versión:** G2 cerrado, ratificado y congelado — G3 cerrado — G4 cerrado — G5 bloqueado
 **Fecha de corte:** 2026-07-15
 **Convención:** `RATIFICADA` significa estable dentro del alcance documental actual; no autoriza dinero real. `PROPUESTA` requiere resolución posterior. Las cifras del material histórico no se heredan por defecto.
 
@@ -498,13 +498,57 @@ Los paquetes firmados de G1 se preservan exclusivamente como evidencia no operat
 - **Pruebas necesarias:** signos/timestamps de funding, no doble conteo, cuantiles congelados, trazabilidad del fallback y aislamiento por venue.
 - **Ratificación requerida:** completada por el usuario sin observar resultados, backtests ni señales; no constituye freeze ni autorización G3.
 
+## D-31 — Capital hipotético y unidad de exposición G4
+
+- **Estado:** RATIFICADA; resuelve O-15; perfil G4 v1.0.
+- **Fecha:** 2026-07-15.
+- **Problema:** el motor mecánico requiere moneda contable, capital hipotético y una convención de exposición antes de redondear qty, margen y costos.
+- **Alternativas:** capital no fijado; capital derivado de resultados; capital y unidad versionados ex ante.
+- **Evidencia:** acto humano G4 en `../gates/g4/authorizations/G4_AUTHORIZATION_2026-07-15.md`; D-20 y specs point-in-time gobiernan unidades contractuales. No es evidencia de capital real ni de alpha.
+- **Decisión:** [DECISIÓN] capital exclusivamente simulado de **10,000 USDT**, con `wallet_balance` inicial 10,000 USDT, sin posiciones, P&L, cashflows pendientes, depósitos/retiros posteriores, rendimiento de colateral, intereses ni préstamos. Una unidad bruta equivale a nocional igual a 100 % de la equity reconciliada inmediatamente anterior a la decisión. `target_qty=target_notional/(executable_price×contract_multiplier)`; qty se redondea hacia cero, aplica step point-in-time, precio adverso al tick y valida min qty/notional sin aumentar exposición para alcanzar mínimos.
+- **Justificación:** fija unidades antes de cualquier fixture y separa simulación de capacidad financiera del usuario.
+- **Consecuencias:** resultados G4 se expresan en USDT y unidades normalizadas; cambiar capital exige nueva decisión/config y nunca puede optimizarse según resultados.
+- **Riesgos:** mínimos contractuales pueden vetar una intención; el capital simulado no demuestra viabilidad real.
+- **Condición de reversión:** ADR humano nuevo y versión de perfil distinta, antes de usar resultados afectados.
+- **Impacto arquitectónico:** `PositionSizer`, Ledger y manifest consumen capital/config inmutables; no existe depósito real.
+- **Pruebas necesarias:** qty/tick/step/minimums, escala USDT/unidades, capital inmutable y rechazo de aumento por min notional.
+- **Ratificación requerida:** completada por el usuario en el mandato G4; no autoriza depósitos, cuentas, testnet ni dinero real.
+
+## D-32 — Límites de exposición, margen y drawdown G4
+
+- **Estado:** RATIFICADA; resuelve O-16; perfil simulado v1.0.
+- **Fecha:** 2026-07-15.
+- **Problema:** G4 necesita límites numéricos de riesgo verificables sin que la señal pueda amplificar exposición.
+- **Alternativas:** leverage objetivo; crédito por diversificación; límites externos conservadores y monotónicos.
+- **Evidencia:** acto humano G4, D-03/D-07/D-20 y mecánica de `RISK_POLICY.md`; los valores son tolerancias humanas, no inferencias de desempeño.
+- **Decisión:** [DECISIÓN] objetivo y hard gross, hard absolute net, hard per-symbol y suma absoluta BTC+ETH son **1.00× equity**; correlación de stress BTC/ETH=1 y sin crédito de diversificación. Effective exposure leverage=`gross_notional/reconciled_equity` con hard max 1.00×. El isolated margin leverage setting es 2.00× y nunca autoriza nocional >1.00× equity; isolated conceptual, sin cross ni pérdidas compartidas. Tras una orden: free collateral≥25 % equity, maintenance coverage=`equity/maintenance_requirement`≥4.0 y liquidation distance respecto de mark≥25 %, incluyendo fees estimadas y funding adverso conocido. El motor reduce qty hacia cero y veta si ninguna cantidad cumple. Drawdown desde equity reconciliada: `<10 %→1.00×`; `[10,15) %→0.75×`; `[15,20) %→0.50×`; `≥20 %→0`, `PAUSED`, intención de salida y rearme humano. RiskEngine solo reduce/veta, nunca cambia signo ni amplifica; sin pyramiding, averaging down discrecional, Kelly operativo o martingale.
+- **Justificación:** separa exposure leverage de margin setting y fija buffers simultáneos antes de cualquier resultado.
+- **Consecuencias:** faltantes/stale de spec, tier, costo, mark o funding crítico vetan; receipts favorables no amplían riesgo; escenarios base/adverse/stress permanecen separados.
+- **Riesgos:** el modelo venue-agnostic no reproduce ADL ni partial liquidation sin snapshot; un límite conservador puede rechazar fixtures válidos contractualmente.
+- **Condición de reversión:** ADR humano nuevo y nueva versión del perfil; G7/G9 requieren ratificación propia.
+- **Impacto arquitectónico:** `RiskEngine` consume snapshot reconciliado e inmutable, aplica caps antes de margin/liquidation check y conserva motivos de recorte/veto.
+- **Pruebas necesarias:** `abs(output)≤abs(input)`, límites simultáneos, boundaries 9.99/10/15/20 %, buffers, correlación uno, rounding y missing/stale.
+- **Ratificación requerida:** completada por el usuario para investigación simulada; no es política de testnet/producción.
+
+## D-33 — Fallos, pausa, kill switch y recuperación G4
+
+- **Estado:** RATIFICADA; resuelve O-17; máquina G4 v1.0.
+- **Fecha:** 2026-07-15.
+- **Problema:** idempotencia y recuperación requieren distinguir warnings no críticos, pausa de riesgo y fallos que invalidan la corrida.
+- **Alternativas:** reintento silencioso; estado binario; máquina cerrada con evidencia append-only.
+- **Evidencia:** acto humano G4 y principios D-02/D-07; es una decisión operativa, no conclusión bibliográfica.
+- **Decisión:** [DECISIÓN] estados mínimos `READY`, `RUNNING`, `DEGRADED`, `PAUSED`, `FAILED_CLOSED`, `COMPLETED`. `DEGRADED` solo admite metadata opcional/evidencia secundaria que no afecta datos, specs, costos, mark, margen o ledger y registra causa. `PAUSED/NO_NEW_RISK` bloquea nueva exposición ante stale/missing bar/mark/spec/tier/costo/funding, fill ambiguo, artifact incompleto, distancia insuficiente, drawdown≥20 % o límite; una intención de salida nunca presume fill. `FAILED_CLOSED` detiene y conserva registry/artefactos ante gate/hash/manifest inválido, mezcla de venue, desorden/time travel, duplicado, ledger/equity no conciliable, Decimal inválido, modelo imposible/no soportado presentado como válido, determinismo roto, traversal, secreto/endpoint privado, dato real, G5/validation/test final o cualquier invariant breach. Kill switch bloquea nuevas intenciones y puede emitir `EXIT_INTENT`, sin mutar posición ni borrar eventos. Rearme requiere causa documentada, corrección, verificación, acto humano, nueva entrada TrialRegistry y nueva ejecución/`technical_retry`; nunca es automático por tiempo.
+- **Justificación:** los errores críticos no pueden degradarse a warning ni devolver resultados parciales válidos.
+- **Consecuencias:** fallos conservan hash chain y exposición no resuelta; una posición solo es FLAT tras fill y reconciliación.
+- **Riesgos:** fail-closed puede abortar más corridas mecánicas; se acepta frente a continuidad silenciosa.
+- **Condición de reversión:** ADR humano nuevo con nueva taxonomía; el error original nunca se elimina.
+- **Impacto arquitectónico:** `Gatekeeper`, `SimulationClock`, EventLog, Ledger, TrialRegistry y artefactos comparten errores tipados y transiciones explícitas.
+- **Pruebas necesarias:** fault injection de cada clase crítica, kill switch sin fill, rearme sin autoridad, technical retry, truncamiento, atomicidad y preservación del error.
+- **Ratificación requerida:** completada por el usuario en el mandato G4; no autoriza testnet/live.
+
 ## DECISIONES BLOQUEANTES PENDIENTES DEL USUARIO
 
-Solo se listan preguntas que modifican el diseño; el detalle y el orden están en `docs/core/OPEN_DECISIONS.md`. Resueltas en v1.2: D-15/D-17/D-18/D-19. Resueltas en G1: D-20/D-21/D-22. Resueltas y congeladas en G2 v1.0: D-23…D-30. Siguen pendientes para G4+ y como condición externa:
-
-1. ¿Qué capital hipotético y límites de riesgo finales —incluido apalancamiento numérico— ratifica el usuario? (O-15/O-16)
-2. ¿Qué fallos exigen degradación o pausa en simulación/testnet? (O-17)
-3. Verificación manual pendiente: elegibilidad formal de México en Binance (condición de D-21; si falla, OKX pasa a principal).
+O-15/O-16/O-17 fueron resueltas para la simulación G4 por D-31/D-32/D-33. Solo persiste como condición externa la verificación manual de elegibilidad formal de México en Binance de D-21; si falla, OKX pasa a principal.
 
 ## Registro de decisiones históricas reabiertas o rechazadas
 
