@@ -1,0 +1,103 @@
+{
+  "schema_version": "g5.v2_1_config.final.v1",
+  "protocol_version": "2.1",
+  "config_id": "G5-EVAL-v2.1-RATIFIED-FROZEN",
+  "candidate": false,
+  "human_ratified": true,
+  "frozen": true,
+  "authority": "docs/gates/g2/ratifications/G2_V2_1_RATIFICATION.json; D-35",
+  "protected_lineage": {
+    "candidate_config_sha256": "3be9d8775378b26249b41e29fe62c4a32d709a48c5476a198ea7db1472ec640f",
+    "frozen_v1_sha256": "4164934b91fa0bd42ba8b1d7698cdd34b6f746b4c1aaece6e52c4ad6e5c1db3b",
+    "frozen_v2_0_sha256": "2ce3b43a942cd9b467daf4c3351579068ec3a487f061dfe510de0a880de8b73c",
+    "v2_0_final_config_sha256": "5f30576faf8515f9277947f30be7a5ae9bfd431968eecc5d2c47a61a41dcd7b1",
+    "v2_0_ratification_sha256": "69f4ad91a57d7c14a90bb74f1dcc48bab91c064b251187c877d6a9a67d375fbc"
+  },
+  "data": {
+    "venue": "binance_usdm",
+    "g3_run_id": "g3run-2026-07-15-376ec39840",
+    "g3_logical_summary_sha256": "e128b8b9968d73b3d689fea4b026b761fcdadc3f608ca492731a6bd5dfa0f2fe",
+    "split_manifest_path": "docs/gates/g5/pretrial/G5_SPLIT_MANIFEST.json",
+    "split_manifest_logical_sha256": "14c0b35a1759d70be08b5f4bb29a25253379f645dad7c30f8b56de75c50c33e5",
+    "allowed_partitions": ["warmup", "development"],
+    "locked_partitions": ["validation", "test"],
+    "publication_latency_ms": 120000
+  },
+  "strategy": {
+    "family": "TSMOM_SIMPLE",
+    "symbols": ["BTCUSDT", "ETHUSDT"],
+    "primary_interval": "4h",
+    "daily_control_interval": "1d",
+    "direction_lookback_bars": {"4h": 540, "1d": 90},
+    "volatility_lookback_returns": {"4h": 180, "1d": 30},
+    "volatility_ddof": 1,
+    "states": ["LONG", "SHORT", "FLAT"],
+    "weights": "inverse_vol_gross_normalized",
+    "band_round_trip": "0.0022",
+    "band_formula": "2 * (fee_one_way + adverse_shortfall_one_way)",
+    "benchmark": "TSMOM_NO_BAND_CONTROL_SAME_ENGINE"
+  },
+  "causality": {
+    "signal_rule": "only records with available_time <= decision_time",
+    "decision_time": "bar.available_time",
+    "reference_execution_price": "close of first eligible bar with event_time > decision_time",
+    "fill_price": "reference_price * (1 +/- scenario_shortfall)",
+    "mark_to_market": "latest non-null G3 funding-settlement mark_price with event_time <= valuation_time",
+    "liquidation_mark": "same causal mark-to-market series",
+    "missing_required_price": "FAIL_CLOSED_EVENT_AND_UNEVALUABLE_INTERVAL",
+    "same_close_fill": false
+  },
+  "costs": {
+    "fee_taker_one_way": "0.0005",
+    "shortfall_one_way": {"base": "0.0003", "adverse": "0.0006", "stress": "0.0012"},
+    "shortfall_only_changes_fill_price": true,
+    "funding_dataset": "G3_funding_settlement_point_in_time",
+    "funding_same_series_all_scenarios": true,
+    "funding_exact_once": true,
+    "funding_stress": false,
+    "double_counting": false
+  },
+  "portfolio": {
+    "initial_wallet_usdt": "10000",
+    "continuous_decimal_quantities": true,
+    "continuous_decimal_notionals": true,
+    "gross_exposure_max_equity_multiple": "1.0",
+    "same_direction_pyramiding": false,
+    "g4_profile_path": "configs/g4/g4_simulation_profile_v1.json",
+    "g4_profile_sha256": "05b9112f26e4ad075dca4433466a26f15b8af78b31fb91b8458e409341c73a20",
+    "isolated_margin_leverage_setting": "2.0",
+    "research_maintenance_requirement": "0",
+    "research_liquidation_rule": "isolated_equity_at_causal_mark <= 0",
+    "research_liquidation_fill_scenario": "stress",
+    "historical_exchange_specs": false,
+    "historical_exchange_rounding": false,
+    "exact_exchange_specs_gate": "G7"
+  },
+  "objective": {
+    "authority": "D-27_ONLY",
+    "estimand": "arithmetic_mean_of_nonoverlapping_30d_simple_net_portfolio_returns_vs_FLAT_zero",
+    "block_length": {"4h": 180, "1d": 30},
+    "minimum_complete_blocks": 12,
+    "bootstrap_replications": 10000,
+    "bootstrap_percentiles": ["2.5", "97.5"],
+    "bootstrap_seed_material": "G2-CRYPTO-PERP-MVP|O-11|v0.2",
+    "bootstrap_generator": "sha256-counter-v1",
+    "positive": "lower95_base > 0 AND observed_mean_base >= mean_delta_k AND adverse_mean > 0 AND complete_blocks >= 12",
+    "negative": "upper95_base <= 0",
+    "otherwise": "INCONCLUSIVE"
+  },
+  "trial": {
+    "budget": 1,
+    "scenarios_in_same_trial": ["base", "adverse", "stress"],
+    "variants_in_same_trial": ["strategy", "benchmark"],
+    "intervals_in_same_trial": ["4h", "1d"],
+    "preview_or_economic_dry_run": false,
+    "parameter_overrides": false,
+    "validation_open": false,
+    "final_test_locked": true,
+    "g6_authorized": false,
+    "testnet_authorized": false,
+    "live_authorized": false,
+    "real_money_authorized": false
+  }
+}

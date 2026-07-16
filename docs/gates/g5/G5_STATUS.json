@@ -1,7 +1,7 @@
 {
-  "schema_version": "2.1-human-ratified-implementation-transition",
+  "schema_version": "2.1-ratified-frozen-transition",
   "gate": "G5",
-  "status": "G5_V2_1_HUMAN_RATIFIED_IMPLEMENTED_PENDING_FREEZE_AUDIT_N1_INTACT_G6_BLOCKED",
+  "status": "G5_V2_1_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
   "authorized_by": "docs/gates/g5/authorizations/G5_AUTHORIZATION_2026-07-15.md",
   "transition_authorized_by": "docs/gates/g5/authorizations/G5_V1_TO_V2_AUTHORIZATION_2026-07-16.md",
   "authorization_authority": "USER",
@@ -65,8 +65,12 @@
   "v2_1_candidate": true,
   "v2_1_human_ratified": true,
   "v2_1_implemented": true,
-  "v2_1_frozen": false,
+  "v2_1_frozen": true,
+  "v2_1_independent_audit_completed": false,
   "v2_1_independent_audit_passed": false,
+  "v2_1_independent_audit_verdict": null,
+  "v2_1_independent_audit_record_path": "docs/audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.md",
+  "v2_1_independent_audit_json_path": "docs/audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.json",
   "v2_1_pretrial_frozen": false,
   "v2_1_trial_authorized": false,
   "v2_1_selection_trial_reserved": false,
@@ -78,6 +82,14 @@
   "v2_1_candidate_config_sha256": "3be9d8775378b26249b41e29fe62c4a32d709a48c5476a198ea7db1472ec640f",
   "v2_1_ratification_path": "docs/gates/g2/ratifications/G2_V2_1_RATIFICATION.json",
   "v2_1_ratification_sha256": "6ed8f84f0018fda58f4cd3903e64feabccf10425c1b137ceb7e43401f2f72252",
+  "v2_1_final_config_path": "configs/g5/v2.1/g5_evaluation_v2_1_final.json",
+  "v2_1_final_config_sha256": "b814de823f139eccbc6ca721b4f8e9db7be2ddfba301210d0ae5745d7c970671",
+  "v2_1_frozen_document_path": "docs/gates/g2/frozen/G2_PREREGISTRATION_v2.1.md",
+  "v2_1_frozen_hash_manifest_path": "docs/gates/g2/frozen/G2_PREREGISTRATION_v2.1.sha256",
+  "v2_1_frozen_status_path": "docs/gates/g2/frozen/G2_PREREGISTRATION_v2.1_STATUS.json",
+  "v2_1_frozen_sha256": "636cbcf5f75abcf7e5f5d4d35064582397a9ca986a8310f52cf898c41a238e5e",
+  "v2_1_implementation_source_commit": "b9eae67470b045aee3ec1fe41bd5a1cb9023f2e6",
+  "v2_1_implementation_source_tree_sha256": "b00a444eb81cec8d9e8fe49f5d7fc2b1a0d62b52bd43fab3b721aa17e9123186",
   "validation_open": false,
   "test_final_locked": true,
   "g5_closed": false,
@@ -92,7 +104,7 @@
     "codes": ["G2V2-AUD-B01", "G2V2-AUD-B02", "G2V2-AUD-B03", "G2V2-AUD-B04", "G2V2-AUD-B05", "G2V2-AUD-B06", "G2V2-AUD-B07", "G2V2-AUD-B08"],
     "class": "frozen v2 failed independent scientific and executability audit with N1 intact",
     "report": "docs/audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md",
-    "unblock_requires": "v2.1 technical freeze and independent audit with zero BLOCKER/MATERIAL; no trial before both"
+    "unblock_requires": "v2.1 independent audit with zero BLOCKER/MATERIAL; no pretrial or trial before PASS"
   },
-  "next_permitted_action": "freeze_v2_1_then_independent_audit_without_reserving_n1"
+  "next_permitted_action": "independent_audit_v2_1_without_reserving_n1"
 }

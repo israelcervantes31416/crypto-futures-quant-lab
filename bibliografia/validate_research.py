@@ -1862,6 +1862,7 @@ G5_ALLOWED_STATUSES = {
     "G5_V2_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT_G6_BLOCKED",
     "G5_V2_FROZEN_INDEPENDENT_AUDIT_FAILED_N1_INTACT_G6_BLOCKED",
     "G5_V2_1_HUMAN_RATIFIED_IMPLEMENTED_PENDING_FREEZE_AUDIT_N1_INTACT_G6_BLOCKED",
+    "G5_V2_1_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
 }
 G5_SURFACE_DOCS = (
     "docs/gates/g5/README.md",
@@ -2035,6 +2036,23 @@ def check_g5_gate(results: Results, tracked: set[str]) -> None:
                       and status.get("selection_trial_budget_remaining") == 1
                       and status.get("results_present") is False,
                       "G5 v2.1 pre-freeze must preserve N=1 and contain no results")
+    if status.get("status") == "G5_V2_1_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED":
+        for flag, expected in (
+                ("v2_1_candidate", True), ("v2_1_human_ratified", True),
+                ("v2_1_implemented", True), ("v2_1_frozen", True),
+                ("v2_1_independent_audit_passed", False),
+                ("v2_1_pretrial_frozen", False),
+                ("v2_1_trial_authorized", False),
+                ("v2_1_selection_trial_reserved", False),
+                ("v2_1_selection_trial_executed", False),
+                ("v2_1_selection_trial_budget_remaining", 1)):
+            results.check(status.get(flag) == expected,
+                          f"G5 v2.1 frozen invariant: {flag} must be {expected}")
+        results.check(status.get("selection_trial_reserved") is False
+                      and status.get("selection_trial_executed") is False
+                      and status.get("selection_trial_budget_remaining") == 1
+                      and status.get("results_present") is False,
+                      "G5 v2.1 frozen must preserve N=1 and contain no results")
     if status.get("status") in {"G5_SELECTION_TRIAL_CONSUMED_PENDING_AUDIT",
                                 "G5_READY_FOR_FINAL_AUDIT_G6_BLOCKED"}:
         results.check(status.get("selection_trial_reserved") is True
@@ -2236,6 +2254,81 @@ def check_g5_v2_candidate(results: Results, tracked: set[str]) -> None:
                       f"G5 v2 CLI {command} failed: {process.stdout[-400:]}")
     results.check(not (ROOT / "artifacts/g5/registry/g5_trials.jsonl").exists(),
                   "G5 frozen v2 must not create TrialRegistry")
+
+
+def check_g5_v2_1(results: Results, tracked: set[str]) -> None:
+    """D-35: verify the new frozen bundle while N=1 remains untouched."""
+    rels = {
+        "candidate": "docs/gates/g2/candidates/v2.1/G2_PREREGISTRATION_v2.1.md",
+        "candidate_config": "configs/g5/v2.1/g5_evaluation_v2_1_candidate.json",
+        "ratification": "docs/gates/g2/ratifications/G2_V2_1_RATIFICATION.json",
+        "final_config": "configs/g5/v2.1/g5_evaluation_v2_1_final.json",
+        "frozen": "docs/gates/g2/frozen/G2_PREREGISTRATION_v2.1.md",
+        "manifest": "docs/gates/g2/frozen/G2_PREREGISTRATION_v2.1.sha256",
+        "status": "docs/gates/g2/frozen/G2_PREREGISTRATION_v2.1_STATUS.json",
+        "transitions": "docs/gates/g2/frozen/G2_PREREGISTRATION_v2.1_TRANSITIONS.jsonl",
+        "freeze": "docs/gates/g2/freezes/G2_V2_1_FREEZE_REPORT.md",
+        "validation": "docs/audits/G2_V2_1_FREEZE_VALIDATION_REPORT.md",
+    }
+    for label, rel in rels.items():
+        results.check(rel in tracked and (ROOT / rel).is_file(),
+                      f"G5 v2.1 {label} artifact missing or untracked")
+    try:
+        status = json.loads(read_text(ROOT / rels["status"]))
+        config = json.loads(read_text(ROOT / rels["final_config"]))
+        ratification = json.loads(read_text(ROOT / rels["ratification"]))
+        requirement_map = json.loads(read_text(
+            ROOT / "configs/g5/v2.1/g5_v2_1_requirement_test_map.json"))
+    except (OSError, json.JSONDecodeError) as exc:
+        results.failures.append(f"G5 v2.1 JSON invalid: {exc}")
+        return
+    expected_hashes = {
+        "candidate_sha256": (rels["candidate"], "73b4e871451a383403fdfe48363b81e81f3a896c5967c0370aedd475074db9b1"),
+        "candidate_config_sha256": (rels["candidate_config"], "3be9d8775378b26249b41e29fe62c4a32d709a48c5476a198ea7db1472ec640f"),
+        "ratification_sha256": (rels["ratification"], "6ed8f84f0018fda58f4cd3903e64feabccf10425c1b137ceb7e43401f2f72252"),
+        "final_config_sha256": (rels["final_config"], "b814de823f139eccbc6ca721b4f8e9db7be2ddfba301210d0ae5745d7c970671"),
+        "frozen_sha256": (rels["frozen"], "636cbcf5f75abcf7e5f5d4d35064582397a9ca986a8310f52cf898c41a238e5e"),
+    }
+    for field, (rel, expected) in expected_hashes.items():
+        observed = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() \
+            if (ROOT / rel).is_file() else ""
+        results.check(observed == status.get(field) == expected,
+                      f"G5 v2.1 hash mismatch: {field}")
+    expected_manifest = f"{expected_hashes['frozen_sha256'][1]}  {rels['frozen']}\n"
+    results.check((ROOT / rels["manifest"]).read_text("ascii") == expected_manifest,
+                  "G5 v2.1 frozen manifest mismatch")
+    results.check(config.get("candidate") is False
+                  and config.get("human_ratified") is True
+                  and config.get("frozen") is True
+                  and config.get("objective", {}).get("authority") == "D-27_ONLY",
+                  "G5 v2.1 final config state/objective mismatch")
+    results.check(ratification.get("authority") == "USER"
+                  and ratification.get("human_ratified") is True
+                  and ratification.get("economic_results_observed_before_ratification") is False,
+                  "G5 v2.1 ratification authority mismatch")
+    for key, expected in (
+            ("selection_trial_reserved", False),
+            ("selection_trial_executed", False),
+            ("selection_trial_budget_remaining", 1),
+            ("results_present", False), ("pretrial_frozen", False),
+            ("trial_authorized", False), ("validation_open", False),
+            ("test_final_locked", True), ("g6_authorized", False),
+            ("testnet_authorized", False), ("live_authorized", False),
+            ("real_money_authorized", False)):
+        results.check(status.get(key) is expected if isinstance(expected, bool)
+                      else status.get(key) == expected,
+                      f"G5 v2.1 frozen safety invariant: {key}={expected}")
+    mapping = requirement_map.get("requirements", {})
+    results.check(set(mapping) == {
+        "G5V21-OBJ-001", "G5V21-PRICE-001", "G5V21-CAUSAL-001",
+        "G5V21-PART-001", "G5V21-FUND-001", "G5V21-REG-001",
+        "G5V21-RUN-001", "G5V21-PORT-001", "G5V21-STATE-001",
+        "G5V21-HASH-001", "G5V21-TRACE-001", "G5V21-TEST-001"},
+        "G5 v2.1 requirement map must cover exactly 12 requirements")
+    results.check(not (ROOT / "artifacts/g5/v2_1/registry/trial_registry.jsonl").exists(),
+                  "G5 v2.1 frozen state must not contain a TrialRegistry")
+    results.check(not (ROOT / "artifacts/g5/v2_1/results").exists(),
+                  "G5 v2.1 frozen state must not contain results")
 
 
 def check_security_and_tracked_files(results: Results, tracked: set[str]) -> None:
@@ -2480,6 +2573,7 @@ def main() -> int:
     check_g4_gate(results, tracked)
     check_g5_gate(results, tracked)
     check_g5_v2_candidate(results, tracked)
+    check_g5_v2_1(results, tracked)
     check_security_and_tracked_files(results, tracked)
     if args.mode == "local-full":
         check_local_full(results, downloads)
