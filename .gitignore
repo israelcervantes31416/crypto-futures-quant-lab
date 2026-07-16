@@ -51,6 +51,7 @@ datasets/
 *.sqlite*
 outputs/
 artifacts/g4/
+artifacts/g5/
 results/
 reports/generated/
 logs/
