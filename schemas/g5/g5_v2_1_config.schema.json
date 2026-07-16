@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/g5/g5_v2_1_config.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "protocol_version", "config_id", "candidate", "human_ratified", "frozen", "authority", "protected_lineage", "data", "strategy", "causality", "costs", "portfolio", "objective", "trial"],
+  "properties": {
+    "schema_version": {"enum": ["g5.v2_1_config.candidate.v1", "g5.v2_1_config.final.v1"]},
+    "protocol_version": {"const": "2.1"},
+    "config_id": {"type": "string", "pattern": "^G5-EVAL-v2\\.1-(CANDIDATE|RATIFIED-FROZEN)$"},
+    "candidate": {"type": "boolean"},
+    "human_ratified": {"type": "boolean"},
+    "frozen": {"type": "boolean"},
+    "authority": {"type": "string", "minLength": 1},
+    "protected_lineage": {"type": "object", "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "minProperties": 4},
+    "data": {"type": "object", "required": ["g3_logical_summary_sha256", "split_manifest_path", "split_manifest_logical_sha256", "allowed_partitions", "locked_partitions"], "properties": {"g3_logical_summary_sha256": {"const": "e128b8b9968d73b3d689fea4b026b761fcdadc3f608ca492731a6bd5dfa0f2fe"}, "split_manifest_path": {"type": "string"}, "split_manifest_logical_sha256": {"const": "14c0b35a1759d70be08b5f4bb29a25253379f645dad7c30f8b56de75c50c33e5"}, "allowed_partitions": {"const": ["warmup", "development"]}, "locked_partitions": {"const": ["validation", "test"]}}, "additionalProperties": true},
+    "strategy": {"type": "object", "required": ["symbols", "primary_interval", "daily_control_interval", "band_round_trip", "benchmark"], "properties": {"symbols": {"const": ["BTCUSDT", "ETHUSDT"]}, "primary_interval": {"const": "4h"}, "daily_control_interval": {"const": "1d"}, "band_round_trip": {"const": "0.0022"}, "benchmark": {"const": "TSMOM_NO_BAND_CONTROL_SAME_ENGINE"}}, "additionalProperties": true},
+    "causality": {"type": "object", "required": ["same_close_fill", "mark_to_market", "reference_execution_price"], "properties": {"same_close_fill": {"const": false}, "mark_to_market": {"type": "string"}, "reference_execution_price": {"type": "string"}}, "additionalProperties": true},
+    "costs": {"type": "object", "required": ["fee_taker_one_way", "shortfall_one_way", "funding_same_series_all_scenarios", "funding_stress"], "properties": {"fee_taker_one_way": {"const": "0.0005"}, "shortfall_one_way": {"const": {"base": "0.0003", "adverse": "0.0006", "stress": "0.0012"}}, "funding_same_series_all_scenarios": {"const": true}, "funding_stress": {"const": false}}, "additionalProperties": true},
+    "portfolio": {"type": "object", "required": ["initial_wallet_usdt", "continuous_decimal_quantities", "gross_exposure_max_equity_multiple", "historical_exchange_rounding", "exact_exchange_specs_gate"], "properties": {"initial_wallet_usdt": {"const": "10000"}, "continuous_decimal_quantities": {"const": true}, "gross_exposure_max_equity_multiple": {"const": "1.0"}, "historical_exchange_rounding": {"const": false}, "exact_exchange_specs_gate": {"const": "G7"}}, "additionalProperties": true},
+    "objective": {"type": "object", "required": ["authority", "estimand", "minimum_complete_blocks", "bootstrap_replications"], "properties": {"authority": {"const": "D-27_ONLY"}, "estimand": {"const": "arithmetic_mean_of_nonoverlapping_30d_simple_net_portfolio_returns_vs_FLAT_zero"}, "minimum_complete_blocks": {"const": 12}, "bootstrap_replications": {"const": 10000}}, "additionalProperties": true},
+    "trial": {"type": "object", "required": ["budget", "validation_open", "final_test_locked", "g6_authorized", "testnet_authorized", "live_authorized", "real_money_authorized"], "properties": {"budget": {"const": 1}, "validation_open": {"const": false}, "final_test_locked": {"const": true}, "g6_authorized": {"const": false}, "testnet_authorized": {"const": false}, "live_authorized": {"const": false}, "real_money_authorized": {"const": false}}, "additionalProperties": true}
+  },
+  "allOf": [
+    {"if": {"properties": {"candidate": {"const": true}}}, "then": {"properties": {"human_ratified": {"const": false}, "frozen": {"const": false}}}},
+    {"if": {"properties": {"candidate": {"const": false}}}, "then": {"properties": {"human_ratified": {"const": true}, "frozen": {"const": true}}}}
+  ]
+}

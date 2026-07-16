@@ -15,12 +15,15 @@
 - G3: **`G3_CLOSED_G4_BLOCKED`**. Cerrado tras auditoría final independiente y acto humano condicionado; evidencia en [`../gates/g3/closures/G3_CLOSURE_2026-07-15.md`](../gates/g3/closures/G3_CLOSURE_2026-07-15.md).
 - G4: **`G4_CLOSED_G5_BLOCKED`**. Cerrado tras implementación causal sintética, tres suites, auditoría adversarial y registro USER condicionado; sin evaluación de mercado.
 - G5: **BLOQUEADO para trial/G6** —
-  **`G5_V2_FROZEN_INDEPENDENT_AUDIT_FAILED_N1_INTACT_G6_BLOCKED`**. V1 fue
+  **`G5_V2_1_HUMAN_RATIFIED_IMPLEMENTED_PENDING_FREEZE_AUDIT_N1_INTACT_G6_BLOCKED`**. V1 fue
   cerrada como no ejecutable en una determinación pretrial; frozen y config v1
   permanecen intactos, sin reserva/ejecución y con N=1 disponible. V2.0 fue
   ratificada sin resultados observados y congelada con fee 0.0005, cantidades
   continuas y shortfall 3/6/12 bps. La auditoría independiente verificó los
-  hashes pero falló la consistencia científica/ejecutable. **N=1 intacto; sin
+  hashes pero falló la consistencia científica/ejecutable. D-35 y v2.1 fueron
+  ratificadas sin resultados: la implementación causal, barrera física, funding
+  event-driven, cartera BTC/ETH, runner, registry y writer ya tienen oráculos
+  sintéticos; aún faltan freeze y auditoría independiente. **N=1 intacto; sin
   señales, resultados, trial, integración ni autorización de G6.**
 
   Tests, schemas, hashes y ambos validadores están verdes, pero no detectaban
@@ -50,6 +53,12 @@ O-21 fue resuelta por D-34: shortfall one-way 3/6/12 bps idéntico BTC/ETH,
 fee 5 bps y funding G3 separados, quantity/notional Decimal continuo y specs
 exactas diferidas a G7. La decisión no autoriza trial.
 
+D-35 gobierna v2.1 y corrige los 12 hallazgos sin editar v2.0. Formaliza D-27
+como objetivo único, mark G3 de settlement sin proxy, fill estrictamente
+posterior, particiones físicas, funding exact-once, cartera continua y reserva
+no falsificable. El mandato USER autoriza el ciclo completo condicionado a una
+auditoría independiente v2.1 con cero BLOCKER/MATERIAL antes de N=1.
+
 ## Cierre resultante de G3
 
 - Corrida `g3run-2026-07-15-376ec39840`, cutoff `2026-07-15T16:00:00Z`.
@@ -78,21 +87,23 @@ legible por máquina es [`../gates/g4/G4_STATUS.json`](../gates/g4/G4_STATUS.jso
 La fuente legible por máquina es
 [`../gates/g5/G5_STATUS.json`](../gates/g5/G5_STATUS.json). El cierre v1 está
 en [`../gates/g5/v1/G5_V1_EXECUTABILITY_CLOSURE.md`](../gates/g5/v1/G5_V1_EXECUTABILITY_CLOSURE.md)
-y el protocolo v2 vigente en
+y los protocolos v2.0/v2.1 en
 [`../gates/g2/frozen/G2_PREREGISTRATION_v2.0.md`](../gates/g2/frozen/G2_PREREGISTRATION_v2.0.md).
 V1 tuvo 0/45 bloques evaluables. V2 está `human_ratified=true`, `frozen=true`,
 `independent_audit_completed=true`, `independent_audit_passed=false` y
 `trial_authorized=false`.
+V2.1 está `human_ratified=true`, `implemented=true`, `frozen=false`,
+`independent_audit_passed=false` y `trial_authorized=false`.
 `selection_trial_budget_remaining=1`,
 `results_present=false` y `test_final_locked=true`.
 
 ## Acciones prohibidas
 
-MUST NOT alterar frozen/manifests v1/v2; cargar datos reales como input económico; ejecutar TSMOM/`r90`, señales, reservar/ejecutar el `selection_trial` o producir resultados; crear pretrial freeze G5; abrir validation/test/G6; optimizar; usar testnet; enviar órdenes; operar dinero real; conectar endpoints live ni almacenar secretos.
+MUST NOT alterar frozen/manifests v1/v2.0; cargar datos reales como input económico antes de freeze+auditoría+pretrial; ejecutar TSMOM/`r90`, señales, reservar/ejecutar el `selection_trial` o producir resultados antes de readiness; abrir validation/test/G6; optimizar; usar testnet; enviar órdenes; operar dinero real; conectar endpoints live ni almacenar secretos.
 
-## Próximo acto humano
+## Siguiente acción autorizada
 
-No hay siguiente gate autorizado (`next_allowed_gate=null`). V2.0 no puede
-ejecutarse ni corregirse en sitio: existen contradicciones científicas que
-requieren una versión nueva bajo autoridad USER, otro freeze y otra auditoría
-independiente. Validation/test, el trial y G6 permanecen bloqueados.
+No hay siguiente gate autorizado (`next_allowed_gate=null`). La autoridad USER
+v2.1 ya está versionada; procede únicamente el freeze técnico v2.1 y luego una
+auditoría independiente fresh/read-only. N=1, pretrial, validation/test y G6
+permanecen bloqueados hasta el PASS condicionado.

@@ -548,7 +548,7 @@ Los paquetes firmados de G1 se preservan exclusivamente como evidencia no operat
 
 ## D-34 — Shortfall fijo y perfil continuo de investigación v2
 
-- **Estado:** RATIFICADA; resuelve O-21; v2.0 frozen pendiente de auditoría independiente.
+- **Estado:** RATIFICADA; resuelve O-21; v2.0 frozen preservada y fallida en auditoría independiente.
 - **Fecha:** 2026-07-16.
 - **Problema:** v1 no pudo ejecutar su contrato de costos/specs point-in-time; una v2 separada requiere un único supuesto de shortfall fijado antes de observar resultados y sin simular precisión de venue inexistente.
 - **Alternativas:** 2/5/10 bps; 3/6/12 bps; 5/10/20 bps; diferenciación por símbolo; mantener v1 no ejecutable.
@@ -561,6 +561,26 @@ Los paquetes firmados de G1 se preservan exclusivamente como evidencia no operat
 - **Impacto arquitectónico:** config final y `CostModel` separan shortfall de fee/funding; guards exigen hash frozen, auditoría independiente y autorización del trial; G7 conserva specs reales.
 - **Pruebas necesarias:** hashes draft/final/frozen; schema de ratificación; fee/shortfall/funding exact-once; ausencia de doble conteo; Decimal continuo; invariantes v1/estrategia/N=1; ocho acciones fail-closed.
 - **Ratificación requerida:** completada por el USER sin observar resultados económicos; no autoriza pretrial freeze G5, trial, validation/test, G6, testnet ni live.
+
+## D-35 — Transición v2.0 fallida a v2.1 causal y ejecutable
+
+- **Estado:** RATIFICADA por mandato USER; gobierna exclusivamente v2.1.
+- **Fecha:** 2026-07-16.
+- **Problema:** la auditoría independiente de v2.0 registró ocho BLOCKER y cuatro MATERIAL: objetivo contradictorio, mark no ratificado, fill anticipado, funding no event-driven, fuga física de particiones, READY falsificable, ausencia de runner/writer y cartera continua multisímbolo incompleta, además de escenarios funding, guard, hashes y evidencia insuficientes.
+- **Alternativas:** abandonar G5 con N=1 intacto; editar v2.0 frozen; usar `mark=last`; adquirir otra serie y cambiar G3; crear una versión gobernada v2.1 que preserve v1/v2.0 y use únicamente semánticas deterministas autorizadas.
+- **Evidencia:** `../audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md`, mandato USER SHA-256 `1939c0565a934135f4139f48be2d854f677aa0b4b83479cd2cf8eb90470f5057`, D-23…D-34 y contratos G3/G4.
+- **Decisión:** [DECISIÓN] v2.1 conserva estrategia, universo, frecuencias, r90, sigma30, inverse-vol, banda, benchmarks, split, D-27, N=1 y costos D-34. `decision_time=bar.available_time`; el reference price es el close del primer evento de barra cuyo `event_time>decision_time`; el fill ocurre no antes de su disponibilidad y solo incorpora shortfall. Features usan únicamente barras cerradas con `available_time<=decision_time`. Mark-to-market y liquidación usan el último `mark_price` no nulo del `funding_settlement` G3 con `event_time<=valuation_time`; no existe proxy `mark=last`. Sin mark causal, el intervalo es no evaluable, bloquea riesgo nuevo y nunca se convierte en FLAT favorable.
+- **Decisión de funding:** cada settlement G3 es evento independiente exact-once sobre la posición inmediatamente anterior; base/adverse/stress comparten la misma secuencia/rates/marks y solo cambia shortfall. No existen receipt floors, p90/p99 ni funding stress en v2.1.
+- **Decisión de cartera/riesgo:** BTCUSDT y ETHUSDT comparten reloj global estable, ledger por símbolo y equity/margen agregados. Quantity/notional son `Decimal` continuos, gross emitido por riesgo no supera 1× equity y no existe rounding/spec histórica. El perfil conceptual usa isolated setting 2×; sin inventar tiers, maintenance de investigación es cero y liquidación total se activa cuando `isolated_equity=abs(qty)·entry/2+UPnL(mark)<=0`, con el primer evento ejecutable posterior y shortfall stress. No se afirma réplica contractual de venue.
+- **Decisión de seguridad:** el loader económico solo abre archivos content-addressed warmup/development de una allowlist derivada del split y deniega antes de cualquier `open/list/stat/map/read` fuera de ella. Reserva y ejecución son CAS exact-once, con lock, temp+fsync+replace, hash chain y readiness derivada de artefactos/Git; ningún booleano/string READY es aceptado. Se permite como máximo un `technical_retry` del mismo `trial_id`, solo tras `FAILED_CLOSED` sin salida económica, mismo commit/hashes y ausencia de bundle; nunca reserva otro trial.
+- **Objetivo:** D-27 es la única autoridad: media aritmética del retorno simple neto de portafolio en bloques no solapados de 30 días frente a FLAT=0. El benchmark sin banda es control, no estimando alternativo.
+- **Justificación:** corrige ejecutabilidad y trazabilidad sin editar frozen previos, observar resultados para elegir parámetros ni introducir una serie mark o specs no presentes en G3.
+- **Consecuencias:** v2.1 requiere ratificación/freeze/hashes nuevos, auditoría independiente cero BLOCKER/MATERIAL, pretrial freeze y autorización verificables antes de reservar N=1. Validation, test final, G6, testnet, live y dinero real permanecen bloqueados.
+- **Riesgos:** G3 solo contiene mark no nulo al final de development; los intervalos anteriores son no evaluables y pueden forzar INCONCLUSIVE por menos de 12 bloques. Mark de settlement es más esporádico que mark bars; el perfil conceptual no modela tiers/ADL/liquidation fee ni exactitud de venue.
+- **Condición de reversión:** nueva ADR y versión antes de cualquier cambio económico; v1, v2.0 y v2.1 frozen nunca se editan.
+- **Impacto arquitectónico:** `g5eval/v2_1/`, configs/schemas v2.1, state machine, input bundle físico, runner, registry y result writer únicos.
+- **Pruebas necesarias:** prefix/future invariance, fill estrictamente posterior, sentinels validation/test, funding sin intents/exact-once, Decimal/equity, multisímbolo, event order, benchmark parity, READY falso, segunda reserva/ejecución, hashes corruptos, source mismatch, writer atómico y transiciones sin saltos.
+- **Ratificación requerida:** completada por el USER sin observar resultados v2.1 mediante el mandato de cierre definitivo; incluye freeze/auditoría/pretrial/reserva/una ejecución/cierre, condicionados a auditoría pretrial PASS.
 
 ## DECISIONES BLOQUEANTES PENDIENTES DEL USUARIO
 

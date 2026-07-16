@@ -1028,6 +1028,78 @@
    "validation_ids": ["DOC-G5-V2-010"]
   },
   {
+   "path": "docs/gates/g2/candidates/v2.1/G2_PREREGISTRATION_v2.1.md",
+   "title": "G2 v2.1 ratified candidate",
+   "canonical_for": "self-contained D-35 protocol before the technical freeze",
+   "status": "HUMAN_RATIFIED_CANDIDATE",
+   "authority": "D-35 and USER v2.1 ratification",
+   "required_for_tasks": ["g5-v2.1", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-001"]
+  },
+  {
+   "path": "docs/gates/g2/candidates/v2.1/G2_PREREGISTRATION_v2.1_STATUS.json",
+   "title": "G2 v2.1 candidate status",
+   "canonical_for": "machine-readable v2.1 human-ratified pre-freeze state",
+   "status": "ACTIVE_CANDIDATE_STATUS",
+   "authority": "D-35 and validate_research.py",
+   "required_for_tasks": ["g5-v2.1", "gate-status"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-002"]
+  },
+  {
+   "path": "docs/gates/g2/candidates/v2.1/G2_V2_0_TO_V2_1_CHANGELOG.md",
+   "title": "G2 v2.0 to v2.1 changelog",
+   "canonical_for": "governed semantic differences from failed v2.0 to v2.1",
+   "status": "ACTIVE_LINEAGE_RECORD",
+   "authority": "D-35 and v2.0 independent audit",
+   "required_for_tasks": ["g5-v2.1", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-003"]
+  },
+  {
+   "path": "docs/gates/g2/candidates/v2.1/G2_V2_1_REQUIREMENT_IMPLEMENTATION_MAP.md",
+   "title": "G2 v2.1 requirement implementation map",
+   "canonical_for": "v2.1 requirement to decision code test and evidence traceability",
+   "status": "ACTIVE_TRACEABILITY_RECORD",
+   "authority": "D-35 and frozen test strategy",
+   "required_for_tasks": ["g5-v2.1", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-004"]
+  },
+  {
+   "path": "docs/gates/g2/candidates/v2.1/G2_V2_1_AUDIT_FINDINGS_RESOLUTION.md",
+   "title": "G2 v2.1 audit findings resolution",
+   "canonical_for": "resolution map for all eight blocker and four material v2.0 findings",
+   "status": "ACTIVE_REMEDIATION_RECORD",
+   "authority": "v2.0 independent audit and D-35",
+   "required_for_tasks": ["g5-v2.1", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-005"]
+  },
+  {
+   "path": "docs/gates/g2/ratifications/G2_V2_1_RATIFICATION.md",
+   "title": "G2 v2.1 human ratification",
+   "canonical_for": "USER authority for D-35 and the conditioned v2.1 completion workflow",
+   "status": "HUMAN_RATIFICATION_RECORD",
+   "authority": "USER act dated 2026-07-16",
+   "required_for_tasks": ["g5-v2.1", "independent-audit", "gate-status"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-006"]
+  },
+  {
    "path": "docs/audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md",
    "title": "G2 v2 independent final audit",
    "canonical_for": "independent FAIL verdict on frozen v2 scientific consistency and executability with N1 intact",
