@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/g5/g5_v2_ratification.schema.json",
+  "title": "Future human ratification record for G5 v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "authority", "ratified", "ratified_at_utc",
+    "candidate_config_sha256", "shortfall_base", "shortfall_adverse",
+    "shortfall_stress", "results_observed_before_decision",
+    "trial_authorized"
+  ],
+  "properties": {
+    "schema_version": {"const": "g5.v2_ratification.v1"},
+    "authority": {"const": "USER"},
+    "ratified": {"const": true},
+    "ratified_at_utc": {"type": "string", "minLength": 20},
+    "candidate_config_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "shortfall_base": {"const": "0.0003"},
+    "shortfall_adverse": {"const": "0.0006"},
+    "shortfall_stress": {"const": "0.0012"},
+    "results_observed_before_decision": {"const": false},
+    "trial_authorized": {"const": false}
+  }
+}
