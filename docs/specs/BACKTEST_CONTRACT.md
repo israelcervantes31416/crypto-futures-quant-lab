@@ -126,15 +126,15 @@ G4 MAY producir métricas de fixtures y paridad mecánica. MUST NOT evaluar hip�
 
 `g4sim/` implementa este contrato bajo D-31/D-32/D-33 y los 60 casos de `docs/gates/g4/G4_FIXTURES_CATALOG.md`. Fills sin microestructura son aproximaciones conservadoras. G4 no valida realismo económico; G5 continúa bloqueado y paridad testnet no puede comenzar antes de G7.
 
-### Perfil candidato `research_continuous_v2`
+### Perfil frozen `research_continuous_v2`
 
-La candidata v2 conserva reloj, orden de eventos, lag positivo, fills, fee,
+La v2 ratificada conserva reloj, orden de eventos, lag positivo, fills, fee,
 funding, posiciones, ledger, equity, riesgo, margen y liquidación de G4. Su
 adaptador versionado cambia solo quantity/notional a Decimal continuo y omite
 tick/step/minQty/minNotional/rounding histórico. El fill mantiene
 `reference×(1±shortfall)` y fee sobre el notional real del fill. No es
-venue-exact, no habilita datos reales y no puede ejecutarse antes de
-ratificación+freeze+hash+auditoría independiente.
+venue-exact, no habilita datos reales y no puede ejecutarse antes de una
+auditoría independiente post-freeze y autorización USER separada del trial.
 
 ## Referencias
 

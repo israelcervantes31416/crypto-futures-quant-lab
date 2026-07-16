@@ -1,19 +1,19 @@
-"""Read-only preflight for the v2 candidate; verdict can only be BLOCKED."""
+"""Read-only preflight for frozen v2; verdict can only be BLOCKED."""
 from __future__ import annotations
 
 from pathlib import Path
 
 from .guards import V2CandidateGuard
-from .ratification import validate_candidate_bundle
+from .ratification import validate_final_bundle
 
 
 def run_candidate_preflight(root: Path) -> dict:
-    bundle = validate_candidate_bundle(root)
+    bundle = validate_final_bundle(root)
     guard = V2CandidateGuard(root).verify_all_blocked()
     return {
-        "schema_version": "g5.v2_candidate_preflight.v1",
-        "verdict": "BLOCKED_PENDING_HUMAN_RATIFICATION_FREEZE_AND_AUDIT",
-        "candidate": bundle,
+        "schema_version": "g5.v2_frozen_preflight.v1",
+        "verdict": "BLOCKED_PENDING_INDEPENDENT_AUDIT_AND_SEPARATE_TRIAL_AUTHORIZATION",
+        "frozen_protocol": bundle,
         "guard": guard,
         "trial_reserved": False,
         "trial_executed": False,

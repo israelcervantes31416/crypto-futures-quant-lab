@@ -1,7 +1,7 @@
 {
-  "schema_version": "2.0-candidate-transition",
+  "schema_version": "2.0-ratified-frozen-transition",
   "gate": "G5",
-  "status": "G5_V2_CANDIDATE_PENDING_HUMAN_RATIFICATION_G6_BLOCKED",
+  "status": "G5_V2_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT_G6_BLOCKED",
   "authorized_by": "docs/gates/g5/authorizations/G5_AUTHORIZATION_2026-07-15.md",
   "transition_authorized_by": "docs/gates/g5/authorizations/G5_V1_TO_V2_AUTHORIZATION_2026-07-16.md",
   "authorization_authority": "USER",
@@ -36,9 +36,10 @@
   "v1_trial_budget_remaining": 1,
   "v1_closed_as_not_executable": true,
   "v1_status_path": "docs/gates/g5/v1/G5_V1_EXECUTABILITY_STATUS.json",
-  "v2_draft": true,
-  "v2_human_ratified": false,
-  "v2_frozen": false,
+  "v2_draft": false,
+  "v2_source_draft_preserved": true,
+  "v2_human_ratified": true,
+  "v2_frozen": true,
   "v2_independent_audit_passed": false,
   "v2_trial_authorized": false,
   "v2_selection_trial_reserved": false,
@@ -47,6 +48,15 @@
   "v2_candidate_config_path": "configs/g5/v2/g5_evaluation_v2_candidate.json",
   "v2_candidate_config_sha256": "a22a0f6ab88ace54f87b3b2df2378f6831322553402b094717c3179f88915229",
   "v2_draft_status_path": "docs/gates/g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT_STATUS.json",
+  "v2_ratification_record_path": "docs/gates/g2/ratifications/G2_V2_RATIFICATION_2026-07-16.md",
+  "v2_ratification_json_path": "docs/gates/g2/ratifications/G2_V2_RATIFICATION_2026-07-16.json",
+  "v2_final_config_path": "configs/g5/v2/g5_evaluation_v2_final.json",
+  "v2_final_config_sha256": "5f30576faf8515f9277947f30be7a5ae9bfd431968eecc5d2c47a61a41dcd7b1",
+  "v2_frozen_document_path": "docs/gates/g2/frozen/G2_PREREGISTRATION_v2.0.md",
+  "v2_frozen_hash_manifest_path": "docs/gates/g2/frozen/G2_PREREGISTRATION_v2.0.sha256",
+  "v2_frozen_sha256": "2ce3b43a942cd9b467daf4c3351579068ec3a487f061dfe510de0a880de8b73c",
+  "v2_frozen_status_path": "docs/gates/g2/frozen/G2_PREREGISTRATION_v2.0_STATUS.json",
+  "v2_tests_and_validators_green": false,
   "validation_open": false,
   "test_final_locked": true,
   "g5_closed": false,
@@ -58,9 +68,9 @@
   "split_manifest_path": "docs/gates/g5/pretrial/G5_SPLIT_MANIFEST.json",
   "split_manifest_hash": "14c0b35a1759d70be08b5f4bb29a25253379f645dad7c30f8b56de75c50c33e5",
   "blocker": {
-    "codes": ["G5-V2-RAT-001", "G5-V2-FREEZE-001", "G5-V2-AUDIT-001"],
-    "class": "candidata v2 pendiente de ratificación, freeze y auditoría independiente",
-    "report": "docs/gates/g2/candidates/v2/G2_V2_RATIFICATION_PACKET.md",
-    "unblock_requires": "acto USER sobre 3/6/12 bps; luego freeze+hash y auditoría independiente separada; esto no autoriza el trial"
+    "codes": ["G5-V2-AUDIT-001", "G5-V2-TRIAL-AUTH-001"],
+    "class": "v2 ratificada y frozen pendiente de auditoría independiente y autorización separada del trial",
+    "report": "docs/gates/g2/frozen/G2_PREREGISTRATION_v2.0_STATUS.json",
+    "unblock_requires": "auditoría independiente posterior al freeze; después acto USER separado para trial; ninguno está implícito"
   }
 }

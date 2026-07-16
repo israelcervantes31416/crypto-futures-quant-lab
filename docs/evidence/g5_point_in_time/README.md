@@ -14,8 +14,8 @@ G5-BLK-002 `REQUIRES_HUMAN_PROTOCOL_DECISION`, G5-BLK-003 `PARTIALLY_RESOLVED`. 
 En el PR #7, `G5_STATUS.json` no cambió y quedó
 `G5_BLOCKED_BEFORE_SELECTION_TRIAL`. El acto USER posterior de transición,
 fuera de ese PR, cerró v1 no ejecutable y movió el estado general a
-`G5_V2_CANDIDATE_PENDING_HUMAN_RATIFICATION_G6_BLOCKED`; este paquete conserva
-la evidencia que fundamentó esa decisión.
+`G5_V2_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT_G6_BLOCKED`; este paquete
+conserva la evidencia que fundamentó el cierre v1 y el linaje de D-34.
 
 | Documento | Contenido |
 |---|---|

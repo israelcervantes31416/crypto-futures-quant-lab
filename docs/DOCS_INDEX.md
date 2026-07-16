@@ -41,9 +41,14 @@
 | `gates/g2/G2_DECISION_PACKET.md` | alternativas y protocolo O-06…14 | usuario | auditar ratificación G2 | freeze | paquete anterior | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/frozen/G2_PREREGISTRATION_v1.0.md` | protocolo G2 inmutable | ratificación+freeze USER+SHA-256 | G2/G3 | resultados/autorización G3 | template/candidate | FROZEN_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_PREREGISTRATION_STATUS.json` | estado machine-readable | schema 1.2 | validar gate | narrativa | JSON anterior | ACTIVE_CANONICAL | 2026-07-14 |
-| `gates/g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT.md` | candidata v2 autosuficiente | acto USER transición | ratificación v2 | freeze/resultados | ninguno | DRAFT_CANDIDATE | 2026-07-16 |
-| `gates/g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT_STATUS.json` | estado v2 candidato | validator v2 | validar borrador | autoridad de trial | ninguno | ACTIVE_CANDIDATE_STATUS | 2026-07-16 |
-| `gates/g2/candidates/v2/G2_V2_SHORTFALL_DECISION_PACKET.md` | evidencia y propuesta 3/6/12 bps | fuentes primarias/oficiales | decisión O-21 | ratificación emitida | ninguno | CANDIDATE_PACKET | 2026-07-16 |
+| `gates/g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT.md` | draft v2 autosuficiente preservado | acto USER transición | linaje draft→frozen | autoridad vigente/resultados | ninguno | DRAFT_CANDIDATE | 2026-07-16 |
+| `gates/g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT_STATUS.json` | snapshot machine-readable del draft | validator v2 | verificar linaje | estado vigente de trial | ninguno | ACTIVE_CANDIDATE_STATUS | 2026-07-16 |
+| `gates/g2/candidates/v2/G2_V2_SHORTFALL_DECISION_PACKET.md` | evidencia y propuesta 3/6/12 bps | fuentes primarias/oficiales | auditar D-34 | autorización de trial | ninguno | CANDIDATE_PACKET | 2026-07-16 |
+| `gates/g2/candidates/v2/G2_V2_DRAFT_TO_FROZEN_DIFF.md` | diferencias exactas draft→frozen | D-34 + hashes | auditar transición v2 | resultados/audit independiente | ninguno | ACTIVE_LINEAGE_RECORD | 2026-07-16 |
+| `gates/g2/ratifications/G2_V2_RATIFICATION_2026-07-16.md` | acto humano que resuelve O-21 | USER | verificar autoridad v2 | trial/auditoría aprobada | ninguno | HUMAN_RATIFICATION_RECORD | 2026-07-16 |
+| `gates/g2/frozen/G2_PREREGISTRATION_v2.0.md` | protocolo v2.0 inmutable | D-34 + USER + SHA-256 | auditar v2 | resultados/autorización trial | draft v2 | FROZEN_CANONICAL | 2026-07-16 |
+| `gates/g2/frozen/G2_PREREGISTRATION_v2.0_STATUS.json` | estado/hashes v2 machine-readable | validator v2 | validar freeze | autoridad de trial | draft status | ACTIVE_FROZEN_STATUS | 2026-07-16 |
+| `gates/g2/freezes/G2_V2_FREEZE_2026-07-16.md` | cadena técnica del freeze v2 | USER + hashes | verificar freeze | pretrial freeze/audit | ninguno | HUMAN_AUTHORIZED_TECHNICAL_FREEZE_RECORD | 2026-07-16 |
 | `gates/g3/G3_README.md` | superficie G3: índice/reproducción/readiness/cierre | autorización G3 + specs | trabajo G3 | señales/backtests/autorización G4 | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
 | `gates/g3/G3_ACQUISITION_CONTRACT.md` | fuentes/corte/almacenamiento/política Git de datos | DATA_CONTRACT + D-21/D-22 | adquisición G3 | credenciales/endpoints privados | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
 | `gates/g3/G3_FIXTURES_CATALOG.md` | 35 casos sintéticos y cobertura de prueba | DATA_CONTRACT/TEST_STRATEGY | pruebas de datos | mercado real | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
@@ -85,7 +90,7 @@
 - **Investigación estadística:** `core/OPEN_DECISIONS.md` → `theory/RESEARCH_METHODS.md` → `theory/EVIDENCE_MAP.md`.
 - **Implementación de datos futura:** `core/CURRENT_STATE.md` → `specs/DATA_CONTRACT.md` → `theory/DOMAIN_MODEL.md` → `specs/TEST_STRATEGY.md`.
 - **Backtester G4:** `gates/g4/README.md` → `specs/BACKTEST_CONTRACT.md` → costos → riesgo → test strategy.
-- **Transición G5 v1→v2:** `gates/g5/README.md` → cierre `gates/g5/v1/` → candidata `gates/g2/candidates/v2/` → O-21.
+- **Transición G5 v1→v2:** `gates/g5/README.md` → cierre `gates/g5/v1/` → linaje `gates/g2/candidates/v2/` → ratificación → frozen v2 → auditoría independiente.
 - **Revisión adversarial:** `workflows/CODE_REVIEW_CHECKLIST.md` → specs afectadas → evidencia → diff/tests.
 - **Decisión humana de gate:** `core/CURRENT_STATE.md` → `core/OPEN_DECISIONS.md` → `gates/g2/` → `core/ROADMAP.md`.
 

@@ -10,13 +10,12 @@
 **Versión:** G2 cerrado/ratificado/frozen — G3 cerrado — G4 cerrado — 2026-07-15
 **Autoridad final:** usuario, como matemático aplicado.
 **Regla:** no se contestan por defecto ni mediante parámetros heredados. Las resueltas conservan su ID como historia y remiten al ADR que las registra.
-**Estado de transición:** **G5_V2_CANDIDATE_PENDING_HUMAN_RATIFICATION_G6_BLOCKED** — v1 no ejecutable, N=1 intacto; v2 no ratificada.
+**Estado de transición:** **G2_V2_RATIFIED_AND_FROZEN_PENDING_INDEPENDENT_AUDIT** — v1 no ejecutable, N=1 intacto; v2 ratificada/frozen y trial no autorizado.
 
 ## Pendiente de ratificación v2
 
-| ID | Pregunta | Estado | Registro |
-|---|---|---|---|
-| O-21 | ¿Ratificar shortfall one-way fijo base 3 bps, adverse 6 bps y stress 12 bps, idéntico BTC/ETH y separado de fee/funding? | PENDIENTE; no autoriza trial | `../gates/g2/candidates/v2/G2_V2_RATIFICATION_PACKET.md` |
+Ninguna. Auditoría independiente y autorización del trial son actos de gate,
+no decisiones científicas resueltas por defecto.
 
 ## Resueltas
 
@@ -62,6 +61,12 @@
 | O-16 | ¿Límites finales de riesgo y leverage? | RESUELTA: exposición efectiva≤1×; margin setting 2×; buffers 25 %/4.0/25 %; caps DD 10/15/20 % | D-32 |
 | O-17 | ¿Qué fallos degradan, pausan o cierran? | RESUELTA: máquina cerrada, fail-closed crítico, kill switch sin fill presumido y rearme humano | D-33 |
 
+### En G2 v2 (ratificación directa del usuario, 2026-07-16)
+
+| ID | Pregunta | Resolución | Registro |
+|---|---|---|---|
+| O-21 | ¿Ratificar shortfall one-way fijo base 3 bps, adverse 6 bps y stress 12 bps, idéntico BTC/ETH y separado de fee/funding? | RESUELTA: 3/6/12 bps; fee 5 bps y funding G3 separados; perfil Decimal continuo; specs exactas G7 | D-34; `../gates/g2/ratifications/G2_V2_RATIFICATION_2026-07-16.md` |
+
 ## Decisiones que no están abiertas
 
 - [RATIFICADA] Dinero real prohibido en esta fase; live trading prohibido; producción solo con gate G9/G10 y mandato explícito (D-19). **Ningún venue está aprobado para live trading** (D-21).
@@ -70,4 +75,4 @@
 
 ## Secuencia recomendada
 
-O-06/O-07/O-08/O-10…O-14 fueron ratificadas y v1.0 quedó frozen. G3/G4 cerraron. O-15…O-17 quedaron ratificadas por D-31…D-33. O-21 es la única decisión inmediata pendiente; resolverla no autoriza trial, G6 ni testnet.
+O-06/O-07/O-08/O-10…O-14 fueron ratificadas y v1.0 quedó frozen. G3/G4 cerraron. O-15…O-17 quedaron ratificadas por D-31…D-33. O-21 quedó ratificada por D-34 y v2.0 frozen; la auditoría independiente y una autorización separada del trial siguen pendientes. G6 y testnet no están autorizados.

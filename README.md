@@ -4,7 +4,7 @@ Investigación reproducible en Python sobre futuros de criptomonedas. No promete
 
 ## Estado
 
-G0/G1 están cerrados; G2 v1.0 sigue ratificado y frozen (`G2_CLOSED_G3_AUTHORIZED`); G3/G4 están cerrados. La auditoría de G5 determinó que v1 no es científicamente ejecutable con la evidencia oficial disponible y la cerró pretrial con N=1 intacto. Existe una v2 candidata (`research_continuous_v2`) con fee taker fija 0.0005, cantidades continuas y shortfall propuesto 3/6/12 bps, aún sin ratificación ni freeze. Estado: `G5_V2_CANDIDATE_PENDING_HUMAN_RATIFICATION_G6_BLOCKED`; ver `docs/gates/g5/README.md`.
+G0/G1 están cerrados; G2 v1.0 sigue ratificado y frozen (`G2_CLOSED_G3_AUTHORIZED`); G3/G4 están cerrados. La auditoría de G5 determinó que v1 no es científicamente ejecutable y la cerró pretrial con N=1 intacto. V2.0 (`research_continuous_v2`) quedó ratificada y frozen con fee 0.0005, cantidades continuas y shortfall 3/6/12 bps, pero aún carece de auditoría independiente y autorización de trial. Estado: `G5_V2_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT_G6_BLOCKED`; ver `docs/gates/g5/README.md`.
 
 Estado detallado: [CURRENT_STATE](docs/core/CURRENT_STATE.md). Superficies de gate: [G2](docs/gates/g2/README.md), [G3](docs/gates/g3/G3_README.md) y [G4](docs/gates/g4/README.md).
 
@@ -21,9 +21,9 @@ docs/specs/       contratos de arquitectura, datos, backtest, costos, riesgo y p
 docs/gates/g2/    readiness, decisiones, plantilla y estado JSON
 docs/gates/g3/    contrato, reportes, cierre y estado JSON de datos
 docs/gates/g4/    implementación mecánica, fixtures, validación y estado JSON
-docs/gates/g5/    cierre v1, candidata v2, barreras y estado JSON
+docs/gates/g5/    cierre v1, frozen v2, barreras y estado JSON
 g4sim/            motor causal sintético, ledger, riesgo y CLI offline
-g5eval/v2/        adaptación continua y guardias de candidata, sin trial
+g5eval/v2/        adaptación continua y guards del frozen, sin trial
 docs/references/  bibliografía anotada y cobertura real
 docs/workflows/   protocolos reutilizables
 docs/archive/     historia no operativa

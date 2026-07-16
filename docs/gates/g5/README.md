@@ -1,8 +1,8 @@
-# G5 — cierre v1 y preinscripción v2 candidata
+# G5 — cierre v1 y preinscripción v2 frozen
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** superficie documental del gate G5 (índice, reproducción y estado)
-**Autoridad:** actos USER `authorizations/G5_AUTHORIZATION_2026-07-15.md` y `authorizations/G5_V1_TO_V2_AUTHORIZATION_2026-07-16.md`; frozen G2 v1 y D-23…D-33
+**Autoridad:** actos USER de G5/transición/ratificación; frozen G2 v1/v2 y D-23…D-34
 **Sustituye:** ninguno (superficie nueva del gate)
 **Última revisión:** 2026-07-16
 **No contiene:** resultados de mercado, cierre de G5 ni autorización de G6
@@ -10,11 +10,12 @@
 ## Estado vinculante
 
 [`G5_STATUS.json`](G5_STATUS.json):
-**`G5_V2_CANDIDATE_PENDING_HUMAN_RATIFICATION_G6_BLOCKED`**. V1 quedó
+**`G5_V2_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT_G6_BLOCKED`**. V1 quedó
 `G5_V1_CLOSED_AS_NOT_EXECUTABLE_N1_UNCONSUMED`: 0/45 bloques evaluables, sin
 reserva/ejecución, resultado o clasificación. V2 conserva la estrategia y
-propone research continuous, fee 0.0005 y shortfall 3/6/12 bps; no está
-ratificada ni frozen. **N=1 permanece intacto.**
+usa research continuous, fee 0.0005 y shortfall ratificado 3/6/12 bps. V2.0
+está frozen, pero la auditoría independiente y una autorización separada del
+trial siguen pendientes. **N=1 permanece intacto.**
 
 ## Índice de la superficie G5
 
@@ -29,10 +30,12 @@ ratificada ni frozen. **N=1 permanece intacto.**
 | [`G5_LIMITATIONS.md`](G5_LIMITATIONS.md) | limitaciones honestas y trabajo pre-freeze futuro |
 | [`v1/G5_V1_EXECUTABILITY_CLOSURE.md`](v1/G5_V1_EXECUTABILITY_CLOSURE.md) | cierre pretrial de v1 como no ejecutable |
 | [`v1/G5_V1_EXECUTABILITY_STATUS.json`](v1/G5_V1_EXECUTABILITY_STATUS.json) | estado v1 y prueba de N=1 |
-| [`../g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT.md`](../g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT.md) | candidata v2 autosuficiente |
-| [`../g2/candidates/v2/G2_V2_RATIFICATION_PACKET.md`](../g2/candidates/v2/G2_V2_RATIFICATION_PACKET.md) | única pregunta humana pendiente |
+| [`../g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT.md`](../g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT.md) | draft v2 preservado como linaje |
+| [`../g2/ratifications/G2_V2_RATIFICATION_2026-07-16.md`](../g2/ratifications/G2_V2_RATIFICATION_2026-07-16.md) | acto USER que resuelve O-21 |
+| [`../g2/frozen/G2_PREREGISTRATION_v2.0.md`](../g2/frozen/G2_PREREGISTRATION_v2.0.md) | protocolo v2.0 ratificado y frozen |
+| [`../g2/frozen/G2_PREREGISTRATION_v2.0_STATUS.json`](../g2/frozen/G2_PREREGISTRATION_v2.0_STATUS.json) | estado/hash/config final machine-readable |
 | [`pretrial/G5_SPLIT_MANIFEST.json`](pretrial/G5_SPLIT_MANIFEST.json) | manifest del split (sin precios) |
-| Código | `g5eval/` (v1 read-only), `g5eval/v2/` (candidata/guards), `configs/g5/v2/`, `schemas/g5/`, `tests/test_g5_v2_candidate.py` |
+| Código | `g5eval/` (v1 read-only), `g5eval/v2/` (frozen/guards), `configs/g5/v2/`, `schemas/g5/`, `tests/test_g5_v2_candidate.py` |
 
 ## Reproducción
 
@@ -43,8 +46,10 @@ python -m unittest discover -s tests
 # Preflight v1 histórico (mantiene el diagnóstico de no ejecutabilidad)
 python -m g5eval.cli preflight
 
-# Candidata v2: validación y barrera de ratificación, sin datos reales
+# V2 frozen: validación de hashes y barrera post-freeze, sin datos reales
 python -m g5eval.v2.cli verify-v2-config
+python -m g5eval.v2.cli verify-v2-frozen
+python -m g5eval.v2.cli verify-frozen-hash
 python -m g5eval.v2.cli verify-ratification-guard
 python -m g5eval.v2.cli self-check
 
@@ -71,5 +76,6 @@ prohibidas están además enumeradas en `V2CandidateGuard` y todas fallan cerrad
    particiones y presupuesto N=1 intacto.
 3. Verificar que el adaptador continuo reutiliza semántica G4 de shortfall/fee
    sin tick/step/minimums ni doble conteo.
-4. Verificar ratificación ausente, hash frozen ausente, auditoría independiente
-   ausente y G6 bloqueado. La auditoría interna actual no satisface independencia.
+4. Verificar ratificación y hash frozen presentes, auditoría independiente
+   ausente, trial no autorizado y G6 bloqueado. La auditoría interna anterior
+   al freeze no satisface independencia.

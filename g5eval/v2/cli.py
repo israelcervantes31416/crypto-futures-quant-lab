@@ -1,4 +1,4 @@
-"""Read-only CLI for inspecting the G5 v2 candidate."""
+"""Read-only CLI for inspecting the ratified and frozen G5 v2 protocol."""
 from __future__ import annotations
 
 import argparse
@@ -13,7 +13,7 @@ from g5eval.errors import G5Error
 from . import protocol
 from .guards import V2CandidateGuard
 from .preflight import run_candidate_preflight
-from .ratification import validate_candidate_bundle
+from .ratification import validate_candidate_bundle, validate_final_bundle
 
 ROOT = protocol.ROOT
 ALLOWED_COMMANDS = (
@@ -25,6 +25,9 @@ ALLOWED_COMMANDS = (
     "show-shortfall-candidate",
     "compare-v1-v2",
     "verify-v2-config",
+    "verify-v2-frozen",
+    "verify-frozen-hash",
+    "show-ratification",
     "verify-ratification-guard",
     "generate-ratification-packet",
     "show-status",
@@ -75,21 +78,26 @@ def main(argv: list[str] | None = None) -> int:
             return 0 if payload["frozen_hash_match"] else 3
         elif args.command == "show-v1-closure":
             _emit(_doc("docs/gates/g5/v1/G5_V1_EXECUTABILITY_CLOSURE.md"))
-        elif args.command in {"verify-v2-draft", "verify-v2-config"}:
+        elif args.command == "verify-v2-draft":
             _emit(validate_candidate_bundle(ROOT))
+        elif args.command in {"verify-v2-config", "verify-v2-frozen",
+                              "verify-frozen-hash"}:
+            _emit(validate_final_bundle(ROOT))
         elif args.command in {"show-v2-changes", "compare-v1-v2"}:
             _emit(_doc("docs/gates/g2/candidates/v2/G2_V1_V2_CHANGELOG.md"))
         elif args.command == "show-shortfall-candidate":
             _emit({"candidate": {k: str(v) for k, v in protocol.SHORTFALLS.items()},
-                   "human_ratified": False, "frozen": False})
+                   "human_ratified": True, "frozen": True,
+                   "independent_audit_passed": False})
+        elif args.command == "show-ratification":
+            _emit(_doc("docs/gates/g2/ratifications/G2_V2_RATIFICATION_2026-07-16.md"))
         elif args.command == "verify-ratification-guard":
             _emit(V2CandidateGuard(ROOT).verify_all_blocked())
         elif args.command == "generate-ratification-packet":
             # Generation is deterministic inspection: no file is created.
             _emit(_doc("docs/gates/g2/candidates/v2/G2_V2_RATIFICATION_PACKET.md"))
         elif args.command == "show-status":
-            _emit(json.loads((ROOT / "docs/gates/g2/candidates/v2/"
-                              "G2_PREREGISTRATION_v2.0_DRAFT_STATUS.json")
+            _emit(json.loads((ROOT / protocol.FROZEN_STATUS_REL)
                              .read_text(encoding="utf-8")))
         elif args.command == "self-check":
             _emit({"v1": _verify_v1(), "v2": run_candidate_preflight(ROOT)})

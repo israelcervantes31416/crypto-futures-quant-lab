@@ -13,7 +13,7 @@ Laboratorio reproducible de investigación cuantitativa sobre futuros cripto en 
 | G2 | `G2_CLOSED_G3_AUTHORIZED`; CERRADO, RATIFICADO Y CONGELADO en v1.0 |
 | G3 | `G3_CLOSED_G4_BLOCKED`; CERRADO tras auditoría final y acto USER |
 | G4 | `G4_CLOSED_G5_BLOCKED`; CERRADO tras implementación sintética, auditoría final y acto USER |
-| G5 | `G5_V2_CANDIDATE_PENDING_HUMAN_RATIFICATION_G6_BLOCKED`; v1 cerrada no ejecutable, N=1 intacto; v2 candidata sin ratificación/freeze |
+| G5 | `G5_V2_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT_G6_BLOCKED`; v1 cerrada no ejecutable, N=1 intacto; v2 ratificada/frozen sin auditoría independiente ni trial |
 | G6–G8 | BLOQUEADOS o pendientes según roadmap; G6 no autorizado |
 | G9/G10 | BLOQUEADOS; requieren mandato humano nuevo |
 
@@ -32,7 +32,7 @@ Fuente única del estado: `docs/core/CURRENT_STATE.md` y los estados JSON de `do
 
 ## Prohibiciones
 
-MUST NOT: dinero real; live trading; endpoints/adapters de órdenes; testnet antes de G7; credenciales/secretos; datos reales como input económico mientras la v2 siga sin ratificación/freeze/auditoría; TSMOM/`r90`, señales/resultados de mercado; reservar o consumir N=1; optimización/modelos entrenados; abrir validation o test final/G6; resolver O-xx abiertas; alterar D-23…D-33; modificar o reemplazar el frozen/manifest G2 v1; presentar fee/shortfall/specs como reconstrucción histórica exacta; autorizar gates sin acto humano; versionar binarios privados; tocar `_*/`; force-push o merge automático.
+MUST NOT: dinero real; live trading; endpoints/adapters de órdenes; testnet antes de G7; credenciales/secretos; datos reales como input económico mientras falten auditoría independiente y autorización separada del trial; TSMOM/`r90`, señales/resultados de mercado; reservar o consumir N=1; optimización/modelos entrenados; abrir validation o test final/G6; resolver O-xx sin acto USER; alterar D-23…D-34; modificar o reemplazar los frozen/manifests G2 v1/v2; presentar fee/shortfall/specs como reconstrucción histórica exacta; autorizar gates sin acto humano; versionar binarios privados; tocar `_*/`; force-push o merge automático.
 
 ## Mapa mínimo
 
@@ -83,4 +83,4 @@ Canon/manifest/enlaces actualizados; requisito enlazado a decisión/evidencia/pr
 
 ## Siguiente acción autorizada
 
-Solo está pendiente el acto humano exacto de `docs/gates/g2/candidates/v2/G2_V2_RATIFICATION_PACKET.md`. Aun con respuesta afirmativa, deberán crearse después freeze+hash y una auditoría independiente separada; nada de ello autoriza por sí mismo el trial. No calcular señales ni abrir validation/test/G6.
+Solo está autorizada una auditoría independiente read-only del frozen v2 y su cadena de hashes. Su aprobación no autoriza por sí misma el trial: haría falta un acto USER separado posterior. No calcular señales, reservar N=1 ni abrir validation/test/G6.

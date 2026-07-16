@@ -1,16 +1,16 @@
 # Limitaciones registradas de G5
 
 **Estado:** ACTIVE_CANONICAL
-**Canónico para:** limitaciones honestas de la implementación G5 y trabajo pre-freeze pendiente de un mandato futuro
+**Canónico para:** limitaciones honestas de la implementación G5 frozen pendiente de auditoría
 **Autoridad:** `G5_EVALUATION_CONTRACT.md` y cierres G3/G4
 **Sustituye:** ninguno
 **Última revisión:** 2026-07-16
 **No contiene:** resultados ni degradación de fallos a warnings
 
-1. **V1 no ejecutable; v2 no ratificada.** G5-BLK-001/002/003 cerraron la
-   ejecutabilidad de v1 sin consumir N=1. V2 elimina esas dependencias mediante
-   supuestos explícitos, pero 3/6/12 bps sigue pendiente de acto humano y no
-   puede ejecutarse.
+1. **V1 no ejecutable; v2 frozen pero no auditada independientemente.**
+   G5-BLK-001/002/003 cerraron la ejecutabilidad de v1 sin consumir N=1. D-34
+   ratificó 3/6/12 bps y v2.0 quedó frozen, pero no puede ejecutarse sin
+   auditoría independiente y autorización USER separada del trial.
 
 2. **Frontera del motor G4 para datos reales.** El motor cerrado exige intents
    `synthetic_fixture`/`MECHANICAL_FIXTURE_ONLY`, aplica settlements de funding

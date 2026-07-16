@@ -1,4 +1,4 @@
-"""G5 v2 candidate: 56 offline contracts, no market data or economic run."""
+"""G5 v2 frozen protocol: offline contracts, no market/economic run."""
 from __future__ import annotations
 
 import ast
@@ -24,7 +24,9 @@ from g5eval.v2.costs import fill_price
 from g5eval.v2.guards import (PROTECTED_ACTIONS, RatificationReadiness,
                               V2CandidateGuard)
 from g5eval.v2.ratification import (validate_candidate_bundle,
-                                    validate_future_ratification)
+                                    validate_final_bundle,
+                                    validate_future_ratification,
+                                    validate_ratification_record)
 
 
 class V1IntegrityTests(unittest.TestCase):
@@ -64,8 +66,8 @@ class V1IntegrityTests(unittest.TestCase):
 class ProtocolPreservationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.config = protocol.load_candidate_config()
-        protocol.assert_protocol_invariants(cls.config)
+        cls.config = protocol.load_final_config()
+        protocol.assert_final_protocol_invariants(cls.config)
 
     def test_strategy_family_preserved(self):
         self.assertEqual(self.config["strategy_family"], "TSMOM_SIMPLE")
@@ -130,7 +132,7 @@ class CostModelTests(unittest.TestCase):
         self.assertNotEqual(price, Decimal("100.08"))
 
     def test_funding_is_separate(self):
-        costs = protocol.load_cost_config()
+        costs = protocol.load_final_cost_config()
         self.assertFalse(costs["funding"]["included_in_shortfall"])
         self.assertEqual(costs["funding"]["applied"], "separate_exactly_once")
 
@@ -225,7 +227,7 @@ class ContinuousExecutionTests(unittest.TestCase):
 class ProfileBoundaryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.research = json.loads((ROOT / protocol.RESEARCH_PROFILE_REL)
+        cls.research = json.loads((ROOT / protocol.FINAL_RESEARCH_PROFILE_REL)
                                   .read_text(encoding="utf-8"))
         cls.venue = json.loads((ROOT / protocol.VENUE_BOUNDARY_REL)
                                .read_text(encoding="utf-8"))
@@ -270,14 +272,15 @@ class CandidateGuardTests(unittest.TestCase):
         self.assert_blocked("connect-testnet")
         self.assert_blocked("live")
 
-    def test_missing_ratification_fails_closed(self):
-        self.assertIn("human_ratification", self.guard.missing_requirements())
+    def test_ratification_is_versioned_and_recognized(self):
+        self.assertNotIn("human_ratification", self.guard.missing_requirements())
 
-    def test_missing_frozen_hash_fails_closed(self):
-        self.assertIn("frozen_v2_hash", self.guard.missing_requirements())
+    def test_frozen_hash_is_versioned_and_recognized(self):
+        self.assertNotIn("frozen_v2_hash", self.guard.missing_requirements())
 
     def test_missing_independent_audit_fails_closed(self):
         self.assertIn("independent_audit", self.guard.missing_requirements())
+        self.assertIn("separate_trial_authorization", self.guard.missing_requirements())
 
     def test_config_mismatch_fails_closed(self):
         readiness = RatificationReadiness(True, True, True, "0" * 64, True)
@@ -301,7 +304,9 @@ class CandidateCliTests(unittest.TestCase):
     def test_only_one_executable_candidate_config(self):
         configs = sorted((ROOT / "configs/g5/v2").glob("*evaluation*v2*candidate.json"))
         self.assertEqual([p.name for p in configs], ["g5_evaluation_v2_candidate.json"])
-        costs = protocol.load_cost_config()
+        finals = sorted((ROOT / "configs/g5/v2").glob("*evaluation*v2*final.json"))
+        self.assertEqual([p.name for p in finals], ["g5_evaluation_v2_final.json"])
+        costs = protocol.load_final_cost_config()
         self.assertEqual(costs["alternative_executable_sets"], [])
 
     def test_no_grid_search(self):
@@ -361,6 +366,7 @@ class SchemaAndDeterminismTests(unittest.TestCase):
         first = validate_candidate_bundle()
         second = validate_candidate_bundle()
         self.assertEqual(first, second)
+        self.assertEqual(validate_final_bundle(), validate_final_bundle())
         leg = plan_transition(Decimal(0), Decimal("0.123456789"))[0]
         adapter = ContinuousExecutionAdapter()
         order1 = adapter.create_order(symbol="BTCUSDT", leg=leg,
@@ -375,18 +381,8 @@ class SchemaAndDeterminismTests(unittest.TestCase):
 
     def test_both_schemas_validate(self):
         validate_candidate_bundle()
-        record = {
-            "schema_version": "g5.v2_ratification.v1",
-            "authority": "USER",
-            "ratified": True,
-            "ratified_at_utc": "2026-07-17T00:00:00Z",
-            "candidate_config_sha256": protocol.candidate_config_sha256(),
-            "shortfall_base": "0.0003",
-            "shortfall_adverse": "0.0006",
-            "shortfall_stress": "0.0012",
-            "results_observed_before_decision": False,
-            "trial_authorized": False,
-        }
+        validate_final_bundle()
+        record = validate_ratification_record()
         validate_future_ratification(record)
         bad = dict(record, shortfall_base="0.1")
         with self.assertRaises(ProtocolViolation):
