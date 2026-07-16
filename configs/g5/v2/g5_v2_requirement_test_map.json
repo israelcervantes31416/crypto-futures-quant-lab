@@ -1,6 +1,6 @@
 {
   "schema_version": "g5.v2_requirement_test_map.v1",
-  "scope": "G5 v2 candidate requirements; synthetic/offline only",
+  "scope": "G5 v2 ratified/frozen requirements; synthetic/offline only",
   "requirements": {
     "V2-C01": "tests.test_g5_v2_candidate.V1IntegrityTests.test_frozen_v1_bytes_and_hash_intact",
     "V2-C02": "tests.test_g5_v2_candidate.V1IntegrityTests.test_frozen_v1_manifest_hash_intact",
@@ -42,8 +42,8 @@
     "V2-C38": "tests.test_g5_v2_candidate.CandidateGuardTests.test_test_blocked",
     "V2-C39": "tests.test_g5_v2_candidate.CandidateGuardTests.test_g6_blocked",
     "V2-C40": "tests.test_g5_v2_candidate.CandidateGuardTests.test_testnet_and_live_blocked",
-    "V2-C41": "tests.test_g5_v2_candidate.CandidateGuardTests.test_missing_ratification_fails_closed",
-    "V2-C42": "tests.test_g5_v2_candidate.CandidateGuardTests.test_missing_frozen_hash_fails_closed",
+    "V2-C41": "tests.test_g5_v2_candidate.CandidateGuardTests.test_ratification_is_versioned_and_recognized",
+    "V2-C42": "tests.test_g5_v2_candidate.CandidateGuardTests.test_frozen_hash_is_versioned_and_recognized",
     "V2-C43": "tests.test_g5_v2_candidate.CandidateGuardTests.test_missing_independent_audit_fails_closed",
     "V2-C44": "tests.test_g5_v2_candidate.CandidateGuardTests.test_config_mismatch_fails_closed",
     "V2-C45": "tests.test_g5_v2_candidate.CandidateCliTests.test_no_shortfall_change_options",

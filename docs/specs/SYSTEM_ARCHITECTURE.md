@@ -104,8 +104,9 @@ Cada ejecución MUST producir config, commit, environment lock, data manifest, u
 `g5eval/v2/continuous_execution.py` es un adaptador puro sobre semántica de
 fills/costos G4; no importa specs G7, datos, estrategia, registry ni transporte.
 `V2CandidateGuard` bloquea freeze-pretrial, reserva/ejecución, validation/test,
-G6, testnet y live hasta que coexistan ratificación, hash frozen, auditoría
-independiente, config final coincidente y validación verde. El perfil
+G6, testnet y live. Ratificación, hash frozen y config final ya existen; siguen
+faltando auditoría independiente, validación verde registrada y autorización
+USER separada del trial. El perfil
 `venue_realistic_testnet_g7` solo describe una frontera futura sin endpoints,
 credenciales u órdenes.
 

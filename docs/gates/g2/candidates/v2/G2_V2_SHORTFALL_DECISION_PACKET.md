@@ -7,6 +7,10 @@
 **Última revisión:** 2026-07-16
 **No contiene:** calibración con resultados, validation/test, turnover o P&L
 
+**Disposición 2026-07-16:** O-21 fue ratificada por el USER como D-34 sin
+resultados observados. Ver `../../ratifications/G2_V2_RATIFICATION_2026-07-16.md`.
+Este paquete conserva evidencia y alternativas pre-ratificación; no autoriza trial.
+
 ## Definiciones y exclusiones
 
 - Bid-ask spread: ask menos bid; si la referencia es mid, el costo mecánico

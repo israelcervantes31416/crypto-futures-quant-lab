@@ -7,6 +7,11 @@
 **Última revisión:** 2026-07-16
 **No contiene:** una ratificación emitida ni autorización de trial
 
+**Disposición 2026-07-16:** la pregunta fue respondida afirmativamente por el
+USER sin resultados observados. La autoridad vigente es
+`../../ratifications/G2_V2_RATIFICATION_2026-07-16.md`; este paquete conserva
+la deliberación pre-ratificación y no autoriza el trial.
+
 ## Propuesta principal
 
 Ratificar implementation shortfall one-way fijo, idéntico para BTCUSDT y

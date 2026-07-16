@@ -40,13 +40,20 @@ El comando `generate` ya se ejecutó una vez bajo autoridad humana y no debe rep
 
 El SHA-256 se almacena exclusivamente en el manifest y el JSON. Nunca se incrusta el digest ni un commit autorreferencial dentro del documento cuyos bytes se hashean.
 
-## Candidata v2 separada
+## V2 separada, ratificada y frozen
 
-`candidates/v2/` contiene una nueva propuesta no ratificada que no sustituye
-ni modifica v1. No existe `G2_PREREGISTRATION_v2.0.sha256`. Su estado es
-`G2_V2_DRAFT_READY_FOR_HUMAN_RATIFICATION`; solo la pregunta de shortfall está
-abierta. Ratificación, freeze, auditoría independiente y trial son actos
-separados y secuenciales.
+`candidates/v2/` conserva el draft y la deliberación que no modifican v1.
+O-21 fue resuelta por D-34 y el acto USER está en
+`ratifications/G2_V2_RATIFICATION_2026-07-16.md`/`.json`. La autoridad v2 es
+`frozen/G2_PREREGISTRATION_v2.0.md`, verificada por
+`frozen/G2_PREREGISTRATION_v2.0.sha256`; su estado machine-readable es
+`G2_V2_RATIFIED_AND_FROZEN_PENDING_INDEPENDENT_AUDIT`. Ratificación, freeze,
+auditoría independiente y eventual autorización del trial son actos separados
+y secuenciales; solo los dos primeros están completos.
+
+```powershell
+python .\bibliografia\hash_preregistration.py verify docs/gates/g2/frozen/G2_PREREGISTRATION_v2.0.sha256
+```
 
 ## Regla de gate
 

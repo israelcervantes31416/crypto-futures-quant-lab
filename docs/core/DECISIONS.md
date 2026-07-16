@@ -546,9 +546,28 @@ Los paquetes firmados de G1 se preservan exclusivamente como evidencia no operat
 - **Pruebas necesarias:** fault injection de cada clase crítica, kill switch sin fill, rearme sin autoridad, technical retry, truncamiento, atomicidad y preservación del error.
 - **Ratificación requerida:** completada por el usuario en el mandato G4; no autoriza testnet/live.
 
+## D-34 — Shortfall fijo y perfil continuo de investigación v2
+
+- **Estado:** RATIFICADA; resuelve O-21; v2.0 frozen pendiente de auditoría independiente.
+- **Fecha:** 2026-07-16.
+- **Problema:** v1 no pudo ejecutar su contrato de costos/specs point-in-time; una v2 separada requiere un único supuesto de shortfall fijado antes de observar resultados y sin simular precisión de venue inexistente.
+- **Alternativas:** 2/5/10 bps; 3/6/12 bps; 5/10/20 bps; diferenciación por símbolo; mantener v1 no ejecutable.
+- **Evidencia:** paquete `../gates/g2/candidates/v2/G2_V2_SHORTFALL_DECISION_PACKET.md`, límites de transferencia allí declarados y acto USER versionado en `../gates/g2/ratifications/G2_V2_RATIFICATION_2026-07-16.md`.
+- **Decisión:** [DECISIÓN] para `research_continuous_v2`, implementation shortfall one-way es exactamente base `0.0003`, adverse `0.0006` y stress `0.0012`, idéntico para BTCUSDT/ETHUSDT y aplicado solo al precio de fill. Fee taker `0.0005` por lado y funding G3 exact-once son componentes separados. Quantity/notional usan `Decimal` continuo; tick/step/minQty/minNotional/rounding exactos se difieren a G7 testnet. Estrategia, universo, frecuencia, r90, sigma30, inverse-vol, benchmark, split, clasificación y N=1 no cambian.
+- **Justificación:** fija ex ante una escalera única, trazable y adversa sin seleccionar por resultados ni presentar una reconstrucción histórica exacta que la evidencia disponible no soporta.
+- **Consecuencias:** v2.0 puede ratificarse y congelarse; permanece no ejecutable hasta auditoría independiente posterior y autorización USER separada del trial. V1 conserva su frozen, cierre y N=1.
+- **Riesgos:** valores fijos no modelan régimen, participación, diferencias por símbolo ni venue exactness; pueden sobre/subestimar fricción y no son percentiles calibrados.
+- **Condición de reversión:** ADR humano nuevo y versión de protocolo nueva antes de cualquier resultado; v2.0 frozen no se edita.
+- **Impacto arquitectónico:** config final y `CostModel` separan shortfall de fee/funding; guards exigen hash frozen, auditoría independiente y autorización del trial; G7 conserva specs reales.
+- **Pruebas necesarias:** hashes draft/final/frozen; schema de ratificación; fee/shortfall/funding exact-once; ausencia de doble conteo; Decimal continuo; invariantes v1/estrategia/N=1; ocho acciones fail-closed.
+- **Ratificación requerida:** completada por el USER sin observar resultados económicos; no autoriza pretrial freeze G5, trial, validation/test, G6, testnet ni live.
+
 ## DECISIONES BLOQUEANTES PENDIENTES DEL USUARIO
 
-O-15/O-16/O-17 fueron resueltas para G4 por D-31/D-32/D-33. El acto USER de 2026-07-16, registrado en `../gates/g5/authorizations/G5_V1_TO_V2_AUTHORIZATION_2026-07-16.md`, autoriza cerrar v1 no ejecutable y preparar una candidata v2 con fee 0.0005/cantidades continuas, sin modificar D-20…D-33. O-21 conserva pendiente la ratificación exacta de shortfall 3/6/12 bps. También persiste la verificación externa de elegibilidad México de D-21.
+No queda una decisión científica inmediata abierta para congelar v2.0. La
+auditoría independiente post-freeze y una eventual autorización USER separada
+del trial son actos futuros; no están implícitos en D-34. Persiste la
+verificación externa de elegibilidad México de D-21 antes de G7/G9.
 
 ## Registro de decisiones históricas reabiertas o rechazadas
 

@@ -88,11 +88,12 @@ central del protocolo. Por ello la corrida no se realizó.
 
 El acto USER posterior cerró v1 como no ejecutable y autorizó crear una v2
 candidata separada. Este reporte queda como evidencia histórica activa de la
-parada v1; no es la fuente del estado general actual. La candidata v2 y su
-pregunta humana están en `../g2/candidates/v2/`.
+parada v1; no es la fuente del estado general actual. El draft v2 permanece en
+`../g2/candidates/v2/` y la autoridad vigente está en
+`../g2/frozen/G2_PREREGISTRATION_v2.0.md`.
 
 ## Estado resultante
 
 V1 = `G5_V1_CLOSED_AS_NOT_EXECUTABLE_N1_UNCONSUMED`; estado general =
-`G5_V2_CANDIDATE_PENDING_HUMAN_RATIFICATION_G6_BLOCKED`. Reserva/ejecución
+`G5_V2_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT_G6_BLOCKED`. Reserva/ejecución
 siguen false, budget=1, test bloqueado, G6 false y `next_allowed_gate=null`.

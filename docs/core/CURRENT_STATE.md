@@ -15,12 +15,12 @@
 - G3: **`G3_CLOSED_G4_BLOCKED`**. Cerrado tras auditoría final independiente y acto humano condicionado; evidencia en [`../gates/g3/closures/G3_CLOSURE_2026-07-15.md`](../gates/g3/closures/G3_CLOSURE_2026-07-15.md).
 - G4: **`G4_CLOSED_G5_BLOCKED`**. Cerrado tras implementación causal sintética, tres suites, auditoría adversarial y registro USER condicionado; sin evaluación de mercado.
 - G5: **BLOQUEADO para trial/G6** —
-  **`G5_V2_CANDIDATE_PENDING_HUMAN_RATIFICATION_G6_BLOCKED`**. V1 fue
+  **`G5_V2_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT_G6_BLOCKED`**. V1 fue
   cerrada como no ejecutable en una determinación pretrial; frozen y config v1
-  permanecen intactos, sin reserva/ejecución y con N=1 disponible. V2 es un
-  borrador candidato con fee 0.0005, cantidades continuas y shortfall 3/6/12
-  bps pendiente de ratificación. **Sin señales, resultados, freeze v2 ni
-  autorización de G6.**
+  permanecen intactos, sin reserva/ejecución y con N=1 disponible. V2.0 fue
+  ratificada sin resultados observados y congelada con fee 0.0005, cantidades
+  continuas y shortfall 3/6/12 bps. **Auditoría independiente pendiente; sin
+  señales, resultados, trial ni autorización de G6.**
 
 ## Estado G2 vinculante
 
@@ -41,6 +41,10 @@ Invariantes de seguridad: `results_present=false`, `backtests_authorized=false`,
 O-06, O-07, O-08, O-10, O-11, O-12, O-13 y O-14 fueron resueltas por D-23…D-30. Ninguna es preliminar ni puede trasladarse a G3. Bajo la autorización vigente, G3 MAY materializar cifras o fechas solo mediante reglas deterministas ya congeladas; MUST NOT introducir discrecionalidad ni seleccionar tras observar desempeño.
 
 O-15, O-16 y O-17 fueron resueltas por D-31/D-32/D-33 para G4: capital hipotético 10,000 USDT, exposición efectiva máxima 1× con margin setting isolated 2×, buffers/caps de drawdown y máquina de fallos/rearme cerrada.
+
+O-21 fue resuelta por D-34: shortfall one-way 3/6/12 bps idéntico BTC/ETH,
+fee 5 bps y funding G3 separados, quantity/notional Decimal continuo y specs
+exactas diferidas a G7. La decisión no autoriza trial.
 
 ## Cierre resultante de G3
 
@@ -70,21 +74,21 @@ legible por máquina es [`../gates/g4/G4_STATUS.json`](../gates/g4/G4_STATUS.jso
 La fuente legible por máquina es
 [`../gates/g5/G5_STATUS.json`](../gates/g5/G5_STATUS.json). El cierre v1 está
 en [`../gates/g5/v1/G5_V1_EXECUTABILITY_CLOSURE.md`](../gates/g5/v1/G5_V1_EXECUTABILITY_CLOSURE.md)
-y la candidata autosuficiente en
-[`../gates/g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT.md`](../gates/g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT.md).
-V1 tuvo 0/45 bloques evaluables. V2 está `candidate=true`,
-`human_ratified=false`, `frozen=false`, `independent_audit_passed=false` y
-`trial_authorized=false`. `selection_trial_budget_remaining=1`,
+y el protocolo v2 vigente en
+[`../gates/g2/frozen/G2_PREREGISTRATION_v2.0.md`](../gates/g2/frozen/G2_PREREGISTRATION_v2.0.md).
+V1 tuvo 0/45 bloques evaluables. V2 está `human_ratified=true`, `frozen=true`,
+`independent_audit_passed=false` y `trial_authorized=false`.
+`selection_trial_budget_remaining=1`,
 `results_present=false` y `test_final_locked=true`.
 
 ## Acciones prohibidas
 
-MUST NOT alterar v1 frozen/manifest; tratar la candidata como ratificada o frozen; cargar datos reales como input económico; ejecutar TSMOM/`r90`, señales, reservar/ejecutar el `selection_trial` o producir resultados; abrir validation/test/G6; optimizar; usar testnet; enviar órdenes; operar dinero real; conectar endpoints live ni almacenar secretos.
+MUST NOT alterar frozen/manifests v1/v2; cargar datos reales como input económico; ejecutar TSMOM/`r90`, señales, reservar/ejecutar el `selection_trial` o producir resultados; crear pretrial freeze G5; abrir validation/test/G6; optimizar; usar testnet; enviar órdenes; operar dinero real; conectar endpoints live ni almacenar secretos.
 
 ## Próximo acto humano
 
-No hay siguiente gate autorizado (`next_allowed_gate=null`). El único acto
-inmediato es ratificar o rechazar el conjunto one-way 3/6/12 bps mediante la
-pregunta exacta del paquete v2. Una ratificación solo permitiría preparar el
-freeze: después se requieren hash y auditoría independiente. Validation/test,
-G6 y el trial exigen autoridades distintas y posteriores.
+No hay siguiente gate autorizado (`next_allowed_gate=null`). La única acción
+inmediata permitida es una auditoría independiente read-only posterior al
+freeze v2. Incluso un dictamen aprobatorio no reserva ni autoriza el trial:
+haría falta un acto USER separado. Validation/test y G6 requieren autoridades
+distintas y posteriores.

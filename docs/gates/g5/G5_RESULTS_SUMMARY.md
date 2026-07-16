@@ -7,8 +7,9 @@
 **Última revisión:** 2026-07-16
 **No contiene:** métricas de mercado, P&L, Sharpe ni clasificación de hipótesis
 
-**No existen resultados.** V1 cerró como no ejecutable y la candidata v2 no
-está ratificada/frozen; ningún selection_trial fue reservado o ejecutado. En
+**No existen resultados.** V1 cerró como no ejecutable y v2.0 quedó
+ratificada/frozen sin auditoría independiente ni autorización de trial; ningún
+selection_trial fue reservado o ejecutado. En
 consecuencia:
 
 - Media base 30d, intervalos bootstrap, `media(delta_k)`, media adversa:
@@ -22,4 +23,4 @@ consecuencia:
 
 `results_present=false`, `selection_trial_budget_remaining=1`,
 `optimization_performed=false`. El cierre v1 está en `v1/` y la barrera v2 en
-`../g2/candidates/v2/G2_V2_RATIFICATION_PACKET.md`.
+`../g2/frozen/G2_PREREGISTRATION_v2.0_STATUS.json`.

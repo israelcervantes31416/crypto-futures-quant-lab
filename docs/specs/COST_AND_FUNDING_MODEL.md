@@ -84,17 +84,17 @@ Cada calibración registra venue, símbolo, account tier hipotético, URL, as-of
 
 D-30 ratifica reglas y escenarios; sus valores point-in-time aún no están materializados. O-15 capital afecta redondeo/capacidad; O-16 margen/riesgo. Liquidaciones/L2 históricos pueden faltar. Ninguna tarifa del expediente histórico es autoridad permanente.
 
-## Candidata v2 — costos fijos de investigación
+## V2 frozen — costos fijos de investigación
 
-Sin modificar la autoridad v1, `research_continuous_v2` propone fee taker fija
+Sin modificar la autoridad v1, D-34 ratifica para `research_continuous_v2` fee taker fija
 `0.0005` por lado y shortfall one-way base/adverse/stress
 `0.0003/0.0006/0.0012`, idénticos BTC/ETH. Compra usa
 `reference_price×(1+s)` y venta `reference_price×(1-s)`. Fee =
 `abs(fill_notional)×0.0005`, exact-once. Shortfall engloba half-spread,
 slippage, impacto pequeño y latencia; fee, funding y liquidation fee quedan
 fuera para impedir doble conteo. Funding point-in-time G3 permanece separado
-y exact-once. Los valores de shortfall son candidatos, no ratificados ni una
-reconstrucción histórica.
+y exact-once. Los valores están ratificados/frozen como supuestos de
+investigación; no son una reconstrucción histórica exacta.
 
 ## Referencias
 
