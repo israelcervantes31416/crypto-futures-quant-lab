@@ -16,7 +16,7 @@ from decimal import Decimal
 from .errors import CalibrationBlocked, EvidenceError, OrphanClaim
 
 DEVELOPMENT_START_MS = 1_585_612_800_000   # 2020-03-31T00:00:00Z (split manifest G5)
-DEVELOPMENT_END_MS = 1_699_574_400_000     # 2023-11-10T00:00:00Z
+DEVELOPMENT_END_MS = 1_704_758_400_000     # 2024-01-09T00:00:00Z (split manifest G5)
 
 
 @dataclass(frozen=True)

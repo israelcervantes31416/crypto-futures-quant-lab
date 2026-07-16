@@ -45,7 +45,7 @@ reales; los precios reales jamás entraron al motor.
   bloque «usando **solo información previa** ya liberada por el embargo».
 - **Evidencia:** la única muestra L1/trades cerrada en G3 (24 bookTicker +
   2 000 aggTrades) fue capturada el 2026-07-15T16:xx UTC — dentro del periodo
-  de la partición test, no de development (2020-03-31→2023-11-10) — y el
+  de la partición test, no de development (2020-03-31→2024-01-09) — y el
   cierre G3 registra que «no calibra costos». No existe fuente adquirida de
   microestructura del periodo development.
 - **Consecuencia:** `b(i,t)` y los percentiles p50/p90/worst de los escenarios

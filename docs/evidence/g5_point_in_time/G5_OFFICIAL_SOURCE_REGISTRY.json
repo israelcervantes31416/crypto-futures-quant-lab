@@ -9,7 +9,7 @@
    "first_available_date": "2023-05-16",
    "first_available_ms": 1684195200000,
    "granularity": "actualizaciones L1 best bid/ask",
-   "limitations": "sin cobertura antes de 2023-05-16; ~13.5% del development",
+   "limitations": "sin cobertura antes de 2023-05-16; ~17.3% del development",
    "snapshot_ids": [
     "G5-BLK-002.first-daily-bookticker-btcusdt.f792cf5ab2ec2bd9"
    ],
@@ -41,7 +41,7 @@
    "first_available_date": "2023-01-01",
    "first_available_ms": 1672531200000,
    "granularity": "snapshots de profundidad",
-   "limitations": "sin cobertura antes de 2023-01-01; ~23.7% del development",
+   "limitations": "sin cobertura antes de 2023-01-01; ~27.0% del development",
    "snapshot_ids": [
     "G5-BLK-002.first-daily-bookdepth-btcusdt.67b7b0826feb9fe8"
    ],

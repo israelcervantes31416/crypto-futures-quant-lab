@@ -196,6 +196,15 @@ class RealSplitManifestTests(unittest.TestCase):
         self.assertEqual(manifest["locked_partitions_g5"], ["validation", "test"])
         self.assertEqual(manifest["allowed_partitions_g5"], ["warmup", "development"])
 
+    def test_human_report_matches_machine_boundaries(self):
+        manifest = json.loads(self.MANIFEST.read_text(encoding="utf-8"))
+        report = (ROOT / "docs/gates/g5/G5_PARTITION_LOCK_REPORT.md").read_text(
+            encoding="utf-8")
+        for partition in ("warmup", "development", "validation", "test"):
+            item = manifest["partitions"][partition]
+            self.assertIn(f"`{item['start_ms_inclusive']}`", report)
+            self.assertIn(f"`{item['end_ms_exclusive']}`", report)
+
 
 if __name__ == "__main__":
     unittest.main()

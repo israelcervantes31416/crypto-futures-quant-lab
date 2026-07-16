@@ -9,10 +9,10 @@
 
 ## Inventario oficial (listings S3 sellados; sin descargar payloads)
 
-| Dataset | Primer archivo BTCUSDT | Cobertura de development (2020-03-31→2023-11-10) | Tamaño típico |
+| Dataset | Primer archivo BTCUSDT | Cobertura de development (2020-03-31→2024-01-09) | Tamaño típico |
 |---|---|---|---|
-| bookTicker (L1, daily/monthly) | **2023-05-16** | ≈13.5 % (solo el tramo final) | 50–190 MB/día comprimido |
-| bookDepth (daily) | **2023-01-01** | ≈23.7 % | ≈0.5 MB/día |
+| bookTicker (L1, daily/monthly) | **2023-05-16** | ≈17.3 % (solo el tramo final) | 50–190 MB/día comprimido |
+| bookDepth (daily) | **2023-01-01** | ≈27.0 % | ≈0.5 MB/día |
 | trades (monthly) | 2019-09 | 100 % | ≈15–55 MB/mes (2019) |
 | aggTrades (monthly) | 2020-01 | 100 % | ≈100 MB/mes (2020) |
 | markPriceKlines 1m (monthly) | 2020-01 | 100 % | ≈1.4 MB/mes |
@@ -20,7 +20,7 @@
 | premiumIndexKlines 1m (monthly) | 2020-01 | 100 % | ≈0.5 MB/mes |
 
 ETHUSDT: mismas fechas de inicio en bookTicker/bookDepth. Presupuesto: el corpus
-bookTicker disponible (2023-05→2023-11, 2 símbolos) superaría ~15–30 GB
+bookTicker disponible (2023-05→2024-01, 2 símbolos) superaría ~15–30 GB
 comprimido ⇒ por encima del límite operativo de 15 GB; irrelevante mientras la
 metodología no esté determinada (no se descargó ningún payload de mercado).
 

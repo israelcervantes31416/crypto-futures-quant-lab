@@ -21,9 +21,9 @@ idéntica (prueba `RealSplitManifestTests`).
 | Partición | Inicio (incl.) | Fin (excl.) | Barras 4h por símbolo | Acceso G5 |
 |---|---|---|---|---|
 | warmup | 2020-01-01T00:00:00Z (`1577836800000`) | 2020-03-31T00:00:00Z (`1585612800000`) | 539 | estado, no puntuable |
-| development | 2020-03-31T00:00:00Z (`1585612800000`) | 2023-11-10T00:00:00Z (`1699574400000`) | 8 274 | **AUTORIZADA** |
-| validation | 2023-11-10T00:00:00Z (`1699574400000`) | 2025-01-24T00:00:00Z (`1737676800000`) | 2 760 | **BLOQUEADA** |
-| test | 2025-01-24T00:00:00Z (`1737676800000`) | 2026-07-15T16:00:00.001Z (`1784131200001`) | 2 753 | **BLOQUEADA** (`test_final_locked=true`) |
+| development | 2020-03-31T00:00:00Z (`1585612800000`) | 2024-01-09T00:00:00Z (`1704758400000`) | 8 274 | **AUTORIZADA** |
+| validation | 2024-01-09T00:00:00Z (`1704758400000`) | 2025-04-13T00:00:00Z (`1744502400000`) | 2 760 | **BLOQUEADA** |
+| test | 2025-04-13T00:00:00Z (`1744502400000`) | 2026-07-15T16:00:00.001Z (`1784131200001`) | 2 753 | **BLOQUEADA** (`test_final_locked=true`) |
 
 Reglas aplicadas del frozen §10: warm-up común de 90 días desde la primera
 barra 4h común; fronteras 60 %/80 % elevadas al primer 00:00 UTC no anterior al
