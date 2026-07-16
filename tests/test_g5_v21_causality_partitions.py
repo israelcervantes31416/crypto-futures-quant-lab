@@ -3,50 +3,75 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
 
 from g5eval.errors import ProtocolViolation
+from g5eval.v2_1 import protocol
 from g5eval.v2_1.canonical import canonical_bytes, logical_hash, sha256_bytes
 from g5eval.v2_1.data_access import (AccessRecorder, PartitionAccessDenied,
-                                    PartitionAccessPolicy, PhysicalPartitionLoader)
+                                    PartitionAccessPolicy, PhysicalPartitionLoader,
+                                    _stream_prefix)
 from g5eval.v2_1.engine import PortfolioEngine
 
 from tests.v21_fixtures import synthetic_bars, synthetic_funding
 
 
 def manifest_for(relative_path: str, data: bytes) -> dict:
+    partition = relative_path.split("/", 1)[0]
+    event_time = protocol.PARTITION_BOUNDS.get(
+        partition, protocol.PARTITION_BOUNDS["development"])[0]
+    logical = logical_hash([json.loads(data)])
     core = {
         "schema_version": "g5.v2_1.input_manifest.v1",
         "g3_logical_summary_sha256": "e128b8b9968d73b3d689fea4b026b761fcdadc3f608ca492731a6bd5dfa0f2fe",
+        "g3_run_manifest_sha256": protocol.G3_RUN_MANIFEST_SHA256,
         "split_manifest_logical_sha256": "14c0b35a1759d70be08b5f4bb29a25253379f645dad7c30f8b56de75c50c33e5",
         "partitions": ["warmup", "development"],
+        "partition_bounds": {
+            name: {"start_ms_inclusive": bounds[0], "end_ms_exclusive": bounds[1]}
+            for name, bounds in protocol.PARTITION_BOUNDS.items()},
         "artifacts": [{"relative_path": relative_path,
                        "sha256": sha256_bytes(data), "record_count": 1,
-                       "min_event_time": 1, "max_event_time": 1}],
+                       "logical_sha256": logical,
+                       "min_event_time": event_time,
+                       "max_event_time": event_time,
+                       "partition": partition, "dataset": "bars",
+                       "symbol": "BTCUSDT", "interval": "4h"}],
         "construction": "synthetic_test_oracle",
     }
     return {**core, "input_id": logical_hash(core)}
+
+
+def pins_for(manifest: dict) -> dict:
+    return {
+        item["relative_path"]: (
+            item["sha256"], item["logical_sha256"], item["record_count"],
+            item["min_event_time"], item["max_event_time"])
+        for item in manifest["artifacts"]}
 
 
 class PhysicalPartitionBarrierTests(unittest.TestCase):
     def test_forbidden_open_is_denied_before_filesystem_call(self):
         data = canonical_bytes({"event_time": 1})
         policy = manifest_for("development/allowed.jsonl", data)
-        loader = PhysicalPartitionLoader(Path("unused"), policy)
-        with patch.object(Path, "open", side_effect=AssertionError("filesystem touched")):
-            with self.assertRaises(PartitionAccessDenied):
-                loader.forbidden_probe("open", "validation/sentinel.jsonl")
+        with patch.object(protocol, "PREFIX_PARTITION_PINS", pins_for(policy)):
+            loader = PhysicalPartitionLoader(Path("unused"), policy)
+            with patch.object(Path, "open", side_effect=AssertionError("filesystem touched")):
+                with self.assertRaises(PartitionAccessDenied):
+                    loader.forbidden_probe("open", "validation/sentinel.jsonl")
         self.assertEqual(loader.recorder.records[-1].decision, "DENY")
 
     def test_list_stat_map_and_read_are_not_caller_expandable(self):
         data = canonical_bytes({"event_time": 1})
-        loader = PhysicalPartitionLoader(Path("unused"),
-                                         manifest_for("warmup/allowed.jsonl", data))
-        for operation in ("list", "stat", "map", "read"):
-            with self.subTest(operation=operation), self.assertRaises(PartitionAccessDenied):
-                loader.forbidden_probe(operation, "test/sentinel.jsonl")
+        manifest = manifest_for("warmup/allowed.jsonl", data)
+        with patch.object(protocol, "PREFIX_PARTITION_PINS", pins_for(manifest)):
+            loader = PhysicalPartitionLoader(Path("unused"), manifest)
+            for operation in ("list", "stat", "map", "read"):
+                with self.subTest(operation=operation), self.assertRaises(PartitionAccessDenied):
+                    loader.forbidden_probe(operation, "test/sentinel.jsonl")
 
     def test_manifest_cannot_smuggle_locked_path(self):
         data = canonical_bytes({"event_time": 1})
@@ -61,9 +86,49 @@ class PhysicalPartitionBarrierTests(unittest.TestCase):
             path.parent.mkdir(parents=True)
             data = canonical_bytes({"event_time": 1})
             path.write_bytes(data + b" ")
-            loader = PhysicalPartitionLoader(root, manifest_for(rel, data))
-            with self.assertRaises(ProtocolViolation):
-                loader.read_all(rel)
+            manifest = manifest_for(rel, data)
+            with patch.object(protocol, "PREFIX_PARTITION_PINS", pins_for(manifest)):
+                loader = PhysicalPartitionLoader(root, manifest)
+                with self.assertRaises(ProtocolViolation):
+                    loader.read_all(rel)
+
+    def test_symlink_or_junction_is_denied_before_target_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "validation" / "sentinel.jsonl"
+            target.parent.mkdir()
+            target.write_bytes(b"LOCKED")
+            link = root / "development" / "allowed.jsonl"
+            link.parent.mkdir()
+            try:
+                link.symlink_to(target)
+            except OSError as exc:
+                self.skipTest(f"symlink unavailable: {exc}")
+            data = canonical_bytes({"event_time": 1})
+            manifest = manifest_for("development/allowed.jsonl", data)
+            with patch.object(protocol, "PREFIX_PARTITION_PINS", pins_for(manifest)):
+                loader = PhysicalPartitionLoader(root, manifest)
+                with self.assertRaises(PartitionAccessDenied):
+                    loader.read_all("development/allowed.jsonl")
+            self.assertEqual(loader.recorder.records[-1].decision, "DENY")
+
+    def test_prefix_reader_stops_on_frozen_last_development_row(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "source.jsonl"
+            rows = [
+                {"event_time": 10, "record_id": "warmup"},
+                {"event_time": 20, "record_id": "development"},
+                {"event_time": 30, "record_id": "validation-sentinel"},
+            ]
+            source.write_bytes(b"".join(canonical_bytes(row) for row in rows))
+            split = {"partitions": {
+                "warmup": {"start_ms_inclusive": 0, "end_ms_exclusive": 15},
+                "development": {"start_ms_inclusive": 15, "end_ms_exclusive": 25},
+            }}
+            with patch.dict(protocol.PREFIX_LAST_EVENT, {"bars.BTCUSDT.4h": 20}):
+                observed = list(_stream_prefix(source, split, "bars.BTCUSDT.4h"))
+            self.assertEqual([record[2]["record_id"] for record in observed],
+                             ["warmup", "development"])
 
 
 class CausalPrefixOracleTests(unittest.TestCase):
@@ -91,6 +156,23 @@ class CausalPrefixOracleTests(unittest.TestCase):
         second = self._run(list(reversed(bars)))
         self.assertEqual(first.event_order_hash, second.event_order_hash)
         self.assertEqual(first.decisions, second.decisions)
+
+    def test_same_timestamp_priority_is_mark_then_funding_then_bar(self):
+        bars = synthetic_bars(interval="4h", count=600, warmup_count=540)
+        funding = synthetic_funding(count_4h=600)
+        first_bar_time = min(bar.available_time for bar in bars)
+        funding = [replace(item, available_time=first_bar_time)
+                   if item.event_time == funding[0].event_time else item
+                   for item in funding]
+        engine = PortfolioEngine(
+            variant="strategy", scenario="base", interval="4h", bars=bars,
+            funding=funding, trial_id="priority")
+        priorities_by_time: dict[int, list[int]] = {}
+        for timestamp, priority, _symbol, _record, _payload in engine._events():
+            priorities_by_time.setdefault(timestamp, []).append(priority)
+        self.assertTrue(any(sorted(set(values)) == [10, 20, 30]
+                            for values in priorities_by_time.values()
+                            if len(values) >= 3))
 
     def test_every_fill_uses_strictly_later_price_event(self):
         result = self._run(synthetic_bars(interval="4h", count=600,

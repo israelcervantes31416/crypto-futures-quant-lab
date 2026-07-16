@@ -59,6 +59,7 @@
 | `gates/g2/frozen/G2_PREREGISTRATION_v2.1_STATUS.json` | hashes/estado frozen v2.1 | validator v2.1 | gate/status | autorización trial | candidato status | ACTIVE_FROZEN_STATUS | 2026-07-16 |
 | `gates/g2/freezes/G2_V2_1_FREEZE_REPORT.md` | cadena técnica freeze v2.1 | USER + D-35 | verificar hash/source/env | audit PASS | ninguno | HUMAN_AUTHORIZED_TECHNICAL_FREEZE_RECORD | 2026-07-16 |
 | `audits/G2_V2_1_FREEZE_VALIDATION_REPORT.md` | validación interna pre-audit v2.1 | suites/validator | code review | independencia | ninguno | ACTIVE_VALIDATION_RECORD | 2026-07-16 |
+| `audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND1.md` | primera auditoría fresh/read-only v2.1 FAIL | cuatro auditores | corregir/refreeze | PASS anticipado | ninguno | ACTIVE_AUDIT_RECORD | 2026-07-16 |
 | `gates/g3/G3_README.md` | superficie G3: índice/reproducción/readiness/cierre | autorización G3 + specs | trabajo G3 | señales/backtests/autorización G4 | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
 | `gates/g3/G3_ACQUISITION_CONTRACT.md` | fuentes/corte/almacenamiento/política Git de datos | DATA_CONTRACT + D-21/D-22 | adquisición G3 | credenciales/endpoints privados | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
 | `gates/g3/G3_FIXTURES_CATALOG.md` | 35 casos sintéticos y cobertura de prueba | DATA_CONTRACT/TEST_STRATEGY | pruebas de datos | mercado real | ninguno | ACTIVE_CANONICAL | 2026-07-15 |

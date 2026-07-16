@@ -11,7 +11,8 @@ from pathlib import Path
 
 from g5eval.errors import ProtocolViolation
 
-from .canonical import atomic_write, canonical_bytes, logical_hash, sha256_file
+from .canonical import (atomic_write, canonical_bytes, fsync_directory,
+                        logical_hash, sha256_file)
 from .guards import TrialReadinessVerifier
 
 
@@ -26,6 +27,7 @@ class FileLock(AbstractContextManager["FileLock"]):
             self.fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
             os.write(self.fd, str(os.getpid()).encode("ascii"))
             os.fsync(self.fd)
+            fsync_directory(self.path.parent)
         except FileExistsError as exc:
             raise ProtocolViolation("trial registry lock is already held") from exc
         return self
@@ -35,6 +37,7 @@ class FileLock(AbstractContextManager["FileLock"]):
             os.close(self.fd)
         try:
             self.path.unlink()
+            fsync_directory(self.path.parent)
         except FileNotFoundError:
             pass
 
@@ -54,6 +57,7 @@ class TrialRecord:
     result_manifest_sha256: str | None
     classification: str | None
     error: str | None
+    retryable: bool
     previous_hash: str | None
     record_hash: str
 
@@ -65,10 +69,14 @@ def _body(record: TrialRecord) -> dict:
 
 
 class V21TrialRegistry:
-    def __init__(self, root: Path, path: Path | None = None) -> None:
+    REGISTRY_REL = "docs/gates/g5/runtime_v2_1/trial_registry.jsonl"
+    STATE_REL = "docs/gates/g5/runtime_v2_1/state_transitions.jsonl"
+
+    def __init__(self, root: Path) -> None:
         self.root = root
-        self.path = path or root / "artifacts/g5/v2_1/registry/trial_registry.jsonl"
+        self.path = root / self.REGISTRY_REL
         self.lock_path = self.path.with_suffix(".lock")
+        self.state_path = root / self.STATE_REL
 
     def verify(self) -> tuple[TrialRecord, ...]:
         if not self.path.exists():
@@ -95,7 +103,8 @@ class V21TrialRegistry:
                     raise ProtocolViolation("consumed budget changed")
                 if record.status == "RETRY_RUNNING":
                     if (prior.status != "FAILED_CLOSED" or prior.economic_output_present
-                            or prior.attempt != 0 or record.attempt != 1):
+                            or not prior.retryable or prior.attempt != 0 or
+                            record.attempt != 1):
                         raise ProtocolViolation("technical retry policy violated")
                 elif record.attempt != prior.attempt:
                     raise ProtocolViolation("unexpected attempt counter change")
@@ -120,6 +129,10 @@ class V21TrialRegistry:
             if records:
                 raise ProtocolViolation("N=1 is already reserved or consumed")
             attestation = TrialReadinessVerifier(self.root).verify()
+            from .state_machine import V21StateMachine
+            machine = V21StateMachine(self.state_path)
+            if machine.state != "V2_1_TRIAL_AUTHORIZED":
+                raise ProtocolViolation("protocol state is not TRIAL_AUTHORIZED")
             body = {
                 "revision": 0, "trial_id": attestation.trial_id,
                 "status": "RESERVED", "attempt": 0,
@@ -129,16 +142,20 @@ class V21TrialRegistry:
                 "execution_commit": attestation.execution_commit,
                 "economic_output_present": False,
                 "result_manifest_sha256": None, "classification": None,
-                "error": None, "previous_hash": None,
+                "error": None, "retryable": False, "previous_hash": None,
             }
             record = TrialRecord(**body, record_hash=logical_hash(body))
             self._replace((record,))
+            machine.transition(
+                "V2_1_TRIAL_AUTHORIZED", "V2_1_N1_RESERVED",
+                {"trial_registry_sha256": sha256_file(self.path)})
             return record
 
     def transition(self, status: str, *, economic_output_present: bool = False,
                    result_manifest_sha256: str | None = None,
                    classification: str | None = None,
-                   error: str | None = None) -> TrialRecord:
+                   error: str | None = None,
+                   retryable: bool = False) -> TrialRecord:
         with FileLock(self.lock_path):
             records = self.verify()
             if not records:
@@ -153,6 +170,9 @@ class V21TrialRegistry:
                                            not result_manifest_sha256 or
                                            classification not in {"POSITIVE", "NEGATIVE", "INCONCLUSIVE"}):
                 raise ProtocolViolation("completed trial requires final economic result")
+            if retryable and (status != "FAILED_CLOSED" or
+                              economic_output_present or not error):
+                raise ProtocolViolation("retryable is limited to zero-output technical failure")
             body = {
                 "revision": len(records), "trial_id": prior.trial_id,
                 "status": status, "attempt": prior.attempt,
@@ -163,10 +183,17 @@ class V21TrialRegistry:
                 "economic_output_present": economic_output_present,
                 "result_manifest_sha256": result_manifest_sha256,
                 "classification": classification, "error": error,
+                "retryable": retryable,
                 "previous_hash": prior.record_hash,
             }
             record = TrialRecord(**body, record_hash=logical_hash(body))
             self._replace((*records, record))
+            if status == "COMPLETED":
+                from .state_machine import V21StateMachine
+                machine = V21StateMachine(self.state_path)
+                machine.transition(
+                    "V2_1_N1_RESERVED", "V2_1_TRIAL_EXECUTED",
+                    {"result_manifest_sha256": result_manifest_sha256 or ""})
             return record
 
     def retry(self) -> TrialRecord:
@@ -176,9 +203,11 @@ class V21TrialRegistry:
             if not records or records[-1].status != "FAILED_CLOSED":
                 raise ProtocolViolation("technical retry requires FAILED_CLOSED")
             prior = records[-1]
-            if prior.economic_output_present or prior.attempt != 0:
+            if (prior.economic_output_present or not prior.retryable or
+                    prior.attempt != 0):
                 raise ProtocolViolation("technical retry budget exhausted or output exists")
-            attestation = TrialReadinessVerifier(self.root).verify()
+            attestation = TrialReadinessVerifier(self.root).verify(
+                allow_reserved_runtime=True)
             if (attestation.attestation_hash != prior.readiness_hash or
                     attestation.execution_commit != prior.execution_commit or
                     attestation.trial_id != prior.trial_id):
@@ -195,7 +224,8 @@ class V21TrialRegistry:
                 "execution_commit": prior.execution_commit,
                 "economic_output_present": False,
                 "result_manifest_sha256": None, "classification": None,
-                "error": None, "previous_hash": prior.record_hash,
+                "error": None, "retryable": False,
+                "previous_hash": prior.record_hash,
             }
             record = TrialRecord(**body, record_hash=logical_hash(body))
             self._replace((*records, record))
@@ -211,4 +241,6 @@ class V21TrialRegistry:
                 "budget_remaining": 0,
                 "results_present": any(record.economic_output_present for record in records),
                 "status": last.status, "trial_id": last.trial_id,
+                "readiness_hash": last.readiness_hash,
+                "execution_commit": last.execution_commit,
                 "registry_sha256": sha256_file(self.path)}

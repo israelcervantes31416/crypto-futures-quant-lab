@@ -33,14 +33,29 @@ class FakeVerifier:
     def __init__(self, root):
         self.root = root
 
-    def verify(self):
+    def verify(self, **_kwargs):
         return attestation()
+
+
+def authorize_state(root: Path) -> None:
+    machine = V21StateMachine(root / V21TrialRegistry.STATE_REL)
+    evidence = {
+        "candidate_config_sha256": "a", "ratification_sha256": "a",
+        "frozen_sha256": "a", "final_config_sha256": "a",
+        "independent_audit_sha256": "a", "pretrial_freeze_sha256": "a",
+        "trial_authorization_sha256": "a",
+    }
+    previous = None
+    for state in STATES[:6]:
+        machine.transition(previous, state, evidence)
+        previous = state
 
 
 class RegistrySecurityTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
+        authorize_state(self.root)
         self.registry = V21TrialRegistry(self.root)
         self.patcher = patch("g5eval.v2_1.registry.TrialReadinessVerifier", FakeVerifier)
         self.patcher.start()
@@ -78,11 +93,13 @@ class RegistrySecurityTests(unittest.TestCase):
     def test_retry_is_same_trial_once_and_only_before_output(self):
         reserved = self.registry.reserve()
         self.registry.transition("RUNNING")
-        self.registry.transition("FAILED_CLOSED", error="synthetic technical failure")
+        self.registry.transition("FAILED_CLOSED", error="synthetic technical failure",
+                                 retryable=True)
         retry = self.registry.retry()
         self.assertEqual(retry.trial_id, reserved.trial_id)
         self.assertEqual(retry.attempt, 1)
-        self.registry.transition("FAILED_CLOSED", error="second failure")
+        self.registry.transition("FAILED_CLOSED", error="second failure",
+                                 retryable=True)
         with self.assertRaises(ProtocolViolation):
             self.registry.retry()
 
@@ -152,16 +169,24 @@ class EndToEndSyntheticExactOnceTests(unittest.TestCase):
     def test_runner_writes_once_and_second_run_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
+            authorize_state(root)
             runner = SelectionTrialRunner(root)
             bars, funding = complete_synthetic_inputs()
             recorder = AccessRecorder()
-            synthetic_manifest = {"input_id": "synthetic-input"}
+            synthetic_manifest = {
+                "input_id": "synthetic-input",
+                "eligibility": {"listing_time": {"BTCUSDT": 0, "ETHUSDT": 0}},
+            }
             runner._load_inputs = lambda: (  # type: ignore[method-assign]
                 bars, funding, recorder, synthetic_manifest, "c" * 64, "d" * 64)
-            with patch("g5eval.v2_1.registry.TrialReadinessVerifier", FakeVerifier):
+            with patch("g5eval.v2_1.registry.TrialReadinessVerifier", FakeVerifier), \
+                    patch("g5eval.v2_1.runner.TrialReadinessVerifier", FakeVerifier):
                 runner.registry.reserve()
-            path, report = runner.execute()
+                path, report = runner.execute()
             self.assertEqual(report["classification"]["classification"], "INCONCLUSIVE")
+            self.assertEqual(len(report["replica_summary"]), 42)
+            self.assertIn("negative_control__stress__1d", report["replica_summary"])
+            self.assertIn("flat_cash__base__4h", report["replica_summary"])
             self.assertTrue((path / "manifest.json").is_file())
             self.assertEqual(runner.registry.state()["status"], "COMPLETED")
             with self.assertRaises(ProtocolViolation):

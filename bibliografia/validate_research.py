@@ -1863,6 +1863,7 @@ G5_ALLOWED_STATUSES = {
     "G5_V2_FROZEN_INDEPENDENT_AUDIT_FAILED_N1_INTACT_G6_BLOCKED",
     "G5_V2_1_HUMAN_RATIFIED_IMPLEMENTED_PENDING_FREEZE_AUDIT_N1_INTACT_G6_BLOCKED",
     "G5_V2_1_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
+    "G5_V2_1_CORRECTED_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED",
 }
 G5_SURFACE_DOCS = (
     "docs/gates/g5/README.md",
@@ -2275,12 +2276,31 @@ def check_g5_v2_1(results: Results, tracked: set[str]) -> None:
                       f"G5 v2.1 {label} artifact missing or untracked")
     try:
         status = json.loads(read_text(ROOT / rels["status"]))
+        gate_status = json.loads(read_text(ROOT / "docs/gates/g5/G5_STATUS.json"))
         config = json.loads(read_text(ROOT / rels["final_config"]))
         ratification = json.loads(read_text(ROOT / rels["ratification"]))
         requirement_map = json.loads(read_text(
             ROOT / "configs/g5/v2.1/g5_v2_1_requirement_test_map.json"))
     except (OSError, json.JSONDecodeError) as exc:
         results.failures.append(f"G5 v2.1 JSON invalid: {exc}")
+        return
+    if gate_status.get("status") == (
+            "G5_V2_1_CORRECTED_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED"):
+        results.check(status.get("frozen_valid_for_trial") is False
+                      and status.get("refreeze_required") is True
+                      and status.get("independent_audit_passed") is False,
+                      "G5 v2.1 corrective state must invalidate preliminary freeze")
+        for rel in ("docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND1.md",
+                    "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND1.json"):
+            results.check(rel in tracked and (ROOT / rel).is_file(),
+                          f"missing v2.1 round-1 audit evidence: {rel}")
+        results.check(gate_status.get("selection_trial_reserved") is False
+                      and gate_status.get("selection_trial_executed") is False
+                      and gate_status.get("selection_trial_budget_remaining") == 1
+                      and gate_status.get("results_present") is False,
+                      "G5 v2.1 corrective state must preserve N=1")
+        results.check(not (ROOT / "docs/gates/g5/runtime_v2_1/trial_registry.jsonl").exists(),
+                      "G5 v2.1 corrective state must not contain TrialRegistry")
         return
     expected_hashes = {
         "candidate_sha256": (rels["candidate"], "73b4e871451a383403fdfe48363b81e81f3a896c5967c0370aedd475074db9b1"),
@@ -2325,7 +2345,7 @@ def check_g5_v2_1(results: Results, tracked: set[str]) -> None:
         "G5V21-RUN-001", "G5V21-PORT-001", "G5V21-STATE-001",
         "G5V21-HASH-001", "G5V21-TRACE-001", "G5V21-TEST-001"},
         "G5 v2.1 requirement map must cover exactly 12 requirements")
-    results.check(not (ROOT / "artifacts/g5/v2_1/registry/trial_registry.jsonl").exists(),
+    results.check(not (ROOT / "docs/gates/g5/runtime_v2_1/trial_registry.jsonl").exists(),
                   "G5 v2.1 frozen state must not contain a TrialRegistry")
     results.check(not (ROOT / "artifacts/g5/v2_1/results").exists(),
                   "G5 v2.1 frozen state must not contain results")

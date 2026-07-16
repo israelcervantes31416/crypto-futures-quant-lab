@@ -9,7 +9,8 @@ from pathlib import Path, PurePosixPath
 
 from g5eval.errors import ProtocolViolation
 
-from .canonical import canonical_bytes, logical_hash, sha256_bytes, sha256_file
+from .canonical import (canonical_bytes, durable_rename, fsync_directory,
+                        logical_hash, sha256_bytes, sha256_file)
 
 
 def _safe_name(name: str) -> str:
@@ -29,12 +30,20 @@ class ResultWriter:
         if not trial_id.startswith("g5-v2.1-"):
             raise ProtocolViolation("unexpected trial id")
         target = self.parent / trial_id
-        if target.exists():
-            raise FileExistsError("result bundle already exists")
         self.parent.mkdir(parents=True, exist_ok=True)
-        stage = Path(tempfile.mkdtemp(prefix=f".{trial_id}.", dir=self.parent))
-        descriptors: list[dict] = []
+        claim = self.parent / f".{trial_id}.claim"
         try:
+            claim_fd = os.open(claim, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError as exc:
+            raise FileExistsError("result bundle write already claimed") from exc
+        os.close(claim_fd)
+        fsync_directory(self.parent)
+        stage: Path | None = None
+        try:
+            if target.exists():
+                raise FileExistsError("result bundle already exists")
+            stage = Path(tempfile.mkdtemp(prefix=f".{trial_id}.", dir=self.parent))
+            descriptors: list[dict] = []
             for name in sorted(artifacts):
                 safe = _safe_name(name)
                 data = canonical_bytes(artifacts[name])
@@ -61,11 +70,20 @@ class ResultWriter:
                 handle.write(manifest_data)
                 handle.flush()
                 os.fsync(handle.fileno())
-            os.replace(stage, target)
+            fsync_directory(stage)
+            # The exclusive claim serializes writers; rename never has
+            # overwrite semantics in this protocol.
+            durable_rename(stage, target, replace=False)
+            fsync_directory(self.parent)
+            stage = None
             return target, manifest, sha256_bytes(manifest_data)
         finally:
-            if stage.exists():
+            if stage is not None and stage.exists():
                 shutil.rmtree(stage)
+            try:
+                claim.unlink()
+            finally:
+                fsync_directory(self.parent)
 
     @staticmethod
     def verify(path: Path) -> dict:

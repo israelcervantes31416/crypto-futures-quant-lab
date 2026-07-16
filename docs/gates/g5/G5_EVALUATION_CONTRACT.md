@@ -2,9 +2,9 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** requisitos normativos de la evaluación preinscrita G5 (G5-001…G5-012)
-**Autoridad:** `docs/gates/g2/frozen/G2_PREREGISTRATION_v1.0.md` (SHA-256 externo verificado), D-23…D-33 y `authorizations/G5_AUTHORIZATION_2026-07-15.md`
-**Sustituye:** ninguno
-**Última revisión:** 2026-07-15
+**Autoridad:** `docs/gates/g2/frozen/G2_PREREGISTRATION_v1.0.md`, la transición D-34/D-35 y el frozen v2.1; D-23…D-33 permanecen protegidas
+**Sustituye:** para v2.1, G5-005/G5-007 v1 quedan reemplazados por los costos continuos ratificados de D-34/D-35
+**Última revisión:** 2026-07-16
 **No contiene:** resultados, señales sobre datos reales, cierre de G5 ni autorización de G6
 
 ## Alcance
@@ -34,9 +34,9 @@ append-only; `test_final_locked=true` hasta el acto humano único de G6.
 | G5-002 | Todo acceso a particiones pasa por una barrera técnica: `validation`/`test` fallan cerrado (`PartitionLocked`) y cada acceso (concedido o denegado) queda en un access log append-only con hash encadenado | frozen §10, D-28, mandato G5 |
 | G5-003 | La dirección usa exactamente `r90=ln(close(t)/close(t-540 barras 4h))` con endpoints exactos, warm-up de 90 días y estados LONG si `r90>b`, SHORT si `r90<-b`, FLAT en otro caso o con `sigma30` inválida; sin hysteresis ni sustitución de datos | frozen §4/§6/§7, D-24 |
 | G5-004 | `sigma30` es la desviación estándar de 30 días de log-retornos (180 retornos 4h) sin winsorización ni floors; los pesos son `w=[state/sigma]/Σ[1/sigma]` sobre activos activos, con exposición bruta normalizada a 1, `abs(w)=1` con un solo activo y cero sin activos; inelegibles pesan cero | frozen §6/§7, D-24 |
-| G5-005 | `b(i,t)=fee_taker_round_trip+shortfall_adverse_round_trip`, sin funding, con calibración/provenance disponible y congelada antes de `decision_time`; la ausencia de una fuente point-in-time produce `MissingPointInTimeSource` y bloquea el trial, nunca un default | frozen §4/§12, D-30 |
+| G5-005 | En research_continuous v2.1, `b=2×(0.0005+0.0006)=0.0022`; fee y shortfall fueron ratificados ex ante por USER, quedan separados y no se presentan como reconstrucción histórica exacta | frozen v2.1 §3/§6, D-34/D-35 |
 | G5-006 | El benchmark sin banda usa `sign(r90)` y es idéntico en universo, reloj, `sigma30`, ponderación, costos y elegibilidad; los benchmarks/controles D-26 no son seleccionables y pertenecen al mismo trial | frozen §8, D-26 |
-| G5-007 | Los escenarios base/adverso/stress conservan estrategia, datos, señales y sizing, y solo cambian los componentes de costos preinscritos (shortfall p50/p90/worst; funding receipts=0 y pagos con piso p90/p99 en adverse/stress) | frozen §12, D-30 |
+| G5-007 | Los escenarios base/adverse/stress conservan estrategia, datos, señales, sizing, fee y la misma serie funding G3 exact-once; únicamente cambia shortfall one-way entre 0.0003/0.0006/0.0012. No existe funding stress, piso p90/p99 ni receipts=0 | frozen v2.1 §6, D-34/D-35 |
 | G5-008 | El bootstrap es exactamente el contrato estructural congelado: retornos netos simples 4h cronológicos, bloques contiguos de 180 con reemplazo, truncado a N, composición geométrica a 30d, media de bloques no solapados, 10 000 réplicas, percentiles 2.5/97.5, seed congelada y prohibición de media directa 4h | frozen §9, D-27 |
 | G5-009 | La clasificación es POSITIVE/NEGATIVE/INCONCLUSIVE exactamente según el frozen: <12 bloques o backfill>20 % del turnover fuerzan INCONCLUSIVE (nunca NEGATIVE); un resultado adverso no habilita reintentos; la invalidez §13 se reporta aparte y sin maquillaje | frozen §4/§9/§13, D-27/D-30 |
 | G5-010 | El TrialRegistry G5 es append-only con hash encadenado y presupuesto N=1: un solo `selection_trial` posible, benchmark/escenarios como `mandatory_robustness`/`control_replica` del mismo trial, y `technical_retry` solo tras fallo técnico demostrado sin salida económica válida | frozen §11, D-29 |

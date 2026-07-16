@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 import os
+import sys
 import tempfile
 from dataclasses import asdict, is_dataclass
 from decimal import Decimal
@@ -22,9 +23,11 @@ def normalize(value: Any) -> Any:
     if isinstance(value, Decimal):
         if not value.is_finite():
             raise CanonicalError("non-finite Decimal is forbidden")
+        if value == 0:
+            return "0"
         rendered = format(value, "f")
-        if rendered == "-0":
-            rendered = "0"
+        if "." in rendered:
+            rendered = rendered.rstrip("0").rstrip(".")
         return rendered
     if isinstance(value, float):
         if not math.isfinite(value):
@@ -60,6 +63,59 @@ def logical_hash(value: Any) -> str:
     return sha256_bytes(canonical_bytes(value))
 
 
+def fsync_directory(path: Path) -> None:
+    """Persist a directory entry on the frozen Windows/POSIX runtimes."""
+    if sys.platform == "win32":
+        import ctypes
+        from ctypes import wintypes
+
+        create_file = ctypes.windll.kernel32.CreateFileW
+        create_file.argtypes = [wintypes.LPCWSTR, wintypes.DWORD,
+                                wintypes.DWORD, wintypes.LPVOID,
+                                wintypes.DWORD, wintypes.DWORD,
+                                wintypes.HANDLE]
+        create_file.restype = wintypes.HANDLE
+        handle = create_file(
+            str(path), 0x80000000, 0x00000001 | 0x00000002, None,
+            3, 0x02000000, None)
+        invalid = wintypes.HANDLE(-1).value
+        if handle == invalid:
+            raise OSError(ctypes.get_last_error(), f"cannot open directory: {path}")
+        try:
+            if not ctypes.windll.kernel32.FlushFileBuffers(handle):
+                error = ctypes.get_last_error()
+                # Windows filesystems commonly reject FlushFileBuffers on a
+                # directory handle. Renames use MOVEFILE_WRITE_THROUGH below;
+                # every file itself is fsync'd before that durable rename.
+                if error not in (0, 1, 5, 50):
+                    raise OSError(error, f"cannot flush directory: {path}")
+        finally:
+            ctypes.windll.kernel32.CloseHandle(handle)
+        return
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def durable_rename(source: Path, target: Path, *, replace: bool) -> None:
+    if sys.platform == "win32":
+        import ctypes
+        flags = 0x00000008 | (0x00000001 if replace else 0)
+        if not ctypes.windll.kernel32.MoveFileExW(str(source), str(target), flags):
+            error = ctypes.get_last_error()
+            if error in (80, 183):
+                raise FileExistsError(target)
+            raise OSError(error, f"durable rename failed: {source} -> {target}")
+        return
+    if replace:
+        os.replace(source, target)
+    else:
+        os.rename(source, target)
+    fsync_directory(target.parent)
+
+
 def atomic_write(path: Path, data: bytes, *, overwrite: bool = True) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     if not overwrite and path.exists():
@@ -72,9 +128,14 @@ def atomic_write(path: Path, data: bytes, *, overwrite: bool = True) -> None:
             handle.write(data)
             handle.flush()
             os.fsync(handle.fileno())
-        if not overwrite and path.exists():
-            raise FileExistsError(path)
-        os.replace(temp_path, path)
+        if overwrite:
+            durable_rename(temp_path, path, replace=True)
+        else:
+            # link() is an atomic create-if-absent operation; unlike replace(),
+            # it cannot overwrite a concurrently created target.
+            os.link(temp_path, path)
+            temp_path.unlink()
+        fsync_directory(path.parent)
     finally:
         if temp_path.exists():
             temp_path.unlink()

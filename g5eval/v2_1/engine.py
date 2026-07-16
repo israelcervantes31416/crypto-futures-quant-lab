@@ -80,6 +80,8 @@ class DecisionRecord:
     targets: dict[str, Decimal]
     r90: dict[str, Decimal | None]
     sigma30: dict[str, Decimal | None]
+    eligible: dict[str, bool]
+    eligibility_reasons: dict[str, tuple[str, ...]]
 
 
 @dataclass(frozen=True)
@@ -139,7 +141,10 @@ def _daily_bootstrap(returns: tuple[Decimal, ...]) -> tuple[Decimal, Decimal]:
 class PortfolioEngine:
     def __init__(self, *, variant: str, scenario: str, interval: str,
                  bars: Iterable[Bar], funding: Iterable[FundingEvent],
-                 trial_id: str) -> None:
+                 trial_id: str,
+                 listing_time: dict[str, int] | None = None,
+                 control_states: dict[int, dict[str, int]] | None = None,
+                 compute_bootstrap: bool = True) -> None:
         if variant not in protocol.VARIANTS or scenario not in protocol.SCENARIOS:
             raise ProtocolViolation("unknown engine replica")
         if interval not in protocol.INTERVALS:
@@ -147,8 +152,17 @@ class PortfolioEngine:
         self.variant = variant
         self.scenario = scenario
         self.interval = interval
-        self.bars = tuple(bar for bar in bars if bar.interval == interval)
+        all_bars = tuple(bars)
+        self.bars = tuple(bar for bar in all_bars if bar.interval == interval)
+        self.daily_bars = {symbol: tuple(sorted(
+            (bar for bar in all_bars
+             if bar.interval == "1d" and bar.symbol == symbol),
+            key=lambda item: (item.available_time, item.record_id)))
+            for symbol in protocol.SYMBOLS}
         self.funding_events = tuple(funding)
+        self.listing_time = listing_time or {symbol: 0 for symbol in protocol.SYMBOLS}
+        self.control_states = control_states or {}
+        self.compute_bootstrap = compute_bootstrap
         self.ledger = PortfolioLedger(f"{trial_id}:{variant}:{scenario}:{interval}")
         self.marks: dict[str, Decimal] = {}
         self.mark_times: dict[str, int] = {}
@@ -160,6 +174,40 @@ class PortfolioEngine:
         self.invalid_intervals = 0
         self._event_order: list[tuple[int, int, str, str]] = []
         self._equity_peak = protocol.INITIAL_WALLET
+
+    def _drawdown_cap(self, equity: Decimal) -> Decimal:
+        drawdown = max(Decimal(0), Decimal(1) - equity / self._equity_peak)
+        return (Decimal(1) if drawdown < Decimal("0.10") else
+                Decimal("0.75") if drawdown < Decimal("0.15") else
+                Decimal("0.50") if drawdown < Decimal("0.20") else Decimal(0))
+
+    def _candidate_passes(self, symbol: str, delta: Decimal, reference: Decimal,
+                          decision_time: int, event_time: int,
+                          fill_time: int) -> bool:
+        preview = self.ledger.clone()
+        try:
+            preview.execute(
+                symbol=symbol, signed_delta=delta, reference_price=reference,
+                reference_event_time=event_time, decision_time=decision_time,
+                fill_time=fill_time, scenario=self.scenario, kind="RISK_PREVIEW")
+            snapshot = preview.snapshot(fill_time, self.marks)
+        except ProtocolViolation:
+            return False
+        cap = self._drawdown_cap(snapshot.equity)
+        if snapshot.gross_notional > snapshot.equity * cap:
+            return False
+        free_collateral = snapshot.equity - preview.initial_margin_total()
+        if free_collateral < snapshot.equity * Decimal("0.25"):
+            return False
+        for name, position in preview.positions.items():
+            if position.quantity == 0:
+                continue
+            mark = self.marks[name]
+            distance = preview.liquidation_distance(name, mark)
+            if (preview.liquidation_breached(name, mark) or distance is None or
+                    distance < Decimal("0.25")):
+                return False
+        return True
 
     def _events(self) -> list[tuple[int, int, str, str, object]]:
         events: list[tuple[int, int, str, str, object]] = []
@@ -176,31 +224,32 @@ class PortfolioEngine:
         return events
 
     def _risk_reduced_delta(self, symbol: str, desired_delta: Decimal,
-                            reference_price: Decimal) -> Decimal:
+                            reference_price: Decimal, *, decision_time: int,
+                            reference_event_time: int, fill_time: int) -> Decimal:
         current = self.ledger.positions[symbol].quantity
         desired_after = current + desired_delta
         reducing = (current != 0 and (desired_after == 0 or
                     (current * desired_after > 0 and abs(desired_after) <= abs(current))))
         if reducing:
             return desired_delta
-        try:
-            snapshot = self.ledger.snapshot(0, self.marks)
-        except MissingCausalPrice:
+        if not self._candidate_passes(symbol, desired_delta, reference_price,
+                                      decision_time, reference_event_time,
+                                      fill_time):
+            low = Decimal(0)
+            high = Decimal(1)
+            for _ in range(128):
+                middle = (low + high) / Decimal(2)
+                candidate = desired_delta * middle
+                if self._candidate_passes(symbol, candidate, reference_price,
+                                          decision_time, reference_event_time,
+                                          fill_time):
+                    low = middle
+                else:
+                    high = middle
+            desired_delta *= low
+        if desired_delta == 0:
             return Decimal(0)
-        other_gross = sum((abs(position.quantity) * self.marks[name]
-                           for name, position in self.ledger.positions.items()
-                           if name != symbol and position.quantity != 0), Decimal(0))
-        available_notional = max(Decimal(0), snapshot.equity - other_gross)
-        selected_rate = protocol.SHORTFALL[self.scenario]
-        adverse_price = reference_price * (Decimal(1) + selected_rate)
-        max_abs_qty = available_notional / (adverse_price * (Decimal(1) + protocol.FEE))
-        if abs(desired_after) <= max_abs_qty:
-            return desired_delta
-        capped_after = max_abs_qty * (Decimal(1) if desired_after > 0 else Decimal(-1))
-        delta = capped_after - current
-        if desired_delta * delta <= 0:
-            return Decimal(0)
-        return delta
+        return desired_delta
 
     def _fill_pending(self, bar: Bar) -> None:
         position = self.ledger.positions[bar.symbol]
@@ -236,7 +285,9 @@ class PortfolioEngine:
                 kind="FLIP_CLOSE")
             current = Decimal(0)
         delta = target - current
-        delta = self._risk_reduced_delta(bar.symbol, delta, bar.close)
+        delta = self._risk_reduced_delta(
+            bar.symbol, delta, bar.close, decision_time=pending.decision_time,
+            reference_event_time=bar.event_time, fill_time=bar.available_time)
         if delta != 0:
             kind = "OPEN" if current == 0 else (
                 "INCREASE" if current * delta > 0 else
@@ -246,37 +297,92 @@ class PortfolioEngine:
                 reference_price=bar.close, reference_event_time=bar.event_time,
                 decision_time=pending.decision_time,
                 fill_time=bar.available_time, scenario=self.scenario, kind=kind)
+            if self.ledger.liquidation_breached(bar.symbol, self.marks[bar.symbol]):
+                self.liquidation_pending[bar.symbol] = bar.available_time
         self.pending.pop(bar.symbol, None)
 
-    def _decision(self, timestamp: int) -> None:
+    def _eligibility(self, symbol: str, timestamp: int) -> tuple[bool, tuple[str, ...], bool]:
+        history = self.histories[symbol]
+        reasons: list[str] = []
+        critical = False
+        lookback = protocol.LOOKBACK[self.interval]
+        if len(history) <= lookback:
+            reasons.append("insufficient exact 90d warmup")
+        else:
+            expected = 14_400_000 if self.interval == "4h" else 86_400_000
+            segment = history[-lookback - 1:]
+            if any(right.event_time - left.event_time != expected
+                   for left, right in zip(segment, segment[1:])):
+                reasons.append("critical bar gap in exact r90 window")
+                critical = True
+        valid_window = 180 if self.interval == "4h" else 30
+        recent = history[-valid_window:]
+        valid = sum(1 for bar in recent
+                    if bar.available_time <= timestamp and bar.close > 0
+                    and bar.quote_volume > 0)
+        if len(recent) < valid_window or Decimal(valid) / Decimal(valid_window) < Decimal("0.99"):
+            reasons.append("30d completeness/liquidity below 99 percent")
+            critical = len(history) >= lookback
+        daily = [bar for bar in self.daily_bars[symbol]
+                 if bar.available_time <= timestamp][-30:]
+        if not daily and self.interval == "4h":
+            # Synthetic unit oracles may provide only the primary grid. The
+            # production runner always supplies the independent G3 daily grid.
+            daily = history[5::6][-30:]
+        if len(daily) < 30 or sorted(bar.quote_volume for bar in daily)[14] <= 0:
+            reasons.append("lagged 30d daily quote-volume median unavailable")
+        if self.listing_time.get(symbol, timestamp + 1) > timestamp:
+            reasons.append("instrument not yet listed point-in-time")
+        return not reasons, tuple(reasons), critical
+
+    def _decision(self, timestamp: int) -> bool:
         if any(symbol not in self.marks for symbol in protocol.SYMBOLS):
             self.invalid_intervals += 1
-            return
+            return False
         latest = {symbol: self.histories[symbol][-1] for symbol in protocol.SYMBOLS}
         if any(bar.partition != "development" for bar in latest.values()):
-            return
+            return False
         closes = {symbol: tuple(bar.close for bar in self.histories[symbol])
                   for symbol in protocol.SYMBOLS}
         states: dict[str, int] = {}
         r90_values: dict[str, Decimal | None] = {}
         sigmas: dict[str, Decimal | None] = {}
+        eligibility: dict[str, bool] = {}
+        eligibility_reasons: dict[str, tuple[str, ...]] = {}
+        critical = False
         for symbol in protocol.SYMBOLS:
+            eligible, reasons, invalid = self._eligibility(symbol, timestamp)
+            eligibility[symbol] = eligible
+            eligibility_reasons[symbol] = reasons
+            critical = critical or invalid
             index = len(closes[symbol]) - 1
             r90 = r90_log_return(closes[symbol], index, self.interval)
             sigma = sigma30(closes[symbol], index, self.interval)
             r90_values[symbol] = r90
             sigmas[symbol] = sigma
-            if self.variant == "strategy":
+            if not eligible or self.variant == "flat_cash":
+                states[symbol] = 0
+            elif self.variant == "strategy":
                 states[symbol] = state_from_r90(r90, protocol.BAND, sigma is not None)
-            else:
+            elif self.variant == "no_band_signal":
                 states[symbol] = benchmark_state_from_r90(r90, sigma is not None)
+            elif self.variant == "permanent_long_btc":
+                states[symbol] = 1 if symbol == "BTCUSDT" else 0
+            elif self.variant == "permanent_long_eth":
+                states[symbol] = 1 if symbol == "ETHUSDT" else 0
+            elif self.variant == "long_only_portfolio":
+                states[symbol] = 1
+            elif self.variant == "negative_control":
+                states[symbol] = self.control_states.get(timestamp, {}).get(symbol, 0)
+            else:
+                raise ProtocolViolation("unsupported D-26 control")
+        if critical:
+            self.invalid_intervals += 1
+            return False
         weights = inverse_vol_weights(states, sigmas)
         snapshot = self.ledger.snapshot(timestamp, self.marks)
         self._equity_peak = max(self._equity_peak, snapshot.equity)
-        drawdown = Decimal(1) - snapshot.equity / self._equity_peak
-        gross_cap = (Decimal(1) if drawdown < Decimal("0.10") else
-                     Decimal("0.75") if drawdown < Decimal("0.15") else
-                     Decimal("0.50") if drawdown < Decimal("0.20") else Decimal(0))
+        gross_cap = self._drawdown_cap(snapshot.equity)
         targets: dict[str, Decimal] = {}
         for symbol in protocol.SYMBOLS:
             target = weights[symbol] * gross_cap * snapshot.equity / self.marks[symbol]
@@ -290,17 +396,24 @@ class PortfolioEngine:
             "scenario": self.scenario, "interval": self.interval,
             "states": states, "weights": weights, "targets": targets,
             "r90": r90_values, "sigma30": sigmas,
+            "eligible": eligibility, "eligibility_reasons": eligibility_reasons,
             "bar_record_ids": {symbol: latest[symbol].record_id for symbol in protocol.SYMBOLS},
         }
         decision_id = logical_hash(body)
         decision = DecisionRecord(decision_id, timestamp, self.variant, states,
-                                  weights, targets, r90_values, sigmas)
+                                  weights, targets, r90_values, sigmas,
+                                  eligibility, eligibility_reasons)
         self.decisions.append(decision)
         for symbol in protocol.SYMBOLS:
             self.pending[symbol] = PendingTarget(symbol, targets[symbol], timestamp,
                                                  decision_id)
+        return True
 
     def run(self) -> EngineResult:
+        with protocol.decimal_scope():
+            return self._run()
+
+    def _run(self) -> EngineResult:
         events = self._events()
         index = 0
         previous_equity: Decimal | None = None
@@ -320,7 +433,7 @@ class PortfolioEngine:
                     self.marks[symbol] = funding.mark_price
                     self.mark_times[symbol] = funding.event_time
                     if self.ledger.liquidation_breached(symbol, funding.mark_price):
-                        self.liquidation_pending[symbol] = funding.event_time
+                        self.liquidation_pending[symbol] = funding.available_time
                         self.pending.pop(symbol, None)
                 elif kind == "FUNDING":
                     funding = item
@@ -341,7 +454,8 @@ class PortfolioEngine:
                 else:
                     raise ProtocolViolation("unknown event type")
             if development_bars == set(protocol.SYMBOLS):
-                self._decision(timestamp)
+                if not self._decision(timestamp):
+                    continue
                 try:
                     snapshot = self.ledger.snapshot(timestamp, self.marks)
                 except MissingCausalPrice:
@@ -354,7 +468,8 @@ class PortfolioEngine:
         block_returns = _block_returns(tuple(returns), protocol.BLOCK_LENGTH[self.interval])
         lower: Decimal | None = None
         upper: Decimal | None = None
-        if len(returns) >= protocol.BLOCK_LENGTH[self.interval]:
+        if (self.compute_bootstrap and
+                len(returns) >= protocol.BLOCK_LENGTH[self.interval]):
             if self.interval == "4h":
                 result = moving_block_bootstrap(tuple(returns), replications=10000)
                 lower, upper = Decimal(str(result.lower)), Decimal(str(result.upper))

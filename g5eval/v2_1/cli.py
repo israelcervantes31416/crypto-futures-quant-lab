@@ -5,7 +5,6 @@ import argparse
 import json
 
 from . import protocol
-from .data_access import build_partition_inputs
 from .guards import TrialReadinessVerifier
 from .registry import V21TrialRegistry
 from .runner import SelectionTrialRunner
@@ -13,16 +12,10 @@ from .runner import SelectionTrialRunner
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m g5eval.v2_1.cli")
-    parser.add_argument("command", choices=("prepare-input", "verify-readiness",
-                                            "reserve", "execute", "retry"))
+    parser.add_argument("command", choices=("verify-readiness", "reserve",
+                                            "execute", "retry"))
     args = parser.parse_args(argv)
-    if args.command == "prepare-input":
-        path, manifest, policy = build_partition_inputs(
-            protocol.ROOT, protocol.ROOT / "artifacts/g5/v2_1/inputs")
-        payload = {"path": path.relative_to(protocol.ROOT).as_posix(),
-                   "input_id": manifest["input_id"],
-                   "partition_access_policy_sha256": policy["policy_sha256"]}
-    elif args.command == "verify-readiness":
+    if args.command == "verify-readiness":
         attestation = TrialReadinessVerifier(protocol.ROOT).verify()
         payload = {"trial_id": attestation.trial_id,
                    "attestation_hash": attestation.attestation_hash}

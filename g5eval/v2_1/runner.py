@@ -10,12 +10,13 @@ import json
 from pathlib import Path, PurePosixPath
 
 from g5eval.errors import ProtocolViolation
+from g5eval.benchmark import circular_permutation_offset
 
 from . import protocol
 from .canonical import normalize, sha256_file
 from .data_access import AccessRecorder, PhysicalPartitionLoader
 from .engine import Bar, FundingEvent, PortfolioEngine, classify_primary
-from .guards import PRETRIAL_REL
+from .guards import PRETRIAL_REL, TrialReadinessVerifier
 from .registry import V21TrialRegistry
 from .result_writer import ResultWriter
 
@@ -60,6 +61,12 @@ class SelectionTrialRunner:
         state = self.registry.state()
         if state["status"] != "RESERVED":
             raise ProtocolViolation("exactly one RESERVED trial is required")
+        attestation = TrialReadinessVerifier(self.root).verify(
+            allow_reserved_runtime=True)
+        if (attestation.attestation_hash != state["readiness_hash"] or
+                attestation.trial_id != state["trial_id"] or
+                attestation.execution_commit != state["execution_commit"]):
+            raise ProtocolViolation("execution readiness changed after reservation")
         running = self.registry.transition("RUNNING")
         return self._run_reserved_attempt(running)
 
@@ -72,14 +79,52 @@ class SelectionTrialRunner:
         try:
             (bars, funding, recorder, input_manifest, input_manifest_hash,
              policy_hash) = self._load_inputs()
+            listing_time = {key: int(value) for key, value in
+                            input_manifest["eligibility"]["listing_time"].items()}
             results = {}
+            negative_states: dict[str, dict[int, dict[str, int]]] = {}
+            for interval in protocol.INTERVALS:
+                primary = PortfolioEngine(
+                    variant="strategy", scenario="base", interval=interval,
+                    bars=bars, funding=funding, trial_id=running.trial_id,
+                    listing_time=listing_time).run()
+                results[("strategy", "base", interval)] = primary
+                block = protocol.BLOCK_LENGTH[interval]
+                timestamps = [decision.timestamp for decision in primary.decisions]
+                by_symbol: dict[str, list[int]] = {
+                    symbol: [decision.states[symbol]
+                             for decision in primary.decisions]
+                    for symbol in protocol.SYMBOLS}
+                permuted: dict[str, list[int]] = {}
+                for symbol, values in by_symbol.items():
+                    blocks = [values[start:start + block]
+                              for start in range(0, len(values), block)]
+                    if not blocks:
+                        permuted[symbol] = []
+                        continue
+                    offset = circular_permutation_offset(symbol, len(blocks))
+                    shifted = blocks[offset:] + blocks[:offset]
+                    flattened = [value for group in shifted for value in group]
+                    permuted[symbol] = flattened[:len(values)]
+                negative_states[interval] = {
+                    timestamp: {symbol: permuted[symbol][index]
+                                for symbol in protocol.SYMBOLS}
+                    for index, timestamp in enumerate(timestamps)}
             for variant in protocol.VARIANTS:
                 for scenario in protocol.SCENARIOS:
                     for interval in protocol.INTERVALS:
+                        key = (variant, scenario, interval)
+                        if key in results:
+                            continue
                         engine = PortfolioEngine(
                             variant=variant, scenario=scenario, interval=interval,
-                            bars=bars, funding=funding, trial_id=running.trial_id)
-                        results[(variant, scenario, interval)] = engine.run()
+                            bars=bars, funding=funding, trial_id=running.trial_id,
+                            listing_time=listing_time,
+                            control_states=(negative_states[interval]
+                                            if variant == "negative_control"
+                                            else None),
+                            compute_bootstrap=(variant == "strategy"))
+                        results[key] = engine.run()
             classification = classify_primary(results)
             if not classification["experiment_valid"]:
                 raise ProtocolViolation("trial produced an invalid experiment")
@@ -166,5 +211,7 @@ class SelectionTrialRunner:
             if current["status"] in {"RUNNING", "RETRY_RUNNING"}:
                 self.registry.transition("FAILED_CLOSED",
                                          economic_output_present=output_present,
+                                         retryable=(isinstance(exc, OSError)
+                                                    and not output_present),
                                          error=f"{type(exc).__name__}: {exc}")
             raise

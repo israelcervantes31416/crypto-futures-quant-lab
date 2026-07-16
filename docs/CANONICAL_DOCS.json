@@ -149,7 +149,7 @@
   {
    "path": "docs/core/DECISIONS.md",
    "title": "Decision register",
-   "canonical_for": "ratified D-01 through D-34",
+   "canonical_for": "ratified D-01 through D-35",
    "status": "ACTIVE_CANONICAL",
    "authority": "Human ratification, g1-ratified, G2/G4/G5 records",
    "required_for_tasks": [
@@ -1146,6 +1146,18 @@
    "last_reviewed": "2026-07-16",
    "gate": "G2-G5",
    "validation_ids": ["DOC-G5-V21-010"]
+  },
+  {
+   "path": "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND1.md",
+   "title": "G2 v2.1 independent audit round 1",
+   "canonical_for": "fresh read-only FAIL evidence that invalidated the preliminary v2.1 freeze before N1",
+   "status": "ACTIVE_AUDIT_RECORD",
+   "authority": "Four fresh-context read-only auditors",
+   "required_for_tasks": ["g5-v2.1", "refreeze", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-011"]
   },
   {
    "path": "docs/audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md",
