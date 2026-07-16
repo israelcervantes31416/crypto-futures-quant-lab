@@ -1866,6 +1866,7 @@ G5_ALLOWED_STATUSES = {
     "G5_V2_1_CORRECTED_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED",
     "G5_V2_1_CORRECTED_AFTER_ROUND2_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED",
     "G5_V2_1_REFROZEN_PENDING_SECOND_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
+    "G5_V2_1_REFROZEN_PENDING_THIRD_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
 }
 G5_SURFACE_DOCS = (
     "docs/gates/g5/README.md",
@@ -2041,7 +2042,8 @@ def check_g5_gate(results: Results, tracked: set[str]) -> None:
                       "G5 v2.1 pre-freeze must preserve N=1 and contain no results")
     if status.get("status") in {
             "G5_V2_1_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
-            "G5_V2_1_REFROZEN_PENDING_SECOND_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED"}:
+            "G5_V2_1_REFROZEN_PENDING_SECOND_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
+            "G5_V2_1_REFROZEN_PENDING_THIRD_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED"}:
         for flag, expected in (
                 ("v2_1_candidate", True), ("v2_1_human_ratified", True),
                 ("v2_1_implemented", True), ("v2_1_frozen", True),
@@ -2310,11 +2312,11 @@ def check_g5_v2_1(results: Results, tracked: set[str]) -> None:
                       "G5 v2.1 corrective state must not contain TrialRegistry")
         return
     expected_hashes = {
-        "candidate_sha256": (rels["candidate"], "447c5efc3309523d9d79796898e2b3937550f2866deaca421440c674b5b42acc"),
-        "candidate_config_sha256": (rels["candidate_config"], "560322fd00ff611e06e1dba3e925900f22bf47559ce752f428805305f9277540"),
+        "candidate_sha256": (rels["candidate"], "bf342c237a56cda21f515e89f2f3b82ca373e5e9ddf9bceeed5105b5fe525a5f"),
+        "candidate_config_sha256": (rels["candidate_config"], "85fda80bede7e6ebf9e3dd10d27202790d504850c3fcd3b24a7855b2eb8774d9"),
         "ratification_sha256": (rels["ratification"], "6ed8f84f0018fda58f4cd3903e64feabccf10425c1b137ceb7e43401f2f72252"),
-        "final_config_sha256": (rels["final_config"], "b9894bc2d646ec56dc43fc7dba47a39f24aefd1f106dddf60906e0db33c0bbae"),
-        "frozen_sha256": (rels["frozen"], "e9ee546ebb2474859ed493a82372852e79e95527254bf8fadfbf47d92ede23cc"),
+        "final_config_sha256": (rels["final_config"], "1cf974064b33d4b9d3e4bc7d930becd1a1214e1be7d98ae6f3bfc679db9fc830"),
+        "frozen_sha256": (rels["frozen"], "4cbe133b61fce33a64c7214596e931abf6ea9f9c647e5a8c7ffcd6d234576d08"),
     }
     for field, (rel, expected) in expected_hashes.items():
         observed = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() \

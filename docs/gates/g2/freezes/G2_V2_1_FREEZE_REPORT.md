@@ -1,4 +1,4 @@
-# Refreeze técnico G2 v2.1 tras auditoría round 1
+# Refreeze técnico G2 v2.1 tras auditoría round 2
 
 **Estado:** HUMAN_AUTHORIZED_TECHNICAL_FREEZE_RECORD
 **Autoridad:** USER + D-35
@@ -9,22 +9,24 @@
 
 | Artefacto | SHA-256 |
 |---|---|
-| candidato v2.1 | `447c5efc3309523d9d79796898e2b3937550f2866deaca421440c674b5b42acc` |
-| config candidata | `560322fd00ff611e06e1dba3e925900f22bf47559ce752f428805305f9277540` |
+| candidato v2.1 | `bf342c237a56cda21f515e89f2f3b82ca373e5e9ddf9bceeed5105b5fe525a5f` |
+| config candidata | `85fda80bede7e6ebf9e3dd10d27202790d504850c3fcd3b24a7855b2eb8774d9` |
 | ratificación JSON | `6ed8f84f0018fda58f4cd3903e64feabccf10425c1b137ceb7e43401f2f72252` |
-| frozen v2.1 | `e9ee546ebb2474859ed493a82372852e79e95527254bf8fadfbf47d92ede23cc` |
-| config final v2.1 | `b9894bc2d646ec56dc43fc7dba47a39f24aefd1f106dddf60906e0db33c0bbae` |
+| frozen v2.1 | `4cbe133b61fce33a64c7214596e931abf6ea9f9c647e5a8c7ffcd6d234576d08` |
+| config final v2.1 | `1cf974064b33d4b9d3e4bc7d930becd1a1214e1be7d98ae6f3bfc679db9fc830` |
 | dependencies.lock | `78fab223a24eb4d59ef92a37d2536a459efa92c0e8ce3f23bdb8373e73f53932` |
 | environment | `e39b2a57860163fba9b43ff7ad61273b2dc805636fd99faf8d1343148a2d7f24` |
-| schema bundle lógico | `917c1aa1c25c2ba92a33d0f0ac23cc22429130ec59dc24f54503eb56be4a24af` |
-| requirement test map | `8e9bd2114e55e0552ae078594f3fc23d680dfd6347a6a997a81713b10b5a9e2d` |
+| schema bundle lógico | `4bea3e1856f15b86b5c920702e9d323c2b5c150ff1675e9ccbbf289f12b2d97b` |
+| requirement test map | `5467f02985af5cb8019087347eddf3b9b98490372b3fae72903239da3c756d6a` |
+| input manifest byte | `e8a38b7bf9e25ca2fffc8b3e3789fb40569c35a809b60858150737e56600ade6` |
+| source policy byte | `f3ce36eb2ab98b99e3dcbff7ec7137ad9f8ed0e3fb4748a751cf2ef12fa4a347` |
+| policy efectivo + eligibility | `0e54757834decfe8c59b33ff7aa0d6d57be89bbdc8dd2b76c920467cd4e63a36` |
 
 Implementación sellada: commit
-`7449411f3a15d46a757e3ecee1bc6b0b62496adf`, tree lógico
-`d68b44c45213b2bcd63e17f192220d41ba7500942e3301ec29e899ba4d732415`.
+`4bc0a595827dba417b7a594c2e92d11a613008e5`, tree lógico
+`beeaa76176a25495cd1f9168e836074c66fb1a9084223a5cc1a648548c1e57eb`.
 
-La ronda 1 FAIL queda preservada en
-`docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND1.md`; ningún hash preliminar fue
+Las rondas 1/2 FAIL quedan preservadas en `docs/audits/`; ningún hash preliminar fue
 usado para pretrial o trial.
 
 Protegidos revalidados: v1 `416493…`, v2.0 `2ce3b4…`, config v2.0
