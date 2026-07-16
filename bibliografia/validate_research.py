@@ -132,15 +132,36 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_g5_engine_parity.py",
     "tests/test_g5_registry_trial.py",
     "tests/test_g5_preflight_gates.py",
+    # Subfase de evidencia point-in-time G5 (mandato USER 2026-07-16): solo
+    # adquisición/verificación de evidencia oficial; sin estrategia ni trial.
+    "g5evidence/__init__.py",
+    "g5evidence/errors.py",
+    "g5evidence/sources.py",
+    "g5evidence/httpsafe.py",
+    "g5evidence/snapshots.py",
+    "g5evidence/searchlog.py",
+    "g5evidence/s3listing.py",
+    "g5evidence/acquire.py",
+    "g5evidence/feehistory.py",
+    "g5evidence/specshistory.py",
+    "g5evidence/shortfallmeta.py",
+    "g5evidence/coverage.py",
+    "g5evidence/registry.py",
+    "g5evidence/verdicts.py",
+    "g5evidence/cli.py",
+    "tests/test_g5e_evidence.py",
 }
 
 # Hosts públicos read-only autorizados por G3 SOLO dentro de g3data/ y sus tests.
 # Cualquier endpoint de órdenes/privado sigue prohibido en todo el repositorio.
-G3_READONLY_ALLOWED_PREFIXES = ("g3data/", "tests/g3_", "tests/test_g3_", "configs/g3/")
+G3_READONLY_ALLOWED_PREFIXES = ("g3data/", "tests/g3_", "tests/test_g3_", "configs/g3/",
+                                "g5evidence/", "tests/test_g5e_",
+                                "docs/evidence/g5_point_in_time/")
 G3_ENDPOINT_ENFORCEMENT_FILES = {
     "bibliografia/validate_research.py", "g3data/httpclient.py",
     "tests/test_canonical_docs.py", "tests/test_g3_gate_guards.py",
     "tests/test_g3_core.py", "tests/test_g5_preflight_gates.py",
+    "g5evidence/sources.py", "tests/test_g5e_evidence.py",
 }
 G3_PUBLIC_DATA_HOSTS = {"data.binance.vision", "fapi.binance.com", "www.binance.com", "www.okx.com"}
 G3_FORBIDDEN_URL_TOKENS = (
