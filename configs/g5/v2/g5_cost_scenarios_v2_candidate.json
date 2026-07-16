@@ -1,0 +1,34 @@
+{
+  "schema_version": "g5.v2_cost_scenarios.candidate.v1",
+  "candidate": true,
+  "human_ratified": false,
+  "frozen": false,
+  "fee": {
+    "rate_per_side": "0.0005",
+    "liquidity": "TAKER",
+    "formula": "abs(quantity * fill_price * contract_multiplier) * 0.0005",
+    "applied": "exactly_once_per_fill",
+    "excluded": ["maker", "rebates", "VIP_discount", "BNB_discount", "promotion", "referral"]
+  },
+  "shortfall": {
+    "scope": "one_way_fraction_of_causal_reference_price",
+    "same_for_symbols": ["BTCUSDT", "ETHUSDT"],
+    "buy_formula": "reference_price * (1 + scenario_rate)",
+    "sell_formula": "reference_price * (1 - scenario_rate)",
+    "scenarios": {
+      "base": "0.0003",
+      "adverse": "0.0006",
+      "stress": "0.0012"
+    },
+    "liquidation_scenario": "stress",
+    "includes": ["half_spread_effect", "slippage", "small_order_market_impact", "execution_latency_effect"],
+    "excludes": ["fee", "funding", "liquidation_fee"]
+  },
+  "funding": {
+    "source": "G3_funding_settlement_point_in_time",
+    "applied": "separate_exactly_once",
+    "included_in_shortfall": false
+  },
+  "parity": "strategy_and_benchmark_same_engine_timing_sizing_data_fee_and_scenario",
+  "alternative_executable_sets": []
+}

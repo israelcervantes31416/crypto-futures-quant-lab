@@ -150,6 +150,17 @@ EXPECTED_PYTHON_FILES = {
     "g5evidence/verdicts.py",
     "g5evidence/cli.py",
     "tests/test_g5e_evidence.py",
+    # Candidata G5 v2 (acto USER 2026-07-16): verificación/mecánica sintética,
+    # sin superficie de trial, datos económicos ni transición de gate.
+    "g5eval/v2/__init__.py",
+    "g5eval/v2/protocol.py",
+    "g5eval/v2/costs.py",
+    "g5eval/v2/continuous_execution.py",
+    "g5eval/v2/ratification.py",
+    "g5eval/v2/guards.py",
+    "g5eval/v2/preflight.py",
+    "g5eval/v2/cli.py",
+    "tests/test_g5_v2_candidate.py",
 }
 
 # Hosts públicos read-only autorizados por G3 SOLO dentro de g3data/ y sus tests.
@@ -1871,6 +1882,102 @@ def check_g5_gate(results: Results, tracked: set[str]) -> None:
                       "consumed G5 must reflect an executed selection trial")
 
 
+G5_V2_REQUIRED = (
+    "docs/gates/g5/authorizations/G5_V1_TO_V2_AUTHORIZATION_2026-07-16.md",
+    "docs/gates/g5/v1/G5_V1_EXECUTABILITY_CLOSURE.md",
+    "docs/gates/g5/v1/G5_V1_EXECUTABILITY_STATUS.json",
+    "docs/gates/g5/v1/G5_V1_BLOCKER_RECONCILIATION.md",
+    "docs/gates/g5/v1/G5_V1_N1_PRESERVATION_REPORT.md",
+    "docs/gates/g5/v1/G5_V1_TO_V2_TRANSITION.md",
+    "docs/gates/g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT.md",
+    "docs/gates/g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT_STATUS.json",
+    "docs/gates/g2/candidates/v2/G2_V1_V2_CHANGELOG.md",
+    "docs/gates/g2/candidates/v2/G2_V2_DECISION_MATRIX.md",
+    "docs/gates/g2/candidates/v2/G2_V2_RATIFICATION_PACKET.md",
+    "docs/gates/g2/candidates/v2/G2_V2_LIMITATIONS.md",
+    "docs/gates/g2/candidates/v2/G2_V2_REQUIREMENT_IMPLEMENTATION_MAP.md",
+    "docs/gates/g2/candidates/v2/G2_V2_SHORTFALL_DECISION_PACKET.md",
+    "configs/g5/v2/g5_evaluation_v2_candidate.json",
+    "configs/g5/v2/g5_cost_scenarios_v2_candidate.json",
+    "configs/g5/v2/g5_research_execution_profile_v2.json",
+    "configs/g5/v2/g5_venue_realistic_testnet_boundary.json",
+    "configs/g5/v2/g5_v2_requirement_test_map.json",
+    "schemas/g5/g5_v2_config.schema.json",
+    "schemas/g5/g5_v2_ratification.schema.json",
+)
+
+
+def check_g5_v2_candidate(results: Results, tracked: set[str]) -> None:
+    """Validate the non-executable v2 candidate without reading market data."""
+    status_rel = ("docs/gates/g2/candidates/v2/"
+                  "G2_PREREGISTRATION_v2.0_DRAFT_STATUS.json")
+    if status_rel not in tracked:
+        return
+    for rel in G5_V2_REQUIRED:
+        results.check(rel in tracked and (ROOT / rel).is_file(),
+                      f"missing G5 v2 candidate surface: {rel}")
+    forbidden_freeze = (ROOT / "docs/gates/g2/candidates/v2/"
+                        "G2_PREREGISTRATION_v2.0.sha256")
+    results.check(not forbidden_freeze.exists(),
+                  "v2 candidate must not have a frozen hash manifest")
+    try:
+        status = json.loads(read_text(ROOT / status_rel))
+        config_rel = status.get("candidate_config_path", "")
+        config = json.loads(read_text(ROOT / config_rel))
+    except (OSError, json.JSONDecodeError, TypeError) as exc:
+        results.failures.append(f"G5 v2 candidate JSON invalid: {exc}")
+        return
+    results.check(status.get("status") ==
+                  "G2_V2_DRAFT_READY_FOR_HUMAN_RATIFICATION",
+                  "G5 v2 candidate status mismatch")
+    for key, expected in (
+            ("candidate", True), ("human_ratified", False), ("frozen", False),
+            ("independent_audit_passed", False), ("trial_authorized", False),
+            ("selection_trial_reserved", False),
+            ("selection_trial_executed", False),
+            ("selection_trial_budget_remaining", 1),
+            ("results_present", False), ("validation_open", False),
+            ("test_final_locked", True), ("g6_authorized", False),
+            ("testnet_authorized", False), ("live_authorized", False),
+            ("real_money_authorized", False)):
+        results.check(status.get(key) == expected,
+                      f"G5 v2 candidate invariant: {key} must be {expected}")
+    config_path = ROOT / config_rel
+    digest = hashlib.sha256(config_path.read_bytes()).hexdigest() \
+        if config_path.is_file() else ""
+    results.check(digest == status.get("candidate_config_sha256"),
+                  "G5 v2 candidate config hash mismatch")
+    results.check(config.get("fee_rate_per_side") == "0.0005"
+                  and config.get("shortfall_base_candidate") == "0.0003"
+                  and config.get("shortfall_adverse_candidate") == "0.0006"
+                  and config.get("shortfall_stress_candidate") == "0.0012",
+                  "G5 v2 fee/shortfall candidate mismatch")
+    results.check(config.get("continuous_quantities") is True
+                  and config.get("historical_exchange_specs_required") is False
+                  and config.get("exact_exchange_specs_gate") == "G7",
+                  "G5 v2 continuous/G7 boundary mismatch")
+    try:
+        requirement_map = json.loads(read_text(
+            ROOT / "configs/g5/v2/g5_v2_requirement_test_map.json"))
+        mapping = requirement_map.get("requirements", {})
+    except (OSError, json.JSONDecodeError) as exc:
+        results.failures.append(f"G5 v2 requirement map invalid: {exc}")
+    else:
+        results.check(set(mapping) == {f"V2-C{i:02d}" for i in range(1, 57)},
+                      "G5 v2 requirement map must contain V2-C01..V2-C56")
+        results.check(len(set(mapping.values())) == 56,
+                      "G5 v2 requirements must map to 56 explicit tests")
+    for command in ("verify-v2-config", "verify-ratification-guard"):
+        process = subprocess.run(
+            [sys.executable, "-m", "g5eval.v2.cli", command], cwd=ROOT,
+            capture_output=True, text=True,
+        )
+        results.check(process.returncode == 0,
+                      f"G5 v2 CLI {command} failed: {process.stdout[-400:]}")
+    results.check(not (ROOT / "artifacts/g5/registry/g5_trials.jsonl").exists(),
+                  "G5 v2 candidate must not create TrialRegistry")
+
+
 def check_security_and_tracked_files(results: Results, tracked: set[str]) -> None:
     private = sorted(
         rel for rel in tracked
@@ -2112,6 +2219,7 @@ def main() -> int:
     check_g3_gate(results, tracked)
     check_g4_gate(results, tracked)
     check_g5_gate(results, tracked)
+    check_g5_v2_candidate(results, tracked)
     check_security_and_tracked_files(results, tracked)
     if args.mode == "local-full":
         check_local_full(results, downloads)
