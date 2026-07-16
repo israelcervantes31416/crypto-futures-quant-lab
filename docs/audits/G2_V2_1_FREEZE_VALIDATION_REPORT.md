@@ -1,13 +1,13 @@
 # Validación interna del freeze G2 v2.1
 
-**Estado:** INVALIDATED_BY_ROUND3_PENDING_NEW_REFREEZE
+**Estado:** ACTIVE_VALIDATION_RECORD_PENDING_FOURTH_INDEPENDENT_AUDIT
 **Autoridad:** suites reproducibles, hashes y validators; no sustituye auditoría independiente
 **Fecha:** 2026-07-16
 
 - Implementación v2.1: oráculos sintéticos/adversariales D-25/D-26/D-27,
   riesgo, partición y control atómico PASS (1 skip de
   symlink por privilegio Windows).
-- Suite completa: 512 PASS, 4 skips de red/symlink esperados.
+- Suite completa: 525 PASS, 4 skips de red/symlink esperados.
 - Validator repo: PASS (57 BibTeX, 35 ADR).
 - Validator local-full: PASS WITH WARNINGS solo por procedencia Hull histórica.
 - `py_compile` y `git diff --check`: PASS.
@@ -17,6 +17,8 @@
   con eligibility `0e547578…`; runtime sin materializador G3. Cero control/TrialRegistry/resultados, cero
   acceso validation/test y N=1 intacto.
 
-La ronda 3 independiente terminó FAIL y está registrada en
-`G2_V2_1_INDEPENDENT_AUDIT_ROUND3.md`. Este reporte queda como evidencia
-histórica del refreeze rechazado; no autoriza pretrial ni selection trial.
+La ronda 3 independiente terminó FAIL y está preservada en
+`G2_V2_1_INDEPENDENT_AUDIT_ROUND3.md`. Sus 5 BLOCKER, 8 MATERIAL y 2 MINOR
+consolidados fueron corregidos antes del source commit `433cf7d…` y refreeze.
+La cuarta auditoría fresh/read-only sigue pendiente; este reporte no autoriza
+pretrial ni selection trial.
