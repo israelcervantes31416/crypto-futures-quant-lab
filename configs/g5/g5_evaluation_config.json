@@ -1,0 +1,61 @@
+{
+  "schema_version": "g5.evaluation_config.v1",
+  "config_id": "G5-EVAL-v1.0",
+  "authority": "docs/gates/g5/authorizations/G5_AUTHORIZATION_2026-07-15.md",
+  "protocol_id": "G2-CRYPTO-PERP-MVP",
+  "protocol_version": "1.0",
+  "frozen_g2_sha256": "4164934b91fa0bd42ba8b1d7698cdd34b6f746b4c1aaece6e52c4ad6e5c1db3b",
+  "g4_profile_path": "configs/g4/g4_simulation_profile_v1.json",
+  "g4_profile_sha256": "05b9112f26e4ad075dca4433466a26f15b8af78b31fb91b8458e409341c73a20",
+  "g3_identity": {
+    "run_id": "g3run-2026-07-15-376ec39840",
+    "active_venue": "binance_usdm",
+    "data_cutoff_ms": 1784131200000,
+    "data_cutoff_utc": "2026-07-15T16:00:00Z",
+    "logical_summary_hash": "e128b8b9968d73b3d689fea4b026b761fcdadc3f608ca492731a6bd5dfa0f2fe",
+    "raw_snapshot_count": 344,
+    "normalized_artifact_count": 12
+  },
+  "coverage_start_ms": 1577836800000,
+  "expected_artifacts": {
+    "bars.BTCUSDT.4h": {"normalized_logical_hash": "51eee1a4b604f3f1428e52fdad69b5b55e8c5ebbd73b3b7dafb960c71fede850", "record_count": 14326},
+    "bars.BTCUSDT.1d": {"normalized_logical_hash": "5b439bc576550c8ee835c0c82b9b410c2c85c81ff04a4e87e3aacbaa7d337aa9", "record_count": 2387},
+    "bars.ETHUSDT.4h": {"normalized_logical_hash": "925e213ff8855b9faedaeda493af36452e4c3e9125f4054e4b8374d7a742619b", "record_count": 14326},
+    "bars.ETHUSDT.1d": {"normalized_logical_hash": "214bfa20ea921461969a5baabfe3e10a71426d4fa9b0633d556c37e6e386b06c", "record_count": 2387},
+    "funding_settlement.BTCUSDT": {"normalized_logical_hash": "0f2b37119423c3d52b8d43a28445658d3e28ca82f4d7b958c3c874f74cc1cab3", "record_count": 7501},
+    "funding_settlement.ETHUSDT": {"normalized_logical_hash": "ad8bed91906747d82c5fa732bf6f350d08ea468a480abb6b37cbc5a717730712", "record_count": 7267},
+    "instrument_specs.BTCUSDT": {"normalized_logical_hash": "071f4e64ac2df30b1eed60459a06ab2b4a7dc17a69717416dbcedcd0b0862c57", "record_count": 1},
+    "instrument_specs.ETHUSDT": {"normalized_logical_hash": "8c1727be8764e81fda66b4b02d2c00730de68ca4002bcadc934865dfffbc961b", "record_count": 1},
+    "listing_evidence.BTCUSDT": {"normalized_logical_hash": "4ff0afc63b1883fabeb95c8fb56e8e62da1f9b4c9c3542a350011c8ca2c6fda5", "record_count": 1},
+    "listing_evidence.ETHUSDT": {"normalized_logical_hash": "62d7de1effa01250dcd07e4f18d4a69fe94d06485ec2a6b523a506580547f79c", "record_count": 1}
+  },
+  "okx_mapping_evidence_only": {
+    "instrument_specs.BTC-USDT-SWAP": "b0a2f1723e305b923257321a7b0bcbed41ebfb0e2a5dda9ca31c0b51aa99d11a",
+    "instrument_specs.ETH-USDT-SWAP": "661cc706cf37527352d9214f2d7d75b3f715908ddb56ec0df7f6b679f855e94f"
+  },
+  "universe": ["BTCUSDT", "ETHUSDT"],
+  "intervals": {"primary": "4h", "control": "1d"},
+  "publication_latency_ms": 120000,
+  "order_latency_ms": 1000,
+  "symbol_stagger_ms": 2000,
+  "initial_wallet_usdt": "10000",
+  "allowed_partitions": ["warmup", "development"],
+  "locked_partitions": ["validation", "test"],
+  "cost_calibrations": {
+    "comment": "Los valores point-in-time NUNCA son defaults inventados (COST_AND_FUNDING_MODEL). Cada entrada exige provenance verificable {source_url, as_of_utc, observed_at_utc, sha256, venue}. Estado actual: PENDING - no existe en el repositorio ninguna fuente oficial verificable para tarifa taker historica, shortfall development ni specs point-in-time; el preflight bloquea el trial (G5-BLK-001/002/003).",
+    "fee_taker": {"BTCUSDT": null, "ETHUSDT": null},
+    "shortfall_one_way_development": {"BTCUSDT": null, "ETHUSDT": null},
+    "funding_payer_percentiles_development": {"p90": null, "p99": null}
+  },
+  "seeds": {
+    "bootstrap_material": "G2-CRYPTO-PERP-MVP|O-11|v0.2",
+    "control_template": "G2-CRYPTO-PERP-MVP|O-10|{symbol}|v0.2",
+    "generator": "sha256-counter-v1"
+  },
+  "prohibitions": [
+    "no network", "no new downloads", "no OKX as economic input",
+    "no data beyond cutoff", "no ffill/interpolation", "no optimization",
+    "no parameter changes", "no validation/test access", "no testnet/live",
+    "no second selection_trial", "no invented fees or historical specs"
+  ]
+}
