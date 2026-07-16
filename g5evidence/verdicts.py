@@ -17,6 +17,9 @@ from .shortfallmeta import (DEVELOPMENT_END_MS, DEVELOPMENT_START_MS,
                             calibration_determinacy, development_l1_summary)
 from .snapshots import EvidenceStore, canonical_json_bytes
 
+EMPTY_SHA256 = ("e3b0c44298fc1c149afbf4c8996fb924"
+                "27ae41e4649b934ca495991b7852b855")   # cuerpo de 0 bytes
+
 RESOLVED = "RESOLVED_WITHIN_FROZEN_V1"
 PARTIAL = "PARTIALLY_RESOLVED"
 NOT_RESOLVABLE = "NOT_RESOLVABLE_WITH_OFFICIAL_EVIDENCE"
@@ -34,9 +37,19 @@ def evaluate(root: Path, store: EvidenceStore) -> dict:
     known = {record["snapshot_id"] for record in store.iter_manifests()}
     fees, specs = registry.bind(known)
 
+    # Hashes probatorios (excluyen respuestas vacías HTTP 202, que se listan
+    # aparte como evidencia de ruta para no mezclar clases de evidencia).
+    def _hashes(blocker_id: str) -> tuple[list[str], int]:
+        probative = sorted({r["sha256"] for r in store.iter_manifests()
+                            if r["blocker_id"] == blocker_id
+                            and r["sha256"] != EMPTY_SHA256})
+        route_only = sum(1 for r in store.iter_manifests()
+                         if r["blocker_id"] == blocker_id
+                         and r["sha256"] == EMPTY_SHA256)
+        return probative, route_only
+
     # --- BLK-001: tarifa taker -------------------------------------------
-    fee_hashes = sorted({record["sha256"] for record in store.iter_manifests()
-                         if record["blocker_id"] == "G5-BLK-001"})
+    fee_hashes, fee_route_snapshots = _hashes("G5-BLK-001")
     try:
         backfill = fees.conservative_backfill_rate()
         fee_found = True
@@ -66,6 +79,7 @@ def evaluate(root: Path, store: EvidenceStore) -> dict:
         "requires_human_decision": False,
         "requires_protocol_v2": False,
         "evidence_hashes": fee_hashes,
+        "empty_route_evidence_snapshots": fee_route_snapshots,
         "detail": fee_detail,
     }
 
@@ -73,8 +87,7 @@ def evaluate(root: Path, store: EvidenceStore) -> dict:
     determinacy = calibration_determinacy()
     inventory = development_l1_summary(registry.dataset_availability) \
         if registry.dataset_availability else {}
-    blk2_hashes = sorted({record["sha256"] for record in store.iter_manifests()
-                          if record["blocker_id"] == "G5-BLK-002"})
+    blk2_hashes, blk2_route = _hashes("G5-BLK-002")
     blk2 = {
         "blocker_id": "G5-BLK-002",
         "verdict": HUMAN,
@@ -84,6 +97,7 @@ def evaluate(root: Path, store: EvidenceStore) -> dict:
         "requires_human_decision": True,
         "requires_protocol_v2": True,
         "evidence_hashes": blk2_hashes,
+        "empty_route_evidence_snapshots": blk2_route,
         "detail": ("la disponibilidad oficial de microestructura quedó "
                    "inventariada, pero el frozen no determina completamente la "
                    "metodología de calibración: calibrar exigiría decisiones "
@@ -114,8 +128,7 @@ def evaluate(root: Path, store: EvidenceStore) -> dict:
     else:
         blk3_verdict = NOT_RESOLVABLE
         human_needed = True
-    blk3_hashes = sorted({record["sha256"] for record in store.iter_manifests()
-                          if record["blocker_id"] == "G5-BLK-003"})
+    blk3_hashes, blk3_route = _hashes("G5-BLK-003")
     blk3 = {
         "blocker_id": "G5-BLK-003",
         "verdict": blk3_verdict,
@@ -126,6 +139,7 @@ def evaluate(root: Path, store: EvidenceStore) -> dict:
         "requires_human_decision": human_needed,
         "requires_protocol_v2": human_needed and not full,
         "evidence_hashes": blk3_hashes,
+        "empty_route_evidence_snapshots": blk3_route,
         "detail": ("frozen §12: «ausencia/conflicto invalida fill» y §4 invalida "
                    "el intervalo: los bloques sin cobertura conjunta quedan "
                    "automáticamente no evaluables; la suficiencia se mide contra "

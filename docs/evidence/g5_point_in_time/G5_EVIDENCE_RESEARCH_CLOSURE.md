@@ -18,7 +18,7 @@
   negativas) con hash encadenado.
 - **Verdictos:** BLK-001 `RESOLVED_WITHIN_FROZEN_V1` (backfill 0.0005); BLK-002
   `REQUIRES_HUMAN_PROTOCOL_DECISION`; BLK-003 `PARTIALLY_RESOLVED`. **Global:
-  `G5_EVIDENCE_PARTIALLY_RESOLVED_HUMAN_DECISION_REQUIRED`** (hash `fd6756ab31cccab5cdf67c32241f3458d6b78e59a8b1e449181d5d549baaa2fc`).
+  `G5_EVIDENCE_PARTIALLY_RESOLVED_HUMAN_DECISION_REQUIRED`** (hash `a21c7d75938a8dfee0cd577386951c44192422a555bb7c3bae80d6c3dcdc54d0`).
 - **Evidencia integrada:** paquete `g5evidence/` + registro/los entregables de
   esta carpeta; sin cambios en `g5eval/`, `g4sim/`, datos G3 ni frozen.
 - **Cobertura:** ver `G5_TEMPORAL_COVERAGE_REPORT.md` (specs conjuntas 0 %,
@@ -28,3 +28,17 @@
   P&L; cero payloads de mercado descargados.
 - **Pruebas y validadores:** ver `G5_REMEDIATION_IMPLEMENTATION_REPORT.md` y el
   PR apilado (suite completa 3×, `validate_research` repo/local-full).
+
+## Auditoría adversarial interna (resultado)
+
+Auditoría read-only de 10 perspectivas: **cero BLOCKER y cero MATERIAL**.
+Hallazgos NON_BLOCKING corregidos en el commit de cierre: hashes de ruta
+(HTTP 202 vacíos) segregados de los hashes probatorios en
+`empty_route_evidence_snapshots`, y conteo de módulos corregido (15).
+NON_BLOCKING divulgados sin cambio: la re-derivación completa del veredicto
+exige la evidencia local no redistribuible (skip documentado en CI), el FAQ
+rotula sus cifras como «hypothetical fee rates» (salvedad conservadora: se usa
+el máximo) y el veredicto RESOLVED de BLK-001 se refiere al mecanismo, con la
+consecuencia INCONCLUSO elevada al Human Decision Packet. El auditor confirmó
+citas del frozen verbatim, epochs correctos, cero huérfanas, cero leakage,
+N=1 intacto y directorios protegidos sin cambios.
