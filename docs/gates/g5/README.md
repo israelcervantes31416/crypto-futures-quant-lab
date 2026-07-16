@@ -1,4 +1,4 @@
-# G5 — v2.1 corregida tras ronda 2, pendiente de refreeze y re-auditoría
+# G5 — v2.1 refrozen pendiente de tercera auditoría independiente
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** superficie documental del gate G5 (índice, reproducción y estado)
@@ -10,15 +10,15 @@
 ## Estado vinculante
 
 [`G5_STATUS.json`](G5_STATUS.json):
-**`G5_V2_1_CORRECTED_AFTER_ROUND2_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED`**. V1 quedó
+**`G5_V2_1_REFROZEN_PENDING_THIRD_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED`**. V1 quedó
 `G5_V1_CLOSED_AS_NOT_EXECUTABLE_N1_UNCONSUMED`: 0/45 bloques evaluables, sin
 reserva/ejecución, resultado o clasificación. V2 conserva la estrategia y
 usa research continuous, fee 0.0005 y shortfall ratificado 3/6/12 bps. V2.0
 está frozen, pero la auditoría independiente terminó FAIL por 8 BLOCKER y 4
 MATERIAL. D-35/v2.1 corrigen esos hallazgos en rutas nuevas y ya tienen
 implementación/oráculos sintéticos. Las rondas v2.1 1 y 2 rechazaron freezes
-preliminares antes de N=1. Las correcciones de ronda 2 están implementándose;
-faltan pruebas completas, commit fuente, refreeze y nueva auditoría
+preliminares antes de N=1. Las correcciones de ronda 2 fueron implementadas,
+probadas y refrozen; falta la tercera auditoría
 fresh/read-only. No hubo integración, reserva ni ejecución. **N=1 permanece intacto.**
 
 ## Índice de la superficie G5

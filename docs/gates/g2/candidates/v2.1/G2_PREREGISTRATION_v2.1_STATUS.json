@@ -1,7 +1,7 @@
 {
   "schema_version": "g2.v2_1_candidate_status.v1",
   "protocol_version": "2.1",
-  "status": "V2_1_ROUND2_CORRECTED_PENDING_SOURCE_COMMIT_AND_REFREEZE",
+  "status": "V2_1_REFROZEN_PENDING_THIRD_INDEPENDENT_AUDIT",
   "authority": "USER",
   "decision": "D-35",
   "candidate_path": "docs/gates/g2/candidates/v2.1/G2_PREREGISTRATION_v2.1.md",
