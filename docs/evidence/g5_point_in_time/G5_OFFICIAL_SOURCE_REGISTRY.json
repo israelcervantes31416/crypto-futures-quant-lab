@@ -1,0 +1,236 @@
+{
+ "dataset_availability": [
+  {
+   "cadence": "daily",
+   "dataset": "bookTicker",
+   "fields": [
+    "ver_README_oficial_binance-public-data"
+   ],
+   "first_available_date": "2023-05-16",
+   "first_available_ms": 1684195200000,
+   "granularity": "actualizaciones L1 best bid/ask",
+   "limitations": "sin cobertura antes de 2023-05-16; ~13.5% del development",
+   "snapshot_ids": [
+    "G5-BLK-002.first-daily-bookticker-btcusdt.f792cf5ab2ec2bd9"
+   ],
+   "symbol": "BTCUSDT",
+   "typical_size_bytes": 173048899
+  },
+  {
+   "cadence": "daily",
+   "dataset": "bookTicker",
+   "fields": [
+    "ver_README_oficial_binance-public-data"
+   ],
+   "first_available_date": "2023-05-16",
+   "first_available_ms": 1684195200000,
+   "granularity": "actualizaciones L1 best bid/ask",
+   "limitations": "sin cobertura antes de 2023-05-16",
+   "snapshot_ids": [
+    "G5-BLK-002.first-daily-bookticker-ethusdt.0389d9804f946f2f"
+   ],
+   "symbol": "ETHUSDT",
+   "typical_size_bytes": 75974521
+  },
+  {
+   "cadence": "daily",
+   "dataset": "bookDepth",
+   "fields": [
+    "ver_README_oficial_binance-public-data"
+   ],
+   "first_available_date": "2023-01-01",
+   "first_available_ms": 1672531200000,
+   "granularity": "snapshots de profundidad",
+   "limitations": "sin cobertura antes de 2023-01-01; ~23.7% del development",
+   "snapshot_ids": [
+    "G5-BLK-002.first-daily-bookdepth-btcusdt.67b7b0826feb9fe8"
+   ],
+   "symbol": "BTCUSDT",
+   "typical_size_bytes": 468423
+  },
+  {
+   "cadence": "daily",
+   "dataset": "bookDepth",
+   "fields": [
+    "ver_README_oficial_binance-public-data"
+   ],
+   "first_available_date": "2023-01-01",
+   "first_available_ms": 1672531200000,
+   "granularity": "snapshots de profundidad",
+   "limitations": "sin cobertura antes de 2023-01-01",
+   "snapshot_ids": [
+    "G5-BLK-002.first-daily-bookdepth-ethusdt.e738971857173599"
+   ],
+   "symbol": "ETHUSDT",
+   "typical_size_bytes": 488304
+  },
+  {
+   "cadence": "monthly",
+   "dataset": "trades",
+   "fields": [
+    "ver_README_oficial_binance-public-data"
+   ],
+   "first_available_date": "2019-09",
+   "first_available_ms": 1567296000000,
+   "granularity": "trades individuales",
+   "limitations": "cubre todo development; NO contiene bid/ask (sin mid observable)",
+   "snapshot_ids": [
+    "G5-BLK-002.first-monthly-trades-btcusdt.cf04dcff4bf3b141"
+   ],
+   "symbol": "BTCUSDT",
+   "typical_size_bytes": 53264789
+  },
+  {
+   "cadence": "monthly",
+   "dataset": "aggTrades",
+   "fields": [
+    "ver_README_oficial_binance-public-data"
+   ],
+   "first_available_date": "2020-01",
+   "first_available_ms": 1577836800000,
+   "granularity": "trades agregados",
+   "limitations": "cubre todo development; NO contiene bid/ask",
+   "snapshot_ids": [
+    "G5-BLK-002.first-monthly-aggtrades-btcusdt.7c84009f058589e0"
+   ],
+   "symbol": "BTCUSDT",
+   "typical_size_bytes": 102586079
+  },
+  {
+   "cadence": "monthly",
+   "dataset": "markPriceKlines",
+   "fields": [
+    "ohlc_mark"
+   ],
+   "first_available_date": "2020-01",
+   "first_available_ms": 1577836800000,
+   "granularity": "velas 1m de mark price",
+   "limitations": "cubre todo development; no es microestructura L1",
+   "snapshot_ids": [
+    "G5-BLK-002.first-monthly-markpriceklines-btcusdt.a24da1bcd0d5548c"
+   ],
+   "symbol": "BTCUSDT",
+   "typical_size_bytes": 1375518
+  },
+  {
+   "cadence": "monthly",
+   "dataset": "indexPriceKlines",
+   "fields": [
+    "ohlc_index"
+   ],
+   "first_available_date": "2020-01",
+   "first_available_ms": 1577836800000,
+   "granularity": "velas 1m de index price",
+   "limitations": "cubre todo development",
+   "snapshot_ids": [
+    "G5-BLK-002.first-monthly-indexpriceklines-btcusdt.71f3d85039b142bf"
+   ],
+   "symbol": "BTCUSDT",
+   "typical_size_bytes": 1246885
+  },
+  {
+   "cadence": "monthly",
+   "dataset": "premiumIndexKlines",
+   "fields": [
+    "ohlc_premium"
+   ],
+   "first_available_date": "2020-01",
+   "first_available_ms": 1577836800000,
+   "granularity": "velas 1m de premium index",
+   "limitations": "cubre todo development",
+   "snapshot_ids": [
+    "G5-BLK-002.first-monthly-premiumindexklines-btcusdt.5260ce131ca8125e"
+   ],
+   "symbol": "BTCUSDT",
+   "typical_size_bytes": 509858
+  }
+ ],
+ "fee_claims": [
+  {
+   "basis": "OBSERVED_SNAPSHOT",
+   "claim_id": "FEE-2019-VIP0-TAKER-0.040",
+   "detail": "anuncio oficial publicado 2019-12-18, efectivo 2019-12-20T08:00Z: Regular/VIP0 taker 0.040%. Se registra como OBSERVED_SNAPSHOT (no intervalo) porque el fin de vigencia es desconocido: la tarifa actual difiere (0.05%) y NO existe announcement oficial localizable del cambio; extender el intervalo presupondria que no cambio.",
+   "observed_at_utc": "2026-07-16T14:47:37.2060760Z",
+   "snapshot_ids": [
+    "G5-BLK-001.fee-2019-announcement-rendered.2d3102bcf18491f1"
+   ],
+   "taker_rate": "0.0004",
+   "valid_from_ms": null,
+   "valid_to_ms": null
+  },
+  {
+   "basis": "OBSERVED_SNAPSHOT",
+   "claim_id": "FEE-2026-REGULAR-TAKER-0.050",
+   "detail": "FAQ oficial 360033544231 (actualizado 2026-05-01): Regular USDS-M taker 0.05% sin BNB; el FAQ etiqueta las cifras como 'hypothetical fee rates' (salvedad); la Fee Rate Table oficial exige login.",
+   "observed_at_utc": "2026-07-16T14:47:37.2060760Z",
+   "snapshot_ids": [
+    "G5-BLK-001.fee-faq-360033544231-rendered.940c2fa33f474993"
+   ],
+   "taker_rate": "0.0005",
+   "valid_from_ms": null,
+   "valid_to_ms": null
+  }
+ ],
+ "generated_at_utc": "2026-07-16T14:47:37.2060760Z",
+ "schema_version": "g5.evidence_registry.v1",
+ "spec_claims": [
+  {
+   "certainty": "OFFICIAL_EFFECTIVE",
+   "claim_id": "MN-BTC-5-2021-2023",
+   "detail": "intervalo con ambos extremos oficiales: introduccion del umbral 5 USDT (efectivo 2021-02-24T03:00Z) y announcement 2023 que documenta 'Previous Minimum Notional Value 5.0 USDT'. SALVEDAD oficial 2021: el umbral puede ajustarse sin anuncio previo; no hay evidencia de cambio intermedio.",
+   "field": "min_notional",
+   "observed_at_utc": "2026-07-16T14:47:37.2060760Z",
+   "snapshot_ids": [
+    "G5-BLK-003.minnotional-intro-2021-02-24-rendered.6697e40735d8657f",
+    "G5-BLK-003.minnotional-2023-11-02-rendered.16473c71ebfac571"
+   ],
+   "symbol": "BTCUSDT",
+   "valid_from_ms": 1614135600000,
+   "valid_to_ms": 1698919200000,
+   "value": "5.0"
+  },
+  {
+   "certainty": "OFFICIAL_EFFECTIVE",
+   "claim_id": "MN-BTC-100-2023",
+   "detail": "efectivo 2023-11-02T10:00Z; consistente con el snapshot de specs G3 (2026: min_notional=100).",
+   "field": "min_notional",
+   "observed_at_utc": "2026-07-16T14:47:37.2060760Z",
+   "snapshot_ids": [
+    "G5-BLK-003.minnotional-2023-11-02-rendered.16473c71ebfac571"
+   ],
+   "symbol": "BTCUSDT",
+   "valid_from_ms": 1698919200000,
+   "valid_to_ms": null,
+   "value": "100.0"
+  },
+  {
+   "certainty": "OFFICIAL_EFFECTIVE",
+   "claim_id": "MN-ETH-5-2021-2023",
+   "detail": "identico a MN-BTC-5-2021-2023 para ETHUSDT.",
+   "field": "min_notional",
+   "observed_at_utc": "2026-07-16T14:47:37.2060760Z",
+   "snapshot_ids": [
+    "G5-BLK-003.minnotional-intro-2021-02-24-rendered.6697e40735d8657f",
+    "G5-BLK-003.minnotional-2023-11-02-rendered.16473c71ebfac571"
+   ],
+   "symbol": "ETHUSDT",
+   "valid_from_ms": 1614135600000,
+   "valid_to_ms": 1698919200000,
+   "value": "5.0"
+  },
+  {
+   "certainty": "OFFICIAL_EFFECTIVE",
+   "claim_id": "MN-ETH-20-2023",
+   "detail": "efectivo 2023-11-02T10:00Z.",
+   "field": "min_notional",
+   "observed_at_utc": "2026-07-16T14:47:37.2060760Z",
+   "snapshot_ids": [
+    "G5-BLK-003.minnotional-2023-11-02-rendered.16473c71ebfac571"
+   ],
+   "symbol": "ETHUSDT",
+   "valid_from_ms": 1698919200000,
+   "valid_to_ms": null,
+   "value": "20.0"
+  }
+ ]
+}
