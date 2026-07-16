@@ -19,4 +19,4 @@
 
 Los cómputos usan solo timestamps e intervalos de evidencia (sin precios ni
 retornos) y son reproducibles: `python -m g5evidence.cli compute-coverage` y
-`evaluate-blockers` (hash de veredicto `fd6756ab31cccab5cdf67c32241f3458d6b78e59a8b1e449181d5d549baaa2fc`).
+`evaluate-blockers` (hash de veredicto `a21c7d75938a8dfee0cd577386951c44192422a555bb7c3bae80d6c3dcdc54d0`).

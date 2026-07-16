@@ -3,10 +3,10 @@
  "blockers": [
   {
    "blocker_id": "G5-BLK-001",
+   "empty_route_evidence_snapshots": 2,
    "evidence_hashes": [
     "2d3102bcf18491f1fe7f30dd1022131ed960f065cb7e868bcb3c6a9aa5304d7b",
-    "940c2fa33f4749938e2e24bc51f4a34396f04e30f02bf840afaa9ba377ac0760",
-    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    "940c2fa33f4749938e2e24bc51f4a34396f04e30f02bf840afaa9ba377ac0760"
    ],
    "requires_human_decision": false,
    "requires_protocol_v2": false,
@@ -14,6 +14,7 @@
   },
   {
    "blocker_id": "G5-BLK-002",
+   "empty_route_evidence_snapshots": 0,
    "evidence_hashes": [
     "0389d9804f946f2fefe23abc7090054d167bb27de5a0e8b5b0d45aeb9c95833a",
     "2c183df401ea141f50c305388454e4486ba3ef6e46085783d107eb32bdeca1d1",
@@ -35,10 +36,10 @@
   },
   {
    "blocker_id": "G5-BLK-003",
+   "empty_route_evidence_snapshots": 5,
    "evidence_hashes": [
     "16473c71ebfac571b2f415205739158d4f3736d4914ff41ece185557e07e0e70",
-    "6697e40735d8657f45f814794d398e6429dc0909d4e3de0ebdd8b52b9184773f",
-    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    "6697e40735d8657f45f814794d398e6429dc0909d4e3de0ebdd8b52b9184773f"
    ],
    "requires_human_decision": true,
    "requires_protocol_v2": true,
@@ -69,10 +70,10 @@
     "conservative_fee_backfill_rate": "0.0005",
     "detail": "regla congelada completamente determinada: taker verificable por intervalo efectivo donde exista; en el resto CONSERVATIVE_FEE_BACKFILL = max(taker documentadas) = 0.0005; consecuencia frozen: backfill >20 % del turnover del tramo => INCONCLUSO (se eval\u00faa en el trial)",
     "development_verified_interval_fraction": "0",
+    "empty_route_evidence_snapshots": 2,
     "evidence_hashes": [
      "2d3102bcf18491f1fe7f30dd1022131ed960f065cb7e868bcb3c6a9aa5304d7b",
-     "940c2fa33f4749938e2e24bc51f4a34396f04e30f02bf840afaa9ba377ac0760",
-     "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     "940c2fa33f4749938e2e24bc51f4a34396f04e30f02bf840afaa9ba377ac0760"
     ],
     "official_evidence_found": true,
     "requires_human_decision": false,
@@ -157,6 +158,7 @@
      }
     },
     "detail": "la disponibilidad oficial de microestructura qued\u00f3 inventariada, pero el frozen no determina completamente la metodolog\u00eda de calibraci\u00f3n: calibrar exigir\u00eda decisiones cient\u00edficas no preinscritas (prohibido)",
+    "empty_route_evidence_snapshots": 0,
     "evidence_hashes": [
      "0389d9804f946f2fefe23abc7090054d167bb27de5a0e8b5b0d45aeb9c95833a",
      "2c183df401ea141f50c305388454e4486ba3ef6e46085783d107eb32bdeca1d1",
@@ -236,10 +238,10 @@
      "BTCUSDT": "0",
      "ETHUSDT": "0"
     },
+    "empty_route_evidence_snapshots": 5,
     "evidence_hashes": [
      "16473c71ebfac571b2f415205739158d4f3736d4914ff41ece185557e07e0e70",
-     "6697e40735d8657f45f814794d398e6429dc0909d4e3de0ebdd8b52b9184773f",
-     "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     "6697e40735d8657f45f814794d398e6429dc0909d4e3de0ebdd8b52b9184773f"
     ],
     "official_evidence_found": true,
     "requires_human_decision": true,
@@ -321,6 +323,6 @@
   "trial_executed": false,
   "trial_reserved": false,
   "validation_open": false,
-  "verdict_hash": "fd6756ab31cccab5cdf67c32241f3458d6b78e59a8b1e449181d5d549baaa2fc"
+  "verdict_hash": "a21c7d75938a8dfee0cd577386951c44192422a555bb7c3bae80d6c3dcdc54d0"
  }
 }

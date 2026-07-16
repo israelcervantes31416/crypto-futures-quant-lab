@@ -9,7 +9,7 @@
 
 ## Implementado en esta rama
 
-- Paquete `g5evidence/` (16 módulos, stdlib): allowlist oficial fail-closed
+- Paquete `g5evidence/` (15 módulos, stdlib): allowlist oficial fail-closed
   (`sources.py`), cliente GET verificado (`httpsafe.py`), snapshots inmutables
   content-addressed con manifests (`snapshots.py`), listados S3 oficiales
   (`s3listing.py`, `acquire.py`), search log encadenado (`searchlog.py`),
