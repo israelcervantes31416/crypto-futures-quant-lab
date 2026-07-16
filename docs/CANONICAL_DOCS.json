@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0",
- "last_reviewed": "2026-07-15",
+ "last_reviewed": "2026-07-16",
  "documents": [
   {
    "path": "AGENTS.md",
@@ -894,6 +894,102 @@
    "last_reviewed": "2026-07-15",
    "gate": "G5",
    "validation_ids": ["DOC-G5-010"]
+  },
+  {
+   "path": "docs/gates/g5/authorizations/G5_V1_TO_V2_AUTHORIZATION_2026-07-16.md",
+   "title": "G5 v1 to v2 transition authorization",
+   "canonical_for": "USER-authorized scope of the G5 v1 executability closure and v2 candidate",
+   "status": "HUMAN_TRANSITION_AUTHORIZATION_RECORD",
+   "authority": "USER act dated 2026-07-16",
+   "required_for_tasks": ["g5-v2-candidate", "gate-status"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-011"]
+  },
+  {
+   "path": "docs/gates/g5/v1/G5_V1_EXECUTABILITY_CLOSURE.md",
+   "title": "G5 v1 executability closure",
+   "canonical_for": "pretrial determination that G5 v1 is not executable with N1 unconsumed",
+   "status": "ACTIVE_CLOSURE_RECORD",
+   "authority": "USER transition act and independent PR stack audit",
+   "required_for_tasks": ["g5-v1-lineage", "g5-v2-candidate"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-012"]
+  },
+  {
+   "path": "docs/gates/g5/v1/G5_V1_EXECUTABILITY_STATUS.json",
+   "title": "G5 v1 executability status",
+   "canonical_for": "machine-readable G5 v1 closure and N1 preservation state",
+   "status": "ACTIVE_CLOSURE_STATUS",
+   "authority": "G5 v1 executability closure",
+   "required_for_tasks": ["g5-v1-lineage", "gate-status"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-013"]
+  },
+  {
+   "path": "docs/gates/g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT.md",
+   "title": "G2 v2 preregistration candidate",
+   "canonical_for": "self-contained non-ratified v2 protocol candidate",
+   "status": "DRAFT_CANDIDATE",
+   "authority": "USER transition act; shortfall pending O-21",
+   "required_for_tasks": ["g5-v2-candidate", "human-decision"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V2-001"]
+  },
+  {
+   "path": "docs/gates/g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT_STATUS.json",
+   "title": "G2 v2 candidate status",
+   "canonical_for": "machine-readable status of the non-ratified v2 candidate",
+   "status": "ACTIVE_CANDIDATE_STATUS",
+   "authority": "validate_research.py check_g5_v2_candidate",
+   "required_for_tasks": ["g5-v2-candidate", "gate-status"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V2-002"]
+  },
+  {
+   "path": "docs/gates/g2/candidates/v2/G2_V2_SHORTFALL_DECISION_PACKET.md",
+   "title": "G2 v2 shortfall decision packet",
+   "canonical_for": "pre-data evidence and exact human question for v2 shortfall",
+   "status": "CANDIDATE_PACKET",
+   "authority": "Primary academic and official venue sources",
+   "required_for_tasks": ["g5-v2-candidate", "human-decision", "costs"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V2-003"]
+  },
+  {
+   "path": "docs/audits/G5_PR6_PR7_INDEPENDENT_AUDIT.md",
+   "title": "G5 PR6 PR7 independent audit",
+   "canonical_for": "adversarial findings and corrections on the pre-v2 PR stack",
+   "status": "ACTIVE_AUDIT_RECORD",
+   "authority": "Code, manifests, evidence and tests",
+   "required_for_tasks": ["g5-v2-candidate", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-V2-004"]
+  },
+  {
+   "path": "docs/audits/G5_V2_CANDIDATE_FINAL_ADVERSARIAL_AUDIT.md",
+   "title": "G5 v2 candidate final adversarial audit",
+   "canonical_for": "internal read-only final audit of the non-ratified v2 candidate",
+   "status": "ACTIVE_AUDIT_RECORD",
+   "authority": "Code, configs, schemas, tests and Git state",
+   "required_for_tasks": ["g5-v2-candidate", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-V2-005"]
   }
  ]
 }

@@ -548,7 +548,7 @@ Los paquetes firmados de G1 se preservan exclusivamente como evidencia no operat
 
 ## DECISIONES BLOQUEANTES PENDIENTES DEL USUARIO
 
-O-15/O-16/O-17 fueron resueltas para la simulación G4 por D-31/D-32/D-33. Solo persiste como condición externa la verificación manual de elegibilidad formal de México en Binance de D-21; si falla, OKX pasa a principal.
+O-15/O-16/O-17 fueron resueltas para G4 por D-31/D-32/D-33. El acto USER de 2026-07-16, registrado en `../gates/g5/authorizations/G5_V1_TO_V2_AUTHORIZATION_2026-07-16.md`, autoriza cerrar v1 no ejecutable y preparar una candidata v2 con fee 0.0005/cantidades continuas, sin modificar D-20…D-33. O-21 conserva pendiente la ratificación exacta de shortfall 3/6/12 bps. También persiste la verificación externa de elegibilidad México de D-21.
 
 ## Registro de decisiones históricas reabiertas o rechazadas
 

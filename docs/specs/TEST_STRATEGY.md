@@ -42,6 +42,7 @@ MUST incluir: retorno cero con costos; lineal long/short/partial-close/flip; fun
 | `domain_equations` | EQ-DOM-01, EQ-DOM-02, EQ-DOM-03, EQ-DOM-04, EQ-DOM-05, EQ-DOM-06, EQ-DOM-07 | dimensional/golden/property | source-localized equations and accounting identities |
 | `test_governance` | TS-001, TS-002, TS-003, TS-004, TS-005 | validator/meta/security | coverage manifest and runner policy |
 | `g5_evaluation` | G5-001, G5-002, G5-003, G5-004, G5-005, G5-006, G5-007, G5-008, G5-009, G5-010, G5-011, G5-012 | oracle/property/gate/parity sintética | frozen G2 + oráculos manuales (`tests/test_g5_*`; mapa `configs/g5/g5_requirement_test_map.json`) |
+| `g5_v2_candidate` | V2-C01…V2-C56 (mapa cerrado) | oracle/property/schema/gate/Git | fixtures sintéticos; mapa `configs/g5/v2/g5_v2_requirement_test_map.json` |
 
 ## Pruebas de causalidad y timestamps
 
@@ -88,6 +89,12 @@ El revisor intenta introducir look-ahead, double count wallet/pending, universo/
 ## Implementación y límites
 
 Las suites G4 viven en `tests/test_g4_*.py`, los oráculos manuales en `tests/g4_oracles.py` y los 60 contratos en `g4sim/fixtures.py`. D-33 completa los criterios de fallo. Los tests G4 no usan red, reloj real del dominio ni datos reales; testnet no está autorizado.
+
+La candidata v2 añade `tests/test_g5_v2_candidate.py`: 56 requisitos
+individuales y 60 tests efectivos para integridad v1, invariantes de estrategia,
+costos, quantity continua, profiles, guards, CLI, schemas, Git y ausencia de
+señales/P&L/registry. Se ejecutan solo con fixtures/oráculos sintéticos; el
+conteo no consume multiplicidad ni N=1.
 
 ## Referencias
 

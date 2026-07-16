@@ -3,14 +3,20 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** registro único de preguntas O-xx, autoridad y evidencia requerida
 **Autoridad:** usuario; los agentes no resuelven filas abiertas
-**Última revisión:** 2026-07-15
+**Última revisión:** 2026-07-16
 **Sustituye:** `04_OPEN_DECISIONS.md`
 **No contiene:** desarrollo completo de alternativas ni decisiones D-xx
 
 **Versión:** G2 cerrado/ratificado/frozen — G3 cerrado — G4 cerrado — 2026-07-15
 **Autoridad final:** usuario, como matemático aplicado.
 **Regla:** no se contestan por defecto ni mediante parámetros heredados. Las resueltas conservan su ID como historia y remiten al ADR que las registra.
-**Estado de transición:** **G4_CLOSED_G5_BLOCKED** — O-15/O-16/O-17 están ratificadas y la mecánica sintética fue auditada; G5 permanece bloqueado.
+**Estado de transición:** **G5_V2_CANDIDATE_PENDING_HUMAN_RATIFICATION_G6_BLOCKED** — v1 no ejecutable, N=1 intacto; v2 no ratificada.
+
+## Pendiente de ratificación v2
+
+| ID | Pregunta | Estado | Registro |
+|---|---|---|---|
+| O-21 | ¿Ratificar shortfall one-way fijo base 3 bps, adverse 6 bps y stress 12 bps, idéntico BTC/ETH y separado de fee/funding? | PENDIENTE; no autoriza trial | `../gates/g2/candidates/v2/G2_V2_RATIFICATION_PACKET.md` |
 
 ## Resueltas
 
@@ -64,4 +70,4 @@
 
 ## Secuencia recomendada
 
-O-06/O-07/O-08/O-10…O-14 fueron ratificadas y el protocolo v1.0 quedó congelado con hash externo verificado. G3 cerró tras adquisición read-only y auditoría final. O-15…O-17 quedaron ratificadas para G4 por D-31…D-33. Nada de ello autoriza G5.
+O-06/O-07/O-08/O-10…O-14 fueron ratificadas y v1.0 quedó frozen. G3/G4 cerraron. O-15…O-17 quedaron ratificadas por D-31…D-33. O-21 es la única decisión inmediata pendiente; resolverla no autoriza trial, G6 ni testnet.

@@ -481,10 +481,27 @@ def validate_canonical_manifest(manifest: object, root: Path = ROOT) -> list[str
             errors.append(f"{label} canonical_for must be non-empty")
         else:
             authorities.append(canonical_for.strip().casefold())
-        if record.get("status") not in {"ACTIVE_CANONICAL", "ACTIVE_RULES", "FROZEN_CANONICAL",
-                                        "HUMAN_GATE_CLOSURE_RECORD",
-                                        "HUMAN_GATE_AUTHORIZATION_RECORD"}:
+        record_status = record.get("status")
+        if record_status not in {
+                "ACTIVE_CANONICAL", "ACTIVE_RULES", "FROZEN_CANONICAL",
+                "HUMAN_GATE_CLOSURE_RECORD", "HUMAN_GATE_AUTHORIZATION_RECORD",
+                "HUMAN_TRANSITION_AUTHORIZATION_RECORD", "ACTIVE_CLOSURE_RECORD",
+                "ACTIVE_CLOSURE_STATUS", "DRAFT_CANDIDATE",
+                "ACTIVE_CANDIDATE_STATUS", "CANDIDATE_PACKET",
+                "ACTIVE_AUDIT_RECORD"}:
             errors.append(f"{label} has unsupported status")
+        scoped_status_prefixes = {
+            "HUMAN_TRANSITION_AUTHORIZATION_RECORD": "docs/gates/g5/authorizations/",
+            "ACTIVE_CLOSURE_RECORD": "docs/gates/g5/v1/",
+            "ACTIVE_CLOSURE_STATUS": "docs/gates/g5/v1/",
+            "DRAFT_CANDIDATE": "docs/gates/g2/candidates/v2/",
+            "ACTIVE_CANDIDATE_STATUS": "docs/gates/g2/candidates/v2/",
+            "CANDIDATE_PACKET": "docs/gates/g2/candidates/v2/",
+            "ACTIVE_AUDIT_RECORD": "docs/audits/",
+        }
+        if record_status in scoped_status_prefixes and not str(path).startswith(
+                scoped_status_prefixes[record_status]):
+            errors.append(f"{label} status/path scope mismatch")
         if record.get("status") == "FROZEN_CANONICAL" and not str(path).startswith("docs/gates/g2/frozen/"):
             errors.append(f"{label} frozen canonical path must live under docs/gates/g2/frozen/")
         for field in ("required_for_tasks", "supersedes", "validation_ids"):
@@ -495,7 +512,10 @@ def validate_canonical_manifest(manifest: object, root: Path = ROOT) -> list[str
         file_path = root / path
         if not file_path.is_file():
             errors.append(f"canonical path missing: {path}")
-        elif record.get("status") == "ACTIVE_CANONICAL" and file_path.suffix.lower() == ".md":
+        elif record_status in {
+                "ACTIVE_CANONICAL", "HUMAN_TRANSITION_AUTHORIZATION_RECORD",
+                "ACTIVE_CLOSURE_RECORD", "DRAFT_CANDIDATE", "CANDIDATE_PACKET",
+                "ACTIVE_AUDIT_RECORD"} and file_path.suffix.lower() == ".md":
             errors.extend(f"{path}: {message}" for message in validate_canonical_metadata(read_text(file_path)))
 
     if len(paths) != len(set(paths)):
@@ -1207,7 +1227,7 @@ def check_structure_and_decisions(results: Results, tracked: set[str]) -> tuple[
         return len(blocks), 0, 0
     open_doc = read_text(open_path)
     rows = re.findall(r"(?m)^\|\s*(O-\d+)\s*\|", open_doc)
-    results.check(len(rows) == 20, f"expected 20 open-decision rows, found {len(rows)}")
+    results.check(len(rows) == 21, f"expected 21 open-decision rows, found {len(rows)}")
     results.check(len(set(rows)) == len(rows), "duplicate open decision IDs")
     resolved = len(re.findall(r"(?m)^\|\s*O-\d+\s*\|[^|]*\|\s*RESUELTA", open_doc))
     results.check(resolved == 20, f"expected 20 resolved decisions, found {resolved}")
@@ -1807,6 +1827,7 @@ G5_ALLOWED_STATUSES = {
     "G5_SELECTION_TRIAL_RUNNING", "G5_SELECTION_TRIAL_CONSUMED_PENDING_AUDIT",
     "G5_READY_FOR_FINAL_AUDIT_G6_BLOCKED", "G5_BLOCKED_BEFORE_SELECTION_TRIAL",
     "G5_TECHNICAL_FAILURE_RETRY_GOVERNED",
+    "G5_V2_CANDIDATE_PENDING_HUMAN_RATIFICATION_G6_BLOCKED",
 }
 G5_SURFACE_DOCS = (
     "docs/gates/g5/README.md",
@@ -1874,6 +1895,31 @@ def check_g5_gate(results: Results, tracked: set[str]) -> None:
         results.check(blocker.get("codes") == ["G5-BLK-001", "G5-BLK-002",
                                                "G5-BLK-003"],
                       "blocked G5 must document its blocker codes")
+    if status.get("status") == "G5_V2_CANDIDATE_PENDING_HUMAN_RATIFICATION_G6_BLOCKED":
+        for flag, expected in (
+                ("v1_frozen_unchanged", True),
+                ("v1_trial_reserved", False),
+                ("v1_trial_executed", False),
+                ("v1_trial_budget_remaining", 1),
+                ("v1_closed_as_not_executable", True),
+                ("v2_draft", True),
+                ("v2_human_ratified", False),
+                ("v2_frozen", False),
+                ("v2_independent_audit_passed", False),
+                ("v2_trial_authorized", False),
+                ("v2_selection_trial_reserved", False),
+                ("v2_selection_trial_executed", False),
+                ("v2_selection_trial_budget_remaining", 1)):
+            results.check(status.get(flag) == expected,
+                          f"G5 v1/v2 transition invariant: {flag} must be {expected}")
+        results.check(status.get("selection_trial_reserved") is False
+                      and status.get("selection_trial_executed") is False
+                      and status.get("selection_trial_budget_remaining") == 1
+                      and status.get("results_present") is False,
+                      "G5 v2 candidate must preserve N=1 and contain no results")
+        results.check(status.get("v2_candidate_config_sha256") ==
+                      "a22a0f6ab88ace54f87b3b2df2378f6831322553402b094717c3179f88915229",
+                      "G5 status must pin the v2 candidate config")
     if status.get("status") in {"G5_SELECTION_TRIAL_CONSUMED_PENDING_AUDIT",
                                 "G5_READY_FOR_FINAL_AUDIT_G6_BLOCKED"}:
         results.check(status.get("selection_trial_reserved") is True
@@ -1904,6 +1950,7 @@ G5_V2_REQUIRED = (
     "configs/g5/v2/g5_v2_requirement_test_map.json",
     "schemas/g5/g5_v2_config.schema.json",
     "schemas/g5/g5_v2_ratification.schema.json",
+    "docs/audits/G5_V2_CANDIDATE_FINAL_ADVERSARIAL_AUDIT.md",
 )
 
 

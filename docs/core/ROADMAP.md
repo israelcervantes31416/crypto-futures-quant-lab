@@ -3,7 +3,7 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** secuencia, entradas, salidas y autoridad de gates G0–G10
 **Autoridad:** decisiones D-01…D-33 y actos humanos de cierre
-**Última revisión:** 2026-07-15
+**Última revisión:** 2026-07-16
 **Sustituye:** `docs/roadmaps/ROADMAP.md`
 **No contiene:** calendario comprometido, estado detallado ni parámetros científicos abiertos
 
@@ -19,7 +19,7 @@
 | G2 | Hipótesis, universo y protocolo | usuario | **CERRADO, RATIFICADO Y CONGELADO** (D-23…D-30; v1.0) |
 | G3 | Datos verificados, contratos temporales y golden fixtures | autorización humana separada post-freeze | **CERRADO — `G3_CLOSED_G4_BLOCKED`** |
 | G4 | Backtester con costos/funding/liquidación verificado | autorización y auditoría adversarial | **CERRADO — `G4_CLOSED_G5_BLOCKED`** |
-| G5 | Baseline + hipótesis primaria evaluados | usuario | **AUTORIZADO — `G5_BLOCKED_BEFORE_SELECTION_TRIAL`** (estado vinculante en `../gates/g5/G5_STATUS.json`) |
+| G5 | Baseline + hipótesis primaria evaluados | usuario | **`G5_V2_CANDIDATE_PENDING_HUMAN_RATIFICATION_G6_BLOCKED`**; cero trial |
 | G6 | Multiplicidad/sensibilidad + test bloqueado de una apertura | usuario | pendiente |
 | G7 | Testnet: simulador vs testnet reconciliados | usuario | pendiente |
 | G8 | Shadow prospectivo firmado, sin órdenes | usuario | pendiente |
@@ -66,11 +66,10 @@
 
 - **Entregables:** baselines y única hipótesis preinscrita, netos de costos/funding; todas las ablaciones registradas.
 - **Salida:** continuar, replantear o abandonar. Un resultado negativo bien documentado es válido.
-- **Estado:** autorización USER registrada e implementación completa
-  (`g5eval/`, particiones 60/20/20 bloqueadas, suite sintética); el único
-  `selection_trial` quedó `G5_BLOCKED_BEFORE_SELECTION_TRIAL` por fuentes
-  point-in-time ausentes (tarifas/shortfall/specs) con N=1 intacto; ver
-  `../gates/g5/G5_SELECTION_TRIAL_REPORT.md`.
+- **Estado:** v1 cerrada pretrial como no ejecutable con frozen y N=1 intactos.
+  V2 candidata conserva estrategia/split/funding y propone fee fija,
+  shortfall 3/6/12 bps y quantity continua; ratificación, freeze, auditoría
+  independiente y trial siguen bloqueados.
 
 ### G6 — Validación y test bloqueado
 

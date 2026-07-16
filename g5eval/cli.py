@@ -13,7 +13,7 @@ from g4sim.types import canonical_json_bytes
 
 from . import protocol
 from .errors import G5Error, GateBlockedG5
-from .preflight import Preflight, gate_execution
+from .preflight import Preflight
 from .registry import G5TrialRegistry
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,7 +21,6 @@ ROOT = Path(__file__).resolve().parents[1]
 ALLOWED_COMMANDS = (
     "preflight", "verify-protocol", "verify-data", "verify-g4",
     "build-split-manifest", "show-locked-partitions", "run-synthetic-parity",
-    "freeze-pretrial", "reserve-selection-trial", "execute-selection-trial",
     "verify-trial", "inspect-summary", "reproduce-metrics-readonly",
     "verify-artifacts", "show-status",
 )
@@ -34,12 +33,6 @@ def parser() -> argparse.ArgumentParser:
     sub = cli.add_subparsers(dest="command", required=True)
     for name in ALLOWED_COMMANDS:
         command = sub.add_parser(name)
-        if name in {"freeze-pretrial", "reserve-selection-trial",
-                    "execute-selection-trial"}:
-            command.add_argument(
-                "--yes-i-authorize-the-single-selection-trial",
-                action="store_true", dest="confirmed",
-                help="confirmación humana explícita; sin ella el comando falla")
         if name in {"verify-trial", "inspect-summary",
                     "reproduce-metrics-readonly", "verify-artifacts"}:
             command.add_argument("--trial", default=None)
@@ -102,18 +95,6 @@ def main(argv: list[str] | None = None) -> int:
                             "comando no toca datos reales",
                     "command": "python -m unittest tests.test_g5_engine_parity -v"})
             return 0
-        if command in {"freeze-pretrial", "reserve-selection-trial",
-                       "execute-selection-trial"}:
-            if not getattr(args, "confirmed", False):
-                raise GateBlockedG5(
-                    "confirmación explícita ausente "
-                    "(--yes-i-authorize-the-single-selection-trial)")
-            report = Preflight(ROOT).run()
-            gate_execution(report)   # BLOCKED => excepción fail-closed
-            raise GateBlockedG5(
-                "preflight READY inesperado: la ruta real exige además la "
-                "extensión auditada de la frontera del motor G4 (ver "
-                "G5_LIMITATIONS.md); ejecución no disponible en este mandato")
         if command in {"verify-trial", "inspect-summary",
                        "reproduce-metrics-readonly", "verify-artifacts"}:
             registry = G5TrialRegistry(ROOT / "artifacts/g5/registry/g5_trials.jsonl")
