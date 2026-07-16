@@ -140,7 +140,7 @@ G3_READONLY_ALLOWED_PREFIXES = ("g3data/", "tests/g3_", "tests/test_g3_", "confi
 G3_ENDPOINT_ENFORCEMENT_FILES = {
     "bibliografia/validate_research.py", "g3data/httpclient.py",
     "tests/test_canonical_docs.py", "tests/test_g3_gate_guards.py",
-    "tests/test_g3_core.py",
+    "tests/test_g3_core.py", "tests/test_g5_preflight_gates.py",
 }
 G3_PUBLIC_DATA_HOSTS = {"data.binance.vision", "fapi.binance.com", "www.binance.com", "www.okx.com"}
 G3_FORBIDDEN_URL_TOKENS = (
