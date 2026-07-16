@@ -10,7 +10,7 @@
 **Versión:** G2 v2.1 ratificado/frozen en corrección técnica — G3/G4 cerrados — 2026-07-16
 **Autoridad final:** usuario, como matemático aplicado.
 **Regla:** no se contestan por defecto ni mediante parámetros heredados. Las resueltas conservan su ID como historia y remiten al ADR que las registra.
-**Estado de transición:** **G5_V2_1_CORRECTED_AFTER_ROUND3_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED** — ronda 3 FAIL en corrección, N=1 intacto, trial no autorizado.
+**Estado de transición:** **G5_V2_1_REFROZEN_PENDING_FOURTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED** — ronda 3 FAIL corregida/refrozen, N=1 intacto, trial no autorizado.
 
 ## Pendiente de ratificación v2
 
@@ -79,7 +79,7 @@ no decisiones científicas resueltas por defecto.
 ## Secuencia recomendada
 
 O-06/O-07/O-08/O-10…O-17/O-21 están resueltas por D-23…D-34. D-35 fue
-ratificada sin abrir una O nueva y gobierna v2.1. Tras la ronda 3 FAIL, solo
-procede corregir, refreeze y otra auditoría fresh/read-only; pretrial,
+ratificada sin abrir una O nueva y gobierna v2.1. Tras corregir la ronda 3,
+solo procede la cuarta auditoría fresh/read-only; pretrial,
 reserva y ejecución siguen prohibidos hasta PASS. G6/testnet no están
 autorizados.

@@ -1,7 +1,7 @@
 {
-  "schema_version": "2.1-round3-corrected-transition",
+  "schema_version": "2.1-round3-refrozen-transition",
   "gate": "G5",
-  "status": "G5_V2_1_CORRECTED_AFTER_ROUND3_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED",
+  "status": "G5_V2_1_REFROZEN_PENDING_FOURTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
   "authorized_by": "docs/gates/g5/authorizations/G5_AUTHORIZATION_2026-07-15.md",
   "transition_authorized_by": "docs/gates/g5/authorizations/G5_V1_TO_V2_AUTHORIZATION_2026-07-16.md",
   "authorization_authority": "USER",
@@ -65,12 +65,12 @@
   "v2_1_candidate": true,
   "v2_1_human_ratified": true,
   "v2_1_implemented": true,
-  "v2_1_frozen": false,
-  "v2_1_refreeze_required": true,
+  "v2_1_frozen": true,
+  "v2_1_refreeze_required": false,
   "v2_1_preliminary_freeze_preserved": true,
-  "v2_1_independent_audit_completed": true,
+  "v2_1_independent_audit_completed": false,
   "v2_1_independent_audit_passed": false,
-  "v2_1_independent_audit_verdict": "FAIL_ROUND3",
+  "v2_1_independent_audit_verdict": null,
   "v2_1_independent_audit_record_path": "docs/audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.md",
   "v2_1_independent_audit_json_path": "docs/audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.json",
   "v2_1_round_1_audit_record_path": "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND1.md",
@@ -96,8 +96,8 @@
   "v2_1_frozen_hash_manifest_path": "docs/gates/g2/frozen/G2_PREREGISTRATION_v2.1.sha256",
   "v2_1_frozen_status_path": "docs/gates/g2/frozen/G2_PREREGISTRATION_v2.1_STATUS.json",
   "v2_1_frozen_sha256": "965849ebf7880becb4e2c50378f712adac6a6558ef7277820a9451f8352425b9",
-  "v2_1_implementation_source_commit": "4bc0a595827dba417b7a594c2e92d11a613008e5",
-  "v2_1_implementation_source_tree_sha256": "beeaa76176a25495cd1f9168e836074c66fb1a9084223a5cc1a648548c1e57eb",
+  "v2_1_implementation_source_commit": "433cf7d27674ffd02aede76e3ef0797d47a300ad",
+  "v2_1_implementation_source_tree_sha256": "e6a37bd30ccb28dd4ea4fdc66368d08b956269cb2248928877c386fb634d2e0d",
   "validation_open": false,
   "test_final_locked": true,
   "g5_closed": false,
@@ -110,9 +110,9 @@
   "split_manifest_hash": "14c0b35a1759d70be08b5f4bb29a25253379f645dad7c30f8b56de75c50c33e5",
   "blocker": {
     "codes": ["R3-B01", "R3-B02", "R3-B03", "R3-B04", "R3-B05", "R3-M01", "R3-M02", "R3-M03", "R3-M04", "R3-M05", "R3-M06", "R3-M07", "R3-M08", "R3-m01", "R3-m02"],
-    "class": "v2.1 round 3 failed before N1; corrections require source commit, refreeze and fresh audit",
+    "class": "v2.1 round 3 failed before N1; corrections are refrozen and require a fourth fresh audit",
     "report": "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND3.md",
     "unblock_requires": "v2.1 independent audit with zero BLOCKER/MATERIAL; no pretrial or trial before PASS"
   },
-  "next_permitted_action": "test_validate_commit_round3_corrections_refreeze_then_fresh_independent_audit_without_reserving_n1"
+  "next_permitted_action": "fourth_independent_audit_v2_1_fresh_read_only_without_reserving_n1"
 }
