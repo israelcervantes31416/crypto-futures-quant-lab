@@ -22,6 +22,9 @@
   continuas y shortfall 3/6/12 bps. **Auditoría independiente pendiente; sin
   señales, resultados, trial ni autorización de G6.**
 
+  Tests, schemas, hashes y ambos validadores están verdes; esto constituye
+  validación interna y no satisface la auditoría independiente post-freeze.
+
 ## Estado G2 vinculante
 
 | Campo | Valor |
