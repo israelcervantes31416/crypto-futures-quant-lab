@@ -4,7 +4,7 @@ Investigación reproducible en Python sobre futuros de criptomonedas. No promete
 
 ## Estado
 
-G0 y G1 están cerrados. G2 quedó cerrado, ratificado mediante D-23…D-30 y congelado como v1.0 verificada (`G2_CLOSED_G3_AUTHORIZED`). El G3 autorizado read-only quedó cerrado (`G3_CLOSED_G4_BLOCKED`). G4 resolvió O-15/O-16/O-17 mediante D-31/D-32/D-33, implementó y auditó la mecánica sintética, y quedó cerrado (`G4_CLOSED_G5_BLOCKED`). G5 permanece bloqueado.
+G0 y G1 están cerrados. G2 quedó cerrado, ratificado mediante D-23…D-30 y congelado como v1.0 verificada (`G2_CLOSED_G3_AUTHORIZED`). El G3 autorizado read-only quedó cerrado (`G3_CLOSED_G4_BLOCKED`). G4 resolvió O-15/O-16/O-17 mediante D-31/D-32/D-33, implementó y auditó la mecánica sintética, y quedó cerrado (`G4_CLOSED_G5_BLOCKED`). G5 fue autorizado por acto USER e implementado (`g5eval/`), pero su único `selection_trial` quedó `G5_BLOCKED_BEFORE_SELECTION_TRIAL` por fuentes point-in-time ausentes (tarifas, shortfall development y specs), con N=1 intacto; ver `docs/gates/g5/README.md`.
 
 Estado detallado: [CURRENT_STATE](docs/core/CURRENT_STATE.md). Superficies de gate: [G2](docs/gates/g2/README.md), [G3](docs/gates/g3/G3_README.md) y [G4](docs/gates/g4/README.md).
 

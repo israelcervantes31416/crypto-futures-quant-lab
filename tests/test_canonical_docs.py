@@ -379,7 +379,8 @@ class RequirementCoverageTests(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual(
             counts,
-            {"SA": 8, "DATA": 10, "BT": 12, "CF": 9, "RP": 10, "RM": 8, "TS": 5, "EQ-DOM": 7},
+            {"SA": 8, "DATA": 10, "BT": 12, "CF": 9, "RP": 10, "RM": 8, "TS": 5,
+             "EQ-DOM": 7, "G5": 12},
         )
 
     def test_ranges_missing_or_orphan_ids_are_rejected(self) -> None:

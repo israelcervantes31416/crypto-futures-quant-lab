@@ -774,6 +774,126 @@
    "last_reviewed": "2026-07-15",
    "gate": "G4",
    "validation_ids": ["DOC-G4-008"]
+  },
+  {
+   "path": "docs/gates/g5/README.md",
+   "title": "G5 gate surface index",
+   "canonical_for": "G5 evaluation scope, routing and binding state pointer",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER G5 authorization and frozen G2 protocol",
+   "required_for_tasks": ["g5-selection-trial"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-15",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-001"]
+  },
+  {
+   "path": "docs/gates/g5/G5_EVALUATION_CONTRACT.md",
+   "title": "G5 evaluation contract",
+   "canonical_for": "normative G5 requirements G5-001..G5-012 and engine frontier",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "frozen G2, D-23..D-33 and USER G5 authorization",
+   "required_for_tasks": ["g5-selection-trial"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-15",
+   "gate": "G5",
+   "validation_ids": ["G5-001", "G5-012"]
+  },
+  {
+   "path": "docs/gates/g5/G5_PROTOCOL_IMPLEMENTATION_MAP.md",
+   "title": "G5 protocol implementation map",
+   "canonical_for": "frozen requirement to code, test and artifact traceability",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "frozen G2 and G5 evaluation contract",
+   "required_for_tasks": ["g5-selection-trial"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-15",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-003"]
+  },
+  {
+   "path": "docs/gates/g5/G5_PARTITION_LOCK_REPORT.md",
+   "title": "G5 partition lock report",
+   "canonical_for": "materialized 60/20/20 split evidence and fail-closed lock",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "frozen section 10 and D-28",
+   "required_for_tasks": ["g5-selection-trial"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-15",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-004"]
+  },
+  {
+   "path": "docs/gates/g5/G5_PRETRIAL_VALIDATION_REPORT.md",
+   "title": "G5 pretrial validation report",
+   "canonical_for": "synthetic pretrial validation evidence for G5",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "repository suite and canonical validators",
+   "required_for_tasks": ["g5-selection-trial"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-15",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-005"]
+  },
+  {
+   "path": "docs/gates/g5/G5_SELECTION_TRIAL_REPORT.md",
+   "title": "G5 selection trial blocker determination",
+   "canonical_for": "formal pre-trial blocker record preserving N=1",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "fail-closed preflight over frozen G2 and closed G3 dataset",
+   "required_for_tasks": ["g5-selection-trial", "gate-status"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-15",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-006"]
+  },
+  {
+   "path": "docs/gates/g5/G5_RESULTS_SUMMARY.md",
+   "title": "G5 results summary",
+   "canonical_for": "declared absence of economic results in G5",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "G5 selection trial report and G5 status",
+   "required_for_tasks": ["g5-selection-trial"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-15",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-007"]
+  },
+  {
+   "path": "docs/gates/g5/G5_LIMITATIONS.md",
+   "title": "G5 limitations",
+   "canonical_for": "honest G5 limitations and future pre-freeze work",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "G5 evaluation contract and G3/G4 closures",
+   "required_for_tasks": ["g5-selection-trial"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-15",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-008"]
+  },
+  {
+   "path": "docs/gates/g5/G5_STATUS.json",
+   "title": "G5 machine-readable status",
+   "canonical_for": "binding G5 gate state and safety invariants",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "validator check_g5_gate",
+   "required_for_tasks": ["g5-selection-trial", "gate-status"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-15",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-009"]
+  },
+  {
+   "path": "docs/gates/g5/authorizations/G5_AUTHORIZATION_2026-07-15.md",
+   "title": "G5 human authorization record",
+   "canonical_for": "USER act opening G5 with limited scope and N=1 budget",
+   "status": "HUMAN_GATE_AUTHORIZATION_RECORD",
+   "authority": "USER act dated 2026-07-15",
+   "required_for_tasks": ["g5-selection-trial", "gate-status"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-15",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-010"]
   }
  ]
 }
