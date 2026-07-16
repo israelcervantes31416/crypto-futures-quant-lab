@@ -18,11 +18,11 @@
   negativas) con hash encadenado.
 - **Verdictos:** BLK-001 `RESOLVED_WITHIN_FROZEN_V1` (backfill 0.0005); BLK-002
   `REQUIRES_HUMAN_PROTOCOL_DECISION`; BLK-003 `PARTIALLY_RESOLVED`. **Global:
-  `G5_EVIDENCE_PARTIALLY_RESOLVED_HUMAN_DECISION_REQUIRED`** (hash `a21c7d75938a8dfee0cd577386951c44192422a555bb7c3bae80d6c3dcdc54d0`).
+  `G5_EVIDENCE_PARTIALLY_RESOLVED_HUMAN_DECISION_REQUIRED`** (hash `56c89b3c0ed30e0ec9166ab9d2a693b187c1b86b08837143cc77e31db1f15817`).
 - **Evidencia integrada:** paquete `g5evidence/` + registro/los entregables de
   esta carpeta; sin cambios en `g5eval/`, `g4sim/`, datos G3 ni frozen.
 - **Cobertura:** ver `G5_TEMPORAL_COVERAGE_REPORT.md` (specs conjuntas 0 %,
-  L1 13.5 %, bloques evaluables 0/43).
+  L1 17.3 %, bloques evaluables 0/45).
 - **Confirmaciones:** N=1 intacto (sin TrialRegistry G5); G5 NO cerrado; G6 NO
   autorizado; validation/test bloqueados; cero señales, métricas económicas o
   P&L; cero payloads de mercado descargados.

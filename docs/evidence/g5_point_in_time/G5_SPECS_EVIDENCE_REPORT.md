@@ -34,4 +34,4 @@ están, no obstante, documentados oficialmente.
 
 Cobertura conjunta oficial de los 4 filtros requeridos sobre development:
 **0 %** (bloqueada por tick/step/minQty). Bloques de 30 días evaluables por
-metadata: **0 de 43** (mínimo congelado: 12). Veredicto: `PARTIALLY_RESOLVED`.
+metadata: **0 de 45** (mínimo congelado: 12). Veredicto: `PARTIALLY_RESOLVED`.

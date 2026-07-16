@@ -109,25 +109,25 @@
       "limitations": "cubre todo development; NO contiene bid/ask"
      },
      "bookDepth.BTCUSDT": {
-      "development_coverage_fraction": "0.2373009855951478392721758908",
+      "development_coverage_fraction": "0.2704858593183466279912980421",
       "first_available": "2023-01-01",
       "granularity": "snapshots de profundidad",
-      "limitations": "sin cobertura antes de 2023-01-01; ~23.7% del development"
+      "limitations": "sin cobertura antes de 2023-01-01; ~27.0% del development"
      },
      "bookDepth.ETHUSDT": {
-      "development_coverage_fraction": "0.2373009855951478392721758908",
+      "development_coverage_fraction": "0.2704858593183466279912980421",
       "first_available": "2023-01-01",
       "granularity": "snapshots de profundidad",
       "limitations": "sin cobertura antes de 2023-01-01"
      },
      "bookTicker.BTCUSDT": {
-      "development_coverage_fraction": "0.1349507202426080363912054587",
+      "development_coverage_fraction": "0.1725888324873096446700507614",
       "first_available": "2023-05-16",
       "granularity": "actualizaciones L1 best bid/ask",
-      "limitations": "sin cobertura antes de 2023-05-16; ~13.5% del development"
+      "limitations": "sin cobertura antes de 2023-05-16; ~17.3% del development"
      },
      "bookTicker.ETHUSDT": {
-      "development_coverage_fraction": "0.1349507202426080363912054587",
+      "development_coverage_fraction": "0.1725888324873096446700507614",
       "first_available": "2023-05-16",
       "granularity": "actualizaciones L1 best bid/ask",
       "limitations": "sin cobertura antes de 2023-05-16"
@@ -228,9 +228,11 @@
       39,
       40,
       41,
-      42
+      42,
+      43,
+      44
      ],
-     "total_blocks": 43
+     "total_blocks": 45
     },
     "blocker_id": "G5-BLK-003",
     "detail": "frozen \u00a712: \u00abausencia/conflicto invalida fill\u00bb y \u00a74 invalida el intervalo: los bloques sin cobertura conjunta quedan autom\u00e1ticamente no evaluables; la suficiencia se mide contra el m\u00ednimo congelado de 12 bloques",
@@ -268,7 +270,7 @@
        "start_ms": 1614135600000
       },
       {
-       "end_ms": 1699574400000,
+       "end_ms": 1704758400000,
        "missing_fields": [
         "tick_size",
         "step_size",
@@ -298,7 +300,7 @@
        "start_ms": 1614135600000
       },
       {
-       "end_ms": 1699574400000,
+       "end_ms": 1704758400000,
        "missing_fields": [
         "tick_size",
         "step_size",
@@ -313,7 +315,7 @@
   ],
   "development_window_ms": [
    1585612800000,
-   1699574400000
+   1704758400000
   ],
   "g6_authorized": false,
   "overall_verdict": "G5_EVIDENCE_PARTIALLY_RESOLVED_HUMAN_DECISION_REQUIRED",
@@ -323,6 +325,6 @@
   "trial_executed": false,
   "trial_reserved": false,
   "validation_open": false,
-  "verdict_hash": "a21c7d75938a8dfee0cd577386951c44192422a555bb7c3bae80d6c3dcdc54d0"
+  "verdict_hash": "56c89b3c0ed30e0ec9166ab9d2a693b187c1b86b08837143cc77e31db1f15817"
  }
 }

@@ -205,13 +205,13 @@ class ShortfallDeterminacyTests(unittest.TestCase):
             first_available_ms=1_684_195_200_000, typical_size_bytes=1,
             snapshot_ids=("s1",), limitations="")
         fraction = item.development_coverage()
-        self.assertGreater(fraction, Decimal("0.13"))
-        self.assertLess(fraction, Decimal("0.14"))
+        self.assertGreater(fraction, Decimal("0.17"))
+        self.assertLess(fraction, Decimal("0.18"))
 
 
 class CoverageAndVerdictTests(unittest.TestCase):
-    def test_development_has_43_blocks(self):
-        self.assertEqual(len(development_blocks()), 43)
+    def test_development_has_45_complete_blocks(self):
+        self.assertEqual(len(development_blocks()), 45)
 
     def test_synthetic_full_coverage_meets_minimum(self):
         claims = []
@@ -231,7 +231,7 @@ class CoverageAndVerdictTests(unittest.TestCase):
         summary = summarize(assess_blocks(specs=specs, fees=fees,
                                           symbols=("BTCUSDT", "ETHUSDT")))
         self.assertTrue(summary["meets_minimum"])
-        self.assertEqual(summary["metadata_evaluable_blocks"], 43)
+        self.assertEqual(summary["metadata_evaluable_blocks"], 45)
 
     def test_real_registry_verdicts_reproduce_deterministically(self):
         if not (ROOT / EVIDENCE_ROOT_REL).exists():

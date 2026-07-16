@@ -18,7 +18,7 @@ Packet. Confianza: ALTA (anuncio 2019 + FAQ vigente, capturas hasheadas).
 ## G5-BLK-002 — `REQUIRES_HUMAN_PROTOCOL_DECISION`
 El frozen no determina dataset, selección temporal, muestreo, estimador,
 participación ni tamaño muestral; además L1 oficial solo existe desde
-2023-05-16 (≈13.5 % de development). Inventario completo sellado. Cualquier
+2023-05-16 (≈17.3 % de development). Inventario completo sellado. Cualquier
 calibración habría exigido inventar metodología (prohibido). Requiere acto
 humano y, con toda probabilidad, preinscripción v2 (cambio material del origen
 de calibración). Confianza: ALTA en la disponibilidad; la determinación es
@@ -27,7 +27,7 @@ textual del frozen.
 ## G5-BLK-003 — `PARTIALLY_RESOLVED`
 min_notional quedó resuelto con cronología oficial de extremos documentados;
 tick_size/step_size/min_qty carecen de toda historia oficial ⇒ cobertura
-conjunta 0 % y 0/43 bloques evaluables (<12). El tratamiento de faltantes está
+conjunta 0 % y 0/45 bloques evaluables (<12). El tratamiento de faltantes está
 prescrito por el frozen (fill inválido ⇒ bloque no evaluable), así que no hay
 discreción nueva; pero ejecutar v1 así produciría 0 bloques ⇒ requiere acto
 humano (aceptar inviabilidad v1 o preinscribir v2 con tratamiento etiquetado).
