@@ -280,6 +280,7 @@ class CandidateGuardTests(unittest.TestCase):
 
     def test_missing_independent_audit_fails_closed(self):
         self.assertIn("independent_audit", self.guard.missing_requirements())
+        self.assertNotIn("tests_and_validators", self.guard.missing_requirements())
         self.assertIn("separate_trial_authorization", self.guard.missing_requirements())
 
     def test_config_mismatch_fails_closed(self):

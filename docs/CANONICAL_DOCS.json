@@ -1028,6 +1028,18 @@
    "validation_ids": ["DOC-G5-V2-010"]
   },
   {
+   "path": "docs/audits/G2_V2_FREEZE_VALIDATION_REPORT.md",
+   "title": "G2 v2 freeze validation report",
+   "canonical_for": "internal engineering validation evidence for frozen v2 before independent audit",
+   "status": "ACTIVE_VALIDATION_RECORD",
+   "authority": "Reproducible tests, validators and exact hashes",
+   "required_for_tasks": ["g5-v2-frozen", "independent-audit", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V2-011"]
+  },
+  {
    "path": "docs/audits/G5_PR6_PR7_INDEPENDENT_AUDIT.md",
    "title": "G5 PR6 PR7 independent audit",
    "canonical_for": "adversarial findings and corrections on the pre-v2 PR stack",

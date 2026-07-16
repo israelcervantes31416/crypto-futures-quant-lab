@@ -34,6 +34,7 @@ trial siguen pendientes. **N=1 permanece intacto.**
 | [`../g2/ratifications/G2_V2_RATIFICATION_2026-07-16.md`](../g2/ratifications/G2_V2_RATIFICATION_2026-07-16.md) | acto USER que resuelve O-21 |
 | [`../g2/frozen/G2_PREREGISTRATION_v2.0.md`](../g2/frozen/G2_PREREGISTRATION_v2.0.md) | protocolo v2.0 ratificado y frozen |
 | [`../g2/frozen/G2_PREREGISTRATION_v2.0_STATUS.json`](../g2/frozen/G2_PREREGISTRATION_v2.0_STATUS.json) | estado/hash/config final machine-readable |
+| [`../../audits/G2_V2_FREEZE_VALIDATION_REPORT.md`](../../audits/G2_V2_FREEZE_VALIDATION_REPORT.md) | validación interna post-freeze; no independiente |
 | [`pretrial/G5_SPLIT_MANIFEST.json`](pretrial/G5_SPLIT_MANIFEST.json) | manifest del split (sin precios) |
 | Código | `g5eval/` (v1 read-only), `g5eval/v2/` (frozen/guards), `configs/g5/v2/`, `schemas/g5/`, `tests/test_g5_v2_candidate.py` |
 

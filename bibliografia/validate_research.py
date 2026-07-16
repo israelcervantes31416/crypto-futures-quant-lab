@@ -490,7 +490,8 @@ def validate_canonical_manifest(manifest: object, root: Path = ROOT) -> list[str
                 "ACTIVE_CANDIDATE_STATUS", "CANDIDATE_PACKET",
                 "ACTIVE_AUDIT_RECORD", "HUMAN_RATIFICATION_RECORD",
                 "HUMAN_AUTHORIZED_TECHNICAL_FREEZE_RECORD",
-                "ACTIVE_FROZEN_STATUS", "ACTIVE_LINEAGE_RECORD"}:
+                "ACTIVE_FROZEN_STATUS", "ACTIVE_LINEAGE_RECORD",
+                "ACTIVE_VALIDATION_RECORD"}:
             errors.append(f"{label} has unsupported status")
         scoped_status_prefixes = {
             "HUMAN_TRANSITION_AUTHORIZATION_RECORD": "docs/gates/g5/authorizations/",
@@ -504,6 +505,7 @@ def validate_canonical_manifest(manifest: object, root: Path = ROOT) -> list[str
             "HUMAN_AUTHORIZED_TECHNICAL_FREEZE_RECORD": "docs/gates/g2/freezes/",
             "ACTIVE_FROZEN_STATUS": "docs/gates/g2/frozen/",
             "ACTIVE_LINEAGE_RECORD": "docs/gates/g2/candidates/v2/",
+            "ACTIVE_VALIDATION_RECORD": "docs/audits/",
         }
         if record_status in scoped_status_prefixes and not str(path).startswith(
                 scoped_status_prefixes[record_status]):
@@ -1916,7 +1918,8 @@ def check_g5_gate(results: Results, tracked: set[str]) -> None:
                 ("v2_trial_authorized", False),
                 ("v2_selection_trial_reserved", False),
                 ("v2_selection_trial_executed", False),
-                ("v2_selection_trial_budget_remaining", 1)):
+                ("v2_selection_trial_budget_remaining", 1),
+                ("v2_tests_and_validators_green", True)):
             results.check(status.get(flag) == expected,
                           f"G5 v1/v2 transition invariant: {flag} must be {expected}")
         results.check(status.get("selection_trial_reserved") is False
@@ -2002,6 +2005,7 @@ G5_V2_REQUIRED = (
     "configs/g5/v2/g5_cost_scenarios_v2_final.json",
     "configs/g5/v2/g5_research_execution_profile_v2_final.json",
     "schemas/g5/g5_v2_final_config.schema.json",
+    "docs/audits/G2_V2_FREEZE_VALIDATION_REPORT.md",
 )
 
 
@@ -2070,6 +2074,7 @@ def check_g5_v2_candidate(results: Results, tracked: set[str]) -> None:
     for key, expected in (
             ("human_ratified", True), ("frozen", True),
             ("independent_audit_passed", False), ("trial_authorized", False),
+            ("tests_and_validators_green", True),
             ("selection_trial_reserved", False),
             ("selection_trial_executed", False),
             ("selection_trial_budget_remaining", 1),
@@ -2105,6 +2110,10 @@ def check_g5_v2_candidate(results: Results, tracked: set[str]) -> None:
                   and final_config.get("v2_independent_audit_passed") is False
                   and final_config.get("v2_trial_authorized") is False,
                   "G2 v2 final config state mismatch")
+    validation_rel = final_status.get("validation_evidence_path", "")
+    results.check(validation_rel == "docs/audits/G2_V2_FREEZE_VALIDATION_REPORT.md"
+                  and validation_rel in tracked and (ROOT / validation_rel).is_file(),
+                  "G2 frozen v2 must bind tracked validation evidence")
     results.check(final_config.get("fee_rate_per_side") == "0.0005"
                   and final_config.get("shortfall_base") == "0.0003"
                   and final_config.get("shortfall_adverse") == "0.0006"
