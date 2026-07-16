@@ -30,7 +30,8 @@ def attestation() -> ReadinessAttestation:
         pretrial_freeze_sha256=digest, trial_authorization_sha256=digest,
         input_manifest_sha256=digest, partition_policy_sha256=digest,
         source_policy_sha256=digest, eligibility_sha256=digest,
-        validation_report_sha256=digest)
+        validation_report_sha256=digest,
+        readiness_access_log_sha256=digest)
 
 
 class FakeVerifier:
@@ -91,10 +92,15 @@ class RegistrySecurityTests(unittest.TestCase):
                 self.registry.reserve()
 
     def test_second_execution_transition_fails(self):
-        self.registry.reserve()
+        reserved = self.registry.reserve()
         self.registry.transition("RUNNING")
+        result_path, _manifest, manifest_sha = ResultWriter(
+            self.root / "artifacts/g5/v2_1/results").write(
+                reserved.trial_id, {"classification": {
+                    "classification": "INCONCLUSIVE"}})
+        self.assertTrue(result_path.is_dir())
         self.registry.transition("COMPLETED", economic_output_present=True,
-                                 result_manifest_sha256="b" * 64,
+                                 result_manifest_sha256=manifest_sha,
                                  classification="INCONCLUSIVE")
         control = json.loads(self.registry.path.read_text("ascii"))
         self.assertEqual(control["trial_records"][-1]["status"], "COMPLETED")
@@ -104,6 +110,28 @@ class RegistrySecurityTests(unittest.TestCase):
             self.registry.transition("COMPLETED", economic_output_present=True,
                                      result_manifest_sha256="b" * 64,
                                      classification="INCONCLUSIVE")
+
+    def test_completed_rejects_nonexistent_result_manifest(self):
+        self.registry.reserve()
+        self.registry.transition("RUNNING")
+        with self.assertRaises((FileNotFoundError, ProtocolViolation)):
+            self.registry.transition(
+                "COMPLETED", economic_output_present=True,
+                result_manifest_sha256="b" * 64,
+                classification="INCONCLUSIVE")
+
+    def test_completed_rejects_classification_mismatch(self):
+        reserved = self.registry.reserve()
+        self.registry.transition("RUNNING")
+        _path, _manifest, manifest_sha = ResultWriter(
+            self.root / "artifacts/g5/v2_1/results").write(
+                reserved.trial_id,
+                {"classification": {"classification": "NEGATIVE"}})
+        with self.assertRaises(ProtocolViolation):
+            self.registry.transition(
+                "COMPLETED", economic_output_present=True,
+                result_manifest_sha256=manifest_sha,
+                classification="INCONCLUSIVE")
 
     def test_retry_is_same_trial_once_and_only_before_output(self):
         reserved = self.registry.reserve()
@@ -163,6 +191,30 @@ class ResultWriterTests(unittest.TestCase):
             with self.assertRaises(ProtocolViolation):
                 ResultWriter(Path(tmp)).write(
                     "g5-v2.1-synthetic", {"../escape": {"x": 1}})
+
+    def test_post_rename_fsync_failure_reconciles_visible_valid_bundle(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            parent = Path(tmp)
+            trial_id = "g5-v2.1-postrename"
+
+            def fail_after_publish(_path):
+                if (parent / trial_id).is_dir():
+                    raise OSError("synthetic post-rename fsync failure")
+
+            with patch("g5eval.v2_1.result_writer.fsync_directory",
+                       side_effect=fail_after_publish):
+                path, manifest, digest = ResultWriter(parent).write(
+                    trial_id, {"metrics": {"equity": "10000"}})
+            self.assertEqual(ResultWriter.verify(path), manifest)
+            self.assertEqual(sha256_file(path / "manifest.json"), digest)
+
+    def test_extra_result_file_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, _manifest, _digest = ResultWriter(Path(tmp)).write(
+                "g5-v2.1-extra", {"metrics": {"equity": "10000"}})
+            (path / "extra.json").write_text("{}\n", encoding="ascii")
+            with self.assertRaises(ProtocolViolation):
+                ResultWriter.verify(path)
 
 
 class ExplicitStateMachineTests(unittest.TestCase):
@@ -234,6 +286,20 @@ class EndToEndSyntheticExactOnceTests(unittest.TestCase):
                                      {"BTCUSDT": Decimal("0.2"),
                                       "ETHUSDT": Decimal("-0.2")})
                             for value in mapped.values()))
+        first_block = [mapped[(index + 1) * step] for index in range(180)]
+        self.assertTrue(all(value == {"BTCUSDT": Decimal("0.2"),
+                                      "ETHUSDT": Decimal("-0.2")}
+                            for value in first_block))
+
+    def test_negative_control_requires_two_complete_blocks(self):
+        step = 14_400_000
+        decisions = [SimpleNamespace(
+            timestamp=(index + 1) * step,
+            weights={"BTCUSDT": Decimal("0.1"),
+                     "ETHUSDT": Decimal("-0.1")})
+            for index in range(180)]
+        self.assertEqual(SelectionTrialRunner._negative_control_weights(
+            SimpleNamespace(decisions=decisions), "4h"), {})
 
     def test_runner_writes_once_and_second_run_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:

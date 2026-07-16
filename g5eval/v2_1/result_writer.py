@@ -36,6 +36,20 @@ class ResultWriter:
         except FileExistsError as exc:
             raise ProtocolViolation("result output already exists or is claimed") from exc
         except OSError as exc:
+            # Once the durable rename made the final directory visible, the
+            # run has output and is never eligible for a zero-output retry.
+            # Reconcile a complete bundle as success; fail non-retryably if
+            # the visible bundle is not self-consistent.
+            target = self.parent / trial_id
+            if target.is_dir():
+                try:
+                    manifest = self.verify(target)
+                    return target, manifest, sha256_file(target / "manifest.json")
+                except (OSError, ValueError, KeyError, TypeError, AttributeError,
+                        ProtocolViolation) as verify_exc:
+                    raise ProtocolViolation(
+                        "visible result bundle failed verification; retry prohibited") \
+                        from verify_exc
             raise TechnicalFailure(f"result-store I/O failed: {exc}") from exc
 
     def _write(self, trial_id: str, artifacts: dict[str, object]) -> tuple[Path, dict, str]:
@@ -99,13 +113,49 @@ class ResultWriter:
 
     @staticmethod
     def verify(path: Path) -> dict:
-        manifest = json.loads((path / "manifest.json").read_text("ascii"))
+        manifest_path = path / "manifest.json"
+        manifest_data = manifest_path.read_bytes()
+        manifest = json.loads(manifest_data)
+        if canonical_bytes(manifest) != manifest_data:
+            raise ProtocolViolation("result manifest is not canonical JSON")
+        if set(manifest) != {
+                "schema_version", "trial_id", "artifacts", "overwrite",
+                "manifest_logical_sha256"}:
+            raise ProtocolViolation("result manifest fields mismatch")
+        if (manifest["schema_version"] != "g5.v2_1.result_manifest.v1" or
+                manifest["trial_id"] != path.name or
+                manifest["overwrite"] is not False or
+                not isinstance(manifest["artifacts"], list) or
+                not manifest["artifacts"]):
+            raise ProtocolViolation("result manifest identity mismatch")
         core = {key: value for key, value in manifest.items()
                 if key != "manifest_logical_sha256"}
         if logical_hash(core) != manifest["manifest_logical_sha256"]:
             raise ProtocolViolation("result root manifest hash mismatch")
+        expected_files = {"manifest.json"}
+        names: set[str] = set()
         for artifact in manifest["artifacts"]:
+            if (not isinstance(artifact, dict) or
+                    set(artifact) != {"name", "path", "sha256", "size"} or
+                    not isinstance(artifact.get("name"), str) or
+                    not isinstance(artifact.get("path"), str) or
+                    not isinstance(artifact.get("sha256"), str) or
+                    not isinstance(artifact.get("size"), int) or
+                    artifact["size"] < 1):
+                raise ProtocolViolation("result artifact descriptor mismatch")
+            safe = _safe_name(artifact["name"])
+            expected_path = f"{safe}.{artifact['sha256']}.json"
+            if (artifact["name"] in names or artifact["path"] != expected_path or
+                    PurePosixPath(artifact["path"]).name != artifact["path"]):
+                raise ProtocolViolation("unsafe or duplicate result artifact")
+            names.add(artifact["name"])
+            expected_files.add(artifact["path"])
             candidate = path / artifact["path"]
-            if sha256_file(candidate) != artifact["sha256"]:
+            if (not candidate.is_file() or
+                    candidate.stat().st_size != artifact["size"] or
+                    sha256_file(candidate) != artifact["sha256"]):
                 raise ProtocolViolation("result artifact hash mismatch")
+        observed_entries = {item.name for item in path.iterdir()}
+        if observed_entries != expected_files:
+            raise ProtocolViolation("result bundle contains missing or extra files")
         return manifest

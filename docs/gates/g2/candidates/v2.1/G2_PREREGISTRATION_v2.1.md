@@ -47,9 +47,11 @@ cadena de retornos.
 - Controles D-26 completos en el mismo trial: FLAT/cash, LONG permanente BTC,
   LONG permanente ETH, portafolio LONG BTC+ETH inverse-vol, `sign(r90)` sin
   banda y control negativo por permutación circular conjunta de los **pesos
-  target primarios** en bloques completos y consecutivos de 30d con seed
-  congelada. El tail incompleto es no evaluable y no se recalcula inverse-vol
-  con sigma contemporánea. Ninguno es objetivo ni variante seleccionable.
+  target primarios** en bloques completos y consecutivos de 30d. Requiere al
+  menos dos bloques, fuerza offset circular no cero y usa seed material exacta
+  `G2-CRYPTO-PERP-MVP|D-26|joint-target-weight-block-permutation|v2.1`. El tail
+  incompleto es no evaluable y no se recalcula inverse-vol con sigma
+  contemporánea. Ninguno es objetivo ni variante seleccionable.
 - Elegibilidad D-25 point-in-time: listing, delisting, endpoints exactos 90d,
   completitud >=99 % y liquidez diaria 30d estrictamente rezagada. El nocional
   target por símbolo no excede `0.0001×` la mediana diaria rezagada de quote
@@ -69,13 +71,14 @@ disponible (`available_time<=decision_time`) puede entrar en r90/sigma30.
 | reference execution price | close del primer evento de barra del símbolo con `event_time>decision_time` |
 | fill time | `available_time` de ese evento; nunca antes de reference event |
 | fill price | reference multiplicado por `1+s` en buy o `1-s` en sell |
-| mark-to-market | último `funding_settlement.mark_price` G3 no nulo con `event_time<=valuation_time` |
+| mark-to-market | `funding_settlement.mark_price` G3 no nulo con mayor `event_time<=valuation_time` entre registros disponibles; un registro antiguo tardío no lo retrocede |
 | liquidation mark | el mismo mark causal, sin proxy ni close futuro |
 
 Same-close fill está prohibido. Si falta un precio requerido, el evento falla
 cerrado. Antes del primer mark causal, no se emite riesgo y los intervalos son
-no evaluables, nunca retornos FLAT favorables. El último mark conocido puede
-seguir valorando mientras no exista uno posterior; nunca se adelanta el futuro.
+no evaluables, nunca retornos FLAT favorables. El último mark conocido por
+`event_time` puede seguir valorando mientras no exista uno posterior; nunca se
+adelanta el futuro ni se retrocede por publicación tardía.
 
 ## 5. Datos, split y barrera física
 
@@ -95,7 +98,8 @@ run manifest G3 y a identidad lógica/byte/count/límites propios. El loader usa
 la allowlist exacta y solo abre `warmup/*` y `development/*`; eligibility
 listing/delisting queda dentro del policy efectivo `0e547578…`. Toda operación
 no exacta, absoluta, traversal, validation o test se deniega antes del target y
-queda en log persistente hash-chained, incluso al lanzar excepción. Cada
+queda en log persistente hash-chained durante readiness y ejecución, incluso al
+lanzar excepción. Cada
 ancestro, symlink/junction/reparse point, identidad pre/open/post, timestamp e
 identidad de intervalo se valida; el caller no suministra paths ni particiones.
 
@@ -149,8 +153,10 @@ Existe un único runner sin overrides, preview ni economic dry-run. Verifica
 hashes, abre solo inputs allowlisted y ejecuta dentro del mismo `trial_id`:
 strategy + los seis controles D-26 × base/adverse/stress × 4h/daily: 42
 réplicas indivisibles. Produce JSON canónico,
-Decimal como string, SHA-256 por artefacto y manifest raíz. Escritura mediante
-staging, fsync y rename; no sobrescribe ni presenta parciales como finales.
+Decimal como string, SHA-256 por artefacto y manifest raíz. `COMPLETED` exige
+que el bundle/manifest real exista y verifique byte-hash, contenido y paths.
+Escritura mediante staging, fsync y rename; no sobrescribe ni presenta parciales
+como finales.
 
 State machine y TrialRegistry viven en un solo `control.json`; reserva N=1 y
 transición `N1_RESERVED`, así como resultado y `TRIAL_EXECUTED`, son una única
@@ -167,14 +173,19 @@ No existe parámetro READY. Reserva CAS atómica con lock, temp+fsync+replace y
 hash chain; budget 1→0 antes del primer input económico.
 
 La auditoría PASS queda ligada al commit/tree exacto que pretrial declara como
-source; ningún commit económico posterior es admisible. La state machine
-canónica gobierna efectivamente reserva y ejecución.
+source. El pin de implementación usa todos los blobs recursivos; el refreeze
+auditado solo puede diferir por metadata allowlisted y todo cambio posterior al
+commit auditado vuelve a limitarse al control plane pretrial. Ningún commit
+económico posterior es admisible. La state machine canónica gobierna
+efectivamente reserva y ejecución.
 
 Un segundo reserve o execute falla. Se admite como máximo un technical retry
 del mismo `trial_id` solo si el intento termina `FAILED_CLOSED` por
 `TechnicalFailure` emitido exclusivamente por I/O del result store después de
 verificar todos los inputs y antes de cualquier
-salida económica, no existe bundle y commit/readiness/hashes son idénticos. No
+salida económica, no existe bundle/directorio visible y
+commit/readiness/hashes son idénticos. Un bundle válido visible tras rename se
+reconcilia como éxito; uno visible inválido queda no-retryable. No
 reserva otro N ni permite cambiar código/datos/config. Si existe cualquier
 salida económica, no hay retry.
 

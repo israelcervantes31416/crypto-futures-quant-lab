@@ -179,6 +179,19 @@ class CausalPrefixOracleTests(unittest.TestCase):
                  for item in mutated.decisions if item.timestamp < boundary]
         self.assertEqual(left, right)
 
+    def test_future_volume_mutation_cannot_change_prior_decisions(self):
+        bars = synthetic_bars(interval="4h", count=600, warmup_count=540)
+        mutation_time = 1_600_000_000_000 + 581 * 14_400_000
+        mutated = [replace(bar, quote_volume=Decimal("1"))
+                   if bar.event_time >= mutation_time else bar for bar in bars]
+        baseline = self._run(bars)
+        changed = self._run(mutated)
+        left = [(item.timestamp, item.states, item.weights, item.targets)
+                for item in baseline.decisions if item.timestamp < mutation_time]
+        right = [(item.timestamp, item.states, item.weights, item.targets)
+                 for item in changed.decisions if item.timestamp < mutation_time]
+        self.assertEqual(left, right)
+
     def test_input_permutation_does_not_change_global_event_order(self):
         bars = synthetic_bars(interval="4h", count=600, warmup_count=540)
         first = self._run(bars)

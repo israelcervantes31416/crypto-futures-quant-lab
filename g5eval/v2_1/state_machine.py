@@ -139,6 +139,15 @@ class V21StateMachine:
                          record.evidence["result_manifest_sha256"]]
                 if len(bound) != 1:
                     raise ProtocolViolation("executed state is not bound to result record")
+                if root is not None:
+                    from .result_writer import ResultWriter
+                    result_path = (root / "artifacts/g5/v2_1/results" /
+                                   bound[0]["trial_id"])
+                    ResultWriter.verify(result_path)
+                    if (sha256_file(result_path / "manifest.json") !=
+                            record.evidence["result_manifest_sha256"]):
+                        raise ProtocolViolation(
+                            "executed state result artifact mismatch")
             if logical_hash(_body(record)) != record.record_hash:
                 raise ProtocolViolation("state transition hash mismatch")
             records.append(record)

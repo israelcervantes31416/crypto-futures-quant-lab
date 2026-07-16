@@ -99,8 +99,9 @@ benchmark MUST corresponder a exposición y costos comparables.
 ## Supuestos, limitaciones y decisiones abiertas
 
 D-23…D-35 ratifican hipótesis, universo, métricas, split, N=1, costos y la vía
-causal v2.1. V2.1 está en corrección/refreeze tras auditoría independiente FAIL;
-no existe trial ni resultado. O-15…O-17 permanecen resueltas por D-31…D-33
+causal v2.1. V2.1 permanece bloqueada para pretrial/trial mientras no existan
+refreeze y auditoría independiente PASS; el estado exacto vive en
+`../core/CURRENT_STATE.md`. O-15…O-17 permanecen resueltas por D-31…D-33
 para el perfil de investigación; specs exactas de venue continúan diferidas a
 G7. Textos primarios pendientes limitan stationary bootstrap, purging fino y
 Reality Check. La fuente y cobertura se consultan en [`EVIDENCE_MAP.md`](EVIDENCE_MAP.md).

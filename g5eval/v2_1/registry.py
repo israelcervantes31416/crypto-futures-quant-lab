@@ -57,6 +57,7 @@ class TrialRecord:
     partition_policy_sha256: str
     source_policy_sha256: str
     eligibility_sha256: str
+    readiness_access_log_sha256: str
     economic_output_present: bool
     result_manifest_sha256: str | None
     classification: str | None
@@ -107,7 +108,8 @@ class V21TrialRegistry:
                 raise ProtocolViolation("trial registry chain/order mismatch")
             hashes = (record.readiness_hash, record.input_manifest_sha256,
                       record.partition_policy_sha256, record.source_policy_sha256,
-                      record.eligibility_sha256)
+                      record.eligibility_sha256,
+                      record.readiness_access_log_sha256)
             if (re.fullmatch(r"[0-9a-f]{40}", record.execution_commit) is None or
                     any(re.fullmatch(r"[0-9a-f]{64}", value) is None for value in hashes)):
                 raise ProtocolViolation("trial registry evidence hash format mismatch")
@@ -124,7 +126,7 @@ class V21TrialRegistry:
                     raise ProtocolViolation("consumed budget changed")
                 pinned = ("readiness_hash", "execution_commit", "input_manifest_sha256",
                           "partition_policy_sha256", "source_policy_sha256",
-                          "eligibility_sha256")
+                          "eligibility_sha256", "readiness_access_log_sha256")
                 if any(getattr(record, key) != getattr(prior, key) for key in pinned):
                     raise ProtocolViolation("trial evidence changed after reservation")
                 if record.status == "RETRY_RUNNING":
@@ -145,6 +147,26 @@ class V21TrialRegistry:
                     raise ProtocolViolation("failed record classification mismatch")
             elif record.failure_kind is not None or record.retryable:
                 raise ProtocolViolation("non-failure record carries retry classification")
+            if record.status == "COMPLETED" and verify_artifacts:
+                from .result_writer import ResultWriter
+                result_path = (self.root / "artifacts/g5/v2_1/results" /
+                               record.trial_id)
+                manifest = ResultWriter.verify(result_path)
+                if (sha256_file(result_path / "manifest.json") !=
+                        record.result_manifest_sha256 or
+                        manifest.get("trial_id") != record.trial_id):
+                    raise ProtocolViolation(
+                        "completed trial result manifest artifact mismatch")
+                descriptors = [item for item in manifest["artifacts"]
+                               if item["name"] == "classification"]
+                if len(descriptors) != 1:
+                    raise ProtocolViolation(
+                        "completed trial classification artifact missing")
+                classification = json.loads((
+                    result_path / descriptors[0]["path"]).read_text("ascii"))
+                if classification.get("classification") != record.classification:
+                    raise ProtocolViolation(
+                        "registry classification differs from result artifact")
             records.append(record)
             previous = record.record_hash
         return tuple(records)
@@ -187,6 +209,8 @@ class V21TrialRegistry:
                 "partition_policy_sha256": second.partition_policy_sha256,
                 "source_policy_sha256": second.source_policy_sha256,
                 "eligibility_sha256": second.eligibility_sha256,
+                "readiness_access_log_sha256":
+                    second.readiness_access_log_sha256,
                 "economic_output_present": False,
                 "result_manifest_sha256": None, "classification": None,
                 "error": None, "failure_kind": None,
@@ -243,6 +267,8 @@ class V21TrialRegistry:
                 "partition_policy_sha256": prior.partition_policy_sha256,
                 "source_policy_sha256": prior.source_policy_sha256,
                 "eligibility_sha256": prior.eligibility_sha256,
+                "readiness_access_log_sha256":
+                    prior.readiness_access_log_sha256,
                 "economic_output_present": economic_output_present,
                 "result_manifest_sha256": result_manifest_sha256,
                 "classification": classification, "error": error,
@@ -277,16 +303,19 @@ class V21TrialRegistry:
                     attestation.input_manifest_sha256 != prior.input_manifest_sha256 or
                     attestation.partition_policy_sha256 != prior.partition_policy_sha256 or
                     attestation.source_policy_sha256 != prior.source_policy_sha256 or
-                    attestation.eligibility_sha256 != prior.eligibility_sha256):
+                    attestation.eligibility_sha256 != prior.eligibility_sha256 or
+                    attestation.readiness_access_log_sha256 !=
+                    prior.readiness_access_log_sha256):
                 raise ProtocolViolation("technical retry readiness/source changed")
             result_path = self.root / "artifacts/g5/v2_1/results" / prior.trial_id
             if result_path.exists():
                 raise ProtocolViolation("technical retry prohibited after result artifact")
             body = {
                 **{key: getattr(prior, key) for key in (
-                    "trial_id", "readiness_hash", "execution_commit",
-                    "input_manifest_sha256", "partition_policy_sha256",
-                    "source_policy_sha256", "eligibility_sha256")},
+                     "trial_id", "readiness_hash", "execution_commit",
+                     "input_manifest_sha256", "partition_policy_sha256",
+                     "source_policy_sha256", "eligibility_sha256",
+                     "readiness_access_log_sha256")},
                 "revision": len(records), "status": "RETRY_RUNNING", "attempt": 1,
                 "budget_before": 0, "budget_after": 0,
                 "timestamp_utc": self._now(), "economic_output_present": False,
@@ -316,4 +345,6 @@ class V21TrialRegistry:
                 "partition_policy_sha256": last.partition_policy_sha256,
                 "source_policy_sha256": last.source_policy_sha256,
                 "eligibility_sha256": last.eligibility_sha256,
+                "readiness_access_log_sha256":
+                    last.readiness_access_log_sha256,
                 "control_sha256": sha256_file(self.path)}

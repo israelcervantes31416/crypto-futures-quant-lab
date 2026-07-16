@@ -7,7 +7,7 @@
   "frozen": true,
   "authority": "docs/gates/g2/ratifications/G2_V2_1_RATIFICATION.json; D-35",
   "protected_lineage": {
-    "candidate_config_sha256": "85fda80bede7e6ebf9e3dd10d27202790d504850c3fcd3b24a7855b2eb8774d9",
+    "candidate_config_sha256": "15c8495f472e23a838febe357a8f71fbe240f38276c1fb0f140950ac1d9c2b17",
     "frozen_v1_sha256": "4164934b91fa0bd42ba8b1d7698cdd34b6f746b4c1aaece6e52c4ad6e5c1db3b",
     "frozen_v2_0_sha256": "2ce3b43a942cd9b467daf4c3351579068ec3a487f061dfe510de0a880de8b73c",
     "v2_0_final_config_sha256": "5f30576faf8515f9277947f30be7a5ae9bfd431968eecc5d2c47a61a41dcd7b1",
@@ -53,14 +53,17 @@
     "band_formula": "2 * (fee_one_way + adverse_shortfall_one_way)",
     "benchmark": "TSMOM_NO_BAND_CONTROL_SAME_ENGINE",
     "benchmarks_and_controls": ["flat_cash", "permanent_long_btc", "permanent_long_eth", "long_only_portfolio", "no_band_signal", "negative_control"],
-    "negative_control": "circular permutation of complete consecutive 30d primary weight blocks; incomplete tails are non-evaluable; no contemporary sigma reweighting"
+    "negative_control": "non-identity circular permutation of complete consecutive 30d primary weight blocks; fewer than two complete blocks and incomplete tails are non-evaluable; no contemporary sigma reweighting",
+    "negative_control_seed_material": "G2-CRYPTO-PERP-MVP|D-26|joint-target-weight-block-permutation|v2.1",
+    "negative_control_min_complete_blocks": 2,
+    "negative_control_nonzero_offset_required": true
   },
   "causality": {
     "signal_rule": "only records with available_time <= decision_time",
     "decision_time": "bar.available_time",
     "reference_execution_price": "close of first eligible bar with event_time > decision_time",
     "fill_price": "reference_price * (1 +/- scenario_shortfall)",
-    "mark_to_market": "latest non-null G3 funding-settlement mark_price with event_time <= valuation_time",
+    "mark_to_market": "non-null G3 funding-settlement mark_price with greatest event_time <= valuation_time among records available by valuation_time; late older records never regress the mark",
     "liquidation_mark": "same causal mark-to-market series",
     "missing_required_price": "FAIL_CLOSED_EVENT_AND_UNEVALUABLE_INTERVAL",
     "same_close_fill": false

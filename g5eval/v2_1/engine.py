@@ -210,13 +210,14 @@ class PortfolioEngine:
 
     def _candidate_passes(self, symbol: str, delta: Decimal, reference: Decimal,
                           decision_time: int, event_time: int,
-                          fill_time: int) -> bool:
+                          fill_time: int, *, liquidation: bool = False) -> bool:
         preview = self.ledger.clone()
         try:
             preview.execute(
                 symbol=symbol, signed_delta=delta, reference_price=reference,
                 reference_event_time=event_time, decision_time=decision_time,
-                fill_time=fill_time, scenario=self.scenario, kind="RISK_PREVIEW")
+                fill_time=fill_time, scenario=self.scenario, kind="RISK_PREVIEW",
+                liquidation=liquidation)
             return self._ledger_within_limits(preview, fill_time)
         except ProtocolViolation:
             return False
@@ -292,11 +293,13 @@ class PortfolioEngine:
         return events
 
     def _risk_reduced_delta(self, symbol: str, desired_delta: Decimal,
-                            reference_price: Decimal, *, decision_time: int,
-                            reference_event_time: int, fill_time: int,
-                            corrective: bool = False) -> Decimal:
+                             reference_price: Decimal, *, decision_time: int,
+                             reference_event_time: int, fill_time: int,
+                             corrective: bool = False,
+                             liquidation: bool = False) -> Decimal:
         if self._candidate_passes(symbol, desired_delta, reference_price,
-                                  decision_time, reference_event_time, fill_time):
+                                  decision_time, reference_event_time, fill_time,
+                                  liquidation=liquidation):
             return desired_delta
         current = self.ledger.positions[symbol].quantity
         desired_after = current + desired_delta
@@ -310,8 +313,9 @@ class PortfolioEngine:
             middle = (low + high) / Decimal(2)
             candidate = desired_delta * middle
             if candidate != 0 and self._candidate_passes(
-                    symbol, candidate, reference_price, decision_time,
-                    reference_event_time, fill_time):
+                     symbol, candidate, reference_price, decision_time,
+                     reference_event_time, fill_time,
+                     liquidation=liquidation):
                 low = middle
             else:
                 high = middle
@@ -327,8 +331,17 @@ class PortfolioEngine:
             if bar.event_time <= liquidation_decision_time:
                 return
             if position.quantity != 0:
+                liquidation_delta = self._risk_reduced_delta(
+                    bar.symbol, -position.quantity, bar.close,
+                    decision_time=liquidation_decision_time,
+                    reference_event_time=bar.event_time,
+                    fill_time=bar.available_time, corrective=True,
+                    liquidation=True)
+                if liquidation_delta != -position.quantity:
+                    raise ProtocolViolation(
+                        "total liquidation preview did not preserve full reduction")
                 self.ledger.execute(
-                    symbol=bar.symbol, signed_delta=-position.quantity,
+                    symbol=bar.symbol, signed_delta=liquidation_delta,
                     reference_price=bar.close, reference_event_time=bar.event_time,
                     decision_time=liquidation_decision_time,
                     fill_time=bar.available_time, scenario=self.scenario,
@@ -488,7 +501,6 @@ class PortfolioEngine:
             else:
                 raise ProtocolViolation("unsupported D-26 control")
         if critical:
-            self.invalidity_flags.add("critical_D25_bar_gap_or_completeness_failure")
             self._note_non_evaluable("critical_D25_failure")
             return False
         if not any(eligibility.values()):
@@ -562,12 +574,19 @@ class PortfolioEngine:
                 kind, item = payload  # type: ignore[misc]
                 if kind == "MARK":
                     funding = item
-                    self.marks[symbol] = funding.mark_price
-                    self.mark_times[symbol] = funding.event_time
-                    if self.ledger.liquidation_breached(symbol, funding.mark_price):
-                        self.liquidation_pending[symbol] = funding.available_time
-                        self.pending.pop(symbol, None)
-                    self._schedule_drift_reduction(funding.available_time)
+                    prior_time = self.mark_times.get(symbol)
+                    if prior_time is None or funding.event_time > prior_time:
+                        self.marks[symbol] = funding.mark_price
+                        self.mark_times[symbol] = funding.event_time
+                        if self.ledger.liquidation_breached(
+                                symbol, funding.mark_price):
+                            self.liquidation_pending[symbol] = funding.available_time
+                            self.pending.pop(symbol, None)
+                        self._schedule_drift_reduction(funding.available_time)
+                    elif (funding.event_time == prior_time and
+                          self.marks[symbol] != funding.mark_price):
+                        raise ProtocolViolation(
+                            "conflicting mark at identical event_time")
                 elif kind == "FUNDING":
                     funding = item
                     self.ledger.settle_funding(

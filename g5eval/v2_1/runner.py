@@ -82,10 +82,11 @@ class SelectionTrialRunner:
                   for segment in segments
                   for start in range(0, len(segment) - block_length + 1,
                                      block_length)]
-        if not blocks:
+        if len(blocks) < protocol.NEGATIVE_CONTROL_MIN_COMPLETE_BLOCKS:
             return {}
-        offset = circular_permutation_offset(
-            f"negative-control-weights-{interval}", len(blocks))
+        offset = 1 + circular_permutation_offset(
+            f"{protocol.NEGATIVE_CONTROL_SEED_MATERIAL}|{interval}",
+            len(blocks) - 1)
         shifted = blocks[offset:] + blocks[:offset]
         result: dict[int, dict[str, object]] = {}
         for targets, sources in zip(blocks, shifted):
@@ -236,6 +237,9 @@ class SelectionTrialRunner:
                           "classification": normalize(classification),
                           "replica_summary": normalize(summaries)}
         except Exception as exc:
+            result_path = (self.root / "artifacts/g5/v2_1/results" /
+                           running.trial_id)
+            output_present = output_present or result_path.exists()
             current = self.registry.state()
             if current["status"] in {"RUNNING", "RETRY_RUNNING"}:
                 self.registry.transition("FAILED_CLOSED",

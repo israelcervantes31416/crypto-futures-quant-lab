@@ -3,9 +3,10 @@ from __future__ import annotations
 import unittest
 from dataclasses import replace
 from decimal import Decimal, getcontext
+from unittest.mock import patch
 
 from g5eval.errors import ProtocolViolation
-from g5eval.v2_1.engine import (Bar, PendingTarget, PortfolioEngine,
+from g5eval.v2_1.engine import (Bar, FundingEvent, PendingTarget, PortfolioEngine,
                                 _block_returns, _segmented_bootstrap)
 from g5eval.v2_1.portfolio import PortfolioLedger
 
@@ -127,6 +128,22 @@ class IndependentCostAccountingOracles(unittest.TestCase):
         self.assertEqual(engine.ledger.positions["BTCUSDT"].quantity, Decimal(0))
         self.assertEqual(engine.ledger.fills[-1].scenario, "stress")
 
+    def test_total_liquidation_is_previewed_before_fill(self):
+        engine = PortfolioEngine(variant="strategy", scenario="base",
+                                 interval="4h", bars=(), funding=(), trial_id="liq")
+        engine.marks = {"BTCUSDT": Decimal("40"), "ETHUSDT": Decimal("100")}
+        engine.ledger.execute(symbol="BTCUSDT", signed_delta=Decimal("1"),
+                              reference_price=Decimal("100"), reference_event_time=5,
+                              decision_time=1, fill_time=6, scenario="base", kind="OPEN")
+        engine.liquidation_pending["BTCUSDT"] = 30
+        with patch.object(engine, "_candidate_passes",
+                          wraps=engine._candidate_passes) as preview:
+            engine._fill_pending(Bar(
+                "BTCUSDT", "4h", 40, 41, Decimal("40"), Decimal("1"),
+                "liquidate", "development"))
+        preview.assert_called()
+        self.assertEqual(engine.ledger.positions["BTCUSDT"].quantity, Decimal(0))
+
     def test_reducing_fill_is_previewed_and_post_fill_revalidated(self):
         engine = PortfolioEngine(variant="strategy", scenario="base",
                                  interval="4h", bars=(), funding=(), trial_id="reduce")
@@ -170,6 +187,17 @@ class GapSafeD27Oracles(unittest.TestCase):
         self.assertIsNone(_segmented_bootstrap(
             returns, timestamps, length=3, step=1))
 
+    def test_critical_bar_gap_segments_and_classifies_inconclusive(self):
+        bars, funding = complete_synthetic_inputs()
+        gap_time = 1_600_000_000_000 + 550 * 14_400_000
+        bars = [bar for bar in bars if not (
+            bar.interval == "4h" and bar.event_time == gap_time)]
+        result = PortfolioEngine(
+            variant="strategy", scenario="base", interval="4h", bars=bars,
+            funding=funding, trial_id="gap", compute_bootstrap=True).run()
+        self.assertFalse(result.invalidity_flags)
+        self.assertIn("critical_D25_failure", result.non_evaluable_reasons)
+
 
 class PointInTimeEligibilityOracles(unittest.TestCase):
     def test_lagged_daily_median_caps_each_symbol_notional_at_one_basis_point(self):
@@ -200,6 +228,20 @@ class PointInTimeEligibilityOracles(unittest.TestCase):
 
 
 class EventDrivenFundingOracles(unittest.TestCase):
+    def test_late_older_mark_never_regresses_latest_causal_mark(self):
+        funding = [
+            FundingEvent("BTCUSDT", 20, 20, Decimal(0), Decimal("200"),
+                         "newer-mark", "warmup"),
+            FundingEvent("BTCUSDT", 10, 30, Decimal(0), Decimal("100"),
+                         "older-late-mark", "warmup"),
+        ]
+        engine = PortfolioEngine(variant="strategy", scenario="base",
+                                 interval="4h", bars=(), funding=funding,
+                                 trial_id="mark-order")
+        engine.run()
+        self.assertEqual(engine.mark_times["BTCUSDT"], 20)
+        self.assertEqual(engine.marks["BTCUSDT"], Decimal("200"))
+
     def test_engine_processes_all_settlements_even_without_fills(self):
         bars = synthetic_bars(interval="4h", count=100, warmup_count=100)
         funding = synthetic_funding(count_4h=100)

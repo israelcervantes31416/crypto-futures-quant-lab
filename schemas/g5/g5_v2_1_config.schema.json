@@ -143,7 +143,11 @@
                 "weights",
                 "band_round_trip",
                 "benchmark",
-                "benchmarks_and_controls"
+                "benchmarks_and_controls",
+                "negative_control",
+                "negative_control_seed_material",
+                "negative_control_min_complete_blocks",
+                "negative_control_nonzero_offset_required"
             ],
             "properties": {
                 "family": {
@@ -201,6 +205,18 @@
                         "no_band_signal",
                         "negative_control"
                     ]
+                },
+                "negative_control": {
+                    "type": "string"
+                },
+                "negative_control_seed_material": {
+                    "const": "G2-CRYPTO-PERP-MVP|D-26|joint-target-weight-block-permutation|v2.1"
+                },
+                "negative_control_min_complete_blocks": {
+                    "const": 2
+                },
+                "negative_control_nonzero_offset_required": {
+                    "const": true
                 }
             },
             "additionalProperties": true

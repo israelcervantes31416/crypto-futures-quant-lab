@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import importlib
 import re
 import subprocess
 import tempfile
@@ -15,7 +16,8 @@ from g5eval.v2_1.engine import PortfolioEngine
 from g5eval.v2_1.data_access import verify_input_bundle
 from g5eval.errors import GateBlockedG5
 from g5eval.v2_1.guards import (assert_execution_delta_permitted,
-                               commit_tree_hash)
+                               commit_tree_hash,
+                               _new_readiness_access_recorder)
 
 from tests.v21_fixtures import synthetic_bars, synthetic_funding
 
@@ -80,9 +82,9 @@ class FrozenSemanticsTests(unittest.TestCase):
             return
         status = protocol.verify_frozen(ROOT)
         self.assertEqual(status["frozen_sha256"],
-                         "4cbe133b61fce33a64c7214596e931abf6ea9f9c647e5a8c7ffcd6d234576d08")
+                         "965849ebf7880becb4e2c50378f712adac6a6558ef7277820a9451f8352425b9")
         self.assertEqual(status["final_config_sha256"],
-                         "1cf974064b33d4b9d3e4bc7d930becd1a1214e1be7d98ae6f3bfc679db9fc830")
+                         "3b3f0e418a3e67fb12604f60e500d847c6b415000c0c47784efc81b1c735f16e")
         self.assertEqual(status["selection_trial_budget_remaining"], 1)
         self.assertFalse(status["selection_trial_reserved"])
 
@@ -108,6 +110,33 @@ class FrozenSemanticsTests(unittest.TestCase):
         policy_schema = json.loads((ROOT / "schemas/g5/g5_v2_1_partition_access_policy.schema.json").read_text("utf-8"))
         source_policy = json.loads((ROOT / protocol.SEALED_POLICY_REL).read_text("ascii"))
         validate_required_consts(source_policy, policy_schema)
+        ratification_schema = json.loads((
+            ROOT / "schemas/g5/g5_v2_1_ratification.schema.json").read_text("utf-8"))
+        ratification = json.loads((ROOT / protocol.RATIFICATION_REL).read_text("utf-8"))
+        validate_required_consts(ratification, ratification_schema)
+
+    def test_schema_bundle_is_line_ending_independent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            schema_dir = root / "schemas/g5"
+            schema_dir.mkdir(parents=True)
+            path = schema_dir / "g5_v2_1_demo.schema.json"
+            path.write_bytes(b'{\n  "type": "object"\n}\n')
+            first = protocol.schema_bundle(root)[1]
+            path.write_bytes(b'{\r\n  "type": "object"\r\n}\r\n')
+            self.assertEqual(first, protocol.schema_bundle(root)[1])
+
+    def test_requirement_map_references_existing_tests(self):
+        mapping = json.loads((
+            ROOT / "configs/g5/v2.1/g5_v2_1_requirement_test_map.json"
+        ).read_text("utf-8"))["requirements"]
+        for requirement, references in mapping.items():
+            for reference in references:
+                parts = reference.split(".")
+                target = importlib.import_module(f"tests.{parts[0]}")
+                for part in parts[1:]:
+                    target = getattr(target, part)
+                self.assertIsNotNone(target, requirement)
 
     def test_float_persistence_is_forbidden(self):
         with self.assertRaises(CanonicalError):
@@ -150,6 +179,14 @@ class BenchmarkParityTests(unittest.TestCase):
 
 
 class SourceCommitHashTests(unittest.TestCase):
+    def test_readiness_access_recorder_is_always_persistent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            recorder = _new_readiness_access_recorder(Path(tmp))
+            self.assertIsNotNone(recorder.path)
+            recorder.record("read", "sealed/input_manifest.json", "ALLOW",
+                            "synthetic readiness fixture")
+            self.assertTrue(recorder.path.is_file())
+
     def test_source_commit_tree_mismatch_is_detectable(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -164,6 +201,30 @@ class SourceCommitHashTests(unittest.TestCase):
             first_hash = commit_tree_hash(root, first)
             (root / "source.py").write_text("VALUE = 2\n", encoding="utf-8")
             subprocess.run(["git", "commit", "-qam", "two"], cwd=root, check=True)
+            second = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root,
+                                              text=True).strip()
+            self.assertNotEqual(first_hash, commit_tree_hash(root, second))
+
+    def test_source_tree_hash_includes_nested_implementation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            subprocess.run(["git", "config", "user.email", "test@example.invalid"],
+                           cwd=root, check=True)
+            subprocess.run(["git", "config", "user.name", "Test"], cwd=root,
+                           check=True)
+            nested = root / "g5eval/v2_1/source.py"
+            nested.parent.mkdir(parents=True)
+            nested.write_text("VALUE = 1\n", encoding="utf-8")
+            subprocess.run(["git", "add", "."], cwd=root, check=True)
+            subprocess.run(["git", "commit", "-qm", "nested one"], cwd=root,
+                           check=True)
+            first = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root,
+                                            text=True).strip()
+            first_hash = commit_tree_hash(root, first)
+            nested.write_text("VALUE = 2\n", encoding="utf-8")
+            subprocess.run(["git", "commit", "-qam", "nested two"], cwd=root,
+                           check=True)
             second = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root,
                                              text=True).strip()
             self.assertNotEqual(first_hash, commit_tree_hash(root, second))
@@ -189,6 +250,19 @@ class SourceCommitHashTests(unittest.TestCase):
             control_plane = subprocess.check_output(["git", "rev-parse", "HEAD"],
                                                     cwd=root, text=True).strip()
             assert_execution_delta_permitted(root, source, control_plane)
+            open_decisions = root / "docs/core/OPEN_DECISIONS.md"
+            transitions = (root /
+                           "docs/gates/g2/frozen/G2_PREREGISTRATION_v2.1_TRANSITIONS.jsonl")
+            open_decisions.parent.mkdir(parents=True, exist_ok=True)
+            transitions.parent.mkdir(parents=True, exist_ok=True)
+            open_decisions.write_text("refreeze state\n", encoding="utf-8")
+            transitions.write_text("{}\n", encoding="utf-8")
+            subprocess.run(["git", "add", "."], cwd=root, check=True)
+            subprocess.run(["git", "commit", "-qm", "refreeze metadata"], cwd=root,
+                           check=True)
+            refreeze = subprocess.check_output(["git", "rev-parse", "HEAD"],
+                                               cwd=root, text=True).strip()
+            assert_execution_delta_permitted(root, source, refreeze)
             (root / "source.py").write_text("VALUE = 2\n", encoding="utf-8")
             subprocess.run(["git", "commit", "-qam", "mutate source"], cwd=root,
                            check=True)
