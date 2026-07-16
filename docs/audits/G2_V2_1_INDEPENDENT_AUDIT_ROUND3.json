@@ -1,0 +1,74 @@
+{
+  "schema_version": "g2.v2_1.independent_audit.round3.v1",
+  "verdict": "FAIL",
+  "audited_commit": "b26864ca22304d63e8b3fa97f2c07c3e7fab7413",
+  "audited_git_tree_oid": "e27b0edd55f4f27dd70bf0e7f7b43e840c9d1b35",
+  "audited_tree_sha256": "e6f3c4e7189908eeb353dd697d37b6effd69744b0851fe332ae341e5b75bd6db",
+  "declared_implementation_source_commit": "4bc0a595827dba417b7a594c2e92d11a613008e5",
+  "declared_implementation_source_tree_sha256": "beeaa76176a25495cd1f9168e836074c66fb1a9084223a5cc1a648548c1e57eb",
+  "frozen_v2_1_sha256": "4cbe133b61fce33a64c7214596e931abf6ea9f9c647e5a8c7ffcd6d234576d08",
+  "final_config_v2_1_sha256": "1cf974064b33d4b9d3e4bc7d930becd1a1214e1be7d98ae6f3bfc679db9fc830",
+  "ratification_v2_1_sha256": "6ed8f84f0018fda58f4cd3903e64feabccf10425c1b137ceb7e43401f2f72252",
+  "finding_counts": {
+    "BLOCKER": 5,
+    "MATERIAL": 8,
+    "MINOR": 2
+  },
+  "unique_findings": [
+    "R3-B01-nonrecursive-source-tree-and-unbound-source-authority",
+    "R3-B02-refreeze-rejected-by-source-delta-guard",
+    "R3-B03-completed-accepts-nonexistent-result-manifest",
+    "R3-B04-post-rename-failure-can-misclassify-visible-output-as-retryable",
+    "R3-B05-schema-bundle-byte-hash-not-reproducible-from-clean-commit",
+    "R3-M01-total-liquidation-bypasses-required-preview",
+    "R3-M02-negative-control-degenerates-to-identity",
+    "R3-M03-late-old-mark-regresses-current-causal-mark",
+    "R3-M04-critical-gaps-abort-instead-of-segmenting-to-inconclusive",
+    "R3-M05-readiness-accesses-are-not-persisted",
+    "R3-M06-ratification-json-violates-closed-schema",
+    "R3-M07-requirement-map-references-nonexistent-test-class",
+    "R3-M08-canonical-remediation-state-is-stale",
+    "R3-m01-validator-checks-obsolete-registry-path",
+    "R3-m02-future-volume-causality-adversarial-is-not-versioned"
+  ],
+  "auditor_reports": [
+    {
+      "focus": "causality_partitions_d25_d26_d27",
+      "BLOCKER": 1,
+      "MATERIAL": 4,
+      "MINOR": 1,
+      "verdict": "FAIL"
+    },
+    {
+      "focus": "costs_portfolio_risk",
+      "BLOCKER": 2,
+      "MATERIAL": 2,
+      "MINOR": 0,
+      "verdict": "FAIL"
+    },
+    {
+      "focus": "protocol_traceability_schemas",
+      "BLOCKER": 2,
+      "MATERIAL": 3,
+      "MINOR": 0,
+      "verdict": "FAIL"
+    },
+    {
+      "focus": "runner_registry_exact_once",
+      "BLOCKER": 3,
+      "MATERIAL": 0,
+      "MINOR": 1,
+      "verdict": "FAIL"
+    }
+  ],
+  "trial_effect": {
+    "pretrial_created": false,
+    "selection_trial_reserved": false,
+    "selection_trial_executed": false,
+    "selection_trial_budget_remaining": 1,
+    "results_present": false,
+    "validation_open": false,
+    "test_final_locked": true,
+    "g6_authorized": false
+  }
+}
