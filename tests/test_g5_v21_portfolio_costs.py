@@ -1,13 +1,15 @@
 from __future__ import annotations
 
 import unittest
+from dataclasses import replace
 from decimal import Decimal, getcontext
 
 from g5eval.errors import ProtocolViolation
-from g5eval.v2_1.engine import Bar, PortfolioEngine
+from g5eval.v2_1.engine import (Bar, PendingTarget, PortfolioEngine,
+                                _block_returns, _segmented_bootstrap)
 from g5eval.v2_1.portfolio import PortfolioLedger
 
-from tests.v21_fixtures import synthetic_bars, synthetic_funding
+from tests.v21_fixtures import complete_synthetic_inputs, synthetic_bars, synthetic_funding
 
 
 class IndependentCostAccountingOracles(unittest.TestCase):
@@ -124,6 +126,77 @@ class IndependentCostAccountingOracles(unittest.TestCase):
         engine._fill_pending(late)
         self.assertEqual(engine.ledger.positions["BTCUSDT"].quantity, Decimal(0))
         self.assertEqual(engine.ledger.fills[-1].scenario, "stress")
+
+    def test_reducing_fill_is_previewed_and_post_fill_revalidated(self):
+        engine = PortfolioEngine(variant="strategy", scenario="base",
+                                 interval="4h", bars=(), funding=(), trial_id="reduce")
+        engine.marks = {"BTCUSDT": Decimal("100"), "ETHUSDT": Decimal("100")}
+        engine.ledger.execute(symbol="BTCUSDT", signed_delta=Decimal("10"),
+                              reference_price=Decimal("100"), reference_event_time=5,
+                              decision_time=1, fill_time=6, scenario="base", kind="OPEN")
+        engine.pending["BTCUSDT"] = PendingTarget(
+            "BTCUSDT", Decimal("5"), 10, "risk-checked-reduction")
+        engine._fill_pending(Bar("BTCUSDT", "4h", 20, 21, Decimal("100"),
+                                 Decimal("1000000"), "reduce", "development"))
+        self.assertEqual(engine.ledger.positions["BTCUSDT"].quantity, Decimal("5"))
+        self.assertTrue(engine._ledger_within_limits(engine.ledger, 21))
+
+    def test_mark_or_funding_drift_schedules_first_eligible_full_reduction(self):
+        engine = PortfolioEngine(variant="strategy", scenario="base",
+                                 interval="4h", bars=(), funding=(), trial_id="drift")
+        engine.marks = {"BTCUSDT": Decimal("100"), "ETHUSDT": Decimal("100")}
+        engine.ledger.execute(symbol="BTCUSDT", signed_delta=Decimal("-50"),
+                              reference_price=Decimal("100"), reference_event_time=5,
+                              decision_time=1, fill_time=6, scenario="base", kind="OPEN")
+        engine.marks["BTCUSDT"] = Decimal("130")
+        engine._schedule_drift_reduction(10)
+        self.assertEqual(engine.pending["BTCUSDT"].target_qty, Decimal(0))
+        self.assertEqual(engine.pending["BTCUSDT"].reason, "RISK_DRIFT")
+
+
+class GapSafeD27Oracles(unittest.TestCase):
+    def test_nonoverlapping_blocks_never_bridge_missing_timestamps(self):
+        returns = tuple(Decimal("0.01") for _ in range(6))
+        timestamps = (1, 2, 10, 11, 12, 13)
+        blocks = _block_returns(returns, timestamps, length=2, step=1)
+        expected = (Decimal("1.01") * Decimal("1.01") - Decimal(1))
+        self.assertEqual(blocks, (expected, expected, expected))
+
+    def test_gap_cannot_be_compressed_into_an_extra_block(self):
+        returns = tuple(Decimal("0.01") for _ in range(4))
+        timestamps = (1, 2, 10, 11)
+        blocks = _block_returns(returns, timestamps, length=3, step=1)
+        self.assertEqual(blocks, ())
+        self.assertIsNone(_segmented_bootstrap(
+            returns, timestamps, length=3, step=1))
+
+
+class PointInTimeEligibilityOracles(unittest.TestCase):
+    def test_lagged_daily_median_caps_each_symbol_notional_at_one_basis_point(self):
+        bars, funding = complete_synthetic_inputs()
+        bars = [replace(bar, quote_volume=Decimal("100000"))
+                if bar.interval == "1d" else bar for bar in bars]
+        result = PortfolioEngine(
+            variant="strategy", scenario="base", interval="4h", bars=bars,
+            funding=funding, trial_id="capacity", compute_bootstrap=False).run()
+        self.assertTrue(result.decisions)
+        for decision in result.decisions:
+            for symbol in ("BTCUSDT", "ETHUSDT"):
+                if decision.eligible[symbol]:
+                    mark = (Decimal("100") if symbol == "BTCUSDT" else Decimal("50"))
+                    self.assertLessEqual(abs(decision.targets[symbol] * mark),
+                                         Decimal("10.1"))
+
+    def test_delisting_metadata_forces_zero_eligibility_and_no_scored_returns(self):
+        bars, funding = complete_synthetic_inputs()
+        result = PortfolioEngine(
+            variant="strategy", scenario="base", interval="4h", bars=bars,
+            funding=funding, trial_id="delisted",
+            delisting_time={"BTCUSDT": 0, "ETHUSDT": 0},
+            compute_bootstrap=False).run()
+        self.assertFalse(result.decisions)
+        self.assertFalse(result.returns)
+        self.assertIn("no_D25_eligible_symbol", result.non_evaluable_reasons)
 
 
 class EventDrivenFundingOracles(unittest.TestCase):

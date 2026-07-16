@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Iterable
 
-from g5eval.bootstrap import Sha256Counter, moving_block_bootstrap, percentile_linear
+from g5eval.bootstrap import Sha256Counter, percentile_linear
 from g5eval import protocol as v1_protocol
 from g5eval.classification import ClassificationInput, classify
 from g5eval.direction import (benchmark_state_from_r90, r90_log_return,
@@ -68,6 +68,7 @@ class PendingTarget:
     target_qty: Decimal
     decision_time: int
     decision_id: str
+    reason: str = "STRATEGY"
 
 
 @dataclass(frozen=True)
@@ -94,7 +95,10 @@ class EngineResult:
     funding: tuple[object, ...]
     equity: tuple[EquitySnapshot, ...]
     returns: tuple[Decimal, ...]
+    return_timestamps: tuple[int, ...]
     invalid_intervals: int
+    non_evaluable_reasons: dict[str, int]
+    invalidity_flags: tuple[str, ...]
     complete_blocks: tuple[Decimal, ...]
     lower95: Decimal | None
     upper95: Decimal | None
@@ -103,39 +107,58 @@ class EngineResult:
     event_order_hash: str
 
 
-def _block_returns(returns: tuple[Decimal, ...], length: int) -> tuple[Decimal, ...]:
+def _return_segments(returns: tuple[Decimal, ...], timestamps: tuple[int, ...],
+                     step: int) -> tuple[tuple[Decimal, ...], ...]:
+    if len(returns) != len(timestamps):
+        raise ProtocolViolation("return/timestamp cardinality mismatch")
+    segments: list[list[Decimal]] = []
+    previous: int | None = None
+    for value, timestamp in zip(returns, timestamps):
+        if previous is None or timestamp - previous != step:
+            segments.append([])
+        segments[-1].append(value)
+        previous = timestamp
+    return tuple(tuple(segment) for segment in segments)
+
+
+def _block_returns(returns: tuple[Decimal, ...], timestamps: tuple[int, ...],
+                   length: int, step: int) -> tuple[Decimal, ...]:
     blocks: list[Decimal] = []
-    for start in range(0, len(returns) - length + 1, length):
-        product = Decimal(1)
-        for value in returns[start:start + length]:
-            product *= Decimal(1) + value
-        blocks.append(product - Decimal(1))
+    for segment in _return_segments(returns, timestamps, step):
+        for start in range(0, len(segment) - length + 1, length):
+            product = Decimal(1)
+            for value in segment[start:start + length]:
+                product *= Decimal(1) + value
+            blocks.append(product - Decimal(1))
     return tuple(blocks)
 
 
-def _daily_bootstrap(returns: tuple[Decimal, ...]) -> tuple[Decimal, Decimal]:
-    """Same frozen moving-block algorithm with a 30-daily-return block."""
-    length = protocol.BLOCK_LENGTH["1d"]
-    series = [float(value) for value in returns]
+def _segmented_bootstrap(returns: tuple[Decimal, ...], timestamps: tuple[int, ...],
+                         *, length: int, step: int) -> tuple[Decimal, Decimal] | None:
+    """Frozen MBB whose candidate windows can never cross a causal gap."""
+    segments = _return_segments(returns, timestamps, step)
+    windows = [segment[start:start + length]
+               for segment in segments
+               for start in range(0, len(segment) - length + 1)]
+    complete_count = sum(len(segment) // length for segment in segments)
+    if not windows or complete_count == 0:
+        return None
+    window_returns: list[Decimal] = []
+    for window in windows:
+        product = Decimal(1)
+        for value in window:
+            product *= Decimal(1) + value
+        window_returns.append(product - Decimal(1))
     rng = Sha256Counter(v1_protocol.bootstrap_seed())
-    max_start = len(series) - length
-    means: list[float] = []
+    means: list[Decimal] = []
     for _ in range(10000):
-        sample: list[float] = []
-        while len(sample) < len(series):
-            start = rng.next_below(max_start + 1)
-            sample.extend(series[start:start + length])
-        del sample[len(series):]
-        composed: list[float] = []
-        for start in range(0, len(sample) - length + 1, length):
-            product = 1.0
-            for value in sample[start:start + length]:
-                product *= 1.0 + value
-            composed.append(product - 1.0)
-        means.append(sum(composed) / len(composed))
+        composed = [window_returns[rng.next_below(len(window_returns))]
+                    for _block in range(complete_count)]
+        means.append(sum(composed, Decimal(0)) / Decimal(len(composed)))
     means.sort()
-    return (Decimal(str(percentile_linear(means, Decimal("2.5")))),
-            Decimal(str(percentile_linear(means, Decimal("97.5")))))
+    rendered = [float(value) for value in means]
+    return (Decimal(str(percentile_linear(rendered, Decimal("2.5")))),
+            Decimal(str(percentile_linear(rendered, Decimal("97.5")))))
 
 
 class PortfolioEngine:
@@ -143,8 +166,9 @@ class PortfolioEngine:
                  bars: Iterable[Bar], funding: Iterable[FundingEvent],
                  trial_id: str,
                  listing_time: dict[str, int] | None = None,
-                 control_states: dict[int, dict[str, int]] | None = None,
-                 compute_bootstrap: bool = True) -> None:
+                 delisting_time: dict[str, int | None] | None = None,
+                 control_weights: dict[int, dict[str, Decimal]] | None = None,
+                 compute_bootstrap: bool = False) -> None:
         if variant not in protocol.VARIANTS or scenario not in protocol.SCENARIOS:
             raise ProtocolViolation("unknown engine replica")
         if interval not in protocol.INTERVALS:
@@ -161,7 +185,8 @@ class PortfolioEngine:
             for symbol in protocol.SYMBOLS}
         self.funding_events = tuple(funding)
         self.listing_time = listing_time or {symbol: 0 for symbol in protocol.SYMBOLS}
-        self.control_states = control_states or {}
+        self.delisting_time = delisting_time or {symbol: None for symbol in protocol.SYMBOLS}
+        self.control_weights = control_weights or {}
         self.compute_bootstrap = compute_bootstrap
         self.ledger = PortfolioLedger(f"{trial_id}:{variant}:{scenario}:{interval}")
         self.marks: dict[str, Decimal] = {}
@@ -172,6 +197,8 @@ class PortfolioEngine:
         self.decisions: list[DecisionRecord] = []
         self.equity_snapshots: list[EquitySnapshot] = []
         self.invalid_intervals = 0
+        self.non_evaluable_reasons: dict[str, int] = {}
+        self.invalidity_flags: set[str] = set()
         self._event_order: list[tuple[int, int, str, str]] = []
         self._equity_peak = protocol.INITIAL_WALLET
 
@@ -190,24 +217,65 @@ class PortfolioEngine:
                 symbol=symbol, signed_delta=delta, reference_price=reference,
                 reference_event_time=event_time, decision_time=decision_time,
                 fill_time=fill_time, scenario=self.scenario, kind="RISK_PREVIEW")
-            snapshot = preview.snapshot(fill_time, self.marks)
+            return self._ledger_within_limits(preview, fill_time)
         except ProtocolViolation:
             return False
+
+    def _ledger_within_limits(self, ledger: PortfolioLedger, timestamp: int,
+                              *, update_peak: bool = False) -> bool:
+        snapshot = ledger.snapshot(timestamp, self.marks)
+        if update_peak:
+            self._equity_peak = max(self._equity_peak, snapshot.equity)
         cap = self._drawdown_cap(snapshot.equity)
         if snapshot.gross_notional > snapshot.equity * cap:
             return False
-        free_collateral = snapshot.equity - preview.initial_margin_total()
+        free_collateral = snapshot.equity - ledger.initial_margin_total()
         if free_collateral < snapshot.equity * Decimal("0.25"):
             return False
-        for name, position in preview.positions.items():
+        for name, position in ledger.positions.items():
             if position.quantity == 0:
                 continue
             mark = self.marks[name]
-            distance = preview.liquidation_distance(name, mark)
-            if (preview.liquidation_breached(name, mark) or distance is None or
+            distance = ledger.liquidation_distance(name, mark)
+            if (ledger.liquidation_breached(name, mark) or distance is None or
                     distance < Decimal("0.25")):
                 return False
         return True
+
+    def _post_fill_revalidate(self, timestamp: int, *, corrective: bool) -> None:
+        try:
+            valid = self._ledger_within_limits(
+                self.ledger, timestamp, update_peak=True)
+        except ProtocolViolation:
+            valid = False
+        if not valid and not corrective:
+            raise ProtocolViolation("hard risk invariant failed after fill")
+
+    def _note_non_evaluable(self, reason: str) -> None:
+        self.invalid_intervals += 1
+        self.non_evaluable_reasons[reason] = self.non_evaluable_reasons.get(reason, 0) + 1
+
+    def _schedule_drift_reduction(self, timestamp: int) -> None:
+        if not any(position.quantity for position in self.ledger.positions.values()):
+            return
+        try:
+            valid = self._ledger_within_limits(
+                self.ledger, timestamp, update_peak=True)
+        except ProtocolViolation:
+            valid = False
+        if valid:
+            return
+        for symbol, position in self.ledger.positions.items():
+            if position.quantity == 0:
+                continue
+            mark = self.marks.get(symbol)
+            if mark is not None and self.ledger.liquidation_breached(symbol, mark):
+                self.liquidation_pending[symbol] = timestamp
+            else:
+                decision_id = logical_hash({"kind": "RISK_DRIFT", "symbol": symbol,
+                                            "decision_time": timestamp})
+                self.pending[symbol] = PendingTarget(
+                    symbol, Decimal(0), timestamp, decision_id, "RISK_DRIFT")
 
     def _events(self) -> list[tuple[int, int, str, str, object]]:
         events: list[tuple[int, int, str, str, object]] = []
@@ -225,28 +293,29 @@ class PortfolioEngine:
 
     def _risk_reduced_delta(self, symbol: str, desired_delta: Decimal,
                             reference_price: Decimal, *, decision_time: int,
-                            reference_event_time: int, fill_time: int) -> Decimal:
+                            reference_event_time: int, fill_time: int,
+                            corrective: bool = False) -> Decimal:
+        if self._candidate_passes(symbol, desired_delta, reference_price,
+                                  decision_time, reference_event_time, fill_time):
+            return desired_delta
         current = self.ledger.positions[symbol].quantity
         desired_after = current + desired_delta
-        reducing = (current != 0 and (desired_after == 0 or
-                    (current * desired_after > 0 and abs(desired_after) <= abs(current))))
+        reducing = current != 0 and (desired_after == 0 or (
+            current * desired_after > 0 and abs(desired_after) <= abs(current)))
         if reducing:
-            return desired_delta
-        if not self._candidate_passes(symbol, desired_delta, reference_price,
-                                      decision_time, reference_event_time,
-                                      fill_time):
-            low = Decimal(0)
-            high = Decimal(1)
-            for _ in range(128):
-                middle = (low + high) / Decimal(2)
-                candidate = desired_delta * middle
-                if self._candidate_passes(symbol, candidate, reference_price,
-                                          decision_time, reference_event_time,
-                                          fill_time):
-                    low = middle
-                else:
-                    high = middle
-            desired_delta *= low
+            return desired_delta if corrective else Decimal(0)
+        low = Decimal(0)
+        high = Decimal(1)
+        for _ in range(128):
+            middle = (low + high) / Decimal(2)
+            candidate = desired_delta * middle
+            if candidate != 0 and self._candidate_passes(
+                    symbol, candidate, reference_price, decision_time,
+                    reference_event_time, fill_time):
+                low = middle
+            else:
+                high = middle
+        desired_delta *= low
         if desired_delta == 0:
             return Decimal(0)
         return desired_delta
@@ -264,6 +333,8 @@ class PortfolioEngine:
                     decision_time=liquidation_decision_time,
                     fill_time=bar.available_time, scenario=self.scenario,
                     kind="TOTAL_LIQUIDATION", liquidation=True)
+                self._post_fill_revalidate(bar.available_time, corrective=True)
+                self._schedule_drift_reduction(bar.available_time)
             self.liquidation_pending.pop(bar.symbol, None)
             self.pending.pop(bar.symbol, None)
             return
@@ -277,31 +348,43 @@ class PortfolioEngine:
             return
         # A flip is two explicit fills at the same first eligible price event.
         if current != 0 and target != 0 and current * target < 0:
+            close_delta = self._risk_reduced_delta(
+                bar.symbol, -current, bar.close, decision_time=pending.decision_time,
+                reference_event_time=bar.event_time, fill_time=bar.available_time)
+            if close_delta == 0:
+                self.pending.pop(bar.symbol, None)
+                return
             self.ledger.execute(
-                symbol=bar.symbol, signed_delta=-current,
+                symbol=bar.symbol, signed_delta=close_delta,
                 reference_price=bar.close, reference_event_time=bar.event_time,
-                decision_time=pending.decision_time,
-                fill_time=bar.available_time, scenario=self.scenario,
-                kind="FLIP_CLOSE")
+                decision_time=pending.decision_time, fill_time=bar.available_time,
+                scenario=self.scenario, kind="FLIP_CLOSE")
+            self._post_fill_revalidate(bar.available_time, corrective=False)
             current = Decimal(0)
         delta = target - current
         delta = self._risk_reduced_delta(
             bar.symbol, delta, bar.close, decision_time=pending.decision_time,
-            reference_event_time=bar.event_time, fill_time=bar.available_time)
+            reference_event_time=bar.event_time, fill_time=bar.available_time,
+            corrective=pending.reason == "RISK_DRIFT")
         if delta != 0:
-            kind = "OPEN" if current == 0 else (
+            kind = "RISK_EXIT" if pending.reason == "RISK_DRIFT" else (
+                "OPEN" if current == 0 else (
                 "INCREASE" if current * delta > 0 else
-                "FULL_CLOSE" if current + delta == 0 else "PARTIAL_CLOSE")
+                "FULL_CLOSE" if current + delta == 0 else "PARTIAL_CLOSE"))
             self.ledger.execute(
                 symbol=bar.symbol, signed_delta=delta,
                 reference_price=bar.close, reference_event_time=bar.event_time,
                 decision_time=pending.decision_time,
                 fill_time=bar.available_time, scenario=self.scenario, kind=kind)
+            self._post_fill_revalidate(
+                bar.available_time, corrective=pending.reason == "RISK_DRIFT")
+            self._schedule_drift_reduction(bar.available_time)
             if self.ledger.liquidation_breached(bar.symbol, self.marks[bar.symbol]):
                 self.liquidation_pending[bar.symbol] = bar.available_time
         self.pending.pop(bar.symbol, None)
 
-    def _eligibility(self, symbol: str, timestamp: int) -> tuple[bool, tuple[str, ...], bool]:
+    def _eligibility(self, symbol: str, timestamp: int
+                     ) -> tuple[bool, tuple[str, ...], bool, Decimal | None]:
         history = self.histories[symbol]
         reasons: list[str] = []
         critical = False
@@ -324,20 +407,41 @@ class PortfolioEngine:
             reasons.append("30d completeness/liquidity below 99 percent")
             critical = len(history) >= lookback
         daily = [bar for bar in self.daily_bars[symbol]
-                 if bar.available_time <= timestamp][-30:]
+                  if bar.available_time < timestamp][-30:]
         if not daily and self.interval == "4h":
             # Synthetic unit oracles may provide only the primary grid. The
             # production runner always supplies the independent G3 daily grid.
-            daily = history[5::6][-30:]
-        if len(daily) < 30 or sorted(bar.quote_volume for bar in daily)[14] <= 0:
+            daily = history[:-1][5::6][-30:]
+        capacity: Decimal | None = None
+        if len(daily) < 30:
             reasons.append("lagged 30d daily quote-volume median unavailable")
+        else:
+            ordered_volume = sorted(bar.quote_volume for bar in daily)
+            median_volume = (ordered_volume[14] + ordered_volume[15]) / Decimal(2)
+            if median_volume <= 0:
+                reasons.append("lagged 30d daily quote-volume median unavailable")
+            else:
+                capacity = median_volume * Decimal("0.0001")
         if self.listing_time.get(symbol, timestamp + 1) > timestamp:
             reasons.append("instrument not yet listed point-in-time")
-        return not reasons, tuple(reasons), critical
+        delisting = self.delisting_time.get(symbol)
+        if delisting is not None and timestamp >= delisting:
+            reasons.append("instrument delisted point-in-time")
+        return not reasons, tuple(reasons), critical, capacity
 
     def _decision(self, timestamp: int) -> bool:
         if any(symbol not in self.marks for symbol in protocol.SYMBOLS):
-            self.invalid_intervals += 1
+            self._note_non_evaluable("causal_mark_unavailable")
+            return False
+        try:
+            if not self._ledger_within_limits(
+                    self.ledger, timestamp, update_peak=True):
+                self._schedule_drift_reduction(timestamp)
+                self._note_non_evaluable("risk_drift_pending_reduction")
+                return False
+        except ProtocolViolation:
+            self._schedule_drift_reduction(timestamp)
+            self._note_non_evaluable("risk_state_unavailable")
             return False
         latest = {symbol: self.histories[symbol][-1] for symbol in protocol.SYMBOLS}
         if any(bar.partition != "development" for bar in latest.values()):
@@ -349,12 +453,14 @@ class PortfolioEngine:
         sigmas: dict[str, Decimal | None] = {}
         eligibility: dict[str, bool] = {}
         eligibility_reasons: dict[str, tuple[str, ...]] = {}
+        capacities: dict[str, Decimal | None] = {}
         critical = False
         for symbol in protocol.SYMBOLS:
-            eligible, reasons, invalid = self._eligibility(symbol, timestamp)
+            eligible, reasons, invalid, capacity = self._eligibility(symbol, timestamp)
             eligibility[symbol] = eligible
             eligibility_reasons[symbol] = reasons
             critical = critical or invalid
+            capacities[symbol] = capacity
             index = len(closes[symbol]) - 1
             r90 = r90_log_return(closes[symbol], index, self.interval)
             sigma = sigma30(closes[symbol], index, self.interval)
@@ -373,19 +479,42 @@ class PortfolioEngine:
             elif self.variant == "long_only_portfolio":
                 states[symbol] = 1
             elif self.variant == "negative_control":
-                states[symbol] = self.control_states.get(timestamp, {}).get(symbol, 0)
+                control = self.control_weights.get(timestamp)
+                if control is None:
+                    states[symbol] = 0
+                else:
+                    value = control[symbol] if eligible else Decimal(0)
+                    states[symbol] = 1 if value > 0 else -1 if value < 0 else 0
             else:
                 raise ProtocolViolation("unsupported D-26 control")
         if critical:
-            self.invalid_intervals += 1
+            self.invalidity_flags.add("critical_D25_bar_gap_or_completeness_failure")
+            self._note_non_evaluable("critical_D25_failure")
             return False
-        weights = inverse_vol_weights(states, sigmas)
+        if not any(eligibility.values()):
+            self._note_non_evaluable("no_D25_eligible_symbol")
+            return False
+        if self.variant == "negative_control":
+            control = self.control_weights.get(timestamp)
+            if control is None:
+                self._note_non_evaluable("negative_control_incomplete_tail")
+                return False
+            weights = {symbol: (control[symbol] if eligibility[symbol] else Decimal(0))
+                       for symbol in protocol.SYMBOLS}
+            if sum((abs(value) for value in weights.values()), Decimal(0)) > Decimal(1):
+                raise ProtocolViolation("negative control gross weight exceeds one")
+        else:
+            weights = inverse_vol_weights(states, sigmas)
         snapshot = self.ledger.snapshot(timestamp, self.marks)
         self._equity_peak = max(self._equity_peak, snapshot.equity)
         gross_cap = self._drawdown_cap(snapshot.equity)
         targets: dict[str, Decimal] = {}
         for symbol in protocol.SYMBOLS:
             target = weights[symbol] * gross_cap * snapshot.equity / self.marks[symbol]
+            capacity = capacities[symbol]
+            if capacity is not None and abs(target * self.marks[symbol]) > capacity:
+                target = (Decimal(1) if target > 0 else Decimal(-1)) * (
+                    capacity / self.marks[symbol])
             current = self.ledger.positions[symbol].quantity
             # D-32: no same-direction pyramiding; deterministic risk suppression.
             if current != 0 and target * current > 0 and abs(target) > abs(current):
@@ -417,7 +546,10 @@ class PortfolioEngine:
         events = self._events()
         index = 0
         previous_equity: Decimal | None = None
+        previous_timestamp: int | None = None
         returns: list[Decimal] = []
+        return_timestamps: list[int] = []
+        expected_step = 14_400_000 if self.interval == "4h" else 86_400_000
         while index < len(events):
             timestamp = events[index][0]
             group: list[tuple[int, int, str, str, object]] = []
@@ -435,12 +567,14 @@ class PortfolioEngine:
                     if self.ledger.liquidation_breached(symbol, funding.mark_price):
                         self.liquidation_pending[symbol] = funding.available_time
                         self.pending.pop(symbol, None)
+                    self._schedule_drift_reduction(funding.available_time)
                 elif kind == "FUNDING":
                     funding = item
                     self.ledger.settle_funding(
                         record_id=funding.record_id, symbol=symbol,
                         event_time=funding.event_time, rate=funding.rate,
                         mark_price=funding.mark_price)
+                    self._schedule_drift_reduction(funding.available_time)
                 elif kind == "BAR":
                     bar = item
                     self._fill_pending(bar)
@@ -455,32 +589,47 @@ class PortfolioEngine:
                     raise ProtocolViolation("unknown event type")
             if development_bars == set(protocol.SYMBOLS):
                 if not self._decision(timestamp):
+                    previous_equity = None
+                    previous_timestamp = None
                     continue
                 try:
                     snapshot = self.ledger.snapshot(timestamp, self.marks)
                 except MissingCausalPrice:
                     # Critical missing mark is unevaluable, never a favorable FLAT return.
+                    self._note_non_evaluable("snapshot_mark_unavailable")
+                    previous_equity = None
+                    previous_timestamp = None
                     continue
                 self.equity_snapshots.append(snapshot)
-                if previous_equity is not None:
+                if (previous_equity is not None and previous_timestamp is not None and
+                        timestamp - previous_timestamp == expected_step):
                     returns.append(snapshot.equity / previous_equity - Decimal(1))
+                    return_timestamps.append(timestamp)
+                elif previous_equity is not None:
+                    self._note_non_evaluable("nonconsecutive_evaluable_interval")
                 previous_equity = snapshot.equity
-        block_returns = _block_returns(tuple(returns), protocol.BLOCK_LENGTH[self.interval])
+                previous_timestamp = timestamp
+        tuple_returns = tuple(returns)
+        tuple_timestamps = tuple(return_timestamps)
+        block_returns = _block_returns(
+            tuple_returns, tuple_timestamps, protocol.BLOCK_LENGTH[self.interval],
+            expected_step)
         lower: Decimal | None = None
         upper: Decimal | None = None
-        if (self.compute_bootstrap and
-                len(returns) >= protocol.BLOCK_LENGTH[self.interval]):
-            if self.interval == "4h":
-                result = moving_block_bootstrap(tuple(returns), replications=10000)
-                lower, upper = Decimal(str(result.lower)), Decimal(str(result.upper))
-            else:
-                lower, upper = _daily_bootstrap(tuple(returns))
+        if self.compute_bootstrap and block_returns:
+            bootstrap = _segmented_bootstrap(
+                tuple_returns, tuple_timestamps,
+                length=protocol.BLOCK_LENGTH[self.interval], step=expected_step)
+            if bootstrap is not None:
+                lower, upper = bootstrap
         observed = (sum(block_returns, Decimal(0)) / Decimal(len(block_returns))
                     if block_returns else None)
         return EngineResult(
             self.variant, self.scenario, self.interval, tuple(self.decisions),
             tuple(self.ledger.fills), tuple(self.ledger.funding_records),
-            tuple(self.equity_snapshots), tuple(returns), self.invalid_intervals,
+            tuple(self.equity_snapshots), tuple_returns, tuple_timestamps,
+            self.invalid_intervals, dict(self.non_evaluable_reasons),
+            tuple(sorted(self.invalidity_flags)),
             block_returns, lower, upper, observed, self.ledger.logical_hash(),
             logical_hash(self._event_order))
 
@@ -497,7 +646,7 @@ def classify_primary(results: dict[tuple[str, str, str], EngineResult]) -> dict:
         adverse_mean=adverse.observed_mean,
         evaluable_blocks=len(base.complete_blocks),
         fee_backfill_turnover_fraction=Decimal(0),
-        invalidity_flags=()))
+        invalidity_flags=base.invalidity_flags))
     return {
         "experiment_valid": classification.experiment_valid,
         "classification": classification.classification,
@@ -509,4 +658,7 @@ def classify_primary(results: dict[tuple[str, str, str], EngineResult]) -> dict:
         "observed_mean_base": base.observed_mean,
         "mean_delta_k": mean_delta,
         "adverse_mean": adverse.observed_mean,
+        "non_evaluable_intervals": base.invalid_intervals,
+        "non_evaluable_reasons": base.non_evaluable_reasons,
+        "invalidity_flags": base.invalidity_flags,
     }

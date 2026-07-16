@@ -1,1 +1,30 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://local.invalid/schemas/g5/g5_v2_1_trial_registry.schema.json","type":"object","additionalProperties":false,"required":["revision","trial_id","status","attempt","budget_before","budget_after","timestamp_utc","readiness_hash","execution_commit","economic_output_present","result_manifest_sha256","classification","error","previous_hash","record_hash"],"properties":{"revision":{"type":"integer","minimum":0},"trial_id":{"pattern":"^g5-v2\\.1-"},"status":{"enum":["RESERVED","RUNNING","RETRY_RUNNING","COMPLETED","FAILED_CLOSED"]},"attempt":{"type":"integer","minimum":0,"maximum":1},"budget_before":{"type":"integer","minimum":0,"maximum":1},"budget_after":{"const":0},"timestamp_utc":{"type":"string"},"readiness_hash":{"pattern":"^[0-9a-f]{64}$"},"execution_commit":{"pattern":"^[0-9a-f]{40,64}$"},"economic_output_present":{"type":"boolean"},"result_manifest_sha256":{"type":["string","null"]},"classification":{"type":["string","null"]},"error":{"type":["string","null"]},"previous_hash":{"type":["string","null"]},"record_hash":{"pattern":"^[0-9a-f]{64}$"}}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/g5/g5_v2_1_trial_registry.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["revision", "trial_id", "status", "attempt", "budget_before", "budget_after", "timestamp_utc", "readiness_hash", "execution_commit", "input_manifest_sha256", "partition_policy_sha256", "source_policy_sha256", "eligibility_sha256", "economic_output_present", "result_manifest_sha256", "classification", "error", "failure_kind", "retryable", "previous_hash", "record_hash"],
+  "properties": {
+    "revision": {"type": "integer", "minimum": 0},
+    "trial_id": {"pattern": "^g5-v2\\.1-[0-9A-Za-z.-]+$"},
+    "status": {"enum": ["RESERVED", "RUNNING", "RETRY_RUNNING", "COMPLETED", "FAILED_CLOSED"]},
+    "attempt": {"type": "integer", "minimum": 0, "maximum": 1},
+    "budget_before": {"type": "integer", "minimum": 0, "maximum": 1},
+    "budget_after": {"const": 0},
+    "timestamp_utc": {"type": "string", "pattern": "Z$"},
+    "readiness_hash": {"pattern": "^[0-9a-f]{64}$"},
+    "execution_commit": {"pattern": "^[0-9a-f]{40}$"},
+    "input_manifest_sha256": {"pattern": "^[0-9a-f]{64}$"},
+    "partition_policy_sha256": {"pattern": "^[0-9a-f]{64}$"},
+    "source_policy_sha256": {"pattern": "^[0-9a-f]{64}$"},
+    "eligibility_sha256": {"pattern": "^[0-9a-f]{64}$"},
+    "economic_output_present": {"type": "boolean"},
+    "result_manifest_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "classification": {"type": ["string", "null"], "enum": ["POSITIVE", "NEGATIVE", "INCONCLUSIVE", null]},
+    "error": {"type": ["string", "null"]},
+    "failure_kind": {"type": ["string", "null"], "enum": ["RESULT_STORE_TECHNICAL_FAILURE", "NONRETRYABLE_PROTOCOL_FAILURE", null]},
+    "retryable": {"type": "boolean"},
+    "previous_hash": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "record_hash": {"pattern": "^[0-9a-f]{64}$"}
+  }
+}

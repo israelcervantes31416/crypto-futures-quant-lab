@@ -57,6 +57,7 @@ results/
 reports/generated/
 logs/
 *.log
+docs/gates/g5/runtime_v2_1/*.lock
 models/
 *.pkl
 *.joblib

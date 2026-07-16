@@ -13,6 +13,10 @@ from .canonical import (canonical_bytes, durable_rename, fsync_directory,
                         logical_hash, sha256_bytes, sha256_file)
 
 
+class TechnicalFailure(OSError):
+    """Proven result-store I/O failure eligible for same-trial retry."""
+
+
 def _safe_name(name: str) -> str:
     path = PurePosixPath(name)
     if path.is_absolute() or len(path.parts) != 1 or path.name != name:
@@ -27,6 +31,14 @@ class ResultWriter:
         self.parent = parent
 
     def write(self, trial_id: str, artifacts: dict[str, object]) -> tuple[Path, dict, str]:
+        try:
+            return self._write(trial_id, artifacts)
+        except FileExistsError as exc:
+            raise ProtocolViolation("result output already exists or is claimed") from exc
+        except OSError as exc:
+            raise TechnicalFailure(f"result-store I/O failed: {exc}") from exc
+
+    def _write(self, trial_id: str, artifacts: dict[str, object]) -> tuple[Path, dict, str]:
         if not trial_id.startswith("g5-v2.1-"):
             raise ProtocolViolation("unexpected trial id")
         target = self.parent / trial_id

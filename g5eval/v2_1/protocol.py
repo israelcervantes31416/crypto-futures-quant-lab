@@ -20,6 +20,19 @@ FROZEN_STATUS_REL = "docs/gates/g2/frozen/G2_PREREGISTRATION_v2.1_STATUS.json"
 RATIFICATION_REL = "docs/gates/g2/ratifications/G2_V2_1_RATIFICATION.json"
 AUDIT_REL = "docs/audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.json"
 SPLIT_REL = "docs/gates/g5/pretrial/G5_SPLIT_MANIFEST.json"
+SEALED_INPUT_ID = "0057d85f455adcc59975b53d9cb07f440f81cc962c881850287d46fe4d4221e2"
+SEALED_INPUT_ROOT_REL = f"artifacts/g5/v2_1/inputs/{SEALED_INPUT_ID}"
+SEALED_INPUT_MANIFEST_REL = f"{SEALED_INPUT_ROOT_REL}/input_manifest.json"
+SEALED_POLICY_REL = f"{SEALED_INPUT_ROOT_REL}/partition_access_policy.json"
+SEALED_INPUT_MANIFEST_SHA256 = "e8a38b7bf9e25ca2fffc8b3e3789fb40569c35a809b60858150737e56600ade6"
+SEALED_POLICY_BYTE_SHA256 = "f3ce36eb2ab98b99e3dcbff7ec7137ad9f8ed0e3fb4748a751cf2ef12fa4a347"
+SEALED_POLICY_LOGICAL_SHA256 = "0e54757834decfe8c59b33ff7aa0d6d57be89bbdc8dd2b76c920467cd4e63a36"
+SEALED_ELIGIBILITY = {
+    "listing_time": {"BTCUSDT": 1567965300000, "ETHUSDT": 1574840700000},
+    "delisting_time": {"BTCUSDT": None, "ETHUSDT": None},
+    "continuous_research_profile": True,
+    "exact_exchange_specs_deferred_to": "G7",
+}
 
 SYMBOLS = ("BTCUSDT", "ETHUSDT")
 INTERVALS = ("4h", "1d")
@@ -192,6 +205,38 @@ def verify_semantics(config: dict, *, final: bool, root: Path = ROOT) -> None:
             config["data"].get("prefix_partition_pins_sha256") !=
             logical_hash(PREFIX_PARTITION_PINS)):
         raise ProtocolViolation("G3 physical prefix pins changed")
+    sealed_expected = {
+        "sealed_input_id": SEALED_INPUT_ID,
+        "sealed_input_manifest_sha256": SEALED_INPUT_MANIFEST_SHA256,
+        "sealed_source_policy_sha256": SEALED_POLICY_BYTE_SHA256,
+        "effective_partition_eligibility_policy_sha256": SEALED_POLICY_LOGICAL_SHA256,
+        "runtime_monolithic_g3_materializer": False,
+    }
+    for key, value in sealed_expected.items():
+        if config["data"].get(key) != value:
+            raise ProtocolViolation(f"sealed input invariant changed: {key}")
+    eligibility = config["data"].get("eligibility", {})
+    if (eligibility.get("listing_time") != SEALED_ELIGIBILITY["listing_time"] or
+            eligibility.get("delisting_time") != SEALED_ELIGIBILITY["delisting_time"] or
+            eligibility.get("max_notional_fraction_of_lagged_daily_median") != "0.0001" or
+            eligibility.get("exact_exchange_specs_deferred_to") != "G7"):
+        raise ProtocolViolation("D-25 sealed eligibility/capacity changed")
+    if "no contemporary sigma reweighting" not in config["strategy"].get(
+            "negative_control", ""):
+        raise ProtocolViolation("D-26 negative-control trajectory changed")
+    if (config["portfolio"].get("all_fills_pre_and_post_risk_checked") is not True or
+            config["portfolio"].get("mark_or_funding_drift_action") !=
+            "full risk-only reduction at first strictly later eligible bar"):
+        raise ProtocolViolation("D-32 drift/fill risk contract changed")
+    if "no block/bootstrap window may cross" not in config["objective"].get(
+            "gap_policy", ""):
+        raise ProtocolViolation("D-27 gap policy changed")
+    if (config["trial"].get("replica_count") != 42 or
+            config["trial"].get("atomic_runtime_control_path") !=
+            "docs/gates/g5/runtime_v2_1/control.json" or
+            not config["trial"].get("retryable_exception", "").startswith(
+                "TechnicalFailure")):
+        raise ProtocolViolation("N=1 runtime control contract changed")
     for key in ("validation_open", "g6_authorized", "testnet_authorized",
                 "live_authorized", "real_money_authorized"):
         if config["trial"][key] is not False:
@@ -235,6 +280,7 @@ def verify_frozen(root: Path = ROOT) -> dict:
             status.get("schema_bundle_sha256") != schema_hash):
         raise ProtocolViolation("v2.1 schema bundle mismatch")
     expected = {
+        status["candidate_path"]: status["candidate_sha256"],
         CANDIDATE_CONFIG_REL: status["candidate_config_sha256"],
         RATIFICATION_REL: status["ratification_sha256"],
         FINAL_CONFIG_REL: status["final_config_sha256"],

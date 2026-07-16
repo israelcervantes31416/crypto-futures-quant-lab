@@ -1,4 +1,4 @@
-# G5 — v2.1 refrozen pendiente de segunda auditoría independiente
+# G5 — v2.1 corregida tras ronda 2, pendiente de refreeze y re-auditoría
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** superficie documental del gate G5 (índice, reproducción y estado)
@@ -10,15 +10,16 @@
 ## Estado vinculante
 
 [`G5_STATUS.json`](G5_STATUS.json):
-**`G5_V2_1_REFROZEN_PENDING_SECOND_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED`**. V1 quedó
+**`G5_V2_1_CORRECTED_AFTER_ROUND2_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED`**. V1 quedó
 `G5_V1_CLOSED_AS_NOT_EXECUTABLE_N1_UNCONSUMED`: 0/45 bloques evaluables, sin
 reserva/ejecución, resultado o clasificación. V2 conserva la estrategia y
 usa research continuous, fee 0.0005 y shortfall ratificado 3/6/12 bps. V2.0
 está frozen, pero la auditoría independiente terminó FAIL por 8 BLOCKER y 4
 MATERIAL. D-35/v2.1 corrigen esos hallazgos en rutas nuevas y ya tienen
-implementación/oráculos sintéticos. La primera auditoría v2.1 rechazó el freeze
-preliminar; las correcciones están implementadas/refrozen y falta una nueva
-auditoría fresh/read-only. No hubo integración, reserva ni ejecución. **N=1 permanece intacto.**
+implementación/oráculos sintéticos. Las rondas v2.1 1 y 2 rechazaron freezes
+preliminares antes de N=1. Las correcciones de ronda 2 están implementándose;
+faltan pruebas completas, commit fuente, refreeze y nueva auditoría
+fresh/read-only. No hubo integración, reserva ni ejecución. **N=1 permanece intacto.**
 
 ## Índice de la superficie G5
 
@@ -39,6 +40,7 @@ auditoría fresh/read-only. No hubo integración, reserva ni ejecución. **N=1 p
 | [`../g2/frozen/G2_PREREGISTRATION_v2.0_STATUS.json`](../g2/frozen/G2_PREREGISTRATION_v2.0_STATUS.json) | estado/hash/config final machine-readable |
 | [`../../audits/G2_V2_FREEZE_VALIDATION_REPORT.md`](../../audits/G2_V2_FREEZE_VALIDATION_REPORT.md) | validación interna post-freeze; no independiente |
 | [`../../audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md`](../../audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md) | dictamen independiente FAIL; N=1 intacto |
+| [`../../audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND2.md`](../../audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND2.md) | segundo dictamen v2.1 FAIL; corrección sin N=1 |
 | [`../g2/candidates/v2.1/G2_PREREGISTRATION_v2.1.md`](../g2/candidates/v2.1/G2_PREREGISTRATION_v2.1.md) | fuente candidata del protocolo v2.1 ratificado |
 | [`../g2/ratifications/G2_V2_1_RATIFICATION.md`](../g2/ratifications/G2_V2_1_RATIFICATION.md) | autoridad USER D-35 y workflow condicionado |
 | [`../g2/frozen/G2_PREREGISTRATION_v2.1.md`](../g2/frozen/G2_PREREGISTRATION_v2.1.md) | protocolo v2.1 frozen y SHA-256 externo |
@@ -75,7 +77,7 @@ python -m g5eval.cli verify-g4
 python -m g5eval.cli show-status
 ```
 
-La CLI v2.1 expone una superficie fija de preparación/readiness/reserva/ejecución
+La CLI v2.1 expone una superficie fija de readiness/reserva/ejecución
 sin parámetros económicos. `reserve` deriva readiness de artefactos y en el
 estado actual falla cerrado porque aún no existen freeze/auditoría/pretrial.
 No hay comandos para cambiar shortfall, abrir validation/test/G6 o conectar
@@ -87,8 +89,7 @@ testnet/live.
    hashes y metadata (sin observar desempeño).
 2. Verificar frozen intacto, split manifest recomputable, candado de
    particiones y presupuesto N=1 intacto.
-3. Verificar que el adaptador continuo reutiliza semántica G4 de shortfall/fee
-   sin tick/step/minimums ni doble conteo.
-4. Verificar ratificación y hash frozen presentes, auditoría independiente
-   ausente, trial no autorizado y G6 bloqueado. La auditoría interna anterior
-   al freeze no satisface independencia.
+3. Verificar que el motor v2.1 propio aplica shortfall/fee/funding disjuntos,
+   riesgo pre/post fill y control D-25/D-26/D-27 sin reutilizar la frontera G4.
+4. Verificar bundle fijo sin materializador G3, control atómico y retry tipado.
+5. Verificar ratificación/refreeze presentes, trial no autorizado y G6 bloqueado.

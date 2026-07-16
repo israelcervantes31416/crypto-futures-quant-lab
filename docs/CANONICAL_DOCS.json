@@ -14,7 +14,7 @@
    "supersedes": [
     "legacy agent context"
    ],
-   "last_reviewed": "2026-07-14",
+   "last_reviewed": "2026-07-16",
    "gate": "GLOBAL",
    "validation_ids": [
     "DOC-ROOT-001"
@@ -140,8 +140,8 @@
     "transient state summaries",
     "handoffs"
    ],
-   "last_reviewed": "2026-07-14",
-   "gate": "G2-G4",
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
    "validation_ids": [
     "DOC-STATE-001"
    ]
@@ -181,7 +181,7 @@
    "supersedes": [
     "04_OPEN_DECISIONS.md"
    ],
-   "last_reviewed": "2026-07-14",
+   "last_reviewed": "2026-07-16",
    "gate": "G2+",
    "validation_ids": [
     "DOC-OPEN-001"
@@ -233,7 +233,7 @@
    "title": "Research methods",
    "canonical_for": "statistical protocol and multiplicity",
    "status": "ACTIVE_CANONICAL",
-   "authority": "D-01 through D-07 D-14",
+   "authority": "D-01 through D-07 D-14 D-23 through D-35",
    "required_for_tasks": [
     "statistics",
     "research-change"
@@ -241,7 +241,7 @@
    "supersedes": [
     "methods playbook"
    ],
-   "last_reviewed": "2026-07-14",
+   "last_reviewed": "2026-07-16",
    "gate": "G2+",
    "validation_ids": [
     "RM-001",
@@ -262,7 +262,7 @@
    "supersedes": [
     "05_SOURCE_TRACEABILITY.md"
    ],
-   "last_reviewed": "2026-07-14",
+   "last_reviewed": "2026-07-16",
    "gate": "GLOBAL",
    "validation_ids": [
     "DOC-EVIDENCE-001"
@@ -340,7 +340,7 @@
    "supersedes": [
     "COST_MODEL_SPEC.md"
    ],
-   "last_reviewed": "2026-07-14",
+   "last_reviewed": "2026-07-16",
    "gate": "G2+",
    "validation_ids": [
     "CF-001",
@@ -608,7 +608,7 @@
     "g3-data-foundation"
    ],
    "supersedes": [],
-   "last_reviewed": "2026-07-15",
+   "last_reviewed": "2026-07-16",
    "gate": "G3",
    "validation_ids": [
     "DOC-G3-001"
@@ -790,14 +790,14 @@
   {
    "path": "docs/gates/g5/G5_EVALUATION_CONTRACT.md",
    "title": "G5 evaluation contract",
-   "canonical_for": "normative G5 requirements G5-001..G5-012 and engine frontier",
+   "canonical_for": "normative G5 v2.1 requirements G5-001..G5-015",
    "status": "ACTIVE_CANONICAL",
-   "authority": "frozen G2, D-23..D-33 and USER G5 authorization",
+   "authority": "frozen G2 v2.1, D-23..D-35 and USER mandate",
    "required_for_tasks": ["g5-selection-trial"],
    "supersedes": [],
-   "last_reviewed": "2026-07-15",
+   "last_reviewed": "2026-07-16",
    "gate": "G5",
-   "validation_ids": ["G5-001", "G5-012"]
+   "validation_ids": ["G5-001", "G5-015"]
   },
   {
    "path": "docs/gates/g5/G5_PROTOCOL_IMPLEMENTATION_MAP.md",
@@ -807,7 +807,7 @@
    "authority": "frozen G2 and G5 evaluation contract",
    "required_for_tasks": ["g5-selection-trial"],
    "supersedes": [],
-   "last_reviewed": "2026-07-15",
+   "last_reviewed": "2026-07-16",
    "gate": "G5",
    "validation_ids": ["DOC-G5-003"]
   },
@@ -862,12 +862,12 @@
   {
    "path": "docs/gates/g5/G5_LIMITATIONS.md",
    "title": "G5 limitations",
-   "canonical_for": "honest G5 limitations and future pre-freeze work",
+   "canonical_for": "honest ex-ante limitations of G5 v2.1",
    "status": "ACTIVE_CANONICAL",
    "authority": "G5 evaluation contract and G3/G4 closures",
    "required_for_tasks": ["g5-selection-trial"],
    "supersedes": [],
-   "last_reviewed": "2026-07-15",
+   "last_reviewed": "2026-07-16",
    "gate": "G5",
    "validation_ids": ["DOC-G5-008"]
   },
@@ -879,7 +879,7 @@
    "authority": "validator check_g5_gate",
    "required_for_tasks": ["g5-selection-trial", "gate-status"],
    "supersedes": [],
-   "last_reviewed": "2026-07-15",
+   "last_reviewed": "2026-07-16",
    "gate": "G5",
    "validation_ids": ["DOC-G5-009"]
   },

@@ -15,7 +15,7 @@
 - G3: **`G3_CLOSED_G4_BLOCKED`**. Cerrado tras auditoría final independiente y acto humano condicionado; evidencia en [`../gates/g3/closures/G3_CLOSURE_2026-07-15.md`](../gates/g3/closures/G3_CLOSURE_2026-07-15.md).
 - G4: **`G4_CLOSED_G5_BLOCKED`**. Cerrado tras implementación causal sintética, tres suites, auditoría adversarial y registro USER condicionado; sin evaluación de mercado.
 - G5: **BLOQUEADO para trial/G6** —
-  **`G5_V2_1_REFROZEN_PENDING_SECOND_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED`**. V1 fue
+  **`G5_V2_1_CORRECTED_AFTER_ROUND2_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED`**. V1 fue
   cerrada como no ejecutable en una determinación pretrial; frozen y config v1
   permanecen intactos, sin reserva/ejecución y con N=1 disponible. V2.0 fue
   ratificada sin resultados observados y congelada con fee 0.0005, cantidades
@@ -23,13 +23,16 @@
   hashes pero falló la consistencia científica/ejecutable. D-35 y v2.1 fueron
   ratificadas sin resultados: la implementación causal, barrera física, funding
   event-driven, cartera BTC/ETH, runner, registry y writer ya tienen oráculos
-  sintéticos. La primera auditoría v2.1 fresh/read-only rechazó el freeze
-  preliminar antes de N=1; los hallazgos fueron corregidos y el protocolo fue
-  refrozen con hashes nuevos. Falta una nueva auditoría independiente. **N=1 intacto; sin
+  sintéticos. Las rondas independientes 1 y 2 rechazaron el freeze antes de
+  N=1. La ronda 2 detectó materializador monolítico alcanzable, TOCTOU/path,
+  riesgo incompleto, compresión de gaps, state/registry no atómicos y
+  trazabilidad stale. Esos hallazgos están en corrección; todavía no existe el
+  nuevo refreeze ni PASS. **N=1 intacto; sin
   señales, resultados, trial, integración ni autorización de G6.**
 
-  Tests, schemas, hashes y ambos validadores están verdes, pero no detectaban
-  los BLOCKER documentados en `../audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md`.
+  El nuevo código elimina el materializador G3, fija el bundle `0057d85…`,
+  unifica control atómico y agrega oráculos D-25/D-26/D-27/riesgo. Tests y
+  validadores completos deben repetirse antes del refreeze.
 
 ## Estado G2 vinculante
 
@@ -94,9 +97,10 @@ y los protocolos v2.0/v2.1 en
 V1 tuvo 0/45 bloques evaluables. V2 está `human_ratified=true`, `frozen=true`,
 `independent_audit_completed=true`, `independent_audit_passed=false` y
 `trial_authorized=false`.
-V2.1 está `human_ratified=true`, `implemented=true`, `frozen=true` tras el
-refreeze correctivo, `independent_audit_completed=false` para la ronda 2,
-`independent_audit_passed=false` y `trial_authorized=false`.
+V2.1 está `human_ratified=true`, `implemented=true`, `frozen=false` respecto de
+las correcciones posteriores a ronda 2, `refreeze_required=true`,
+`independent_audit_completed=true`, `independent_audit_passed=false` y
+`trial_authorized=false`.
 `selection_trial_budget_remaining=1`,
 `results_present=false` y `test_final_locked=true`.
 
@@ -107,6 +111,6 @@ MUST NOT alterar frozen/manifests v1/v2.0; cargar datos reales como input econó
 ## Siguiente acción autorizada
 
 No hay siguiente gate autorizado (`next_allowed_gate=null`). La autoridad USER
-v2.1 ya está refrozen; procede únicamente una nueva auditoría independiente
-fresh/read-only. N=1, pretrial, validation/test y G6
-permanecen bloqueados hasta el PASS condicionado.
+v2.1 debe completar pruebas/validadores, commit fuente y refreeze con hashes
+nuevos. Después procede únicamente una auditoría independiente fresh/read-only.
+N=1, pretrial, validation/test y G6 permanecen bloqueados hasta PASS.
