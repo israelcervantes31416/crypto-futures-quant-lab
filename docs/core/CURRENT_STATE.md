@@ -15,15 +15,16 @@
 - G3: **`G3_CLOSED_G4_BLOCKED`**. Cerrado tras auditoría final independiente y acto humano condicionado; evidencia en [`../gates/g3/closures/G3_CLOSURE_2026-07-15.md`](../gates/g3/closures/G3_CLOSURE_2026-07-15.md).
 - G4: **`G4_CLOSED_G5_BLOCKED`**. Cerrado tras implementación causal sintética, tres suites, auditoría adversarial y registro USER condicionado; sin evaluación de mercado.
 - G5: **BLOQUEADO para trial/G6** —
-  **`G5_V2_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT_G6_BLOCKED`**. V1 fue
+  **`G5_V2_FROZEN_INDEPENDENT_AUDIT_FAILED_N1_INTACT_G6_BLOCKED`**. V1 fue
   cerrada como no ejecutable en una determinación pretrial; frozen y config v1
   permanecen intactos, sin reserva/ejecución y con N=1 disponible. V2.0 fue
   ratificada sin resultados observados y congelada con fee 0.0005, cantidades
-  continuas y shortfall 3/6/12 bps. **Auditoría independiente pendiente; sin
-  señales, resultados, trial ni autorización de G6.**
+  continuas y shortfall 3/6/12 bps. La auditoría independiente verificó los
+  hashes pero falló la consistencia científica/ejecutable. **N=1 intacto; sin
+  señales, resultados, trial, integración ni autorización de G6.**
 
-  Tests, schemas, hashes y ambos validadores están verdes; esto constituye
-  validación interna y no satisface la auditoría independiente post-freeze.
+  Tests, schemas, hashes y ambos validadores están verdes, pero no detectaban
+  los BLOCKER documentados en `../audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md`.
 
 ## Estado G2 vinculante
 
@@ -80,7 +81,8 @@ en [`../gates/g5/v1/G5_V1_EXECUTABILITY_CLOSURE.md`](../gates/g5/v1/G5_V1_EXECUT
 y el protocolo v2 vigente en
 [`../gates/g2/frozen/G2_PREREGISTRATION_v2.0.md`](../gates/g2/frozen/G2_PREREGISTRATION_v2.0.md).
 V1 tuvo 0/45 bloques evaluables. V2 está `human_ratified=true`, `frozen=true`,
-`independent_audit_passed=false` y `trial_authorized=false`.
+`independent_audit_completed=true`, `independent_audit_passed=false` y
+`trial_authorized=false`.
 `selection_trial_budget_remaining=1`,
 `results_present=false` y `test_final_locked=true`.
 
@@ -90,8 +92,7 @@ MUST NOT alterar frozen/manifests v1/v2; cargar datos reales como input económi
 
 ## Próximo acto humano
 
-No hay siguiente gate autorizado (`next_allowed_gate=null`). La única acción
-inmediata permitida es una auditoría independiente read-only posterior al
-freeze v2. Incluso un dictamen aprobatorio no reserva ni autoriza el trial:
-haría falta un acto USER separado. Validation/test y G6 requieren autoridades
-distintas y posteriores.
+No hay siguiente gate autorizado (`next_allowed_gate=null`). V2.0 no puede
+ejecutarse ni corregirse en sitio: existen contradicciones científicas que
+requieren una versión nueva bajo autoridad USER, otro freeze y otra auditoría
+independiente. Validation/test, el trial y G6 permanecen bloqueados.

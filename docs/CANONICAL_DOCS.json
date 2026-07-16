@@ -149,9 +149,9 @@
   {
    "path": "docs/core/DECISIONS.md",
    "title": "Decision register",
-   "canonical_for": "ratified D-01 through D-33",
+   "canonical_for": "ratified D-01 through D-34",
    "status": "ACTIVE_CANONICAL",
-   "authority": "Human ratification, g1-ratified, G2 record, and G4 authorization",
+   "authority": "Human ratification, g1-ratified, G2/G4/G5 records",
    "required_for_tasks": [
     "decision",
     "architecture",
@@ -160,7 +160,7 @@
    "supersedes": [
     "02_DECISIONS.md"
    ],
-   "last_reviewed": "2026-07-14",
+   "last_reviewed": "2026-07-16",
    "gate": "GLOBAL",
    "validation_ids": [
     "DOC-ADR-001",
@@ -1026,6 +1026,18 @@
    "last_reviewed": "2026-07-16",
    "gate": "G2-G5",
    "validation_ids": ["DOC-G5-V2-010"]
+  },
+  {
+   "path": "docs/audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md",
+   "title": "G2 v2 independent final audit",
+   "canonical_for": "independent FAIL verdict on frozen v2 scientific consistency and executability with N1 intact",
+   "status": "ACTIVE_AUDIT_RECORD",
+   "authority": "Four fresh-context read-only auditors, hashes, code, tests and reproducible local data",
+   "required_for_tasks": ["g5-v2-frozen", "gate-status", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V2-012"]
   },
   {
    "path": "docs/audits/G2_V2_FREEZE_VALIDATION_REPORT.md",

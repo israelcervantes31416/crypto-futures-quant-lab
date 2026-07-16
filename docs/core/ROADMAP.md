@@ -19,7 +19,7 @@
 | G2 | Hipótesis, universo y protocolo | usuario | **CERRADO, RATIFICADO Y CONGELADO** (D-23…D-30; v1.0) |
 | G3 | Datos verificados, contratos temporales y golden fixtures | autorización humana separada post-freeze | **CERRADO — `G3_CLOSED_G4_BLOCKED`** |
 | G4 | Backtester con costos/funding/liquidación verificado | autorización y auditoría adversarial | **CERRADO — `G4_CLOSED_G5_BLOCKED`** |
-| G5 | Baseline + hipótesis primaria evaluados | usuario | **`G5_V2_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT_G6_BLOCKED`**; cero trial |
+| G5 | Baseline + hipótesis primaria evaluados | usuario | **`G5_V2_FROZEN_INDEPENDENT_AUDIT_FAILED_N1_INTACT_G6_BLOCKED`**; cero trial |
 | G6 | Multiplicidad/sensibilidad + test bloqueado de una apertura | usuario | pendiente |
 | G7 | Testnet: simulador vs testnet reconciliados | usuario | pendiente |
 | G8 | Shadow prospectivo firmado, sin órdenes | usuario | pendiente |
@@ -67,9 +67,9 @@
 - **Entregables:** baselines y única hipótesis preinscrita, netos de costos/funding; todas las ablaciones registradas.
 - **Salida:** continuar, replantear o abandonar. Un resultado negativo bien documentado es válido.
 - **Estado:** v1 cerrada pretrial como no ejecutable con frozen y N=1 intactos.
-  V2 conserva estrategia/split/funding y quedó ratificada/frozen con fee fija,
-  shortfall 3/6/12 bps y quantity continua; auditoría independiente y
-  autorización separada del trial siguen pendientes.
+  V2.0 quedó ratificada/frozen, pero la auditoría independiente falló por
+  contradicciones científicas y ausencia de trayectoria ejecutable causal.
+  N=1 sigue intacto; requiere versión nueva antes de otro freeze/auditoría.
 
 ### G6 — Validación y test bloqueado
 

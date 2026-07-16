@@ -1,14 +1,14 @@
 {
   "schema_version": "2.0-ratified-frozen-transition",
   "gate": "G5",
-  "status": "G5_V2_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT_G6_BLOCKED",
+  "status": "G5_V2_FROZEN_INDEPENDENT_AUDIT_FAILED_N1_INTACT_G6_BLOCKED",
   "authorized_by": "docs/gates/g5/authorizations/G5_AUTHORIZATION_2026-07-15.md",
   "transition_authorized_by": "docs/gates/g5/authorizations/G5_V1_TO_V2_AUTHORIZATION_2026-07-16.md",
   "authorization_authority": "USER",
   "authorized_at": "2026-07-15T21:33:00.4126800Z",
   "transition_authorized_at": "2026-07-16",
   "baseline_commit": "f3954d44857eb376a325885f28567b9d8ce63f34",
-  "branch": "protocol/g5-preregistration-v2",
+  "branch": "audit/g5-v2-independent-final",
   "frozen_g2_hash": "4164934b91fa0bd42ba8b1d7698cdd34b6f746b4c1aaece6e52c4ad6e5c1db3b",
   "g3_status": "G3_CLOSED_G4_BLOCKED",
   "g3_run_id": "g3run-2026-07-15-376ec39840",
@@ -41,6 +41,10 @@
   "v2_human_ratified": true,
   "v2_frozen": true,
   "v2_independent_audit_passed": false,
+  "v2_independent_audit_completed": true,
+  "v2_independent_audit_verdict": "FAIL",
+  "v2_independent_audit_record_path": "docs/audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md",
+  "v2_independent_audit_json_path": "docs/audits/G2_V2_INDEPENDENT_FINAL_AUDIT.json",
   "v2_trial_authorized": false,
   "v2_selection_trial_reserved": false,
   "v2_selection_trial_executed": false,
@@ -69,9 +73,9 @@
   "split_manifest_path": "docs/gates/g5/pretrial/G5_SPLIT_MANIFEST.json",
   "split_manifest_hash": "14c0b35a1759d70be08b5f4bb29a25253379f645dad7c30f8b56de75c50c33e5",
   "blocker": {
-    "codes": ["G5-V2-AUDIT-001", "G5-V2-TRIAL-AUTH-001"],
-    "class": "v2 ratificada y frozen pendiente de auditoría independiente y autorización separada del trial",
-    "report": "docs/gates/g2/frozen/G2_PREREGISTRATION_v2.0_STATUS.json",
-    "unblock_requires": "auditoría independiente posterior al freeze; después acto USER separado para trial; ninguno está implícito"
+    "codes": ["G2V2-AUD-B01", "G2V2-AUD-B02", "G2V2-AUD-B03", "G2V2-AUD-B04", "G2V2-AUD-B05", "G2V2-AUD-B06", "G2V2-AUD-B07", "G2V2-AUD-B08"],
+    "class": "frozen v2 failed independent scientific and executability audit with N1 intact",
+    "report": "docs/audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md",
+    "unblock_requires": "new human-governed protocol version resolving scientific blockers, new freeze, and new independent audit; current trial authorization is not usable"
   }
 }

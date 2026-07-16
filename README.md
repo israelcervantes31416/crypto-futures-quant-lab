@@ -4,7 +4,7 @@ Investigación reproducible en Python sobre futuros de criptomonedas. No promete
 
 ## Estado
 
-G0/G1 están cerrados; G2 v1.0 sigue ratificado y frozen (`G2_CLOSED_G3_AUTHORIZED`); G3/G4 están cerrados. La auditoría de G5 determinó que v1 no es científicamente ejecutable y la cerró pretrial con N=1 intacto. V2.0 (`research_continuous_v2`) quedó ratificada y frozen con fee 0.0005, cantidades continuas y shortfall 3/6/12 bps, pero aún carece de auditoría independiente y autorización de trial. Estado: `G5_V2_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT_G6_BLOCKED`; ver `docs/gates/g5/README.md`.
+G0/G1 están cerrados; G2 v1.0 sigue ratificado y frozen (`G2_CLOSED_G3_AUTHORIZED`); G3/G4 están cerrados. V1 cerró no ejecutable con N=1 intacto. V2.0 (`research_continuous_v2`) conserva hashes válidos, pero falló la auditoría independiente por defectos científicos y de ejecutabilidad; no fue integrada ni ejecutada. Estado: `G5_V2_FROZEN_INDEPENDENT_AUDIT_FAILED_N1_INTACT_G6_BLOCKED`; ver `docs/gates/g5/README.md`.
 
 Estado detallado: [CURRENT_STATE](docs/core/CURRENT_STATE.md). Superficies de gate: [G2](docs/gates/g2/README.md), [G3](docs/gates/g3/G3_README.md) y [G4](docs/gates/g4/README.md).
 

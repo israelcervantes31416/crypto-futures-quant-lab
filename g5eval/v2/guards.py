@@ -50,7 +50,10 @@ class V2CandidateGuard:
             missing.append("human_ratification")
         if not state.frozen_hash_present:
             missing.append("frozen_v2_hash")
-        if not state.independent_audit_passed:
+        if status.get("independent_audit_completed") is True \
+                and status.get("independent_audit_verdict") == "FAIL":
+            missing.extend(("independent_audit_failed", "new_protocol_version"))
+        elif not state.independent_audit_passed:
             missing.append("independent_audit")
         if state.final_config_sha256 != protocol.final_config_sha256(self.root):
             missing.append("final_config_match")

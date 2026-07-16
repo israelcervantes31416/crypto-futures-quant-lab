@@ -103,7 +103,9 @@ def validate_final_bundle(root: Path = protocol.ROOT) -> dict:
     if costs.get("fee", {}).get("rate_per_side") != str(protocol.FEE_RATE):
         raise ProtocolViolation("final cost/config fee mismatch")
     status = protocol.load_frozen_status(root)
-    if status.get("status") != "G2_V2_RATIFIED_AND_FROZEN_PENDING_INDEPENDENT_AUDIT":
+    if status.get("status") not in {
+            "G2_V2_RATIFIED_AND_FROZEN_PENDING_INDEPENDENT_AUDIT",
+            "G2_V2_FROZEN_INDEPENDENT_AUDIT_FAILED_N1_INTACT"}:
         raise ProtocolViolation("frozen v2 status mismatch")
     if status.get("final_config_sha256") != protocol.final_config_sha256(root):
         raise ProtocolViolation("frozen status does not bind final config")
@@ -113,8 +115,11 @@ def validate_final_bundle(root: Path = protocol.ROOT) -> dict:
     frozen_hash = _verify_frozen_manifest(root)
     if status.get("frozen_sha256") != frozen_hash:
         raise ProtocolViolation("frozen status does not bind frozen document")
+    verdict = ("VALID_FROZEN_INDEPENDENT_AUDIT_FAILED_N1_INTACT"
+               if status.get("independent_audit_verdict") == "FAIL"
+               else "VALID_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT")
     return {
-        "verdict": "VALID_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT",
+        "verdict": verdict,
         "source_candidate_config_sha256": ratification["candidate_config_sha256"],
         "final_config_sha256": protocol.final_config_sha256(root),
         "frozen_v2_sha256": frozen_hash,

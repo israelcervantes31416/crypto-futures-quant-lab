@@ -10,12 +10,12 @@
 ## Estado vinculante
 
 [`G5_STATUS.json`](G5_STATUS.json):
-**`G5_V2_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT_G6_BLOCKED`**. V1 quedó
+**`G5_V2_FROZEN_INDEPENDENT_AUDIT_FAILED_N1_INTACT_G6_BLOCKED`**. V1 quedó
 `G5_V1_CLOSED_AS_NOT_EXECUTABLE_N1_UNCONSUMED`: 0/45 bloques evaluables, sin
 reserva/ejecución, resultado o clasificación. V2 conserva la estrategia y
 usa research continuous, fee 0.0005 y shortfall ratificado 3/6/12 bps. V2.0
-está frozen, pero la auditoría independiente y una autorización separada del
-trial siguen pendientes. **N=1 permanece intacto.**
+está frozen, pero la auditoría independiente terminó FAIL por 8 BLOCKER y 4
+MATERIAL. No hubo integración, reserva ni ejecución. **N=1 permanece intacto.**
 
 ## Índice de la superficie G5
 
@@ -35,6 +35,7 @@ trial siguen pendientes. **N=1 permanece intacto.**
 | [`../g2/frozen/G2_PREREGISTRATION_v2.0.md`](../g2/frozen/G2_PREREGISTRATION_v2.0.md) | protocolo v2.0 ratificado y frozen |
 | [`../g2/frozen/G2_PREREGISTRATION_v2.0_STATUS.json`](../g2/frozen/G2_PREREGISTRATION_v2.0_STATUS.json) | estado/hash/config final machine-readable |
 | [`../../audits/G2_V2_FREEZE_VALIDATION_REPORT.md`](../../audits/G2_V2_FREEZE_VALIDATION_REPORT.md) | validación interna post-freeze; no independiente |
+| [`../../audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md`](../../audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md) | dictamen independiente FAIL; N=1 intacto |
 | [`pretrial/G5_SPLIT_MANIFEST.json`](pretrial/G5_SPLIT_MANIFEST.json) | manifest del split (sin precios) |
 | Código | `g5eval/` (v1 read-only), `g5eval/v2/` (frozen/guards), `configs/g5/v2/`, `schemas/g5/`, `tests/test_g5_v2_candidate.py` |
 
