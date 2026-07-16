@@ -16,11 +16,14 @@
     "venue": "binance_usdm",
     "g3_run_id": "g3run-2026-07-15-376ec39840",
     "g3_logical_summary_sha256": "e128b8b9968d73b3d689fea4b026b761fcdadc3f608ca492731a6bd5dfa0f2fe",
+    "g3_run_manifest_sha256": "241b28293c82196673d355bcf9b1e15c5dd0b0261432fe2747f511f102af512d",
+    "prefix_partition_pins_sha256": "c65f5d8fb63664a44fe83bec9113f4f0bca3c11a5a37557ffed66eb3233395f1",
     "split_manifest_path": "docs/gates/g5/pretrial/G5_SPLIT_MANIFEST.json",
     "split_manifest_logical_sha256": "14c0b35a1759d70be08b5f4bb29a25253379f645dad7c30f8b56de75c50c33e5",
     "allowed_partitions": ["warmup", "development"],
     "locked_partitions": ["validation", "test"],
     "publication_latency_ms": 120000
+    ,"eligibility": "D-25 listing plus exact 90d endpoints, 99pct completeness and lagged 30d daily quote-volume; continuous profile defers exchange rounding specs to G7"
   },
   "strategy": {
     "family": "TSMOM_SIMPLE",
@@ -34,7 +37,8 @@
     "weights": "inverse_vol_gross_normalized",
     "band_round_trip": "0.0022",
     "band_formula": "2 * (fee_one_way + adverse_shortfall_one_way)",
-    "benchmark": "TSMOM_NO_BAND_CONTROL_SAME_ENGINE"
+    "benchmark": "TSMOM_NO_BAND_CONTROL_SAME_ENGINE",
+    "benchmarks_and_controls": ["flat_cash", "permanent_long_btc", "permanent_long_eth", "long_only_portfolio", "no_band_signal", "negative_control"]
   },
   "causality": {
     "signal_rule": "only records with available_time <= decision_time",
@@ -68,6 +72,9 @@
     "research_maintenance_requirement": "0",
     "research_liquidation_rule": "isolated_equity_at_causal_mark <= 0",
     "research_liquidation_fill_scenario": "stress",
+    "free_collateral_min_equity_fraction": "0.25",
+    "liquidation_distance_min": "0.25",
+    "decimal_context_precision": 34,
     "historical_exchange_specs": false,
     "historical_exchange_rounding": false,
     "exact_exchange_specs_gate": "G7"
@@ -88,7 +95,7 @@
   "trial": {
     "budget": 1,
     "scenarios_in_same_trial": ["base", "adverse", "stress"],
-    "variants_in_same_trial": ["strategy", "benchmark"],
+    "variants_in_same_trial": ["strategy", "flat_cash", "permanent_long_btc", "permanent_long_eth", "long_only_portfolio", "no_band_signal", "negative_control"],
     "intervals_in_same_trial": ["4h", "1d"],
     "preview_or_economic_dry_run": false,
     "parameter_overrides": false,

@@ -20,6 +20,21 @@ from tests.v21_fixtures import synthetic_bars, synthetic_funding
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def validate_required_consts(instance: object, schema: dict, path: str = "$") -> None:
+    if "const" in schema:
+        if instance != schema["const"]:
+            raise AssertionError(f"{path}: const mismatch")
+    if "enum" in schema and instance not in schema["enum"]:
+        raise AssertionError(f"{path}: enum mismatch")
+    if isinstance(instance, dict):
+        missing = set(schema.get("required", ())) - set(instance)
+        if missing:
+            raise AssertionError(f"{path}: missing {sorted(missing)}")
+        for key, child in schema.get("properties", {}).items():
+            if key in instance:
+                validate_required_consts(instance[key], child, f"{path}.{key}")
+
+
 class FrozenSemanticsTests(unittest.TestCase):
     def test_candidate_is_d27_only_and_costs_exact(self):
         config = protocol.verify_candidate(ROOT)
@@ -32,6 +47,12 @@ class FrozenSemanticsTests(unittest.TestCase):
         self.assertFalse(config["costs"]["funding_stress"])
 
     def test_frozen_bundle_hashes_and_n1_are_exact(self):
+        gate = json.loads((ROOT / "docs/gates/g5/G5_STATUS.json").read_text("utf-8"))
+        if gate["status"] == (
+                "G5_V2_1_CORRECTED_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED"):
+            with self.assertRaises(ProtocolViolation):
+                protocol.verify_frozen(ROOT)
+            return
         status = protocol.verify_frozen(ROOT)
         self.assertEqual(status["frozen_sha256"],
                          "636cbcf5f75abcf7e5f5d4d35064582397a9ca986a8310f52cf898c41a238e5e")
@@ -53,10 +74,18 @@ class FrozenSemanticsTests(unittest.TestCase):
             schema = json.loads(path.read_text("utf-8"))
             self.assertEqual(schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
             self.assertEqual(schema.get("type"), "object")
+        config_schema = json.loads((ROOT / protocol.CONFIG_SCHEMA_REL).read_text("utf-8"))
+        validate_required_consts(protocol.load_config(ROOT, final=False), config_schema)
+        validate_required_consts(protocol.load_config(ROOT, final=True), config_schema)
 
     def test_float_persistence_is_forbidden(self):
         with self.assertRaises(CanonicalError):
             canonical_bytes({"metric": 0.1})
+
+    def test_decimal_canonicalization_removes_redundant_and_signed_zero(self):
+        self.assertEqual(canonical_bytes({"a": Decimal("-0.00"),
+                                          "b": Decimal("1.2300")}),
+                         b'{"a":"0","b":"1.23"}\n')
 
 
 class BenchmarkParityTests(unittest.TestCase):
@@ -65,7 +94,7 @@ class BenchmarkParityTests(unittest.TestCase):
         funding = synthetic_funding(count_4h=600)
         strategy = PortfolioEngine(variant="strategy", scenario="base", interval="4h",
                                    bars=bars, funding=funding, trial_id="p").run()
-        benchmark = PortfolioEngine(variant="benchmark", scenario="base", interval="4h",
+        benchmark = PortfolioEngine(variant="no_band_signal", scenario="base", interval="4h",
                                     bars=bars, funding=funding, trial_id="p").run()
         self.assertEqual(strategy.event_order_hash, benchmark.event_order_hash)
         self.assertEqual([item.record_id for item in strategy.funding],

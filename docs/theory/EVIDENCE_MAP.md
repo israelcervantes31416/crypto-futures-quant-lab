@@ -44,9 +44,9 @@ Los estados del ledger son `COMPLETE_ARTICLE`, `RELEVANT_CHAPTERS_COMPLETE`, `DI
 | FSB [@fsb2025thematicreview] | contexto regulatorio dirigido | PARTIAL | D-17 | due diligence | no base metodológica; revalidar antes de G7/G9 |
 | IOSCO [@iosco2023recommendations; @iosco2025thematic] | uso previsto: recomendaciones/revisión temática; contenido no atribuido | ACCESS_PENDING | D-17 | due diligence | descarga oficial y nota antes de uso |
 | Documentación Binance/OKX | specs, datos y acceso fechado | VENUE_SNAPSHOT | D-21/O-14 | data/cost/liquidation | snapshot+hash; nunca permanente |
-| Perold [@perold1988implementation] | implementation shortfall compara decisión de papel y ejecución | PARTIAL + nota | D-34/D-35; G5V21-COST-001 | `COST_AND_FUNDING_MODEL`, `g5eval/v2_1/portfolio.py` | shortfall agregado disjunto; no aporta bps ni venue exacto |
-| Dyhrberg et al. [@dyhrberg2018investible] | spreads BTC spot intradía; rango transferido solo como ancla con límites explícitos | DIRECTED_READING + nota | D-34/D-35; G5V21-COST-002 | paquete shortfall/config v2.1 | oráculos 3/6/12; MUST NOT afirmar perpetual/ETH/periodo G3 |
-| Binance market orders/public data [@binanceMarketOrders; @binancePublicData] | slippage depende de liquidez; datasets/checksums públicos y cobertura limitada | VENUE_SNAPSHOT + NOT_LEDGERED | D-34/D-35; G5V21-DATA-001 | input builder/cost boundary | no calibra shortfall/fee histórica; hash/provenance y no-double-count |
+| Perold [@perold1988implementation] | implementation shortfall compara decisión de papel y ejecución | PARTIAL + nota | D-34/D-35; G5V21-PORT-001 | `COST_AND_FUNDING_MODEL`, `g5eval/v2_1/portfolio.py` | shortfall agregado disjunto; no aporta bps ni venue exacto |
+| Dyhrberg et al. [@dyhrberg2018investible] | spreads BTC spot intradía; rango transferido solo como ancla con límites explícitos | DIRECTED_READING + nota | D-34/D-35; G5V21-FUND-001 | paquete shortfall/config v2.1 | oráculos 3/6/12; MUST NOT afirmar perpetual/ETH/periodo G3 |
+| Binance market orders/public data [@binanceMarketOrders; @binancePublicData] | slippage depende de liquidez; datasets/checksums públicos y cobertura limitada | VENUE_SNAPSHOT + NOT_LEDGERED | D-34/D-35; G5V21-PART-001 | input builder/cost boundary | no calibra shortfall/fee histórica; hash/provenance y no-double-count |
 
 ## Implementabilidad
 

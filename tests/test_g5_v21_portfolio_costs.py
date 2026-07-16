@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import unittest
-from decimal import Decimal
+from decimal import Decimal, getcontext
 
 from g5eval.errors import ProtocolViolation
-from g5eval.v2_1.engine import PortfolioEngine
+from g5eval.v2_1.engine import Bar, PortfolioEngine
 from g5eval.v2_1.portfolio import PortfolioLedger
 
 from tests.v21_fixtures import synthetic_bars, synthetic_funding
@@ -61,6 +61,69 @@ class IndependentCostAccountingOracles(unittest.TestCase):
                        decision_time=10, fill_time=21, scenario="base", kind="OPEN")
         self.assertFalse(ledger.liquidation_breached("BTCUSDT", Decimal("60")))
         self.assertTrue(ledger.liquidation_breached("BTCUSDT", Decimal("49")))
+
+    def test_decimal_context_is_independent_of_process_precision(self):
+        original = getcontext().prec
+        try:
+            getcontext().prec = 7
+            low = PortfolioLedger("low")
+            low.execute(symbol="BTCUSDT", signed_delta=Decimal("0.123456789"),
+                        reference_price=Decimal("12345.678901"),
+                        reference_event_time=20, decision_time=10,
+                        fill_time=21, scenario="base", kind="OPEN")
+            getcontext().prec = 50
+            high = PortfolioLedger("high")
+            high.execute(symbol="BTCUSDT", signed_delta=Decimal("0.123456789"),
+                         reference_price=Decimal("12345.678901"),
+                         reference_event_time=20, decision_time=10,
+                         fill_time=21, scenario="base", kind="OPEN")
+            self.assertEqual(low.fees, high.fees)
+            self.assertEqual(low.positions["BTCUSDT"].average_entry,
+                             high.positions["BTCUSDT"].average_entry)
+        finally:
+            getcontext().prec = original
+
+    def test_short_fill_is_reduced_to_hard_post_fill_gross_cap(self):
+        engine = PortfolioEngine(variant="strategy", scenario="base",
+                                 interval="4h", bars=(), funding=(), trial_id="risk")
+        engine.marks = {"BTCUSDT": Decimal("101"), "ETHUSDT": Decimal("100")}
+        requested = Decimal("-10000") / Decimal("101")
+        allowed = engine._risk_reduced_delta(
+            "BTCUSDT", requested, Decimal("99"), decision_time=10,
+            reference_event_time=20, fill_time=21)
+        engine.ledger.execute(
+            symbol="BTCUSDT", signed_delta=allowed, reference_price=Decimal("99"),
+            reference_event_time=20, decision_time=10, fill_time=21,
+            scenario="base", kind="OPEN")
+        snapshot = engine.ledger.snapshot(21, engine.marks)
+        self.assertLessEqual(snapshot.gross_multiple, Decimal(1))
+
+    def test_fill_that_would_be_immediately_liquidatable_is_vetoed(self):
+        engine = PortfolioEngine(variant="strategy", scenario="base",
+                                 interval="4h", bars=(), funding=(), trial_id="risk")
+        engine.marks = {"BTCUSDT": Decimal("100"), "ETHUSDT": Decimal("100")}
+        allowed = engine._risk_reduced_delta(
+            "BTCUSDT", Decimal("1"), Decimal("300"), decision_time=10,
+            reference_event_time=20, fill_time=21)
+        self.assertEqual(allowed, Decimal(0))
+
+    def test_liquidation_fill_waits_for_event_after_mark_availability(self):
+        engine = PortfolioEngine(variant="strategy", scenario="base",
+                                 interval="4h", bars=(), funding=(), trial_id="liq")
+        engine.marks = {"BTCUSDT": Decimal("40"), "ETHUSDT": Decimal("100")}
+        engine.ledger.execute(symbol="BTCUSDT", signed_delta=Decimal("1"),
+                              reference_price=Decimal("100"), reference_event_time=5,
+                              decision_time=1, fill_time=6, scenario="base", kind="OPEN")
+        engine.liquidation_pending["BTCUSDT"] = 30
+        early = Bar("BTCUSDT", "4h", 25, 26, Decimal("40"), Decimal("1"),
+                    "early", "development")
+        engine._fill_pending(early)
+        self.assertEqual(engine.ledger.positions["BTCUSDT"].quantity, Decimal(1))
+        late = Bar("BTCUSDT", "4h", 40, 41, Decimal("40"), Decimal("1"),
+                   "late", "development")
+        engine._fill_pending(late)
+        self.assertEqual(engine.ledger.positions["BTCUSDT"].quantity, Decimal(0))
+        self.assertEqual(engine.ledger.fills[-1].scenario, "stress")
 
 
 class EventDrivenFundingOracles(unittest.TestCase):

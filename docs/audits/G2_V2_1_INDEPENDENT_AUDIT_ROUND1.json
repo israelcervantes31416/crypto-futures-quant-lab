@@ -1,0 +1,21 @@
+{
+  "schema_version": "g2.v2_1_independent_audit_round.v1",
+  "round": 1,
+  "audited_commit": "3b9b092492787bd6fd521ffd6c9fff1255ec0b65",
+  "verdict": "FAIL",
+  "fresh_read_only_contexts": 4,
+  "reported_finding_counts_before_deduplication": {
+    "BLOCKER": 12,
+    "MATERIAL": 12,
+    "MINOR": 3,
+    "NOTE": 7
+  },
+  "selection_trial_reserved": false,
+  "selection_trial_executed": false,
+  "selection_trial_budget_remaining": 1,
+  "results_present": false,
+  "validation_open": false,
+  "test_final_locked": true,
+  "g6_authorized": false,
+  "disposition": "CORRECT_AND_REFREEZE_THEN_REPEAT_FRESH_INDEPENDENT_AUDIT"
+}

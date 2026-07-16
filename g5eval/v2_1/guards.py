@@ -10,7 +10,7 @@ from g5eval.errors import GateBlockedG5, ProtocolViolation
 
 from . import protocol
 from .canonical import logical_hash, sha256_file
-from .data_access import verify_input_bundle
+from .data_access import PartitionAccessPolicy
 
 PRETRIAL_REL = "docs/gates/g5/pretrial_v2_1/G5_V2_1_PRETRIAL_FREEZE.json"
 AUTHORIZATION_REL = "docs/gates/g5/authorizations/G5_V2_1_TRIAL_AUTHORIZATION_2026-07-16.json"
@@ -22,6 +22,9 @@ EXECUTION_CONTROL_PLANE_EXACT = frozenset({
     "docs/core/CURRENT_STATE.md",
     "docs/gates/g5/G5_STATUS.json",
     "docs/gates/g5/README.md",
+    "docs/audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.md",
+    "docs/audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.json",
+    protocol.FROZEN_STATUS_REL,
     AUTHORIZATION_REL,
 })
 EXECUTION_CONTROL_PLANE_PREFIXES = ("docs/gates/g5/pretrial_v2_1/",)
@@ -99,7 +102,7 @@ class TrialReadinessVerifier:
             raise GateBlockedG5(f"missing readiness artifact: {rel}")
         return json.loads(path.read_text("utf-8"))
 
-    def verify(self) -> ReadinessAttestation:
+    def verify(self, *, allow_reserved_runtime: bool = False) -> ReadinessAttestation:
         protocol.verify_frozen(self.root)
         config = protocol.load_config(self.root, final=True)
         protocol.verify_semantics(config, final=True, root=self.root)
@@ -143,9 +146,22 @@ class TrialReadinessVerifier:
             if expected.get(key) != value:
                 raise GateBlockedG5(f"pretrial hash mismatch: {key}")
         source_commit = pretrial["source_commit"]
+        source_tree = commit_tree_hash(self.root, source_commit)
         if commit_tree_hash(self.root, source_commit) != pretrial["source_tree_sha256"]:
             raise GateBlockedG5("source commit tree mismatch")
-        if git_output(self.root, "status", "--porcelain"):
+        if (audit.get("audited_commit") != source_commit or
+                audit.get("audited_tree_sha256") != source_tree or
+                audit.get("frozen_v2_1_sha256") != frozen_hash or
+                audit.get("final_config_v2_1_sha256") != config_hash or
+                audit.get("ratification_v2_1_sha256") != ratification_hash):
+            raise GateBlockedG5("audit is not bound to the executable source/freeze")
+        dirty = [line[3:].replace("\\", "/")
+                 for line in git_output(self.root, "status", "--porcelain").splitlines()]
+        runtime_allowed = {
+            "docs/gates/g5/runtime_v2_1/trial_registry.jsonl",
+            "docs/gates/g5/runtime_v2_1/state_transitions.jsonl",
+        } if allow_reserved_runtime else set()
+        if any(path not in runtime_allowed for path in dirty):
             raise GateBlockedG5("working tree is not clean")
         execution_commit = git_output(self.root, "rev-parse", "HEAD")
         if git_output(self.root, "merge-base", "--is-ancestor", source_commit,
@@ -158,8 +174,7 @@ class TrialReadinessVerifier:
         input_rel = pretrial["input_manifest_path"]
         input_manifest_path = self.root / input_rel
         manifest = json.loads(input_manifest_path.read_text("ascii"))
-        input_root = input_manifest_path.parent
-        policy_hash = verify_input_bundle(input_root, manifest)
+        policy_hash = PartitionAccessPolicy(manifest).policy_hash
         if sha256_file(input_manifest_path) != pretrial["hashes"]["input_manifest_sha256"]:
             raise GateBlockedG5("input manifest byte hash mismatch")
         if policy_hash != pretrial["hashes"]["partition_access_policy_sha256"]:

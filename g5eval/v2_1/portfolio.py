@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from decimal import Decimal, localcontext
+from decimal import Decimal
+from functools import wraps
+from copy import deepcopy
 
 from g5eval.errors import ProtocolViolation
 
@@ -12,6 +14,14 @@ from .canonical import logical_hash
 
 class MissingCausalPrice(ProtocolViolation):
     pass
+
+
+def frozen_decimal(method):
+    @wraps(method)
+    def wrapped(*args, **kwargs):
+        with protocol.decimal_scope():
+            return method(*args, **kwargs)
+    return wrapped
 
 
 @dataclass(frozen=True)
@@ -83,9 +93,14 @@ class PortfolioLedger:
         self._funding_ids: set[str] = set()
 
     @property
+    @frozen_decimal
     def wallet_balance(self) -> Decimal:
         return self.initial_wallet + self.realized_pnl - self.fees + self.funding
 
+    def clone(self) -> "PortfolioLedger":
+        return deepcopy(self)
+
+    @frozen_decimal
     def _apply_position_delta(self, symbol: str, signed_delta: Decimal,
                               fill_price: Decimal) -> tuple[Decimal, Decimal, Decimal]:
         before = self.positions[symbol]
@@ -111,6 +126,7 @@ class PortfolioLedger:
         self.positions[symbol] = Position(symbol, after_qty, average)
         return old, after_qty, realized
 
+    @frozen_decimal
     def execute(self, *, symbol: str, signed_delta: Decimal,
                 reference_price: Decimal, reference_event_time: int,
                 decision_time: int, fill_time: int, scenario: str, kind: str,
@@ -155,6 +171,7 @@ class PortfolioLedger:
         self.fills.append(record)
         return record
 
+    @frozen_decimal
     def settle_funding(self, *, record_id: str, symbol: str, event_time: int,
                        rate: Decimal, mark_price: Decimal | None) -> FundingRecord:
         if record_id in self._funding_ids:
@@ -172,6 +189,7 @@ class PortfolioLedger:
         self._funding_ids.add(record_id)
         return result
 
+    @frozen_decimal
     def unrealized(self, marks: dict[str, Decimal]) -> Decimal:
         total = Decimal(0)
         for symbol, position in self.positions.items():
@@ -183,6 +201,7 @@ class PortfolioLedger:
             total += position.quantity * (mark - position.average_entry)
         return total
 
+    @frozen_decimal
     def snapshot(self, timestamp: int, marks: dict[str, Decimal],
                  *, require_all_marks: bool = True) -> EquitySnapshot:
         if require_all_marks and any(symbol not in marks for symbol in protocol.SYMBOLS):
@@ -193,9 +212,9 @@ class PortfolioLedger:
         gross = sum((abs(position.quantity) * marks[position.symbol]
                      for position in self.positions.values()
                      if position.quantity != 0), Decimal(0))
-        multiple = Decimal(0) if gross == 0 else gross / equity
         if equity <= 0:
             raise ProtocolViolation("portfolio equity is non-positive")
+        multiple = Decimal(0) if gross == 0 else gross / equity
         # Two independent forms of the accounting identity.
         decomposition = ((self.initial_wallet + self.realized_pnl
                           - self.fees + self.funding) + unrealized)
@@ -206,6 +225,7 @@ class PortfolioLedger:
                               self.fees, self.funding, equity, gross, multiple,
                               dict(marks))
 
+    @frozen_decimal
     def isolated_equity(self, symbol: str, mark: Decimal) -> Decimal:
         position = self.positions[symbol]
         if position.quantity == 0:
@@ -216,6 +236,23 @@ class PortfolioLedger:
     def liquidation_breached(self, symbol: str, mark: Decimal) -> bool:
         position = self.positions[symbol]
         return position.quantity != 0 and self.isolated_equity(symbol, mark) <= 0
+
+    @frozen_decimal
+    def initial_margin_total(self) -> Decimal:
+        return sum((abs(position.quantity) * position.average_entry /
+                    protocol.MARGIN_LEVERAGE
+                    for position in self.positions.values()), Decimal(0))
+
+    @frozen_decimal
+    def liquidation_distance(self, symbol: str, mark: Decimal) -> Decimal | None:
+        position = self.positions[symbol]
+        mark = Decimal(mark)
+        if position.quantity == 0:
+            return None
+        liquidation = (position.average_entry / Decimal(2)
+                       if position.quantity > 0
+                       else position.average_entry * Decimal("1.5"))
+        return abs(mark - liquidation) / mark
 
     def logical_hash(self) -> str:
         return logical_hash({
