@@ -69,6 +69,18 @@ Escaneos MUST rechazar secretos, endpoints live, adapters de órdenes, `LiveOrde
 | G3 | schemas, UTC, calidad, checksums, lineage, universo y golden data PASS; sin trading |
 | G4 | todas SA/DATA/BT/CF/RP aplicables PASS; auditoría adversarial; cero evaluación económica |
 | G5 | verifica que el protocolo ratificado y congelado en G2 gobierna la evaluación; no crea ni modifica la preinscripción; TrialRegistry completo, baselines/costos y reporte positivo/negativo/inconcluso; cambio exige versión/ADR y clasificación material |
+
+### G5 v2.1 — requisitos D-35
+
+`G5V21-OBJ/PRICE/CAUSAL/PART/FUND/REG/RUN/PORT/STATE/HASH/TRACE/TEST-001`
+se verifican con fixtures exclusivamente sintéticos en
+`tests/test_g5_v21_*.py`. Oráculos obligatorios: invariancia de prefijo ante
+mutación futura, reference event estrictamente posterior, sentinel físico de
+validation/test, funding sin intents y duplicate, contabilidad BTC+ETH
+independiente, Decimal sin float persistido, benchmark bajo mismo event stream,
+READY/segunda reserva/segunda ejecución, source/config/hash corruptos, writer
+no-overwrite y state jumps. El mapa exacto machine-readable vive en
+`configs/g5/v2.1/g5_v2_1_requirement_test_map.json`.
 | G6 | métodos condicionados verifican supuestos; log de única apertura; sensibilidad/multiplicidad |
 | G7 | contract/parity/fault/reconciliation testnet; diferencias documentadas |
 

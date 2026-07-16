@@ -161,6 +161,25 @@ EXPECTED_PYTHON_FILES = {
     "g5eval/v2/preflight.py",
     "g5eval/v2/cli.py",
     "tests/test_g5_v2_candidate.py",
+    # G5 v2.1 (mandato USER/D-35 2026-07-16): candidato causal ejecutable,
+    # todavía sin reserva ni acceso económico hasta freeze/auditoría/pretrial.
+    "g5eval/v2_1/__init__.py",
+    "g5eval/v2_1/canonical.py",
+    "g5eval/v2_1/protocol.py",
+    "g5eval/v2_1/data_access.py",
+    "g5eval/v2_1/portfolio.py",
+    "g5eval/v2_1/engine.py",
+    "g5eval/v2_1/state_machine.py",
+    "g5eval/v2_1/guards.py",
+    "g5eval/v2_1/registry.py",
+    "g5eval/v2_1/result_writer.py",
+    "g5eval/v2_1/runner.py",
+    "g5eval/v2_1/cli.py",
+    "tests/v21_fixtures.py",
+    "tests/test_g5_v21_causality_partitions.py",
+    "tests/test_g5_v21_portfolio_costs.py",
+    "tests/test_g5_v21_exact_once_artifacts.py",
+    "tests/test_g5_v21_protocol_guards.py",
 }
 
 # Hosts públicos read-only autorizados por G3 SOLO dentro de g3data/ y sus tests.
@@ -491,20 +510,24 @@ def validate_canonical_manifest(manifest: object, root: Path = ROOT) -> list[str
                 "ACTIVE_AUDIT_RECORD", "HUMAN_RATIFICATION_RECORD",
                 "HUMAN_AUTHORIZED_TECHNICAL_FREEZE_RECORD",
                 "ACTIVE_FROZEN_STATUS", "ACTIVE_LINEAGE_RECORD",
-                "ACTIVE_VALIDATION_RECORD"}:
+                "ACTIVE_VALIDATION_RECORD", "HUMAN_RATIFIED_CANDIDATE",
+                "ACTIVE_TRACEABILITY_RECORD", "ACTIVE_REMEDIATION_RECORD"}:
             errors.append(f"{label} has unsupported status")
         scoped_status_prefixes = {
             "HUMAN_TRANSITION_AUTHORIZATION_RECORD": "docs/gates/g5/authorizations/",
             "ACTIVE_CLOSURE_RECORD": "docs/gates/g5/v1/",
             "ACTIVE_CLOSURE_STATUS": "docs/gates/g5/v1/",
-            "DRAFT_CANDIDATE": "docs/gates/g2/candidates/v2/",
-            "ACTIVE_CANDIDATE_STATUS": "docs/gates/g2/candidates/v2/",
-            "CANDIDATE_PACKET": "docs/gates/g2/candidates/v2/",
+            "DRAFT_CANDIDATE": "docs/gates/g2/candidates/v2",
+            "HUMAN_RATIFIED_CANDIDATE": "docs/gates/g2/candidates/v2.1/",
+            "ACTIVE_CANDIDATE_STATUS": "docs/gates/g2/candidates/v2",
+            "CANDIDATE_PACKET": "docs/gates/g2/candidates/v2",
             "ACTIVE_AUDIT_RECORD": "docs/audits/",
             "HUMAN_RATIFICATION_RECORD": "docs/gates/g2/ratifications/",
             "HUMAN_AUTHORIZED_TECHNICAL_FREEZE_RECORD": "docs/gates/g2/freezes/",
             "ACTIVE_FROZEN_STATUS": "docs/gates/g2/frozen/",
-            "ACTIVE_LINEAGE_RECORD": "docs/gates/g2/candidates/v2/",
+            "ACTIVE_LINEAGE_RECORD": "docs/gates/g2/candidates/v2",
+            "ACTIVE_TRACEABILITY_RECORD": "docs/gates/g2/candidates/v2.1/",
+            "ACTIVE_REMEDIATION_RECORD": "docs/gates/g2/candidates/v2.1/",
             "ACTIVE_VALIDATION_RECORD": "docs/audits/",
         }
         if record_status in scoped_status_prefixes and not str(path).startswith(
@@ -1206,7 +1229,7 @@ def check_structure_and_decisions(results: Results, tracked: set[str]) -> tuple[
         "Consecuencias", "Riesgos", "Condición de reversión", "Impacto arquitectónico",
         "Pruebas necesarias", "Ratificación requerida",
     ]
-    results.check(len(blocks) == 34, f"expected 34 ADR, found {len(blocks)}")
+    results.check(len(blocks) == 35, f"expected 35 ADR, found {len(blocks)}")
     for block in blocks:
         match = re.search(r"D-\d+", block)
         decision = match.group(0) if match else "unknown ADR"
@@ -1838,6 +1861,7 @@ G5_ALLOWED_STATUSES = {
     "G5_V2_CANDIDATE_PENDING_HUMAN_RATIFICATION_G6_BLOCKED",
     "G5_V2_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT_G6_BLOCKED",
     "G5_V2_FROZEN_INDEPENDENT_AUDIT_FAILED_N1_INTACT_G6_BLOCKED",
+    "G5_V2_1_HUMAN_RATIFIED_IMPLEMENTED_PENDING_FREEZE_AUDIT_N1_INTACT_G6_BLOCKED",
 }
 G5_SURFACE_DOCS = (
     "docs/gates/g5/README.md",
@@ -1994,6 +2018,23 @@ def check_g5_gate(results: Results, tracked: set[str]) -> None:
         results.check(audit_rel in tracked and (ROOT / audit_rel).is_file()
                       and audit_json_rel in tracked and (ROOT / audit_json_rel).is_file(),
                       "G5 failed audit must bind tracked Markdown and JSON records")
+    if status.get("status") == "G5_V2_1_HUMAN_RATIFIED_IMPLEMENTED_PENDING_FREEZE_AUDIT_N1_INTACT_G6_BLOCKED":
+        for flag, expected in (
+                ("v2_1_candidate", True), ("v2_1_human_ratified", True),
+                ("v2_1_implemented", True), ("v2_1_frozen", False),
+                ("v2_1_independent_audit_passed", False),
+                ("v2_1_pretrial_frozen", False),
+                ("v2_1_trial_authorized", False),
+                ("v2_1_selection_trial_reserved", False),
+                ("v2_1_selection_trial_executed", False),
+                ("v2_1_selection_trial_budget_remaining", 1)):
+            results.check(status.get(flag) == expected,
+                          f"G5 v2.1 pre-freeze invariant: {flag} must be {expected}")
+        results.check(status.get("selection_trial_reserved") is False
+                      and status.get("selection_trial_executed") is False
+                      and status.get("selection_trial_budget_remaining") == 1
+                      and status.get("results_present") is False,
+                      "G5 v2.1 pre-freeze must preserve N=1 and contain no results")
     if status.get("status") in {"G5_SELECTION_TRIAL_CONSUMED_PENDING_AUDIT",
                                 "G5_READY_FOR_FINAL_AUDIT_G6_BLOCKED"}:
         results.check(status.get("selection_trial_reserved") is True

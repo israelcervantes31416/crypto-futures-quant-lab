@@ -35,6 +35,8 @@
 | tsay2010analysis | P0 | ACCESS_PENDING | metadatos/índice; `notes/tsay2010analysis.md` |
 | lopezdeprado2018advances | P0 | ACCESS_PENDING | metadatos/índice; `notes/lopezdeprado2018advances.md` |
 | politis1994stationary | P0 | ACCESS_PENDING | metadatos; `notes/politis1994stationary.md` |
+| perold1988implementation | P1 | PARTIAL | definición y marco paper-versus-reality; `notes/manual/perold1988implementation.md` |
+| dyhrberg2018investible | P1 | DIRECTED_READING | diseño y rangos de quoted/effective spread relevantes; `notes/manual/dyhrberg2018investible.md` |
 
 ## 2. Texto local procesado sin nota completa
 

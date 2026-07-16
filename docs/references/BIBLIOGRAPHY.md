@@ -423,6 +423,28 @@ Incorporadas el 2026-07-12 tras la ratificación de la clase de activo (D-15); m
 
 Los libros que lleguen de grupos/videos NO se aceptan por recomendación: se depositan en `bibliografia/user_provided/inbox/` y se auditan según su README (edición/ISBN/autor/editorial, sesgos comerciales, contenido original vs fuentes académicas, prioridad, conservar/rechazar). Solo tras esa auditoría entran aquí, al BibTeX y al manifest.
 
+## H.1. Ejecución e implementation shortfall de D-34/D-35
+
+### Perold — implementation shortfall [@perold1988implementation]
+
+- **Referencia verificada:** André F. Perold, *Journal of Portfolio Management* 14(3), 1988, 4–9; DOI `10.3905/jpm.1988.409150`.
+- **Cobertura:** PARTIAL dirigida a la definición paper-versus-reality; nota `bibliografia/notes/manual/perold1988implementation.md`.
+- **Uso:** marco conceptual para medir la distancia adversa entre decisión causal y ejecución; no fija bps, venue ni distribución.
+- **Límite:** no es cripto/perpetual ni autoriza sumar spread/slippage/impacto por duplicado.
+
+### Dyhrberg, Foley y Svec — liquidez BTC [@dyhrberg2018investible]
+
+- **Referencia verificada:** *Economics Letters* 171, 2018, 140–143; DOI `10.1016/j.econlet.2018.07.032`.
+- **Cobertura:** DIRECTED_READING de diseño y magnitudes spread reportadas; nota `bibliografia/notes/manual/dyhrberg2018investible.md`.
+- **Uso:** ancla pre-data de dos lados que D-34 transforma explícitamente en política one-way 3/6/12 bps.
+- **Límite material:** tres exchanges estadounidenses de BTC spot/intradía; no Binance USD-M, ETH, perpetual, periodo G3 ni calibración p50/p90/worst. Por ello la escalera es supuesto de investigación, no reconstrucción histórica.
+
+### Binance — market orders y public data [@binanceMarketOrders; @binancePublicData]
+
+- **Estado:** VENUE_SNAPSHOT/documentación oficial mutable consultada el 2026-07-16.
+- **Uso:** market orders sustenta que el fill depende de liquidez/slippage; public-data sustenta disponibilidad de trades/aggTrades/checksums y la limitación de cobertura L1 histórica observada en G3/G5.
+- **Límite:** mecanismo/provenance, nunca magnitud exacta de shortfall, fee histórica ni desempeño.
+
 ## H-bis. Fuentes rechazadas o no aptas como fundamento
 
 | Fuente/categoría heredada | Estado | Motivo y acción |

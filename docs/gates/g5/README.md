@@ -1,8 +1,8 @@
-# G5 — cierre v1 y preinscripción v2 frozen
+# G5 — v2.1 ratificada, implementada y pendiente de freeze/auditoría
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** superficie documental del gate G5 (índice, reproducción y estado)
-**Autoridad:** actos USER de G5/transición/ratificación; frozen G2 v1/v2 y D-23…D-34
+**Autoridad:** actos USER de G5/transición/ratificación; frozen G2 v1/v2.0 y D-23…D-35
 **Sustituye:** ninguno (superficie nueva del gate)
 **Última revisión:** 2026-07-16
 **No contiene:** resultados de mercado, cierre de G5 ni autorización de G6
@@ -10,12 +10,14 @@
 ## Estado vinculante
 
 [`G5_STATUS.json`](G5_STATUS.json):
-**`G5_V2_FROZEN_INDEPENDENT_AUDIT_FAILED_N1_INTACT_G6_BLOCKED`**. V1 quedó
+**`G5_V2_1_HUMAN_RATIFIED_IMPLEMENTED_PENDING_FREEZE_AUDIT_N1_INTACT_G6_BLOCKED`**. V1 quedó
 `G5_V1_CLOSED_AS_NOT_EXECUTABLE_N1_UNCONSUMED`: 0/45 bloques evaluables, sin
 reserva/ejecución, resultado o clasificación. V2 conserva la estrategia y
 usa research continuous, fee 0.0005 y shortfall ratificado 3/6/12 bps. V2.0
 está frozen, pero la auditoría independiente terminó FAIL por 8 BLOCKER y 4
-MATERIAL. No hubo integración, reserva ni ejecución. **N=1 permanece intacto.**
+MATERIAL. D-35/v2.1 corrigen esos hallazgos en rutas nuevas y ya tienen
+implementación/oráculos sintéticos, pero aún no freeze ni auditoría
+independiente. No hubo integración, reserva ni ejecución. **N=1 permanece intacto.**
 
 ## Índice de la superficie G5
 
@@ -36,8 +38,10 @@ MATERIAL. No hubo integración, reserva ni ejecución. **N=1 permanece intacto.*
 | [`../g2/frozen/G2_PREREGISTRATION_v2.0_STATUS.json`](../g2/frozen/G2_PREREGISTRATION_v2.0_STATUS.json) | estado/hash/config final machine-readable |
 | [`../../audits/G2_V2_FREEZE_VALIDATION_REPORT.md`](../../audits/G2_V2_FREEZE_VALIDATION_REPORT.md) | validación interna post-freeze; no independiente |
 | [`../../audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md`](../../audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md) | dictamen independiente FAIL; N=1 intacto |
+| [`../g2/candidates/v2.1/G2_PREREGISTRATION_v2.1.md`](../g2/candidates/v2.1/G2_PREREGISTRATION_v2.1.md) | protocolo v2.1 causal ratificado pendiente de freeze |
+| [`../g2/ratifications/G2_V2_1_RATIFICATION.md`](../g2/ratifications/G2_V2_1_RATIFICATION.md) | autoridad USER D-35 y workflow condicionado |
 | [`pretrial/G5_SPLIT_MANIFEST.json`](pretrial/G5_SPLIT_MANIFEST.json) | manifest del split (sin precios) |
-| Código | `g5eval/` (v1 read-only), `g5eval/v2/` (frozen/guards), `configs/g5/v2/`, `schemas/g5/`, `tests/test_g5_v2_candidate.py` |
+| Código | `g5eval/` (v1), `g5eval/v2/` (v2.0), `g5eval/v2_1/`, configs/schemas/tests v2.1 |
 
 ## Reproducción
 
@@ -55,6 +59,9 @@ python -m g5eval.v2.cli verify-frozen-hash
 python -m g5eval.v2.cli verify-ratification-guard
 python -m g5eval.v2.cli self-check
 
+# V2.1 pre-freeze: solo config y oráculos sintéticos; no input económico
+python -m unittest tests.test_g5_v21_causality_partitions tests.test_g5_v21_portfolio_costs tests.test_g5_v21_exact_once_artifacts tests.test_g5_v21_protocol_guards
+
 # Split manifest real (solo timestamps; idempotente)
 python -m g5eval.cli build-split-manifest
 python -m g5eval.cli show-locked-partitions
@@ -66,9 +73,11 @@ python -m g5eval.cli verify-g4
 python -m g5eval.cli show-status
 ```
 
-No existen comandos CLI para ratificar, congelar, reservar, ejecutar, cambiar
-shortfall, abrir validation/test/G6 o conectar testnet/live. Las acciones
-prohibidas están además enumeradas en `V2CandidateGuard` y todas fallan cerrado.
+La CLI v2.1 expone una superficie fija de preparación/readiness/reserva/ejecución
+sin parámetros económicos. `reserve` deriva readiness de artefactos y en el
+estado actual falla cerrado porque aún no existen freeze/auditoría/pretrial.
+No hay comandos para cambiar shortfall, abrir validation/test/G6 o conectar
+testnet/live.
 
 ## Criterios para la auditoría independiente
 

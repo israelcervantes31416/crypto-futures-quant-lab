@@ -13,7 +13,7 @@ Laboratorio reproducible de investigación cuantitativa sobre futuros cripto en 
 | G2 | `G2_CLOSED_G3_AUTHORIZED`; CERRADO, RATIFICADO Y CONGELADO en v1.0 |
 | G3 | `G3_CLOSED_G4_BLOCKED`; CERRADO tras auditoría final y acto USER |
 | G4 | `G4_CLOSED_G5_BLOCKED`; CERRADO tras implementación sintética, auditoría final y acto USER |
-| G5 | `G5_V2_FROZEN_INDEPENDENT_AUDIT_FAILED_N1_INTACT_G6_BLOCKED`; v2.0 frozen falló auditoría independiente; N=1 intacto, trial/G6 bloqueados |
+| G5 | `G5_V2_1_HUMAN_RATIFIED_IMPLEMENTED_PENDING_FREEZE_AUDIT_N1_INTACT_G6_BLOCKED`; v2.1 ratificada/implementada, aún sin freeze/audit; N=1 intacto |
 | G6–G8 | BLOQUEADOS o pendientes según roadmap; G6 no autorizado |
 | G9/G10 | BLOQUEADOS; requieren mandato humano nuevo |
 
@@ -28,11 +28,11 @@ Fuente única del estado: `docs/core/CURRENT_STATE.md` y los estados JSON de `do
 - D-23…D-30: TSMOM 90/30, BTCUSDT+ETHUSDT point-in-time, benchmarks/control, objetivo/bootstrap/clasificación, 60/20/20/test bloqueado, un trial y costos point-in-time ratificados.
 - D-31…D-33: capital simulado/unidades, límites y margen, drawdown y máquina de fallos/rearme G4.
 - D-17: jurisdicción México. D-18: ≤1,000 MXN/mes, libros aparte. D-19: ~40 h/sem y producción condicionada.
-- D-20…D-30 MUST NOT cambiar sin ADR humano nuevo; el validador protege D-20/D-21/D-22 contra `g1-ratified`.
+- D-20…D-35 MUST NOT cambiar sin ADR humano nuevo; el validador protege D-20/D-21/D-22 contra `g1-ratified`.
 
 ## Prohibiciones
 
-MUST NOT: dinero real; live trading; endpoints/adapters de órdenes; testnet antes de G7; credenciales/secretos; datos reales como input económico mientras falten auditoría independiente y autorización separada del trial; TSMOM/`r90`, señales/resultados de mercado; reservar o consumir N=1; optimización/modelos entrenados; abrir validation o test final/G6; resolver O-xx sin acto USER; alterar D-23…D-34; modificar o reemplazar los frozen/manifests G2 v1/v2; presentar fee/shortfall/specs como reconstrucción histórica exacta; autorizar gates sin acto humano; versionar binarios privados; tocar `_*/`; force-push o merge automático.
+MUST NOT: dinero real; live trading; endpoints/adapters de órdenes; testnet antes de G7; credenciales/secretos; datos reales como input económico antes de freeze+auditoría+pretrial/autorización v2.1; reservar o consumir N=1 prematuramente; optimización/modelos entrenados; abrir validation o test final/G6; resolver O-xx sin acto USER; alterar D-23…D-35; modificar o reemplazar frozen/manifests G2 v1/v2.0; presentar fee/shortfall/specs como reconstrucción histórica exacta; autorizar gates sin acto humano; versionar binarios privados; tocar `_*/`; force-push o merge automático.
 
 ## Mapa mínimo
 
@@ -83,4 +83,7 @@ Canon/manifest/enlaces actualizados; requisito enlazado a decisión/evidencia/pr
 
 ## Siguiente acción autorizada
 
-La auditoría independiente v2.0 cerró FAIL con BLOCKER científicos y técnicos. No integrar PR6/7/8, crear pretrial freeze, reservar N=1 ni ejecutar trial. Cualquier continuación exige versión de protocolo nueva gobernada por USER, freeze nuevo y auditoría independiente nueva; no abrir validation/test/G6.
+D-35/v2.1 ya están ratificadas e implementadas sin resultados. Solo procede el
+freeze técnico v2.1 seguido de auditoría independiente fresh/read-only. No
+integrar, crear pretrial freeze, reservar N=1 ni ejecutar trial antes del PASS;
+no abrir validation/test/G6.

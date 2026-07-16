@@ -1,0 +1,157 @@
+"""Non-forgeable, artifact-derived trial readiness verification."""
+from __future__ import annotations
+
+import json
+import subprocess
+from dataclasses import dataclass
+from pathlib import Path
+
+from g5eval.errors import GateBlockedG5, ProtocolViolation
+
+from . import protocol
+from .canonical import logical_hash, sha256_file
+from .data_access import verify_input_bundle
+
+PRETRIAL_REL = "docs/gates/g5/pretrial_v2_1/G5_V2_1_PRETRIAL_FREEZE.json"
+AUTHORIZATION_REL = "docs/gates/g5/authorizations/G5_V2_1_TRIAL_AUTHORIZATION_2026-07-16.json"
+VALIDATION_REL = "docs/gates/g5/pretrial_v2_1/G5_V2_1_PRETRIAL_VALIDATION_REPORT.json"
+
+
+def git_output(root: Path, *args: str) -> str:
+    result = subprocess.run(["git", *args], cwd=root, check=True,
+                            capture_output=True, text=True, encoding="utf-8")
+    return result.stdout.strip()
+
+
+def commit_tree_hash(root: Path, commit: str) -> str:
+    listing = subprocess.run(["git", "ls-tree", "-rz", "--full-tree", commit],
+                             cwd=root, check=True, capture_output=True).stdout
+    records: list[tuple[str, str]] = []
+    for raw in listing.split(b"\x00"):
+        if not raw:
+            continue
+        metadata, name = raw.split(b"\t", 1)
+        parts = metadata.decode("ascii").split()
+        if parts[1] == "blob":
+            records.append((name.decode("utf-8"), parts[2]))
+    return logical_hash(records)
+
+
+@dataclass(frozen=True)
+class ReadinessAttestation:
+    trial_id: str
+    execution_commit: str
+    source_commit: str
+    source_tree_sha256: str
+    frozen_sha256: str
+    final_config_sha256: str
+    ratification_sha256: str
+    independent_audit_sha256: str
+    pretrial_freeze_sha256: str
+    trial_authorization_sha256: str
+    input_manifest_sha256: str
+    partition_policy_sha256: str
+    validation_report_sha256: str
+
+    @property
+    def attestation_hash(self) -> str:
+        return logical_hash(self.__dict__)
+
+
+class TrialReadinessVerifier:
+    """Constructs readiness exclusively from current files and Git state."""
+
+    def __init__(self, root: Path = protocol.ROOT) -> None:
+        self.root = root
+
+    def _json(self, rel: str) -> dict:
+        path = self.root / rel
+        if not path.is_file():
+            raise GateBlockedG5(f"missing readiness artifact: {rel}")
+        return json.loads(path.read_text("utf-8"))
+
+    def verify(self) -> ReadinessAttestation:
+        protocol.verify_protected_lineage(self.root)
+        config = protocol.load_config(self.root, final=True)
+        protocol.verify_semantics(config, final=True)
+        status = self._json(protocol.FROZEN_STATUS_REL)
+        audit = self._json(protocol.AUDIT_REL)
+        ratification = self._json(protocol.RATIFICATION_REL)
+        pretrial = self._json(PRETRIAL_REL)
+        authorization = self._json(AUTHORIZATION_REL)
+        validation = self._json(VALIDATION_REL)
+        if status.get("independent_audit_passed") is not True:
+            raise GateBlockedG5("v2.1 independent audit has not passed")
+        counts = audit.get("finding_counts", {})
+        if audit.get("verdict") != "PASS" or counts.get("BLOCKER") != 0 or counts.get("MATERIAL") != 0:
+            raise GateBlockedG5("independent audit is not zero-blocker/zero-material")
+        if ratification.get("human_ratified") is not True:
+            raise GateBlockedG5("human ratification is absent")
+        if authorization.get("trial_authorized") is not True:
+            raise GateBlockedG5("trial authorization is absent")
+        if validation.get("verdict") != "PASS":
+            raise GateBlockedG5("pretrial validation is not PASS")
+        if pretrial.get("status") != "V2_1_PRETRIAL_FROZEN":
+            raise GateBlockedG5("pretrial freeze state mismatch")
+        if pretrial.get("selection_trial_budget_remaining") != 1:
+            raise GateBlockedG5("N=1 is not intact")
+        if pretrial.get("selection_trial_reserved") is not False:
+            raise GateBlockedG5("selection trial already reserved")
+        if pretrial.get("validation_open") is not False or pretrial.get("test_final_locked") is not True:
+            raise GateBlockedG5("locked partitions/gates changed")
+        frozen_hash = sha256_file(self.root / protocol.FROZEN_REL)
+        config_hash = sha256_file(self.root / protocol.FINAL_CONFIG_REL)
+        ratification_hash = sha256_file(self.root / protocol.RATIFICATION_REL)
+        audit_hash = sha256_file(self.root / protocol.AUDIT_REL)
+        expected = pretrial["hashes"]
+        observed = {
+            "frozen_v2_1_sha256": frozen_hash,
+            "final_config_v2_1_sha256": config_hash,
+            "ratification_v2_1_sha256": ratification_hash,
+            "independent_audit_v2_1_sha256": audit_hash,
+        }
+        for key, value in observed.items():
+            if expected.get(key) != value:
+                raise GateBlockedG5(f"pretrial hash mismatch: {key}")
+        source_commit = pretrial["source_commit"]
+        if commit_tree_hash(self.root, source_commit) != pretrial["source_tree_sha256"]:
+            raise GateBlockedG5("source commit tree mismatch")
+        if git_output(self.root, "status", "--porcelain"):
+            raise GateBlockedG5("working tree is not clean")
+        execution_commit = git_output(self.root, "rev-parse", "HEAD")
+        if git_output(self.root, "merge-base", "--is-ancestor", source_commit,
+                      execution_commit):
+            # merge-base --is-ancestor is silent. A nonzero code is raised by
+            # git_output; a successful call returns the empty string.
+            pass
+        input_rel = pretrial["input_manifest_path"]
+        input_manifest_path = self.root / input_rel
+        manifest = json.loads(input_manifest_path.read_text("ascii"))
+        input_root = input_manifest_path.parent
+        policy_hash = verify_input_bundle(input_root, manifest)
+        if sha256_file(input_manifest_path) != pretrial["hashes"]["input_manifest_sha256"]:
+            raise GateBlockedG5("input manifest byte hash mismatch")
+        if policy_hash != pretrial["hashes"]["partition_access_policy_sha256"]:
+            raise GateBlockedG5("partition access policy hash mismatch")
+        trial_material = {
+            "protocol": "2.1", "source_commit": source_commit,
+            "execution_commit": execution_commit,
+            "frozen": frozen_hash, "config": config_hash,
+            "ratification": ratification_hash, "audit": audit_hash,
+            "pretrial": sha256_file(self.root / PRETRIAL_REL),
+            "authorization": sha256_file(self.root / AUTHORIZATION_REL),
+            "input": sha256_file(input_manifest_path),
+        }
+        trial_id = f"g5-v2.1-{logical_hash(trial_material)[:20]}"
+        return ReadinessAttestation(
+            trial_id=trial_id, execution_commit=execution_commit,
+            source_commit=source_commit,
+            source_tree_sha256=pretrial["source_tree_sha256"],
+            frozen_sha256=frozen_hash, final_config_sha256=config_hash,
+            ratification_sha256=ratification_hash,
+            independent_audit_sha256=audit_hash,
+            pretrial_freeze_sha256=sha256_file(self.root / PRETRIAL_REL),
+            trial_authorization_sha256=sha256_file(self.root / AUTHORIZATION_REL),
+            input_manifest_sha256=sha256_file(input_manifest_path),
+            partition_policy_sha256=policy_hash,
+            validation_report_sha256=sha256_file(self.root / VALIDATION_REL))
