@@ -55,7 +55,7 @@ def load_config(root: Path = ROOT, *, final: bool = True) -> dict:
     return load_json(rel, root)
 
 
-def verify_semantics(config: dict, *, final: bool) -> None:
+def verify_semantics(config: dict, *, final: bool, root: Path = ROOT) -> None:
     expected = {
         "protocol_version": "2.1",
         "candidate": not final,
@@ -81,6 +81,9 @@ def verify_semantics(config: dict, *, final: bool) -> None:
     if config["objective"]["estimand"] != (
             "arithmetic_mean_of_nonoverlapping_30d_simple_net_portfolio_returns_vs_FLAT_zero"):
         raise ProtocolViolation("v2.1 objective contradicts D-27")
+    if final and config["protected_lineage"].get("candidate_config_sha256") != \
+            sha256_file(root / CANDIDATE_CONFIG_REL):
+        raise ProtocolViolation("v2.1 final config does not pin its candidate")
     if config["data"]["allowed_partitions"] != ["warmup", "development"]:
         raise ProtocolViolation("partition allowlist changed")
     if config["data"]["locked_partitions"] != ["validation", "test"]:
@@ -110,5 +113,35 @@ def verify_protected_lineage(root: Path = ROOT) -> None:
 def verify_candidate(root: Path = ROOT) -> dict:
     verify_protected_lineage(root)
     config = load_config(root, final=False)
-    verify_semantics(config, final=False)
+    verify_semantics(config, final=False, root=root)
     return config
+
+
+def verify_frozen(root: Path = ROOT) -> dict:
+    verify_protected_lineage(root)
+    config = load_config(root, final=True)
+    verify_semantics(config, final=True, root=root)
+    status = load_json(FROZEN_STATUS_REL, root)
+    expected = {
+        CANDIDATE_CONFIG_REL: status["candidate_config_sha256"],
+        RATIFICATION_REL: status["ratification_sha256"],
+        FINAL_CONFIG_REL: status["final_config_sha256"],
+        FROZEN_REL: status["frozen_sha256"],
+        status["dependency_inventory_path"]: status["dependency_inventory_sha256"],
+        status["environment_path"]: status["environment_sha256"],
+        status["requirement_test_map_path"]: status["requirement_test_map_sha256"],
+    }
+    for rel, digest in expected.items():
+        if sha256_file(root / rel) != digest:
+            raise ProtocolViolation(f"v2.1 frozen bundle hash mismatch: {rel}")
+    manifest = (root / FROZEN_HASH_REL).read_text(encoding="ascii")
+    if manifest != f"{status['frozen_sha256']}  {FROZEN_REL}\n":
+        raise ProtocolViolation("v2.1 frozen manifest mismatch")
+    transitions = (root / status["transition_log_path"]).read_text("ascii").splitlines()
+    if len(transitions) != 3 or json.loads(transitions[-1]).get("to_state") != "V2_1_FROZEN":
+        raise ProtocolViolation("v2.1 frozen state transition evidence mismatch")
+    if status.get("human_ratified") is not True or status.get("frozen") is not True:
+        raise ProtocolViolation("v2.1 frozen status flags mismatch")
+    if status.get("selection_trial_budget_remaining") != 1 or status.get("results_present") is not False:
+        raise ProtocolViolation("v2.1 freeze did not preserve N=1")
+    return status

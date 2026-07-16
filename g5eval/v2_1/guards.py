@@ -15,6 +15,16 @@ from .data_access import verify_input_bundle
 PRETRIAL_REL = "docs/gates/g5/pretrial_v2_1/G5_V2_1_PRETRIAL_FREEZE.json"
 AUTHORIZATION_REL = "docs/gates/g5/authorizations/G5_V2_1_TRIAL_AUTHORIZATION_2026-07-16.json"
 VALIDATION_REL = "docs/gates/g5/pretrial_v2_1/G5_V2_1_PRETRIAL_VALIDATION_REPORT.json"
+EXECUTION_CONTROL_PLANE_EXACT = frozenset({
+    "AGENTS.md",
+    "docs/CANONICAL_DOCS.json",
+    "docs/DOCS_INDEX.md",
+    "docs/core/CURRENT_STATE.md",
+    "docs/gates/g5/G5_STATUS.json",
+    "docs/gates/g5/README.md",
+    AUTHORIZATION_REL,
+})
+EXECUTION_CONTROL_PLANE_PREFIXES = ("docs/gates/g5/pretrial_v2_1/",)
 
 
 def git_output(root: Path, *args: str) -> str:
@@ -35,6 +45,25 @@ def commit_tree_hash(root: Path, commit: str) -> str:
         if parts[1] == "blob":
             records.append((name.decode("utf-8"), parts[2]))
     return logical_hash(records)
+
+
+def assert_execution_delta_permitted(root: Path, source_commit: str,
+                                     execution_commit: str) -> None:
+    """Reject every post-source change outside the pretrial control plane."""
+    result = subprocess.run(
+        ["git", "diff", "--name-only", "-z", source_commit, execution_commit],
+        cwd=root, check=True, capture_output=True)
+    changed = [raw.decode("utf-8") for raw in result.stdout.split(b"\x00") if raw]
+    prohibited = [
+        rel for rel in changed
+        if rel not in EXECUTION_CONTROL_PLANE_EXACT
+        and not any(rel.startswith(prefix)
+                    for prefix in EXECUTION_CONTROL_PLANE_PREFIXES)
+    ]
+    if prohibited:
+        raise GateBlockedG5(
+            "post-source economic or executable changes detected: "
+            + ", ".join(sorted(prohibited)))
 
 
 @dataclass(frozen=True)
@@ -71,9 +100,9 @@ class TrialReadinessVerifier:
         return json.loads(path.read_text("utf-8"))
 
     def verify(self) -> ReadinessAttestation:
-        protocol.verify_protected_lineage(self.root)
+        protocol.verify_frozen(self.root)
         config = protocol.load_config(self.root, final=True)
-        protocol.verify_semantics(config, final=True)
+        protocol.verify_semantics(config, final=True, root=self.root)
         status = self._json(protocol.FROZEN_STATUS_REL)
         audit = self._json(protocol.AUDIT_REL)
         ratification = self._json(protocol.RATIFICATION_REL)
@@ -124,6 +153,8 @@ class TrialReadinessVerifier:
             # merge-base --is-ancestor is silent. A nonzero code is raised by
             # git_output; a successful call returns the empty string.
             pass
+        assert_execution_delta_permitted(self.root, source_commit,
+                                         execution_commit)
         input_rel = pretrial["input_manifest_path"]
         input_manifest_path = self.root / input_rel
         manifest = json.loads(input_manifest_path.read_text("ascii"))

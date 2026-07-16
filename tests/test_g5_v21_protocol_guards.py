@@ -11,7 +11,9 @@ from g5eval.errors import ProtocolViolation
 from g5eval.v2_1 import protocol
 from g5eval.v2_1.canonical import CanonicalError, canonical_bytes
 from g5eval.v2_1.engine import PortfolioEngine
-from g5eval.v2_1.guards import commit_tree_hash
+from g5eval.errors import GateBlockedG5
+from g5eval.v2_1.guards import (assert_execution_delta_permitted,
+                               commit_tree_hash)
 
 from tests.v21_fixtures import synthetic_bars, synthetic_funding
 
@@ -28,6 +30,15 @@ class FrozenSemanticsTests(unittest.TestCase):
                          {"base": "0.0003", "adverse": "0.0006", "stress": "0.0012"})
         self.assertTrue(config["costs"]["funding_same_series_all_scenarios"])
         self.assertFalse(config["costs"]["funding_stress"])
+
+    def test_frozen_bundle_hashes_and_n1_are_exact(self):
+        status = protocol.verify_frozen(ROOT)
+        self.assertEqual(status["frozen_sha256"],
+                         "636cbcf5f75abcf7e5f5d4d35064582397a9ca986a8310f52cf898c41a238e5e")
+        self.assertEqual(status["final_config_sha256"],
+                         "b814de823f139eccbc6ca721b4f8e9db7be2ddfba301210d0ae5745d7c970671")
+        self.assertEqual(status["selection_trial_budget_remaining"], 1)
+        self.assertFalse(status["selection_trial_reserved"])
 
     def test_config_mismatch_fails_closed(self):
         config = protocol.load_config(ROOT, final=False)
@@ -92,6 +103,35 @@ class SourceCommitHashTests(unittest.TestCase):
             second = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root,
                                              text=True).strip()
             self.assertNotEqual(first_hash, commit_tree_hash(root, second))
+
+    def test_only_pretrial_control_plane_may_change_after_source_commit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            subprocess.run(["git", "config", "user.email", "test@example.invalid"],
+                           cwd=root, check=True)
+            subprocess.run(["git", "config", "user.name", "Test"], cwd=root, check=True)
+            (root / "source.py").write_text("VALUE = 1\n", encoding="utf-8")
+            subprocess.run(["git", "add", "source.py"], cwd=root, check=True)
+            subprocess.run(["git", "commit", "-qm", "source"], cwd=root, check=True)
+            source = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root,
+                                             text=True).strip()
+            pretrial = root / "docs/gates/g5/pretrial_v2_1/freeze.json"
+            pretrial.parent.mkdir(parents=True)
+            pretrial.write_text("{}\n", encoding="utf-8")
+            subprocess.run(["git", "add", str(pretrial.relative_to(root))],
+                           cwd=root, check=True)
+            subprocess.run(["git", "commit", "-qm", "pretrial"], cwd=root, check=True)
+            control_plane = subprocess.check_output(["git", "rev-parse", "HEAD"],
+                                                    cwd=root, text=True).strip()
+            assert_execution_delta_permitted(root, source, control_plane)
+            (root / "source.py").write_text("VALUE = 2\n", encoding="utf-8")
+            subprocess.run(["git", "commit", "-qam", "mutate source"], cwd=root,
+                           check=True)
+            mutated = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root,
+                                              text=True).strip()
+            with self.assertRaises(GateBlockedG5):
+                assert_execution_delta_permitted(root, source, mutated)
 
 
 if __name__ == "__main__":

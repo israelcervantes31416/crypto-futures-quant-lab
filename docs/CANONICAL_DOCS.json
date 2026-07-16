@@ -1100,6 +1100,54 @@
    "validation_ids": ["DOC-G5-V21-006"]
   },
   {
+   "path": "docs/gates/g2/frozen/G2_PREREGISTRATION_v2.1.md",
+   "title": "G2 v2.1 frozen preregistration",
+   "canonical_for": "immutable D-35 causal research continuous v2.1 protocol",
+   "status": "FROZEN_CANONICAL",
+   "authority": "D-35 USER ratification and external SHA-256 manifest",
+   "required_for_tasks": ["g5-v2.1", "independent-audit", "pretrial"],
+   "supersedes": ["docs/gates/g2/candidates/v2.1/G2_PREREGISTRATION_v2.1.md"],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-007"]
+  },
+  {
+   "path": "docs/gates/g2/frozen/G2_PREREGISTRATION_v2.1_STATUS.json",
+   "title": "G2 v2.1 frozen status",
+   "canonical_for": "machine-readable v2.1 frozen hashes and N1 safety state",
+   "status": "ACTIVE_FROZEN_STATUS",
+   "authority": "validate_research.py D-35 frozen checks",
+   "required_for_tasks": ["g5-v2.1", "independent-audit", "gate-status"],
+   "supersedes": ["docs/gates/g2/candidates/v2.1/G2_PREREGISTRATION_v2.1_STATUS.json"],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-008"]
+  },
+  {
+   "path": "docs/gates/g2/freezes/G2_V2_1_FREEZE_REPORT.md",
+   "title": "G2 v2.1 technical freeze report",
+   "canonical_for": "technical chain from D-35 ratification and implementation commit to v2.1 frozen hashes",
+   "status": "HUMAN_AUTHORIZED_TECHNICAL_FREEZE_RECORD",
+   "authority": "USER D-35 freeze authority and exact hashes",
+   "required_for_tasks": ["g5-v2.1", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-009"]
+  },
+  {
+   "path": "docs/audits/G2_V2_1_FREEZE_VALIDATION_REPORT.md",
+   "title": "G2 v2.1 freeze validation report",
+   "canonical_for": "internal reproducible validation evidence for frozen v2.1 before independent audit",
+   "status": "ACTIVE_VALIDATION_RECORD",
+   "authority": "Synthetic oracles full suite validators and exact hashes",
+   "required_for_tasks": ["g5-v2.1", "independent-audit", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-010"]
+  },
+  {
    "path": "docs/audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md",
    "title": "G2 v2 independent final audit",
    "canonical_for": "independent FAIL verdict on frozen v2 scientific consistency and executability with N1 intact",

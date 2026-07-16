@@ -55,6 +55,10 @@
 | `gates/g2/candidates/v2.1/G2_V2_1_REQUIREMENT_IMPLEMENTATION_MAP.md` | requisito→código→prueba v2.1 | D-35 | trazabilidad | verdict independiente | ninguno | ACTIVE_TRACEABILITY_RECORD | 2026-07-16 |
 | `gates/g2/candidates/v2.1/G2_V2_1_AUDIT_FINDINGS_RESOLUTION.md` | resolución de 12 hallazgos v2.0 | audit v2.0 + D-35 | auditoría v2.1 | PASS anticipado | ninguno | ACTIVE_REMEDIATION_RECORD | 2026-07-16 |
 | `gates/g2/ratifications/G2_V2_1_RATIFICATION.md` | acto humano v2.1 | USER | verificar autoridad | resultado/trial ejecutado | ninguno | HUMAN_RATIFICATION_RECORD | 2026-07-16 |
+| `gates/g2/frozen/G2_PREREGISTRATION_v2.1.md` | protocolo v2.1 inmutable | D-35 + USER + SHA-256 | audit/pretrial v2.1 | resultados | candidato v2.1 | FROZEN_CANONICAL | 2026-07-16 |
+| `gates/g2/frozen/G2_PREREGISTRATION_v2.1_STATUS.json` | hashes/estado frozen v2.1 | validator v2.1 | gate/status | autorización trial | candidato status | ACTIVE_FROZEN_STATUS | 2026-07-16 |
+| `gates/g2/freezes/G2_V2_1_FREEZE_REPORT.md` | cadena técnica freeze v2.1 | USER + D-35 | verificar hash/source/env | audit PASS | ninguno | HUMAN_AUTHORIZED_TECHNICAL_FREEZE_RECORD | 2026-07-16 |
+| `audits/G2_V2_1_FREEZE_VALIDATION_REPORT.md` | validación interna pre-audit v2.1 | suites/validator | code review | independencia | ninguno | ACTIVE_VALIDATION_RECORD | 2026-07-16 |
 | `gates/g3/G3_README.md` | superficie G3: índice/reproducción/readiness/cierre | autorización G3 + specs | trabajo G3 | señales/backtests/autorización G4 | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
 | `gates/g3/G3_ACQUISITION_CONTRACT.md` | fuentes/corte/almacenamiento/política Git de datos | DATA_CONTRACT + D-21/D-22 | adquisición G3 | credenciales/endpoints privados | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
 | `gates/g3/G3_FIXTURES_CATALOG.md` | 35 casos sintéticos y cobertura de prueba | DATA_CONTRACT/TEST_STRATEGY | pruebas de datos | mercado real | ninguno | ACTIVE_CANONICAL | 2026-07-15 |

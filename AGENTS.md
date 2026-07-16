@@ -13,7 +13,7 @@ Laboratorio reproducible de investigación cuantitativa sobre futuros cripto en 
 | G2 | `G2_CLOSED_G3_AUTHORIZED`; CERRADO, RATIFICADO Y CONGELADO en v1.0 |
 | G3 | `G3_CLOSED_G4_BLOCKED`; CERRADO tras auditoría final y acto USER |
 | G4 | `G4_CLOSED_G5_BLOCKED`; CERRADO tras implementación sintética, auditoría final y acto USER |
-| G5 | `G5_V2_1_HUMAN_RATIFIED_IMPLEMENTED_PENDING_FREEZE_AUDIT_N1_INTACT_G6_BLOCKED`; v2.1 ratificada/implementada, aún sin freeze/audit; N=1 intacto |
+| G5 | `G5_V2_1_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED`; v2.1 frozen, audit pendiente; N=1 intacto |
 | G6–G8 | BLOQUEADOS o pendientes según roadmap; G6 no autorizado |
 | G9/G10 | BLOQUEADOS; requieren mandato humano nuevo |
 
@@ -83,7 +83,7 @@ Canon/manifest/enlaces actualizados; requisito enlazado a decisión/evidencia/pr
 
 ## Siguiente acción autorizada
 
-D-35/v2.1 ya están ratificadas e implementadas sin resultados. Solo procede el
-freeze técnico v2.1 seguido de auditoría independiente fresh/read-only. No
-integrar, crear pretrial freeze, reservar N=1 ni ejecutar trial antes del PASS;
+D-35/v2.1 ya están ratificadas, implementadas y frozen sin resultados. Solo
+procede auditoría independiente fresh/read-only. No integrar, crear pretrial
+freeze, reservar N=1 ni ejecutar trial antes del PASS;
 no abrir validation/test/G6.
