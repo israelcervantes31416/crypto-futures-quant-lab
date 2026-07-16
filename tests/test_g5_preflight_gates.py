@@ -304,7 +304,7 @@ class GateStatusGuardTests(unittest.TestCase):
         self.assertEqual(status["allowed_partition"], "development")
         self.assertEqual(status["locked_partitions"], ["validation", "test"])
         self.assertEqual(status["status"],
-                         "G5_V2_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT_G6_BLOCKED")
+                         "G5_V2_FROZEN_INDEPENDENT_AUDIT_FAILED_N1_INTACT_G6_BLOCKED")
         self.assertFalse(status["selection_trial_reserved"])
         self.assertFalse(status["selection_trial_executed"])
         self.assertEqual(status["selection_trial_budget_remaining"], 1)
@@ -315,6 +315,8 @@ class GateStatusGuardTests(unittest.TestCase):
         self.assertTrue(status["v2_human_ratified"])
         self.assertTrue(status["v2_frozen"])
         self.assertFalse(status["v2_independent_audit_passed"])
+        self.assertTrue(status["v2_independent_audit_completed"])
+        self.assertEqual(status["v2_independent_audit_verdict"], "FAIL")
         self.assertFalse(status["v2_trial_authorized"])
 
     def test_g4_status_untouched(self):

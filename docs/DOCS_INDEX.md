@@ -24,7 +24,7 @@
 |---|---|---|---|---|---|---|---|
 | `core/PROJECT_CHARTER.md` | propósito/alcance | D-01…D-20 | alcance/éxito | estado fino | resumen ejecutivo | ACTIVE_CANONICAL | 2026-07-14 |
 | `core/CURRENT_STATE.md` | estado operativo único | JSON G2/G3 + ADR + cierre USER | gate/acción actual | teoría | estados/handoffs | ACTIVE_CANONICAL | 2026-07-15 |
-| `core/DECISIONS.md` | ADR D-01…D-33 | usuario/tag G1/registros G2/G4 | cambio normativo | O-xx completas | 02_DECISIONS | ACTIVE_CANONICAL | 2026-07-15 |
+| `core/DECISIONS.md` | ADR D-01…D-34 | usuario/tag G1/registros G2/G4/G5 | cambio normativo | O-xx completas | 02_DECISIONS | ACTIVE_CANONICAL | 2026-07-16 |
 | `core/OPEN_DECISIONS.md` | registro O-xx | usuario | bloqueos/autoridad | propuestas completas | 04_OPEN_DECISIONS | ACTIVE_CANONICAL | 2026-07-14 |
 | `core/ROADMAP.md` | gates G0–G10 | ADR/usuario | secuencia | calendario comprometido | roadmap v1.2 | ACTIVE_CANONICAL | 2026-07-14 |
 | `theory/DOMAIN_MODEL.md` | mecánica de perpetuos | fuentes+D-20…22 | datos/backtest/riesgo | fees permanentes | dossier/due diligence | ACTIVE_CANONICAL | 2026-07-14 |
@@ -78,6 +78,7 @@
 | `audits/G5_PR6_PR7_INDEPENDENT_AUDIT.md` | auditoría de PR #6/#7 | evidencia/código/tests | revisar transición | aprobación independiente v2 | ninguno | ACTIVE_AUDIT_RECORD | 2026-07-16 |
 | `audits/G5_V2_CANDIDATE_FINAL_ADVERSARIAL_AUDIT.md` | auditoría final interna v2 | diff/config/tests/Git | revisar candidata | independencia post-freeze | ninguno | ACTIVE_AUDIT_RECORD | 2026-07-16 |
 | `audits/G2_V2_FREEZE_VALIDATION_REPORT.md` | validación interna post-freeze | tests/validators/hashes | preparar auditoría independiente | aprobación independiente/trial | ninguno | ACTIVE_VALIDATION_RECORD | 2026-07-16 |
+| `audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md` | auditoría científica/ejecutable independiente v2 | fresh-context auditors + evidencia | verificar cierre FAIL/N=1 | resultados/trial | ninguno | ACTIVE_AUDIT_RECORD | 2026-07-16 |
 | `evidence/BINANCE_USDM_AUTHENTICATED_ACCESS_2026-07-13.md` | evidencia limitada | atestación fechada | D-21/venue | elegibilidad jurídica | ninguno | ACTIVE_CANONICAL | 2026-07-14 |
 | `references/BIBLIOGRAPHY.md` | bibliografía anotada | references.bib | fuentes | cobertura total | 03_BIBLIOGRAPHY | ACTIVE_CANONICAL | 2026-07-14 |
 | `references/READING_LEDGER.md` | cobertura real | notas/manifests | atribución | bibliografía completa | ledger anterior | ACTIVE_CANONICAL | 2026-07-14 |

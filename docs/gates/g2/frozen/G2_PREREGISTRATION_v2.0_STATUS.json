@@ -1,7 +1,7 @@
 {
   "schema_version": "g2.v2_frozen_status.v1",
   "protocol_version": "2.0",
-  "status": "G2_V2_RATIFIED_AND_FROZEN_PENDING_INDEPENDENT_AUDIT",
+  "status": "G2_V2_FROZEN_INDEPENDENT_AUDIT_FAILED_N1_INTACT",
   "authority": "USER",
   "ratified_at_utc": "2026-07-16T17:47:22.5797316Z",
   "frozen_at_utc": "2026-07-16T17:51:24.5941278Z",
@@ -19,6 +19,11 @@
   "human_ratified": true,
   "frozen": true,
   "independent_audit_passed": false,
+  "independent_audit_completed": true,
+  "independent_audit_verdict": "FAIL",
+  "independent_audit_record_path": "docs/audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md",
+  "independent_audit_json_path": "docs/audits/G2_V2_INDEPENDENT_FINAL_AUDIT.json",
+  "independent_audit_finding_counts": {"BLOCKER": 8, "MATERIAL": 4, "NON_BLOCKING": 5, "FALSE_POSITIVE": 4},
   "tests_and_validators_green": true,
   "validation_evidence_path": "docs/audits/G2_V2_FREEZE_VALIDATION_REPORT.md",
   "trial_authorized": false,
@@ -33,5 +38,5 @@
   "testnet_authorized": false,
   "live_authorized": false,
   "real_money_authorized": false,
-  "next_permitted_action": "independent_read_only_audit_of_frozen_v2"
+  "next_permitted_action": "new_human_governed_protocol_version_before_any_new_freeze_or_audit"
 }

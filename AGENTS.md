@@ -13,7 +13,7 @@ Laboratorio reproducible de investigación cuantitativa sobre futuros cripto en 
 | G2 | `G2_CLOSED_G3_AUTHORIZED`; CERRADO, RATIFICADO Y CONGELADO en v1.0 |
 | G3 | `G3_CLOSED_G4_BLOCKED`; CERRADO tras auditoría final y acto USER |
 | G4 | `G4_CLOSED_G5_BLOCKED`; CERRADO tras implementación sintética, auditoría final y acto USER |
-| G5 | `G5_V2_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT_G6_BLOCKED`; v1 cerrada no ejecutable, N=1 intacto; v2 ratificada/frozen sin auditoría independiente ni trial |
+| G5 | `G5_V2_FROZEN_INDEPENDENT_AUDIT_FAILED_N1_INTACT_G6_BLOCKED`; v2.0 frozen falló auditoría independiente; N=1 intacto, trial/G6 bloqueados |
 | G6–G8 | BLOQUEADOS o pendientes según roadmap; G6 no autorizado |
 | G9/G10 | BLOQUEADOS; requieren mandato humano nuevo |
 
@@ -83,4 +83,4 @@ Canon/manifest/enlaces actualizados; requisito enlazado a decisión/evidencia/pr
 
 ## Siguiente acción autorizada
 
-Solo está autorizada una auditoría independiente read-only del frozen v2 y su cadena de hashes. Su aprobación no autoriza por sí misma el trial: haría falta un acto USER separado posterior. No calcular señales, reservar N=1 ni abrir validation/test/G6.
+La auditoría independiente v2.0 cerró FAIL con BLOCKER científicos y técnicos. No integrar PR6/7/8, crear pretrial freeze, reservar N=1 ni ejecutar trial. Cualquier continuación exige versión de protocolo nueva gobernada por USER, freeze nuevo y auditoría independiente nueva; no abrir validation/test/G6.

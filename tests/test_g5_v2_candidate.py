@@ -279,7 +279,8 @@ class CandidateGuardTests(unittest.TestCase):
         self.assertNotIn("frozen_v2_hash", self.guard.missing_requirements())
 
     def test_missing_independent_audit_fails_closed(self):
-        self.assertIn("independent_audit", self.guard.missing_requirements())
+        self.assertIn("independent_audit_failed", self.guard.missing_requirements())
+        self.assertIn("new_protocol_version", self.guard.missing_requirements())
         self.assertNotIn("tests_and_validators", self.guard.missing_requirements())
         self.assertIn("separate_trial_authorization", self.guard.missing_requirements())
 
