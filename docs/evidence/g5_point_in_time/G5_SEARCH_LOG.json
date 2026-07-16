@@ -1,0 +1,166 @@
+[
+ {
+  "date_utc": "2026-07-16T14:47:37.2060760Z",
+  "domain": "s3-ap-northeast-1.amazonaws.com/data.binance.vision",
+  "entry_hash": "e8088777d7b3ebfa724b9e5ac953d40f8cbb8c1484ec4c4431c2c9dfb4c3a883",
+  "limitation": "",
+  "previous_hash": null,
+  "query": "listado S3 data/futures/um/{daily,monthly}/ (tipos de dataset)",
+  "result": "POSITIVO: 9 tipos daily, 8 monthly; snapshots XML sellados",
+  "routes_inspected": [
+   "daily/",
+   "monthly/"
+  ],
+  "snapshot_ids": [
+   "G5-BLK-002.listing-um-daily-datasets.38c28cc17f9a59a4",
+   "G5-BLK-002.listing-um-monthly-datasets.3aa37e6fcbb1bce5"
+  ]
+ },
+ {
+  "date_utc": "2026-07-16T14:47:37.2060760Z",
+  "domain": "s3-ap-northeast-1.amazonaws.com/data.binance.vision",
+  "entry_hash": "530271c18baf2d5f8d176fec101237accca78a6d1ff876d3f4b0735aae04a340",
+  "limitation": "",
+  "previous_hash": "e8088777d7b3ebfa724b9e5ac953d40f8cbb8c1484ec4c4431c2c9dfb4c3a883",
+  "query": "primeros keys bookTicker/bookDepth/trades/aggTrades/markPrice/indexPrice/premiumIndex BTCUSDT-ETHUSDT",
+  "result": "POSITIVO: bookTicker desde 2023-05-16; bookDepth desde 2023-01-01; trades desde 2019-09; aggTrades desde 2020-01; klines mark/index/premium desde 2020-01",
+  "routes_inspected": [
+   "daily/bookTicker/",
+   "daily/bookDepth/",
+   "monthly/trades/",
+   "monthly/aggTrades/",
+   "monthly/*Klines/"
+  ],
+  "snapshot_ids": []
+ },
+ {
+  "date_utc": "2026-07-16T14:47:37.2060760Z",
+  "domain": "www.binance.com",
+  "entry_hash": "9d42dcfe156b59ef4bd4dd82981263260024eca91e26c10318666b372dbe341b",
+  "limitation": "el contenido probatorio se capturo por render de navegador",
+  "previous_hash": "530271c18baf2d5f8d176fec101237accca78a6d1ff876d3f4b0735aae04a340",
+  "query": "GET directo a announcements/FAQ de binance.com con cliente urllib",
+  "result": "NEGATIVO: HTTP 202 con cuerpo vacio (WAF anti-bot); mismos 202 sellados como evidencia de ruta",
+  "routes_inspected": [
+   "7 URLs oficiales"
+  ],
+  "snapshot_ids": []
+ },
+ {
+  "date_utc": "2026-07-16T14:47:37.2060760Z",
+  "domain": "binance.com",
+  "entry_hash": "2c0766a6b310ac5ee2fbfbcd9fd7c3c364f89c470061199d72b33fb7a281ddf3",
+  "limitation": "",
+  "previous_hash": "9d42dcfe156b59ef4bd4dd82981263260024eca91e26c10318666b372dbe341b",
+  "query": "announcement estructura de tarifas Binance Futures 2019",
+  "result": "POSITIVO: Regular taker 0.040% efectivo 2019-12-20T08:00Z",
+  "routes_inspected": [
+   "/en/support/announcement/...360037673592"
+  ],
+  "snapshot_ids": [
+   "G5-BLK-001.fee-2019-announcement-rendered.2d3102bcf18491f1"
+  ]
+ },
+ {
+  "date_utc": "2026-07-16T14:47:37.2060760Z",
+  "domain": "binance.com",
+  "entry_hash": "c0ff1913c797cbe297357c32a0f4edea9d17928cdc94c4815df707072153ca38",
+  "limitation": "",
+  "previous_hash": "2c0766a6b310ac5ee2fbfbcd9fd7c3c364f89c470061199d72b33fb7a281ddf3",
+  "query": "FAQ 360033544231 tarifa Regular USDS-M vigente",
+  "result": "POSITIVO: Regular taker 0.05% (actualizado 2026-05-01); salvedad 'hypothetical fee rates'",
+  "routes_inspected": [
+   "/en/support/faq/detail/360033544231"
+  ],
+  "snapshot_ids": [
+   "G5-BLK-001.fee-faq-360033544231-rendered.940c2fa33f474993"
+  ]
+ },
+ {
+  "date_utc": "2026-07-16T14:47:37.2060760Z",
+  "domain": "binance.com via buscador",
+  "entry_hash": "c248ef86170ebba1ca231263e57fe8ff095bebb78897698b6a26305d4c2c7fdd",
+  "limitation": "la fecha del cambio 0.04->0.05 permanece sin evidencia oficial",
+  "previous_hash": "c0ff1913c797cbe297357c32a0f4edea9d17928cdc94c4815df707072153ca38",
+  "query": "announcement oficial del cambio taker VIP0 0.04%->0.05% USDS-M (varias variantes de consulta)",
+  "result": "NEGATIVO: no se localizo announcement de transicion; solo 'Taker Program' (promociones, excluidas por regla) y ajustes COIN-M",
+  "routes_inspected": [
+   "site:binance.com fee update taker",
+   "'0.05%' taker adjustment",
+   "fee structure 2021-2023"
+  ],
+  "snapshot_ids": []
+ },
+ {
+  "date_utc": "2026-07-16T14:47:37.2060760Z",
+  "domain": "binance.com/developers.binance.com",
+  "entry_hash": "29edbdf1b5b0cc6fcfebd2fa2ce095abad80fb5cdecd84723c355597e36266e4",
+  "limitation": "",
+  "previous_hash": "c248ef86170ebba1ca231263e57fe8ff095bebb78897698b6a26305d4c2c7fdd",
+  "query": "endpoint publico sin autenticacion con tabla de fees de futuros",
+  "result": "NEGATIVO: /en/fee/futureFee exige login ('Log in and see...'); /fapi/v1/commissionRate es SIGNED (prohibido)",
+  "routes_inspected": [
+   "/en/fee/futureFee",
+   "bapi"
+  ],
+  "snapshot_ids": []
+ },
+ {
+  "date_utc": "2026-07-16T14:47:37.2060760Z",
+  "domain": "binance.com",
+  "entry_hash": "1f77c77ec6dd775ffbb18ef2e1dec6d21159ea6b32fcb0c349217f0b4b459960",
+  "limitation": "",
+  "previous_hash": "29edbdf1b5b0cc6fcfebd2fa2ce095abad80fb5cdecd84723c355597e36266e4",
+  "query": "announcement min notional BTCUSDT/ETHUSDT",
+  "result": "POSITIVO: 5.0->100.0/20.0 efectivo 2023-11-02T10:00Z; documenta valor previo",
+  "routes_inspected": [
+   "/en/support/announcement/...e4384cba..."
+  ],
+  "snapshot_ids": [
+   "G5-BLK-003.minnotional-2023-11-02-rendered.16473c71ebfac571"
+  ]
+ },
+ {
+  "date_utc": "2026-07-16T14:47:37.2060760Z",
+  "domain": "binance.com",
+  "entry_hash": "58ec63c8c1c05d32529699a236f8ac62d988ba21d37b346e1dc0e7f8828646f7",
+  "limitation": "",
+  "previous_hash": "1f77c77ec6dd775ffbb18ef2e1dec6d21159ea6b32fcb0c349217f0b4b459960",
+  "query": "introduccion del umbral min notional USDS-M",
+  "result": "POSITIVO: umbral 5 USDT efectivo 2021-02-24T03:00Z; salvedad oficial de cambios sin anuncio",
+  "routes_inspected": [
+   "/en/support/announcement/updates-to-usd-m-futures-trading-rules-1d762daf..."
+  ],
+  "snapshot_ids": [
+   "G5-BLK-003.minnotional-intro-2021-02-24-rendered.6697e40735d8657f"
+  ]
+ },
+ {
+  "date_utc": "2026-07-16T14:47:37.2060760Z",
+  "domain": "binance.com via buscador",
+  "entry_hash": "5cb42778f4361ba68089951ba35ca3e925119ee0c35e926f9b7dde67b2f32a51",
+  "limitation": "no existe evidencia oficial de la historia de tick/step/minQty de BTCUSDT/ETHUSDT; tampoco puede presumirse que no cambiaron",
+  "previous_hash": "58ec63c8c1c05d32529699a236f8ac62d988ba21d37b346e1dc0e7f8828646f7",
+  "query": "announcements tick size BTCUSDT/ETHUSDT perpetual (multiples consultas 2020-2026)",
+  "result": "NEGATIVO: los announcements de tick size localizados afectan a OTROS simbolos (KNC/AXS/CTK, OMG/REN, AVAX/SRM/SAND/GMT); ninguno incluye BTCUSDT ni ETHUSDT",
+  "routes_inspected": [
+   "tick size adjust BTCUSDT",
+   "tick size ETHUSDT",
+   "ajustes 2021-04-20, 2021-11-15, 2022-10-25, 2024-07-25 revisados"
+  ],
+  "snapshot_ids": []
+ },
+ {
+  "date_utc": "2026-07-16T14:47:37.2060760Z",
+  "domain": "data.binance.vision",
+  "entry_hash": "62644716e92fb4c67cffab28ec1f128aa5d0a0a620f4bc0cf1935fdaa98710fa",
+  "limitation": "",
+  "previous_hash": "5cb42778f4361ba68089951ba35ca3e925119ee0c35e926f9b7dde67b2f32a51",
+  "query": "exchangeInfo historico oficial o dataset de specs en data.binance.vision",
+  "result": "NEGATIVO: no existe dataset de specs/exchangeInfo historico en el portal oficial",
+  "routes_inspected": [
+   "listado de tipos daily/monthly"
+  ],
+  "snapshot_ids": []
+ }
+]
