@@ -1,4 +1,4 @@
-# Freeze técnico G2 v2.1
+# Refreeze técnico G2 v2.1 tras auditoría round 1
 
 **Estado:** HUMAN_AUTHORIZED_TECHNICAL_FREEZE_RECORD
 **Autoridad:** USER + D-35
@@ -9,19 +9,23 @@
 
 | Artefacto | SHA-256 |
 |---|---|
-| candidato v2.1 | `73b4e871451a383403fdfe48363b81e81f3a896c5967c0370aedd475074db9b1` |
-| config candidata | `3be9d8775378b26249b41e29fe62c4a32d709a48c5476a198ea7db1472ec640f` |
+| candidato v2.1 | `447c5efc3309523d9d79796898e2b3937550f2866deaca421440c674b5b42acc` |
+| config candidata | `560322fd00ff611e06e1dba3e925900f22bf47559ce752f428805305f9277540` |
 | ratificación JSON | `6ed8f84f0018fda58f4cd3903e64feabccf10425c1b137ceb7e43401f2f72252` |
-| frozen v2.1 | `636cbcf5f75abcf7e5f5d4d35064582397a9ca986a8310f52cf898c41a238e5e` |
-| config final v2.1 | `b814de823f139eccbc6ca721b4f8e9db7be2ddfba301210d0ae5745d7c970671` |
+| frozen v2.1 | `e9ee546ebb2474859ed493a82372852e79e95527254bf8fadfbf47d92ede23cc` |
+| config final v2.1 | `b9894bc2d646ec56dc43fc7dba47a39f24aefd1f106dddf60906e0db33c0bbae` |
 | dependencies.lock | `78fab223a24eb4d59ef92a37d2536a459efa92c0e8ce3f23bdb8373e73f53932` |
 | environment | `e39b2a57860163fba9b43ff7ad61273b2dc805636fd99faf8d1343148a2d7f24` |
-| schema bundle lógico | `d102e95781251826462b006daf33127fe941878047a89db538e1c9739980a7d9` |
+| schema bundle lógico | `917c1aa1c25c2ba92a33d0f0ac23cc22429130ec59dc24f54503eb56be4a24af` |
 | requirement test map | `8e9bd2114e55e0552ae078594f3fc23d680dfd6347a6a997a81713b10b5a9e2d` |
 
 Implementación sellada: commit
-`b9eae67470b045aee3ec1fe41bd5a1cb9023f2e6`, tree lógico
-`b00a444eb81cec8d9e8fe49f5d7fc2b1a0d62b52bd43fab3b721aa17e9123186`.
+`7449411f3a15d46a757e3ecee1bc6b0b62496adf`, tree lógico
+`d68b44c45213b2bcd63e17f192220d41ba7500942e3301ec29e899ba4d732415`.
+
+La ronda 1 FAIL queda preservada en
+`docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND1.md`; ningún hash preliminar fue
+usado para pretrial o trial.
 
 Protegidos revalidados: v1 `416493…`, v2.0 `2ce3b4…`, config v2.0
 `5f3057…`, ratificación v2.0 `69f4ad…`, G3 `e128b8…`, G4 `05b911…` y

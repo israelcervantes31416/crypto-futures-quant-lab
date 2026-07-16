@@ -41,9 +41,14 @@ composición geométrica a 30 días, 10,000 réplicas, percentiles 2.5/97.5 y se
 - `sigma30`: 180 retornos 4h o 30 daily, `ddof=1`.
 - Pesos inverse-vol entre estados activos, normalizados por gross.
 - Banda primaria round-trip fija `b=2×(0.0005+0.0006)=0.0022`.
-- Benchmark `sign(r90)` sin banda con mismo motor, datos, reloj, sizing,
-  escenarios, fee, funding y reglas de riesgo. Es control, no objetivo.
-- Capital hipotético inicial 10,000 USDT; gross risk-issued máximo 1× equity.
+- Controles D-26 completos en el mismo trial: FLAT/cash, LONG permanente BTC,
+  LONG permanente ETH, portafolio LONG BTC+ETH inverse-vol, `sign(r90)` sin
+  banda y control negativo por permutación circular de bloques 30d con seed
+  congelada. Ninguno es objetivo ni variante seleccionable.
+- Elegibilidad D-25 point-in-time: listing, endpoints exactos 90d, completitud
+  >=99 % y liquidez diaria 30d rezagada. El perfil continuo no usa specs de
+  rounding/minimums; esas siguen diferidas a G7.
+- Capital hipotético inicial 10,000 USDT; hard gross máximo 1× equity.
 
 ## 4. Contrato temporal y precios causales
 
@@ -73,12 +78,17 @@ La única fuente económica es G3 run
 El split real 60/20/20 conserva logical hash
 `14c0b35a1759d70be08b5f4bb29a25253379f645dad7c30f8b56de75c50c33e5`.
 
-Antes de la reserva se materializa un bundle local content-addressed que se
-detiene antes de la primera fila validation. El loader del trial recibe una
+Antes de la reserva se materializa un bundle local content-addressed mediante
+lectura raw no-buffered que termina exactamente en el último timestamp
+development congelado, sin solicitar la primera fila validation. Cada prefijo
+queda ligado al run manifest G3, a la identidad lógica/byte/count del artefacto
+cerrado y a hashes/conteos/límites propios. El loader del trial recibe una
 allowlist exacta derivada del manifest y solo abre `warmup/*` y
 `development/*`. Toda operación `open/list/stat/map/read` sobre path no exacto,
 absoluto, traversal, validation o test se deniega y registra antes de tocar el
-filesystem. El caller no suministra particiones.
+filesystem. Symlinks, junctions/reparse points, timestamps fuera de frontera o
+contenido renombrado bajo un path permitido fallan antes de leer el target. El
+caller no suministra particiones.
 
 ## 6. Funding y costos
 
@@ -108,21 +118,25 @@ Identidades exactas:
 
 Cada fill conserva reference/fill, side, qty, fee, shortfall, realized y posición
 antes/después. Flip son cierre y apertura explícitos. Risk solo reduce/veta;
-same-direction pyramiding se suprime. La orden emitida se recorta para que el
-gross post-fill causal no supere equity; drift por mark/funding activa reducción
-en el primer precio elegible, nunca un fill retroactivo.
+same-direction pyramiding se suprime. Antes de cada fill se simula exactamente
+fee, fill price, entry, equity y gross bajo precisión Decimal 34; la cantidad se
+recorta para satisfacer simultáneamente hard gross 1×, cap de drawdown vigente,
+free collateral >=25 % y liquidation distance >=25 %. Se revalida post-fill.
+Drift por mark/funding activa reducción en el primer precio elegible, nunca un
+fill retroactivo.
 
 Perfil de margen: isolated conceptual 2×, sin cross. Para no inventar tiers,
 maintenance de investigación es cero; `isolated_equity=abs(qty)·entry/2+UPnL`.
-Si es `<=0`, se emite liquidación total usando el mark causal y se llena en el
-primer evento posterior con shortfall stress. No hay claim de réplica venue,
+Si es `<=0`, incluso inmediatamente después de un fill, se emite liquidación
+total con decision time igual al `available_time` del mark/fill causal y se
+llena en el primer evento estrictamente posterior con shortfall stress. No hay claim de réplica venue,
 ADL, partial liquidation ni liquidation fee histórica.
 
 ## 8. Runner, artefactos y determinismo
 
 Existe un único runner sin overrides, preview ni economic dry-run. Verifica
 hashes, abre solo inputs allowlisted y ejecuta dentro del mismo `trial_id`:
-strategy+benchmark × base/adverse/stress × 4h/daily. Produce JSON canónico,
+strategy + los seis controles D-26 × base/adverse/stress × 4h/daily. Produce JSON canónico,
 Decimal como string, SHA-256 por artefacto y manifest raíz. Escritura mediante
 staging, fsync y rename; no sobrescribe ni presenta parciales como finales.
 
@@ -138,8 +152,13 @@ source commit y árbol limpio, hashes de datos/manifests/schemas/tests y budget=
 No existe parámetro READY. Reserva CAS atómica con lock, temp+fsync+replace y
 hash chain; budget 1→0 antes del primer input económico.
 
+La auditoría PASS queda ligada al commit/tree exacto que pretrial declara como
+source; ningún commit económico posterior es admisible. La state machine
+canónica gobierna efectivamente reserva y ejecución.
+
 Un segundo reserve o execute falla. Se admite como máximo un technical retry
-del mismo `trial_id` solo si el intento termina `FAILED_CLOSED` antes de cualquier
+del mismo `trial_id` solo si el intento termina `FAILED_CLOSED` por `OSError`
+clasificado explícitamente como técnico antes de cualquier
 salida económica, no existe bundle y commit/readiness/hashes son idénticos. No
 reserva otro N ni permite cambiar código/datos/config. Si existe cualquier
 salida económica, no hay retry.
