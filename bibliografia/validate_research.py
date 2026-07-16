@@ -1865,6 +1865,7 @@ G5_ALLOWED_STATUSES = {
     "G5_V2_1_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
     "G5_V2_1_CORRECTED_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED",
     "G5_V2_1_CORRECTED_AFTER_ROUND2_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED",
+    "G5_V2_1_CORRECTED_AFTER_ROUND3_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED",
     "G5_V2_1_REFROZEN_PENDING_SECOND_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
     "G5_V2_1_REFROZEN_PENDING_THIRD_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
 }
@@ -2292,7 +2293,8 @@ def check_g5_v2_1(results: Results, tracked: set[str]) -> None:
         return
     if gate_status.get("status") in {
             "G5_V2_1_CORRECTED_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED",
-            "G5_V2_1_CORRECTED_AFTER_ROUND2_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED"}:
+            "G5_V2_1_CORRECTED_AFTER_ROUND2_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED",
+            "G5_V2_1_CORRECTED_AFTER_ROUND3_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED"}:
         results.check(status.get("frozen_valid_for_trial") is False
                       and status.get("refreeze_required") is True
                       and status.get("independent_audit_passed") is False,
@@ -2300,7 +2302,9 @@ def check_g5_v2_1(results: Results, tracked: set[str]) -> None:
         for rel in ("docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND1.md",
                     "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND1.json",
                     "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND2.md",
-                    "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND2.json"):
+                    "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND2.json",
+                    "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND3.md",
+                    "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND3.json"):
             results.check(rel in tracked and (ROOT / rel).is_file(),
                           f"missing v2.1 round-1 audit evidence: {rel}")
         results.check(gate_status.get("selection_trial_reserved") is False
@@ -2308,15 +2312,15 @@ def check_g5_v2_1(results: Results, tracked: set[str]) -> None:
                       and gate_status.get("selection_trial_budget_remaining") == 1
                       and gate_status.get("results_present") is False,
                       "G5 v2.1 corrective state must preserve N=1")
-        results.check(not (ROOT / "docs/gates/g5/runtime_v2_1/trial_registry.jsonl").exists(),
+        results.check(not (ROOT / "docs/gates/g5/runtime_v2_1/control.json").exists(),
                       "G5 v2.1 corrective state must not contain TrialRegistry")
         return
     expected_hashes = {
-        "candidate_sha256": (rels["candidate"], "bf342c237a56cda21f515e89f2f3b82ca373e5e9ddf9bceeed5105b5fe525a5f"),
-        "candidate_config_sha256": (rels["candidate_config"], "85fda80bede7e6ebf9e3dd10d27202790d504850c3fcd3b24a7855b2eb8774d9"),
+        "candidate_sha256": (rels["candidate"], "c51c38778ff3841dff1fccd1229f7b19a20d28ceb4e116e662081a820f05f4ea"),
+        "candidate_config_sha256": (rels["candidate_config"], "15c8495f472e23a838febe357a8f71fbe240f38276c1fb0f140950ac1d9c2b17"),
         "ratification_sha256": (rels["ratification"], "6ed8f84f0018fda58f4cd3903e64feabccf10425c1b137ceb7e43401f2f72252"),
-        "final_config_sha256": (rels["final_config"], "1cf974064b33d4b9d3e4bc7d930becd1a1214e1be7d98ae6f3bfc679db9fc830"),
-        "frozen_sha256": (rels["frozen"], "4cbe133b61fce33a64c7214596e931abf6ea9f9c647e5a8c7ffcd6d234576d08"),
+        "final_config_sha256": (rels["final_config"], "3b3f0e418a3e67fb12604f60e500d847c6b415000c0c47784efc81b1c735f16e"),
+        "frozen_sha256": (rels["frozen"], "965849ebf7880becb4e2c50378f712adac6a6558ef7277820a9451f8352425b9"),
     }
     for field, (rel, expected) in expected_hashes.items():
         observed = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() \
@@ -2356,7 +2360,7 @@ def check_g5_v2_1(results: Results, tracked: set[str]) -> None:
         "G5V21-COST-ASSUMPTION-001", "G5V21-D25-001",
         "G5V21-D26-001", "G5V21-D27-GAP-001"},
         "G5 v2.1 requirement map must cover exactly 16 requirements")
-    results.check(not (ROOT / "docs/gates/g5/runtime_v2_1/trial_registry.jsonl").exists(),
+    results.check(not (ROOT / "docs/gates/g5/runtime_v2_1/control.json").exists(),
                   "G5 v2.1 frozen state must not contain a TrialRegistry")
     results.check(not (ROOT / "artifacts/g5/v2_1/results").exists(),
                   "G5 v2.1 frozen state must not contain results")

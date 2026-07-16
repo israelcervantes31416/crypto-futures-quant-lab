@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -20,12 +21,14 @@ EXECUTION_CONTROL_PLANE_EXACT = frozenset({
     "docs/CANONICAL_DOCS.json",
     "docs/DOCS_INDEX.md",
     "docs/core/CURRENT_STATE.md",
+    "docs/core/OPEN_DECISIONS.md",
     "docs/gates/g5/G5_STATUS.json",
     "docs/gates/g5/README.md",
     "docs/audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.md",
     "docs/audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.json",
     protocol.FROZEN_STATUS_REL,
     protocol.FROZEN_HASH_REL,
+    "docs/gates/g2/frozen/G2_PREREGISTRATION_v2.1_TRANSITIONS.jsonl",
     "docs/gates/g2/freezes/G2_V2_1_FREEZE_REPORT.md",
     "docs/audits/G2_V2_1_FREEZE_VALIDATION_REPORT.md",
     "docs/gates/g2/candidates/v2.1/G2_PREREGISTRATION_v2.1_STATUS.json",
@@ -42,7 +45,7 @@ def git_output(root: Path, *args: str) -> str:
 
 
 def commit_tree_hash(root: Path, commit: str) -> str:
-    listing = subprocess.run(["git", "ls-tree", "-rz", "--full-tree", commit],
+    listing = subprocess.run(["git", "ls-tree", "-r", "-z", "--full-tree", commit],
                              cwd=root, check=True, capture_output=True).stdout
     records: list[tuple[str, str]] = []
     for raw in listing.split(b"\x00"):
@@ -74,6 +77,12 @@ def assert_execution_delta_permitted(root: Path, source_commit: str,
             + ", ".join(sorted(prohibited)))
 
 
+def _new_readiness_access_recorder(root: Path) -> AccessRecorder:
+    path = (root / "artifacts/g5/v2_1/access/readiness" /
+            f"readiness-{uuid.uuid4().hex}.jsonl")
+    return AccessRecorder(path)
+
+
 @dataclass(frozen=True)
 class ReadinessAttestation:
     trial_id: str
@@ -91,6 +100,7 @@ class ReadinessAttestation:
     source_policy_sha256: str
     eligibility_sha256: str
     validation_report_sha256: str
+    readiness_access_log_sha256: str
 
     @property
     def attestation_hash(self) -> str:
@@ -154,8 +164,22 @@ class TrialReadinessVerifier:
                 raise GateBlockedG5(f"pretrial hash mismatch: {key}")
         source_commit = pretrial["source_commit"]
         source_tree = commit_tree_hash(self.root, source_commit)
-        if commit_tree_hash(self.root, source_commit) != pretrial["source_tree_sha256"]:
+        if source_tree != pretrial["source_tree_sha256"]:
             raise GateBlockedG5("source commit tree mismatch")
+        implementation_commit = status.get("implementation_source_commit")
+        implementation_tree = status.get("implementation_source_tree_sha256")
+        if (not isinstance(implementation_commit, str) or
+                not isinstance(implementation_tree, str) or
+                commit_tree_hash(self.root, implementation_commit) != implementation_tree):
+            raise GateBlockedG5("frozen implementation source pin mismatch")
+        try:
+            git_output(self.root, "merge-base", "--is-ancestor",
+                       implementation_commit, source_commit)
+        except subprocess.CalledProcessError as exc:
+            raise GateBlockedG5(
+                "audited refreeze is not descended from implementation source") from exc
+        assert_execution_delta_permitted(self.root, implementation_commit,
+                                         source_commit)
         if (audit.get("audited_commit") != source_commit or
                 audit.get("audited_tree_sha256") != source_tree or
                 audit.get("frozen_v2_1_sha256") != frozen_hash or
@@ -170,17 +194,18 @@ class TrialReadinessVerifier:
         if any(path not in runtime_allowed for path in dirty):
             raise GateBlockedG5("working tree is not clean")
         execution_commit = git_output(self.root, "rev-parse", "HEAD")
-        if git_output(self.root, "merge-base", "--is-ancestor", source_commit,
-                      execution_commit):
-            # merge-base --is-ancestor is silent. A nonzero code is raised by
-            # git_output; a successful call returns the empty string.
-            pass
+        try:
+            git_output(self.root, "merge-base", "--is-ancestor", source_commit,
+                       execution_commit)
+        except subprocess.CalledProcessError as exc:
+            raise GateBlockedG5(
+                "execution commit is not descended from audited refreeze") from exc
         assert_execution_delta_permitted(self.root, source_commit,
                                          execution_commit)
         input_rel = pretrial["input_manifest_path"]
         if input_rel != protocol.SEALED_INPUT_MANIFEST_REL:
             raise GateBlockedG5("pretrial does not name the single sealed input")
-        recorder = AccessRecorder()
+        recorder = _new_readiness_access_recorder(self.root)
         _input_root, manifest, policy_hash = load_sealed_input_bundle(
             self.root, recorder)
         input_manifest_path = self.root / protocol.SEALED_INPUT_MANIFEST_REL
@@ -217,4 +242,5 @@ class TrialReadinessVerifier:
             partition_policy_sha256=policy_hash,
             source_policy_sha256=sha256_file(source_policy_path),
             eligibility_sha256=eligibility_hash,
-            validation_report_sha256=sha256_file(self.root / VALIDATION_REL))
+            validation_report_sha256=sha256_file(self.root / VALIDATION_REL),
+            readiness_access_log_sha256=sha256_file(recorder.path))

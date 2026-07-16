@@ -60,6 +60,9 @@ VARIANTS = (
     "no_band_signal",
     "negative_control",
 )
+NEGATIVE_CONTROL_SEED_MATERIAL = (
+    "G2-CRYPTO-PERP-MVP|D-26|joint-target-weight-block-permutation|v2.1")
+NEGATIVE_CONTROL_MIN_COMPLETE_BLOCKS = 2
 DECIMAL_CONTEXT = Context(prec=34, rounding=ROUND_HALF_EVEN)
 PARTITION_BOUNDS = {
     "warmup": (1577836800000, 1585612800000),
@@ -116,12 +119,17 @@ def schema_bundle(root: Path = ROOT) -> tuple[list[str], str]:
     paths = sorted(
         path.relative_to(root).as_posix()
         for path in (root / "schemas/g5").glob("g5_v2_1_*.schema.json"))
-    return paths, logical_hash([(rel, sha256_file(root / rel)) for rel in paths])
+    # Schemas are scientific structure, not platform-specific checkout bytes.
+    # Hash parsed JSON so LF/CRLF conversion cannot change the logical bundle.
+    return paths, logical_hash([
+        (rel, logical_hash(json.loads((root / rel).read_text(encoding="utf-8"))))
+        for rel in paths
+    ])
 
 
 def commit_tree_hash(root: Path, commit: str) -> str:
     listing = subprocess.run(
-        ["git", "ls-tree", "-rz", "--full-tree", commit], cwd=root,
+        ["git", "ls-tree", "-r", "-z", "--full-tree", commit], cwd=root,
         check=True, capture_output=True).stdout
     records: list[tuple[str, str]] = []
     for raw in listing.split(b"\x00"):
@@ -166,6 +174,9 @@ def verify_semantics(config: dict, *, final: bool, root: Path = ROOT) -> None:
         "states": ["LONG", "SHORT", "FLAT"],
         "weights": "inverse_vol_gross_normalized",
         "benchmarks_and_controls": list(VARIANTS[1:]),
+        "negative_control_seed_material": NEGATIVE_CONTROL_SEED_MATERIAL,
+        "negative_control_min_complete_blocks": NEGATIVE_CONTROL_MIN_COMPLETE_BLOCKS,
+        "negative_control_nonzero_offset_required": True,
     }
     for key, value in strategy_expected.items():
         if config["strategy"].get(key) != value:

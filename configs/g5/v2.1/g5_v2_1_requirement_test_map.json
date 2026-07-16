@@ -15,7 +15,7 @@
     "G5V21-PORT-001": ["test_g5_v21_portfolio_costs.IndependentCostAccountingOracles"],
     "G5V21-STATE-001": ["test_g5_v21_exact_once_artifacts.ExplicitStateMachineTests"],
     "G5V21-HASH-001": ["test_g5_v21_exact_once_artifacts.ResultWriterTests", "test_g5_v21_protocol_guards.SourceCommitHashTests"],
-    "G5V21-TRACE-001": ["test_canonical_docs.CanonicalDocsTests"],
+    "G5V21-TRACE-001": ["test_canonical_docs.CanonicalManifestTests"],
     "G5V21-TEST-001": ["test_g5_v21_causality_partitions", "test_g5_v21_portfolio_costs", "test_g5_v21_exact_once_artifacts", "test_g5_v21_protocol_guards"]
   }
 }

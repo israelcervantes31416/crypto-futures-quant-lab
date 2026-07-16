@@ -3,11 +3,12 @@
   "$id": "https://local.invalid/schemas/g5/g5_v2_1_ratification.schema.json",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "protocol_version", "authority", "authority_source_sha256", "decision", "candidate_path", "human_ratified", "economic_results_observed_before_ratification", "selection_trial_reserved", "selection_trial_executed", "selection_trial_budget_remaining", "results_present", "authorized_actions", "validation_open", "test_final_locked", "g6_authorized", "testnet_authorized", "live_authorized", "real_money_authorized"],
+  "required": ["schema_version", "protocol_version", "authority", "ratified_at_utc", "authority_source_sha256", "decision", "candidate_path", "human_ratified", "economic_results_observed_before_ratification", "v1_unchanged", "v2_0_unchanged", "selection_trial_reserved", "selection_trial_executed", "selection_trial_budget_remaining", "results_present", "authorized_actions", "validation_open", "test_final_locked", "g6_authorized", "testnet_authorized", "live_authorized", "real_money_authorized"],
   "properties": {
     "schema_version": {"const": "g2.v2_1_ratification.v1"},
     "protocol_version": {"const": "2.1"},
     "authority": {"const": "USER"},
+    "ratified_at_utc": {"type": "string", "pattern": "^2026-07-16$"},
     "authority_source_sha256": {"pattern": "^[0-9a-f]{64}$"},
     "decision": {"const": "D-35"},
     "candidate_path": {"type": "string"},

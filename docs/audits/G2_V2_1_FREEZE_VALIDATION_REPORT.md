@@ -1,6 +1,6 @@
 # Validación interna del freeze G2 v2.1
 
-**Estado:** ACTIVE_VALIDATION_RECORD
+**Estado:** INVALIDATED_BY_ROUND3_PENDING_NEW_REFREEZE
 **Autoridad:** suites reproducibles, hashes y validators; no sustituye auditoría independiente
 **Fecha:** 2026-07-16
 
@@ -17,6 +17,6 @@
   con eligibility `0e547578…`; runtime sin materializador G3. Cero control/TrialRegistry/resultados, cero
   acceso validation/test y N=1 intacto.
 
-El tercer dictamen independiente sigue pendiente y debe operar en contextos fresh,
-read-only sobre el commit del freeze. Nada de este reporte autoriza pretrial o
-selection trial.
+La ronda 3 independiente terminó FAIL y está registrada en
+`G2_V2_1_INDEPENDENT_AUDIT_ROUND3.md`. Este reporte queda como evidencia
+histórica del refreeze rechazado; no autoriza pretrial ni selection trial.
