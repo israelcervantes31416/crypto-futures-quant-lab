@@ -84,30 +84,15 @@ central del protocolo. Por ello la corrida no se realizó.
   INCONCLUSO forzado), pero el propio frozen y el mandato ordenan detenerse
   antes de consumir el presupuesto cuando la salida válida es imposible.
 
-## Ruta de desbloqueo (actos humanos requeridos; fuera de este mandato)
+## Disposición posterior (registrada 2026-07-16)
 
-1. **Tarifas:** adquisición autorizada (tipo G3, read-only) de un snapshot
-   oficial verificable del fee schedule del venue (URL+as-of+hash) y/o ADR que
-   materialice `CONSERVATIVE_FEE_BACKFILL` con esa provenance. Nota: con
-   backfill >20 % del turnover el resultado del tramo será INCONCLUSO por
-   construcción (frozen §12); esa consecuencia debe aceptarse ex ante.
-2. **Shortfall:** adquisición autorizada de microestructura histórica del
-   periodo development desde fuente oficial gratuita (p. ej. archivos
-   `bookTicker` de data.binance.vision, si su cobertura alcanza) **o**
-   preinscripción v2/ADR que cambie la fuente de calibración (cambio material,
-   D-29).
-3. **Specs:** evidencia oficial point-in-time de filtros históricos si
-   existiera, **o** preinscripción v2/ADR que ratifique un tratamiento
-   etiquetado no retroactivo (cambio material).
-4. Tras el desbloqueo: extensión auditada de la frontera del motor G4
-   (ver `G5_LIMITATIONS.md`), nuevo pretrial freeze y ejecución única bajo un
-   mandato humano nuevo.
+El acto USER posterior cerró v1 como no ejecutable y autorizó crear una v2
+candidata separada. Este reporte queda como evidencia histórica activa de la
+parada v1; no es la fuente del estado general actual. La candidata v2 y su
+pregunta humana están en `../g2/candidates/v2/`.
 
 ## Estado resultante
 
-`G5_STATUS.json` = `G5_BLOCKED_BEFORE_SELECTION_TRIAL`:
-`selection_trial_reserved=false`, `selection_trial_executed=false`,
-`selection_trial_budget_remaining=1`, `test_final_locked=true`,
-`g6_authorized=false`, `next_allowed_gate=null`. Este reporte no cierra G5 ni
-autoriza gate alguno; la auditoría independiente debe verificar la
-determinación de bloqueo.
+V1 = `G5_V1_CLOSED_AS_NOT_EXECUTABLE_N1_UNCONSUMED`; estado general =
+`G5_V2_CANDIDATE_PENDING_HUMAN_RATIFICATION_G6_BLOCKED`. Reserva/ejecución
+siguen false, budget=1, test bloqueado, G6 false y `next_allowed_gate=null`.

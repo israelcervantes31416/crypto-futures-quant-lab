@@ -25,7 +25,8 @@
 ## Deliberadamente NO implementado (con causa)
 
 - **Integración en `g5eval`/preflight:** el mandato la autoriza solo para
-  evidencia RESUELTA y ordena conservar `G5_BLOCKED_BEFORE_SELECTION_TRIAL`
+  evidencia RESUELTA y, en el alcance original de PR #7, ordenaba conservar
+  `G5_BLOCKED_BEFORE_SELECTION_TRIAL`
   mientras quede un blocker; quedan dos (BLK-002/003), así que el gate y su
   preflight no se tocan. La consumición de la evidencia de tarifas quedará
   para la fase que siga al acto humano.

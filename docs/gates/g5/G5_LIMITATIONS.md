@@ -4,13 +4,13 @@
 **Canónico para:** limitaciones honestas de la implementación G5 y trabajo pre-freeze pendiente de un mandato futuro
 **Autoridad:** `G5_EVALUATION_CONTRACT.md` y cierres G3/G4
 **Sustituye:** ninguno
-**Última revisión:** 2026-07-15
+**Última revisión:** 2026-07-16
 **No contiene:** resultados ni degradación de fallos a warnings
 
-1. **Bloqueo de fuentes point-in-time.** El selection_trial está bloqueado por
-   G5-BLK-001/002/003 (tarifas, shortfall development, specs). Detalle y ruta
-   de desbloqueo en [`G5_SELECTION_TRIAL_REPORT.md`](G5_SELECTION_TRIAL_REPORT.md).
-   Nada en G5 puede resolverlos sin actos humanos nuevos.
+1. **V1 no ejecutable; v2 no ratificada.** G5-BLK-001/002/003 cerraron la
+   ejecutabilidad de v1 sin consumir N=1. V2 elimina esas dependencias mediante
+   supuestos explícitos, pero 3/6/12 bps sigue pendiente de acto humano y no
+   puede ejecutarse.
 
 2. **Frontera del motor G4 para datos reales.** El motor cerrado exige intents
    `synthetic_fixture`/`MECHANICAL_FIXTURE_ONLY`, aplica settlements de funding
@@ -36,10 +36,10 @@
    realizados pueden quedar por debajo del target congelado tras subidas de
    equity o caídas de sigma. Todo queda trazado por decisión.
 
-5. **Cierres bajo mínimos contractuales.** Un cierre cuyo nocional cae bajo
-   `min_notional`/`min_qty` se registra como residuo y la posición permanece
-   hasta ser cerrable (los mínimos nunca aumentan exposición, D-31). El motor
-   G4 no exime `reduce_only` de mínimos.
+5. **Dos perfiles no intercambiables.** V1/G4 conserva su mecánica de mínimos
+   para fixtures. `research_continuous_v2` no aplica mínimos ni rounding
+   históricos; `venue_realistic_testnet_g7` permanece bloqueado. Ninguno
+   demuestra fills venue-exact.
 
 6. **Mark = last (proxy).** No existe historia oficial de mark price en el
    dataset cerrado (G3 no la adquirió). La valoración usa el cierre 4h como

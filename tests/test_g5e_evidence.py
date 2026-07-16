@@ -327,7 +327,9 @@ class CliAndGuardTests(unittest.TestCase):
         self.assertFalse((ROOT / "artifacts/g5/registry/g5_trials.jsonl").exists())
         status = json.loads((ROOT / "docs/gates/g5/G5_STATUS.json")
                             .read_text(encoding="utf-8"))
-        self.assertEqual(status["status"], "G5_BLOCKED_BEFORE_SELECTION_TRIAL")
+        self.assertEqual(
+            status["status"],
+            "G5_V2_CANDIDATE_PENDING_HUMAN_RATIFICATION_G6_BLOCKED")
         self.assertFalse(status["selection_trial_reserved"])
         self.assertEqual(status["selection_trial_budget_remaining"], 1)
         self.assertTrue(status["test_final_locked"])

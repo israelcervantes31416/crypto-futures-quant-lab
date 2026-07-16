@@ -27,4 +27,6 @@ incertidumbre declarada); (b) declarar v1 no ejecutable; (c) buscar evidencia
 oficial adicional por canales no públicos.
 
 Ninguna opción se preselecciona. Sin estos actos, el selection_trial permanece
-`G5_BLOCKED_BEFORE_SELECTION_TRIAL` y N=1 intacto.
+El estado al emitir este paquete era `G5_BLOCKED_BEFORE_SELECTION_TRIAL` y N=1
+intacto. El USER eligió después la ruta v2; el registro vinculante es
+`../../gates/g5/authorizations/G5_V1_TO_V2_AUTHORIZATION_2026-07-16.md`.

@@ -146,7 +146,8 @@ class CliSurfaceTests(unittest.TestCase):
                       "rerun-selection", "change-lookback", "change-band",
                       "change-volatility", "change-universe", "open-validation",
                       "open-test", "run-g6", "connect-testnet", "send-order",
-                      "live"}
+                      "live", "freeze-pretrial", "reserve-selection-trial",
+                      "execute-selection-trial"}
         self.assertFalse(set(ALLOWED_COMMANDS) & prohibited)
         command_action = next(a for a in parser()._actions if a.dest == "command")
         self.assertFalse(set(command_action.choices) & prohibited)
@@ -158,25 +159,12 @@ class CliSurfaceTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 cli.parse_args(["preflight", name, "1"])
 
-    def test_execute_requires_explicit_confirmation(self):
-        import contextlib
-        import io
-        from g5eval.cli import main
-        with contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(main(["execute-selection-trial"]), 4)
-            self.assertEqual(main(["reserve-selection-trial"]), 4)
-            self.assertEqual(main(["freeze-pretrial"]), 4)
-
-    def test_execute_is_blocked_fail_closed_on_real_repo(self):
-        import contextlib
-        import io
-        from g5eval.cli import main
-        buffer = io.StringIO()
-        with contextlib.redirect_stdout(buffer):
-            code = main(["execute-selection-trial",
-                         "--yes-i-authorize-the-single-selection-trial"])
-        self.assertEqual(code, 4, "preflight BLOCKED debe impedir la ejecución")
-        self.assertIn("N=1 permanece intacto", buffer.getvalue())
+    def test_closed_v1_has_no_mutating_commands(self):
+        cli = parser()
+        for name in ("execute-selection-trial", "reserve-selection-trial",
+                     "freeze-pretrial"):
+            with self.assertRaises(SystemExit):
+                cli.parse_args([name])
 
 
 if __name__ == "__main__":

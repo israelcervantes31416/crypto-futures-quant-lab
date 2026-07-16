@@ -3,7 +3,7 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** estado de gates y trabajo autorizado ahora
 **Autoridad:** estados G2/G3/G4 legibles por máquina, decisiones ratificadas y actos humanos de gate
-**Última revisión:** 2026-07-15
+**Última revisión:** 2026-07-16
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, resultados ni estado remoto de Git
 
@@ -14,11 +14,13 @@
 - G2: **`G2_CLOSED_G3_AUTHORIZED`**. Cerrado, ratificado y congelado; v1.0 y su SHA-256 fueron verificados.
 - G3: **`G3_CLOSED_G4_BLOCKED`**. Cerrado tras auditoría final independiente y acto humano condicionado; evidencia en [`../gates/g3/closures/G3_CLOSURE_2026-07-15.md`](../gates/g3/closures/G3_CLOSURE_2026-07-15.md).
 - G4: **`G4_CLOSED_G5_BLOCKED`**. Cerrado tras implementación causal sintética, tres suites, auditoría adversarial y registro USER condicionado; sin evaluación de mercado.
-- G5: **`G5_BLOCKED_BEFORE_SELECTION_TRIAL`**. Autorizado por acto USER e
-  implementado (`g5eval/`, particiones bloqueadas, suite sintética); el único
-  `selection_trial` de G5 sigue BLOQUEADO antes de consumo por tres fuentes
-  point-in-time ausentes (G5-BLK-001/002/003). **N=1 intacto; sin señales ni
-  resultados sobre datos reales.**
+- G5: **BLOQUEADO para trial/G6** —
+  **`G5_V2_CANDIDATE_PENDING_HUMAN_RATIFICATION_G6_BLOCKED`**. V1 fue
+  cerrada como no ejecutable en una determinación pretrial; frozen y config v1
+  permanecen intactos, sin reserva/ejecución y con N=1 disponible. V2 es un
+  borrador candidato con fee 0.0005, cantidades continuas y shortfall 3/6/12
+  bps pendiente de ratificación. **Sin señales, resultados, freeze v2 ni
+  autorización de G6.**
 
 ## Estado G2 vinculante
 
@@ -66,23 +68,23 @@ legible por máquina es [`../gates/g4/G4_STATUS.json`](../gates/g4/G4_STATUS.jso
 ## Estado G5 vinculante
 
 La fuente legible por máquina es
-[`../gates/g5/G5_STATUS.json`](../gates/g5/G5_STATUS.json); la superficie es
-[`../gates/g5/README.md`](../gates/g5/README.md). La determinación formal del
-bloqueo (tarifas sin documentación oficial verificable, shortfall sin
-calibración development y specs sin snapshot point-in-time) está en
-[`../gates/g5/G5_SELECTION_TRIAL_REPORT.md`](../gates/g5/G5_SELECTION_TRIAL_REPORT.md),
-con la ruta de desbloqueo que exige actos humanos nuevos.
-`selection_trial_budget_remaining=1`; `results_present=false`;
-`test_final_locked=true`.
+[`../gates/g5/G5_STATUS.json`](../gates/g5/G5_STATUS.json). El cierre v1 está
+en [`../gates/g5/v1/G5_V1_EXECUTABILITY_CLOSURE.md`](../gates/g5/v1/G5_V1_EXECUTABILITY_CLOSURE.md)
+y la candidata autosuficiente en
+[`../gates/g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT.md`](../gates/g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT.md).
+V1 tuvo 0/45 bloques evaluables. V2 está `candidate=true`,
+`human_ratified=false`, `frozen=false`, `independent_audit_passed=false` y
+`trial_authorized=false`. `selection_trial_budget_remaining=1`,
+`results_present=false` y `test_final_locked=true`.
 
 ## Acciones prohibidas
 
-MUST NOT alterar la ratificación, el frozen o su manifest; cargar datos reales en el motor como input económico; ejecutar TSMOM/`r90`, señales, el `selection_trial` o resultados de mercado mientras persista el bloqueo; abrir validation/test final; optimizar; usar testnet; enviar órdenes; operar con dinero real; conectar endpoints live ni almacenar secretos.
+MUST NOT alterar v1 frozen/manifest; tratar la candidata como ratificada o frozen; cargar datos reales como input económico; ejecutar TSMOM/`r90`, señales, reservar/ejecutar el `selection_trial` o producir resultados; abrir validation/test/G6; optimizar; usar testnet; enviar órdenes; operar dinero real; conectar endpoints live ni almacenar secretos.
 
 ## Próximo acto humano
 
-No hay siguiente gate autorizado (`next_allowed_gate=null`). Desbloquear el
-`selection_trial` exige actos humanos nuevos (adquisición autorizada de
-evidencia oficial de tarifas, microestructura del periodo development y/o
-preinscripción v2/ADR); abrir validation/test final o G6 exige actos humanos
-distintos y posteriores.
+No hay siguiente gate autorizado (`next_allowed_gate=null`). El único acto
+inmediato es ratificar o rechazar el conjunto one-way 3/6/12 bps mediante la
+pregunta exacta del paquete v2. Una ratificación solo permitiría preparar el
+freeze: después se requieren hash y auditoría independiente. Validation/test,
+G6 y el trial exigen autoridades distintas y posteriores.

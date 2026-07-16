@@ -3,7 +3,7 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** routing, autoridad y alcance de la documentación activa
 **Autoridad:** `CANONICAL_DOCS.json` y AGENTS
-**Última revisión:** 2026-07-15
+**Última revisión:** 2026-07-16
 **Sustituye:** mapas, handoffs y propuestas documentales anteriores
 **No contiene:** teoría, decisiones completas, estado detallado ni historia
 
@@ -41,6 +41,9 @@
 | `gates/g2/G2_DECISION_PACKET.md` | alternativas y protocolo O-06…14 | usuario | auditar ratificación G2 | freeze | paquete anterior | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/frozen/G2_PREREGISTRATION_v1.0.md` | protocolo G2 inmutable | ratificación+freeze USER+SHA-256 | G2/G3 | resultados/autorización G3 | template/candidate | FROZEN_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_PREREGISTRATION_STATUS.json` | estado machine-readable | schema 1.2 | validar gate | narrativa | JSON anterior | ACTIVE_CANONICAL | 2026-07-14 |
+| `gates/g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT.md` | candidata v2 autosuficiente | acto USER transición | ratificación v2 | freeze/resultados | ninguno | DRAFT_CANDIDATE | 2026-07-16 |
+| `gates/g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT_STATUS.json` | estado v2 candidato | validator v2 | validar borrador | autoridad de trial | ninguno | ACTIVE_CANDIDATE_STATUS | 2026-07-16 |
+| `gates/g2/candidates/v2/G2_V2_SHORTFALL_DECISION_PACKET.md` | evidencia y propuesta 3/6/12 bps | fuentes primarias/oficiales | decisión O-21 | ratificación emitida | ninguno | CANDIDATE_PACKET | 2026-07-16 |
 | `gates/g3/G3_README.md` | superficie G3: índice/reproducción/readiness/cierre | autorización G3 + specs | trabajo G3 | señales/backtests/autorización G4 | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
 | `gates/g3/G3_ACQUISITION_CONTRACT.md` | fuentes/corte/almacenamiento/política Git de datos | DATA_CONTRACT + D-21/D-22 | adquisición G3 | credenciales/endpoints privados | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
 | `gates/g3/G3_FIXTURES_CATALOG.md` | 35 casos sintéticos y cobertura de prueba | DATA_CONTRACT/TEST_STRATEGY | pruebas de datos | mercado real | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
@@ -64,6 +67,11 @@
 | `gates/g5/G5_LIMITATIONS.md` | limitaciones y trabajo futuro | contrato G5 + cierres | interpretar alcance | degradación de fallos | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
 | `gates/g5/G5_STATUS.json` | estado G5 machine-readable | validador check_g5_gate | validar gate | autorización de G6 | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
 | `gates/g5/authorizations/G5_AUTHORIZATION_2026-07-15.md` | acto humano que abre G5 | USER 2026-07-15 | verificar autoridad | cierre/resultados | ninguno | HUMAN_GATE_AUTHORIZATION_RECORD | 2026-07-15 |
+| `gates/g5/authorizations/G5_V1_TO_V2_AUTHORIZATION_2026-07-16.md` | acto de transición limitado | USER 2026-07-16 | verificar alcance v1→v2 | ratificación shortfall/trial | ninguno | HUMAN_TRANSITION_AUTHORIZATION_RECORD | 2026-07-16 |
+| `gates/g5/v1/G5_V1_EXECUTABILITY_CLOSURE.md` | cierre v1 no ejecutable | auditoría+USER | linaje v1/N=1 | resultado experimental | ninguno | ACTIVE_CLOSURE_RECORD | 2026-07-16 |
+| `gates/g5/v1/G5_V1_EXECUTABILITY_STATUS.json` | estado v1 machine-readable | validator v2 | comprobar hash/N=1 | v2 | ninguno | ACTIVE_CLOSURE_STATUS | 2026-07-16 |
+| `audits/G5_PR6_PR7_INDEPENDENT_AUDIT.md` | auditoría de PR #6/#7 | evidencia/código/tests | revisar transición | aprobación independiente v2 | ninguno | ACTIVE_AUDIT_RECORD | 2026-07-16 |
+| `audits/G5_V2_CANDIDATE_FINAL_ADVERSARIAL_AUDIT.md` | auditoría final interna v2 | diff/config/tests/Git | revisar candidata | independencia post-freeze | ninguno | ACTIVE_AUDIT_RECORD | 2026-07-16 |
 | `evidence/BINANCE_USDM_AUTHENTICATED_ACCESS_2026-07-13.md` | evidencia limitada | atestación fechada | D-21/venue | elegibilidad jurídica | ninguno | ACTIVE_CANONICAL | 2026-07-14 |
 | `references/BIBLIOGRAPHY.md` | bibliografía anotada | references.bib | fuentes | cobertura total | 03_BIBLIOGRAPHY | ACTIVE_CANONICAL | 2026-07-14 |
 | `references/READING_LEDGER.md` | cobertura real | notas/manifests | atribución | bibliografía completa | ledger anterior | ACTIVE_CANONICAL | 2026-07-14 |
@@ -77,6 +85,7 @@
 - **Investigación estadística:** `core/OPEN_DECISIONS.md` → `theory/RESEARCH_METHODS.md` → `theory/EVIDENCE_MAP.md`.
 - **Implementación de datos futura:** `core/CURRENT_STATE.md` → `specs/DATA_CONTRACT.md` → `theory/DOMAIN_MODEL.md` → `specs/TEST_STRATEGY.md`.
 - **Backtester G4:** `gates/g4/README.md` → `specs/BACKTEST_CONTRACT.md` → costos → riesgo → test strategy.
+- **Transición G5 v1→v2:** `gates/g5/README.md` → cierre `gates/g5/v1/` → candidata `gates/g2/candidates/v2/` → O-21.
 - **Revisión adversarial:** `workflows/CODE_REVIEW_CHECKLIST.md` → specs afectadas → evidencia → diff/tests.
 - **Decisión humana de gate:** `core/CURRENT_STATE.md` → `core/OPEN_DECISIONS.md` → `gates/g2/` → `core/ROADMAP.md`.
 

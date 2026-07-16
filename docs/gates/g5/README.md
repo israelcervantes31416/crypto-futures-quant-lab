@@ -1,20 +1,20 @@
-# G5 — Evaluación preinscrita (único selection_trial)
+# G5 — cierre v1 y preinscripción v2 candidata
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** superficie documental del gate G5 (índice, reproducción y estado)
-**Autoridad:** acto humano `authorizations/G5_AUTHORIZATION_2026-07-15.md`; frozen G2 y D-23…D-33
+**Autoridad:** actos USER `authorizations/G5_AUTHORIZATION_2026-07-15.md` y `authorizations/G5_V1_TO_V2_AUTHORIZATION_2026-07-16.md`; frozen G2 v1 y D-23…D-33
 **Sustituye:** ninguno (superficie nueva del gate)
-**Última revisión:** 2026-07-15
+**Última revisión:** 2026-07-16
 **No contiene:** resultados de mercado, cierre de G5 ni autorización de G6
 
 ## Estado vinculante
 
-[`G5_STATUS.json`](G5_STATUS.json): **`G5_BLOCKED_BEFORE_SELECTION_TRIAL`**.
-La implementación está completa y probada; el único selection_trial **no fue
-reservado ni ejecutado** porque el preflight fail-closed detectó tres fuentes
-point-in-time ausentes exigidas por el frozen (tarifas verificables, shortfall
-calibrado en development y specs point-in-time). **N=1 permanece intacto.**
-Determinación completa: [`G5_SELECTION_TRIAL_REPORT.md`](G5_SELECTION_TRIAL_REPORT.md).
+[`G5_STATUS.json`](G5_STATUS.json):
+**`G5_V2_CANDIDATE_PENDING_HUMAN_RATIFICATION_G6_BLOCKED`**. V1 quedó
+`G5_V1_CLOSED_AS_NOT_EXECUTABLE_N1_UNCONSUMED`: 0/45 bloques evaluables, sin
+reserva/ejecución, resultado o clasificación. V2 conserva la estrategia y
+propone research continuous, fee 0.0005 y shortfall 3/6/12 bps; no está
+ratificada ni frozen. **N=1 permanece intacto.**
 
 ## Índice de la superficie G5
 
@@ -27,8 +27,12 @@ Determinación completa: [`G5_SELECTION_TRIAL_REPORT.md`](G5_SELECTION_TRIAL_REP
 | [`G5_SELECTION_TRIAL_REPORT.md`](G5_SELECTION_TRIAL_REPORT.md) | bloqueo formal pre-trial (G5-BLK-001/002/003) y ruta de desbloqueo |
 | [`G5_RESULTS_SUMMARY.md`](G5_RESULTS_SUMMARY.md) | ausencia declarada de resultados |
 | [`G5_LIMITATIONS.md`](G5_LIMITATIONS.md) | limitaciones honestas y trabajo pre-freeze futuro |
+| [`v1/G5_V1_EXECUTABILITY_CLOSURE.md`](v1/G5_V1_EXECUTABILITY_CLOSURE.md) | cierre pretrial de v1 como no ejecutable |
+| [`v1/G5_V1_EXECUTABILITY_STATUS.json`](v1/G5_V1_EXECUTABILITY_STATUS.json) | estado v1 y prueba de N=1 |
+| [`../g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT.md`](../g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT.md) | candidata v2 autosuficiente |
+| [`../g2/candidates/v2/G2_V2_RATIFICATION_PACKET.md`](../g2/candidates/v2/G2_V2_RATIFICATION_PACKET.md) | única pregunta humana pendiente |
 | [`pretrial/G5_SPLIT_MANIFEST.json`](pretrial/G5_SPLIT_MANIFEST.json) | manifest del split (sin precios) |
-| Código | `g5eval/` (paquete), `configs/g5/` (config e identidades fijadas), `tests/test_g5_*.py` |
+| Código | `g5eval/` (v1 read-only), `g5eval/v2/` (candidata/guards), `configs/g5/v2/`, `schemas/g5/`, `tests/test_g5_v2_candidate.py` |
 
 ## Reproducción
 
@@ -36,8 +40,13 @@ Determinación completa: [`G5_SELECTION_TRIAL_REPORT.md`](G5_SELECTION_TRIAL_REP
 # Suite completa (sin red; incluye G3+G4+G5)
 python -m unittest discover -s tests
 
-# Preflight formal (produce el veredicto BLOCKED con los tres blockers)
+# Preflight v1 histórico (mantiene el diagnóstico de no ejecutabilidad)
 python -m g5eval.cli preflight
+
+# Candidata v2: validación y barrera de ratificación, sin datos reales
+python -m g5eval.v2.cli verify-v2-config
+python -m g5eval.v2.cli verify-ratification-guard
+python -m g5eval.v2.cli self-check
 
 # Split manifest real (solo timestamps; idempotente)
 python -m g5eval.cli build-split-manifest
@@ -50,9 +59,9 @@ python -m g5eval.cli verify-g4
 python -m g5eval.cli show-status
 ```
 
-`execute-selection-trial`, `reserve-selection-trial` y `freeze-pretrial`
-exigen confirmación explícita y un preflight READY; hoy fallan cerrado con los
-tres blockers y conservan N=1.
+No existen comandos CLI para ratificar, congelar, reservar, ejecutar, cambiar
+shortfall, abrir validation/test/G6 o conectar testnet/live. Las acciones
+prohibidas están además enumeradas en `V2CandidateGuard` y todas fallan cerrado.
 
 ## Criterios para la auditoría independiente
 
@@ -60,6 +69,7 @@ tres blockers y conservan N=1.
    hashes y metadata (sin observar desempeño).
 2. Verificar frozen intacto, split manifest recomputable, candado de
    particiones y presupuesto N=1 intacto.
-3. Verificar que `g4sim/` no fue modificado y que la suite completa pasa.
-4. El cierre administrativo de G5 y cualquier desbloqueo requieren actos
-   humanos nuevos; **este gate no los autoriza**.
+3. Verificar que el adaptador continuo reutiliza semántica G4 de shortfall/fee
+   sin tick/step/minimums ni doble conteo.
+4. Verificar ratificación ausente, hash frozen ausente, auditoría independiente
+   ausente y G6 bloqueado. La auditoría interna actual no satisface independencia.

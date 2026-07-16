@@ -303,10 +303,18 @@ class GateStatusGuardTests(unittest.TestCase):
         self.assertFalse(status["optimization_performed"])
         self.assertEqual(status["allowed_partition"], "development")
         self.assertEqual(status["locked_partitions"], ["validation", "test"])
-        if status["status"] == "G5_BLOCKED_BEFORE_SELECTION_TRIAL":
-            self.assertFalse(status["selection_trial_reserved"])
-            self.assertFalse(status["selection_trial_executed"])
-            self.assertEqual(status["selection_trial_budget_remaining"], 1)
+        self.assertEqual(status["status"],
+                         "G5_V2_CANDIDATE_PENDING_HUMAN_RATIFICATION_G6_BLOCKED")
+        self.assertFalse(status["selection_trial_reserved"])
+        self.assertFalse(status["selection_trial_executed"])
+        self.assertEqual(status["selection_trial_budget_remaining"], 1)
+        self.assertTrue(status["v1_frozen_unchanged"])
+        self.assertTrue(status["v1_closed_as_not_executable"])
+        self.assertTrue(status["v2_draft"])
+        self.assertFalse(status["v2_human_ratified"])
+        self.assertFalse(status["v2_frozen"])
+        self.assertFalse(status["v2_independent_audit_passed"])
+        self.assertFalse(status["v2_trial_authorized"])
 
     def test_g4_status_untouched(self):
         status = json.loads((ROOT / "docs/gates/g4/G4_STATUS.json")
