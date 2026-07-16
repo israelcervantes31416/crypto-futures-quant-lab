@@ -303,8 +303,10 @@ class GateStatusGuardTests(unittest.TestCase):
         self.assertFalse(status["optimization_performed"])
         self.assertEqual(status["allowed_partition"], "development")
         self.assertEqual(status["locked_partitions"], ["validation", "test"])
-        self.assertEqual(status["status"],
-                         "G5_V2_1_CORRECTED_AFTER_ROUND3_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED")
+        self.assertIn(status["status"], {
+            "G5_V2_1_CORRECTED_AFTER_ROUND3_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED",
+            "G5_V2_1_REFROZEN_PENDING_FOURTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
+        })
         self.assertFalse(status["selection_trial_reserved"])
         self.assertFalse(status["selection_trial_executed"])
         self.assertEqual(status["selection_trial_budget_remaining"], 1)
@@ -320,11 +322,13 @@ class GateStatusGuardTests(unittest.TestCase):
         self.assertFalse(status["v2_trial_authorized"])
         self.assertTrue(status["v2_1_human_ratified"])
         self.assertTrue(status["v2_1_implemented"])
-        self.assertFalse(status["v2_1_frozen"])
-        self.assertTrue(status["v2_1_refreeze_required"])
+        refrozen = status["status"].startswith("G5_V2_1_REFROZEN_")
+        self.assertEqual(status["v2_1_frozen"], refrozen)
+        self.assertEqual(status["v2_1_refreeze_required"], not refrozen)
         self.assertTrue(status["v2_1_preliminary_freeze_preserved"])
-        self.assertTrue(status["v2_1_independent_audit_completed"])
-        self.assertEqual(status["v2_1_independent_audit_verdict"], "FAIL_ROUND3")
+        self.assertEqual(status["v2_1_independent_audit_completed"], not refrozen)
+        self.assertEqual(status["v2_1_independent_audit_verdict"],
+                         None if refrozen else "FAIL_ROUND3")
         self.assertFalse(status["v2_1_independent_audit_passed"])
         self.assertFalse(status["v2_1_selection_trial_reserved"])
         self.assertEqual(status["v2_1_selection_trial_budget_remaining"], 1)
