@@ -21,11 +21,16 @@ from .preflight import PreflightReport, gate_execution
 
 
 def source_tree_hash(root: Path) -> str:
-    """SHA-256 del árbol tracked: hash de (ruta, sha256(bytes)) ordenado."""
-    listing = subprocess.run(["git", "ls-files"], capture_output=True, text=True,
+    """SHA-256 del árbol tracked: hash de (ruta, sha256(bytes)) ordenado.
+
+    Usa `git ls-files -z` (separado por NUL, sin C-quoting) para que las rutas
+    no ASCII se procesen tal cual.
+    """
+    listing = subprocess.run(["git", "ls-files", "-z"], capture_output=True,
                              cwd=root, check=True)
+    names = [chunk.decode("utf-8") for chunk in listing.stdout.split(b"\x00") if chunk]
     hasher = hashlib.sha256()
-    for rel in sorted(listing.stdout.splitlines()):
+    for rel in sorted(names):
         path = root / rel
         if not path.is_file():
             raise G5Error(f"tracked file missing from working tree: {rel}")
