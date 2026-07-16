@@ -52,6 +52,7 @@ datasets/
 outputs/
 artifacts/g4/
 artifacts/g5/
+evidence_local/
 results/
 reports/generated/
 logs/
