@@ -306,27 +306,29 @@ class Preflight:
         self._check_specs_point_in_time(report, config)
 
     def _check_specs_point_in_time(self, report: PreflightReport, config: dict) -> None:
-        """Specs tick/step/minNotional conocidos point-in-time para ALGUNA
-        decisión del periodo evaluable (frozen §12: la ausencia invalida fill)."""
+        """Specs tick/step/minNotional conocidos point-in-time (frozen §12: la
+        ausencia invalida fill). Criterio conservador fail-closed: TODOS los
+        símbolos deben tener su spec disponible antes del cutoff; se evalúa el
+        MÁXIMO available_time observado entre símbolos."""
         cutoff_ms = int(config.get("g3_identity", {}).get("data_cutoff_ms", 0))
-        earliest_available: int | None = None
+        latest_available: int | None = None
         for symbol in config.get("universe", []):
             path = (self.data_root / "normalized" / protocol.VENUE
                     / "instrument_specs" / symbol
                     / f"{symbol}.na.instrument_specs.jsonl")
             if not path.is_file():
-                earliest_available = None
+                latest_available = None
                 break
             for line in path.read_text(encoding="utf-8").splitlines():
                 if not line.strip():
                     continue
                 record = json.loads(line)
                 available = int(record.get("available_time", 2**62))
-                if earliest_available is None or available > earliest_available:
-                    earliest_available = available
-        usable = earliest_available is not None and earliest_available <= cutoff_ms
+                if latest_available is None or available > latest_available:
+                    latest_available = available
+        usable = latest_available is not None and latest_available <= cutoff_ms
         report.checks.append(Check("cost-specs-point-in-time", usable,
-                                   f"earliest_spec_available={earliest_available}"))
+                                   f"latest_spec_available={latest_available}"))
         if not usable:
             report.blockers.append(Blocker(
                 code="G5-BLK-003",

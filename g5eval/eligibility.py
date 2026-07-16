@@ -59,6 +59,9 @@ def evaluate_eligibility(*, symbol: str, bars_4h: tuple[Bar, ...],
         if bar_lag.event_time != bar_now.event_time - lookback * protocol.BAR_4H_MS:
             reasons.append("endpoint rezagado inexacto: intervalo invalido")
 
+    # Ventana de 180 barras terminando en el cierre de decisión (los «30 días
+    # previos» del frozen §5 medidos hasta el cierre que genera la señal; el
+    # cierre de decisión ya está disponible y no introduce futuro).
     window = protocol.ELIGIBILITY_WINDOW_BARS_4H
     start = decision_index - window + 1
     if start < 0:
