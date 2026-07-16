@@ -2,10 +2,10 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** componentes de fricción, signos, timestamps, calibración y escenarios
-**Autoridad:** D-06/D-20…D-22/D-30
-**Última revisión:** 2026-07-14
+**Autoridad:** D-06/D-20…D-22/D-30/D-34/D-35
+**Última revisión:** 2026-07-16
 **Sustituye:** `docs/architecture/COST_MODEL_SPEC.md` y secciones de due diligence/dossier
-**No contiene:** tarifas vigentes ni multiplicadores ratificados
+**No contiene:** tarifas live vigentes ni reconstrucción histórica exacta
 
 ## Alcance, entradas y salidas
 
@@ -60,7 +60,11 @@ Maintenance margin y equity del `LedgerStateSnapshot` determinan el breach; Cost
 
 ## Escenarios D-30 (resuelve O-14)
 
-D-30 ratifica `base`, `adverse` y `stress`, incluyendo qué componentes varían y por qué. Todos se ejecutan/reportan para cada especificación relevante; son robustez obligatoria, no estrategias competidoras. Los valores point-in-time se materializan después de autorización separada y nunca son defaults inventados.
+D-30 define los tres escenarios. Para v2.1, D-34/D-35 sustituyen únicamente su
+materialización de fricción: fee fija 0.0005 y shortfall fill-only
+0.0003/0.0006/0.0012. Estrategia, datos, sizing y la serie funding G3 son
+idénticos; no existen funding stress, floors p90/p99 ni receipts=0. Los tres
+se reportan como robustez del mismo trial, nunca como selección.
 
 ## Recalibración point-in-time
 
@@ -82,7 +86,11 @@ Cada calibración registra venue, símbolo, account tier hipotético, URL, as-of
 
 ## Supuestos, limitaciones y decisiones abiertas
 
-D-30 ratifica reglas y escenarios; sus valores point-in-time aún no están materializados. O-15 capital afecta redondeo/capacidad; O-16 margen/riesgo. Liquidaciones/L2 históricos pueden faltar. Ninguna tarifa del expediente histórico es autoridad permanente.
+D-30 fija reglas; D-34/D-35 fijan los valores v2.1 de investigación. O-15/O-16
+están resueltas por D-31/D-32. En el perfil continuo no se usa rounding ni
+spec histórica; capacidad se limita a `0.0001×` mediana daily quote-volume
+rezagada. L2, tiers y liquidación histórica exacta faltan. Ninguna cifra se
+presenta como tarifa vigente o autoridad permanente fuera de v2.1.
 
 ## V2 frozen — costos fijos de investigación
 

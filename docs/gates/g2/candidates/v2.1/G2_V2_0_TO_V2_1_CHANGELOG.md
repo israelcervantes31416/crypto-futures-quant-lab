@@ -16,7 +16,7 @@ causalidad, trazabilidad y seguridad requeridas por la auditoría:
 | escenarios funding | ambiguos | misma serie G3; solo cambia shortfall |
 | particiones | parse-before-filter/caller allowlist | bundle físico warmup/dev y deny-before-filesystem |
 | reserva | READY string | readiness interna, CAS, lock, fsync, hash chain |
-| runner | inexistente | runner único 12 réplicas/control dentro de un trial |
+| runner | inexistente | runner único con 42 réplicas (7 variantes × 3 escenarios × 2 frecuencias) dentro de un trial |
 | cartera | single-symbol/spec-rounded | BTC+ETH Decimal continuo y ledger agregado |
 | guard | genérico/inalcanzable | state machine de aristas verificables |
 | hashes | config parcial | config/perfiles/schemas/source/data/env/audits/artifacts |

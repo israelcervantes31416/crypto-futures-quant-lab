@@ -1,7 +1,7 @@
 {
-  "schema_version": "2.1-refrozen-transition",
+  "schema_version": "2.1-round2-corrected-transition",
   "gate": "G5",
-  "status": "G5_V2_1_REFROZEN_PENDING_SECOND_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
+  "status": "G5_V2_1_CORRECTED_AFTER_ROUND2_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED",
   "authorized_by": "docs/gates/g5/authorizations/G5_AUTHORIZATION_2026-07-15.md",
   "transition_authorized_by": "docs/gates/g5/authorizations/G5_V1_TO_V2_AUTHORIZATION_2026-07-16.md",
   "authorization_authority": "USER",
@@ -65,15 +65,18 @@
   "v2_1_candidate": true,
   "v2_1_human_ratified": true,
   "v2_1_implemented": true,
-  "v2_1_frozen": true,
+  "v2_1_frozen": false,
+  "v2_1_refreeze_required": true,
   "v2_1_preliminary_freeze_preserved": true,
-  "v2_1_independent_audit_completed": false,
+  "v2_1_independent_audit_completed": true,
   "v2_1_independent_audit_passed": false,
-  "v2_1_independent_audit_verdict": null,
+  "v2_1_independent_audit_verdict": "FAIL_ROUND2",
   "v2_1_independent_audit_record_path": "docs/audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.md",
   "v2_1_independent_audit_json_path": "docs/audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.json",
   "v2_1_round_1_audit_record_path": "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND1.md",
   "v2_1_round_1_audit_json_path": "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND1.json",
+  "v2_1_round_2_audit_record_path": "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND2.md",
+  "v2_1_round_2_audit_json_path": "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND2.json",
   "v2_1_pretrial_frozen": false,
   "v2_1_trial_authorized": false,
   "v2_1_selection_trial_reserved": false,
@@ -104,10 +107,10 @@
   "split_manifest_path": "docs/gates/g5/pretrial/G5_SPLIT_MANIFEST.json",
   "split_manifest_hash": "14c0b35a1759d70be08b5f4bb29a25253379f645dad7c30f8b56de75c50c33e5",
   "blocker": {
-    "codes": ["G2V2-AUD-B01", "G2V2-AUD-B02", "G2V2-AUD-B03", "G2V2-AUD-B04", "G2V2-AUD-B05", "G2V2-AUD-B06", "G2V2-AUD-B07", "G2V2-AUD-B08"],
-    "class": "frozen v2 failed independent scientific and executability audit with N1 intact",
-    "report": "docs/audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md",
+    "codes": ["G2V21-R2-B01", "G2V21-R2-B02", "G2V21-R2-B03", "G2V21-R2-B04", "G2V21-R2-B05", "G2V21-R2-B06", "G2V21-R2-B07", "G2V21-R2-B08"],
+    "class": "v2.1 round 2 failed before N1; corrections require refreeze and fresh audit",
+    "report": "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND2.md",
     "unblock_requires": "v2.1 independent audit with zero BLOCKER/MATERIAL; no pretrial or trial before PASS"
   },
-  "next_permitted_action": "repeat_independent_audit_v2_1_fresh_read_only_without_reserving_n1"
+  "next_permitted_action": "test_validate_commit_source_refreeze_then_fresh_independent_audit_without_reserving_n1"
 }

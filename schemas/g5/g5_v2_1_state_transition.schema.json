@@ -1,1 +1,19 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://local.invalid/schemas/g5/g5_v2_1_state_transition.schema.json","type":"object","additionalProperties":false,"required":["sequence","from_state","to_state","evidence","previous_hash","record_hash"],"properties":{"sequence":{"type":"integer","minimum":0},"from_state":{"type":["string","null"]},"to_state":{"enum":["V2_1_DRAFT","V2_1_HUMAN_RATIFIED","V2_1_FROZEN","V2_1_INDEPENDENT_AUDIT_PASSED","V2_1_PRETRIAL_FROZEN","V2_1_TRIAL_AUTHORIZED","V2_1_N1_RESERVED","V2_1_TRIAL_EXECUTED","V2_1_RESULTS_AUDITED","G5_CLOSED"]},"evidence":{"type":"object","minProperties":1},"previous_hash":{"type":["string","null"]},"record_hash":{"pattern":"^[0-9a-f]{64}$"}}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/g5/g5_v2_1_state_transition.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sequence", "from_state", "to_state", "evidence", "previous_hash", "record_hash"],
+  "properties": {
+    "sequence": {"type": "integer", "minimum": 0},
+    "from_state": {"type": ["string", "null"]},
+    "to_state": {"enum": ["V2_1_DRAFT", "V2_1_HUMAN_RATIFIED", "V2_1_FROZEN", "V2_1_INDEPENDENT_AUDIT_PASSED", "V2_1_PRETRIAL_FROZEN", "V2_1_TRIAL_AUTHORIZED", "V2_1_N1_RESERVED", "V2_1_TRIAL_EXECUTED", "V2_1_RESULTS_AUDITED", "G5_CLOSED"]},
+    "evidence": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"enum": ["candidate_config_sha256", "ratification_sha256", "frozen_sha256", "final_config_sha256", "independent_audit_sha256", "pretrial_freeze_sha256", "trial_authorization_sha256", "trial_record_sha256", "result_manifest_sha256", "post_result_audit_sha256", "closure_sha256", "classification"]}
+    },
+    "previous_hash": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "record_hash": {"pattern": "^[0-9a-f]{64}$"}
+  }
+}

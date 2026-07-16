@@ -1,4 +1,4 @@
-"""Fixed-surface v2.1 CLI: preparation, readiness, reserve, execute."""
+"""Fixed-surface v2.1 CLI: readiness, one reservation and one execution."""
 from __future__ import annotations
 
 import argparse

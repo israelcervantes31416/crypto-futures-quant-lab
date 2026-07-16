@@ -41,7 +41,7 @@ MUST incluir: retorno cero con costos; lineal long/short/partial-close/flip; fun
 | `research` | RM-001, RM-002, RM-003, RM-004, RM-005, RM-006, RM-007, RM-008 | temporal/registry/report | prereg + artifact schemas |
 | `domain_equations` | EQ-DOM-01, EQ-DOM-02, EQ-DOM-03, EQ-DOM-04, EQ-DOM-05, EQ-DOM-06, EQ-DOM-07 | dimensional/golden/property | source-localized equations and accounting identities |
 | `test_governance` | TS-001, TS-002, TS-003, TS-004, TS-005 | validator/meta/security | coverage manifest and runner policy |
-| `g5_evaluation` | G5-001, G5-002, G5-003, G5-004, G5-005, G5-006, G5-007, G5-008, G5-009, G5-010, G5-011, G5-012 | oracle/property/gate/parity sintética | frozen G2 + oráculos manuales (`tests/test_g5_*`; mapa `configs/g5/g5_requirement_test_map.json`) |
+| `g5_evaluation` | G5-001, G5-002, G5-003, G5-004, G5-005, G5-006, G5-007, G5-008, G5-009, G5-010, G5-011, G5-012, G5-013, G5-014, G5-015 | oracle/property/gate/parity sintética | frozen v2.1 + oráculos manuales (`tests/test_g5_v21_*`; mapa `configs/g5/v2.1/g5_v2_1_requirement_test_map.json`) |
 | `g5_v2_frozen` | V2-C01…V2-C56 (mapa cerrado) | oracle/property/schema/hash/gate/Git | fixtures sintéticos; mapa `configs/g5/v2/g5_v2_requirement_test_map.json` |
 
 ## Pruebas de causalidad y timestamps

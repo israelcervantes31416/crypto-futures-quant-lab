@@ -10,7 +10,7 @@ from g5eval.errors import GateBlockedG5, ProtocolViolation
 
 from . import protocol
 from .canonical import logical_hash, sha256_file
-from .data_access import PartitionAccessPolicy
+from .data_access import AccessRecorder, load_sealed_input_bundle
 
 PRETRIAL_REL = "docs/gates/g5/pretrial_v2_1/G5_V2_1_PRETRIAL_FREEZE.json"
 AUTHORIZATION_REL = "docs/gates/g5/authorizations/G5_V2_1_TRIAL_AUTHORIZATION_2026-07-16.json"
@@ -25,7 +25,12 @@ EXECUTION_CONTROL_PLANE_EXACT = frozenset({
     "docs/audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.md",
     "docs/audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.json",
     protocol.FROZEN_STATUS_REL,
+    protocol.FROZEN_HASH_REL,
+    "docs/gates/g2/freezes/G2_V2_1_FREEZE_REPORT.md",
+    "docs/audits/G2_V2_1_FREEZE_VALIDATION_REPORT.md",
+    "docs/gates/g2/candidates/v2.1/G2_PREREGISTRATION_v2.1_STATUS.json",
     AUTHORIZATION_REL,
+    "docs/gates/g5/runtime_v2_1/control.json",
 })
 EXECUTION_CONTROL_PLANE_PREFIXES = ("docs/gates/g5/pretrial_v2_1/",)
 
@@ -83,6 +88,8 @@ class ReadinessAttestation:
     trial_authorization_sha256: str
     input_manifest_sha256: str
     partition_policy_sha256: str
+    source_policy_sha256: str
+    eligibility_sha256: str
     validation_report_sha256: str
 
     @property
@@ -158,8 +165,7 @@ class TrialReadinessVerifier:
         dirty = [line[3:].replace("\\", "/")
                  for line in git_output(self.root, "status", "--porcelain").splitlines()]
         runtime_allowed = {
-            "docs/gates/g5/runtime_v2_1/trial_registry.jsonl",
-            "docs/gates/g5/runtime_v2_1/state_transitions.jsonl",
+            "docs/gates/g5/runtime_v2_1/control.json",
         } if allow_reserved_runtime else set()
         if any(path not in runtime_allowed for path in dirty):
             raise GateBlockedG5("working tree is not clean")
@@ -172,13 +178,22 @@ class TrialReadinessVerifier:
         assert_execution_delta_permitted(self.root, source_commit,
                                          execution_commit)
         input_rel = pretrial["input_manifest_path"]
-        input_manifest_path = self.root / input_rel
-        manifest = json.loads(input_manifest_path.read_text("ascii"))
-        policy_hash = PartitionAccessPolicy(manifest).policy_hash
+        if input_rel != protocol.SEALED_INPUT_MANIFEST_REL:
+            raise GateBlockedG5("pretrial does not name the single sealed input")
+        recorder = AccessRecorder()
+        _input_root, manifest, policy_hash = load_sealed_input_bundle(
+            self.root, recorder)
+        input_manifest_path = self.root / protocol.SEALED_INPUT_MANIFEST_REL
+        source_policy_path = self.root / protocol.SEALED_POLICY_REL
         if sha256_file(input_manifest_path) != pretrial["hashes"]["input_manifest_sha256"]:
             raise GateBlockedG5("input manifest byte hash mismatch")
         if policy_hash != pretrial["hashes"]["partition_access_policy_sha256"]:
             raise GateBlockedG5("partition access policy hash mismatch")
+        if sha256_file(source_policy_path) != pretrial["hashes"]["source_policy_sha256"]:
+            raise GateBlockedG5("source policy byte hash mismatch")
+        eligibility_hash = logical_hash(manifest["eligibility"])
+        if eligibility_hash != pretrial["hashes"]["eligibility_sha256"]:
+            raise GateBlockedG5("D-25 eligibility hash mismatch")
         trial_material = {
             "protocol": "2.1", "source_commit": source_commit,
             "execution_commit": execution_commit,
@@ -200,4 +215,6 @@ class TrialReadinessVerifier:
             trial_authorization_sha256=sha256_file(self.root / AUTHORIZATION_REL),
             input_manifest_sha256=sha256_file(input_manifest_path),
             partition_policy_sha256=policy_hash,
+            source_policy_sha256=sha256_file(source_policy_path),
+            eligibility_sha256=eligibility_hash,
             validation_report_sha256=sha256_file(self.root / VALIDATION_REL))

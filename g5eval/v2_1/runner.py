@@ -13,12 +13,13 @@ from g5eval.errors import ProtocolViolation
 from g5eval.benchmark import circular_permutation_offset
 
 from . import protocol
-from .canonical import normalize, sha256_file
-from .data_access import AccessRecorder, PhysicalPartitionLoader
+from .canonical import logical_hash, normalize, sha256_file
+from .data_access import (AccessRecorder, PhysicalPartitionLoader,
+                          load_sealed_input_bundle)
 from .engine import Bar, FundingEvent, PortfolioEngine, classify_primary
 from .guards import PRETRIAL_REL, TrialReadinessVerifier
 from .registry import V21TrialRegistry
-from .result_writer import ResultWriter
+from .result_writer import ResultWriter, TechnicalFailure
 
 
 def _replica_key(variant: str, scenario: str, interval: str) -> str:
@@ -30,13 +31,20 @@ class SelectionTrialRunner:
         self.root = root
         self.registry = V21TrialRegistry(root)
 
-    def _load_inputs(self) -> tuple[list[Bar], list[FundingEvent], AccessRecorder,
-                                    dict, str, str]:
-        pretrial = json.loads((self.root / PRETRIAL_REL).read_text("utf-8"))
-        manifest_path = self.root / pretrial["input_manifest_path"]
-        manifest = json.loads(manifest_path.read_text("ascii"))
-        recorder = AccessRecorder()
-        loader = PhysicalPartitionLoader(manifest_path.parent, manifest, recorder)
+    def _load_inputs(self, running) -> tuple[list[Bar], list[FundingEvent],
+                                              AccessRecorder, dict, str, str]:
+        access_path = (self.root / "artifacts/g5/v2_1/access" /
+                       f"{running.trial_id}.attempt-{running.attempt}.jsonl")
+        recorder = AccessRecorder(access_path)
+        input_root, manifest, policy_hash = load_sealed_input_bundle(
+            self.root, recorder)
+        manifest_hash = protocol.SEALED_INPUT_MANIFEST_SHA256
+        if (manifest_hash != running.input_manifest_sha256 or
+                policy_hash != running.partition_policy_sha256 or
+                logical_hash(manifest["eligibility"]) != running.eligibility_sha256 or
+                protocol.SEALED_POLICY_BYTE_SHA256 != running.source_policy_sha256):
+            raise ProtocolViolation("loaded input identity differs from reservation")
+        loader = PhysicalPartitionLoader(input_root, manifest, recorder)
         bars: list[Bar] = []
         funding: list[FundingEvent] = []
         for artifact in sorted(manifest["artifacts"],
@@ -54,8 +62,36 @@ class SelectionTrialRunner:
                 raise ProtocolViolation(f"unexpected selection input: {rel}")
         bars.sort(key=lambda item: (item.available_time, item.symbol, item.record_id))
         funding.sort(key=lambda item: (item.available_time, item.symbol, item.record_id))
-        return (bars, funding, recorder, manifest, sha256_file(manifest_path),
+        return (bars, funding, recorder, manifest, manifest_hash,
                 loader.policy.policy_hash)
+
+    @staticmethod
+    def _negative_control_weights(primary, interval: str
+                                  ) -> dict[int, dict[str, object]]:
+        """Permute complete primary weight blocks; exclude every partial tail."""
+        block_length = protocol.BLOCK_LENGTH[interval]
+        step = 14_400_000 if interval == "4h" else 86_400_000
+        segments: list[list[object]] = []
+        previous: int | None = None
+        for decision in primary.decisions:
+            if previous is None or decision.timestamp - previous != step:
+                segments.append([])
+            segments[-1].append(decision)
+            previous = decision.timestamp
+        blocks = [segment[start:start + block_length]
+                  for segment in segments
+                  for start in range(0, len(segment) - block_length + 1,
+                                     block_length)]
+        if not blocks:
+            return {}
+        offset = circular_permutation_offset(
+            f"negative-control-weights-{interval}", len(blocks))
+        shifted = blocks[offset:] + blocks[:offset]
+        result: dict[int, dict[str, object]] = {}
+        for targets, sources in zip(blocks, shifted):
+            for target, source in zip(targets, sources):
+                result[target.timestamp] = dict(source.weights)
+        return result
 
     def execute(self) -> tuple[Path, dict]:
         state = self.registry.state()
@@ -78,38 +114,22 @@ class SelectionTrialRunner:
         output_present = False
         try:
             (bars, funding, recorder, input_manifest, input_manifest_hash,
-             policy_hash) = self._load_inputs()
+             policy_hash) = self._load_inputs(running)
             listing_time = {key: int(value) for key, value in
                             input_manifest["eligibility"]["listing_time"].items()}
+            delisting_time = input_manifest["eligibility"]["delisting_time"]
             results = {}
-            negative_states: dict[str, dict[int, dict[str, int]]] = {}
+            negative_weights: dict[str, dict[int, dict[str, object]]] = {}
             for interval in protocol.INTERVALS:
                 primary = PortfolioEngine(
                     variant="strategy", scenario="base", interval=interval,
                     bars=bars, funding=funding, trial_id=running.trial_id,
-                    listing_time=listing_time).run()
+                    listing_time=listing_time,
+                    delisting_time=delisting_time,
+                    compute_bootstrap=(interval == "4h")).run()
                 results[("strategy", "base", interval)] = primary
-                block = protocol.BLOCK_LENGTH[interval]
-                timestamps = [decision.timestamp for decision in primary.decisions]
-                by_symbol: dict[str, list[int]] = {
-                    symbol: [decision.states[symbol]
-                             for decision in primary.decisions]
-                    for symbol in protocol.SYMBOLS}
-                permuted: dict[str, list[int]] = {}
-                for symbol, values in by_symbol.items():
-                    blocks = [values[start:start + block]
-                              for start in range(0, len(values), block)]
-                    if not blocks:
-                        permuted[symbol] = []
-                        continue
-                    offset = circular_permutation_offset(symbol, len(blocks))
-                    shifted = blocks[offset:] + blocks[:offset]
-                    flattened = [value for group in shifted for value in group]
-                    permuted[symbol] = flattened[:len(values)]
-                negative_states[interval] = {
-                    timestamp: {symbol: permuted[symbol][index]
-                                for symbol in protocol.SYMBOLS}
-                    for index, timestamp in enumerate(timestamps)}
+                negative_weights[interval] = self._negative_control_weights(
+                    primary, interval)
             for variant in protocol.VARIANTS:
                 for scenario in protocol.SCENARIOS:
                     for interval in protocol.INTERVALS:
@@ -120,10 +140,13 @@ class SelectionTrialRunner:
                             variant=variant, scenario=scenario, interval=interval,
                             bars=bars, funding=funding, trial_id=running.trial_id,
                             listing_time=listing_time,
-                            control_states=(negative_states[interval]
-                                            if variant == "negative_control"
-                                            else None),
-                            compute_bootstrap=(variant == "strategy"))
+                            delisting_time=delisting_time,
+                            control_weights=(negative_weights[interval]
+                                             if variant == "negative_control"
+                                             else None),
+                            compute_bootstrap=(variant == "strategy" and
+                                               scenario == "base" and
+                                               interval == "4h"))
                         results[key] = engine.run()
             classification = classify_primary(results)
             if not classification["experiment_valid"]:
@@ -145,7 +168,10 @@ class SelectionTrialRunner:
                     "funding_event_count": len(result.funding),
                     "equity_snapshot_count": len(result.equity),
                     "return_count": len(result.returns),
+                    "return_timestamps": result.return_timestamps,
                     "invalid_intervals": result.invalid_intervals,
+                    "non_evaluable_reasons": result.non_evaluable_reasons,
+                    "invalidity_flags": result.invalidity_flags,
                     "complete_30d_blocks": len(result.complete_blocks),
                     "lower95": result.lower95,
                     "upper95": result.upper95,
@@ -191,6 +217,9 @@ class SelectionTrialRunner:
                 "equity": equity,
                 "partition_access_log": {
                     "policy_sha256": policy_hash,
+                    "persistent_path": recorder.path.relative_to(self.root).as_posix(),
+                    "persistent_sha256": sha256_file(recorder.path),
+                    "chain_hash": recorder.chain_hash,
                     "records": recorder.as_json(),
                     "forbidden_access_count": sum(
                         1 for record in recorder.records if record.decision == "DENY"),
@@ -211,7 +240,12 @@ class SelectionTrialRunner:
             if current["status"] in {"RUNNING", "RETRY_RUNNING"}:
                 self.registry.transition("FAILED_CLOSED",
                                          economic_output_present=output_present,
-                                         retryable=(isinstance(exc, OSError)
-                                                    and not output_present),
+                                         retryable=(isinstance(exc, TechnicalFailure)
+                                                     and not output_present),
+                                         failure_kind=(
+                                             "RESULT_STORE_TECHNICAL_FAILURE"
+                                             if isinstance(exc, TechnicalFailure)
+                                             and not output_present else
+                                             "NONRETRYABLE_PROTOCOL_FAILURE"),
                                          error=f"{type(exc).__name__}: {exc}")
             raise

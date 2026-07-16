@@ -3,17 +3,17 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+from contextlib import ExitStack
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
 
 from g5eval.errors import ProtocolViolation
-from g5eval.v2_1 import protocol
+from g5eval.v2_1 import data_access, protocol
 from g5eval.v2_1.canonical import canonical_bytes, logical_hash, sha256_bytes
 from g5eval.v2_1.data_access import (AccessRecorder, PartitionAccessDenied,
-                                    PartitionAccessPolicy, PhysicalPartitionLoader,
-                                    _stream_prefix)
+                                    PartitionAccessPolicy, PhysicalPartitionLoader)
 from g5eval.v2_1.engine import PortfolioEngine
 
 from tests.v21_fixtures import synthetic_bars, synthetic_funding
@@ -33,6 +33,12 @@ def manifest_for(relative_path: str, data: bytes) -> dict:
         "partition_bounds": {
             name: {"start_ms_inclusive": bounds[0], "end_ms_exclusive": bounds[1]}
             for name, bounds in protocol.PARTITION_BOUNDS.items()},
+        "eligibility": {
+            "listing_time": {"BTCUSDT": 0, "ETHUSDT": 0},
+            "delisting_time": {"BTCUSDT": None, "ETHUSDT": None},
+            "continuous_research_profile": True,
+            "exact_exchange_specs_deferred_to": "G7",
+        },
         "artifacts": [{"relative_path": relative_path,
                        "sha256": sha256_bytes(data), "record_count": 1,
                        "logical_sha256": logical,
@@ -40,7 +46,7 @@ def manifest_for(relative_path: str, data: bytes) -> dict:
                        "max_event_time": event_time,
                        "partition": partition, "dataset": "bars",
                        "symbol": "BTCUSDT", "interval": "4h"}],
-        "construction": "synthetic_test_oracle",
+        "construction": "unbuffered_exact_stop_at_frozen_last_development_event",
     }
     return {**core, "input_id": logical_hash(core)}
 
@@ -53,11 +59,31 @@ def pins_for(manifest: dict) -> dict:
         for item in manifest["artifacts"]}
 
 
+def patched_policy(manifest: dict, input_root: Path) -> ExitStack:
+    policy_core = {
+        "schema_version": "g5.v2_1.partition_access_policy.v1",
+        "input_id": manifest["input_id"],
+        "eligibility": manifest["eligibility"],
+        "allowed_artifacts": sorted(manifest["artifacts"],
+                                    key=lambda item: item["relative_path"]),
+        "locked_prefixes": ["validation", "test"],
+        "deny_operations": ["open", "list", "stat", "map", "read"],
+    }
+    stack = ExitStack()
+    stack.enter_context(patch.multiple(
+        protocol, PREFIX_PARTITION_PINS=pins_for(manifest),
+        SEALED_INPUT_ID=manifest["input_id"],
+        SEALED_ELIGIBILITY=manifest["eligibility"],
+        SEALED_POLICY_LOGICAL_SHA256=logical_hash(policy_core),
+        ROOT=input_root, SEALED_INPUT_ROOT_REL="."))
+    return stack
+
+
 class PhysicalPartitionBarrierTests(unittest.TestCase):
     def test_forbidden_open_is_denied_before_filesystem_call(self):
         data = canonical_bytes({"event_time": 1})
         policy = manifest_for("development/allowed.jsonl", data)
-        with patch.object(protocol, "PREFIX_PARTITION_PINS", pins_for(policy)):
+        with patched_policy(policy, Path("unused")):
             loader = PhysicalPartitionLoader(Path("unused"), policy)
             with patch.object(Path, "open", side_effect=AssertionError("filesystem touched")):
                 with self.assertRaises(PartitionAccessDenied):
@@ -67,7 +93,7 @@ class PhysicalPartitionBarrierTests(unittest.TestCase):
     def test_list_stat_map_and_read_are_not_caller_expandable(self):
         data = canonical_bytes({"event_time": 1})
         manifest = manifest_for("warmup/allowed.jsonl", data)
-        with patch.object(protocol, "PREFIX_PARTITION_PINS", pins_for(manifest)):
+        with patched_policy(manifest, Path("unused")):
             loader = PhysicalPartitionLoader(Path("unused"), manifest)
             for operation in ("list", "stat", "map", "read"):
                 with self.subTest(operation=operation), self.assertRaises(PartitionAccessDenied):
@@ -87,7 +113,7 @@ class PhysicalPartitionBarrierTests(unittest.TestCase):
             data = canonical_bytes({"event_time": 1})
             path.write_bytes(data + b" ")
             manifest = manifest_for(rel, data)
-            with patch.object(protocol, "PREFIX_PARTITION_PINS", pins_for(manifest)):
+            with patched_policy(manifest, root):
                 loader = PhysicalPartitionLoader(root, manifest)
                 with self.assertRaises(ProtocolViolation):
                     loader.read_all(rel)
@@ -106,29 +132,32 @@ class PhysicalPartitionBarrierTests(unittest.TestCase):
                 self.skipTest(f"symlink unavailable: {exc}")
             data = canonical_bytes({"event_time": 1})
             manifest = manifest_for("development/allowed.jsonl", data)
-            with patch.object(protocol, "PREFIX_PARTITION_PINS", pins_for(manifest)):
+            with patched_policy(manifest, root):
                 loader = PhysicalPartitionLoader(root, manifest)
                 with self.assertRaises(PartitionAccessDenied):
                     loader.read_all("development/allowed.jsonl")
             self.assertEqual(loader.recorder.records[-1].decision, "DENY")
 
-    def test_prefix_reader_stops_on_frozen_last_development_row(self):
+    def test_no_monolithic_materializer_is_executable(self):
+        self.assertFalse(hasattr(data_access, "build_partition_inputs"))
+        self.assertFalse(hasattr(data_access, "_stream_prefix"))
+        source = Path(data_access.__file__).read_text("utf-8")
+        self.assertNotIn("G3_RUN_MANIFEST_REL", source)
+
+    def test_denial_is_persisted_before_exception_returns(self):
         with tempfile.TemporaryDirectory() as tmp:
-            source = Path(tmp) / "source.jsonl"
-            rows = [
-                {"event_time": 10, "record_id": "warmup"},
-                {"event_time": 20, "record_id": "development"},
-                {"event_time": 30, "record_id": "validation-sentinel"},
-            ]
-            source.write_bytes(b"".join(canonical_bytes(row) for row in rows))
-            split = {"partitions": {
-                "warmup": {"start_ms_inclusive": 0, "end_ms_exclusive": 15},
-                "development": {"start_ms_inclusive": 15, "end_ms_exclusive": 25},
-            }}
-            with patch.dict(protocol.PREFIX_LAST_EVENT, {"bars.BTCUSDT.4h": 20}):
-                observed = list(_stream_prefix(source, split, "bars.BTCUSDT.4h"))
-            self.assertEqual([record[2]["record_id"] for record in observed],
-                             ["warmup", "development"])
+            root = Path(tmp)
+            data = canonical_bytes({"event_time": 1})
+            manifest = manifest_for("development/allowed.jsonl", data)
+            recorder = AccessRecorder(root / "access.jsonl")
+            with patched_policy(manifest, root):
+                loader = PhysicalPartitionLoader(root, manifest, recorder)
+                with self.assertRaises(PartitionAccessDenied):
+                    loader.forbidden_probe("open", "validation/sentinel.jsonl")
+            persisted = [json.loads(line) for line in
+                         recorder.path.read_text("ascii").splitlines()]
+            self.assertEqual(persisted[-1]["decision"], "DENY")
+            self.assertEqual(persisted[-1]["record_hash"], recorder.chain_hash)
 
 
 class CausalPrefixOracleTests(unittest.TestCase):

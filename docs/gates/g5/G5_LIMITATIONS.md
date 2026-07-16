@@ -1,64 +1,49 @@
-# Limitaciones registradas de G5
+# Limitaciones ex ante de G5 v2.1
 
 **Estado:** ACTIVE_CANONICAL
-**Canónico para:** limitaciones honestas de la implementación G5 frozen pendiente de auditoría
-**Autoridad:** `G5_EVALUATION_CONTRACT.md` y cierres G3/G4
-**Sustituye:** ninguno
+**Canónico para:** límites conocidos antes de N=1
+**Autoridad:** frozen v2.1, D-34/D-35 y cierres G3/G4
+**Sustituye:** limitaciones v1/G4 como autoridad ejecutable; conserva su linaje
 **Última revisión:** 2026-07-16
-**No contiene:** resultados ni degradación de fallos a warnings
+**No contiene:** resultados ni degradación de fallos
 
-1. **V1 no ejecutable; v2 frozen pero no auditada independientemente.**
-   G5-BLK-001/002/003 cerraron la ejecutabilidad de v1 sin consumir N=1. D-34
-   ratificó 3/6/12 bps y v2.0 quedó frozen, pero no puede ejecutarse sin
-   auditoría independiente y autorización USER separada del trial.
+1. **Cobertura de mark escasa.** G3 no adquirió mark bars. V2.1 no usa
+   `mark=last` ni close como proxy: solo `funding_settlement.mark_price` no nulo
+   causal. En development hay 209 marks por símbolo entre epoch-ms
+   `1698739200000` y `1704729600000`; por ello pueden quedar menos de 12
+   bloques y la clasificación válida ser INCONCLUSIVE.
 
-2. **Frontera del motor G4 para datos reales.** El motor cerrado exige intents
-   `synthetic_fixture`/`MECHANICAL_FIXTURE_ONLY`, aplica settlements de funding
-   solo si `funding_time == decision_time` del intent del MISMO símbolo, y su
-   log de eventos exige orden causal estricto (dos símbolos no pueden decidir
-   en el mismo timestamp). El funding real tiene jitter de milisegundos
-   (±47 ms alrededor de 00/08/16 UTC) y ocurre también en barras sin órdenes:
-   la vía real requiere una extensión auditada del motor (intents de
-   evaluación etiquetados, settlements a su timestamp contractual real sin
-   intent portador, y equity multi-símbolo en el snapshot). Ese trabajo es
-   pre-freeze de un mandato futuro; no se realizó aquí porque el preflight ya
-   bloquea el trial.
+2. **Perfil continuo, no venue-exact.** Quantity/notional son Decimal
+   continuos. Tick/step/minQty/minNotional/rounding y specs históricas se
+   difieren a G7 testnet; no se afirma reconstrucción contractual histórica.
 
-3. **Serialización de símbolos (TD-03).** Por el orden causal del log G4, las
-   decisiones de un mismo cierre se serializan alfabéticamente con 2 000 ms de
-   separación. No altera señales (todas usan el mismo cierre); sí desplaza
-   marginalmente los timestamps de fills respecto de un venue real.
+3. **Margen conceptual.** Isolated 2×, maintenance de investigación cero y
+   liquidación total son un perfil conservador ratificado. No modela tiers,
+   ADL, partial liquidation ni liquidation fee histórica.
 
-4. **Composición D-32 (sin pyramiding).** El perfil ratificado veta incrementos
-   de exposición en la misma dirección; la implementación los suprime y
-   registra (`SUPPRESSED_D32`). Consecuencia determinista: mientras una
-   posición está abierta, su tamaño solo puede reducirse o cerrarse; los pesos
-   realizados pueden quedar por debajo del target congelado tras subidas de
-   equity o caídas de sigma. Todo queda trazado por decisión.
+4. **Fricción como supuesto.** Fee 5 bps y shortfall 3/6/12 bps por lado son
+   supuestos humanos ex ante, no calibración Binance/ETH/perpetual ni lectura
+   de desempeño. Funding permanece separado y exact-once.
 
-5. **Dos perfiles no intercambiables.** V1/G4 conserva su mecánica de mínimos
-   para fixtures. `research_continuous_v2` no aplica mínimos ni rounding
-   históricos; `venue_realistic_testnet_g7` permanece bloqueado. Ninguno
-   demuestra fills venue-exact.
+5. **Capacidad sin L2.** El cap target `0.0001×` mediana diaria rezagada de
+   quote volume reduce extrapolación, pero no demuestra capacidad ejecutable,
+   impacto ni queue/partial fills.
 
-6. **Mark = last (proxy).** No existe historia oficial de mark price en el
-   dataset cerrado (G3 no la adquirió). La valoración usa el cierre 4h como
-   proxy de mark, y el funding usaría el mark del settlement o ese proxy;
-   DOMAIN_MODEL exige mark para liquidación — limitación heredada que la
-   futura vía real debe declarar o resolver con adquisición adicional.
+6. **Resolución temporal.** Las señales/fills se observan en 4h y daily; cruces
+   intra-bar no son observables. Riesgo por drift solo puede reducir en el
+   primer evento de precio estrictamente posterior elegible.
 
-7. **Liquidación monitoreada por decisión.** Con barras 4h, los cruces
-   intra-barra de mantenimiento no son observables; el motor evalúa margen en
-   cada paso. Con caps ≤1× y margen 2× la distancia de liquidación es ≥25 %
-   por construcción, pero la limitación queda declarada.
+7. **Bootstrap numérico.** Ledger, fills y retornos se conservan en Decimal;
+   percentiles del bootstrap usan la misma conversión float determinista ya
+   declarada por el protocolo.
 
-8. **Bootstrap en float64.** La estadística de remuestreo usa IEEE-754 double
-   (declarado, determinista); la contabilidad permanece en Decimal.
+8. **Bundle local sellado.** La vía ejecutable no reconstruye desde el
+   monolito G3. Si falta el bundle `0057d85…`, se falla cerrado; readquirirlo
+   exigiría proceso público segregado y nueva auditoría antes de N=1.
 
-9. **Suite sintética.** Toda la paridad G5→G4 se probó con fixtures
-   sintéticos; ningún precio real entró al motor. La cobertura real de la
-   tubería completa solo podrá demostrarse tras el desbloqueo.
+9. **Test histórico conocido.** Validation/test siguen físicamente bloqueados;
+   aun una futura apertura no sería ceguera genuina. Nada en G5 autoriza G6.
 
-10. **Daily control.** El control daily (r90 con 90 barras diarias) está
-    especificado e implementado a nivel de fórmulas; su corrida como reporte
-    de control pertenece a la ejecución del trial (bloqueada).
+10. **Sin afirmación económica.** POSITIVE/NEGATIVE/INCONCLUSIVE describen la
+    regla preinscrita de un único trial; ninguna clasificación afirma alpha,
+    persistencia, rentabilidad futura ni autorización operativa.

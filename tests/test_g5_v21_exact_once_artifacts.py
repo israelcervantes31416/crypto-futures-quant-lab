@@ -3,16 +3,19 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+from decimal import Decimal
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from g5eval.errors import ProtocolViolation
+from g5eval.v2_1.canonical import atomic_write, canonical_bytes, sha256_file
 from g5eval.v2_1.data_access import AccessRecorder
 from g5eval.v2_1.guards import ReadinessAttestation
 from g5eval.v2_1.registry import FileLock, V21TrialRegistry
 from g5eval.v2_1.result_writer import ResultWriter
 from g5eval.v2_1.runner import SelectionTrialRunner
-from g5eval.v2_1.state_machine import STATES, V21StateMachine
+from g5eval.v2_1.state_machine import EVIDENCE_PATHS, STATES, V21StateMachine
 
 from tests.v21_fixtures import complete_synthetic_inputs
 
@@ -20,12 +23,13 @@ from tests.v21_fixtures import complete_synthetic_inputs
 def attestation() -> ReadinessAttestation:
     digest = "a" * 64
     return ReadinessAttestation(
-        trial_id="g5-v2.1-syntheticexactonce", execution_commit=digest,
-        source_commit=digest, source_tree_sha256=digest,
+        trial_id="g5-v2.1-syntheticexactonce", execution_commit="a" * 40,
+        source_commit="a" * 40, source_tree_sha256=digest,
         frozen_sha256=digest, final_config_sha256=digest,
         ratification_sha256=digest, independent_audit_sha256=digest,
         pretrial_freeze_sha256=digest, trial_authorization_sha256=digest,
         input_manifest_sha256=digest, partition_policy_sha256=digest,
+        source_policy_sha256=digest, eligibility_sha256=digest,
         validation_report_sha256=digest)
 
 
@@ -39,12 +43,15 @@ class FakeVerifier:
 
 def authorize_state(root: Path) -> None:
     machine = V21StateMachine(root / V21TrialRegistry.STATE_REL)
-    evidence = {
-        "candidate_config_sha256": "a", "ratification_sha256": "a",
-        "frozen_sha256": "a", "final_config_sha256": "a",
-        "independent_audit_sha256": "a", "pretrial_freeze_sha256": "a",
-        "trial_authorization_sha256": "a",
-    }
+    evidence = {}
+    for key in (
+            "candidate_config_sha256", "ratification_sha256", "frozen_sha256",
+            "final_config_sha256", "independent_audit_sha256",
+            "pretrial_freeze_sha256", "trial_authorization_sha256"):
+        path = root / EVIDENCE_PATHS[key]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"{key}\n", encoding="utf-8")
+        evidence[key] = sha256_file(path)
     previous = None
     for state in STATES[:6]:
         machine.transition(previous, state, evidence)
@@ -71,6 +78,10 @@ class RegistrySecurityTests(unittest.TestCase):
     def test_reservation_is_compare_and_set_and_second_fails(self):
         first = self.registry.reserve()
         self.assertEqual((first.budget_before, first.budget_after), (1, 0))
+        control = json.loads(self.registry.path.read_text("ascii"))
+        self.assertEqual(control["trial_records"][-1]["status"], "RESERVED")
+        self.assertEqual(control["state_records"][-1]["to_state"],
+                         "V2_1_N1_RESERVED")
         with self.assertRaises(ProtocolViolation):
             self.registry.reserve()
 
@@ -85,6 +96,10 @@ class RegistrySecurityTests(unittest.TestCase):
         self.registry.transition("COMPLETED", economic_output_present=True,
                                  result_manifest_sha256="b" * 64,
                                  classification="INCONCLUSIVE")
+        control = json.loads(self.registry.path.read_text("ascii"))
+        self.assertEqual(control["trial_records"][-1]["status"], "COMPLETED")
+        self.assertEqual(control["state_records"][-1]["to_state"],
+                         "V2_1_TRIAL_EXECUTED")
         with self.assertRaises(ProtocolViolation):
             self.registry.transition("COMPLETED", economic_output_present=True,
                                      result_manifest_sha256="b" * 64,
@@ -94,19 +109,36 @@ class RegistrySecurityTests(unittest.TestCase):
         reserved = self.registry.reserve()
         self.registry.transition("RUNNING")
         self.registry.transition("FAILED_CLOSED", error="synthetic technical failure",
+                                 failure_kind="RESULT_STORE_TECHNICAL_FAILURE",
                                  retryable=True)
         retry = self.registry.retry()
         self.assertEqual(retry.trial_id, reserved.trial_id)
         self.assertEqual(retry.attempt, 1)
         self.registry.transition("FAILED_CLOSED", error="second failure",
+                                 failure_kind="RESULT_STORE_TECHNICAL_FAILURE",
                                  retryable=True)
         with self.assertRaises(ProtocolViolation):
             self.registry.retry()
+
+    def test_generic_failure_cannot_be_marked_retryable(self):
+        self.registry.reserve()
+        self.registry.transition("RUNNING")
+        with self.assertRaises(ProtocolViolation):
+            self.registry.transition("FAILED_CLOSED", error="input permission",
+                                     failure_kind="NONRETRYABLE_PROTOCOL_FAILURE",
+                                     retryable=True)
 
     def test_registry_edit_is_detected(self):
         self.registry.reserve()
         text = self.registry.path.read_text("ascii").replace("RESERVED", "RUNNING")
         self.registry.path.write_text(text, encoding="ascii")
+        with self.assertRaises(ProtocolViolation):
+            self.registry.verify()
+
+    def test_state_evidence_requires_real_sha256_artifact(self):
+        self.registry.reserve()
+        path = self.root / EVIDENCE_PATHS["trial_authorization_sha256"]
+        path.write_text("tampered\n", encoding="utf-8")
         with self.assertRaises(ProtocolViolation):
             self.registry.verify()
 
@@ -119,7 +151,7 @@ class ResultWriterTests(unittest.TestCase):
                 "g5-v2.1-synthetic", {"metrics": {"equity": "10000.00"}})
             self.assertEqual(ResultWriter.verify(path), manifest)
             self.assertEqual(len(manifest_hash), 64)
-            with self.assertRaises(FileExistsError):
+            with self.assertRaises(ProtocolViolation):
                 writer.write("g5-v2.1-synthetic", {"metrics": {"equity": "0"}})
             artifact = path / manifest["artifacts"][0]["path"]
             artifact.write_bytes(artifact.read_bytes() + b" ")
@@ -138,17 +170,33 @@ class ExplicitStateMachineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             machine = V21StateMachine(Path(tmp) / "state.jsonl")
             previous = None
+            digest = "a" * 64
             evidence = {
-                "candidate_config_sha256": "a", "ratification_sha256": "a",
-                "frozen_sha256": "a", "final_config_sha256": "a",
-                "independent_audit_sha256": "a", "pretrial_freeze_sha256": "a",
-                "trial_authorization_sha256": "a", "trial_registry_sha256": "a",
-                "result_manifest_sha256": "a", "post_result_audit_sha256": "a",
-                "closure_sha256": "a", "classification": "INCONCLUSIVE",
+                "candidate_config_sha256": digest, "ratification_sha256": digest,
+                "frozen_sha256": digest, "final_config_sha256": digest,
+                "independent_audit_sha256": digest,
+                "pretrial_freeze_sha256": digest,
+                "trial_authorization_sha256": digest,
+                "trial_record_sha256": digest,
+                "result_manifest_sha256": digest,
+                "post_result_audit_sha256": digest,
+                "closure_sha256": digest, "classification": "INCONCLUSIVE",
             }
-            for state in STATES:
+            for state in STATES[:6]:
                 machine.transition(previous, state, evidence)
                 previous = state
+            document = machine.load_document()
+            document["trial_records"].append({"status": "RESERVED",
+                                               "record_hash": digest})
+            V21StateMachine.append_to_document(
+                document, previous, "V2_1_N1_RESERVED", evidence)
+            previous = "V2_1_N1_RESERVED"
+            document["trial_records"].append({"status": "COMPLETED",
+                                               "result_manifest_sha256": digest})
+            for state in STATES[7:]:
+                V21StateMachine.append_to_document(document, previous, state, evidence)
+                previous = state
+            atomic_write(machine.path, canonical_bytes(document))
             self.assertEqual(machine.state, "G5_CLOSED")
             with self.assertRaises(ProtocolViolation):
                 machine.transition("G5_CLOSED", "G5_CLOSED", evidence)
@@ -157,27 +205,52 @@ class ExplicitStateMachineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             machine = V21StateMachine(Path(tmp) / "state.jsonl")
             with self.assertRaises(ProtocolViolation):
-                machine.transition(None, "V2_1_FROZEN", {"frozen_sha256": "a",
-                                                          "final_config_sha256": "a"})
-            machine.transition(None, "V2_1_DRAFT", {"candidate_config_sha256": "a"})
+                machine.transition(None, "V2_1_FROZEN", {
+                    "frozen_sha256": "a" * 64,
+                    "final_config_sha256": "a" * 64})
+            machine.transition(None, "V2_1_DRAFT", {
+                "candidate_config_sha256": "a" * 64})
             with self.assertRaises(ProtocolViolation):
                 machine.transition(None, "V2_1_HUMAN_RATIFIED",
-                                   {"ratification_sha256": "a"})
+                                   {"ratification_sha256": "a" * 64})
 
 
 class EndToEndSyntheticExactOnceTests(unittest.TestCase):
+    def test_negative_control_permutes_complete_primary_weight_blocks_only(self):
+        step = 14_400_000
+        decisions = []
+        for index in range(365):
+            block = index // 180
+            decisions.append(SimpleNamespace(
+                timestamp=(index + 1) * step,
+                weights={"BTCUSDT": Decimal(block + 1) / Decimal("10"),
+                         "ETHUSDT": -Decimal(block + 1) / Decimal("10")}))
+        mapped = SelectionTrialRunner._negative_control_weights(
+            SimpleNamespace(decisions=decisions), "4h")
+        self.assertEqual(len(mapped), 360)
+        self.assertNotIn(361 * step, mapped)
+        self.assertTrue(all(value in ({"BTCUSDT": Decimal("0.1"),
+                                      "ETHUSDT": Decimal("-0.1")},
+                                     {"BTCUSDT": Decimal("0.2"),
+                                      "ETHUSDT": Decimal("-0.2")})
+                            for value in mapped.values()))
+
     def test_runner_writes_once_and_second_run_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             authorize_state(root)
             runner = SelectionTrialRunner(root)
             bars, funding = complete_synthetic_inputs()
-            recorder = AccessRecorder()
+            recorder = AccessRecorder(
+                root / "artifacts/g5/v2_1/access/synthetic.jsonl")
+            recorder.record("open", "development/synthetic.jsonl", "ALLOW", "fixture")
             synthetic_manifest = {
                 "input_id": "synthetic-input",
-                "eligibility": {"listing_time": {"BTCUSDT": 0, "ETHUSDT": 0}},
+                "eligibility": {
+                    "listing_time": {"BTCUSDT": 0, "ETHUSDT": 0},
+                    "delisting_time": {"BTCUSDT": None, "ETHUSDT": None}},
             }
-            runner._load_inputs = lambda: (  # type: ignore[method-assign]
+            runner._load_inputs = lambda _running: (  # type: ignore[method-assign]
                 bars, funding, recorder, synthetic_manifest, "c" * 64, "d" * 64)
             with patch("g5eval.v2_1.registry.TrialReadinessVerifier", FakeVerifier), \
                     patch("g5eval.v2_1.runner.TrialReadinessVerifier", FakeVerifier):

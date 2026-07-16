@@ -31,6 +31,9 @@ No es outperformance frente al benchmark sin banda.
 Bootstrap: moving-block sobre retornos simples netos 4h, longitud 180,
 composición geométrica a 30 días, 10,000 réplicas, percentiles 2.5/97.5 y seed
 `SHA-256("G2-CRYPTO-PERP-MVP|O-11|v0.2")` con `sha256-counter-v1`.
+Cada retorno conserva timestamp. Ningún bloque observado ni ventana bootstrap
+puede cruzar un intervalo no evaluable o no consecutivo; un hueco reinicia la
+cadena de retornos.
 
 ## 3. Estrategia, universo y controles sin cambios
 
@@ -43,11 +46,15 @@ composición geométrica a 30 días, 10,000 réplicas, percentiles 2.5/97.5 y se
 - Banda primaria round-trip fija `b=2×(0.0005+0.0006)=0.0022`.
 - Controles D-26 completos en el mismo trial: FLAT/cash, LONG permanente BTC,
   LONG permanente ETH, portafolio LONG BTC+ETH inverse-vol, `sign(r90)` sin
-  banda y control negativo por permutación circular de bloques 30d con seed
-  congelada. Ninguno es objetivo ni variante seleccionable.
-- Elegibilidad D-25 point-in-time: listing, endpoints exactos 90d, completitud
-  >=99 % y liquidez diaria 30d rezagada. El perfil continuo no usa specs de
-  rounding/minimums; esas siguen diferidas a G7.
+  banda y control negativo por permutación circular conjunta de los **pesos
+  target primarios** en bloques completos y consecutivos de 30d con seed
+  congelada. El tail incompleto es no evaluable y no se recalcula inverse-vol
+  con sigma contemporánea. Ninguno es objetivo ni variante seleccionable.
+- Elegibilidad D-25 point-in-time: listing, delisting, endpoints exactos 90d,
+  completitud >=99 % y liquidez diaria 30d estrictamente rezagada. El nocional
+  target por símbolo no excede `0.0001×` la mediana diaria rezagada de quote
+  volume. El perfil continuo no usa specs de rounding/minimums; esas siguen
+  diferidas a G7.
 - Capital hipotético inicial 10,000 USDT; hard gross máximo 1× equity.
 
 ## 4. Contrato temporal y precios causales
@@ -78,17 +85,19 @@ La única fuente económica es G3 run
 El split real 60/20/20 conserva logical hash
 `14c0b35a1759d70be08b5f4bb29a25253379f645dad7c30f8b56de75c50c33e5`.
 
-Antes de la reserva se materializa un bundle local content-addressed mediante
-lectura raw no-buffered que termina exactamente en el último timestamp
-development congelado, sin solicitar la primera fila validation. Cada prefijo
-queda ligado al run manifest G3, a la identidad lógica/byte/count del artefacto
-cerrado y a hashes/conteos/límites propios. El loader del trial recibe una
-allowlist exacta derivada del manifest y solo abre `warmup/*` y
-`development/*`. Toda operación `open/list/stat/map/read` sobre path no exacto,
-absoluto, traversal, validation o test se deniega y registra antes de tocar el
-filesystem. Symlinks, junctions/reparse points, timestamps fuera de frontera o
-contenido renombrado bajo un path permitido fallan antes de leer el target. El
-caller no suministra particiones.
+El único input es el bundle local ya segregado con `input_id`
+`0057d85f455adcc59975b53d9cb07f440f81cc962c881850287d46fe4d4221e2`,
+manifest byte-hash `e8a38b7b…` y policy source byte-hash `f3ce36eb…`. El camino
+ejecutable no contiene materializador ni puede abrir el monolito G3; si el
+bundle falta, el trial falla cerrado y una eventual readquisición pública
+sería un proceso separado y nuevamente auditado. Cada prefijo queda ligado al
+run manifest G3 y a identidad lógica/byte/count/límites propios. El loader usa
+la allowlist exacta y solo abre `warmup/*` y `development/*`; eligibility
+listing/delisting queda dentro del policy efectivo `0e547578…`. Toda operación
+no exacta, absoluta, traversal, validation o test se deniega antes del target y
+queda en log persistente hash-chained, incluso al lanzar excepción. Cada
+ancestro, symlink/junction/reparse point, identidad pre/open/post, timestamp e
+identidad de intervalo se valida; el caller no suministra paths ni particiones.
 
 ## 6. Funding y costos
 
@@ -122,8 +131,10 @@ same-direction pyramiding se suprime. Antes de cada fill se simula exactamente
 fee, fill price, entry, equity y gross bajo precisión Decimal 34; la cantidad se
 recorta para satisfacer simultáneamente hard gross 1×, cap de drawdown vigente,
 free collateral >=25 % y liquidation distance >=25 %. Se revalida post-fill.
-Drift por mark/funding activa reducción en el primer precio elegible, nunca un
-fill retroactivo.
+Todo fill —apertura, aumento, reducción, flip o liquidación— pasa por preview y
+revalidación post-fill. Drift por mark/funding crea targets exclusivos de
+reducción total en el primer precio estrictamente posterior elegible, nunca un
+fill retroactivo ni riesgo nuevo.
 
 Perfil de margen: isolated conceptual 2×, sin cross. Para no inventar tiers,
 maintenance de investigación es cero; `isolated_equity=abs(qty)·entry/2+UPnL`.
@@ -136,11 +147,14 @@ ADL, partial liquidation ni liquidation fee histórica.
 
 Existe un único runner sin overrides, preview ni economic dry-run. Verifica
 hashes, abre solo inputs allowlisted y ejecuta dentro del mismo `trial_id`:
-strategy + los seis controles D-26 × base/adverse/stress × 4h/daily. Produce JSON canónico,
+strategy + los seis controles D-26 × base/adverse/stress × 4h/daily: 42
+réplicas indivisibles. Produce JSON canónico,
 Decimal como string, SHA-256 por artefacto y manifest raíz. Escritura mediante
 staging, fsync y rename; no sobrescribe ni presenta parciales como finales.
 
-Se registran inicio/fin/exit/error en TrialRegistry. Wall-clock es metadata de
+State machine y TrialRegistry viven en un solo `control.json`; reserva N=1 y
+transición `N1_RESERVED`, así como resultado y `TRIAL_EXECUTED`, son una única
+sustitución atómica. Se registran inicio/fin/exit/error. Wall-clock es metadata de
 auditoría; decisiones, eventos, ledger, métricas, bootstrap y clasificación
 dependen solo de inputs congelados.
 
@@ -157,8 +171,9 @@ source; ningún commit económico posterior es admisible. La state machine
 canónica gobierna efectivamente reserva y ejecución.
 
 Un segundo reserve o execute falla. Se admite como máximo un technical retry
-del mismo `trial_id` solo si el intento termina `FAILED_CLOSED` por `OSError`
-clasificado explícitamente como técnico antes de cualquier
+del mismo `trial_id` solo si el intento termina `FAILED_CLOSED` por
+`TechnicalFailure` emitido exclusivamente por I/O del result store después de
+verificar todos los inputs y antes de cualquier
 salida económica, no existe bundle y commit/readiness/hashes son idénticos. No
 reserva otro N ni permite cambiar código/datos/config. Si existe cualquier
 salida económica, no hay retry.

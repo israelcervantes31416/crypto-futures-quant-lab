@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import tempfile
 import unittest
@@ -11,6 +12,7 @@ from g5eval.errors import ProtocolViolation
 from g5eval.v2_1 import protocol
 from g5eval.v2_1.canonical import CanonicalError, canonical_bytes
 from g5eval.v2_1.engine import PortfolioEngine
+from g5eval.v2_1.data_access import verify_input_bundle
 from g5eval.errors import GateBlockedG5
 from g5eval.v2_1.guards import (assert_execution_delta_permitted,
                                commit_tree_hash)
@@ -26,6 +28,22 @@ def validate_required_consts(instance: object, schema: dict, path: str = "$") ->
             raise AssertionError(f"{path}: const mismatch")
     if "enum" in schema and instance not in schema["enum"]:
         raise AssertionError(f"{path}: enum mismatch")
+    expected_type = schema.get("type")
+    if expected_type is not None:
+        names = expected_type if isinstance(expected_type, list) else [expected_type]
+        checks = {
+            "object": lambda value: isinstance(value, dict),
+            "array": lambda value: isinstance(value, list),
+            "string": lambda value: isinstance(value, str),
+            "integer": lambda value: isinstance(value, int) and not isinstance(value, bool),
+            "boolean": lambda value: isinstance(value, bool),
+            "null": lambda value: value is None,
+        }
+        if not any(checks[name](instance) for name in names):
+            raise AssertionError(f"{path}: type mismatch")
+    if "pattern" in schema and isinstance(instance, str):
+        if re.search(schema["pattern"], instance) is None:
+            raise AssertionError(f"{path}: pattern mismatch")
     if isinstance(instance, dict):
         missing = set(schema.get("required", ())) - set(instance)
         if missing:
@@ -33,6 +51,13 @@ def validate_required_consts(instance: object, schema: dict, path: str = "$") ->
         for key, child in schema.get("properties", {}).items():
             if key in instance:
                 validate_required_consts(instance[key], child, f"{path}.{key}")
+        if schema.get("additionalProperties") is False:
+            extra = set(instance) - set(schema.get("properties", {}))
+            if extra:
+                raise AssertionError(f"{path}: additional properties {sorted(extra)}")
+    if isinstance(instance, list) and "items" in schema:
+        for index, value in enumerate(instance):
+            validate_required_consts(value, schema["items"], f"{path}[{index}]")
 
 
 class FrozenSemanticsTests(unittest.TestCase):
@@ -48,8 +73,8 @@ class FrozenSemanticsTests(unittest.TestCase):
 
     def test_frozen_bundle_hashes_and_n1_are_exact(self):
         gate = json.loads((ROOT / "docs/gates/g5/G5_STATUS.json").read_text("utf-8"))
-        if gate["status"] == (
-                "G5_V2_1_CORRECTED_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED"):
+        if ("CORRECTED" in gate["status"] and
+                "PENDING_REFREEZE" in gate["status"]):
             with self.assertRaises(ProtocolViolation):
                 protocol.verify_frozen(ROOT)
             return
@@ -77,10 +102,20 @@ class FrozenSemanticsTests(unittest.TestCase):
         config_schema = json.loads((ROOT / protocol.CONFIG_SCHEMA_REL).read_text("utf-8"))
         validate_required_consts(protocol.load_config(ROOT, final=False), config_schema)
         validate_required_consts(protocol.load_config(ROOT, final=True), config_schema)
+        input_schema = json.loads((ROOT / "schemas/g5/g5_v2_1_input_manifest.schema.json").read_text("utf-8"))
+        input_manifest = json.loads((ROOT / protocol.SEALED_INPUT_MANIFEST_REL).read_text("ascii"))
+        validate_required_consts(input_manifest, input_schema)
+        policy_schema = json.loads((ROOT / "schemas/g5/g5_v2_1_partition_access_policy.schema.json").read_text("utf-8"))
+        source_policy = json.loads((ROOT / protocol.SEALED_POLICY_REL).read_text("ascii"))
+        validate_required_consts(source_policy, policy_schema)
 
     def test_float_persistence_is_forbidden(self):
         with self.assertRaises(CanonicalError):
             canonical_bytes({"metric": 0.1})
+
+    def test_exact_physically_segregated_bundle_and_eligibility_are_sealed(self):
+        self.assertEqual(verify_input_bundle(ROOT),
+                         protocol.SEALED_POLICY_LOGICAL_SHA256)
 
     def test_decimal_canonicalization_removes_redundant_and_signed_zero(self):
         self.assertEqual(canonical_bytes({"a": Decimal("-0.00"),

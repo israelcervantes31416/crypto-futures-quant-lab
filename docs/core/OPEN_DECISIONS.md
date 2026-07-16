@@ -7,10 +7,10 @@
 **Sustituye:** `04_OPEN_DECISIONS.md`
 **No contiene:** desarrollo completo de alternativas ni decisiones D-xx
 
-**Versión:** G2 cerrado/ratificado/frozen — G3 cerrado — G4 cerrado — 2026-07-15
+**Versión:** G2 v2.1 ratificado/frozen en corrección técnica — G3/G4 cerrados — 2026-07-16
 **Autoridad final:** usuario, como matemático aplicado.
 **Regla:** no se contestan por defecto ni mediante parámetros heredados. Las resueltas conservan su ID como historia y remiten al ADR que las registra.
-**Estado de transición:** **G2_V2_RATIFIED_AND_FROZEN_PENDING_INDEPENDENT_AUDIT** — v1 no ejecutable, N=1 intacto; v2 ratificada/frozen y trial no autorizado.
+**Estado de transición:** **G5_V2_1_CORRECTED_AFTER_ROUND2_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED** — rondas independientes 1/2 FAIL, N=1 intacto, trial no autorizado.
 
 ## Pendiente de ratificación v2
 
@@ -72,7 +72,14 @@ no decisiones científicas resueltas por defecto.
 - [RATIFICADA] Dinero real prohibido en esta fase; live trading prohibido; producción solo con gate G9/G10 y mandato explícito (D-19). **Ningún venue está aprobado para live trading** (D-21).
 - [RATIFICADA] Clase de activo (D-15), contrato (D-20), venue/datos condicionados (D-21), frecuencia (D-22) y protocolo G2 (D-23…D-30).
 - [RATIFICADA] Evaluación reproducible, neta de costos incluido funding, auditable; estrategia/riesgo/ejecución separados; el usuario abre el test final.
+- [RATIFICADA] D-35 gobierna la vía causal v2.1, sus 42 réplicas indivisibles,
+  mark G3 no nulo, bundle físico, control atómico y cierre condicionado. Las
+  correcciones de auditoría no reabren parámetros económicos.
 
 ## Secuencia recomendada
 
-O-06/O-07/O-08/O-10…O-14 fueron ratificadas y v1.0 quedó frozen. G3/G4 cerraron. O-15…O-17 quedaron ratificadas por D-31…D-33. O-21 quedó ratificada por D-34 y v2.0 frozen; la auditoría independiente y una autorización separada del trial siguen pendientes. G6 y testnet no están autorizados.
+O-06/O-07/O-08/O-10…O-17/O-21 están resueltas por D-23…D-34. D-35 fue
+ratificada sin abrir una O nueva y gobierna v2.1. Tras dos auditorías FAIL,
+solo procede corregir, re-freeze y repetir auditoría fresh/read-only; pretrial,
+reserva y ejecución siguen prohibidos hasta PASS. G6/testnet no están
+autorizados.
