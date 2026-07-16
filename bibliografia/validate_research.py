@@ -100,6 +100,38 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_g4_risk_execution.py",
     "tests/test_g4_registry_artifacts.py",
     "tests/test_g4_gate_guards.py",
+    # G5 (autorización USER 2026-07-15): evaluación preinscrita; trial bloqueado
+    # pre-consumo por fuentes point-in-time ausentes (G5-BLK-001/002/003).
+    "g5eval/__init__.py",
+    "g5eval/errors.py",
+    "g5eval/protocol.py",
+    "g5eval/partitions.py",
+    "g5eval/dataio.py",
+    "g5eval/direction.py",
+    "g5eval/volatility.py",
+    "g5eval/weights.py",
+    "g5eval/band.py",
+    "g5eval/eligibility.py",
+    "g5eval/bootstrap.py",
+    "g5eval/blocks.py",
+    "g5eval/classification.py",
+    "g5eval/scenarios.py",
+    "g5eval/strategy.py",
+    "g5eval/benchmark.py",
+    "g5eval/metrics.py",
+    "g5eval/registry.py",
+    "g5eval/preflight.py",
+    "g5eval/engineadapter.py",
+    "g5eval/pretrial.py",
+    "g5eval/splitbuild.py",
+    "g5eval/cli.py",
+    "tests/g5_fixtures.py",
+    "tests/test_g5_protocol_math.py",
+    "tests/test_g5_bootstrap_classification.py",
+    "tests/test_g5_partitions_access.py",
+    "tests/test_g5_engine_parity.py",
+    "tests/test_g5_registry_trial.py",
+    "tests/test_g5_preflight_gates.py",
 }
 
 # Hosts públicos read-only autorizados por G3 SOLO dentro de g3data/ y sus tests.
@@ -179,13 +211,14 @@ REQUIREMENT_AUTHORITIES = {
     "RM": "docs/theory/RESEARCH_METHODS.md",
     "TS": "docs/specs/TEST_STRATEGY.md",
     "EQ-DOM": "docs/theory/DOMAIN_MODEL.md",
+    "G5": "docs/gates/g5/G5_EVALUATION_CONTRACT.md",
 }
 REQUIREMENT_FORMATS = {
     family: re.compile(rf"{re.escape(family)}-\d{{{2 if family == 'EQ-DOM' else 3}}}")
     for family in REQUIREMENT_AUTHORITIES
 }
 REQUIREMENT_ID_PATTERN = re.compile(
-    r"\b(?:EQ-DOM-\d{2}|(?:SA|DATA|BT|CF|RP|RM|TS)-\d{3})\b"
+    r"\b(?:EQ-DOM-\d{2}|(?:SA|DATA|BT|CF|RP|RM|TS|G5)-\d{3})\b"
 )
 SPECIAL_EVIDENCE_STATES = {"NOT_LEDGERED", "VENUE_SNAPSHOT"}
 
@@ -417,7 +450,8 @@ def validate_canonical_manifest(manifest: object, root: Path = ROOT) -> list[str
         else:
             authorities.append(canonical_for.strip().casefold())
         if record.get("status") not in {"ACTIVE_CANONICAL", "ACTIVE_RULES", "FROZEN_CANONICAL",
-                                        "HUMAN_GATE_CLOSURE_RECORD"}:
+                                        "HUMAN_GATE_CLOSURE_RECORD",
+                                        "HUMAN_GATE_AUTHORIZATION_RECORD"}:
             errors.append(f"{label} has unsupported status")
         if record.get("status") == "FROZEN_CANONICAL" and not str(path).startswith("docs/gates/g2/frozen/"):
             errors.append(f"{label} frozen canonical path must live under docs/gates/g2/frozen/")
@@ -1736,6 +1770,86 @@ def check_g4_gate(results: Results, tracked: set[str]) -> None:
                           "G4 closure must preserve USER authority and G5 block")
 
 
+G5_ALLOWED_STATUSES = {
+    "G5_IN_PROGRESS_G6_BLOCKED", "G5_PRETRIAL_FROZEN_G6_BLOCKED",
+    "G5_SELECTION_TRIAL_RUNNING", "G5_SELECTION_TRIAL_CONSUMED_PENDING_AUDIT",
+    "G5_READY_FOR_FINAL_AUDIT_G6_BLOCKED", "G5_BLOCKED_BEFORE_SELECTION_TRIAL",
+    "G5_TECHNICAL_FAILURE_RETRY_GOVERNED",
+}
+G5_SURFACE_DOCS = (
+    "docs/gates/g5/README.md",
+    "docs/gates/g5/G5_EVALUATION_CONTRACT.md",
+    "docs/gates/g5/G5_PROTOCOL_IMPLEMENTATION_MAP.md",
+    "docs/gates/g5/G5_PARTITION_LOCK_REPORT.md",
+    "docs/gates/g5/G5_PRETRIAL_VALIDATION_REPORT.md",
+    "docs/gates/g5/G5_SELECTION_TRIAL_REPORT.md",
+    "docs/gates/g5/G5_RESULTS_SUMMARY.md",
+    "docs/gates/g5/G5_LIMITATIONS.md",
+    "docs/gates/g5/authorizations/G5_AUTHORIZATION_2026-07-15.md",
+    "docs/gates/g5/pretrial/G5_SPLIT_MANIFEST.json",
+)
+
+
+def check_g5_gate(results: Results, tracked: set[str]) -> None:
+    """G5: autorización USER, invariantes de seguridad, N=1 y candado de particiones."""
+    status_rel = "docs/gates/g5/G5_STATUS.json"
+    status_path = ROOT / status_rel
+    if not status_path.is_file():
+        results.check(not any(rel.startswith("g5eval/") for rel in tracked),
+                      "G5 code exists without G5_STATUS.json")
+        return
+    try:
+        status = json.loads(read_text(status_path))
+    except json.JSONDecodeError as exc:
+        results.failures.append(f"G5_STATUS.json invalid JSON: {exc}")
+        return
+    results.check(status_rel in tracked, "G5_STATUS.json must be tracked")
+    results.check(status.get("status") in G5_ALLOWED_STATUSES,
+                  f"G5 status not allowed: {status.get('status')}")
+    results.check(status.get("authorization_authority") == "USER"
+                  and status.get("g5_authorized") is True,
+                  "G5 requires USER authorization")
+    authorization_rel = status.get("authorized_by")
+    results.check(isinstance(authorization_rel, str) and authorization_rel in tracked
+                  and (ROOT / authorization_rel).is_file(),
+                  "G5 authorization record must be tracked")
+    results.check(status.get("frozen_g2_hash") ==
+                  "4164934b91fa0bd42ba8b1d7698cdd34b6f746b4c1aaece6e52c4ad6e5c1db3b",
+                  "G5_STATUS must pin frozen G2 hash")
+    for flag, expected in (
+            ("validation_open", False), ("test_final_locked", True),
+            ("g5_closed", False), ("g6_authorized", False),
+            ("testnet_authorized", False), ("live_authorized", False),
+            ("real_money_authorized", False), ("optimization_performed", False),
+            ("parameters_changed_after_results", False)):
+        results.check(status.get(flag) is expected,
+                      f"G5 invariant violated: {flag} must be {expected}")
+    results.check(status.get("next_allowed_gate") is None,
+                  "G5 must not authorize a next gate")
+    results.check(status.get("allowed_partition") == "development"
+                  and status.get("locked_partitions") == ["validation", "test"],
+                  "G5 partitions must be development-only with validation/test locked")
+    for rel in G5_SURFACE_DOCS:
+        results.check(rel in tracked and (ROOT / rel).is_file(),
+                      f"G5 surface doc missing or untracked: {rel}")
+    if status.get("status") == "G5_BLOCKED_BEFORE_SELECTION_TRIAL":
+        results.check(status.get("selection_trial_reserved") is False
+                      and status.get("selection_trial_executed") is False
+                      and status.get("selection_trial_budget_remaining") == 1
+                      and status.get("results_present") is False,
+                      "blocked G5 must preserve N=1 and contain no results")
+        blocker = status.get("blocker") or {}
+        results.check(blocker.get("codes") == ["G5-BLK-001", "G5-BLK-002",
+                                               "G5-BLK-003"],
+                      "blocked G5 must document its blocker codes")
+    if status.get("status") in {"G5_SELECTION_TRIAL_CONSUMED_PENDING_AUDIT",
+                                "G5_READY_FOR_FINAL_AUDIT_G6_BLOCKED"}:
+        results.check(status.get("selection_trial_reserved") is True
+                      and status.get("selection_trial_executed") is True
+                      and status.get("selection_trial_budget_remaining") == 0,
+                      "consumed G5 must reflect an executed selection trial")
+
+
 def check_security_and_tracked_files(results: Results, tracked: set[str]) -> None:
     private = sorted(
         rel for rel in tracked
@@ -1976,6 +2090,7 @@ def main() -> int:
     check_preregistration(results, tracked)
     check_g3_gate(results, tracked)
     check_g4_gate(results, tracked)
+    check_g5_gate(results, tracked)
     check_security_and_tracked_files(results, tracked)
     if args.mode == "local-full":
         check_local_full(results, downloads)

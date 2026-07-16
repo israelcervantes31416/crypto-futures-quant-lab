@@ -19,7 +19,7 @@
 | G2 | Hipótesis, universo y protocolo | usuario | **CERRADO, RATIFICADO Y CONGELADO** (D-23…D-30; v1.0) |
 | G3 | Datos verificados, contratos temporales y golden fixtures | autorización humana separada post-freeze | **CERRADO — `G3_CLOSED_G4_BLOCKED`** |
 | G4 | Backtester con costos/funding/liquidación verificado | autorización y auditoría adversarial | **CERRADO — `G4_CLOSED_G5_BLOCKED`** |
-| G5 | Baseline + hipótesis primaria evaluados | usuario | pendiente |
+| G5 | Baseline + hipótesis primaria evaluados | usuario | **AUTORIZADO — `G5_BLOCKED_BEFORE_SELECTION_TRIAL`** (estado vinculante en `../gates/g5/G5_STATUS.json`) |
 | G6 | Multiplicidad/sensibilidad + test bloqueado de una apertura | usuario | pendiente |
 | G7 | Testnet: simulador vs testnet reconciliados | usuario | pendiente |
 | G8 | Shadow prospectivo firmado, sin órdenes | usuario | pendiente |
@@ -62,10 +62,15 @@
 - **Salida:** implementación y auditoría adversarial completas; cierre USER condicionado registrado. G5 bloqueado.
 - **Prohibido:** evaluar hipótesis o reportar resultados económicos antes de G5.
 
-### G5 — Baseline e hipótesis (exploratorio)
+### G5 — Baseline e hipótesis (exploratorio; estado vinculante: `../gates/g5/G5_STATUS.json`)
 
 - **Entregables:** baselines y única hipótesis preinscrita, netos de costos/funding; todas las ablaciones registradas.
 - **Salida:** continuar, replantear o abandonar. Un resultado negativo bien documentado es válido.
+- **Estado:** autorización USER registrada e implementación completa
+  (`g5eval/`, particiones 60/20/20 bloqueadas, suite sintética); el único
+  `selection_trial` quedó `G5_BLOCKED_BEFORE_SELECTION_TRIAL` por fuentes
+  point-in-time ausentes (tarifas/shortfall/specs) con N=1 intacto; ver
+  `../gates/g5/G5_SELECTION_TRIAL_REPORT.md`.
 
 ### G6 — Validación y test bloqueado
 

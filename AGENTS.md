@@ -13,10 +13,11 @@ Laboratorio reproducible de investigación cuantitativa sobre futuros cripto en 
 | G2 | `G2_CLOSED_G3_AUTHORIZED`; CERRADO, RATIFICADO Y CONGELADO en v1.0 |
 | G3 | `G3_CLOSED_G4_BLOCKED`; CERRADO tras auditoría final y acto USER |
 | G4 | `G4_CLOSED_G5_BLOCKED`; CERRADO tras implementación sintética, auditoría final y acto USER |
-| G5–G8 | BLOQUEADOS o pendientes según roadmap; G5 no autorizado |
+| G5 | `G5_BLOCKED_BEFORE_SELECTION_TRIAL`; autorizado USER e implementado; trial bloqueado por fuentes point-in-time ausentes, N=1 intacto |
+| G6–G8 | BLOQUEADOS o pendientes según roadmap; G6 no autorizado |
 | G9/G10 | BLOQUEADOS; requieren mandato humano nuevo |
 
-Fuente única del estado: `docs/core/CURRENT_STATE.md` y los estados JSON de `docs/gates/g2/`, `docs/gates/g3/` y `docs/gates/g4/`.
+Fuente única del estado: `docs/core/CURRENT_STATE.md` y los estados JSON de `docs/gates/g2/`, `docs/gates/g3/`, `docs/gates/g4/` y `docs/gates/g5/`.
 
 ## Invariantes ratificados
 
@@ -31,7 +32,7 @@ Fuente única del estado: `docs/core/CURRENT_STATE.md` y los estados JSON de `do
 
 ## Prohibiciones
 
-MUST NOT: dinero real; live trading; endpoints/adapters de órdenes; testnet antes de G7; credenciales/secretos; datos reales como input económico antes de G5; TSMOM/`r90`, señales/resultados antes de sus gates; optimización/modelos entrenados; abrir validation o test final; resolver O-xx abiertas; alterar D-23…D-33; modificar o reemplazar el frozen/manifest G2; autorizar gates sin acto humano; inventar fees/límites; versionar binarios privados; tocar `_*/`; force-push o merge automático.
+MUST NOT: dinero real; live trading; endpoints/adapters de órdenes; testnet antes de G7; credenciales/secretos; datos reales como input económico mientras el `selection_trial` G5 siga bloqueado (G5-BLK-001/002/003); TSMOM/`r90`, señales/resultados de mercado; consumir N=1; optimización/modelos entrenados; abrir validation o test final; resolver O-xx abiertas; alterar D-23…D-33; modificar o reemplazar el frozen/manifest G2; inventar fees/specs históricas; autorizar gates sin acto humano; versionar binarios privados; tocar `_*/`; force-push o merge automático.
 
 ## Mapa mínimo
 
@@ -82,4 +83,4 @@ Canon/manifest/enlaces actualizados; requisito enlazado a decisión/evidencia/pr
 
 ## Siguiente acción autorizada
 
-No hay transición técnica adicional autorizada. G5 permanece bloqueado: no cargar datos reales en el motor, calcular señales, ejecutar la hipótesis/selection trial ni abrir validation/test final sin otro acto humano explícito.
+No hay transición técnica adicional autorizada. El `selection_trial` de G5 está bloqueado antes de consumo (`docs/gates/g5/G5_SELECTION_TRIAL_REPORT.md`): desbloquearlo exige actos humanos nuevos (evidencia oficial de tarifas, microestructura development y/o preinscripción v2/ADR). No calcular señales sobre datos reales ni abrir validation/test final/G6 sin esos actos.

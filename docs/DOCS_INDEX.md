@@ -54,6 +54,16 @@
 | `gates/g4/G4_LIMITATIONS.md` | fronteras y claims prohibidos | gate USER | interpretar alcance | autorización G5 | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
 | `gates/g4/G4_STATUS.json` | estado G4 machine-readable | validador + acto USER | validar gate | narrativa | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
 | `gates/g4/closures/G4_CLOSURE_2026-07-15.md` | auditoría y cierre humano G4 | USER + evidencia final | verificar cierre G4 | autorización G5 | ninguno | HUMAN_GATE_CLOSURE_RECORD | 2026-07-15 |
+| `gates/g5/README.md` | superficie e índice G5 | autorización USER + frozen G2 | trabajo/auditoría G5 | resultados de mercado/cierre G5 | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g5/G5_EVALUATION_CONTRACT.md` | requisitos G5-001…G5-012 | frozen G2 + D-23…33 | evaluación preinscrita | resultados/autorización G6 | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g5/G5_PROTOCOL_IMPLEMENTATION_MAP.md` | trazabilidad frozen→código→prueba | frozen G2 + contrato G5 | auditar implementación | interpretaciones nuevas | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g5/G5_PARTITION_LOCK_REPORT.md` | split real 60/20/20 y candado | frozen §10 + D-28 | verificar particiones | precios/retornos | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g5/G5_PRETRIAL_VALIDATION_REPORT.md` | evidencia pretrial sintética | suite + validadores | verificar readiness | datos reales | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g5/G5_SELECTION_TRIAL_REPORT.md` | bloqueo formal pre-trial (N=1 intacto) | preflight fail-closed | entender el bloqueo | resultados económicos | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g5/G5_RESULTS_SUMMARY.md` | ausencia declarada de resultados | reporte de bloqueo | verificar no-resultados | métricas de mercado | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g5/G5_LIMITATIONS.md` | limitaciones y trabajo futuro | contrato G5 + cierres | interpretar alcance | degradación de fallos | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g5/G5_STATUS.json` | estado G5 machine-readable | validador check_g5_gate | validar gate | autorización de G6 | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g5/authorizations/G5_AUTHORIZATION_2026-07-15.md` | acto humano que abre G5 | USER 2026-07-15 | verificar autoridad | cierre/resultados | ninguno | HUMAN_GATE_AUTHORIZATION_RECORD | 2026-07-15 |
 | `evidence/BINANCE_USDM_AUTHENTICATED_ACCESS_2026-07-13.md` | evidencia limitada | atestación fechada | D-21/venue | elegibilidad jurídica | ninguno | ACTIVE_CANONICAL | 2026-07-14 |
 | `references/BIBLIOGRAPHY.md` | bibliografía anotada | references.bib | fuentes | cobertura total | 03_BIBLIOGRAPHY | ACTIVE_CANONICAL | 2026-07-14 |
 | `references/READING_LEDGER.md` | cobertura real | notas/manifests | atribución | bibliografía completa | ledger anterior | ACTIVE_CANONICAL | 2026-07-14 |
