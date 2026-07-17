@@ -1,7 +1,7 @@
 {
-  "schema_version": "2.1-fifth-audit-passed-transition",
+  "schema_version": "2.1-pretrial-frozen-trial-authorized",
   "gate": "G5",
-  "status": "G5_V2_1_FIFTH_AUDIT_PASSED_N1_INTACT_TRIAL_NOT_AUTHORIZED_G6_BLOCKED",
+  "status": "G5_PRETRIAL_FROZEN_G6_BLOCKED",
   "authorized_by": "docs/gates/g5/authorizations/G5_AUTHORIZATION_2026-07-15.md",
   "transition_authorized_by": "docs/gates/g5/authorizations/G5_V1_TO_V2_AUTHORIZATION_2026-07-16.md",
   "authorization_authority": "USER",
@@ -25,7 +25,7 @@
   "selection_trial_valid": null,
   "g5_authorized": true,
   "g5_implemented": true,
-  "pretrial_frozen": false,
+  "pretrial_frozen": true,
   "benchmark_executed_as_control": false,
   "optimization_performed": false,
   "parameters_changed_after_results": false,
@@ -81,8 +81,11 @@
   "v2_1_round_3_audit_json_path": "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND3.json",
   "v2_1_round_4_audit_record_path": "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND4.md",
   "v2_1_round_4_audit_json_path": "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND4.json",
-  "v2_1_pretrial_frozen": false,
-  "v2_1_trial_authorized": false,
+  "v2_1_pretrial_frozen": true,
+  "v2_1_trial_authorized": true,
+  "v2_1_pretrial_freeze_path": "docs/gates/g5/pretrial_v2_1/G5_V2_1_PRETRIAL_FREEZE.json",
+  "v2_1_pretrial_validation_path": "docs/gates/g5/pretrial_v2_1/G5_V2_1_PRETRIAL_VALIDATION_REPORT.json",
+  "v2_1_trial_authorization_path": "docs/gates/g5/authorizations/G5_V2_1_TRIAL_AUTHORIZATION_2026-07-16.json",
   "v2_1_selection_trial_reserved": false,
   "v2_1_selection_trial_executed": false,
   "v2_1_selection_trial_budget_remaining": 1,
@@ -111,5 +114,5 @@
   "split_manifest_path": "docs/gates/g5/pretrial/G5_SPLIT_MANIFEST.json",
   "split_manifest_hash": "14c0b35a1759d70be08b5f4bb29a25253379f645dad7c30f8b56de75c50c33e5",
   "blocker": null,
-  "next_permitted_action": "user_trial_authorization_and_pretrial_freeze_without_reserving_n1"
+  "next_permitted_action": "reserve_n1_then_execute_single_selection_trial_v2_1"
 }

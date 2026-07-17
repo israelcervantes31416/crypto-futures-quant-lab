@@ -309,6 +309,7 @@ class GateStatusGuardTests(unittest.TestCase):
             "G5_V2_1_REFROZEN_PENDING_FOURTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
             "G5_V2_1_REFROZEN_PENDING_FIFTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
             "G5_V2_1_FIFTH_AUDIT_PASSED_N1_INTACT_TRIAL_NOT_AUTHORIZED_G6_BLOCKED",
+            "G5_PRETRIAL_FROZEN_G6_BLOCKED",
         })
         self.assertFalse(status["selection_trial_reserved"])
         self.assertFalse(status["selection_trial_executed"])
@@ -326,7 +327,8 @@ class GateStatusGuardTests(unittest.TestCase):
         self.assertTrue(status["v2_1_human_ratified"])
         self.assertTrue(status["v2_1_implemented"])
         refrozen = status["status"].startswith("G5_V2_1_REFROZEN_")
-        passed = status["status"].startswith("G5_V2_1_FIFTH_AUDIT_PASSED_")
+        passed = (status["status"].startswith("G5_V2_1_FIFTH_AUDIT_PASSED_") or
+                  status["status"] == "G5_PRETRIAL_FROZEN_G6_BLOCKED")
         self.assertEqual(status["v2_1_frozen"], refrozen or passed)
         self.assertEqual(status["v2_1_refreeze_required"],
                          not (refrozen or passed))

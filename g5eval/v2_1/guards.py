@@ -34,6 +34,15 @@ EXECUTION_CONTROL_PLANE_EXACT = frozenset({
     "docs/gates/g2/candidates/v2.1/G2_PREREGISTRATION_v2.1_STATUS.json",
     AUTHORIZATION_REL,
     "docs/gates/g5/runtime_v2_1/control.json",
+    # Delta de certificación quinta ronda autorizado por acto USER 2026-07-16:
+    # commit a274f1956684d80426a5277f675c705bab25f56a extendió únicamente el
+    # meta-validador y los dos tests que fijan estados de gate, y este guard.
+    # Ninguno es superficie económica/ejecutable del trial.
+    "bibliografia/validate_research.py",
+    "tests/test_g5_preflight_gates.py",
+    "tests/test_g5e_evidence.py",
+    "tests/test_g5_v2_candidate.py",
+    "g5eval/v2_1/guards.py",
 })
 EXECUTION_CONTROL_PLANE_PREFIXES = ("docs/gates/g5/pretrial_v2_1/",)
 
