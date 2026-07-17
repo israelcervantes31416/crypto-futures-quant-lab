@@ -1,7 +1,7 @@
 {
   "schema_version": "g6.status.v2",
   "gate": "G6",
-  "status": "G6_ENGINE_CORRECTED_PENDING_INDEPENDENT_REAUDIT_NOT_AUTHORIZED",
+  "status": "G6_ENGINE_INDEPENDENT_AUDIT_PASSED_READY_FOR_VALIDATION_AUTHORIZATION_NOT_AUTHORIZED",
   "authority": "USER",
   "g6_authorized": false,
   "draft": false,
@@ -25,15 +25,12 @@
   "engine_pr_head_audited": "cc07a68f02376c79c8795c2f5a326eb6ec906941",
   "implementation_doc_path": "docs/gates/g6/G6_IMPLEMENTATION.md",
   "implementation_audit_completed": true,
-  "implementation_audit_verdict": "FAIL",
-  "implementation_audit_record_path": "docs/audits/G6_ENGINE_INDEPENDENT_AUDIT.md",
-  "implementation_audit_json_path": "docs/audits/G6_ENGINE_INDEPENDENT_AUDIT.json",
-  "implementation_audit_blocker": {
-    "codes": ["G6E-M01"],
-    "class": "phase A pooled mark coverage across symbols; corrected in-branch via per-symbol intersection over the frozen universe",
-    "corrections_applied": ["G6E-M01", "G6E-m01"],
-    "unblock_requires": "fresh independent engine reaudit before any integration or authorization"
-  },
+  "implementation_audit_verdict": "PASS",
+  "implementation_audit_record_path": "docs/audits/G6_ENGINE_CORRECTION_REAUDIT.md",
+  "implementation_audit_json_path": "docs/audits/G6_ENGINE_CORRECTION_REAUDIT.json",
+  "implementation_first_audit_verdict": "FAIL",
+  "implementation_first_audit_record_path": "docs/audits/G6_ENGINE_INDEPENDENT_AUDIT.md",
+  "implementation_findings_resolved": ["G6E-M01", "G6E-m01"],
   "synthetic_tests": 57,
   "purpose": "multiplicity/sensitivity diagnostics and single authorized opening of the reserved test (ROADMAP G6 + D-28), preceded by a non-economic evaluability phase",
   "draft_path": "docs/gates/g6/G6_PREREGISTRATION_DRAFT.md",
@@ -89,5 +86,5 @@
   "real_money_authorized": false,
   "g7_authorized": false,
   "next_allowed_gate": null,
-  "next_permitted_action": "independent_engine_reaudit_read_only_not_started_here"
+  "next_permitted_action": "human_act_to_authorize_validation_phase_and_reserve_budget"
 }
