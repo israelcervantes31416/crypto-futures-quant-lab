@@ -1,7 +1,16 @@
 {
   "schema_version": "g6.status.v2",
   "gate": "G6",
-  "status": "G6_VALIDATION_RUN_AUTHORIZED_PRERUN_FROZEN",
+  "status": "G6_CLOSED_NON_EVALUABLE_DISPUTED_BY_POST_RUN_AUDIT_PENDING_HUMAN_DECISION",
+  "g6_closed_by_state_machine": true,
+  "g6_result": "NON_EVALUABLE",
+  "g6_result_disputed": true,
+  "g6_dispute_finding": "G6R-M01",
+  "post_run_audit_record_path": "docs/audits/G6_VALIDATION_RUN_POST_AUDIT.md",
+  "post_run_audit_json_path": "docs/audits/G6_VALIDATION_RUN_POST_AUDIT.json",
+  "runtime_control_path": "docs/gates/g6/runtime/control.json",
+  "phase_b_executed": false,
+  "economic_results_present": false,
   "authority": "USER",
   "g6_authorized": true,
   "g6_authorization_scope": "single_validation_run_2026-07-17_only",
@@ -89,5 +98,5 @@
   "real_money_authorized": false,
   "g7_authorized": false,
   "next_allowed_gate": null,
-  "next_permitted_action": "execute_single_validation_run_via_canonical_runner"
+  "next_permitted_action": "human_decision_on_disputed_non_evaluable_closure_g6r_m01_no_auto_correction"
 }
