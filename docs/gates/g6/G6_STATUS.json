@@ -1,7 +1,7 @@
 {
   "schema_version": "g6.status.v2",
   "gate": "G6",
-  "status": "G6_ENGINE_INDEPENDENT_AUDIT_FAILED_NOT_AUTHORIZED",
+  "status": "G6_ENGINE_INDEPENDENT_AUDIT_PASSED_READY_FOR_VALIDATION_AUTHORIZATION_NOT_AUTHORIZED",
   "authority": "USER",
   "g6_authorized": false,
   "draft": false,
@@ -17,19 +17,21 @@
   "v1_0_independent_audit_record_path": "docs/audits/G6_FROZEN_INDEPENDENT_AUDIT.md",
   "v1_0_independent_audit_json_path": "docs/audits/G6_FROZEN_INDEPENDENT_AUDIT.json",
   "v1_0_findings_resolved_by_amendment": ["G6A-M01", "G6A-m01", "G6A-N01"],
-  "engine_implemented": false,
-  "engine_in_main": false,
+  "engine_implemented": true,
+  "engine_package": "g6eval/",
+  "engine_verified_synthetically": true,
+  "engine_executed_on_real_data": false,
   "engine_pr": 17,
-  "engine_pr_head": "cc07a68f02376c79c8795c2f5a326eb6ec906941",
+  "engine_pr_head_audited": "cc07a68f02376c79c8795c2f5a326eb6ec906941",
+  "implementation_doc_path": "docs/gates/g6/G6_IMPLEMENTATION.md",
   "implementation_audit_completed": true,
-  "implementation_audit_verdict": "FAIL",
-  "implementation_audit_record_path": "docs/audits/G6_ENGINE_INDEPENDENT_AUDIT.md",
-  "implementation_audit_json_path": "docs/audits/G6_ENGINE_INDEPENDENT_AUDIT.json",
-  "implementation_audit_blocker": {
-    "codes": ["G6E-M01"],
-    "class": "phase A pools mark coverage across symbols; partial coverage can project complete blocks over the frozen BTC+ETH universe",
-    "unblock_requires": "per-symbol intersection fix + multi-symbol synthetic test + fresh engine audit"
-  },
+  "implementation_audit_verdict": "PASS",
+  "implementation_audit_record_path": "docs/audits/G6_ENGINE_CORRECTION_REAUDIT.md",
+  "implementation_audit_json_path": "docs/audits/G6_ENGINE_CORRECTION_REAUDIT.json",
+  "implementation_first_audit_verdict": "FAIL",
+  "implementation_first_audit_record_path": "docs/audits/G6_ENGINE_INDEPENDENT_AUDIT.md",
+  "implementation_findings_resolved": ["G6E-M01", "G6E-m01"],
+  "synthetic_tests": 57,
   "purpose": "multiplicity/sensitivity diagnostics and single authorized opening of the reserved test (ROADMAP G6 + D-28), preceded by a non-economic evaluability phase",
   "draft_path": "docs/gates/g6/G6_PREREGISTRATION_DRAFT.md",
   "decision_packet_path": "docs/gates/g6/G6_DECISION_PACKET.md",
@@ -84,5 +86,5 @@
   "real_money_authorized": false,
   "g7_authorized": false,
   "next_allowed_gate": null,
-  "next_permitted_action": "human_decision_on_engine_fix_cycle_no_auto_correction"
+  "next_permitted_action": "human_act_to_authorize_validation_phase_and_reserve_budget"
 }

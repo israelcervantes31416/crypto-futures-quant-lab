@@ -1256,6 +1256,18 @@
    "validation_ids": ["DOC-G6-005"]
   },
   {
+   "path": "docs/audits/G6_ENGINE_CORRECTION_REAUDIT.md",
+   "title": "G6 engine correction reaudit",
+   "canonical_for": "PASS verdict on the corrected G6 engine: cross-symbol intersection evaluability and internally verified test-opening attestation; authorization still pending",
+   "status": "ACTIVE_AUDIT_RECORD",
+   "authority": "Independent focal reaudit over exact commit plus full suite",
+   "required_for_tasks": ["g6", "gate-status", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G6",
+   "validation_ids": ["DOC-G6-006"]
+  },
+  {
    "path": "docs/gates/g6/G6_DECISION_PACKET.md",
    "title": "G6 decision packet",
    "canonical_for": "open human decisions O-22..O-26 required before any G6 authorization",
