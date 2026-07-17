@@ -308,6 +308,7 @@ class GateStatusGuardTests(unittest.TestCase):
             "G5_V2_1_CORRECTED_AFTER_ROUND4_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED",
             "G5_V2_1_REFROZEN_PENDING_FOURTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
             "G5_V2_1_REFROZEN_PENDING_FIFTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
+            "G5_V2_1_FIFTH_AUDIT_PASSED_N1_INTACT_TRIAL_NOT_AUTHORIZED_G6_BLOCKED",
         })
         self.assertFalse(status["selection_trial_reserved"])
         self.assertFalse(status["selection_trial_executed"])
@@ -325,15 +326,19 @@ class GateStatusGuardTests(unittest.TestCase):
         self.assertTrue(status["v2_1_human_ratified"])
         self.assertTrue(status["v2_1_implemented"])
         refrozen = status["status"].startswith("G5_V2_1_REFROZEN_")
-        self.assertEqual(status["v2_1_frozen"], refrozen)
-        self.assertEqual(status["v2_1_refreeze_required"], not refrozen)
+        passed = status["status"].startswith("G5_V2_1_FIFTH_AUDIT_PASSED_")
+        self.assertEqual(status["v2_1_frozen"], refrozen or passed)
+        self.assertEqual(status["v2_1_refreeze_required"],
+                         not (refrozen or passed))
         self.assertTrue(status["v2_1_preliminary_freeze_preserved"])
-        self.assertEqual(status["v2_1_independent_audit_completed"], not refrozen)
+        self.assertEqual(status["v2_1_independent_audit_completed"],
+                         passed or not refrozen)
         self.assertEqual(status["v2_1_independent_audit_verdict"],
-                         None if refrozen else (
-                             "FAIL_ROUND4" if "ROUND4" in status["status"]
-                             else "FAIL_ROUND3"))
-        self.assertFalse(status["v2_1_independent_audit_passed"])
+                         "PASS" if passed else (
+                             None if refrozen else (
+                                 "FAIL_ROUND4" if "ROUND4" in status["status"]
+                                 else "FAIL_ROUND3")))
+        self.assertEqual(status["v2_1_independent_audit_passed"], passed)
         self.assertFalse(status["v2_1_selection_trial_reserved"])
         self.assertEqual(status["v2_1_selection_trial_budget_remaining"], 1)
 

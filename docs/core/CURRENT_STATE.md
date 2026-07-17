@@ -15,7 +15,7 @@
 - G3: **`G3_CLOSED_G4_BLOCKED`**. Cerrado tras auditoría final independiente y acto humano condicionado; evidencia en [`../gates/g3/closures/G3_CLOSURE_2026-07-15.md`](../gates/g3/closures/G3_CLOSURE_2026-07-15.md).
 - G4: **`G4_CLOSED_G5_BLOCKED`**. Cerrado tras implementación causal sintética, tres suites, auditoría adversarial y registro USER condicionado; sin evaluación de mercado.
 - G5: **BLOQUEADO para trial/G6** —
-  **`G5_V2_1_REFROZEN_PENDING_FIFTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED`**. V1 fue
+  **`G5_V2_1_FIFTH_AUDIT_PASSED_N1_INTACT_TRIAL_NOT_AUTHORIZED_G6_BLOCKED`**. V1 fue
   cerrada como no ejecutable en una determinación pretrial; frozen y config v1
   permanecen intactos, sin reserva/ejecución y con N=1 disponible. V2.0 fue
   ratificada sin resultados observados y congelada con fee 0.0005, cantidades
@@ -27,8 +27,11 @@
   La ronda 4 detectó que `COMPLETED` admitía un bundle mínimo, un claim podía
   quedar huérfano, el seed D-26 efectivo añadía material no congelado y el
   router canónico omitía rondas. Esos cuatro hallazgos están corregidos en
-  source commit `9a7bd90…` y el refreeze fija tree lógico `fac5412b…`; se
-  requiere quinta auditoría. Aún no existe PASS.
+  source commit `9a7bd90…` y el refreeze fija tree lógico `fac5412b…`. La
+  quinta ronda (iniciada por Codex, inconclusa) fue sustituida por una
+  certificación focal fresh/read-only que verificó el cierre de los cuatro
+  hallazgos con **PASS — 0 BLOCKER, 0 MATERIAL**
+  ([`../audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.md`](../audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.md)).
   **N=1 intacto; sin
   señales, resultados, trial, integración ni autorización de G6.**
 
@@ -100,8 +103,8 @@ V1 tuvo 0/45 bloques evaluables. V2 está `human_ratified=true`, `frozen=true`,
 `independent_audit_completed=true`, `independent_audit_passed=false` y
 `trial_authorized=false`.
 V2.1 está `human_ratified=true`, `implemented=true`, `frozen=true`,
-`refreeze_required=false`, `independent_audit_completed=false` para la ronda 5,
-`independent_audit_passed=false` y
+`refreeze_required=false`, `independent_audit_completed=true`,
+`independent_audit_passed=true` con veredicto `PASS` (ronda 5 focal) y
 `trial_authorized=false`.
 `selection_trial_budget_remaining=1`,
 `results_present=false` y `test_final_locked=true`.
@@ -112,6 +115,7 @@ MUST NOT alterar frozen/manifests v1/v2.0; cargar datos reales como input econó
 
 ## Siguiente acción autorizada
 
-No hay siguiente gate autorizado (`next_allowed_gate=null`). Procede únicamente
-la quinta auditoría independiente fresh/read-only sobre el refreeze.
-N=1, pretrial, validation/test y G6 permanecen bloqueados hasta PASS.
+No hay siguiente gate autorizado (`next_allowed_gate=null`). La quinta
+auditoría dio PASS con cero BLOCKER/MATERIAL. Procede únicamente el acto USER
+que autorice trial y pretrial freeze; N=1, reserva, ejecución, validation/test
+y G6 permanecen bloqueados hasta ese acto.

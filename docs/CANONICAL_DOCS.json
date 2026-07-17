@@ -1196,6 +1196,18 @@
    "validation_ids": ["DOC-G5-V21-014"]
   },
   {
+   "path": "docs/audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.md",
+   "title": "G2 v2.1 independent final audit",
+   "canonical_for": "fifth-round focal PASS certification of the round-4 refreeze with N1 intact and trial not authorized",
+   "status": "ACTIVE_AUDIT_RECORD",
+   "authority": "Focal fresh read-only certification over exact commit, hashes and focal tests",
+   "required_for_tasks": ["g5-v2.1", "gate-status", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-015"]
+  },
+  {
    "path": "docs/audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md",
    "title": "G2 v2 independent final audit",
    "canonical_for": "independent FAIL verdict on frozen v2 scientific consistency and executability with N1 intact",
