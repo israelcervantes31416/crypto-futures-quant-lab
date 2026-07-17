@@ -164,14 +164,18 @@ validation exige acto humano y reserva formal del presupuesto (1); G7
 bloqueado por D-40.
 
 El acto USER 2026-07-17 autorizó UNA corrida real sobre validation. La
-Fase A se ejecutó con el runner canónico y la máquina congelada cerró
-`G6_CLOSED(NON_EVALUABLE)` **sin reservar presupuestos ni producir
-economía**; la auditoría post-run **disputa ese veredicto** (G6R-M01
-MATERIAL: la proyección de Fase A es frágil al jitter de milisegundos del
-venue; bajo la causalidad congelada D-35 hay 15 bloques comunes ≥12 —
-[`../audits/G6_VALIDATION_RUN_POST_AUDIT.md`](../audits/G6_VALIDATION_RUN_POST_AUDIT.md)).
-Budgets validation 1/1 y test_opening 1/1 intactos; test jamás accedido;
-sin rerun automático. Pendiente: decisión humana sobre el cierre disputado.
+Fase A se ejecutó y cerró `NON_EVALUABLE` **sin reservar presupuestos ni
+producir economía**; la auditoría post-run disputó el veredicto (G6R-M01).
+El intento quedó registrado como **PRE_ECONOMIC_EVALUABILITY inválido**
+(errata [`../gates/g6/runtime/G6_PHASE_A_ATTEMPT_ERRATA.json`](../gates/g6/runtime/G6_PHASE_A_ATTEMPT_ERRATA.json),
+evidencia previa preservada e inmutable) y **G6R-M01 fue corregido**:
+la Fase A ahora usa el carry-forward causal congelado D-35 (guarda de
+staleness de 1.5 periodos), robusto al jitter de ms; reproducción offline
+exact-grid 0 vs D-35 15 bloques. Estado
+**`G6_PHASE_A_ATTEMPT_INVALIDATED_TECHNICAL_DEFECT_CORRECTED_PENDING_INDEPENDENT_REAUDIT_NOT_AUTHORIZED`**.
+`g6_authorized=false`; budgets validation 1/1 y test_opening 1/1 intactos;
+test jamás accedido; G7 bloqueado. Pendiente: reauditoría independiente de
+la corrección y nueva autorización humana para una corrida fresca.
 
 Mantenimiento post-cierre 2026-07-16 completado: `guards.git_output` conserva
 las columnas porcelain (solo remueve CR/LF finales, con pruebas focales) y el
