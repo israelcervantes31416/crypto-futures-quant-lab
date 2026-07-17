@@ -1,9 +1,12 @@
 {
   "schema_version": "g6.status.v2",
   "gate": "G6",
-  "status": "G6_ENGINE_INDEPENDENT_AUDIT_PASSED_READY_FOR_VALIDATION_AUTHORIZATION_NOT_AUTHORIZED",
+  "status": "G6_VALIDATION_RUN_AUTHORIZED_PRERUN_FROZEN",
   "authority": "USER",
-  "g6_authorized": false,
+  "g6_authorized": true,
+  "g6_authorization_scope": "single_validation_run_2026-07-17_only",
+  "g6_authorization_path": "docs/gates/g6/prerun/G6_VALIDATION_RUN_AUTHORIZATION_2026-07-17.json",
+  "g6_prerun_freeze_path": "docs/gates/g6/prerun/G6_VALIDATION_PRERUN_FREEZE.json",
   "draft": false,
   "human_ratified": true,
   "frozen": true,
@@ -86,5 +89,5 @@
   "real_money_authorized": false,
   "g7_authorized": false,
   "next_allowed_gate": null,
-  "next_permitted_action": "human_act_to_authorize_validation_phase_and_reserve_budget"
+  "next_permitted_action": "execute_single_validation_run_via_canonical_runner"
 }

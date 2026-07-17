@@ -1,0 +1,24 @@
+{
+  "schema_version": "g6.validation_run_authorization.v1",
+  "gate": "G6",
+  "authority": "USER",
+  "date": "2026-07-17",
+  "validation_run_authorized": true,
+  "human_act_source": "explicit USER message of 2026-07-17 authorizing exactly one real G6 run over validation, starting with phase A and continuing to frozen phase B only if EVALUABILITY_SATISFIED",
+  "authorized_actions": [
+    "materialize_authorization", "prerun_operational_freeze",
+    "reserve_validation_budget_exactly_once", "phase_a_evaluability",
+    "phase_b_frozen_diagnostics_if_satisfied", "produce_and_focally_audit_artifacts",
+    "classify_per_contract_v1_1"
+  ],
+  "excluded_actions": [
+    "second_reserve_or_run", "tuning_or_parameter_change",
+    "test_access_or_opening", "test_opening_budget_consumption",
+    "g7", "testnet", "live", "real_money",
+    "modification_of_frozen_config_d36_d40_or_g5"
+  ],
+  "single_run": true,
+  "rerun_prohibited": true,
+  "test_prohibited": true,
+  "g7_authorized": false
+}
