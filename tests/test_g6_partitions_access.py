@@ -56,13 +56,57 @@ class PartitionGuardTests(unittest.TestCase):
         with self.assertRaises(GateBlockedG6):
             guard.check("test")
 
+    def test_caller_truthy_flag_cannot_bypass_verification(self):
+        # G6E-m01: el guard verifica internamente; un truthy arbitrario no es
+        # una attestation canónica y se rechaza aunque el llamador "afirme".
+        guard = G6PartitionGuard()
+        with self.assertRaises(GateBlockedG6):
+            guard.enter_phase("C", test_attestation=True)
+        with self.assertRaises(GateBlockedG6):
+            guard.enter_phase("C", test_attestation={"valid": True})
+        self.assertTrue(all(r["decision"] == "DENY"
+                            for r in guard.log.records))
+
+    def test_tampered_attestation_hash_rejected_internally(self):
+        guard = G6PartitionGuard()
+        with self.assertRaises(GateBlockedG6):
+            guard.enter_phase("C",
+                              test_attestation=attestation(
+                                  frozen_sha256="00" * 32))
+        with self.assertRaises(GateBlockedG6):
+            guard.enter_phase("C",
+                              test_attestation=attestation(
+                                  human_act_sha256="not-a-hash"))
+        with self.assertRaises(GateBlockedG6):
+            guard.check("test")
+
     def test_test_accessible_only_with_complete_attestation(self):
         att = attestation()
         verify_test_opening_attestation(att)
         guard = G6PartitionGuard()
-        guard.enter_phase("C", test_attestation_valid=True)
+        guard.enter_phase("C", test_attestation=att)
         guard.check("test")
         self.assertEqual(guard.log.records[-1]["decision"], "ALLOW")
+
+    def test_failed_attestation_leaves_budgets_and_state_untouched(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from g5eval.v2_1.canonical import canonical_bytes
+        from g6eval.registry import G6Control
+        from tests.test_g6_registry import advance
+        with tempfile.TemporaryDirectory() as tmp:
+            control = G6Control(Path(tmp))
+            advance(control, "G6_TEST_OPEN_AUTHORIZED")
+            before = canonical_bytes(control.verify())
+            guard = G6PartitionGuard()
+            with self.assertRaises(GateBlockedG6):
+                guard.enter_phase("C",
+                                  test_attestation=attestation(
+                                      audit_material_count=1))
+            self.assertEqual(canonical_bytes(control.verify()), before)
+            self.assertEqual(control.budget_remaining("validation"), 1)
+            self.assertEqual(control.budget_remaining("test_opening"), 1)
 
 
 class AttestationTests(unittest.TestCase):

@@ -30,6 +30,17 @@ Trazabilidad requisito→módulo→prueba: `G6_REQUIREMENT_TEST_MAP.json`
 1. **Cobertura de mark half-open:** una observación cubre
    `[available_time, event_time+8h)`; un mark retrasado un settlement
    completo queda inutilizable y los solapamientos no pueden puentear gaps.
+1b. **Intersección por símbolo (corrección G6E-M01):** la evaluabilidad se
+   calcula por símbolo y un intervalo solo cuenta si CADA símbolo del
+   universo congelado (BTCUSDT+ETHUSDT) tiene mark causal; prohibidos la
+   unión, el préstamo y la compensación entre símbolos; un gap en un solo
+   símbolo invalida el bloque para todo el universo; símbolos no declarados
+   se ignoran y no sustituyen a un símbolo congelado.
+1c. **Attestation verificada internamente (corrección G6E-m01):**
+   `enter_phase("C")` exige el objeto attestation canónico y ejecuta
+   `verify_test_opening_attestation` por sí mismo; ningún booleano del
+   llamador puede abrir la fase C, y un fallo no toca presupuestos ni
+   estados.
 2. **Control real fail-closed:** `G6Control` rechaza operar sobre la raíz
    real mientras `g6_authorized=false`; las pruebas sintéticas usan raíces
    temporales y no existe `docs/gates/g6/runtime/` real.
