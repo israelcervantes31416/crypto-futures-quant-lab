@@ -105,6 +105,7 @@
 | `gates/g6/G6_V1_0_TO_V1_1_CHANGELOG.md` | diff exacto v1.0→v1.1 | enmienda | auditar alcance del cambio | contenido nuevo | ninguno | ACTIVE_LINEAGE_RECORD_G6 | 2026-07-16 |
 | `audits/G6_FROZEN_INDEPENDENT_AUDIT.md` | auditoría independiente FAIL del freeze G6 v1.0 | auditoría focal read-only | verificar hallazgos/remediación | correcciones automáticas | ninguno | ACTIVE_AUDIT_RECORD | 2026-07-16 |
 | `audits/G6_V1_1_INDEPENDENT_AUDIT.md` | auditoría independiente PASS del contrato G6 v1.1 | auditoría focal read-only + diff v1.0→v1.1 | verificar resolución G6A-M01 | autorización/implementación | FAIL v1.0 | ACTIVE_AUDIT_RECORD | 2026-07-16 |
+| `gates/g6/G6_IMPLEMENTATION.md` | módulos del motor G6 y decisiones técnicas restrictivas | contrato v1.1 + pruebas sintéticas | auditar implementación | ejecución real/autorización | ninguno | ACTIVE_CANONICAL | 2026-07-16 |
 | `gates/g5/v1/G5_V1_EXECUTABILITY_CLOSURE.md` | cierre v1 no ejecutable | auditoría+USER | linaje v1/N=1 | resultado experimental | ninguno | ACTIVE_CLOSURE_RECORD | 2026-07-16 |
 | `gates/g5/v1/G5_V1_EXECUTABILITY_STATUS.json` | estado v1 machine-readable | validator v2 | comprobar hash/N=1 | v2 | ninguno | ACTIVE_CLOSURE_STATUS | 2026-07-16 |
 | `audits/G5_PR6_PR7_INDEPENDENT_AUDIT.md` | auditoría de PR #6/#7 | evidencia/código/tests | revisar transición | aprobación independiente v2 | ninguno | ACTIVE_AUDIT_RECORD | 2026-07-16 |

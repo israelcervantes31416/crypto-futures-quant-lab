@@ -1,7 +1,7 @@
 {
   "schema_version": "g6.status.v2",
   "gate": "G6",
-  "status": "G6_V1_1_INDEPENDENT_AUDIT_PASSED_READY_FOR_IMPLEMENTATION_NOT_AUTHORIZED",
+  "status": "G6_IMPLEMENTED_SYNTHETICALLY_VERIFIED_PENDING_INDEPENDENT_AUDIT_NOT_AUTHORIZED",
   "authority": "USER",
   "g6_authorized": false,
   "draft": false,
@@ -17,7 +17,13 @@
   "v1_0_independent_audit_record_path": "docs/audits/G6_FROZEN_INDEPENDENT_AUDIT.md",
   "v1_0_independent_audit_json_path": "docs/audits/G6_FROZEN_INDEPENDENT_AUDIT.json",
   "v1_0_findings_resolved_by_amendment": ["G6A-M01", "G6A-m01", "G6A-N01"],
-  "engine_implemented": false,
+  "engine_implemented": true,
+  "engine_package": "g6eval/",
+  "engine_verified_synthetically": true,
+  "engine_executed_on_real_data": false,
+  "implementation_doc_path": "docs/gates/g6/G6_IMPLEMENTATION.md",
+  "implementation_audit_completed": false,
+  "synthetic_tests": 47,
   "purpose": "multiplicity/sensitivity diagnostics and single authorized opening of the reserved test (ROADMAP G6 + D-28), preceded by a non-economic evaluability phase",
   "draft_path": "docs/gates/g6/G6_PREREGISTRATION_DRAFT.md",
   "decision_packet_path": "docs/gates/g6/G6_DECISION_PACKET.md",
@@ -72,5 +78,5 @@
   "real_money_authorized": false,
   "g7_authorized": false,
   "next_allowed_gate": null,
-  "next_permitted_action": "human_mandate_to_implement_g6_engine_no_authorization_yet"
+  "next_permitted_action": "independent_audit_of_g6_implementation_read_only"
 }
