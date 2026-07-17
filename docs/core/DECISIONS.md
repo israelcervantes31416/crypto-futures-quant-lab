@@ -583,13 +583,94 @@ Los paquetes firmados de G1 se preservan exclusivamente como evidencia no operat
 - **Pruebas necesarias:** prefix/future invariance, fill estrictamente posterior, sentinels validation/test, funding sin intents/exact-once, Decimal/equity, multisímbolo, event order, benchmark parity, READY falso, segunda reserva/ejecución, hashes corruptos, source mismatch, writer atómico y transiciones sin saltos.
 - **Ratificación requerida:** completada por el USER sin observar resultados v2.1 mediante el mandato de cierre definitivo; incluye freeze/auditoría/pretrial/reserva/una ejecución/cierre, condicionados a auditoría pretrial PASS.
 
+## D-36 — Ratificación y freeze del preregistro G6
+
+- **Estado:** RATIFICADA; resuelve O-22.
+- **Fecha:** 2026-07-16.
+- **Problema:** G5 cerró INCONCLUSIVE válido con N=1 consumido; G6 necesitaba un contrato preregistrado antes de cualquier implementación o apertura.
+- **Alternativas:** dejar G6 en borrador; rediseñar el gate; abandonar tras el INCONCLUSIVE.
+- **Evidencia:** `../gates/g6/G6_PREREGISTRATION_DRAFT.md`, cierre G5 y acto USER en `../gates/g6/ratifications/G6_RATIFICATION_2026-07-16.md`.
+- **Decisión:** [DECISIÓN] el preregistro G6 (18 puntos: fase A de evaluabilidad no económica, diagnósticos en validation, apertura única del test D-28, herencia por hash de v2.1) se ratifica y congela como `docs/gates/g6/frozen/G6_PREREGISTRATION_v1.0.md` con manifest SHA-256 y cadena draft→ratified→frozen.
+- **Justificación:** fija el contrato ex ante, sin observar datos nuevos ni resultados, preservando la apertura única del test.
+- **Consecuencias:** solo procede auditoría independiente del freeze G6; nada económico queda autorizado; el motor G6 no existe todavía.
+- **Riesgos:** la cobertura causal de mark puede forzar NON_EVALUABLE; el contrato lo acepta como cierre válido.
+- **Condición de reversión:** nueva versión de protocolo G6 con ADR humano y re-freeze; el frozen v1.0 es inmutable.
+- **Impacto arquitectónico:** futuro `g6eval/` (no implementado), configs/schemas g6, transición y status machine-readable.
+- **Pruebas necesarias:** reproducibilidad de hashes frozen/config/ratificación; cadena de transiciones; invariantes de status; futuras pruebas del mapa G6 (planned).
+- **Ratificación requerida:** completada por el USER 2026-07-16 sin observar resultados; no autoriza implementación, ejecución ni aperturas.
+
+## D-37 — Presupuestos experimentales G6
+
+- **Estado:** RATIFICADA; resuelve O-23.
+- **Fecha:** 2026-07-16.
+- **Problema:** G6 requiere presupuestos propios sin reutilizar el N=1 consumido de G5.
+- **Alternativas:** presupuesto único combinado; presupuestos >1; sin límite explícito.
+- **Evidencia:** acto USER 2026-07-16; cierre G5 con `budget_remaining=0`.
+- **Decisión:** [DECISIÓN] `validation_budget=1` y `test_opening_budget=1`, independientes entre sí y del N=1 de G5; cada consumo exige acto humano previo y registro atómico; en esta tarea nada se reserva ni consume (`remaining=1`, `reserved=false` en ambos).
+- **Justificación:** un intento por partición elimina selección adaptativa y preserva la apertura única del test.
+- **Consecuencias:** cualquier segundo intento exige nueva versión de protocolo, ADR y auditoría.
+- **Riesgos:** un fallo técnico podría costar el único intento; la política de retry técnico deberá preregistrarse en la implementación antes de consumir.
+- **Condición de reversión:** ADR humano nuevo; los presupuestos no se amplían tras observar resultados.
+- **Impacto arquitectónico:** futuro registry G6 atómico con budgets separados (no implementado).
+- **Pruebas necesarias:** budgets atómicos single-use; segunda reserva rechazada; binding acto humano→consumo (planned).
+- **Ratificación requerida:** completada por el USER 2026-07-16; no reserva ni consume.
+
+## D-38 — Procedencia causal de la cobertura de mark
+
+- **Estado:** RATIFICADA; resuelve O-24.
+- **Fecha:** 2026-07-16.
+- **Problema:** el INCONCLUSIVE de G5 provino de `causal_mark_unavailable`; existía tentación de proxies o reconstrucciones.
+- **Alternativas:** `mark=last` como proxy; backfill sintético; reconstrucción favorable; aceptar solo datos causales.
+- **Evidencia:** auditoría post-resultado G5 (`causal_mark_unavailable=7856`) y acto USER 2026-07-16.
+- **Decisión:** [DECISIÓN] la cobertura de mark solo puede provenir de datos causales point-in-time con procedencia verificable y hash congelado. Quedan prohibidos proxies, `mark=last`, backfills sintéticos y reconstrucciones favorables. Si la cobertura no permite evaluar el protocolo, G6 cierra `NON_EVALUABLE` sin abrir test.
+- **Justificación:** preserva la honestidad causal que motivó D-35 y evita convertir un límite de datos en resultado favorable.
+- **Consecuencias:** una eventual densificación de mark exigiría adquisición G3 nueva con linaje propio, sin tocar frozen previos.
+- **Riesgos:** puede no existir fuente causal suficiente; NON_EVALUABLE es entonces el cierre correcto.
+- **Condición de reversión:** ADR humano nuevo; la prohibición de proxies es invariante.
+- **Impacto arquitectónico:** futura fase A de `g6eval/evaluability.py` (no implementada).
+- **Pruebas necesarias:** rechazo fail-closed de marks sin procedencia/hash; proyección de bloques sin retornos (planned).
+- **Ratificación requerida:** completada por el USER 2026-07-16.
+
+## D-39 — Condiciones de la apertura única del test
+
+- **Estado:** RATIFICADA; resuelve O-25.
+- **Fecha:** 2026-07-16.
+- **Problema:** D-28 permite una sola apertura del test; había que fijar ex ante sus precondiciones.
+- **Alternativas:** abrir test tras cualquier resultado de validation; abrirlo sin auditoría; exigir POSITIVE auditado.
+- **Evidencia:** D-28, preregistro G6 §8 y acto USER 2026-07-16.
+- **Decisión:** [DECISIÓN] el test reservado solo puede abrirse si validation demuestra previamente: ≥12 bloques 30d completos evaluables; mismas reglas causales, costos, funding, riesgo y elegibilidad congeladas; cero acceso anticipado al test; cero tuning adaptativo; y auditoría independiente con BLOCKER=0 y MATERIAL=0.
+- **Justificación:** la apertura es irreversible; solo evidencia POSITIVE auditada la justifica.
+- **Consecuencias:** FAIL/INCONCLUSIVE/NON_EVALUABLE en validation dejan el test cerrado y cierran G6.
+- **Riesgos:** el holdout es reservado, no ciego (ROADMAP); G8 aporta evidencia prospectiva.
+- **Condición de reversión:** ninguna que relaje condiciones tras observar resultados; solo ADR previo a toda observación.
+- **Impacto arquitectónico:** futuro guard de apertura con acto humano timestampeado y log (no implementado).
+- **Pruebas necesarias:** apertura rechazada sin cada precondición; unicidad de la apertura (planned).
+- **Ratificación requerida:** completada por el USER 2026-07-16; la apertura misma exigirá otro acto humano.
+
+## D-40 — Condición de autorización de G7
+
+- **Estado:** RATIFICADA; resuelve O-26.
+- **Fecha:** 2026-07-16.
+- **Problema:** definir qué cierre de G6 permite considerar G7 (testnet).
+- **Alternativas:** cualquier cierre auditado habilita G7; solo PASS habilita.
+- **Evidencia:** ROADMAP §G7 y acto USER 2026-07-16.
+- **Decisión:** [DECISIÓN] G7 solo puede autorizarse con G6 final PASS y auditoría post-resultado válida. FAIL, NON_EVALUABLE o INCONCLUSIVE mantienen G7 bloqueado. Todo caso exige además mandato humano nuevo y la verificación de elegibilidad México de D-21.
+- **Justificación:** testnet solo tiene sentido tras evidencia positiva auditada en validation/test.
+- **Consecuencias:** `g7_authorized=false` es invariante hasta ese doble requisito.
+- **Riesgos:** ninguno económico; el costo es de calendario.
+- **Condición de reversión:** ADR humano nuevo.
+- **Impacto arquitectónico:** guard futuro `g7_never_auto_authorized` (no implementado).
+- **Pruebas necesarias:** G7 nunca auto-autorizado; FAIL/NON_EVALUABLE/INCONCLUSIVE bloquean (planned).
+- **Ratificación requerida:** completada por el USER 2026-07-16.
+
 ## DECISIONES BLOQUEANTES PENDIENTES DEL USUARIO
 
-No queda una decisión científica inmediata abierta. El USER ya autorizó el
-flujo v2.1 condicionado: corrección, re-freeze, auditoría independiente,
-pretrial y exactamente una ejecución solo tras PASS. La condición técnica no
-puede ser auto-aprobada ni eludida. Persiste la verificación externa de
-elegibilidad México de D-21 antes de G7/G9.
+No queda una decisión científica inmediata abierta. O-22…O-26 fueron
+resueltas por D-36…D-40: el preregistro G6 está ratificado y congelado, con
+presupuestos definidos sin reservar. Solo proceden actos de gate (auditoría
+independiente del freeze G6 y, en su momento, autorizaciones por fase).
+Persiste la verificación externa de elegibilidad México de D-21 antes de
+G7/G9.
 
 ## Registro de decisiones históricas reabiertas o rechazadas
 

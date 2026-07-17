@@ -1,0 +1,30 @@
+{
+  "schema_version": "g6.ratification.v1",
+  "protocol_version": "g6.0",
+  "authority": "USER",
+  "date": "2026-07-16",
+  "ratified": true,
+  "results_observed_before_decision": false,
+  "decisions": {
+    "O-22": {"resolution": "preregistration ratified and frozen as contract v1.0", "adr": "D-36"},
+    "O-23": {"resolution": "validation_budget=1 and test_opening_budget=1, independent, unreserved, human act per consumption", "adr": "D-37"},
+    "O-24": {"resolution": "mark coverage only from causal point-in-time data with verifiable provenance and frozen hash; no proxies, no mark=last, no synthetic backfills, no favorable reconstructions; insufficient coverage closes G6 NON_EVALUABLE without opening test", "adr": "D-38"},
+    "O-25": {"resolution": "reserved test opens only after validation shows >=12 complete evaluable 30d blocks, identical frozen causal/cost/funding/risk/eligibility rules, zero early test access, zero adaptive tuning, and an audit with BLOCKER=0 and MATERIAL=0", "adr": "D-39"},
+    "O-26": {"resolution": "G7 only with final G6 PASS plus valid post-result audit; FAIL, NON_EVALUABLE or INCONCLUSIVE keep G7 blocked", "adr": "D-40"}
+  },
+  "budgets": {
+    "validation_budget_total": 1,
+    "validation_budget_remaining": 1,
+    "validation_reserved": false,
+    "test_opening_budget_total": 1,
+    "test_opening_budget_remaining": 1,
+    "test_opening_reserved": false
+  },
+  "does_not_authorize": ["g6_execution", "engine_implementation_completion_claims",
+                          "validation_open", "test_open", "g7", "testnet",
+                          "live", "real_money"],
+  "g6_authorized": false,
+  "validation_open": false,
+  "test_final_locked": true,
+  "g7_authorized": false
+}

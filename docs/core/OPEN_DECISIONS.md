@@ -10,19 +10,17 @@
 **Versión:** G2 v2.1 ratificado/frozen en corrección técnica — G3/G4 cerrados — 2026-07-16
 **Autoridad final:** usuario, como matemático aplicado.
 **Regla:** no se contestan por defecto ni mediante parámetros heredados. Las resueltas conservan su ID como historia y remiten al ADR que las registra.
-**Estado de transición:** **G5_V2_1_TRIAL_EXECUTED_INCONCLUSIVE_G5_CLOSED_G6_BLOCKED** — G5 cerrado con INCONCLUSIVE válido, N=1 consumido; G6 en borrador **G6_DRAFT_READY_FOR_HUMAN_RATIFICATION**.
+**Estado de transición:** **G5_V2_1_TRIAL_EXECUTED_INCONCLUSIVE_G5_CLOSED_G6_BLOCKED** — G5 cerrado con INCONCLUSIVE válido, N=1 consumido; G6 ratificado y congelado (**G6_FROZEN_PENDING_INDEPENDENT_AUDIT_NOT_AUTHORIZED**, D-36…D-40), sin implementar ni ejecutar.
 
-## Pendientes de ratificación para G6
+## Resueltas para G6 (acto USER 2026-07-16)
 
-Registro canónico y desarrollo:
-[`../gates/g6/G6_DECISION_PACKET.md`](../gates/g6/G6_DECISION_PACKET.md).
-Ninguna se resuelve por defecto:
-
-- O-22 — ¿Se ratifica el preregistro G6? (ABIERTA)
-- O-23 — ¿Presupuesto experimental G6: validation=1 y test=1? (ABIERTA)
-- O-24 — ¿Remediación de cobertura causal de mark? (ABIERTA)
-- O-25 — ¿Umbral de la apertura única del test? (ABIERTA)
-- O-26 — ¿Qué cierre de G6 habilita considerar G7? (ABIERTA)
+| ID | Pregunta | Resolución | Registro |
+|---|---|---|---|
+| O-22 | ¿Se ratifica el preregistro G6? | RESUELTA: ratificado y congelado como contrato v1.0 | D-36 |
+| O-23 | ¿Presupuesto experimental G6? | RESUELTA: validation=1 y test_opening=1, sin reservar; independientes del N=1 consumido | D-37 |
+| O-24 | ¿Cobertura causal de mark? | RESUELTA: solo datos causales point-in-time con procedencia y hash; sin proxies/mark=last/backfills; si no alcanza, NON_EVALUABLE sin abrir test | D-38 |
+| O-25 | ¿Apertura única del test? | RESUELTA: solo tras validation con ≥12 bloques, mismas reglas congeladas, cero acceso anticipado, cero tuning y auditoría BLOCKER=0/MATERIAL=0 | D-39 |
+| O-26 | ¿Cierre de G6 que habilita G7? | RESUELTA: solo PASS final con auditoría post-resultado válida; FAIL/NON_EVALUABLE/INCONCLUSIVE mantienen G7 bloqueado | D-40 |
 
 ## Resueltas
 
@@ -85,7 +83,8 @@ Ninguna se resuelve por defecto:
 
 ## Secuencia recomendada
 
-O-06/O-07/O-08/O-10…O-17/O-21 están resueltas por D-23…D-34. D-35 gobernó
-v2.1 hasta el cierre de G5 (INCONCLUSIVE válido, N=1 consumido, sin rerun).
-Ahora solo procede la ratificación USER de O-22…O-26 sobre el paquete G6;
-nada económico, validation/test cerrados, G6/G7/testnet no autorizados.
+O-06/O-07/O-08/O-10…O-17/O-21 están resueltas por D-23…D-34; O-22…O-26 por
+D-36…D-40. D-35 gobernó v2.1 hasta el cierre de G5 (INCONCLUSIVE válido, N=1
+consumido, sin rerun). Ahora solo procede la auditoría independiente del
+freeze G6; nada económico, validation/test cerrados, presupuestos G6 sin
+reservar, G6/G7/testnet no autorizados.

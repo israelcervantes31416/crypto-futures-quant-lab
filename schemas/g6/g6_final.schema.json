@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/g6/g6_final.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "protocol_version", "candidate", "human_ratified", "frozen", "ratification_path", "decisions", "objective", "evaluability", "partitions", "g5_lineage", "metrics", "thresholds", "non_evaluability", "costs_risk", "causality", "budget", "anti_tuning", "artifacts", "states", "g7_gate", "hard_blocks", "human_acts"],
+  "properties": {
+    "schema_version": {"const": "g6.final.v1"},
+    "protocol_version": {"const": "g6.0"},
+    "candidate": {"const": false},
+    "human_ratified": {"const": true},
+    "frozen": {"const": true},
+    "ratification_path": {"const": "docs/gates/g6/ratifications/G6_RATIFICATION_2026-07-16.json"},
+    "decisions": {"const": ["D-36", "D-37", "D-38", "D-39", "D-40"]},
+    "objective": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["authority", "purpose", "estimand"],
+      "properties": {
+        "authority": {"const": "D-27_ONLY"},
+        "purpose": {"const": "multiplicity_sensitivity_diagnostics_plus_single_reserved_test_opening"},
+        "estimand": {"const": "arithmetic_mean_of_nonoverlapping_30d_simple_net_portfolio_returns_vs_FLAT_zero"}
+      }
+    },
+    "evaluability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["phase", "min_complete_30d_blocks", "diagnostic", "mark_provenance", "prohibited", "on_failure"],
+      "properties": {
+        "phase": {"const": "A_non_economic_first"},
+        "min_complete_30d_blocks": {"const": 12},
+        "diagnostic": {"type": "string"},
+        "mark_provenance": {"const": "causal_point_in_time_verifiable_provenance_frozen_hash_only"},
+        "prohibited": {"const": ["mark_last_proxy", "synthetic_backfill", "favorable_reconstruction"]},
+        "on_failure": {"const": "NON_EVALUABLE_no_economic_phase_no_test_opening"}
+      }
+    },
+    "partitions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["phase_a", "phase_b", "phase_c", "validation_mode", "test_opening", "test_opening_preconditions", "prohibited"],
+      "properties": {
+        "phase_a": {"const": ["metadata_only"]},
+        "phase_b": {"const": ["validation"]},
+        "phase_c": {"const": ["test"]},
+        "validation_mode": {"const": "expanding_with_purge_embargo_30d_label"},
+        "test_opening": {"const": "single_human_act_with_timestamp_and_log"},
+        "test_opening_preconditions": {"const": ["validation_min_12_evaluable_blocks", "identical_frozen_rules", "zero_early_test_access", "zero_adaptive_tuning", "audit_blocker_0_material_0"]},
+        "prohibited": {"type": "array", "items": {"type": "string"}, "minItems": 2}
+      }
+    },
+    "g5_lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["frozen_v2_1_sha256", "final_config_v2_1_sha256", "g5_classification", "g5_trial_id", "g5_result_manifest_sha256", "n1_reused"],
+      "properties": {
+        "frozen_v2_1_sha256": {"const": "2c85d00b582b84793b82f82d4be53cba68ee0255adeade4cf7a46f8185f58a58"},
+        "final_config_v2_1_sha256": {"const": "7a02fea915b38539b454d132426f5319e43a83dd8e75782acaefe2bb219ac387"},
+        "g5_classification": {"const": "INCONCLUSIVE"},
+        "g5_trial_id": {"const": "g5-v2.1-3e6d0e548c830666ddd6"},
+        "g5_result_manifest_sha256": {"const": "e8080c306a6f9acef589159970def79ef03fe49b75250bfb3650d9694f50e81b"},
+        "n1_reused": {"const": false}
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary", "secondary_diagnostics"],
+      "properties": {
+        "primary": {"const": "d27_estimand_on_validation"},
+        "secondary_diagnostics": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+      }
+    },
+    "thresholds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["PASS", "FAIL", "INCONCLUSIVE", "NON_EVALUABLE"],
+      "properties": {
+        "PASS": {"const": "d27_POSITIVE_with_at_least_12_evaluable_blocks"},
+        "FAIL": {"const": "d27_NEGATIVE_with_at_least_12_evaluable_blocks"},
+        "INCONCLUSIVE": {"const": "d27_INCONCLUSIVE_valid_experiment"},
+        "NON_EVALUABLE": {"const": "phase_a_below_threshold_or_invalid_experiment"}
+      }
+    },
+    "non_evaluability": {"type": "string"},
+    "costs_risk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fee_one_way", "shortfall_one_way", "funding", "capital_usdt", "max_gross_exposure_x_equity", "margin_conceptual"],
+      "properties": {
+        "fee_one_way": {"const": "0.0005"},
+        "shortfall_one_way": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["base", "adverse", "stress"],
+          "properties": {
+            "base": {"const": "0.0003"},
+            "adverse": {"const": "0.0006"},
+            "stress": {"const": "0.0012"}
+          }
+        },
+        "funding": {"const": "g3_series_exact_once_same_all_scenarios"},
+        "capital_usdt": {"const": "10000"},
+        "max_gross_exposure_x_equity": {"const": "1"},
+        "margin_conceptual": {"const": "isolated_2x"}
+      }
+    },
+    "causality": {"type": "string"},
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["validation_budget_total", "validation_budget_remaining", "validation_reserved", "test_opening_budget_total", "test_opening_budget_remaining", "test_opening_reserved", "separate_from_g5_n1", "executed", "per_consumption_human_act_required"],
+      "properties": {
+        "validation_budget_total": {"const": 1},
+        "validation_budget_remaining": {"const": 1},
+        "validation_reserved": {"const": false},
+        "test_opening_budget_total": {"const": 1},
+        "test_opening_budget_remaining": {"const": 1},
+        "test_opening_reserved": {"const": false},
+        "separate_from_g5_n1": {"const": true},
+        "executed": {"const": false},
+        "per_consumption_human_act_required": {"const": true}
+      }
+    },
+    "anti_tuning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["parameter_changes_after_observation", "second_evaluation_same_partition", "economic_previews", "adaptive_selection", "change_policy"],
+      "properties": {
+        "parameter_changes_after_observation": {"const": false},
+        "second_evaluation_same_partition": {"const": false},
+        "economic_previews": {"const": false},
+        "adaptive_selection": {"const": false},
+        "change_policy": {"const": "new_protocol_version_refreeze_independent_audit"}
+      }
+    },
+    "artifacts": {"type": "array", "items": {"type": "string"}, "minItems": 8},
+    "states": {"type": "array", "items": {"type": "string"}, "minItems": 10},
+    "g7_gate": {"const": "g6_final_PASS_plus_valid_post_result_audit_plus_new_human_mandate"},
+    "hard_blocks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["testnet_authorized", "live_authorized", "real_money_authorized"],
+      "properties": {
+        "testnet_authorized": {"const": false},
+        "live_authorized": {"const": false},
+        "real_money_authorized": {"const": false}
+      }
+    },
+    "human_acts": {"type": "array", "items": {"type": "string"}, "minItems": 6}
+  }
+}
