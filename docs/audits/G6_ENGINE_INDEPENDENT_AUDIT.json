@@ -1,0 +1,80 @@
+{
+  "schema_version": "g6.engine_independent_audit.v1",
+  "gate": "G6",
+  "date": "2026-07-16",
+  "verdict": "FAIL",
+  "finding_counts": {"BLOCKER": 0, "MATERIAL": 1, "MINOR": 1, "NOTE": 1},
+  "audited_commit": "cc07a68f02376c79c8795c2f5a326eb6ec906941",
+  "audited_pr": 17,
+  "diff_index": "d6a3444..cc07a68",
+  "findings": [
+    {
+      "id": "G6E-M01",
+      "severity": "MATERIAL",
+      "file": "g6eval/evaluability.py",
+      "function": "project_evaluable_blocks",
+      "summary": "mark coverage is pooled as a union across records ignoring symbol; over the frozen BTC+ETH universe Phase A reports EVALUABILITY_SATISFIED with single-symbol or alternating coverage where no symbol has complete coverage",
+      "reproduction": "records covering only BTCUSDT for 12 blocks -> EVALUABILITY_SATISFIED 12; alternating BTC/ETH records with neither complete -> EVALUABILITY_SATISFIED 12",
+      "operative_effect": "partial coverage converted into complete blocks (mandate point 10, D-35/D-38 semantics); could authorize the economic phase and spend the single validation budget on a non-evaluable setup",
+      "required_remediation": "project per-symbol coverage over the frozen universe and take the intersection; add a multi-symbol synthetic test; no frozen change required"
+    },
+    {
+      "id": "G6E-m01",
+      "severity": "MINOR",
+      "file": "g6eval/data_access.py",
+      "function": "G6PartitionGuard.enter_phase",
+      "summary": "phase C trusts a caller-supplied boolean instead of composing with verify_test_opening_attestation; the persistent state chain still requires the attestation hash, so no atomic-control bypass exists"
+    },
+    {
+      "id": "G6E-N01",
+      "severity": "NOTE",
+      "file": "g6eval/*",
+      "summary": "GateBlockedG5 aliased as GateBlockedG6; naming only"
+    }
+  ],
+  "verified": {
+    "frozen_v1_1_untouched": true,
+    "final_config_untouched": true,
+    "g5_n1_results_untouched": true,
+    "no_partition_access_on_import_or_synthetic_run": true,
+    "real_root_fail_closed": true,
+    "tests_write_only_temp_dirs": true,
+    "budgets_independent_atomic_undiminished": true,
+    "double_reserve_invalid_state_incomplete_artifacts_rejected": true,
+    "persistence_transactional": true,
+    "phase_a_non_economic": true,
+    "min_12_blocks_enforced": true,
+    "gaps_overlaps_not_converted_to_blocks": false,
+    "causal_mark_only_late_proxy_backfill_rejected": true,
+    "non_evaluable_consumes_nothing": true,
+    "fail_inconclusive_non_evaluable_block_test_and_g7": true,
+    "pass_never_auto_opens_test_or_g7": true,
+    "attestation_d39_complete": true,
+    "d40_gate_correct": true,
+    "classification_closed": true,
+    "engine_reuse_via_interfaces_and_pins_only": true,
+    "bundles_deterministic_verifiable": true,
+    "tests_exercise_real_behavior": true,
+    "requirement_map_points_to_real_functions_tests": true,
+    "no_silent_defaults_bypasses_todos_new_params": true
+  },
+  "tests_executed": [
+    "compileall g6eval (OK)",
+    "47 synthetic G6 tests + canon focal (85 OK)",
+    "adversarial multi-symbol probe (reproduced G6E-M01)",
+    "hash reproduction frozen/config/G5 manifest (OK)"
+  ],
+  "full_suite_executed": false,
+  "full_suite_reason": "reserved for a cycle whose focal audit passes",
+  "pr_17_merged": false,
+  "budgets": {
+    "validation_budget_remaining": 1, "validation_reserved": false,
+    "test_opening_budget_remaining": 1, "test_opening_reserved": false,
+    "executed": false
+  },
+  "g6_authorized": false,
+  "validation_open": false,
+  "test_final_locked": true,
+  "g7_authorized": false,
+  "no_corrections_applied": true
+}
