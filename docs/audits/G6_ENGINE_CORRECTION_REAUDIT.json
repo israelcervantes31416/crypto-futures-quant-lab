@@ -1,0 +1,47 @@
+{
+  "schema_version": "g6.engine_correction_reaudit.v1",
+  "gate": "G6",
+  "date": "2026-07-16",
+  "verdict": "PASS",
+  "finding_counts": {"BLOCKER": 0, "MATERIAL": 0, "MINOR": 0, "NOTE": 0},
+  "audited_commit": "42621de69be27950eccd7f5013a547761f62c3ea",
+  "audited_pr": 17,
+  "diff_index": "cc07a68..42621de",
+  "prior_audit": "docs/audits/G6_ENGINE_INDEPENDENT_AUDIT.json",
+  "g6e_m01_resolved": true,
+  "g6e_m01_evidence": "per-symbol coverage intersected over the exact frozen universe (BTCUSDT, ETHUSDT); adversarial probes: btc-only->0, alternating->0, 12/11->exactly 11 NON_EVALUABLE, 12/12->12 SATISFIED, single-symbol gap invalidates common block, input order stable, undeclared symbol cannot substitute, overlapping duplicates do not inflate, late marks do not complete, threshold 12 unchanged",
+  "g6e_m01_no_new_science_params": "UNIVERSE constant makes the inherited v2.1 universe explicit; no new thresholds or parameters",
+  "g6e_m01_carryover_note": "prior NOTE (exception alias) unchanged and remains NOTE",
+  "g6e_m01_probe_count": 12,
+  "g6e_m01_probe_failures": 0,
+  "g6e_m01b_resolved": true,
+  "g6e_m01b_id": "G6E-m01",
+  "g6e_m01b_evidence": "enter_phase('C') rejects booleans/arbitrary objects, requires the canonical attestation and internally verifies frozen/config hashes, audit 0/0, D-39 rules and human act; stale/foreign attestation rejected; failure leaves budgets, registry and state machine untouched; valid attestation transitions only on a temporary root",
+  "regression": {
+    "frozen_v1_1_sha256_reproduced": "e27f92bb92334f79bde920c9a0cc44c16b39850e4a561e20df8dee131f24dc89",
+    "final_config_sha256_reproduced": "f8bdea0b92feead11bc6060fc08ad11cb8ec1f69601e7508601c948df93535ac",
+    "g5_n1_results_untouched": true,
+    "no_validation_test_access": true,
+    "real_root_fail_closed": true,
+    "no_real_runtime_files": true,
+    "d40_g7_blocked": true,
+    "no_silent_defaults_bypasses_todos": true
+  },
+  "tests": {
+    "adversarial_probes": "24/24 OK",
+    "focal_tests": "47 OK (modulos afectados)",
+    "full_suite": "588 tests OK (4 known skips)",
+    "validator_repo": "PASS",
+    "git_diff_check": "OK"
+  },
+  "budgets": {
+    "validation_budget_remaining": 1, "validation_reserved": false,
+    "validation_executed": false,
+    "test_opening_budget_remaining": 1, "test_opening_reserved": false,
+    "test_opening_executed": false
+  },
+  "g6_authorized": false,
+  "validation_open": false,
+  "test_final_locked": true,
+  "g7_authorized": false
+}
