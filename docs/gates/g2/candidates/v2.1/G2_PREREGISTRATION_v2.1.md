@@ -49,7 +49,8 @@ cadena de retornos.
   banda y control negativo por permutación circular conjunta de los **pesos
   target primarios** en bloques completos y consecutivos de 30d. Requiere al
   menos dos bloques, fuerza offset circular no cero y usa seed material exacta
-  `G2-CRYPTO-PERP-MVP|D-26|joint-target-weight-block-permutation|v2.1`. El tail
+  `G2-CRYPTO-PERP-MVP|D-26|joint-target-weight-block-permutation|v2.1`, sin
+  prefijo, sufijo ni wrapper heredado: `1 + int(SHA256(seed)) mod (B-1)`. El tail
   incompleto es no evaluable y no se recalcula inverse-vol con sigma
   contemporánea. Ninguno es objetivo ni variante seleccionable.
 - Elegibilidad D-25 point-in-time: listing, delisting, endpoints exactos 90d,
@@ -152,9 +153,15 @@ ADL, partial liquidation ni liquidation fee histórica.
 Existe un único runner sin overrides, preview ni economic dry-run. Verifica
 hashes, abre solo inputs allowlisted y ejecuta dentro del mismo `trial_id`:
 strategy + los seis controles D-26 × base/adverse/stress × 4h/daily: 42
-réplicas indivisibles. Produce JSON canónico,
-Decimal como string, SHA-256 por artefacto y manifest raíz. `COMPLETED` exige
-que el bundle/manifest real exista y verifique byte-hash, contenido y paths.
+réplicas indivisibles. Produce exactamente ocho artefactos: `run_manifest`,
+`classification`, `replica_summary`, `decisions`, `fills`, `funding`, `equity`
+y `partition_access_log`. Los cinco mapas por réplica contienen exactamente las
+42 claves `variant__scenario__interval`; sus conteos e identidades se verifican
+contra los outputs. Produce JSON canónico, Decimal como string, SHA-256 por
+artefacto y manifest raíz. Antes de `COMPLETED`, el registro vuelve a calcular
+la clasificación D-27 desde `replica_summary`, verifica el run manifest y la
+cadena persistente de accesos, y exige igualdad exacta. `COMPLETED` exige que
+el bundle/manifest real exista y verifique byte-hash, contenido y paths.
 Escritura mediante staging, fsync y rename; no sobrescribe ni presenta parciales
 como finales.
 
@@ -185,8 +192,10 @@ del mismo `trial_id` solo si el intento termina `FAILED_CLOSED` por
 verificar todos los inputs y antes de cualquier
 salida económica, no existe bundle/directorio visible y
 commit/readiness/hashes son idénticos. Un bundle válido visible tras rename se
-reconcilia como éxito; uno visible inválido queda no-retryable. No
-reserva otro N ni permite cambiar código/datos/config. Si existe cualquier
+reconcilia como éxito; uno visible inválido queda no-retryable. No queda claim
+huérfano si falla su persistencia inicial; esa clase de fallo cero-output
+permite el único retry técnico del mismo trial. No reserva otro N ni permite
+cambiar código/datos/config. Si existe cualquier
 salida económica, no hay retry.
 
 ## 10. State machine y gates

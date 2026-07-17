@@ -138,6 +138,17 @@ class FrozenSemanticsTests(unittest.TestCase):
                     target = getattr(target, part)
                 self.assertIsNotNone(target, requirement)
 
+    def test_audit_rounds_are_in_both_canonical_routers(self):
+        index = (ROOT / "docs/DOCS_INDEX.md").read_text("utf-8")
+        manifest = json.loads((ROOT / "docs/CANONICAL_DOCS.json").read_text(
+            "utf-8"))
+        canonical_paths = {item["path"] for item in manifest["documents"]}
+        for round_number in range(1, 5):
+            rel = ("docs/audits/"
+                   f"G2_V2_1_INDEPENDENT_AUDIT_ROUND{round_number}.md")
+            self.assertIn(rel, canonical_paths)
+            self.assertIn(rel.removeprefix("docs/"), index)
+
     def test_float_persistence_is_forbidden(self):
         with self.assertRaises(CanonicalError):
             canonical_bytes({"metric": 0.1})

@@ -378,6 +378,9 @@
                 "scenarios_in_same_trial",
                 "variants_in_same_trial",
                 "intervals_in_same_trial",
+                "replica_count",
+                "required_result_artifacts",
+                "classification_recomputed_before_completed",
                 "validation_open",
                 "final_test_locked",
                 "g6_authorized",
@@ -412,6 +415,24 @@
                         "4h",
                         "1d"
                     ]
+                },
+                "replica_count": {
+                    "const": 42
+                },
+                "required_result_artifacts": {
+                    "const": [
+                        "run_manifest",
+                        "classification",
+                        "replica_summary",
+                        "decisions",
+                        "fills",
+                        "funding",
+                        "equity",
+                        "partition_access_log"
+                    ]
+                },
+                "classification_recomputed_before_completed": {
+                    "const": true
                 },
                 "validation_open": {
                     "const": false

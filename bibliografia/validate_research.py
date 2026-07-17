@@ -1866,9 +1866,11 @@ G5_ALLOWED_STATUSES = {
     "G5_V2_1_CORRECTED_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED",
     "G5_V2_1_CORRECTED_AFTER_ROUND2_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED",
     "G5_V2_1_CORRECTED_AFTER_ROUND3_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED",
+    "G5_V2_1_CORRECTED_AFTER_ROUND4_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED",
     "G5_V2_1_REFROZEN_PENDING_SECOND_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
     "G5_V2_1_REFROZEN_PENDING_THIRD_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
     "G5_V2_1_REFROZEN_PENDING_FOURTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
+    "G5_V2_1_REFROZEN_PENDING_FIFTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
 }
 G5_SURFACE_DOCS = (
     "docs/gates/g5/README.md",
@@ -2046,7 +2048,8 @@ def check_g5_gate(results: Results, tracked: set[str]) -> None:
             "G5_V2_1_RATIFIED_FROZEN_PENDING_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
             "G5_V2_1_REFROZEN_PENDING_SECOND_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
             "G5_V2_1_REFROZEN_PENDING_THIRD_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
-            "G5_V2_1_REFROZEN_PENDING_FOURTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED"}:
+            "G5_V2_1_REFROZEN_PENDING_FOURTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
+            "G5_V2_1_REFROZEN_PENDING_FIFTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED"}:
         for flag, expected in (
                 ("v2_1_candidate", True), ("v2_1_human_ratified", True),
                 ("v2_1_implemented", True), ("v2_1_frozen", True),
@@ -2293,22 +2296,26 @@ def check_g5_v2_1(results: Results, tracked: set[str]) -> None:
     except (OSError, json.JSONDecodeError) as exc:
         results.failures.append(f"G5 v2.1 JSON invalid: {exc}")
         return
+    for rel in (
+            "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND1.md",
+            "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND1.json",
+            "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND2.md",
+            "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND2.json",
+            "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND3.md",
+            "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND3.json",
+            "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND4.md",
+            "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND4.json"):
+        results.check(rel in tracked and (ROOT / rel).is_file(),
+                      f"missing v2.1 independent-audit round evidence: {rel}")
     if gate_status.get("status") in {
             "G5_V2_1_CORRECTED_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED",
             "G5_V2_1_CORRECTED_AFTER_ROUND2_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED",
-            "G5_V2_1_CORRECTED_AFTER_ROUND3_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED"}:
+            "G5_V2_1_CORRECTED_AFTER_ROUND3_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED",
+            "G5_V2_1_CORRECTED_AFTER_ROUND4_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED"}:
         results.check(status.get("frozen_valid_for_trial") is False
                       and status.get("refreeze_required") is True
                       and status.get("independent_audit_passed") is False,
                       "G5 v2.1 corrective state must invalidate preliminary freeze")
-        for rel in ("docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND1.md",
-                    "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND1.json",
-                    "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND2.md",
-                    "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND2.json",
-                    "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND3.md",
-                    "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND3.json"):
-            results.check(rel in tracked and (ROOT / rel).is_file(),
-                          f"missing v2.1 round-1 audit evidence: {rel}")
         results.check(gate_status.get("selection_trial_reserved") is False
                       and gate_status.get("selection_trial_executed") is False
                       and gate_status.get("selection_trial_budget_remaining") == 1

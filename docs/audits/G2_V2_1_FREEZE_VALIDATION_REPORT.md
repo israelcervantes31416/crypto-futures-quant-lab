@@ -1,13 +1,12 @@
 # Validación interna del freeze G2 v2.1
 
-**Estado:** ACTIVE_VALIDATION_RECORD_PENDING_FOURTH_INDEPENDENT_AUDIT
+**Estado:** ACTIVE_VALIDATION_RECORD_ROUND4_CORRECTIONS_PENDING_REFREEZE
 **Autoridad:** suites reproducibles, hashes y validators; no sustituye auditoría independiente
 **Fecha:** 2026-07-16
 
 - Implementación v2.1: oráculos sintéticos/adversariales D-25/D-26/D-27,
-  riesgo, partición y control atómico PASS (1 skip de
-  symlink por privilegio Windows).
-- Suite completa: 525 PASS, 4 skips de red/symlink esperados.
+  riesgo, partición, resultado semántico y control atómico PASS.
+- Suite completa: 529 PASS, 4 skips de red opt-in/symlink esperados.
 - Validator repo: PASS (57 BibTeX, 35 ADR).
 - Validator local-full: PASS WITH WARNINGS solo por procedencia Hull histórica.
 - `py_compile` y `git diff --check`: PASS.
@@ -17,8 +16,9 @@
   con eligibility `0e547578…`; runtime sin materializador G3. Cero control/TrialRegistry/resultados, cero
   acceso validation/test y N=1 intacto.
 
-La ronda 3 independiente terminó FAIL y está preservada en
-`G2_V2_1_INDEPENDENT_AUDIT_ROUND3.md`. Sus 5 BLOCKER, 8 MATERIAL y 2 MINOR
-consolidados fueron corregidos antes del source commit `433cf7d…` y refreeze.
-La cuarta auditoría fresh/read-only sigue pendiente; este reporte no autoriza
-pretrial ni selection trial.
+La ronda 4 independiente terminó FAIL y está preservada en
+`G2_V2_1_INDEPENDENT_AUDIT_ROUND4.md`. Su BLOCKER y tres MATERIAL fueron
+corregidos antes del nuevo source commit: inventario exacto de resultados y
+reclasificación, cleanup de claim, seed D-26 literal y canon de rondas 1–4.
+El refreeze y la quinta auditoría fresh/read-only siguen pendientes; este
+reporte no autoriza pretrial ni selection trial.

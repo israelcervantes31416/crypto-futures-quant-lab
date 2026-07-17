@@ -1,7 +1,7 @@
 # Resolución verificable de hallazgos v2.0 y auditorías v2.1
 
-**Estado:** ROUND2_CORRECTED_PENDING_TEST_REFREEZE_REAUDIT
-**Autoridad:** auditorías v2.0 y v2.1 rondas 1–3
+**Estado:** ROUND4_CORRECTIONS_IMPLEMENTED — FREEZE/AUDIT STATUS EXTERNAL
+**Autoridad:** auditorías v2.0 y v2.1 rondas 1–4
 **Fecha:** 2026-07-16
 
 | Hallazgo | Requisito | Decisión | Archivo / función | Prueba | Evidencia esperada |
@@ -99,6 +99,15 @@ misma causa se conserva un ID consolidado y se indica si la ronda 2 la reabrió.
 | R3-M08 | canon/estado/matriz actualizados a ronda 3 | validators | IMPLEMENTADO |
 | R3-m01 | validator revisa `runtime_v2_1/control.json` | repo validator | IMPLEMENTADO |
 | R3-m02 | adversarial de volumen futuro versionado | causal prefix oracle | IMPLEMENTADO |
+
+## Disposición por hallazgo — ronda 4 v2.1
+
+| ID | Cambio | Prueba/evidencia | Estado |
+|---|---|---|---|
+| R4-B01 | `COMPLETED` exige 8 artefactos exactos, cinco mapas con 42 claves, conteos/identidades coherentes, run manifest/access chain y reclasificación D-27 reproducida | manifest mínimo rechazado + end-to-end completo | IMPLEMENTADO |
+| R4-M01 | el fsync inicial del claim queda dentro del cleanup y elimina claim antes de propagar `TechnicalFailure` | claim-fsync fault injection y segundo write exitoso | IMPLEMENTADO |
+| R4-M02 | D-26 usa el SHA-256 directo de la seed frozen, sin template ni sufijo de intervalo | oráculo independiente de 5 bloques | IMPLEMENTADO |
+| R4-M03 | decisiones, router, manifest canónico, validator y tests enumeran rondas 1–4 | canonical/router round audit guard | IMPLEMENTADO |
 
 Los estados IMPLEMENTADO describen disposición técnica, no freeze ni PASS.
 El estado operativo vigente se consulta únicamente en `CURRENT_STATE.md` y

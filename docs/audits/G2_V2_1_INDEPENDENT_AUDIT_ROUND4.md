@@ -1,6 +1,16 @@
 # Auditoría independiente G2 v2.1 — ronda 4
 
-**Estado:** INDEPENDENT_AUDIT_FAIL
+**Estado:** ACTIVE_AUDIT_RECORD
+
+**Canónico para:** evidencia FAIL de la cuarta ronda independiente v2.1 antes de N=1
+
+**Autoridad:** cuatro contextos fresh/read-only sobre commit exacto
+
+**Última revisión:** 2026-07-16
+
+**Sustituye:** ninguno; el audit final PASS se versionará por separado
+
+**No contiene:** resultados económicos, reserva, autorización de trial ni apertura de G6
 
 **Commit auditado:** `c4979515c11277754b12ce522a57f21f7d2df24a`
 
