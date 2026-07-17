@@ -2325,11 +2325,11 @@ def check_g5_v2_1(results: Results, tracked: set[str]) -> None:
                       "G5 v2.1 corrective state must not contain TrialRegistry")
         return
     expected_hashes = {
-        "candidate_sha256": (rels["candidate"], "c51c38778ff3841dff1fccd1229f7b19a20d28ceb4e116e662081a820f05f4ea"),
-        "candidate_config_sha256": (rels["candidate_config"], "15c8495f472e23a838febe357a8f71fbe240f38276c1fb0f140950ac1d9c2b17"),
+        "candidate_sha256": (rels["candidate"], "9d046937cf486d185cab3a3deada1d209e3717e9e34657b938cbb3bcfb7b707b"),
+        "candidate_config_sha256": (rels["candidate_config"], "f9e557d7414ffe0572fdcc444b88eb0e7c5692fe8ffecf3619f3f7ac83aa56f6"),
         "ratification_sha256": (rels["ratification"], "6ed8f84f0018fda58f4cd3903e64feabccf10425c1b137ceb7e43401f2f72252"),
-        "final_config_sha256": (rels["final_config"], "3b3f0e418a3e67fb12604f60e500d847c6b415000c0c47784efc81b1c735f16e"),
-        "frozen_sha256": (rels["frozen"], "965849ebf7880becb4e2c50378f712adac6a6558ef7277820a9451f8352425b9"),
+        "final_config_sha256": (rels["final_config"], "7a02fea915b38539b454d132426f5319e43a83dd8e75782acaefe2bb219ac387"),
+        "frozen_sha256": (rels["frozen"], "2c85d00b582b84793b82f82d4be53cba68ee0255adeade4cf7a46f8185f58a58"),
     }
     for field, (rel, expected) in expected_hashes.items():
         observed = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() \

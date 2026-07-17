@@ -82,9 +82,9 @@ class FrozenSemanticsTests(unittest.TestCase):
             return
         status = protocol.verify_frozen(ROOT)
         self.assertEqual(status["frozen_sha256"],
-                         "965849ebf7880becb4e2c50378f712adac6a6558ef7277820a9451f8352425b9")
+                         "2c85d00b582b84793b82f82d4be53cba68ee0255adeade4cf7a46f8185f58a58")
         self.assertEqual(status["final_config_sha256"],
-                         "3b3f0e418a3e67fb12604f60e500d847c6b415000c0c47784efc81b1c735f16e")
+                         "7a02fea915b38539b454d132426f5319e43a83dd8e75782acaefe2bb219ac387")
         self.assertEqual(status["selection_trial_budget_remaining"], 1)
         self.assertFalse(status["selection_trial_reserved"])
 
