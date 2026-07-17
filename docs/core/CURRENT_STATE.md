@@ -132,6 +132,16 @@ con resultado INCONCLUSIVE válido y N=1 consumido; no existe rerun. G6,
 validation, test final, testnet, live y dinero real permanecen bloqueados y
 requieren un mandato humano nuevo.
 
+G6 está ratificado y congelado:
+**`G6_FROZEN_PENDING_INDEPENDENT_AUDIT_NOT_AUTHORIZED`**
+([`../gates/g6/G6_STATUS.json`](../gates/g6/G6_STATUS.json)). El acto USER
+2026-07-16 resolvió O-22…O-26 como D-36…D-40 y congeló el contrato
+[`../gates/g6/frozen/G6_PREREGISTRATION_v1.0.md`](../gates/g6/frozen/G6_PREREGISTRATION_v1.0.md)
+(frozen `6541037b…`, config final `f8bdea0b…`, ratificación `9dc5002b…`,
+cadena draft→ratified→frozen). Presupuestos validation=1 y test_opening=1
+SIN reservar. `g6_authorized=false`; motor G6 NO implementado; solo procede
+la auditoría independiente read-only del freeze G6.
+
 Mantenimiento post-cierre 2026-07-16 completado: `guards.git_output` conserva
 las columnas porcelain (solo remueve CR/LF finales, con pruebas focales) y el
 test de integridad de main dejó de fijar un SHA de punta — ahora exige que el
