@@ -180,6 +180,26 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_g5_v21_portfolio_costs.py",
     "tests/test_g5_v21_exact_once_artifacts.py",
     "tests/test_g5_v21_protocol_guards.py",
+    # G6 (contrato v1.1 auditado): motor congelado, solo verificación sintética.
+    "g6eval/__init__.py",
+    "g6eval/protocol.py",
+    "g6eval/evaluability.py",
+    "g6eval/data_access.py",
+    "g6eval/guards.py",
+    "g6eval/classification.py",
+    "g6eval/state_machine.py",
+    "g6eval/registry.py",
+    "g6eval/result_writer.py",
+    "g6eval/engine.py",
+    "tests/test_g6_protocol_guards.py",
+    "tests/test_g6_evaluability.py",
+    "tests/test_g6_partitions_access.py",
+    "tests/test_g6_classification.py",
+    "tests/test_g6_costs.py",
+    "tests/test_g6_causality.py",
+    "tests/test_g6_registry.py",
+    "tests/test_g6_artifacts.py",
+    "tests/test_g6_state_machine.py",
 }
 
 # Hosts públicos read-only autorizados por G3 SOLO dentro de g3data/ y sus tests.
