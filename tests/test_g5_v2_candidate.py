@@ -358,9 +358,13 @@ class GitIntegrityTests(unittest.TestCase):
                          "f3954d44857eb376a325885f28567b9d8ce63f34")
 
     def test_main_intact(self):
-        expected = "2c4fb9d580340d5de4e7fd8b8a95c1d59ef9e05c"
+        # main avanzó a d2af25e mediante el merge commit autorizado del PR de
+        # integración #10 (acto USER 2026-07-16); 2c4fb9d es su primer padre.
+        expected = "d2af25ebb83eee744fa94de73223607591fdc416"
         self.assertEqual(self.rev("main"), expected)
         self.assertEqual(self.rev("origin/main"), expected)
+        self.assertEqual(self.rev("origin/main^"),
+                         "2c4fb9d580340d5de4e7fd8b8a95c1d59ef9e05c")
 
 
 class SchemaAndDeterminismTests(unittest.TestCase):

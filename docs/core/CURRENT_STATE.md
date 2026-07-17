@@ -14,8 +14,8 @@
 - G2: **`G2_CLOSED_G3_AUTHORIZED`**. Cerrado, ratificado y congelado; v1.0 y su SHA-256 fueron verificados.
 - G3: **`G3_CLOSED_G4_BLOCKED`**. Cerrado tras auditoría final independiente y acto humano condicionado; evidencia en [`../gates/g3/closures/G3_CLOSURE_2026-07-15.md`](../gates/g3/closures/G3_CLOSURE_2026-07-15.md).
 - G4: **`G4_CLOSED_G5_BLOCKED`**. Cerrado tras implementación causal sintética, tres suites, auditoría adversarial y registro USER condicionado; sin evaluación de mercado.
-- G5: **BLOQUEADO para trial/G6** —
-  **`G5_V2_1_FIFTH_AUDIT_PASSED_N1_INTACT_TRIAL_NOT_AUTHORIZED_G6_BLOCKED`**. V1 fue
+- G5: **BLOQUEADO para validation/test/G6** —
+  **`G5_PRETRIAL_FROZEN_G6_BLOCKED`**. V1 fue
   cerrada como no ejecutable en una determinación pretrial; frozen y config v1
   permanecen intactos, sin reserva/ejecución y con N=1 disponible. V2.0 fue
   ratificada sin resultados observados y congelada con fee 0.0005, cantidades
@@ -104,8 +104,11 @@ V1 tuvo 0/45 bloques evaluables. V2 está `human_ratified=true`, `frozen=true`,
 `trial_authorized=false`.
 V2.1 está `human_ratified=true`, `implemented=true`, `frozen=true`,
 `refreeze_required=false`, `independent_audit_completed=true`,
-`independent_audit_passed=true` con veredicto `PASS` (ronda 5 focal) y
-`trial_authorized=false`.
+`independent_audit_passed=true` con veredicto `PASS` (ronda 5 focal),
+`pretrial_frozen=true` y `trial_authorized=true` por acto USER 2026-07-16
+([`../gates/g5/authorizations/G5_V2_1_TRIAL_AUTHORIZATION_2026-07-16.json`](../gates/g5/authorizations/G5_V2_1_TRIAL_AUTHORIZATION_2026-07-16.json));
+el pretrial freeze está en
+[`../gates/g5/pretrial_v2_1/G5_V2_1_PRETRIAL_FREEZE.json`](../gates/g5/pretrial_v2_1/G5_V2_1_PRETRIAL_FREEZE.json).
 `selection_trial_budget_remaining=1`,
 `results_present=false` y `test_final_locked=true`.
 
@@ -116,6 +119,7 @@ MUST NOT alterar frozen/manifests v1/v2.0; cargar datos reales como input econó
 ## Siguiente acción autorizada
 
 No hay siguiente gate autorizado (`next_allowed_gate=null`). La quinta
-auditoría dio PASS con cero BLOCKER/MATERIAL. Procede únicamente el acto USER
-que autorice trial y pretrial freeze; N=1, reserva, ejecución, validation/test
-y G6 permanecen bloqueados hasta ese acto.
+auditoría dio PASS y el acto USER 2026-07-16 autorizó el ciclo completo:
+procede reservar N=1 una sola vez y ejecutar el selection trial v2.1
+exactamente una vez, auditar, clasificar y cerrar G5. Validation, test final,
+G6, testnet, live y dinero real siguen bloqueados.
