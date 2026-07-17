@@ -132,15 +132,20 @@ con resultado INCONCLUSIVE válido y N=1 consumido; no existe rerun. G6,
 validation, test final, testnet, live y dinero real permanecen bloqueados y
 requieren un mandato humano nuevo.
 
-G6 está ratificado y congelado:
-**`G6_FROZEN_PENDING_INDEPENDENT_AUDIT_NOT_AUTHORIZED`**
+G6 está congelado en v1.1:
+**`G6_V1_1_FROZEN_PENDING_INDEPENDENT_AUDIT_NOT_AUTHORIZED`**
 ([`../gates/g6/G6_STATUS.json`](../gates/g6/G6_STATUS.json)). El acto USER
-2026-07-16 resolvió O-22…O-26 como D-36…D-40 y congeló el contrato
-[`../gates/g6/frozen/G6_PREREGISTRATION_v1.0.md`](../gates/g6/frozen/G6_PREREGISTRATION_v1.0.md)
-(frozen `6541037b…`, config final `f8bdea0b…`, ratificación `9dc5002b…`,
-cadena draft→ratified→frozen). Presupuestos validation=1 y test_opening=1
-SIN reservar. `g6_authorized=false`; motor G6 NO implementado; solo procede
-la auditoría independiente read-only del freeze G6.
+2026-07-16 resolvió O-22…O-26 como D-36…D-40 y congeló v1.0 (`6541037b…`);
+la auditoría independiente de v1.0 dio **FAIL** (G6A-M01: §16 contradecía
+D-40 sobre el gating de G7 —
+[`../audits/G6_FROZEN_INDEPENDENT_AUDIT.md`](../audits/G6_FROZEN_INDEPENDENT_AUDIT.md)).
+La enmienda autorizada
+[`../gates/g6/G6_V1_1_AMENDMENT_2026-07-16.md`](../gates/g6/G6_V1_1_AMENDMENT_2026-07-16.md)
+produjo el contrato v1.1 (`e27f92bb…`), con v1.0 inmutable como linaje,
+config final byte a byte (`f8bdea0b…`) y cadena extendida. Presupuestos
+validation=1 y test_opening=1 SIN reservar. `g6_authorized=false`; motor G6
+NO implementado; solo procede la auditoría independiente read-only de v1.1
+(no iniciada).
 
 Mantenimiento post-cierre 2026-07-16 completado: `guards.git_output` conserva
 las columnas porcelain (solo remueve CR/LF finales, con pruebas focales) y el
