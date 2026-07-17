@@ -13,7 +13,7 @@ Laboratorio reproducible de investigación cuantitativa sobre futuros cripto en 
 | G2 | `G2_CLOSED_G3_AUTHORIZED`; CERRADO, RATIFICADO Y CONGELADO en v1.0 |
 | G3 | `G3_CLOSED_G4_BLOCKED`; CERRADO tras auditoría final y acto USER |
 | G4 | `G4_CLOSED_G5_BLOCKED`; CERRADO tras implementación sintética, auditoría final y acto USER |
-| G5 | `G5_V2_1_REFROZEN_PENDING_FIFTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED`; ronda 4 FAIL corregida/refrozen; N=1 intacto |
+| G5 | `G5_V2_1_TRIAL_EXECUTED_INCONCLUSIVE_G5_CLOSED_G6_BLOCKED`; CERRADO tras trial único INCONCLUSIVE válido; N=1 consumido |
 | G6–G8 | BLOQUEADOS o pendientes según roadmap; G6 no autorizado |
 | G9/G10 | BLOQUEADOS; requieren mandato humano nuevo |
 
@@ -83,7 +83,7 @@ Canon/manifest/enlaces actualizados; requisito enlazado a decisión/evidencia/pr
 
 ## Siguiente acción autorizada
 
-D-35/v2.1 están ratificadas/refrozen sin resultados. Tras corregir la ronda 4,
-solo procede la quinta auditoría fresh/read-only. No crear
-pretrial, reservar N=1 ni ejecutar trial antes del PASS;
-no abrir validation/test/G6.
+G5 está CERRADO: quinta auditoría PASS, pretrial freeze, N=1 reservado y
+consumido en un único selection trial v2.1 con resultado INCONCLUSIVE válido
+(2 < 12 bloques 30d evaluables). No hay rerun. G6, validation, test final,
+testnet, live y dinero real requieren mandato humano nuevo.

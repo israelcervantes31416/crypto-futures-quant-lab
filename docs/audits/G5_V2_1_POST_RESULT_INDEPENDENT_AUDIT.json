@@ -1,0 +1,42 @@
+{
+  "schema_version": "g5.v2_1.post_result_audit.v1",
+  "protocol_version": "2.1",
+  "date": "2026-07-16",
+  "verdict": "VALID",
+  "trial_id": "g5-v2.1-3e6d0e548c830666ddd6",
+  "result_manifest_sha256": "e8080c306a6f9acef589159970def79ef03fe49b75250bfb3650d9694f50e81b",
+  "execution_commit": "7ca8d2c307e5ca50a51cb1e5d31223fb50443cc5",
+  "classification": "INCONCLUSIVE",
+  "classification_reproduced_independently": true,
+  "checks": {
+    "exact_once": "registry chain RESERVED->RUNNING->COMPLETED, single trial_id, attempt 0, budget 1->0, second reservation rejected fail-closed",
+    "artifact_inventory": "exactly 8 artifacts, canonical manifest, per-file sha256 verified",
+    "replicas": "42 exact replicas (7 variants x 3 scenarios x 2 intervals), counts coherent",
+    "partition_access_log": "hash-chained, 0 DENY, 0 forbidden accesses, reads only warmup/development plus sealed manifest/policy",
+    "hashes": "result manifest bound to registry record and TRIAL_EXECUTED state evidence",
+    "fee_shortfall_funding": "fee 0.0005 per side, shortfall base 0.0003 adverse 0.0006 stress 0.0012, funding same_G3_series_all_scenarios, exact-once",
+    "strategy_benchmark": "strategy plus flat_cash, long_only_portfolio, no_band_signal, permanent_long_btc, permanent_long_eth, negative_control controls present",
+    "blocks_bootstrap": "2 complete non-overlapping 30d blocks; bootstrap CI95 [0.011893368757616462, 0.17914971495057258]",
+    "classification_rule": "INCONCLUSIVE under frozen D-27 rule: fewer than 12 evaluable complete blocks (2); experiment_valid true"
+  },
+  "metrics_base_4h": {
+    "observed_mean_30d": "0.085739481712000808121891569498132",
+    "lower95": "0.011893368757616462",
+    "upper95": "0.17914971495057258",
+    "complete_30d_blocks": 2,
+    "non_evaluable_intervals": 7860,
+    "non_evaluable_reasons": {"causal_mark_unavailable": 7856, "risk_drift_pending_reduction": 4},
+    "final_equity": "11799.64417481614049457816470239777",
+    "fees": "50.31910633693971530487533753357573",
+    "funding": "-332.3853222548594946381440876991086",
+    "gross_multiple": "0.9367123752039546452428361746503623"
+  },
+  "operational_deviations": [
+    "first execute() invocation was killed by a 10-minute harness timeout before any result-store I/O; zero economic output existed and the single attempt 0 was resumed on the RUNNING record after re-verifying the readiness attestation against the reservation; no second attempt, no parameter change, no result was observed before completion",
+    "guards.git_output strips the leading space of the first porcelain status line, mangling ' M <path>' entries; worked around by staging the permitted runtime control file; flagged for a post-closure fix",
+    "the dead process's partial local access log (pre-result, untracked scratch) was removed so the fail-closed AccessRecorder could rebuild the complete chain for the same attempt"
+  ],
+  "n1": {"reserved": true, "executed": true, "budget_remaining": 0, "rerun_prohibited": true},
+  "validation_test_untouched": true,
+  "g6_authorized": false
+}

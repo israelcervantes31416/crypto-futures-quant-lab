@@ -1872,7 +1872,9 @@ G5_ALLOWED_STATUSES = {
     "G5_V2_1_REFROZEN_PENDING_FOURTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
     "G5_V2_1_REFROZEN_PENDING_FIFTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
     "G5_V2_1_FIFTH_AUDIT_PASSED_N1_INTACT_TRIAL_NOT_AUTHORIZED_G6_BLOCKED",
+    "G5_V2_1_TRIAL_EXECUTED_INCONCLUSIVE_G5_CLOSED_G6_BLOCKED",
 }
+G5_CLOSED_STATUS = "G5_V2_1_TRIAL_EXECUTED_INCONCLUSIVE_G5_CLOSED_G6_BLOCKED"
 G5_SURFACE_DOCS = (
     "docs/gates/g5/README.md",
     "docs/gates/g5/G5_EVALUATION_CONTRACT.md",
@@ -1913,14 +1915,35 @@ def check_g5_gate(results: Results, tracked: set[str]) -> None:
     results.check(status.get("frozen_g2_hash") ==
                   "4164934b91fa0bd42ba8b1d7698cdd34b6f746b4c1aaece6e52c4ad6e5c1db3b",
                   "G5_STATUS must pin frozen G2 hash")
+    g5_closed = status.get("status") == G5_CLOSED_STATUS
     for flag, expected in (
             ("validation_open", False), ("test_final_locked", True),
-            ("g5_closed", False), ("g6_authorized", False),
+            ("g5_closed", g5_closed), ("g6_authorized", False),
             ("testnet_authorized", False), ("live_authorized", False),
             ("real_money_authorized", False), ("optimization_performed", False),
             ("parameters_changed_after_results", False)):
         results.check(status.get(flag) is expected,
                       f"G5 invariant violated: {flag} must be {expected}")
+    if g5_closed:
+        for flag, expected in (
+                ("selection_trial_reserved", True),
+                ("selection_trial_executed", True),
+                ("selection_trial_budget_remaining", 0),
+                ("selection_trial_valid", True),
+                ("results_present", True),
+                ("v2_1_selection_trial_reserved", True),
+                ("v2_1_selection_trial_executed", True),
+                ("v2_1_selection_trial_budget_remaining", 0),
+                ("v2_1_trial_classification", "INCONCLUSIVE"),
+                ("v2_1_pretrial_frozen", True),
+                ("v2_1_trial_authorized", True)):
+            results.check(status.get(flag) == expected,
+                          f"G5 closed invariant: {flag} must be {expected}")
+        for rel in ("docs/gates/g5/closures/G5_V2_1_CLOSURE_2026-07-16.json",
+                    "docs/audits/G5_V2_1_POST_RESULT_INDEPENDENT_AUDIT.json",
+                    "docs/gates/g5/runtime_v2_1/control.json"):
+            results.check(rel in tracked and (ROOT / rel).is_file(),
+                          f"G5 closed evidence missing or untracked: {rel}")
     results.check(status.get("next_allowed_gate") is None,
                   "G5 must not authorize a next gate")
     results.check(status.get("allowed_partition") == "development"
@@ -2401,10 +2424,11 @@ def check_g5_v2_1(results: Results, tracked: set[str]) -> None:
         "G5V21-COST-ASSUMPTION-001", "G5V21-D25-001",
         "G5V21-D26-001", "G5V21-D27-GAP-001"},
         "G5 v2.1 requirement map must cover exactly 16 requirements")
-    results.check(not (ROOT / "docs/gates/g5/runtime_v2_1/control.json").exists(),
-                  "G5 v2.1 frozen state must not contain a TrialRegistry")
-    results.check(not (ROOT / "artifacts/g5/v2_1/results").exists(),
-                  "G5 v2.1 frozen state must not contain results")
+    if gate_status.get("status") != "G5_V2_1_TRIAL_EXECUTED_INCONCLUSIVE_G5_CLOSED_G6_BLOCKED":
+        results.check(not (ROOT / "docs/gates/g5/runtime_v2_1/control.json").exists(),
+                      "G5 v2.1 frozen state must not contain a TrialRegistry")
+        results.check(not (ROOT / "artifacts/g5/v2_1/results").exists(),
+                      "G5 v2.1 frozen state must not contain results")
 
 
 def check_security_and_tracked_files(results: Results, tracked: set[str]) -> None:
