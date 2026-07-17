@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/g5/g5_v2_1_partition_access_policy.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "input_id", "allowed_artifacts", "locked_prefixes", "deny_operations", "policy_sha256"],
+  "properties": {
+    "schema_version": {"const": "g5.v2_1.partition_access_policy.v1"},
+    "input_id": {"const": "0057d85f455adcc59975b53d9cb07f440f81cc962c881850287d46fe4d4221e2"},
+    "allowed_artifacts": {"type": "array", "minItems": 12, "maxItems": 12},
+    "locked_prefixes": {"const": ["validation", "test"]},
+    "deny_operations": {"const": ["open", "list", "stat", "map", "read"]},
+    "policy_sha256": {"const": "71c40c31fae20a844984fc67ef419b17c70e822b9cb2c7c826854e25dee59d4f"}
+  }
+}

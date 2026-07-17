@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/g5/g5_v2_1_pretrial_freeze.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "status", "source_commit", "source_tree_sha256", "hashes", "input_manifest_path", "selection_trial_budget_remaining", "selection_trial_reserved", "validation_open", "test_final_locked", "g6_authorized"],
+  "properties": {
+    "schema_version": {"const": "g5.v2_1.pretrial_freeze.v1"},
+    "status": {"const": "V2_1_PRETRIAL_FROZEN"},
+    "source_commit": {"pattern": "^[0-9a-f]{40}$"},
+    "source_tree_sha256": {"pattern": "^[0-9a-f]{64}$"},
+    "hashes": {
+      "type": "object",
+      "additionalProperties": {"pattern": "^[0-9a-f]{64}$"},
+      "required": ["frozen_v2_1_sha256", "final_config_v2_1_sha256", "ratification_v2_1_sha256", "independent_audit_v2_1_sha256", "input_manifest_sha256", "partition_access_policy_sha256", "source_policy_sha256", "eligibility_sha256"]
+    },
+    "input_manifest_path": {"const": "artifacts/g5/v2_1/inputs/0057d85f455adcc59975b53d9cb07f440f81cc962c881850287d46fe4d4221e2/input_manifest.json"},
+    "selection_trial_budget_remaining": {"const": 1},
+    "selection_trial_reserved": {"const": false},
+    "validation_open": {"const": false},
+    "test_final_locked": {"const": true},
+    "g6_authorized": {"const": false}
+  }
+}

@@ -3,7 +3,7 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** estado de gates y trabajo autorizado ahora
 **Autoridad:** estados G2/G3/G4 legibles por máquina, decisiones ratificadas y actos humanos de gate
-**Última revisión:** 2026-07-15
+**Última revisión:** 2026-07-16
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, resultados ni estado remoto de Git
 
@@ -14,7 +14,30 @@
 - G2: **`G2_CLOSED_G3_AUTHORIZED`**. Cerrado, ratificado y congelado; v1.0 y su SHA-256 fueron verificados.
 - G3: **`G3_CLOSED_G4_BLOCKED`**. Cerrado tras auditoría final independiente y acto humano condicionado; evidencia en [`../gates/g3/closures/G3_CLOSURE_2026-07-15.md`](../gates/g3/closures/G3_CLOSURE_2026-07-15.md).
 - G4: **`G4_CLOSED_G5_BLOCKED`**. Cerrado tras implementación causal sintética, tres suites, auditoría adversarial y registro USER condicionado; sin evaluación de mercado.
-- G5: **BLOQUEADO**. No hay autorización de señales, TSMOM sobre datos reales ni resultados económicos.
+- G5: **BLOQUEADO para trial/G6** —
+  **`G5_V2_1_FIFTH_AUDIT_PASSED_N1_INTACT_TRIAL_NOT_AUTHORIZED_G6_BLOCKED`**. V1 fue
+  cerrada como no ejecutable en una determinación pretrial; frozen y config v1
+  permanecen intactos, sin reserva/ejecución y con N=1 disponible. V2.0 fue
+  ratificada sin resultados observados y congelada con fee 0.0005, cantidades
+  continuas y shortfall 3/6/12 bps. La auditoría independiente verificó los
+  hashes pero falló la consistencia científica/ejecutable. D-35 y v2.1 fueron
+  ratificadas sin resultados: la implementación causal, barrera física, funding
+  event-driven, cartera BTC/ETH, runner, registry y writer ya tienen oráculos
+  sintéticos. Las rondas independientes 1–4 rechazaron freezes antes de N=1.
+  La ronda 4 detectó que `COMPLETED` admitía un bundle mínimo, un claim podía
+  quedar huérfano, el seed D-26 efectivo añadía material no congelado y el
+  router canónico omitía rondas. Esos cuatro hallazgos están corregidos en
+  source commit `9a7bd90…` y el refreeze fija tree lógico `fac5412b…`. La
+  quinta ronda (iniciada por Codex, inconclusa) fue sustituida por una
+  certificación focal fresh/read-only que verificó el cierre de los cuatro
+  hallazgos con **PASS — 0 BLOCKER, 0 MATERIAL**
+  ([`../audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.md`](../audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.md)).
+  **N=1 intacto; sin
+  señales, resultados, trial, integración ni autorización de G6.**
+
+  El nuevo código elimina el materializador G3, fija el bundle `0057d85…`,
+  unifica control atómico y agrega oráculos D-25/D-26/D-27/riesgo. La suite de
+  529 tests y ambos validadores aceptables respaldan el refreeze interno.
 
 ## Estado G2 vinculante
 
@@ -35,6 +58,16 @@ Invariantes de seguridad: `results_present=false`, `backtests_authorized=false`,
 O-06, O-07, O-08, O-10, O-11, O-12, O-13 y O-14 fueron resueltas por D-23…D-30. Ninguna es preliminar ni puede trasladarse a G3. Bajo la autorización vigente, G3 MAY materializar cifras o fechas solo mediante reglas deterministas ya congeladas; MUST NOT introducir discrecionalidad ni seleccionar tras observar desempeño.
 
 O-15, O-16 y O-17 fueron resueltas por D-31/D-32/D-33 para G4: capital hipotético 10,000 USDT, exposición efectiva máxima 1× con margin setting isolated 2×, buffers/caps de drawdown y máquina de fallos/rearme cerrada.
+
+O-21 fue resuelta por D-34: shortfall one-way 3/6/12 bps idéntico BTC/ETH,
+fee 5 bps y funding G3 separados, quantity/notional Decimal continuo y specs
+exactas diferidas a G7. La decisión no autoriza trial.
+
+D-35 gobierna v2.1 y corrige los 12 hallazgos sin editar v2.0. Formaliza D-27
+como objetivo único, mark G3 de settlement sin proxy, fill estrictamente
+posterior, particiones físicas, funding exact-once, cartera continua y reserva
+no falsificable. El mandato USER autoriza el ciclo completo condicionado a una
+auditoría independiente v2.1 con cero BLOCKER/MATERIAL antes de N=1.
 
 ## Cierre resultante de G3
 
@@ -59,10 +92,30 @@ legible por máquina es [`../gates/g4/G4_STATUS.json`](../gates/g4/G4_STATUS.jso
 - Registro USER: [`../gates/g4/closures/G4_CLOSURE_2026-07-15.md`](../gates/g4/closures/G4_CLOSURE_2026-07-15.md).
 - Resultado permitido: `MECHANICAL_FIXTURE_ONLY`; no se produjo evidencia de desempeño.
 
+## Estado G5 vinculante
+
+La fuente legible por máquina es
+[`../gates/g5/G5_STATUS.json`](../gates/g5/G5_STATUS.json). El cierre v1 está
+en [`../gates/g5/v1/G5_V1_EXECUTABILITY_CLOSURE.md`](../gates/g5/v1/G5_V1_EXECUTABILITY_CLOSURE.md)
+y los protocolos v2.0/v2.1 en
+[`../gates/g2/frozen/G2_PREREGISTRATION_v2.0.md`](../gates/g2/frozen/G2_PREREGISTRATION_v2.0.md).
+V1 tuvo 0/45 bloques evaluables. V2 está `human_ratified=true`, `frozen=true`,
+`independent_audit_completed=true`, `independent_audit_passed=false` y
+`trial_authorized=false`.
+V2.1 está `human_ratified=true`, `implemented=true`, `frozen=true`,
+`refreeze_required=false`, `independent_audit_completed=true`,
+`independent_audit_passed=true` con veredicto `PASS` (ronda 5 focal) y
+`trial_authorized=false`.
+`selection_trial_budget_remaining=1`,
+`results_present=false` y `test_final_locked=true`.
+
 ## Acciones prohibidas
 
-MUST NOT alterar la ratificación, el frozen o su manifest; cargar datos reales en el motor; ejecutar TSMOM/`r90`, señales, `selection_trial` o resultados de mercado; abrir G5/validation/test final; optimizar; usar testnet; enviar órdenes; operar con dinero real; conectar endpoints live ni almacenar secretos.
+MUST NOT alterar frozen/manifests v1/v2.0; cargar datos reales como input económico antes de freeze+auditoría+pretrial; ejecutar TSMOM/`r90`, señales, reservar/ejecutar el `selection_trial` o producir resultados antes de readiness; abrir validation/test/G6; optimizar; usar testnet; enviar órdenes; operar dinero real; conectar endpoints live ni almacenar secretos.
 
-## Próximo acto humano
+## Siguiente acción autorizada
 
-No hay siguiente gate autorizado (`next_allowed_gate=null`). Pasar a G5, calcular señales, ejecutar la hipótesis sobre mercado u abrir validation/test final exige otro acto humano explícito.
+No hay siguiente gate autorizado (`next_allowed_gate=null`). La quinta
+auditoría dio PASS con cero BLOCKER/MATERIAL. Procede únicamente el acto USER
+que autorice trial y pretrial freeze; N=1, reserva, ejecución, validation/test
+y G6 permanecen bloqueados hasta ese acto.

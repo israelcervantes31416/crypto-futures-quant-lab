@@ -3,14 +3,19 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** registro único de preguntas O-xx, autoridad y evidencia requerida
 **Autoridad:** usuario; los agentes no resuelven filas abiertas
-**Última revisión:** 2026-07-15
+**Última revisión:** 2026-07-16
 **Sustituye:** `04_OPEN_DECISIONS.md`
 **No contiene:** desarrollo completo de alternativas ni decisiones D-xx
 
-**Versión:** G2 cerrado/ratificado/frozen — G3 cerrado — G4 cerrado — 2026-07-15
+**Versión:** G2 v2.1 ratificado/frozen en corrección técnica — G3/G4 cerrados — 2026-07-16
 **Autoridad final:** usuario, como matemático aplicado.
 **Regla:** no se contestan por defecto ni mediante parámetros heredados. Las resueltas conservan su ID como historia y remiten al ADR que las registra.
-**Estado de transición:** **G4_CLOSED_G5_BLOCKED** — O-15/O-16/O-17 están ratificadas y la mecánica sintética fue auditada; G5 permanece bloqueado.
+**Estado de transición:** **G5_V2_1_REFROZEN_PENDING_FIFTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED** — ronda 4 FAIL corregida/refrozen, N=1 intacto, trial no autorizado.
+
+## Pendiente de ratificación v2
+
+Ninguna. Auditoría independiente y autorización del trial son actos de gate,
+no decisiones científicas resueltas por defecto.
 
 ## Resueltas
 
@@ -56,12 +61,25 @@
 | O-16 | ¿Límites finales de riesgo y leverage? | RESUELTA: exposición efectiva≤1×; margin setting 2×; buffers 25 %/4.0/25 %; caps DD 10/15/20 % | D-32 |
 | O-17 | ¿Qué fallos degradan, pausan o cierran? | RESUELTA: máquina cerrada, fail-closed crítico, kill switch sin fill presumido y rearme humano | D-33 |
 
+### En G2 v2 (ratificación directa del usuario, 2026-07-16)
+
+| ID | Pregunta | Resolución | Registro |
+|---|---|---|---|
+| O-21 | ¿Ratificar shortfall one-way fijo base 3 bps, adverse 6 bps y stress 12 bps, idéntico BTC/ETH y separado de fee/funding? | RESUELTA: 3/6/12 bps; fee 5 bps y funding G3 separados; perfil Decimal continuo; specs exactas G7 | D-34; `../gates/g2/ratifications/G2_V2_RATIFICATION_2026-07-16.md` |
+
 ## Decisiones que no están abiertas
 
 - [RATIFICADA] Dinero real prohibido en esta fase; live trading prohibido; producción solo con gate G9/G10 y mandato explícito (D-19). **Ningún venue está aprobado para live trading** (D-21).
 - [RATIFICADA] Clase de activo (D-15), contrato (D-20), venue/datos condicionados (D-21), frecuencia (D-22) y protocolo G2 (D-23…D-30).
 - [RATIFICADA] Evaluación reproducible, neta de costos incluido funding, auditable; estrategia/riesgo/ejecución separados; el usuario abre el test final.
+- [RATIFICADA] D-35 gobierna la vía causal v2.1, sus 42 réplicas indivisibles,
+  mark G3 no nulo, bundle físico, control atómico y cierre condicionado. Las
+  correcciones de auditoría no reabren parámetros económicos.
 
 ## Secuencia recomendada
 
-O-06/O-07/O-08/O-10…O-14 fueron ratificadas y el protocolo v1.0 quedó congelado con hash externo verificado. G3 cerró tras adquisición read-only y auditoría final. O-15…O-17 quedaron ratificadas para G4 por D-31…D-33. Nada de ello autoriza G5.
+O-06/O-07/O-08/O-10…O-17/O-21 están resueltas por D-23…D-34. D-35 fue
+ratificada sin abrir una O nueva y gobierna v2.1. Tras corregir/refreezar la ronda 4,
+solo procede la quinta auditoría fresh/read-only; pretrial,
+reserva y ejecución siguen prohibidos hasta PASS. G6/testnet no están
+autorizados.

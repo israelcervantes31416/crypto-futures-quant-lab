@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0",
- "last_reviewed": "2026-07-15",
+ "last_reviewed": "2026-07-16",
  "documents": [
   {
    "path": "AGENTS.md",
@@ -14,7 +14,7 @@
    "supersedes": [
     "legacy agent context"
    ],
-   "last_reviewed": "2026-07-14",
+   "last_reviewed": "2026-07-16",
    "gate": "GLOBAL",
    "validation_ids": [
     "DOC-ROOT-001"
@@ -140,8 +140,8 @@
     "transient state summaries",
     "handoffs"
    ],
-   "last_reviewed": "2026-07-14",
-   "gate": "G2-G4",
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
    "validation_ids": [
     "DOC-STATE-001"
    ]
@@ -149,9 +149,9 @@
   {
    "path": "docs/core/DECISIONS.md",
    "title": "Decision register",
-   "canonical_for": "ratified D-01 through D-33",
+   "canonical_for": "ratified D-01 through D-35",
    "status": "ACTIVE_CANONICAL",
-   "authority": "Human ratification, g1-ratified, G2 record, and G4 authorization",
+   "authority": "Human ratification, g1-ratified, G2/G4/G5 records",
    "required_for_tasks": [
     "decision",
     "architecture",
@@ -160,7 +160,7 @@
    "supersedes": [
     "02_DECISIONS.md"
    ],
-   "last_reviewed": "2026-07-14",
+   "last_reviewed": "2026-07-16",
    "gate": "GLOBAL",
    "validation_ids": [
     "DOC-ADR-001",
@@ -181,7 +181,7 @@
    "supersedes": [
     "04_OPEN_DECISIONS.md"
    ],
-   "last_reviewed": "2026-07-14",
+   "last_reviewed": "2026-07-16",
    "gate": "G2+",
    "validation_ids": [
     "DOC-OPEN-001"
@@ -233,7 +233,7 @@
    "title": "Research methods",
    "canonical_for": "statistical protocol and multiplicity",
    "status": "ACTIVE_CANONICAL",
-   "authority": "D-01 through D-07 D-14",
+   "authority": "D-01 through D-07 D-14 D-23 through D-35",
    "required_for_tasks": [
     "statistics",
     "research-change"
@@ -241,7 +241,7 @@
    "supersedes": [
     "methods playbook"
    ],
-   "last_reviewed": "2026-07-14",
+   "last_reviewed": "2026-07-16",
    "gate": "G2+",
    "validation_ids": [
     "RM-001",
@@ -262,7 +262,7 @@
    "supersedes": [
     "05_SOURCE_TRACEABILITY.md"
    ],
-   "last_reviewed": "2026-07-14",
+   "last_reviewed": "2026-07-16",
    "gate": "GLOBAL",
    "validation_ids": [
     "DOC-EVIDENCE-001"
@@ -340,7 +340,7 @@
    "supersedes": [
     "COST_MODEL_SPEC.md"
    ],
-   "last_reviewed": "2026-07-14",
+   "last_reviewed": "2026-07-16",
    "gate": "G2+",
    "validation_ids": [
     "CF-001",
@@ -608,7 +608,7 @@
     "g3-data-foundation"
    ],
    "supersedes": [],
-   "last_reviewed": "2026-07-15",
+   "last_reviewed": "2026-07-16",
    "gate": "G3",
    "validation_ids": [
     "DOC-G3-001"
@@ -774,6 +774,486 @@
    "last_reviewed": "2026-07-15",
    "gate": "G4",
    "validation_ids": ["DOC-G4-008"]
+  },
+  {
+   "path": "docs/gates/g5/README.md",
+   "title": "G5 gate surface index",
+   "canonical_for": "G5 evaluation scope, routing and binding state pointer",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER G5 authorization and frozen G2 protocol",
+   "required_for_tasks": ["g5-selection-trial"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-15",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-001"]
+  },
+  {
+   "path": "docs/gates/g5/G5_EVALUATION_CONTRACT.md",
+   "title": "G5 evaluation contract",
+   "canonical_for": "normative G5 v2.1 requirements G5-001..G5-015",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "frozen G2 v2.1, D-23..D-35 and USER mandate",
+   "required_for_tasks": ["g5-selection-trial"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G5",
+   "validation_ids": ["G5-001", "G5-015"]
+  },
+  {
+   "path": "docs/gates/g5/G5_PROTOCOL_IMPLEMENTATION_MAP.md",
+   "title": "G5 protocol implementation map",
+   "canonical_for": "frozen requirement to code, test and artifact traceability",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "frozen G2 and G5 evaluation contract",
+   "required_for_tasks": ["g5-selection-trial"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-003"]
+  },
+  {
+   "path": "docs/gates/g5/G5_PARTITION_LOCK_REPORT.md",
+   "title": "G5 partition lock report",
+   "canonical_for": "materialized 60/20/20 split evidence and fail-closed lock",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "frozen section 10 and D-28",
+   "required_for_tasks": ["g5-selection-trial"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-15",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-004"]
+  },
+  {
+   "path": "docs/gates/g5/G5_PRETRIAL_VALIDATION_REPORT.md",
+   "title": "G5 pretrial validation report",
+   "canonical_for": "synthetic pretrial validation evidence for G5",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "repository suite and canonical validators",
+   "required_for_tasks": ["g5-selection-trial"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-15",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-005"]
+  },
+  {
+   "path": "docs/gates/g5/G5_SELECTION_TRIAL_REPORT.md",
+   "title": "G5 selection trial blocker determination",
+   "canonical_for": "formal pre-trial blocker record preserving N=1",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "fail-closed preflight over frozen G2 and closed G3 dataset",
+   "required_for_tasks": ["g5-selection-trial", "gate-status"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-15",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-006"]
+  },
+  {
+   "path": "docs/gates/g5/G5_RESULTS_SUMMARY.md",
+   "title": "G5 results summary",
+   "canonical_for": "declared absence of economic results in G5",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "G5 selection trial report and G5 status",
+   "required_for_tasks": ["g5-selection-trial"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-15",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-007"]
+  },
+  {
+   "path": "docs/gates/g5/G5_LIMITATIONS.md",
+   "title": "G5 limitations",
+   "canonical_for": "honest ex-ante limitations of G5 v2.1",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "G5 evaluation contract and G3/G4 closures",
+   "required_for_tasks": ["g5-selection-trial"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-008"]
+  },
+  {
+   "path": "docs/gates/g5/G5_STATUS.json",
+   "title": "G5 machine-readable status",
+   "canonical_for": "binding G5 gate state and safety invariants",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "validator check_g5_gate",
+   "required_for_tasks": ["g5-selection-trial", "gate-status"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-009"]
+  },
+  {
+   "path": "docs/gates/g5/authorizations/G5_AUTHORIZATION_2026-07-15.md",
+   "title": "G5 human authorization record",
+   "canonical_for": "USER act opening G5 with limited scope and N=1 budget",
+   "status": "HUMAN_GATE_AUTHORIZATION_RECORD",
+   "authority": "USER act dated 2026-07-15",
+   "required_for_tasks": ["g5-selection-trial", "gate-status"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-15",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-010"]
+  },
+  {
+   "path": "docs/gates/g5/authorizations/G5_V1_TO_V2_AUTHORIZATION_2026-07-16.md",
+   "title": "G5 v1 to v2 transition authorization",
+   "canonical_for": "USER-authorized scope of the G5 v1 executability closure and v2 candidate",
+   "status": "HUMAN_TRANSITION_AUTHORIZATION_RECORD",
+   "authority": "USER act dated 2026-07-16",
+   "required_for_tasks": ["g5-v2-candidate", "gate-status"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-011"]
+  },
+  {
+   "path": "docs/gates/g5/v1/G5_V1_EXECUTABILITY_CLOSURE.md",
+   "title": "G5 v1 executability closure",
+   "canonical_for": "pretrial determination that G5 v1 is not executable with N1 unconsumed",
+   "status": "ACTIVE_CLOSURE_RECORD",
+   "authority": "USER transition act and independent PR stack audit",
+   "required_for_tasks": ["g5-v1-lineage", "g5-v2-candidate"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-012"]
+  },
+  {
+   "path": "docs/gates/g5/v1/G5_V1_EXECUTABILITY_STATUS.json",
+   "title": "G5 v1 executability status",
+   "canonical_for": "machine-readable G5 v1 closure and N1 preservation state",
+   "status": "ACTIVE_CLOSURE_STATUS",
+   "authority": "G5 v1 executability closure",
+   "required_for_tasks": ["g5-v1-lineage", "gate-status"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-013"]
+  },
+  {
+   "path": "docs/gates/g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT.md",
+   "title": "G2 v2 preregistration candidate",
+   "canonical_for": "preserved self-contained source draft for v2 lineage",
+   "status": "DRAFT_CANDIDATE",
+   "authority": "USER transition act; superseded as v2 authority by frozen v2",
+   "required_for_tasks": ["g5-v2-lineage", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V2-001"]
+  },
+  {
+   "path": "docs/gates/g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT_STATUS.json",
+   "title": "G2 v2 candidate status",
+   "canonical_for": "machine-readable snapshot of the source v2 candidate",
+   "status": "ACTIVE_CANDIDATE_STATUS",
+   "authority": "validate_research.py check_g5_v2_candidate",
+   "required_for_tasks": ["g5-v2-lineage", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V2-002"]
+  },
+  {
+   "path": "docs/gates/g2/candidates/v2/G2_V2_SHORTFALL_DECISION_PACKET.md",
+   "title": "G2 v2 shortfall decision packet",
+   "canonical_for": "pre-data evidence and exact human question resolved by D-34",
+   "status": "CANDIDATE_PACKET",
+   "authority": "Primary academic and official venue sources",
+   "required_for_tasks": ["g5-v2-lineage", "independent-audit", "costs"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V2-003"]
+  },
+  {
+   "path": "docs/gates/g2/candidates/v2/G2_V2_DRAFT_TO_FROZEN_DIFF.md",
+   "title": "G2 v2 draft to frozen lineage",
+   "canonical_for": "exact normative and state differences between v2 draft and frozen",
+   "status": "ACTIVE_LINEAGE_RECORD",
+   "authority": "D-34, ratification record, configs and SHA-256 manifests",
+   "required_for_tasks": ["g5-v2-lineage", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V2-006"]
+  },
+  {
+   "path": "docs/gates/g2/ratifications/G2_V2_RATIFICATION_2026-07-16.md",
+   "title": "G2 v2 human ratification record",
+   "canonical_for": "USER act resolving O-21 without observed v2 economic results",
+   "status": "HUMAN_RATIFICATION_RECORD",
+   "authority": "USER act dated 2026-07-16",
+   "required_for_tasks": ["g5-v2-frozen", "independent-audit", "gate-status"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V2-007"]
+  },
+  {
+   "path": "docs/gates/g2/frozen/G2_PREREGISTRATION_v2.0.md",
+   "title": "G2 v2 frozen preregistration",
+   "canonical_for": "immutable ratified research_continuous_v2 protocol",
+   "status": "FROZEN_CANONICAL",
+   "authority": "D-34, USER ratification and external SHA-256 manifest",
+   "required_for_tasks": ["g5-v2-frozen", "independent-audit", "costs"],
+   "supersedes": ["docs/gates/g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT.md"],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V2-008"]
+  },
+  {
+   "path": "docs/gates/g2/frozen/G2_PREREGISTRATION_v2.0_STATUS.json",
+   "title": "G2 v2 frozen status",
+   "canonical_for": "machine-readable v2 ratification, freeze, hash and audit-pending state",
+   "status": "ACTIVE_FROZEN_STATUS",
+   "authority": "validate_research.py frozen v2 checks",
+   "required_for_tasks": ["g5-v2-frozen", "independent-audit", "gate-status"],
+   "supersedes": ["docs/gates/g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT_STATUS.json"],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V2-009"]
+  },
+  {
+   "path": "docs/gates/g2/freezes/G2_V2_FREEZE_2026-07-16.md",
+   "title": "G2 v2 technical freeze record",
+   "canonical_for": "technical chain from USER ratification to final config and frozen hash",
+   "status": "HUMAN_AUTHORIZED_TECHNICAL_FREEZE_RECORD",
+   "authority": "USER freeze authority and exact SHA-256 verification",
+   "required_for_tasks": ["g5-v2-frozen", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V2-010"]
+  },
+  {
+   "path": "docs/gates/g2/candidates/v2.1/G2_PREREGISTRATION_v2.1.md",
+   "title": "G2 v2.1 ratified candidate",
+   "canonical_for": "self-contained D-35 protocol before the technical freeze",
+   "status": "HUMAN_RATIFIED_CANDIDATE",
+   "authority": "D-35 and USER v2.1 ratification",
+   "required_for_tasks": ["g5-v2.1", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-001"]
+  },
+  {
+   "path": "docs/gates/g2/candidates/v2.1/G2_PREREGISTRATION_v2.1_STATUS.json",
+   "title": "G2 v2.1 candidate status",
+   "canonical_for": "machine-readable v2.1 human-ratified pre-freeze state",
+   "status": "ACTIVE_CANDIDATE_STATUS",
+   "authority": "D-35 and validate_research.py",
+   "required_for_tasks": ["g5-v2.1", "gate-status"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-002"]
+  },
+  {
+   "path": "docs/gates/g2/candidates/v2.1/G2_V2_0_TO_V2_1_CHANGELOG.md",
+   "title": "G2 v2.0 to v2.1 changelog",
+   "canonical_for": "governed semantic differences from failed v2.0 to v2.1",
+   "status": "ACTIVE_LINEAGE_RECORD",
+   "authority": "D-35 and v2.0 independent audit",
+   "required_for_tasks": ["g5-v2.1", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-003"]
+  },
+  {
+   "path": "docs/gates/g2/candidates/v2.1/G2_V2_1_REQUIREMENT_IMPLEMENTATION_MAP.md",
+   "title": "G2 v2.1 requirement implementation map",
+   "canonical_for": "v2.1 requirement to decision code test and evidence traceability",
+   "status": "ACTIVE_TRACEABILITY_RECORD",
+   "authority": "D-35 and frozen test strategy",
+   "required_for_tasks": ["g5-v2.1", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-004"]
+  },
+  {
+   "path": "docs/gates/g2/candidates/v2.1/G2_V2_1_AUDIT_FINDINGS_RESOLUTION.md",
+   "title": "G2 v2.1 audit findings resolution",
+   "canonical_for": "resolution map for v2.0 findings and v2.1 independent-audit rounds 1 through 4",
+   "status": "ACTIVE_REMEDIATION_RECORD",
+   "authority": "v2.0 audit, v2.1 independent-audit rounds 1 through 4 and D-35",
+   "required_for_tasks": ["g5-v2.1", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-005"]
+  },
+  {
+   "path": "docs/gates/g2/ratifications/G2_V2_1_RATIFICATION.md",
+   "title": "G2 v2.1 human ratification",
+   "canonical_for": "USER authority for D-35 and the conditioned v2.1 completion workflow",
+   "status": "HUMAN_RATIFICATION_RECORD",
+   "authority": "USER act dated 2026-07-16",
+   "required_for_tasks": ["g5-v2.1", "independent-audit", "gate-status"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-006"]
+  },
+  {
+   "path": "docs/gates/g2/frozen/G2_PREREGISTRATION_v2.1.md",
+   "title": "G2 v2.1 frozen preregistration",
+   "canonical_for": "immutable D-35 causal research continuous v2.1 protocol",
+   "status": "FROZEN_CANONICAL",
+   "authority": "D-35 USER ratification and external SHA-256 manifest",
+   "required_for_tasks": ["g5-v2.1", "independent-audit", "pretrial"],
+   "supersedes": ["docs/gates/g2/candidates/v2.1/G2_PREREGISTRATION_v2.1.md"],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-007"]
+  },
+  {
+   "path": "docs/gates/g2/frozen/G2_PREREGISTRATION_v2.1_STATUS.json",
+   "title": "G2 v2.1 frozen status",
+   "canonical_for": "machine-readable v2.1 frozen hashes and N1 safety state",
+   "status": "ACTIVE_FROZEN_STATUS",
+   "authority": "validate_research.py D-35 frozen checks",
+   "required_for_tasks": ["g5-v2.1", "independent-audit", "gate-status"],
+   "supersedes": ["docs/gates/g2/candidates/v2.1/G2_PREREGISTRATION_v2.1_STATUS.json"],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-008"]
+  },
+  {
+   "path": "docs/gates/g2/freezes/G2_V2_1_FREEZE_REPORT.md",
+   "title": "G2 v2.1 technical freeze report",
+   "canonical_for": "technical chain from D-35 ratification and implementation commit to v2.1 frozen hashes",
+   "status": "HUMAN_AUTHORIZED_TECHNICAL_FREEZE_RECORD",
+   "authority": "USER D-35 freeze authority and exact hashes",
+   "required_for_tasks": ["g5-v2.1", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-009"]
+  },
+  {
+   "path": "docs/audits/G2_V2_1_FREEZE_VALIDATION_REPORT.md",
+   "title": "G2 v2.1 freeze validation report",
+   "canonical_for": "internal reproducible validation evidence for frozen v2.1 before independent audit",
+   "status": "ACTIVE_VALIDATION_RECORD",
+   "authority": "Synthetic oracles full suite validators and exact hashes",
+   "required_for_tasks": ["g5-v2.1", "independent-audit", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-010"]
+  },
+  {
+   "path": "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND1.md",
+   "title": "G2 v2.1 independent audit round 1",
+   "canonical_for": "fresh read-only FAIL evidence that invalidated the preliminary v2.1 freeze before N1",
+   "status": "ACTIVE_AUDIT_RECORD",
+   "authority": "Four fresh-context read-only auditors",
+   "required_for_tasks": ["g5-v2.1", "refreeze", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-011"]
+  },
+  {
+   "path": "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND2.md",
+   "title": "G2 v2.1 independent audit round 2",
+   "canonical_for": "second fresh read-only FAIL evidence before N1",
+   "status": "ACTIVE_AUDIT_RECORD",
+   "authority": "Four fresh-context read-only auditors",
+   "required_for_tasks": ["g5-v2.1", "refreeze", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-012"]
+  },
+  {
+   "path": "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND3.md",
+   "title": "G2 v2.1 independent audit round 3",
+   "canonical_for": "third fresh read-only FAIL evidence before N1",
+   "status": "ACTIVE_AUDIT_RECORD",
+   "authority": "Four fresh-context read-only auditors",
+   "required_for_tasks": ["g5-v2.1", "refreeze", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-013"]
+  },
+  {
+   "path": "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND4.md",
+   "title": "G2 v2.1 independent audit round 4",
+   "canonical_for": "fourth fresh read-only FAIL evidence before N1",
+   "status": "ACTIVE_AUDIT_RECORD",
+   "authority": "Four fresh-context read-only auditors",
+   "required_for_tasks": ["g5-v2.1", "refreeze", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-014"]
+  },
+  {
+   "path": "docs/audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.md",
+   "title": "G2 v2.1 independent final audit",
+   "canonical_for": "fifth-round focal PASS certification of the round-4 refreeze with N1 intact and trial not authorized",
+   "status": "ACTIVE_AUDIT_RECORD",
+   "authority": "Focal fresh read-only certification over exact commit, hashes and focal tests",
+   "required_for_tasks": ["g5-v2.1", "gate-status", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-015"]
+  },
+  {
+   "path": "docs/audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md",
+   "title": "G2 v2 independent final audit",
+   "canonical_for": "independent FAIL verdict on frozen v2 scientific consistency and executability with N1 intact",
+   "status": "ACTIVE_AUDIT_RECORD",
+   "authority": "Four fresh-context read-only auditors, hashes, code, tests and reproducible local data",
+   "required_for_tasks": ["g5-v2-frozen", "gate-status", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V2-012"]
+  },
+  {
+   "path": "docs/audits/G2_V2_FREEZE_VALIDATION_REPORT.md",
+   "title": "G2 v2 freeze validation report",
+   "canonical_for": "internal engineering validation evidence for frozen v2 before independent audit",
+   "status": "ACTIVE_VALIDATION_RECORD",
+   "authority": "Reproducible tests, validators and exact hashes",
+   "required_for_tasks": ["g5-v2-frozen", "independent-audit", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V2-011"]
+  },
+  {
+   "path": "docs/audits/G5_PR6_PR7_INDEPENDENT_AUDIT.md",
+   "title": "G5 PR6 PR7 independent audit",
+   "canonical_for": "adversarial findings and corrections on the pre-v2 PR stack",
+   "status": "ACTIVE_AUDIT_RECORD",
+   "authority": "Code, manifests, evidence and tests",
+   "required_for_tasks": ["g5-v2-candidate", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-V2-004"]
+  },
+  {
+   "path": "docs/audits/G5_V2_CANDIDATE_FINAL_ADVERSARIAL_AUDIT.md",
+   "title": "G5 v2 candidate final adversarial audit",
+   "canonical_for": "internal read-only final audit of the non-ratified v2 candidate",
+   "status": "ACTIVE_AUDIT_RECORD",
+   "authority": "Code, configs, schemas, tests and Git state",
+   "required_for_tasks": ["g5-v2-candidate", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G5",
+   "validation_ids": ["DOC-G5-V2-005"]
   }
  ]
 }

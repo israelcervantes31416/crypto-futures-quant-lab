@@ -41,6 +41,8 @@ MUST incluir: retorno cero con costos; lineal long/short/partial-close/flip; fun
 | `research` | RM-001, RM-002, RM-003, RM-004, RM-005, RM-006, RM-007, RM-008 | temporal/registry/report | prereg + artifact schemas |
 | `domain_equations` | EQ-DOM-01, EQ-DOM-02, EQ-DOM-03, EQ-DOM-04, EQ-DOM-05, EQ-DOM-06, EQ-DOM-07 | dimensional/golden/property | source-localized equations and accounting identities |
 | `test_governance` | TS-001, TS-002, TS-003, TS-004, TS-005 | validator/meta/security | coverage manifest and runner policy |
+| `g5_evaluation` | G5-001, G5-002, G5-003, G5-004, G5-005, G5-006, G5-007, G5-008, G5-009, G5-010, G5-011, G5-012, G5-013, G5-014, G5-015 | oracle/property/gate/parity sintética | frozen v2.1 + oráculos manuales (`tests/test_g5_v21_*`; mapa `configs/g5/v2.1/g5_v2_1_requirement_test_map.json`) |
+| `g5_v2_frozen` | V2-C01…V2-C56 (mapa cerrado) | oracle/property/schema/hash/gate/Git | fixtures sintéticos; mapa `configs/g5/v2/g5_v2_requirement_test_map.json` |
 
 ## Pruebas de causalidad y timestamps
 
@@ -67,6 +69,18 @@ Escaneos MUST rechazar secretos, endpoints live, adapters de órdenes, `LiveOrde
 | G3 | schemas, UTC, calidad, checksums, lineage, universo y golden data PASS; sin trading |
 | G4 | todas SA/DATA/BT/CF/RP aplicables PASS; auditoría adversarial; cero evaluación económica |
 | G5 | verifica que el protocolo ratificado y congelado en G2 gobierna la evaluación; no crea ni modifica la preinscripción; TrialRegistry completo, baselines/costos y reporte positivo/negativo/inconcluso; cambio exige versión/ADR y clasificación material |
+
+### G5 v2.1 — requisitos D-35
+
+`G5V21-OBJ/PRICE/CAUSAL/PART/FUND/REG/RUN/PORT/STATE/HASH/TRACE/TEST-001`
+se verifican con fixtures exclusivamente sintéticos en
+`tests/test_g5_v21_*.py`. Oráculos obligatorios: invariancia de prefijo ante
+mutación futura, reference event estrictamente posterior, sentinel físico de
+validation/test, funding sin intents y duplicate, contabilidad BTC+ETH
+independiente, Decimal sin float persistido, benchmark bajo mismo event stream,
+READY/segunda reserva/segunda ejecución, source/config/hash corruptos, writer
+no-overwrite y state jumps. El mapa exacto machine-readable vive en
+`configs/g5/v2.1/g5_v2_1_requirement_test_map.json`.
 | G6 | métodos condicionados verifican supuestos; log de única apertura; sensibilidad/multiplicidad |
 | G7 | contract/parity/fault/reconciliation testnet; diferencias documentadas |
 
@@ -87,6 +101,12 @@ El revisor intenta introducir look-ahead, double count wallet/pending, universo/
 ## Implementación y límites
 
 Las suites G4 viven en `tests/test_g4_*.py`, los oráculos manuales en `tests/g4_oracles.py` y los 60 contratos en `g4sim/fixtures.py`. D-33 completa los criterios de fallo. Los tests G4 no usan red, reloj real del dominio ni datos reales; testnet no está autorizado.
+
+La v2 frozen usa `tests/test_g5_v2_candidate.py`: 56 requisitos
+individuales y 60 tests efectivos para integridad v1, invariantes de estrategia,
+costos, quantity continua, profiles, guards, CLI, schemas, Git y ausencia de
+señales/P&L/registry. Se ejecutan solo con fixtures/oráculos sintéticos; el
+conteo no consume multiplicidad ni N=1.
 
 ## Referencias
 

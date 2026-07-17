@@ -13,10 +13,11 @@ Laboratorio reproducible de investigación cuantitativa sobre futuros cripto en 
 | G2 | `G2_CLOSED_G3_AUTHORIZED`; CERRADO, RATIFICADO Y CONGELADO en v1.0 |
 | G3 | `G3_CLOSED_G4_BLOCKED`; CERRADO tras auditoría final y acto USER |
 | G4 | `G4_CLOSED_G5_BLOCKED`; CERRADO tras implementación sintética, auditoría final y acto USER |
-| G5–G8 | BLOQUEADOS o pendientes según roadmap; G5 no autorizado |
+| G5 | `G5_V2_1_REFROZEN_PENDING_FIFTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED`; ronda 4 FAIL corregida/refrozen; N=1 intacto |
+| G6–G8 | BLOQUEADOS o pendientes según roadmap; G6 no autorizado |
 | G9/G10 | BLOQUEADOS; requieren mandato humano nuevo |
 
-Fuente única del estado: `docs/core/CURRENT_STATE.md` y los estados JSON de `docs/gates/g2/`, `docs/gates/g3/` y `docs/gates/g4/`.
+Fuente única del estado: `docs/core/CURRENT_STATE.md` y los estados JSON de `docs/gates/g2/`, `docs/gates/g3/`, `docs/gates/g4/` y `docs/gates/g5/`.
 
 ## Invariantes ratificados
 
@@ -27,11 +28,11 @@ Fuente única del estado: `docs/core/CURRENT_STATE.md` y los estados JSON de `do
 - D-23…D-30: TSMOM 90/30, BTCUSDT+ETHUSDT point-in-time, benchmarks/control, objetivo/bootstrap/clasificación, 60/20/20/test bloqueado, un trial y costos point-in-time ratificados.
 - D-31…D-33: capital simulado/unidades, límites y margen, drawdown y máquina de fallos/rearme G4.
 - D-17: jurisdicción México. D-18: ≤1,000 MXN/mes, libros aparte. D-19: ~40 h/sem y producción condicionada.
-- D-20…D-30 MUST NOT cambiar sin ADR humano nuevo; el validador protege D-20/D-21/D-22 contra `g1-ratified`.
+- D-20…D-35 MUST NOT cambiar sin ADR humano nuevo; el validador protege D-20/D-21/D-22 contra `g1-ratified`.
 
 ## Prohibiciones
 
-MUST NOT: dinero real; live trading; endpoints/adapters de órdenes; testnet antes de G7; credenciales/secretos; datos reales como input económico antes de G5; TSMOM/`r90`, señales/resultados antes de sus gates; optimización/modelos entrenados; abrir validation o test final; resolver O-xx abiertas; alterar D-23…D-33; modificar o reemplazar el frozen/manifest G2; autorizar gates sin acto humano; inventar fees/límites; versionar binarios privados; tocar `_*/`; force-push o merge automático.
+MUST NOT: dinero real; live trading; endpoints/adapters de órdenes; testnet antes de G7; credenciales/secretos; datos reales como input económico antes de freeze+auditoría+pretrial/autorización v2.1; reservar o consumir N=1 prematuramente; optimización/modelos entrenados; abrir validation o test final/G6; resolver O-xx sin acto USER; alterar D-23…D-35; modificar o reemplazar frozen/manifests G2 v1/v2.0; presentar fee/shortfall/specs como reconstrucción histórica exacta; autorizar gates sin acto humano; versionar binarios privados; tocar `_*/`; force-push o merge automático.
 
 ## Mapa mínimo
 
@@ -54,7 +55,7 @@ MUST NOT: dinero real; live trading; endpoints/adapters de órdenes; testnet ant
 | Riesgo | `docs/specs/RISK_POLICY.md` |
 | Arquitectura | `docs/specs/SYSTEM_ARCHITECTURE.md` |
 | Estadística | `docs/theory/RESEARCH_METHODS.md` + `docs/theory/EVIDENCE_MAP.md` |
-| G2 | `docs/gates/g2/` |
+| G2/v2 | `docs/gates/g2/` + `docs/gates/g2/candidates/v2/` |
 | Bibliografía | `docs/references/BIBLIOGRAPHY.md` + `docs/references/READING_LEDGER.md` |
 
 Para cambios científicos/especificaciones, usar `quant-research-change`. Antes de commit, usar `pre-commit-audit`.
@@ -82,4 +83,7 @@ Canon/manifest/enlaces actualizados; requisito enlazado a decisión/evidencia/pr
 
 ## Siguiente acción autorizada
 
-No hay transición técnica adicional autorizada. G5 permanece bloqueado: no cargar datos reales en el motor, calcular señales, ejecutar la hipótesis/selection trial ni abrir validation/test final sin otro acto humano explícito.
+D-35/v2.1 están ratificadas/refrozen sin resultados. Tras corregir la ronda 4,
+solo procede la quinta auditoría fresh/read-only. No crear
+pretrial, reservar N=1 ni ejecutar trial antes del PASS;
+no abrir validation/test/G6.

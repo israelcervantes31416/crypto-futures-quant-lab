@@ -1,0 +1,330 @@
+{
+ "baseline_g5_commit": "f5a416ab2757825814972b1e2962691c107c10d4",
+ "blockers": [
+  {
+   "blocker_id": "G5-BLK-001",
+   "empty_route_evidence_snapshots": 2,
+   "evidence_hashes": [
+    "2d3102bcf18491f1fe7f30dd1022131ed960f065cb7e868bcb3c6a9aa5304d7b",
+    "940c2fa33f4749938e2e24bc51f4a34396f04e30f02bf840afaa9ba377ac0760"
+   ],
+   "requires_human_decision": false,
+   "requires_protocol_v2": false,
+   "verdict": "RESOLVED_WITHIN_FROZEN_V1"
+  },
+  {
+   "blocker_id": "G5-BLK-002",
+   "empty_route_evidence_snapshots": 0,
+   "evidence_hashes": [
+    "0389d9804f946f2fefe23abc7090054d167bb27de5a0e8b5b0d45aeb9c95833a",
+    "2c183df401ea141f50c305388454e4486ba3ef6e46085783d107eb32bdeca1d1",
+    "34f7cada87178879ad50346a2a39b593285a1ab3fc1e480c9a430ded96dcb268",
+    "38c28cc17f9a59a41572497486770dddd20bc519393c0a4359be62376ee79efd",
+    "3aa37e6fcbb1bce5f41ab9a2049b14c6c8e93efe9783cb707085f0c907907c76",
+    "5260ce131ca8125eec9c2879f5fa8f818176cdbb04437aa136380cfde971cf5a",
+    "67b7b0826feb9fe80907cd6972f1a074b419a483a8fb6bfff7b2ed65b29b3ef2",
+    "71f3d85039b142bf470d68014ad391afb726821d9b8b7cb24d4023912c826653",
+    "7c84009f058589e053ebd92bae5411ca7a54bce37a77f420fa68e2158ea1a690",
+    "a24da1bcd0d5548c319f0828ab8bc1db06b2510d8fab357df08dc966bdcc20cf",
+    "cf04dcff4bf3b141d3ba27a086a865ca5266178cb6e77a139442ab79ff5f6e5e",
+    "e738971857173599c44fd3704001a84ed8b02c7e67fb01fc2b1531b04b58d4c6",
+    "f792cf5ab2ec2bd9f772ef2c3bdf7cd9c38813cdb3fd2753b81d2a4ddfbff9d5"
+   ],
+   "requires_human_decision": true,
+   "requires_protocol_v2": true,
+   "verdict": "REQUIRES_HUMAN_PROTOCOL_DECISION"
+  },
+  {
+   "blocker_id": "G5-BLK-003",
+   "empty_route_evidence_snapshots": 5,
+   "evidence_hashes": [
+    "16473c71ebfac571b2f415205739158d4f3736d4914ff41ece185557e07e0e70",
+    "6697e40735d8657f45f814794d398e6429dc0909d4e3de0ebdd8b52b9184773f"
+   ],
+   "requires_human_decision": true,
+   "requires_protocol_v2": true,
+   "verdict": "PARTIALLY_RESOLVED"
+  }
+ ],
+ "branch": "research/g5-point-in-time-evidence",
+ "frozen_hash": "4164934b91fa0bd42ba8b1d7698cdd34b6f746b4c1aaece6e52c4ad6e5c1db3b",
+ "g3_hash": "e128b8b9968d73b3d689fea4b026b761fcdadc3f608ca492731a6bd5dfa0f2fe",
+ "g4_config_hash": "05b9112f26e4ad075dca4433466a26f15b8af78b31fb91b8458e409341c73a20",
+ "g5_config_hash": "ff906efd669ea5458adaf8f9c4b054768df1ebf775da64c8f774a11560ff520e",
+ "g6_authorized": false,
+ "overall_verdict": "G5_EVIDENCE_PARTIALLY_RESOLVED_HUMAN_DECISION_REQUIRED",
+ "phase": "G5_POINT_IN_TIME_EVIDENCE_RESEARCH",
+ "research_completed_at": "2026-07-16T14:50:10.1083620Z",
+ "research_started_at": "2026-07-16T00:00:00Z",
+ "schema_version": "g5.evidence_research_status.v1",
+ "snapshots_sealed": 24,
+ "test_final_locked": true,
+ "trial_budget_remaining": 1,
+ "trial_executed": false,
+ "trial_reserved": false,
+ "validation_open": false,
+ "verdicts": {
+  "blockers": [
+   {
+    "blocker_id": "G5-BLK-001",
+    "conservative_fee_backfill_rate": "0.0005",
+    "detail": "regla congelada completamente determinada: taker verificable por intervalo efectivo donde exista; en el resto CONSERVATIVE_FEE_BACKFILL = max(taker documentadas) = 0.0005; consecuencia frozen: backfill >20 % del turnover del tramo => INCONCLUSO (se eval\u00faa en el trial)",
+    "development_verified_interval_fraction": "0",
+    "empty_route_evidence_snapshots": 2,
+    "evidence_hashes": [
+     "2d3102bcf18491f1fe7f30dd1022131ed960f065cb7e868bcb3c6a9aa5304d7b",
+     "940c2fa33f4749938e2e24bc51f4a34396f04e30f02bf840afaa9ba377ac0760"
+    ],
+    "official_evidence_found": true,
+    "requires_human_decision": false,
+    "requires_protocol_v2": false,
+    "verdict": "RESOLVED_WITHIN_FROZEN_V1"
+   },
+   {
+    "blocker_id": "G5-BLK-002",
+    "calibration_determinacy": {
+     "conclusion": "REQUIRES_HUMAN_PROTOCOL_DECISION",
+     "determined": {
+      "dimensions": "por s\u00edmbolo, bucket UTC 4h y participaci\u00f3n (frozen \u00a712)",
+      "freeze_rule": "congelada por bloque de 30 d\u00edas con informaci\u00f3n previa liberada por embargo (frozen \u00a712)",
+      "partition": "development \u00fanicamente (frozen \u00a710/\u00a712)",
+      "scenario_percentiles": "base=p50, adverso=p90, stress=peor (frozen \u00a712)",
+      "statistic": "implementation shortfall one-way contra mid del primer instante ejecutable (frozen \u00a712)"
+     },
+     "frozen_quote": "\u00abimplementation shortfall one-way agregado contra mid del primer instante ejecutable, calibrado en development con muestra p\u00fablica L1/trades por s\u00edmbolo, bucket UTC 4h y participaci\u00f3n\u00bb (frozen \u00a712)",
+     "undetermined": [
+      "dataset exacto de calibraci\u00f3n: el frozen dice \u00abmuestra p\u00fablica L1/trades\u00bb sin fijar bookTicker vs bookDepth vs trades ni su combinaci\u00f3n",
+      "regla de selecci\u00f3n temporal de la muestra dentro de development (qu\u00e9 d\u00edas/meses, cu\u00e1ntos, con qu\u00e9 criterio determinista)",
+      "regla de muestreo intra-dia (todas las actualizaciones, submuestreo, alineaci\u00f3n al grid 4h)",
+      "estimador concreto del shortfall one-way desde L1/trades (half-spread al instante ejecutable, precio de trade vs mid, ventana de agregaci\u00f3n)",
+      "modelo de participaci\u00f3n (c\u00f3mo se computa la participaci\u00f3n y su bucketing)",
+      "n\u00famero m\u00ednimo de observaciones por bucket para validez"
+     ]
+    },
+    "dataset_development_coverage": {
+     "aggTrades.BTCUSDT": {
+      "development_coverage_fraction": "1",
+      "first_available": "2020-01",
+      "granularity": "trades agregados",
+      "limitations": "cubre todo development; NO contiene bid/ask"
+     },
+     "bookDepth.BTCUSDT": {
+      "development_coverage_fraction": "0.2704858593183466279912980421",
+      "first_available": "2023-01-01",
+      "granularity": "snapshots de profundidad",
+      "limitations": "sin cobertura antes de 2023-01-01; ~27.0% del development"
+     },
+     "bookDepth.ETHUSDT": {
+      "development_coverage_fraction": "0.2704858593183466279912980421",
+      "first_available": "2023-01-01",
+      "granularity": "snapshots de profundidad",
+      "limitations": "sin cobertura antes de 2023-01-01"
+     },
+     "bookTicker.BTCUSDT": {
+      "development_coverage_fraction": "0.1725888324873096446700507614",
+      "first_available": "2023-05-16",
+      "granularity": "actualizaciones L1 best bid/ask",
+      "limitations": "sin cobertura antes de 2023-05-16; ~17.3% del development"
+     },
+     "bookTicker.ETHUSDT": {
+      "development_coverage_fraction": "0.1725888324873096446700507614",
+      "first_available": "2023-05-16",
+      "granularity": "actualizaciones L1 best bid/ask",
+      "limitations": "sin cobertura antes de 2023-05-16"
+     },
+     "indexPriceKlines.BTCUSDT": {
+      "development_coverage_fraction": "1",
+      "first_available": "2020-01",
+      "granularity": "velas 1m de index price",
+      "limitations": "cubre todo development"
+     },
+     "markPriceKlines.BTCUSDT": {
+      "development_coverage_fraction": "1",
+      "first_available": "2020-01",
+      "granularity": "velas 1m de mark price",
+      "limitations": "cubre todo development; no es microestructura L1"
+     },
+     "premiumIndexKlines.BTCUSDT": {
+      "development_coverage_fraction": "1",
+      "first_available": "2020-01",
+      "granularity": "velas 1m de premium index",
+      "limitations": "cubre todo development"
+     },
+     "trades.BTCUSDT": {
+      "development_coverage_fraction": "1",
+      "first_available": "2019-09",
+      "granularity": "trades individuales",
+      "limitations": "cubre todo development; NO contiene bid/ask (sin mid observable)"
+     }
+    },
+    "detail": "la disponibilidad oficial de microestructura qued\u00f3 inventariada, pero el frozen no determina completamente la metodolog\u00eda de calibraci\u00f3n: calibrar exigir\u00eda decisiones cient\u00edficas no preinscritas (prohibido)",
+    "empty_route_evidence_snapshots": 0,
+    "evidence_hashes": [
+     "0389d9804f946f2fefe23abc7090054d167bb27de5a0e8b5b0d45aeb9c95833a",
+     "2c183df401ea141f50c305388454e4486ba3ef6e46085783d107eb32bdeca1d1",
+     "34f7cada87178879ad50346a2a39b593285a1ab3fc1e480c9a430ded96dcb268",
+     "38c28cc17f9a59a41572497486770dddd20bc519393c0a4359be62376ee79efd",
+     "3aa37e6fcbb1bce5f41ab9a2049b14c6c8e93efe9783cb707085f0c907907c76",
+     "5260ce131ca8125eec9c2879f5fa8f818176cdbb04437aa136380cfde971cf5a",
+     "67b7b0826feb9fe80907cd6972f1a074b419a483a8fb6bfff7b2ed65b29b3ef2",
+     "71f3d85039b142bf470d68014ad391afb726821d9b8b7cb24d4023912c826653",
+     "7c84009f058589e053ebd92bae5411ca7a54bce37a77f420fa68e2158ea1a690",
+     "a24da1bcd0d5548c319f0828ab8bc1db06b2510d8fab357df08dc966bdcc20cf",
+     "cf04dcff4bf3b141d3ba27a086a865ca5266178cb6e77a139442ab79ff5f6e5e",
+     "e738971857173599c44fd3704001a84ed8b02c7e67fb01fc2b1531b04b58d4c6",
+     "f792cf5ab2ec2bd9f772ef2c3bdf7cd9c38813cdb3fd2753b81d2a4ddfbff9d5"
+    ],
+    "official_evidence_found": true,
+    "requires_human_decision": true,
+    "requires_protocol_v2": true,
+    "verdict": "REQUIRES_HUMAN_PROTOCOL_DECISION"
+   },
+   {
+    "block_evaluability": {
+     "evaluable_indices": [],
+     "meets_minimum": false,
+     "metadata_evaluable_blocks": 0,
+     "min_complete_blocks_required": 12,
+     "non_evaluable_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44
+     ],
+     "total_blocks": 45
+    },
+    "blocker_id": "G5-BLK-003",
+    "detail": "frozen \u00a712: \u00abausencia/conflicto invalida fill\u00bb y \u00a74 invalida el intervalo: los bloques sin cobertura conjunta quedan autom\u00e1ticamente no evaluables; la suficiencia se mide contra el m\u00ednimo congelado de 12 bloques",
+    "development_joint_coverage_fraction": {
+     "BTCUSDT": "0",
+     "ETHUSDT": "0"
+    },
+    "empty_route_evidence_snapshots": 5,
+    "evidence_hashes": [
+     "16473c71ebfac571b2f415205739158d4f3736d4914ff41ece185557e07e0e70",
+     "6697e40735d8657f45f814794d398e6429dc0909d4e3de0ebdd8b52b9184773f"
+    ],
+    "official_evidence_found": true,
+    "requires_human_decision": true,
+    "requires_protocol_v2": true,
+    "unresolved_intervals": {
+     "BTCUSDT": [
+      {
+       "end_ms": 1614135600000,
+       "missing_fields": [
+        "tick_size",
+        "step_size",
+        "min_qty",
+        "min_notional"
+       ],
+       "start_ms": 1585612800000
+      },
+      {
+       "end_ms": 1698919200000,
+       "missing_fields": [
+        "tick_size",
+        "step_size",
+        "min_qty"
+       ],
+       "start_ms": 1614135600000
+      },
+      {
+       "end_ms": 1704758400000,
+       "missing_fields": [
+        "tick_size",
+        "step_size",
+        "min_qty"
+       ],
+       "start_ms": 1698919200000
+      }
+     ],
+     "ETHUSDT": [
+      {
+       "end_ms": 1614135600000,
+       "missing_fields": [
+        "tick_size",
+        "step_size",
+        "min_qty",
+        "min_notional"
+       ],
+       "start_ms": 1585612800000
+      },
+      {
+       "end_ms": 1698919200000,
+       "missing_fields": [
+        "tick_size",
+        "step_size",
+        "min_qty"
+       ],
+       "start_ms": 1614135600000
+      },
+      {
+       "end_ms": 1704758400000,
+       "missing_fields": [
+        "tick_size",
+        "step_size",
+        "min_qty"
+       ],
+       "start_ms": 1698919200000
+      }
+     ]
+    },
+    "verdict": "PARTIALLY_RESOLVED"
+   }
+  ],
+  "development_window_ms": [
+   1585612800000,
+   1704758400000
+  ],
+  "g6_authorized": false,
+  "overall_verdict": "G5_EVIDENCE_PARTIALLY_RESOLVED_HUMAN_DECISION_REQUIRED",
+  "schema_version": "g5.evidence_verdicts.v1",
+  "test_final_locked": true,
+  "trial_budget_remaining": 1,
+  "trial_executed": false,
+  "trial_reserved": false,
+  "validation_open": false,
+  "verdict_hash": "56c89b3c0ed30e0ec9166ab9d2a693b187c1b86b08837143cc77e31db1f15817"
+ }
+}

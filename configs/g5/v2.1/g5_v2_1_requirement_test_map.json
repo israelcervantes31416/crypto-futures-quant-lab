@@ -1,0 +1,21 @@
+{
+  "schema_version": "g5.v2_1.requirement_test_map.v1",
+  "requirements": {
+    "G5V21-OBJ-001": ["test_g5_v21_protocol_guards.FrozenSemanticsTests"],
+    "G5V21-PRICE-001": ["test_g5_v21_causality_partitions.CausalPrefixOracleTests.test_every_fill_uses_strictly_later_price_event", "test_g5_v21_protocol_guards.BenchmarkParityTests.test_absent_mark_never_scores_flat_as_valid_return"],
+    "G5V21-CAUSAL-001": ["test_g5_v21_causality_partitions.CausalPrefixOracleTests"],
+    "G5V21-PART-001": ["test_g5_v21_causality_partitions.PhysicalPartitionBarrierTests"],
+    "G5V21-FUND-001": ["test_g5_v21_portfolio_costs.EventDrivenFundingOracles", "test_g5_v21_portfolio_costs.IndependentCostAccountingOracles.test_funding_occurs_without_intent_and_exactly_once"],
+    "G5V21-COST-ASSUMPTION-001": ["test_g5_v21_protocol_guards.FrozenSemanticsTests.test_candidate_is_d27_only_and_costs_exact", "test_g5_v21_portfolio_costs.IndependentCostAccountingOracles.test_fee_shortfall_and_position_are_disjoint"],
+    "G5V21-D25-001": ["test_g5_v21_portfolio_costs.PointInTimeEligibilityOracles"],
+    "G5V21-D26-001": ["test_g5_v21_exact_once_artifacts.EndToEndSyntheticExactOnceTests.test_negative_control_permutes_complete_primary_weight_blocks_only"],
+    "G5V21-D27-GAP-001": ["test_g5_v21_portfolio_costs.GapSafeD27Oracles"],
+    "G5V21-REG-001": ["test_g5_v21_exact_once_artifacts.RegistrySecurityTests"],
+    "G5V21-RUN-001": ["test_g5_v21_exact_once_artifacts.EndToEndSyntheticExactOnceTests"],
+    "G5V21-PORT-001": ["test_g5_v21_portfolio_costs.IndependentCostAccountingOracles"],
+    "G5V21-STATE-001": ["test_g5_v21_exact_once_artifacts.ExplicitStateMachineTests"],
+    "G5V21-HASH-001": ["test_g5_v21_exact_once_artifacts.ResultWriterTests", "test_g5_v21_protocol_guards.SourceCommitHashTests"],
+    "G5V21-TRACE-001": ["test_canonical_docs.CanonicalManifestTests", "test_g5_v21_protocol_guards.FrozenSemanticsTests.test_audit_rounds_are_in_both_canonical_routers"],
+    "G5V21-TEST-001": ["test_g5_v21_causality_partitions", "test_g5_v21_portfolio_costs", "test_g5_v21_exact_once_artifacts", "test_g5_v21_protocol_guards"]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/g5/g5_v2_1_access_record.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sequence", "operation", "relative_path", "decision", "reason", "previous_hash", "record_hash"],
+  "properties": {
+    "sequence": {"type": "integer", "minimum": 0},
+    "operation": {"enum": ["open", "read", "list", "stat", "map"]},
+    "relative_path": {"type": "string"},
+    "decision": {"enum": ["ALLOW", "DENY"]},
+    "reason": {"type": "string"},
+    "previous_hash": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "record_hash": {"pattern": "^[0-9a-f]{64}$"}
+  }
+}

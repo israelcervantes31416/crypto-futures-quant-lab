@@ -1,9 +1,9 @@
 # Registro de decisiones cuantitativas y arquitectónicas
 
 **Estado:** ACTIVE_CANONICAL
-**Canónico para:** decisiones D-01…D-33 y su historial normativo
-**Autoridad:** ratificación humana; D-20/D-21/D-22 protegidas por el tag `g1-ratified`; D-23…D-30 por el registro G2; D-31…D-33 por la autorización G4
-**Última revisión:** 2026-07-15
+**Canónico para:** decisiones D-01…D-35 y su historial normativo
+**Autoridad:** ratificación humana; D-20/D-21/D-22 protegidas por el tag `g1-ratified`; D-23…D-30 por G2; D-31…D-33 por G4; D-34/D-35 por actos USER 2026-07-16
+**Última revisión:** 2026-07-16
 **Sustituye:** `02_DECISIONS.md`
 **No contiene:** preguntas O-xx completas, estado operativo ni autorización implícita de gates
 
@@ -11,8 +11,8 @@
 
 Los paquetes firmados de G1 se preservan exclusivamente como evidencia no operativa en [`../archive/history/g1/`](../archive/history/g1/G1_RATIFICATION_TEMPLATE.md). La autoridad normativa actual es este ADR y el baseline Git `g1-ratified`.
 
-**Versión:** G2 cerrado, ratificado y congelado — G3 cerrado — G4 cerrado — G5 bloqueado
-**Fecha de corte:** 2026-07-15
+**Versión:** G2 v2.1 ratificado/frozen en corrección técnica — G3/G4 cerrados — G5 bloqueado antes de N=1
+**Fecha de corte:** 2026-07-16
 **Convención:** `RATIFICADA` significa estable dentro del alcance documental actual; no autoriza dinero real. `PROPUESTA` requiere resolución posterior. Las cifras del material histórico no se heredan por defecto.
 
 ## D-01 — Objetivo profesional y criterio de éxito
@@ -546,9 +546,50 @@ Los paquetes firmados de G1 se preservan exclusivamente como evidencia no operat
 - **Pruebas necesarias:** fault injection de cada clase crítica, kill switch sin fill, rearme sin autoridad, technical retry, truncamiento, atomicidad y preservación del error.
 - **Ratificación requerida:** completada por el usuario en el mandato G4; no autoriza testnet/live.
 
+## D-34 — Shortfall fijo y perfil continuo de investigación v2
+
+- **Estado:** RATIFICADA; resuelve O-21; v2.0 frozen preservada y fallida en auditoría independiente.
+- **Fecha:** 2026-07-16.
+- **Problema:** v1 no pudo ejecutar su contrato de costos/specs point-in-time; una v2 separada requiere un único supuesto de shortfall fijado antes de observar resultados y sin simular precisión de venue inexistente.
+- **Alternativas:** 2/5/10 bps; 3/6/12 bps; 5/10/20 bps; diferenciación por símbolo; mantener v1 no ejecutable.
+- **Evidencia:** paquete `../gates/g2/candidates/v2/G2_V2_SHORTFALL_DECISION_PACKET.md`, límites de transferencia allí declarados y acto USER versionado en `../gates/g2/ratifications/G2_V2_RATIFICATION_2026-07-16.md`.
+- **Decisión:** [DECISIÓN] para `research_continuous_v2`, implementation shortfall one-way es exactamente base `0.0003`, adverse `0.0006` y stress `0.0012`, idéntico para BTCUSDT/ETHUSDT y aplicado solo al precio de fill. Fee taker `0.0005` por lado y funding G3 exact-once son componentes separados. Quantity/notional usan `Decimal` continuo; tick/step/minQty/minNotional/rounding exactos se difieren a G7 testnet. Estrategia, universo, frecuencia, r90, sigma30, inverse-vol, benchmark, split, clasificación y N=1 no cambian.
+- **Justificación:** fija ex ante una escalera única, trazable y adversa sin seleccionar por resultados ni presentar una reconstrucción histórica exacta que la evidencia disponible no soporta.
+- **Consecuencias:** v2.0 puede ratificarse y congelarse; permanece no ejecutable hasta auditoría independiente posterior y autorización USER separada del trial. V1 conserva su frozen, cierre y N=1.
+- **Riesgos:** valores fijos no modelan régimen, participación, diferencias por símbolo ni venue exactness; pueden sobre/subestimar fricción y no son percentiles calibrados.
+- **Condición de reversión:** ADR humano nuevo y versión de protocolo nueva antes de cualquier resultado; v2.0 frozen no se edita.
+- **Impacto arquitectónico:** config final y `CostModel` separan shortfall de fee/funding; guards exigen hash frozen, auditoría independiente y autorización del trial; G7 conserva specs reales.
+- **Pruebas necesarias:** hashes draft/final/frozen; schema de ratificación; fee/shortfall/funding exact-once; ausencia de doble conteo; Decimal continuo; invariantes v1/estrategia/N=1; ocho acciones fail-closed.
+- **Ratificación requerida:** completada por el USER sin observar resultados económicos; no autoriza pretrial freeze G5, trial, validation/test, G6, testnet ni live.
+
+## D-35 — Transición v2.0 fallida a v2.1 causal y ejecutable
+
+- **Estado:** RATIFICADA por mandato USER; gobierna exclusivamente v2.1.
+- **Fecha:** 2026-07-16.
+- **Problema:** la auditoría independiente de v2.0 registró ocho BLOCKER y cuatro MATERIAL: objetivo contradictorio, mark no ratificado, fill anticipado, funding no event-driven, fuga física de particiones, READY falsificable, ausencia de runner/writer y cartera continua multisímbolo incompleta, además de escenarios funding, guard, hashes y evidencia insuficientes.
+- **Alternativas:** abandonar G5 con N=1 intacto; editar v2.0 frozen; usar `mark=last`; adquirir otra serie y cambiar G3; crear una versión gobernada v2.1 que preserve v1/v2.0 y use únicamente semánticas deterministas autorizadas.
+- **Evidencia:** `../audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md`, mandato USER SHA-256 `1939c0565a934135f4139f48be2d854f677aa0b4b83479cd2cf8eb90470f5057`, D-23…D-34 y contratos G3/G4.
+- **Decisión:** [DECISIÓN] v2.1 conserva estrategia, universo, frecuencias, r90, sigma30, inverse-vol, banda, benchmarks, split, D-27, N=1 y costos D-34. `decision_time=bar.available_time`; el reference price es el close del primer evento de barra cuyo `event_time>decision_time`; el fill ocurre no antes de su disponibilidad y solo incorpora shortfall. Features usan únicamente barras cerradas con `available_time<=decision_time`. Mark-to-market y liquidación usan el último `mark_price` no nulo del `funding_settlement` G3 con `event_time<=valuation_time`; no existe proxy `mark=last`. Sin mark causal, el intervalo es no evaluable, bloquea riesgo nuevo y nunca se convierte en FLAT favorable.
+- **Decisión de funding:** cada settlement G3 es evento independiente exact-once sobre la posición inmediatamente anterior; base/adverse/stress comparten la misma secuencia/rates/marks y solo cambia shortfall. No existen receipt floors, p90/p99 ni funding stress en v2.1.
+- **Decisión de cartera/riesgo:** BTCUSDT y ETHUSDT comparten reloj global estable, ledger por símbolo y equity/margen agregados. Quantity/notional son `Decimal` continuos, gross emitido por riesgo no supera 1× equity y no existe rounding/spec histórica. El perfil conceptual usa isolated setting 2×; sin inventar tiers, maintenance de investigación es cero y liquidación total se activa cuando `isolated_equity=abs(qty)·entry/2+UPnL(mark)<=0`, con el primer evento ejecutable posterior y shortfall stress. No se afirma réplica contractual de venue.
+- **Decisión de seguridad:** el loader económico solo abre el bundle sellado `0057d85…`, cuya allowlist incluye warmup/development y eligibility listing/delisting; el runtime no reconstruye desde G3. Cada acceso queda persistido hash-chained y se rechazan traversal/reparse/cambios de identidad. State machine y TrialRegistry son un único `control.json` atómico; reserva+`N1_RESERVED` y resultado+`TRIAL_EXECUTED` no pueden divergir. `COMPLETED` requiere los ocho artefactos exactos, las 42 réplicas, coherencia de conteos/accesos y reclasificación D-27 independiente. Ningún booleano/string READY es aceptado. Se permite como máximo un `technical_retry` del mismo `trial_id`, exclusivamente por `TechnicalFailure` de I/O del result store posterior a verificar inputs, sin salida económica, mismo commit/hashes y ausencia de bundle; el claim se limpia incluso si falla su fsync inicial.
+- **Decisión D-25/D-26/D-27 ejecutable:** nocional por símbolo≤`0.0001×` mediana daily quote-volume estrictamente rezagada; el control negativo permuta pesos target primarios solo en ≥2 bloques 30d completos con offset `1 + int(SHA256(seed exacta)) mod (B-1)`, sin wrapper/sufijo; retornos/bootstrap conservan timestamps y nunca cruzan gaps.
+- **Objetivo:** D-27 es la única autoridad: media aritmética del retorno simple neto de portafolio en bloques no solapados de 30 días frente a FLAT=0. El benchmark sin banda es control, no estimando alternativo.
+- **Justificación:** corrige ejecutabilidad y trazabilidad sin editar frozen previos, observar resultados para elegir parámetros ni introducir una serie mark o specs no presentes en G3.
+- **Consecuencias:** cuatro auditorías independientes v2.1 dieron FAIL antes de N=1. Sus hallazgos requieren corrección, nuevo freeze/hash y otra auditoría fresh/read-only cero BLOCKER/MATERIAL antes de pretrial/reserva. Validation, test final, G6, testnet, live y dinero real permanecen bloqueados.
+- **Riesgos:** G3 solo contiene mark no nulo al final de development; los intervalos anteriores son no evaluables y pueden forzar INCONCLUSIVE por menos de 12 bloques. Mark de settlement es más esporádico que mark bars; el perfil conceptual no modela tiers/ADL/liquidation fee ni exactitud de venue.
+- **Condición de reversión:** nueva ADR y versión antes de cualquier cambio económico; v1 y v2.0 son inmutables. El freeze preliminar v2.1 se reemplaza solo para resolver hallazgos pre-trial sin cambiar economía; la versión re-auditada queda inmutable.
+- **Impacto arquitectónico:** `g5eval/v2_1/`, configs/schemas v2.1, state machine, input bundle físico, runner, registry y result writer únicos.
+- **Pruebas necesarias:** prefix/future invariance, fill estrictamente posterior, sentinels validation/test, funding sin intents/exact-once, Decimal/equity, multisímbolo, event order, benchmark parity, READY falso, segunda reserva/ejecución, hashes corruptos, source mismatch, writer atómico y transiciones sin saltos.
+- **Ratificación requerida:** completada por el USER sin observar resultados v2.1 mediante el mandato de cierre definitivo; incluye freeze/auditoría/pretrial/reserva/una ejecución/cierre, condicionados a auditoría pretrial PASS.
+
 ## DECISIONES BLOQUEANTES PENDIENTES DEL USUARIO
 
-O-15/O-16/O-17 fueron resueltas para la simulación G4 por D-31/D-32/D-33. Solo persiste como condición externa la verificación manual de elegibilidad formal de México en Binance de D-21; si falla, OKX pasa a principal.
+No queda una decisión científica inmediata abierta. El USER ya autorizó el
+flujo v2.1 condicionado: corrección, re-freeze, auditoría independiente,
+pretrial y exactamente una ejecución solo tras PASS. La condición técnica no
+puede ser auto-aprobada ni eludida. Persiste la verificación externa de
+elegibilidad México de D-21 antes de G7/G9.
 
 ## Registro de decisiones históricas reabiertas o rechazadas
 

@@ -1,0 +1,23 @@
+{
+  "schema_version": "g5.venue_profile_boundary.v1",
+  "profile_id": "venue_realistic_testnet_g7",
+  "executable": false,
+  "minimum_gate": "G7",
+  "allowed_in_g5": false,
+  "allowed_in_g6": false,
+  "requires_new_human_authority": true,
+  "future_requirements": [
+    "current_exchange_info",
+    "tick_size",
+    "step_size",
+    "min_qty",
+    "min_notional",
+    "precision",
+    "venue_rejections",
+    "rate_limits",
+    "testnet_order_parity"
+  ],
+  "endpoints": [],
+  "credentials": [],
+  "orders": []
+}

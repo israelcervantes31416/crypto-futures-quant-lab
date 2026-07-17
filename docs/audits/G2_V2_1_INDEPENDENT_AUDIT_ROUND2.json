@@ -1,0 +1,26 @@
+{
+  "schema_version": "g2.v2_1.independent_audit.round2.v1",
+  "verdict": "FAIL",
+  "audited_commit": "8abf2c70a1d1e6368ba7aa033b31d8d10b961106",
+  "audited_tree_sha256": "86f9815806f5db33d2c4aa3d9e3a599be5f50dee3bf9786b1d5408fad84d6e87",
+  "frozen_v2_1_sha256": "e9ee546ebb2474859ed493a82372852e79e95527254bf8fadfbf47d92ede23cc",
+  "final_config_v2_1_sha256": "b9894bc2d646ec56dc43fc7dba47a39f24aefd1f106dddf60906e0db33c0bbae",
+  "ratification_v2_1_sha256": "6ed8f84f0018fda58f4cd3903e64feabccf10425c1b137ceb7e43401f2f72252",
+  "finding_counts": {"BLOCKER": 8, "MATERIAL": 18, "MINOR": 4},
+  "auditor_reports": [
+    {"focus": "causality_partitions", "BLOCKER": 2, "MATERIAL": 3, "MINOR": 1},
+    {"focus": "costs_portfolio_risk", "BLOCKER": 2, "MATERIAL": 4, "MINOR": 0},
+    {"focus": "protocol_traceability", "BLOCKER": 1, "MATERIAL": 5, "MINOR": 3},
+    {"focus": "runner_registry", "BLOCKER": 3, "MATERIAL": 6, "MINOR": 0}
+  ],
+  "trial_effect": {
+    "pretrial_created": false,
+    "selection_trial_reserved": false,
+    "selection_trial_executed": false,
+    "selection_trial_budget_remaining": 1,
+    "results_present": false,
+    "validation_open": false,
+    "test_final_locked": true,
+    "g6_authorized": false
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "schema_version": "g2.v2_independent_audit.v1",
+  "status": "G2_V2_FROZEN_INDEPENDENT_AUDIT_FAILED_N1_INTACT",
+  "verdict": "FAIL",
+  "audited_at_utc": "2026-07-16T18:38:44.9299426Z",
+  "source_commit": "046f72cbb2a93442e5ec5c24c0eb8c8b9758b00e",
+  "branch": "audit/g5-v2-independent-final",
+  "independent_fresh_context_auditors": 4,
+  "pr_heads": {
+    "pr6": "f5a416ab2757825814972b1e2962691c107c10d4",
+    "pr7": "f3954d44857eb376a325885f28567b9d8ce63f34",
+    "pr8": "046f72cbb2a93442e5ec5c24c0eb8c8b9758b00e"
+  },
+  "protected_hashes": {
+    "frozen_v1": "4164934b91fa0bd42ba8b1d7698cdd34b6f746b4c1aaece6e52c4ad6e5c1db3b",
+    "frozen_v2": "2ce3b43a942cd9b467daf4c3351579068ec3a487f061dfe510de0a880de8b73c",
+    "final_config_v2": "5f30576faf8515f9277947f30be7a5ae9bfd431968eecc5d2c47a61a41dcd7b1",
+    "ratification_json": "69f4ad91a57d7c14a90bb74f1dcc48bab91c064b251187c877d6a9a67d375fbc",
+    "split_manifest_logical": "14c0b35a1759d70be08b5f4bb29a25253379f645dad7c30f8b56de75c50c33e5",
+    "g3_logical_summary": "e128b8b9968d73b3d689fea4b026b761fcdadc3f608ca492731a6bd5dfa0f2fe"
+  },
+  "finding_counts": {
+    "BLOCKER": 8,
+    "MATERIAL": 4,
+    "NON_BLOCKING": 5,
+    "FALSE_POSITIVE": 4
+  },
+  "findings": [
+    {
+      "id": "G2V2-AUD-B01",
+      "severity": "BLOCKER",
+      "class": "scientific_governance",
+      "title": "Primary objective contradicts D-27 and frozen v1",
+      "detail": "Frozen/config v2 define outperformance versus the no-band benchmark while D-27 and the preserved v1 objective define net 30d excess versus FLAT; the authorized v1-to-v2 scope did not permit changing the estimand.",
+      "requires_new_protocol_version": true
+    },
+    {
+      "id": "G2V2-AUD-B02",
+      "severity": "BLOCKER",
+      "class": "scientific_governance",
+      "title": "No ratified mark-price input for valuation, margin and liquidation",
+      "detail": "G3 has no historical mark-price series and mark=last is only a limitation proposal, not a frozen v2 rule; either adopting the proxy or changing G3 inputs changes scientific semantics.",
+      "requires_new_protocol_version": true
+    },
+    {
+      "id": "G2V2-AUD-B03",
+      "severity": "BLOCKER",
+      "class": "causality",
+      "title": "Current runner uses next-bar open before signal availability",
+      "detail": "Signals become available 120 seconds after interval end while the existing runner references the next-bar open at interval end, producing a causal look-ahead.",
+      "requires_new_protocol_version": false
+    },
+    {
+      "id": "G2V2-AUD-B04",
+      "severity": "BLOCKER",
+      "class": "funding_execution",
+      "title": "Funding settlements are not processed event-driven",
+      "detail": "Funding is selected only when funding_time equals an order intent decision_time; real G3 settlement timestamps have zero alignment with the current executable decision timestamps and settlements without orders disappear.",
+      "requires_new_protocol_version": false
+    },
+    {
+      "id": "G2V2-AUD-B05",
+      "severity": "BLOCKER",
+      "class": "partition_security",
+      "title": "Locked partitions are caller-selectable and read before filtering",
+      "detail": "PartitionGuard accepts a caller-provided allowlist and data loaders parse complete artifacts before partition filtering, permitting validation/test leakage inside the process.",
+      "requires_new_protocol_version": false
+    },
+    {
+      "id": "G2V2-AUD-B06",
+      "severity": "BLOCKER",
+      "class": "trial_budget_security",
+      "title": "TrialRegistry reservation trusts a forgeable READY string",
+      "detail": "The official reserve API does not bind readiness to current G5 state, independent audit, separate authorization, partitions or pinned hashes.",
+      "requires_new_protocol_version": false
+    },
+    {
+      "id": "G2V2-AUD-B07",
+      "severity": "BLOCKER",
+      "class": "implementation_completeness",
+      "title": "No v2 end-to-end runner or result writer exists",
+      "detail": "The v2 adapter has no integrated data-to-strategy-to-benchmark-to-ledger-to-bootstrap-to-classification-to-registry path and no atomic result artifact writer.",
+      "requires_new_protocol_version": false
+    },
+    {
+      "id": "G2V2-AUD-B08",
+      "severity": "BLOCKER",
+      "class": "portfolio_execution",
+      "title": "Multi-symbol continuous profile is incompatible with the existing runner",
+      "detail": "The existing runner requires synthetic fixtures and venue specs/rounding, uses single-symbol unrealized equity snapshots and does not integrate continuous v2 with risk, margin, liquidation and funding.",
+      "requires_new_protocol_version": false
+    },
+    {
+      "id": "G2V2-AUD-M01",
+      "severity": "MATERIAL",
+      "class": "scientific_specification",
+      "title": "Adverse/stress funding transformations are underspecified",
+      "detail": "Frozen v1 requires receipts=0 and p90/p99 payment floors, while frozen v2 only states separate exact-once and does not unambiguously preserve those transformations.",
+      "requires_new_protocol_version": true
+    },
+    {
+      "id": "G2V2-AUD-M02",
+      "severity": "MATERIAL",
+      "class": "gate_transition",
+      "title": "Guard transition is unreachable or overbroad",
+      "detail": "The immutable final config must keep v2_trial_authorized=false while the generic guard requires true and shares one predicate across trial, validation, G6, testnet and live.",
+      "requires_new_protocol_version": false
+    },
+    {
+      "id": "G2V2-AUD-M03",
+      "severity": "MATERIAL",
+      "class": "cryptographic_boundary",
+      "title": "Final cost and execution-profile files are not hash-pinned",
+      "detail": "The status pins the main config but not the separately frozen cost-scenario and research execution-profile bytes.",
+      "requires_new_protocol_version": false
+    },
+    {
+      "id": "G2V2-AUD-M04",
+      "severity": "MATERIAL",
+      "class": "evidence_traceability",
+      "title": "D-34 evidence is absent from the canonical bibliography ledger/map",
+      "detail": "The cited implementation-shortfall sources and transfer limits are not linked through BIBLIOGRAPHY, READING_LEDGER and EVIDENCE_MAP.",
+      "requires_new_protocol_version": false
+    }
+  ],
+  "preintegration_validation": {
+    "py_compile_files": 109,
+    "full_suite_runs": [
+      {"tests": 460, "skipped": 3, "seconds": 20.254, "verdict": "PASS"},
+      {"tests": 460, "skipped": 3, "seconds": 20.197, "verdict": "PASS"},
+      {"tests": 460, "skipped": 3, "seconds": 13.801, "verdict": "PASS"}
+    ],
+    "v2_suite_runs": [
+      {"tests": 60, "seconds": 0.968, "verdict": "PASS"},
+      {"tests": 60, "seconds": 0.779, "verdict": "PASS"},
+      {"tests": 60, "seconds": 0.963, "verdict": "PASS"}
+    ],
+    "g4_tests": 96,
+    "g5_tests": 181,
+    "evidence_tests": 30,
+    "validator_repo": "PASS",
+    "validator_local_full": "PASS_WITH_WARNING_HULL_ONLY",
+    "data_reproducible": true
+  },
+  "experimental_state": {
+    "independent_audit_passed": false,
+    "pretrial_frozen": false,
+    "trial_authorized": false,
+    "selection_trial_reserved": false,
+    "selection_trial_executed": false,
+    "selection_trial_budget_remaining": 1,
+    "results_present": false,
+    "validation_open": false,
+    "test_final_locked": true,
+    "g6_authorized": false,
+    "testnet_authorized": false,
+    "live_authorized": false,
+    "real_money_authorized": false
+  },
+  "required_disposition": "Do not merge PR6/PR7/PR8; do not create trial authorization or pretrial freeze; do not reserve or execute N=1; a new human-governed protocol version and new independent audit are required."
+}
