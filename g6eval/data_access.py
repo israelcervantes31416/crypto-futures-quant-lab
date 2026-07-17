@@ -32,8 +32,9 @@ class PartitionAccessLog:
 
 
 class G6PartitionGuard:
-    """Deny-by-default: sin fase activa nada es accesible; test exige
-    attestation completa verificada por guards.verify_test_opening_attestation.
+    """Deny-by-default: sin fase activa nada es accesible; test exige la
+    attestation canónica, verificada INTERNAMENTE (corrección G6E-m01): el
+    guard nunca confía en un booleano del llamador.
     """
 
     def __init__(self, log: PartitionAccessLog | None = None) -> None:
@@ -41,15 +42,25 @@ class G6PartitionGuard:
         self._phase: str | None = None
         self._test_attested = False
 
-    def enter_phase(self, phase: str, *, test_attestation_valid: bool = False) -> None:
+    def enter_phase(self, phase: str, *, test_attestation=None) -> None:
         if phase not in PHASE_ALLOWED:
             raise GateBlockedG6(f"unknown G6 phase: {phase}")
-        if phase == "C" and not test_attestation_valid:
-            self.log.record(phase, "test", "DENY",
-                            "phase C without complete attestation")
-            raise GateBlockedG6("test phase requires a complete attestation")
+        if phase == "C":
+            from .guards import (TestOpeningAttestation,
+                                 verify_test_opening_attestation)
+            if not isinstance(test_attestation, TestOpeningAttestation):
+                self.log.record(phase, "test", "DENY",
+                                "phase C without canonical attestation")
+                raise GateBlockedG6(
+                    "test phase requires the canonical attestation object")
+            try:
+                verify_test_opening_attestation(test_attestation)
+            except GateBlockedG6:
+                self.log.record(phase, "test", "DENY",
+                                "attestation failed internal verification")
+                raise
         self._phase = phase
-        self._test_attested = phase == "C" and test_attestation_valid
+        self._test_attested = phase == "C"
 
     def check(self, partition: str) -> None:
         phase = self._phase

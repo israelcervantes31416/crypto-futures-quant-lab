@@ -17,8 +17,8 @@
       "decision": "D-36/D-38",
       "config": "configs/g6/g6_final.json#evaluability",
       "schema": "schemas/g6/g6_final.schema.json",
-      "module": "g6eval/evaluability.py::project_evaluable_blocks",
-      "test": "tests/test_g6_evaluability.py::EvaluabilityThresholdTests (11->NON_EVALUABLE, 12->satisfied, gap sin puente, umbral bloquea fases económicas)",
+      "module": "g6eval/evaluability.py::project_evaluable_blocks (intersección por símbolo del universo congelado; corrección G6E-M01)",
+      "test": "tests/test_g6_evaluability.py::EvaluabilityThresholdTests + CrossSymbolIntersectionTests (11->NON_EVALUABLE, 12->satisfied, gap sin puente, símbolo ausente/parcial/alternado->0 u 11 comunes, orden estable, símbolo no declarado no sustituye)",
       "evidence": "docs/audits/G5_V2_1_POST_RESULT_INDEPENDENT_AUDIT.json#metrics_base_4h"
     },
     "G6-PART-001": {
@@ -26,8 +26,8 @@
       "decision": "D-28 + D-39",
       "config": "configs/g6/g6_final.json#partitions",
       "schema": "schemas/g6/g6_final.schema.json",
-      "module": "g6eval/data_access.py::G6PartitionGuard",
-      "test": "tests/test_g6_partitions_access.py::PartitionGuardTests::test_test_inaccessible_without_attestation",
+      "module": "g6eval/data_access.py::G6PartitionGuard (verificación interna de la attestation canónica; corrección G6E-m01)",
+      "test": "tests/test_g6_partitions_access.py::PartitionGuardTests (sin attestation, truthy arbitrario y hash alterado rechazados; fallo no toca presupuestos ni estados)",
       "evidence": "docs/core/DECISIONS.md#D-28"
     },
     "G6-REL-G5-001": {

@@ -148,12 +148,17 @@ independiente de v1.1 dio **PASS — 0 BLOCKER, 0 MATERIAL**
 G6A-M01 resuelto, contrato alineado con D-40 y listo para implementación.
 Presupuestos validation=1 y test_opening=1 SIN reservar.
 El motor G6 está implementado en `g6eval/` conforme al contrato v1.1 y
-verificado SOLO sintéticamente (47 pruebas; estado
-**`G6_IMPLEMENTED_SYNTHETICALLY_VERIFIED_PENDING_INDEPENDENT_AUDIT_NOT_AUTHORIZED`**,
-mapa en
-[`../gates/g6/G6_IMPLEMENTATION.md`](../gates/g6/G6_IMPLEMENTATION.md)).
+verificado SOLO sintéticamente. La auditoría independiente del motor dio
+**FAIL** (G6E-M01: la Fase A agrupaba cobertura de mark por unión entre
+símbolos —
+[`../audits/G6_ENGINE_INDEPENDENT_AUDIT.md`](../audits/G6_ENGINE_INDEPENDENT_AUDIT.md));
+la corrección autorizada aplica **intersección por símbolo** sobre el
+universo congelado y verificación interna de la attestation (G6E-m01), con
+sondas adversariales nuevas (estado
+**`G6_ENGINE_CORRECTED_PENDING_INDEPENDENT_REAUDIT_NOT_AUTHORIZED`**, mapa
+en [`../gates/g6/G6_IMPLEMENTATION.md`](../gates/g6/G6_IMPLEMENTATION.md)).
 `g6_authorized=false`; cero datos reales, cero economía; procede la
-auditoría independiente read-only de la implementación.
+reauditoría independiente read-only del motor corregido.
 
 Mantenimiento post-cierre 2026-07-16 completado: `guards.git_output` conserva
 las columnas porcelain (solo remueve CR/LF finales, con pruebas focales) y el

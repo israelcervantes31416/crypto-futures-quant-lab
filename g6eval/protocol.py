@@ -24,6 +24,10 @@ G5_FINAL_CONFIG_SHA256 = "7a02fea915b38539b454d132426f5319e43a83dd8e75782acaefe2
 G5_TRIAL_ID = "g5-v2.1-3e6d0e548c830666ddd6"
 G5_RESULT_MANIFEST_SHA256 = "e8080c306a6f9acef589159970def79ef03fe49b75250bfb3650d9694f50e81b"
 
+# Universo congelado heredado de v2.1 (D-35): la evaluabilidad exige
+# cobertura causal completa de CADA símbolo; nunca unión ni compensación.
+UNIVERSE = ("BTCUSDT", "ETHUSDT")
+
 MIN_COMPLETE_BLOCKS = 12
 BLOCK_DAYS = 30
 DAY_MS = 86_400_000
