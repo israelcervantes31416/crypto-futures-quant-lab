@@ -1,0 +1,69 @@
+{
+  "schema_version": "g6.frozen_independent_audit.v1",
+  "gate": "G6",
+  "date": "2026-07-16",
+  "verdict": "FAIL",
+  "finding_counts": {"BLOCKER": 0, "MATERIAL": 1, "MINOR": 1, "NOTE": 1},
+  "audited_commit": "7fdf4347d5e7d00cdeca0bc8206207ecd80460b9",
+  "reproduced_hashes": {
+    "frozen_sha256": "6541037b20db19456909727cb69b1d6c9cef5c89fd96b3d87eeddbda13f2ab76",
+    "final_config_sha256": "f8bdea0b92feead11bc6060fc08ad11cb8ec1f69601e7508601c948df93535ac",
+    "ratification_sha256": "9dc5002b8f13feb0c96d6ce71b18c540c3b445a7ef49e5daf966b15b889d2890",
+    "candidate_config_sha256": "ed458d23cd1c30a1ddb7bd4eefc919a7e1b6daffc7043a0a9e8c73f12638d329",
+    "transition_chain_terminal": "267223ba2865ff66107efff457dcdf7115fe07222a14e7c22025d9fa37c72898"
+  },
+  "findings": [
+    {
+      "id": "G6A-M01",
+      "severity": "MATERIAL",
+      "file": "docs/gates/g6/frozen/G6_PREREGISTRATION_v1.0.md",
+      "lines": "140-145 (section 16)",
+      "summary": "frozen contract admits a G7 path after documented NON_EVALUABLE/negative closure, contradicting ratified D-40/O-26 and configs/g6/g6_final.json#g7_gate which require final G6 PASS plus valid post-result audit",
+      "root_cause": "draft section 16 was written while O-26 was open with a more permissive candidate; the USER ratified a stricter rule and the draft text was frozen without incorporating it",
+      "required_remediation": "human act: new contract version v1.1 aligned with D-40, re-freeze with new hashes and a fresh independent audit; the frozen v1.0 must not be edited in place"
+    },
+    {
+      "id": "G6A-m01",
+      "severity": "MINOR",
+      "file": "docs/gates/g6/frozen/G6_PREREGISTRATION_v1.0.md",
+      "lines": "114 (section 12)",
+      "summary": "stale self-description 'Pendiente de ratificacion USER; este draft...' after D-37 ratified the budgets; budget values are correct and consistent everywhere"
+    },
+    {
+      "id": "G6A-N01",
+      "severity": "NOTE",
+      "file": "docs/gates/g6/frozen/G6_PREREGISTRATION_v1.0.md",
+      "lines": "section 18",
+      "summary": "refers to the decision packet as pending; the packet already carries the D-36..D-40 resolution banner; lineage only"
+    }
+  ],
+  "verified": {
+    "hashes_reproduced": true,
+    "transition_chain_valid": true,
+    "schema_closed_no_undeclared_fields": true,
+    "d36_d39_consistent_with_contract": true,
+    "d40_consistent_with_contract": false,
+    "budgets_validation_1_unreserved": true,
+    "budgets_test_opening_1_unreserved": true,
+    "g5_and_n1_immutable": true,
+    "g6_not_authorized_not_implemented": true,
+    "requirement_map_no_false_implementation_claims": true,
+    "non_evaluable_closes_without_test_opening": true,
+    "mark_proxies_prohibited": true,
+    "test_opening_five_preconditions": true,
+    "g7_blocked_on_fail_inconclusive_non_evaluable_in_config_and_d40": true,
+    "validation_test_testnet_live_real_money_closed": true
+  },
+  "tests_executed": [
+    "hash/chain/schema/budget reproduction battery (15/15 OK)",
+    "tests.test_canonical_docs + tests.test_g5_preflight_gates + tests.test_g5e_evidence + tests.test_g5_v2_candidate.GitIntegrityTests (93 OK)",
+    "validate_research.py --mode repo (PASS)",
+    "git diff --check (OK)"
+  ],
+  "g6_authorized": false,
+  "validation_open": false,
+  "test_final_locked": true,
+  "g7_authorized": false,
+  "no_corrections_applied": true,
+  "second_audit_not_started": true
+}
