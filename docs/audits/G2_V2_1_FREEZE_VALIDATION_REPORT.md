@@ -1,6 +1,6 @@
 # Validación interna del freeze G2 v2.1
 
-**Estado:** ACTIVE_VALIDATION_RECORD_ROUND4_CORRECTIONS_PENDING_REFREEZE
+**Estado:** ACTIVE_VALIDATION_RECORD_PENDING_FIFTH_INDEPENDENT_AUDIT
 **Autoridad:** suites reproducibles, hashes y validators; no sustituye auditoría independiente
 **Fecha:** 2026-07-16
 
@@ -18,7 +18,8 @@
 
 La ronda 4 independiente terminó FAIL y está preservada en
 `G2_V2_1_INDEPENDENT_AUDIT_ROUND4.md`. Su BLOCKER y tres MATERIAL fueron
-corregidos antes del nuevo source commit: inventario exacto de resultados y
+corregidos en source commit `9a7bd90cb0159ea0da64db7583a27ef44ee8dacb`:
+inventario exacto de resultados y
 reclasificación, cleanup de claim, seed D-26 literal y canon de rondas 1–4.
-El refreeze y la quinta auditoría fresh/read-only siguen pendientes; este
+El refreeze está sellado; la quinta auditoría fresh/read-only sigue pendiente. Este
 reporte no autoriza pretrial ni selection trial.
