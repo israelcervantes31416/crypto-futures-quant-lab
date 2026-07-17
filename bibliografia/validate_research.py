@@ -1229,7 +1229,7 @@ def check_structure_and_decisions(results: Results, tracked: set[str]) -> tuple[
         "Consecuencias", "Riesgos", "Condición de reversión", "Impacto arquitectónico",
         "Pruebas necesarias", "Ratificación requerida",
     ]
-    results.check(len(blocks) == 35, f"expected 35 ADR, found {len(blocks)}")
+    results.check(len(blocks) == 40, f"expected 40 ADR, found {len(blocks)}")
     for block in blocks:
         match = re.search(r"D-\d+", block)
         decision = match.group(0) if match else "unknown ADR"
@@ -1258,10 +1258,10 @@ def check_structure_and_decisions(results: Results, tracked: set[str]) -> tuple[
         return len(blocks), 0, 0
     open_doc = read_text(open_path)
     rows = re.findall(r"(?m)^\|\s*(O-\d+)\s*\|", open_doc)
-    results.check(len(rows) == 21, f"expected 21 open-decision rows, found {len(rows)}")
+    results.check(len(rows) == 26, f"expected 26 open-decision rows, found {len(rows)}")
     results.check(len(set(rows)) == len(rows), "duplicate open decision IDs")
     resolved = len(re.findall(r"(?m)^\|\s*O-\d+\s*\|[^|]*\|\s*RESUELTA", open_doc))
-    results.check(resolved == 21, f"expected 21 resolved decisions, found {resolved}")
+    results.check(resolved == 26, f"expected 26 resolved decisions, found {resolved}")
     return len(blocks), len(rows), resolved
 
 

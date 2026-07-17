@@ -1,0 +1,90 @@
+{
+  "schema_version": "g6.candidate.v1",
+  "protocol_version": "g6.0-draft",
+  "candidate": true,
+  "human_ratified": false,
+  "frozen": false,
+  "objective": {
+    "authority": "D-27_ONLY",
+    "purpose": "multiplicity_sensitivity_diagnostics_plus_single_reserved_test_opening",
+    "estimand": "arithmetic_mean_of_nonoverlapping_30d_simple_net_portfolio_returns_vs_FLAT_zero"
+  },
+  "evaluability": {
+    "phase": "A_non_economic_first",
+    "min_complete_30d_blocks": 12,
+    "diagnostic": "causal_mark_coverage_projection_on_validation_bounds",
+    "on_failure": "NON_EVALUABLE_no_economic_phase_no_test_opening"
+  },
+  "partitions": {
+    "phase_a": ["metadata_only"],
+    "phase_b": ["validation"],
+    "phase_c": ["test"],
+    "validation_mode": "expanding_with_purge_embargo_30d_label",
+    "test_opening": "single_human_act_with_timestamp_and_log",
+    "prohibited": ["development_as_new_evidence", "test_before_phase_c"]
+  },
+  "g5_lineage": {
+    "frozen_v2_1_sha256": "2c85d00b582b84793b82f82d4be53cba68ee0255adeade4cf7a46f8185f58a58",
+    "final_config_v2_1_sha256": "7a02fea915b38539b454d132426f5319e43a83dd8e75782acaefe2bb219ac387",
+    "g5_classification": "INCONCLUSIVE",
+    "g5_trial_id": "g5-v2.1-3e6d0e548c830666ddd6",
+    "g5_result_manifest_sha256": "e8080c306a6f9acef589159970def79ef03fe49b75250bfb3650d9694f50e81b",
+    "n1_reused": false
+  },
+  "metrics": {
+    "primary": "d27_estimand_on_validation",
+    "secondary_diagnostics": ["scenario_sensitivity_base_adverse_stress",
+                              "frozen_controls", "evaluable_block_count",
+                              "causal_mark_coverage"]
+  },
+  "thresholds": {
+    "PASS": "d27_POSITIVE_with_at_least_12_evaluable_blocks",
+    "FAIL": "d27_NEGATIVE_with_at_least_12_evaluable_blocks",
+    "INCONCLUSIVE": "d27_INCONCLUSIVE_valid_experiment",
+    "NON_EVALUABLE": "phase_a_below_threshold_or_invalid_experiment"
+  },
+  "non_evaluability": "identical_to_v2_1_causal_mark_gaps_risk_flags_never_favorable_flat",
+  "costs_risk": {
+    "fee_one_way": "0.0005",
+    "shortfall_one_way": {"base": "0.0003", "adverse": "0.0006", "stress": "0.0012"},
+    "funding": "g3_series_exact_once_same_all_scenarios",
+    "capital_usdt": "10000",
+    "max_gross_exposure_x_equity": "1",
+    "margin_conceptual": "isolated_2x"
+  },
+  "causality": "identical_to_v2_1_d35_decision_time_available_time_causal_mark_physical_partitions_hash_chained_access",
+  "budget": {
+    "validation_budget_total": 1,
+    "test_budget_total": 1,
+    "separate_from_g5_n1": true,
+    "ratified": false,
+    "reserved": false,
+    "executed": false,
+    "per_consumption_human_act_required": true
+  },
+  "anti_tuning": {
+    "parameter_changes_after_observation": false,
+    "second_evaluation_same_partition": false,
+    "economic_previews": false,
+    "adaptive_selection": false,
+    "change_policy": "new_protocol_version_refreeze_independent_audit"
+  },
+  "artifacts": ["evaluability_report", "run_manifest", "replica_summaries",
+                "partition_access_log", "classification",
+                "post_result_audit", "test_opening_record", "closure"],
+  "states": ["G6_DRAFT", "G6_HUMAN_RATIFIED", "G6_FROZEN",
+             "G6_INDEPENDENT_AUDIT_PASSED", "G6_EVALUABILITY_DIAGNOSED",
+             "G6_VALIDATION_AUTHORIZED", "G6_VALIDATION_EXECUTED",
+             "G6_RESULTS_AUDITED", "G6_TEST_OPEN_AUTHORIZED",
+             "G6_TEST_EXECUTED", "G6_TEST_AUDITED", "G6_CLOSED"],
+  "g7_gate": "audited_g6_closure_plus_new_specific_human_mandate",
+  "hard_blocks": {
+    "testnet_authorized": false,
+    "live_authorized": false,
+    "real_money_authorized": false
+  },
+  "human_acts": ["ratify_preregistration", "ratify_budget",
+                 "decide_mark_coverage_remediation",
+                 "authorize_validation_phase", "authorize_test_opening",
+                 "interpret_closure_for_g7"]
+}
