@@ -1,0 +1,63 @@
+{
+  "schema_version": "g2.v2_1.independent_audit.round4.v1",
+  "verdict": "FAIL",
+  "audited_commit": "c4979515c11277754b12ce522a57f21f7d2df24a",
+  "audited_git_tree_oid": "5cd8fe81ca88e45a2c849acab6ea2918f5302d15",
+  "audited_tree_sha256": "f0715e4f2fc34d0d5531ea9008aa69942a4cbfeb861f3068aafb860907d4d4d6",
+  "implementation_source_commit": "433cf7d27674ffd02aede76e3ef0797d47a300ad",
+  "implementation_source_tree_sha256": "e6a37bd30ccb28dd4ea4fdc66368d08b956269cb2248928877c386fb634d2e0d",
+  "frozen_v2_1_sha256": "965849ebf7880becb4e2c50378f712adac6a6558ef7277820a9451f8352425b9",
+  "final_config_v2_1_sha256": "3b3f0e418a3e67fb12604f60e500d847c6b415000c0c47784efc81b1c735f16e",
+  "ratification_v2_1_sha256": "6ed8f84f0018fda58f4cd3903e64feabccf10425c1b137ceb7e43401f2f72252",
+  "finding_counts": {
+    "BLOCKER": 1,
+    "MATERIAL": 3,
+    "MINOR": 0
+  },
+  "unique_findings": [
+    "R4-B01-minimal-result-manifest-can-fabricate-completed-classification",
+    "R4-M01-pre-staging-fsync-can-leave-orphan-claim-and-disable-retry",
+    "R4-M02-negative-control-effective-seed-differs-from-frozen-seed",
+    "R4-M03-round3-canon-router-trace-remains-incomplete"
+  ],
+  "auditor_reports": [
+    {
+      "focus": "causality_partitions_d25_d26_d27",
+      "BLOCKER": 0,
+      "MATERIAL": 2,
+      "MINOR": 0,
+      "verdict": "FAIL"
+    },
+    {
+      "focus": "costs_portfolio_risk",
+      "BLOCKER": 0,
+      "MATERIAL": 1,
+      "MINOR": 0,
+      "verdict": "FAIL"
+    },
+    {
+      "focus": "protocol_traceability_schemas",
+      "BLOCKER": 0,
+      "MATERIAL": 1,
+      "MINOR": 0,
+      "verdict": "FAIL"
+    },
+    {
+      "focus": "runner_registry_exact_once",
+      "BLOCKER": 1,
+      "MATERIAL": 3,
+      "MINOR": 0,
+      "verdict": "FAIL"
+    }
+  ],
+  "trial_effect": {
+    "pretrial_created": false,
+    "selection_trial_reserved": false,
+    "selection_trial_executed": false,
+    "selection_trial_budget_remaining": 1,
+    "results_present": false,
+    "validation_open": false,
+    "test_final_locked": true,
+    "g6_authorized": false
+  }
+}
