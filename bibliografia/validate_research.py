@@ -1871,6 +1871,7 @@ G5_ALLOWED_STATUSES = {
     "G5_V2_1_REFROZEN_PENDING_THIRD_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
     "G5_V2_1_REFROZEN_PENDING_FOURTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
     "G5_V2_1_REFROZEN_PENDING_FIFTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
+    "G5_V2_1_FIFTH_AUDIT_PASSED_N1_INTACT_TRIAL_NOT_AUTHORIZED_G6_BLOCKED",
 }
 G5_SURFACE_DOCS = (
     "docs/gates/g5/README.md",
@@ -2066,6 +2067,37 @@ def check_g5_gate(results: Results, tracked: set[str]) -> None:
                       and status.get("selection_trial_budget_remaining") == 1
                       and status.get("results_present") is False,
                       "G5 v2.1 frozen must preserve N=1 and contain no results")
+    if status.get("status") == "G5_V2_1_FIFTH_AUDIT_PASSED_N1_INTACT_TRIAL_NOT_AUTHORIZED_G6_BLOCKED":
+        for flag, expected in (
+                ("v2_1_candidate", True), ("v2_1_human_ratified", True),
+                ("v2_1_implemented", True), ("v2_1_frozen", True),
+                ("v2_1_refreeze_required", False),
+                ("v2_1_independent_audit_completed", True),
+                ("v2_1_independent_audit_passed", True),
+                ("v2_1_independent_audit_verdict", "PASS"),
+                ("v2_1_pretrial_frozen", False),
+                ("v2_1_trial_authorized", False),
+                ("v2_1_selection_trial_reserved", False),
+                ("v2_1_selection_trial_executed", False),
+                ("v2_1_selection_trial_budget_remaining", 1)):
+            results.check(status.get(flag) == expected,
+                          f"G5 v2.1 audit-passed invariant: {flag} must be {expected}")
+        results.check(status.get("selection_trial_reserved") is False
+                      and status.get("selection_trial_executed") is False
+                      and status.get("selection_trial_budget_remaining") == 1
+                      and status.get("results_present") is False
+                      and status.get("pretrial_frozen") is False
+                      and status.get("validation_open") is False
+                      and status.get("test_final_locked") is True
+                      and status.get("g5_closed") is False
+                      and status.get("g6_authorized") is False
+                      and status.get("next_allowed_gate") is None,
+                      "G5 v2.1 audit-passed must preserve N=1 and downstream blocks")
+        audit_rel = status.get("v2_1_independent_audit_record_path", "")
+        audit_json_rel = status.get("v2_1_independent_audit_json_path", "")
+        results.check(audit_rel in tracked and (ROOT / audit_rel).is_file()
+                      and audit_json_rel in tracked and (ROOT / audit_json_rel).is_file(),
+                      "G5 v2.1 audit-passed must bind tracked Markdown and JSON records")
     if status.get("status") in {"G5_SELECTION_TRIAL_CONSUMED_PENDING_AUDIT",
                                 "G5_READY_FOR_FINAL_AUDIT_G6_BLOCKED"}:
         results.check(status.get("selection_trial_reserved") is True

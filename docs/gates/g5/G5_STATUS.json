@@ -1,7 +1,7 @@
 {
-  "schema_version": "2.1-round4-refrozen-transition",
+  "schema_version": "2.1-fifth-audit-passed-transition",
   "gate": "G5",
-  "status": "G5_V2_1_REFROZEN_PENDING_FIFTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
+  "status": "G5_V2_1_FIFTH_AUDIT_PASSED_N1_INTACT_TRIAL_NOT_AUTHORIZED_G6_BLOCKED",
   "authorized_by": "docs/gates/g5/authorizations/G5_AUTHORIZATION_2026-07-15.md",
   "transition_authorized_by": "docs/gates/g5/authorizations/G5_V1_TO_V2_AUTHORIZATION_2026-07-16.md",
   "authorization_authority": "USER",
@@ -68,9 +68,9 @@
   "v2_1_frozen": true,
   "v2_1_refreeze_required": false,
   "v2_1_preliminary_freeze_preserved": true,
-  "v2_1_independent_audit_completed": false,
-  "v2_1_independent_audit_passed": false,
-  "v2_1_independent_audit_verdict": null,
+  "v2_1_independent_audit_completed": true,
+  "v2_1_independent_audit_passed": true,
+  "v2_1_independent_audit_verdict": "PASS",
   "v2_1_independent_audit_record_path": "docs/audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.md",
   "v2_1_independent_audit_json_path": "docs/audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.json",
   "v2_1_round_1_audit_record_path": "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND1.md",
@@ -110,11 +110,6 @@
   "real_money_authorized": false,
   "split_manifest_path": "docs/gates/g5/pretrial/G5_SPLIT_MANIFEST.json",
   "split_manifest_hash": "14c0b35a1759d70be08b5f4bb29a25253379f645dad7c30f8b56de75c50c33e5",
-  "blocker": {
-    "codes": ["R4-B01", "R4-M01", "R4-M02", "R4-M03"],
-    "class": "v2.1 round 4 failed before N1; corrections are refrozen and require a fifth fresh audit",
-    "report": "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND4.md",
-    "unblock_requires": "v2.1 independent audit with zero BLOCKER/MATERIAL; no pretrial or trial before PASS"
-  },
-  "next_permitted_action": "fifth_independent_audit_v2_1_fresh_read_only_without_reserving_n1"
+  "blocker": null,
+  "next_permitted_action": "user_trial_authorization_and_pretrial_freeze_without_reserving_n1"
 }

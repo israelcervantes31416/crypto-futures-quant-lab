@@ -63,6 +63,7 @@
 | `audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND2.md` | segunda auditoría fresh/read-only v2.1 FAIL | cuatro auditores | corregir/refreeze | PASS anticipado | ronda 1 | ACTIVE_AUDIT_RECORD | 2026-07-16 |
 | `audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND3.md` | tercera auditoría fresh/read-only v2.1 FAIL | cuatro auditores | corregir/refreeze | PASS anticipado | rondas 1–2 | ACTIVE_AUDIT_RECORD | 2026-07-16 |
 | `audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND4.md` | cuarta auditoría fresh/read-only v2.1 FAIL | cuatro auditores | corregir/refreeze | PASS anticipado | rondas 1–3 | ACTIVE_AUDIT_RECORD | 2026-07-16 |
+| `audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.md` | certificación focal ronda 5 v2.1 PASS | certificación fresh/read-only + hashes + tests focales | verificar cierre R4/N=1 | resultados/trial | ronda 5 Codex inconclusa | ACTIVE_AUDIT_RECORD | 2026-07-16 |
 | `gates/g3/G3_README.md` | superficie G3: índice/reproducción/readiness/cierre | autorización G3 + specs | trabajo G3 | señales/backtests/autorización G4 | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
 | `gates/g3/G3_ACQUISITION_CONTRACT.md` | fuentes/corte/almacenamiento/política Git de datos | DATA_CONTRACT + D-21/D-22 | adquisición G3 | credenciales/endpoints privados | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
 | `gates/g3/G3_FIXTURES_CATALOG.md` | 35 casos sintéticos y cobertura de prueba | DATA_CONTRACT/TEST_STRATEGY | pruebas de datos | mercado real | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
