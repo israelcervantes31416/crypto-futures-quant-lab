@@ -1,7 +1,7 @@
 {
   "schema_version": "g6.status.v2",
   "gate": "G6",
-  "status": "G6_IMPLEMENTED_SYNTHETICALLY_VERIFIED_PENDING_INDEPENDENT_AUDIT_NOT_AUTHORIZED",
+  "status": "G6_ENGINE_INDEPENDENT_AUDIT_FAILED_NOT_AUTHORIZED",
   "authority": "USER",
   "g6_authorized": false,
   "draft": false,
@@ -21,8 +21,18 @@
   "engine_package": "g6eval/",
   "engine_verified_synthetically": true,
   "engine_executed_on_real_data": false,
+  "engine_pr": 17,
+  "engine_pr_head_audited": "cc07a68f02376c79c8795c2f5a326eb6ec906941",
   "implementation_doc_path": "docs/gates/g6/G6_IMPLEMENTATION.md",
-  "implementation_audit_completed": false,
+  "implementation_audit_completed": true,
+  "implementation_audit_verdict": "FAIL",
+  "implementation_audit_record_path": "docs/audits/G6_ENGINE_INDEPENDENT_AUDIT.md",
+  "implementation_audit_json_path": "docs/audits/G6_ENGINE_INDEPENDENT_AUDIT.json",
+  "implementation_audit_blocker": {
+    "codes": ["G6E-M01"],
+    "class": "phase A pools mark coverage across symbols; partial coverage can project complete blocks over the frozen BTC+ETH universe",
+    "unblock_requires": "per-symbol intersection fix + multi-symbol synthetic test + fresh engine audit"
+  },
   "synthetic_tests": 47,
   "purpose": "multiplicity/sensitivity diagnostics and single authorized opening of the reserved test (ROADMAP G6 + D-28), preceded by a non-economic evaluability phase",
   "draft_path": "docs/gates/g6/G6_PREREGISTRATION_DRAFT.md",
@@ -78,5 +88,5 @@
   "real_money_authorized": false,
   "g7_authorized": false,
   "next_allowed_gate": null,
-  "next_permitted_action": "independent_audit_of_g6_implementation_read_only"
+  "next_permitted_action": "human_decision_on_engine_fix_cycle_no_auto_correction"
 }
