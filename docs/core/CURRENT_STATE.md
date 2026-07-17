@@ -142,10 +142,13 @@ D-40 sobre el gating de G7 —
 La enmienda autorizada
 [`../gates/g6/G6_V1_1_AMENDMENT_2026-07-16.md`](../gates/g6/G6_V1_1_AMENDMENT_2026-07-16.md)
 produjo el contrato v1.1 (`e27f92bb…`), con v1.0 inmutable como linaje,
-config final byte a byte (`f8bdea0b…`) y cadena extendida. Presupuestos
-validation=1 y test_opening=1 SIN reservar. `g6_authorized=false`; motor G6
-NO implementado; solo procede la auditoría independiente read-only de v1.1
-(no iniciada).
+config final byte a byte (`f8bdea0b…`) y cadena extendida. La auditoría
+independiente de v1.1 dio **PASS — 0 BLOCKER, 0 MATERIAL**
+([`../audits/G6_V1_1_INDEPENDENT_AUDIT.md`](../audits/G6_V1_1_INDEPENDENT_AUDIT.md)):
+G6A-M01 resuelto, contrato alineado con D-40 y listo para implementación.
+Presupuestos validation=1 y test_opening=1 SIN reservar.
+`g6_authorized=false`; motor G6 NO implementado; la implementación requiere
+mandato humano nuevo.
 
 Mantenimiento post-cierre 2026-07-16 completado: `guards.git_output` conserva
 las columnas porcelain (solo remueve CR/LF finales, con pruebas focales) y el

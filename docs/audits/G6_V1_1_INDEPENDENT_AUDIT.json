@@ -1,0 +1,47 @@
+{
+  "schema_version": "g6.v1_1_independent_audit.v1",
+  "gate": "G6",
+  "date": "2026-07-16",
+  "verdict": "PASS",
+  "finding_counts": {"BLOCKER": 0, "MATERIAL": 0, "MINOR": 0, "NOTE": 1},
+  "audited_commit": "eb8db8dca55a8a91e64732da780bd286bd06c163",
+  "reproduced_hashes": {
+    "v1_0_frozen_sha256": "6541037b20db19456909727cb69b1d6c9cef5c89fd96b3d87eeddbda13f2ab76",
+    "v1_1_frozen_sha256": "e27f92bb92334f79bde920c9a0cc44c16b39850e4a561e20df8dee131f24dc89",
+    "amendment_json_sha256": "5fb8c97e1c43468558425660d2edbbe12551c552c6d818d9d78249df2e9d2b1c",
+    "final_config_sha256": "f8bdea0b92feead11bc6060fc08ad11cb8ec1f69601e7508601c948df93535ac",
+    "transition_chain_terminal": "e8224ede9d82af64f6d56708624a2a17b84fa62c0a0f00c12723bca445fc7204"
+  },
+  "g6a_m01_resolved": true,
+  "g6a_m01_evidence": "v1.1 section 16 matches D-40 verbatim intent: G7 only after final G6 PASS, valid post-result audit and a new specific human mandate; FAIL, NON_EVALUABLE, negative or INCONCLUSIVE keep G7 blocked; the contradictory v1.0 wording is absent",
+  "also_resolved": ["G6A-m01", "G6A-N01"],
+  "diff_scope": "exactly four changes (header, s12, s16, s18); zero scientific, threshold, causality, cost or phase changes",
+  "final_config_preserved_byte_identical": true,
+  "v1_0_immutable": true,
+  "transition_chain_valid_terminal_state": "G6_V1_1_FROZEN",
+  "budgets": {
+    "validation_budget_total": 1,
+    "validation_budget_remaining": 1,
+    "validation_reserved": false,
+    "test_opening_budget_total": 1,
+    "test_opening_budget_remaining": 1,
+    "test_opening_reserved": false,
+    "executed": false
+  },
+  "notes": [
+    {"id": "G6B-N01", "severity": "NOTE", "summary": "section 12 heading still reads '(candidato, NO reservado)'; body pins the D-37 ratified budgets; no operative effect"}
+  ],
+  "g5_immutable": true,
+  "g6_authorized": false,
+  "engine_implemented": false,
+  "validation_open": false,
+  "test_final_locked": true,
+  "g7_authorized": false,
+  "tests_executed": [
+    "hash/manifest/chain reproduction battery (12/12 OK)",
+    "config vs closed schema validation",
+    "tests.test_canonical_docs + tests.test_g5_preflight_gates + tests.test_g5e_evidence + tests.test_g5_v2_candidate.GitIntegrityTests (93 OK)",
+    "validate_research.py --mode repo (PASS)",
+    "git diff --check (OK)"
+  ]
+}
