@@ -98,6 +98,8 @@
 | `gates/g6/G6_STATUS.json` | estado G6 machine-readable | draft + linaje G5 por hash | validar gate G6 | autorización G6/G7 | ninguno | ACTIVE_DRAFT_STATUS | 2026-07-16 |
 | `gates/g6/G6_DECISION_PACKET.md` | decisiones humanas abiertas O-22…O-26 | usuario | ratificar G6 | resolución por defecto | ninguno | ACTIVE_DECISION_PACKET | 2026-07-16 |
 | `gates/g6/G6_REQUIREMENT_TEST_MAP.json` | trazabilidad requisito→decisión→config→prueba futura | draft G6 | auditar completitud del preregistro | afirmar implementación | ninguno | PREREGISTERED_ONLY | 2026-07-16 |
+| `gates/g6/ratifications/G6_RATIFICATION_2026-07-16.md` | acto USER que resuelve O-22…O-26 (D-36…D-40) | USER 2026-07-16 | verificar autoridad G6 | ejecución/aperturas/G7 | ninguno | HUMAN_GATE_AUTHORIZATION_RECORD | 2026-07-16 |
+| `gates/g6/frozen/G6_PREREGISTRATION_v1.0.md` | contrato G6 inmutable v1.0 | D-36…D-40 + SHA-256 | auditoría/implementación futura G6 | resultados | draft G6 | FROZEN_CANONICAL | 2026-07-16 |
 | `gates/g5/v1/G5_V1_EXECUTABILITY_CLOSURE.md` | cierre v1 no ejecutable | auditoría+USER | linaje v1/N=1 | resultado experimental | ninguno | ACTIVE_CLOSURE_RECORD | 2026-07-16 |
 | `gates/g5/v1/G5_V1_EXECUTABILITY_STATUS.json` | estado v1 machine-readable | validator v2 | comprobar hash/N=1 | v2 | ninguno | ACTIVE_CLOSURE_STATUS | 2026-07-16 |
 | `audits/G5_PR6_PR7_INDEPENDENT_AUDIT.md` | auditoría de PR #6/#7 | evidencia/código/tests | revisar transición | aprobación independiente v2 | ninguno | ACTIVE_AUDIT_RECORD | 2026-07-16 |

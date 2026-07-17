@@ -14,7 +14,7 @@ Laboratorio reproducible de investigación cuantitativa sobre futuros cripto en 
 | G3 | `G3_CLOSED_G4_BLOCKED`; CERRADO tras auditoría final y acto USER |
 | G4 | `G4_CLOSED_G5_BLOCKED`; CERRADO tras implementación sintética, auditoría final y acto USER |
 | G5 | `G5_V2_1_TRIAL_EXECUTED_INCONCLUSIVE_G5_CLOSED_G6_BLOCKED`; CERRADO tras trial único INCONCLUSIVE válido; N=1 consumido |
-| G6 | `G6_DRAFT_READY_FOR_HUMAN_RATIFICATION`; preregistro en borrador, NO autorizado ni implementado; O-22…O-26 abiertas |
+| G6 | `G6_FROZEN_PENDING_INDEPENDENT_AUDIT_NOT_AUTHORIZED`; contrato ratificado/congelado (D-36…D-40), NO autorizado ni implementado; presupuestos sin reservar |
 | G7–G8 | BLOQUEADOS o pendientes según roadmap |
 | G9/G10 | BLOQUEADOS; requieren mandato humano nuevo |
 
@@ -86,6 +86,7 @@ Canon/manifest/enlaces actualizados; requisito enlazado a decisión/evidencia/pr
 
 G5 está CERRADO: quinta auditoría PASS, pretrial freeze, N=1 reservado y
 consumido en un único selection trial v2.1 con resultado INCONCLUSIVE válido
-(2 < 12 bloques 30d evaluables). No hay rerun. G6 tiene preregistro DRAFT
-pendiente de ratificación USER (O-22…O-26 en `docs/gates/g6/`); validation,
-test final, G7, testnet, live y dinero real siguen bloqueados.
+(2 < 12 bloques 30d evaluables). No hay rerun. G6 está ratificado y congelado
+(D-36…D-40, frozen v1.0 en `docs/gates/g6/frozen/`); solo procede su
+auditoría independiente read-only. Validation, test final, G7, testnet, live
+y dinero real siguen bloqueados; presupuestos G6 sin reservar.

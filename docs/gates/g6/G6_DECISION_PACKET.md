@@ -1,4 +1,8 @@
-# Paquete de decisión G6 — pendiente de USER
+# Paquete de decisión G6 — RESUELTO por acto USER 2026-07-16
+
+> Resuelto: O-22…O-26 fueron ratificadas como D-36…D-40; ver
+> [`ratifications/G6_RATIFICATION_2026-07-16.md`](ratifications/G6_RATIFICATION_2026-07-16.md).
+> Este packet queda como linaje de las alternativas consideradas.
 
 **Estado:** ACTIVE_DECISION_PACKET
 **Canónico para:** decisiones humanas abiertas que G6 requiere antes de cualquier autorización

@@ -1220,6 +1220,30 @@
    "validation_ids": ["DOC-G6-001"]
   },
   {
+   "path": "docs/gates/g6/frozen/G6_PREREGISTRATION_v1.0.md",
+   "title": "G6 preregistration frozen v1.0",
+   "canonical_for": "immutable ratified G6 contract: evaluability phase, validation diagnostics and single reserved-test opening",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER 2026-07-16 + D-36..D-40 + SHA-256 manifest",
+   "required_for_tasks": ["g6", "gate-status", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G6",
+   "validation_ids": ["DOC-G6-003"]
+  },
+  {
+   "path": "docs/gates/g6/ratifications/G6_RATIFICATION_2026-07-16.md",
+   "title": "G6 ratification record",
+   "canonical_for": "USER act resolving O-22..O-26 as D-36..D-40 and freezing the G6 contract",
+   "status": "HUMAN_GATE_AUTHORIZATION_RECORD",
+   "authority": "USER",
+   "required_for_tasks": ["g6", "ratification", "gate-status"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G6",
+   "validation_ids": ["DOC-G6-004"]
+  },
+  {
    "path": "docs/gates/g6/G6_DECISION_PACKET.md",
    "title": "G6 decision packet",
    "canonical_for": "open human decisions O-22..O-26 required before any G6 authorization",
