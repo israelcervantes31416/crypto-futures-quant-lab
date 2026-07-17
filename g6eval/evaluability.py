@@ -41,21 +41,32 @@ def validate_record(record: MarkCoverageRecord) -> None:
         raise ProtocolViolation("mark available before its event: acausal record")
 
 
-def usable_at(record: MarkCoverageRecord, valuation_time: int) -> bool:
-    """Un mark solo cubre valuation_time si ya estaba disponible entonces.
+# Cadencia de settlement del funding G3 (8h). No es un parámetro científico:
+# es la periodicidad del propio dato heredada de G3/D-34.
+SETTLEMENT_PERIOD_MS = 8 * 3_600_000
+# Guarda de staleness para la PROYECCIÓN no económica de la Fase A. La
+# causalidad congelada D-35 usa el último mark no nulo con event_time (vía
+# available_time) <= valuation_time (carry-forward). Un mark arrastrado más de
+# 1.5 periodos de settlement señala un hueco real de datos (un settlement
+# omitido de forma sostenida), no el jitter de milisegundos del venue. Es una
+# guarda de integridad de datos, NO un umbral científico: nunca se activa sobre
+# la serie densa real y no altera el conteo de bloques. Corrige G6R-M01, que
+# nacía de una ventana half-open exact-grid frágil a offsets de milisegundos.
+MARK_STALENESS_GUARD_MS = SETTLEMENT_PERIOD_MS * 3 // 2
 
-    Un mark tardío jamás cubre retroactivamente intervalos anteriores a su
-    available_time. La cobertura es half-open [available_time, fin_settlement):
-    elección restrictiva que impide solapamientos que puenteen gaps.
+
+def usable_at(record: MarkCoverageRecord, valuation_time: int) -> bool:
+    """¿Este mark, por sí solo, cubre causalmente valuation_time?
+
+    Semántica congelada D-35: disponibilidad gobernada por `available_time`
+    (nunca look-ahead) y el mark arrastra su valor hacia adelante hasta la
+    guarda de staleness. Un `event_time` con offset de milisegundos NO impide
+    que el mark cubra el siguiente slot de rejilla; un mark futuro
+    (`available_time > valuation_time`) nunca cubre un slot anterior.
     """
     validate_record(record)
-    return record.available_time <= valuation_time < _coverage_end(record)
-
-
-def _coverage_end(record: MarkCoverageRecord) -> int:
-    # Una observación cubre su intervalo de settlement (8h) hacia adelante,
-    # exclusivo en el extremo; nunca alcanza el siguiente settlement.
-    return record.event_time + 8 * 3_600_000
+    return (record.available_time <= valuation_time <=
+            record.event_time + MARK_STALENESS_GUARD_MS)
 
 
 @dataclass(frozen=True)

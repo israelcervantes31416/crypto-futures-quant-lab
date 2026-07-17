@@ -92,11 +92,12 @@ class BudgetTests(unittest.TestCase):
             self.assertEqual(control.budget_remaining("test_opening"), 1)
 
     def test_real_root_control_is_fail_closed_and_untouched(self):
-        # G6 no está autorizado: instanciar el control sobre la raíz real es
-        # imposible y no existe ningún archivo runtime real.
+        # G6 no está autorizado (intento previo invalidado): instanciar el
+        # control sobre la raíz real es fail-closed. El control.json histórico
+        # puede existir como artefacto preservado, pero no puede operarse ni
+        # los presupuestos del status pueden decrementarse.
         with self.assertRaises(GateBlockedG6):
             G6Control(ROOT)
-        self.assertFalse((ROOT / CONTROL_REL).exists())
         status = json.loads((ROOT / protocol.STATUS_REL).read_text("utf-8"))
         budget = status["budget"]
         self.assertEqual(budget["validation_budget_remaining"], 1)
@@ -106,13 +107,17 @@ class BudgetTests(unittest.TestCase):
 
     def test_synthetic_repetition_does_not_mutate_real_state(self):
         before = (ROOT / protocol.STATUS_REL).read_bytes()
+        control_before = ((ROOT / CONTROL_REL).read_bytes()
+                          if (ROOT / CONTROL_REL).exists() else None)
         for _ in range(2):
             with tempfile.TemporaryDirectory() as tmp:
                 control = self.control(tmp)
                 advance(control, "G6_VALIDATION_AUTHORIZED")
                 control.reserve("validation", human_act_sha256=DIGEST)
         self.assertEqual((ROOT / protocol.STATUS_REL).read_bytes(), before)
-        self.assertFalse((ROOT / CONTROL_REL).exists())
+        control_after = ((ROOT / CONTROL_REL).read_bytes()
+                         if (ROOT / CONTROL_REL).exists() else None)
+        self.assertEqual(control_after, control_before)
 
 
 if __name__ == "__main__":
