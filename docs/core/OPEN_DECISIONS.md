@@ -10,12 +10,19 @@
 **Versión:** G2 v2.1 ratificado/frozen en corrección técnica — G3/G4 cerrados — 2026-07-16
 **Autoridad final:** usuario, como matemático aplicado.
 **Regla:** no se contestan por defecto ni mediante parámetros heredados. Las resueltas conservan su ID como historia y remiten al ADR que las registra.
-**Estado de transición:** **G5_V2_1_REFROZEN_PENDING_FIFTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED** — ronda 4 FAIL corregida/refrozen, N=1 intacto, trial no autorizado.
+**Estado de transición:** **G5_V2_1_TRIAL_EXECUTED_INCONCLUSIVE_G5_CLOSED_G6_BLOCKED** — G5 cerrado con INCONCLUSIVE válido, N=1 consumido; G6 en borrador **G6_DRAFT_READY_FOR_HUMAN_RATIFICATION**.
 
-## Pendiente de ratificación v2
+## Pendientes de ratificación para G6
 
-Ninguna. Auditoría independiente y autorización del trial son actos de gate,
-no decisiones científicas resueltas por defecto.
+Registro canónico y desarrollo:
+[`../gates/g6/G6_DECISION_PACKET.md`](../gates/g6/G6_DECISION_PACKET.md).
+Ninguna se resuelve por defecto:
+
+- O-22 — ¿Se ratifica el preregistro G6? (ABIERTA)
+- O-23 — ¿Presupuesto experimental G6: validation=1 y test=1? (ABIERTA)
+- O-24 — ¿Remediación de cobertura causal de mark? (ABIERTA)
+- O-25 — ¿Umbral de la apertura única del test? (ABIERTA)
+- O-26 — ¿Qué cierre de G6 habilita considerar G7? (ABIERTA)
 
 ## Resueltas
 
@@ -78,8 +85,7 @@ no decisiones científicas resueltas por defecto.
 
 ## Secuencia recomendada
 
-O-06/O-07/O-08/O-10…O-17/O-21 están resueltas por D-23…D-34. D-35 fue
-ratificada sin abrir una O nueva y gobierna v2.1. Tras corregir/refreezar la ronda 4,
-solo procede la quinta auditoría fresh/read-only; pretrial,
-reserva y ejecución siguen prohibidos hasta PASS. G6/testnet no están
-autorizados.
+O-06/O-07/O-08/O-10…O-17/O-21 están resueltas por D-23…D-34. D-35 gobernó
+v2.1 hasta el cierre de G5 (INCONCLUSIVE válido, N=1 consumido, sin rerun).
+Ahora solo procede la ratificación USER de O-22…O-26 sobre el paquete G6;
+nada económico, validation/test cerrados, G6/G7/testnet no autorizados.

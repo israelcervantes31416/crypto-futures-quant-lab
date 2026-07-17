@@ -132,6 +132,16 @@ con resultado INCONCLUSIVE válido y N=1 consumido; no existe rerun. G6,
 validation, test final, testnet, live y dinero real permanecen bloqueados y
 requieren un mandato humano nuevo.
 
+G6 tiene preregistro en borrador:
+**`G6_DRAFT_READY_FOR_HUMAN_RATIFICATION`**
+([`../gates/g6/G6_STATUS.json`](../gates/g6/G6_STATUS.json)). El draft fija
+propósito canónico (diagnósticos multiplicidad/sensibilidad + apertura única
+del test, D-28), fase de evaluabilidad no económica ante el INCONCLUSIVE de
+G5, herencia por hash de v2.1 y presupuesto candidato validation=1/test=1 SIN
+reservar. `g6_authorized=false`; el motor G6 NO está implementado. Las
+decisiones O-22…O-26 requieren ratificación USER
+([`../gates/g6/G6_DECISION_PACKET.md`](../gates/g6/G6_DECISION_PACKET.md)).
+
 Mantenimiento post-cierre 2026-07-16 completado: `guards.git_output` conserva
 las columnas porcelain (solo remueve CR/LF finales, con pruebas focales) y el
 test de integridad de main dejó de fijar un SHA de punta — ahora exige que el

@@ -1208,6 +1208,30 @@
    "validation_ids": ["DOC-G5-V21-015"]
   },
   {
+   "path": "docs/gates/g6/G6_PREREGISTRATION_DRAFT.md",
+   "title": "G6 preregistration draft",
+   "canonical_for": "draft G6 design: evaluability phase, validation diagnostics and single reserved-test opening, pending USER ratification",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "ROADMAP G6 + D-27/D-28 + G5 closure; USER ratification pending",
+   "required_for_tasks": ["g6", "gate-status", "preregistration"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G6",
+   "validation_ids": ["DOC-G6-001"]
+  },
+  {
+   "path": "docs/gates/g6/G6_DECISION_PACKET.md",
+   "title": "G6 decision packet",
+   "canonical_for": "open human decisions O-22..O-26 required before any G6 authorization",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER",
+   "required_for_tasks": ["g6", "ratification"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G6",
+   "validation_ids": ["DOC-G6-002"]
+  },
+  {
    "path": "docs/audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md",
    "title": "G2 v2 independent final audit",
    "canonical_for": "independent FAIL verdict on frozen v2 scientific consistency and executability with N1 intact",

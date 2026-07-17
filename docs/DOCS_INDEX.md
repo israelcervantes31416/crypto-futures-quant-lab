@@ -94,6 +94,10 @@
 | `gates/g5/runtime_v2_1/control.json` | control atómico state machine + TrialRegistry v2.1 | cadena hash + verificadores runtime | verificar exact-once/N=1 | edición manual | ninguno | ACTIVE_RUNTIME_CONTROL | 2026-07-16 |
 | `gates/g5/closures/G5_V2_1_CLOSURE_2026-07-16.json` | cierre G5 con clasificación INCONCLUSIVE | USER + protocolo congelado + auditoría post-resultado | verificar cierre/linaje | apertura de G6 | ninguno | ACTIVE_CLOSURE_RECORD | 2026-07-16 |
 | `audits/G5_V2_1_POST_RESULT_INDEPENDENT_AUDIT.json` | auditoría focal post-resultado del trial único | revisión exact-once/hashes/costos/clasificación | verificar validez del resultado | rerun/tuning | ninguno | ACTIVE_AUDIT_RECORD | 2026-07-16 |
+| `gates/g6/G6_PREREGISTRATION_DRAFT.md` | preregistro G6 en borrador (18 puntos) | ROADMAP §G6 + D-27/D-28 + cierre G5 | diseñar/ratificar G6 | ejecución/implementación/aperturas | ninguno | G6_DRAFT_READY_FOR_HUMAN_RATIFICATION | 2026-07-16 |
+| `gates/g6/G6_STATUS.json` | estado G6 machine-readable | draft + linaje G5 por hash | validar gate G6 | autorización G6/G7 | ninguno | ACTIVE_DRAFT_STATUS | 2026-07-16 |
+| `gates/g6/G6_DECISION_PACKET.md` | decisiones humanas abiertas O-22…O-26 | usuario | ratificar G6 | resolución por defecto | ninguno | ACTIVE_DECISION_PACKET | 2026-07-16 |
+| `gates/g6/G6_REQUIREMENT_TEST_MAP.json` | trazabilidad requisito→decisión→config→prueba futura | draft G6 | auditar completitud del preregistro | afirmar implementación | ninguno | PREREGISTERED_ONLY | 2026-07-16 |
 | `gates/g5/v1/G5_V1_EXECUTABILITY_CLOSURE.md` | cierre v1 no ejecutable | auditoría+USER | linaje v1/N=1 | resultado experimental | ninguno | ACTIVE_CLOSURE_RECORD | 2026-07-16 |
 | `gates/g5/v1/G5_V1_EXECUTABILITY_STATUS.json` | estado v1 machine-readable | validator v2 | comprobar hash/N=1 | v2 | ninguno | ACTIVE_CLOSURE_STATUS | 2026-07-16 |
 | `audits/G5_PR6_PR7_INDEPENDENT_AUDIT.md` | auditoría de PR #6/#7 | evidencia/código/tests | revisar transición | aprobación independiente v2 | ninguno | ACTIVE_AUDIT_RECORD | 2026-07-16 |
