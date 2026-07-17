@@ -1,7 +1,14 @@
 {
   "schema_version": "g6.status.v2",
   "gate": "G6",
-  "status": "G6_ENGINE_INDEPENDENT_AUDIT_PASSED_READY_FOR_VALIDATION_AUTHORIZATION_NOT_AUTHORIZED",
+  "status": "G6_PHASE_A_CAUSAL_FIX_REAUDIT_FAILED_NOT_AUTHORIZED",
+  "phase_a_fix_reaudit_verdict": "FAIL",
+  "phase_a_fix_reaudit_finding": "G6P-M01",
+  "phase_a_fix_reaudit_record_path": "docs/audits/G6_PHASE_A_CAUSAL_FIX_REAUDIT.md",
+  "phase_a_fix_reaudit_json_path": "docs/audits/G6_PHASE_A_CAUSAL_FIX_REAUDIT.json",
+  "phase_a_fix_reaudit_reason": "MARK_STALENESS_GUARD_MS (1.5 settlement periods) is a non-canonical parameter absent from frozen v1.1, config final and the v2.1 unbounded carry-forward resolver (D-35); mandate point 8 requires MATERIAL and stop",
+  "validation_run_saga_lives_on_pr": 20,
+  "validation_run_saga_note": "the invalidated PRE_ECONOMIC_EVALUABILITY attempt (G6R-M01), its correction and this failed reaudit live on branch gate/g6-validation-run (PR #20); NOT integrated to main; validation was never reserved and no economic output exists",
   "authority": "USER",
   "g6_authorized": false,
   "draft": false,
@@ -86,5 +93,5 @@
   "real_money_authorized": false,
   "g7_authorized": false,
   "next_allowed_gate": null,
-  "next_permitted_action": "human_act_to_authorize_validation_phase_and_reserve_budget"
+  "next_permitted_action": "human_decision_on_G6P_M01_align_phase_a_with_unbounded_D35_or_ratify_staleness_parameter_no_auto_correction"
 }
