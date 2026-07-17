@@ -191,6 +191,7 @@ EXPECTED_PYTHON_FILES = {
     "g6eval/registry.py",
     "g6eval/result_writer.py",
     "g6eval/engine.py",
+    "g6eval/validation_run.py",
     "tests/test_g6_protocol_guards.py",
     "tests/test_g6_evaluability.py",
     "tests/test_g6_partitions_access.py",

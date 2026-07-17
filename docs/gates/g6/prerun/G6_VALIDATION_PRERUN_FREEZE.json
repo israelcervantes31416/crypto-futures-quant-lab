@@ -1,0 +1,59 @@
+{
+  "schema_version": "g6.validation_prerun_freeze.v1",
+  "status": "G6_PRERUN_FROZEN",
+  "gate": "G6",
+  "date": "2026-07-17",
+  "base_commit": "a6174f0aee6fc0391cb0ba7cdab357535fc7f32e",
+  "base_git_tree": "1fef73aaac33622499732a9702717e7140f91f55",
+  "frozen_v1_1_sha256": "e27f92bb92334f79bde920c9a0cc44c16b39850e4a561e20df8dee131f24dc89",
+  "final_config_sha256": "f8bdea0b92feead11bc6060fc08ad11cb8ec1f69601e7508601c948df93535ac",
+  "engine_audit_path": "docs/audits/G6_ENGINE_CORRECTION_REAUDIT.json",
+  "engine_audit_verdict": "PASS",
+  "dependency_inventory_sha256": "78fab223a24eb4d59ef92a37d2536a459efa92c0e8ce3f23bdb8373e73f53932",
+  "environment_sha256": "e39b2a57860163fba9b43ff7ad61273b2dc805636fd99faf8d1343148a2d7f24",
+  "authorized_inputs": {
+    "g3_run_id": "g3run-2026-07-15-376ec39840",
+    "g3_run_manifest_sha256": "241b28293c82196673d355bcf9b1e15c5dd0b0261432fe2747f511f102af512d",
+    "artifact_byte_sha256": {
+      "bars.BTCUSDT.4h": "15fa87bbdf948defedb15c1bad5768ef2e4d7b4945abeaf8f4e685f7ad88a55a",
+      "bars.BTCUSDT.1d": "00d2c86a46a9f19cb05c6f6d55b9e72bb971ab179765afe6cad7f4caab0e3a16",
+      "bars.ETHUSDT.4h": "b2f5069c87bebf3496fe4b52153de14fdf073dc306666cd196a53b6080a13379",
+      "bars.ETHUSDT.1d": "223a2901bf04f47c6594ccfa6456fe21101d852e58e5bd98b63598964332439f",
+      "funding_settlement.BTCUSDT": "ccc8f0a224bbf085d59a83af5d8460aa4777dab5f7be9649470d04173fd0f046",
+      "funding_settlement.ETHUSDT": "08aea221be365f945303ad16893c4c913a82c03b0eb323457ee4d8ff602f247c"
+    },
+    "sealed_input_manifest_sha256_for_eligibility": "e8a38b7bf9e25ca2fffc8b3e3789fb40569c35a809b60858150737e56600ade6",
+    "split_manifest_logical_sha256": "14c0b35a1759d70be08b5f4bb29a25253379f645dad7c30f8b56de75c50c33e5"
+  },
+  "partition": {
+    "name": "validation",
+    "start_ms_inclusive": 1704758400000,
+    "end_ms_exclusive": 1744502400000,
+    "test_start_ms": 1744502400000,
+    "test_access": "PROHIBITED_HARD_DENY_BEFORE_MATERIALIZATION",
+    "warmup_lookback_ms": 7776000000
+  },
+  "rules": {
+    "universe": ["BTCUSDT", "ETHUSDT"],
+    "mark_causality": "point_in_time_available_time_half_open_settlement_coverage_no_proxies_no_mark_last_no_backfills",
+    "cross_symbol": "per_symbol_coverage_intersection_no_union_no_borrowing",
+    "block_days": 30,
+    "min_common_complete_blocks": 12,
+    "fee_one_way": "0.0005",
+    "shortfall_one_way": {"base": "0.0003", "adverse": "0.0006", "stress": "0.0012"},
+    "funding": "g3_series_exact_once_same_all_scenarios",
+    "risk": "d31_d32_d33_frozen_capital_10000_gross_1x_isolated_2x",
+    "classification": "d27_only_mapped_to_PASS_FAIL_INCONCLUSIVE_plus_NON_EVALUABLE",
+    "engine_partition_label_note": "the v2.1 engine evaluates the partition internally labeled development; for this run the pre-validation 90d lookback is labeled warmup and the validation window is labeled development; real partition identity is recorded in the access log"
+  },
+  "budgets": {
+    "validation_budget_total": 1,
+    "test_opening_budget_total": 1,
+    "test_opening_consumption_prohibited": true
+  },
+  "runner": "g6eval/validation_run.py::main (python -m g6eval.validation_run)",
+  "state_machine_note": "the frozen contract machine orders EVALUABILITY_DIAGNOSED -> VALIDATION_AUTHORIZED -> reserve -> execute; NON_EVALUABLE closes without consuming budgets per contract section 12; the mandate's reserve-first ordering is superseded by contract precedence and disclosed",
+  "human_act_path": "docs/gates/g6/prerun/G6_VALIDATION_RUN_AUTHORIZATION_2026-07-17.json",
+  "test_prohibited": true,
+  "g7_authorized": false
+}
