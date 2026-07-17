@@ -1244,6 +1244,18 @@
    "validation_ids": ["DOC-G6-004"]
   },
   {
+   "path": "docs/audits/G6_V1_1_INDEPENDENT_AUDIT.md",
+   "title": "G6 v1.1 independent audit",
+   "canonical_for": "PASS verdict on the amended G6 contract: G6A-M01 resolved, zero scientific or budget changes, implementation not authorized",
+   "status": "ACTIVE_AUDIT_RECORD",
+   "authority": "Independent focal read-only audit over exact commit and v1.0-v1.1 diff",
+   "required_for_tasks": ["g6", "gate-status", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G6",
+   "validation_ids": ["DOC-G6-005"]
+  },
+  {
    "path": "docs/gates/g6/G6_DECISION_PACKET.md",
    "title": "G6 decision packet",
    "canonical_for": "open human decisions O-22..O-26 required before any G6 authorization",
