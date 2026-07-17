@@ -333,9 +333,14 @@ class CliAndGuardTests(unittest.TestCase):
             "G5_V2_1_REFROZEN_PENDING_FOURTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
             "G5_V2_1_REFROZEN_PENDING_FIFTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
             "G5_V2_1_FIFTH_AUDIT_PASSED_N1_INTACT_TRIAL_NOT_AUTHORIZED_G6_BLOCKED",
+            "G5_PRETRIAL_FROZEN_G6_BLOCKED",
+            "G5_V2_1_TRIAL_EXECUTED_INCONCLUSIVE_G5_CLOSED_G6_BLOCKED",
         })
-        self.assertFalse(status["selection_trial_reserved"])
-        self.assertEqual(status["selection_trial_budget_remaining"], 1)
+        closed = (status["status"] ==
+                  "G5_V2_1_TRIAL_EXECUTED_INCONCLUSIVE_G5_CLOSED_G6_BLOCKED")
+        self.assertEqual(status["selection_trial_reserved"], closed)
+        self.assertEqual(status["selection_trial_budget_remaining"],
+                         0 if closed else 1)
         self.assertTrue(status["test_final_locked"])
         self.assertFalse(status["g6_authorized"])
 

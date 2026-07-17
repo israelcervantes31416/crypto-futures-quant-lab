@@ -1,0 +1,33 @@
+{
+  "schema_version": "g5.v2_1.trial_authorization.v1",
+  "protocol_version": "2.1",
+  "authority": "USER",
+  "date": "2026-07-16",
+  "trial_authorized": true,
+  "authorized_head": "a274f1956684d80426a5277f675c705bab25f56a",
+  "audited_source_commit": "e19ab87dca7b6ac2323e86bf1a00c54b6fefcb92",
+  "independent_audit_record": "docs/audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.json",
+  "independent_audit_verdict": "PASS",
+  "blocker_count": 0,
+  "material_count": 0,
+  "authorized_actions": [
+    "integrate_certified_stack",
+    "create_pretrial_freeze",
+    "reserve_n1_exactly_once",
+    "execute_selection_trial_v2_1_exactly_once",
+    "audit_results",
+    "classify_and_close_g5"
+  ],
+  "excluded_actions": [
+    "validation_partition",
+    "final_test_partition",
+    "g6",
+    "testnet",
+    "live_trading",
+    "real_money"
+  ],
+  "n1_budget_total": 1,
+  "rerun_prohibited": true,
+  "economic_results_observed_before_authorization": false,
+  "authorization_source": "explicit USER message of 2026-07-16 granting the full conditioned G5 cycle over the certified stack a274f195"
+}

@@ -292,10 +292,12 @@ class GateStatusGuardTests(unittest.TestCase):
                             .read_text(encoding="utf-8"))
         self.assertTrue(status["g5_authorized"])
         self.assertEqual(status["authorization_authority"], "USER")
+        closed = (status["status"] ==
+                  "G5_V2_1_TRIAL_EXECUTED_INCONCLUSIVE_G5_CLOSED_G6_BLOCKED")
         self.assertTrue(status["test_final_locked"])
         self.assertFalse(status["validation_open"])
         self.assertFalse(status["g6_authorized"])
-        self.assertFalse(status["g5_closed"])
+        self.assertEqual(status["g5_closed"], closed)
         self.assertIsNone(status["next_allowed_gate"])
         self.assertFalse(status["testnet_authorized"])
         self.assertFalse(status["live_authorized"])
@@ -309,10 +311,13 @@ class GateStatusGuardTests(unittest.TestCase):
             "G5_V2_1_REFROZEN_PENDING_FOURTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
             "G5_V2_1_REFROZEN_PENDING_FIFTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
             "G5_V2_1_FIFTH_AUDIT_PASSED_N1_INTACT_TRIAL_NOT_AUTHORIZED_G6_BLOCKED",
+            "G5_PRETRIAL_FROZEN_G6_BLOCKED",
+            "G5_V2_1_TRIAL_EXECUTED_INCONCLUSIVE_G5_CLOSED_G6_BLOCKED",
         })
-        self.assertFalse(status["selection_trial_reserved"])
-        self.assertFalse(status["selection_trial_executed"])
-        self.assertEqual(status["selection_trial_budget_remaining"], 1)
+        self.assertEqual(status["selection_trial_reserved"], closed)
+        self.assertEqual(status["selection_trial_executed"], closed)
+        self.assertEqual(status["selection_trial_budget_remaining"],
+                         0 if closed else 1)
         self.assertTrue(status["v1_frozen_unchanged"])
         self.assertTrue(status["v1_closed_as_not_executable"])
         self.assertFalse(status["v2_draft"])
@@ -326,7 +331,8 @@ class GateStatusGuardTests(unittest.TestCase):
         self.assertTrue(status["v2_1_human_ratified"])
         self.assertTrue(status["v2_1_implemented"])
         refrozen = status["status"].startswith("G5_V2_1_REFROZEN_")
-        passed = status["status"].startswith("G5_V2_1_FIFTH_AUDIT_PASSED_")
+        passed = (status["status"].startswith("G5_V2_1_FIFTH_AUDIT_PASSED_") or
+                  status["status"] == "G5_PRETRIAL_FROZEN_G6_BLOCKED" or closed)
         self.assertEqual(status["v2_1_frozen"], refrozen or passed)
         self.assertEqual(status["v2_1_refreeze_required"],
                          not (refrozen or passed))
@@ -339,8 +345,9 @@ class GateStatusGuardTests(unittest.TestCase):
                                  "FAIL_ROUND4" if "ROUND4" in status["status"]
                                  else "FAIL_ROUND3")))
         self.assertEqual(status["v2_1_independent_audit_passed"], passed)
-        self.assertFalse(status["v2_1_selection_trial_reserved"])
-        self.assertEqual(status["v2_1_selection_trial_budget_remaining"], 1)
+        self.assertEqual(status["v2_1_selection_trial_reserved"], closed)
+        self.assertEqual(status["v2_1_selection_trial_budget_remaining"],
+                         0 if closed else 1)
 
     def test_g4_status_untouched(self):
         status = json.loads((ROOT / "docs/gates/g4/G4_STATUS.json")

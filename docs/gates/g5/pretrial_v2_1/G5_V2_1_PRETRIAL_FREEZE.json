@@ -1,0 +1,27 @@
+{
+  "schema_version": "g5.v2_1.pretrial_freeze.v1",
+  "status": "V2_1_PRETRIAL_FROZEN",
+  "source_commit": "e19ab87dca7b6ac2323e86bf1a00c54b6fefcb92",
+  "source_tree_sha256": "3196b6dc70f6337b8b2c12763b9504cfee6a152ec87ee62f753831fd926c1336",
+  "hashes": {
+    "frozen_v2_1_sha256": "2c85d00b582b84793b82f82d4be53cba68ee0255adeade4cf7a46f8185f58a58",
+    "final_config_v2_1_sha256": "7a02fea915b38539b454d132426f5319e43a83dd8e75782acaefe2bb219ac387",
+    "ratification_v2_1_sha256": "6ed8f84f0018fda58f4cd3903e64feabccf10425c1b137ceb7e43401f2f72252",
+    "independent_audit_v2_1_sha256": "7bfd1133b4d8ce6479f220e1b4f2de43e1708352d2945bea1814c66f6197b46f",
+    "input_manifest_sha256": "e8a38b7bf9e25ca2fffc8b3e3789fb40569c35a809b60858150737e56600ade6",
+    "partition_access_policy_sha256": "0e54757834decfe8c59b33ff7aa0d6d57be89bbdc8dd2b76c920467cd4e63a36",
+    "source_policy_sha256": "f3ce36eb2ab98b99e3dcbff7ec7137ad9f8ed0e3fb4748a751cf2ef12fa4a347",
+    "eligibility_sha256": "00b8c95735d53a3a932494fa0ad6d600c0cbebc65f838ec5e8a9bdc6564b863c",
+    "dependency_inventory_sha256": "78fab223a24eb4d59ef92a37d2536a459efa92c0e8ce3f23bdb8373e73f53932",
+    "environment_sha256": "e39b2a57860163fba9b43ff7ad61273b2dc805636fd99faf8d1343148a2d7f24",
+    "schema_bundle_sha256": "c35255fa947f394c2026975848b2403642601d78adecb66165462de57f74da3c",
+    "split_manifest_logical_sha256": "14c0b35a1759d70be08b5f4bb29a25253379f645dad7c30f8b56de75c50c33e5",
+    "trial_authorization_sha256": "83bc68b495e86e17c276423d1f12758991f14c3e531e03135bba8bcb46b2e67e"
+  },
+  "input_manifest_path": "artifacts/g5/v2_1/inputs/0057d85f455adcc59975b53d9cb07f440f81cc962c881850287d46fe4d4221e2/input_manifest.json",
+  "selection_trial_budget_remaining": 1,
+  "selection_trial_reserved": false,
+  "validation_open": false,
+  "test_final_locked": true,
+  "g6_authorized": false
+}

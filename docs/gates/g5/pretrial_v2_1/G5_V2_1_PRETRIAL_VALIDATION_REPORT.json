@@ -1,0 +1,15 @@
+{
+  "schema_version": "g5.v2_1.pretrial_validation_report.v1",
+  "protocol_version": "2.1",
+  "verdict": "PASS",
+  "date": "2026-07-16",
+  "full_suite": {"tests": 529, "result": "OK", "skipped": 4},
+  "validator_repo": "PASS",
+  "verify_frozen": "OK",
+  "hash_verification": "all pretrial pins reproduced from disk (frozen, config, ratification, final audit, input manifest, partition policy, source policy, eligibility, dependencies, environment, schema bundle, split, authorization)",
+  "partition_verification": "sealed bundle 0057d85f contains only warmup/development; validation/test physically absent and locked",
+  "zero_results_verification": "artifacts/g5/v2_1/results absent; no economic output exists",
+  "n1_verification": "selection_trial_budget_remaining=1; reserved=false; executed=false; runtime control absent at validation time",
+  "control_plane_extension": "guards EXECUTION_CONTROL_PLANE_EXACT extended with the certification meta-files (bibliografia/validate_research.py, tests/test_g5_preflight_gates.py, tests/test_g5e_evidence.py, tests/test_g5_v2_candidate.py, g5eval/v2_1/guards.py) under the USER act of 2026-07-16; none is economic or executable trial surface",
+  "notes": "full suite executed after the authorized integration merge advanced main to d2af25e; the only failure fixed was the stale main pin in tests/test_g5_v2_candidate.py"
+}
