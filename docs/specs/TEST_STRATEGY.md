@@ -111,3 +111,17 @@ conteo no consume multiplicidad ni N=1.
 ## Referencias
 
 La matriz cubre los IDs normativos de [`SYSTEM_ARCHITECTURE.md`](SYSTEM_ARCHITECTURE.md), [`DATA_CONTRACT.md`](DATA_CONTRACT.md), [`BACKTEST_CONTRACT.md`](BACKTEST_CONTRACT.md), [`COST_AND_FUNDING_MODEL.md`](COST_AND_FUNDING_MODEL.md), [`RISK_POLICY.md`](RISK_POLICY.md) y [`../theory/RESEARCH_METHODS.md`](../theory/RESEARCH_METHODS.md).
+
+## Pruebas sintéticas G6 (motor congelado v1.1)
+
+47 pruebas en `tests/test_g6_*.py` verifican con fixtures sintéticos y sin
+datos ni economía reales: umbral de evaluabilidad (11→NON_EVALUABLE,
+12→satisfecho), gaps sin puente, marks tardíos no retroactivos, rechazo de
+proxies/backfills de mark, mapa cerrado de clasificación (FAIL/INCONCLUSIVE/
+NON_EVALUABLE bloquean test y G7; PASS nunca abre G7 automáticamente),
+presupuestos independientes atómicos con doble reserva rechazada y raíz real
+fail-closed, test inaccesible sin attestation D-39 completa, máquina de
+estados con edges únicos/appends transaccionales, bundles content-addressed
+con inventario exacto y hashes deterministas, y pines de costos idénticos a
+v2.1. La trazabilidad vive en `../gates/g6/G6_REQUIREMENT_TEST_MAP.json`; el
+conteo no consume presupuestos G6 ni reutiliza el N=1 de G5.

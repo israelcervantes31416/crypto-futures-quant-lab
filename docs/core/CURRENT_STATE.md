@@ -147,8 +147,13 @@ independiente de v1.1 dio **PASS — 0 BLOCKER, 0 MATERIAL**
 ([`../audits/G6_V1_1_INDEPENDENT_AUDIT.md`](../audits/G6_V1_1_INDEPENDENT_AUDIT.md)):
 G6A-M01 resuelto, contrato alineado con D-40 y listo para implementación.
 Presupuestos validation=1 y test_opening=1 SIN reservar.
-`g6_authorized=false`; motor G6 NO implementado; la implementación requiere
-mandato humano nuevo.
+El motor G6 está implementado en `g6eval/` conforme al contrato v1.1 y
+verificado SOLO sintéticamente (47 pruebas; estado
+**`G6_IMPLEMENTED_SYNTHETICALLY_VERIFIED_PENDING_INDEPENDENT_AUDIT_NOT_AUTHORIZED`**,
+mapa en
+[`../gates/g6/G6_IMPLEMENTATION.md`](../gates/g6/G6_IMPLEMENTATION.md)).
+`g6_authorized=false`; cero datos reales, cero economía; procede la
+auditoría independiente read-only de la implementación.
 
 Mantenimiento post-cierre 2026-07-16 completado: `guards.git_output` conserva
 las columnas porcelain (solo remueve CR/LF finales, con pruebas focales) y el
