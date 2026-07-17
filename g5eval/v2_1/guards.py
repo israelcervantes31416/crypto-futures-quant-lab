@@ -48,9 +48,16 @@ EXECUTION_CONTROL_PLANE_PREFIXES = ("docs/gates/g5/pretrial_v2_1/",)
 
 
 def git_output(root: Path, *args: str) -> str:
+    """Salida git con columnas porcelain intactas.
+
+    Solo remueve terminadores CR/LF al final del stream: un strip() completo
+    destruiria el espacio inicial significativo de lineas como ' M <ruta>'.
+    check=True propaga codigo de salida distinto de cero como
+    CalledProcessError con stderr capturado.
+    """
     result = subprocess.run(["git", *args], cwd=root, check=True,
                             capture_output=True, text=True, encoding="utf-8")
-    return result.stdout.strip()
+    return result.stdout.rstrip("\r\n")
 
 
 def commit_tree_hash(root: Path, commit: str) -> str:

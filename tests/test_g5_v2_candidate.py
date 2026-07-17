@@ -357,14 +357,42 @@ class GitIntegrityTests(unittest.TestCase):
         self.assertEqual(self.rev("origin/research/g5-point-in-time-evidence"),
                          "f3954d44857eb376a325885f28567b9d8ce63f34")
 
-    def test_main_intact(self):
-        # main avanzó a d2af25e mediante el merge commit autorizado del PR de
-        # integración #10 (acto USER 2026-07-16); 2c4fb9d es su primer padre.
-        expected = "d2af25ebb83eee744fa94de73223607591fdc416"
-        self.assertEqual(self.rev("main"), expected)
-        self.assertEqual(self.rev("origin/main"), expected)
-        self.assertEqual(self.rev("origin/main^"),
-                         "2c4fb9d580340d5de4e7fd8b8a95c1d59ef9e05c")
+    G5_CLOSURE_MERGE = "a37d4b7310d09b6e1348c0cb8a8528f47f985786"
+
+    def _is_ancestor(self, ancestor, descendant):
+        return subprocess.run(
+            ["git", "merge-base", "--is-ancestor", ancestor, descendant],
+            cwd=ROOT).returncode == 0
+
+    def test_main_preserves_g5_closure(self):
+        """Invariante estable: no fija un SHA de punta de main.
+
+        Commits de mantenimiento legitimos pueden avanzar main; lo que nunca
+        puede perderse es el linaje del merge de cierre G5, los frozen
+        protegidos, el cierre del gate y el consumo de N=1.
+        """
+        for ref in ("main", "origin/main", "HEAD"):
+            self.assertTrue(self._is_ancestor(self.G5_CLOSURE_MERGE, ref),
+                            f"cierre G5 no es ancestro de {ref}")
+        protected = {
+            "docs/gates/g2/frozen/G2_PREREGISTRATION_v1.0.md":
+                "4164934b91fa0bd42ba8b1d7698cdd34b6f746b4c1aaece6e52c4ad6e5c1db3b",
+            "docs/gates/g2/frozen/G2_PREREGISTRATION_v2.0.md":
+                "2ce3b43a942cd9b467daf4c3351579068ec3a487f061dfe510de0a880de8b73c",
+            "configs/g4/g4_simulation_profile_v1.json":
+                "05b9112f26e4ad075dca4433466a26f15b8af78b31fb91b8458e409341c73a20",
+        }
+        for rel, expected in protected.items():
+            observed = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+            self.assertEqual(observed, expected, rel)
+        status = json.loads((ROOT / "docs/gates/g5/G5_STATUS.json")
+                            .read_text(encoding="utf-8"))
+        self.assertTrue(status["g5_closed"])
+        self.assertTrue(status["selection_trial_reserved"])
+        self.assertTrue(status["selection_trial_executed"])
+        self.assertEqual(status["selection_trial_budget_remaining"], 0)
+        self.assertFalse(status["g6_authorized"])
+        self.assertIsNone(status["next_allowed_gate"])
 
 
 class SchemaAndDeterminismTests(unittest.TestCase):
