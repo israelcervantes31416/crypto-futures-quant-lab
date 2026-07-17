@@ -16,7 +16,7 @@ from g5eval.v2_1.engine import PortfolioEngine
 from g5eval.v2_1.data_access import verify_input_bundle
 from g5eval.errors import GateBlockedG5
 from g5eval.v2_1.guards import (assert_execution_delta_permitted,
-                               commit_tree_hash,
+                               commit_tree_hash, git_output,
                                _new_readiness_access_recorder)
 
 from tests.v21_fixtures import synthetic_bars, synthetic_funding
@@ -239,6 +239,61 @@ class SourceCommitHashTests(unittest.TestCase):
             second = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root,
                                              text=True).strip()
             self.assertNotEqual(first_hash, commit_tree_hash(root, second))
+
+    @staticmethod
+    def _init_repo(root: Path) -> None:
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+        subprocess.run(["git", "config", "user.email", "test@example.invalid"],
+                       cwd=root, check=True)
+        subprocess.run(["git", "config", "user.name", "Test"], cwd=root,
+                       check=True)
+        subprocess.run(["git", "config", "core.autocrlf", "false"], cwd=root,
+                       check=True)
+
+    def test_git_output_preserves_porcelain_columns(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._init_repo(root)
+            (root / "a.txt").write_text("uno\n", encoding="utf-8")
+            subprocess.run(["git", "add", "a.txt"], cwd=root, check=True)
+            subprocess.run(["git", "commit", "-qm", "base"], cwd=root, check=True)
+            # salida vacia: arbol limpio
+            self.assertEqual(git_output(root, "status", "--porcelain"), "")
+            # espacio inicial significativo (' M') tras modificar sin stagear
+            (root / "a.txt").write_text("dos\n", encoding="utf-8")
+            self.assertEqual(git_output(root, "status", "--porcelain"),
+                             " M a.txt")
+            # untracked '??' junto al ' M' previo, sin mutilar columnas
+            (root / "b.txt").write_text("nuevo\n", encoding="utf-8")
+            lines = git_output(root, "status", "--porcelain").splitlines()
+            self.assertEqual(sorted(lines), [" M a.txt", "?? b.txt"])
+            self.assertTrue(all(line[3:] in {"a.txt", "b.txt"}
+                                for line in lines))
+            # rename staged conserva su estado 'R ' y la flecha completa
+            subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+            subprocess.run(["git", "commit", "-qm", "second"], cwd=root,
+                           check=True)
+            subprocess.run(["git", "mv", "a.txt", "c.txt"], cwd=root, check=True)
+            self.assertEqual(git_output(root, "status", "--porcelain"),
+                             "R  a.txt -> c.txt")
+
+    def test_git_output_line_endings_and_errors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._init_repo(root)
+            (root / "a.txt").write_text("uno\n", encoding="utf-8")
+            subprocess.run(["git", "add", "a.txt"], cwd=root, check=True)
+            subprocess.run(["git", "commit", "-qm", "base"], cwd=root, check=True)
+            head = git_output(root, "rev-parse", "HEAD")
+            # solo se remueven terminadores CR/LF finales (LF o CRLF)
+            self.assertRegex(head, r"^[0-9a-f]{40}$")
+            self.assertFalse(head.endswith(("\n", "\r")))
+            self.assertNotIn("\r", git_output(root, "log", "--format=%H"))
+            # codigo de salida distinto de cero: CalledProcessError con stderr
+            with self.assertRaises(subprocess.CalledProcessError) as ctx:
+                git_output(root, "rev-parse", "--verify", "no-existe")
+            self.assertNotEqual(ctx.exception.returncode, 0)
+            self.assertTrue(ctx.exception.stderr)
 
     def test_only_pretrial_control_plane_may_change_after_source_commit(self):
         with tempfile.TemporaryDirectory() as tmp:

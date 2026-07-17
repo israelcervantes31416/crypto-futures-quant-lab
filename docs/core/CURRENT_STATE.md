@@ -131,3 +131,9 @@ No hay siguiente gate autorizado (`next_allowed_gate=null`). G5 está CERRADO
 con resultado INCONCLUSIVE válido y N=1 consumido; no existe rerun. G6,
 validation, test final, testnet, live y dinero real permanecen bloqueados y
 requieren un mandato humano nuevo.
+
+Mantenimiento post-cierre 2026-07-16 completado: `guards.git_output` conserva
+las columnas porcelain (solo remueve CR/LF finales, con pruebas focales) y el
+test de integridad de main dejó de fijar un SHA de punta — ahora exige que el
+merge de cierre `a37d4b7…` sea ancestro de main/HEAD, frozen v1/v2.0/G4
+intactos, G5 cerrado, N=1 consumido y G6 bloqueado. Sin cambios científicos.
