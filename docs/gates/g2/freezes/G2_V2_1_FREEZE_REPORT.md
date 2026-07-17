@@ -1,4 +1,4 @@
-# Refreeze técnico G2 v2.1 tras auditoría round 3
+# Refreeze técnico G2 v2.1 tras auditoría round 4
 
 **Estado:** HUMAN_AUTHORIZED_TECHNICAL_FREEZE_RECORD
 **Autoridad:** USER + D-35
@@ -9,29 +9,30 @@
 
 | Artefacto | SHA-256 |
 |---|---|
-| candidato v2.1 | `c51c38778ff3841dff1fccd1229f7b19a20d28ceb4e116e662081a820f05f4ea` |
-| config candidata | `15c8495f472e23a838febe357a8f71fbe240f38276c1fb0f140950ac1d9c2b17` |
+| candidato v2.1 | `9d046937cf486d185cab3a3deada1d209e3717e9e34657b938cbb3bcfb7b707b` |
+| config candidata | `f9e557d7414ffe0572fdcc444b88eb0e7c5692fe8ffecf3619f3f7ac83aa56f6` |
 | ratificación JSON | `6ed8f84f0018fda58f4cd3903e64feabccf10425c1b137ceb7e43401f2f72252` |
-| frozen v2.1 | `965849ebf7880becb4e2c50378f712adac6a6558ef7277820a9451f8352425b9` |
-| config final v2.1 | `3b3f0e418a3e67fb12604f60e500d847c6b415000c0c47784efc81b1c735f16e` |
+| frozen v2.1 | `2c85d00b582b84793b82f82d4be53cba68ee0255adeade4cf7a46f8185f58a58` |
+| config final v2.1 | `7a02fea915b38539b454d132426f5319e43a83dd8e75782acaefe2bb219ac387` |
 | dependencies.lock | `78fab223a24eb4d59ef92a37d2536a459efa92c0e8ce3f23bdb8373e73f53932` |
 | environment | `e39b2a57860163fba9b43ff7ad61273b2dc805636fd99faf8d1343148a2d7f24` |
-| schema bundle lógico | `39d04ab99b735c8a5a0885b05b3543b28166b6baf23fe97526d07771de66b97f` |
-| requirement test map | `5562008a0d5f95478d23ac5fc0d23ce542ba69a7bf8207777b635f4c24eab746` |
+| schema bundle lógico | `c35255fa947f394c2026975848b2403642601d78adecb66165462de57f74da3c` |
+| requirement test map | `f085149d0aa56f9810b634ae2e24f78c295ddcc0f90f219bf49fe4665541a13c` |
 | input manifest byte | `e8a38b7bf9e25ca2fffc8b3e3789fb40569c35a809b60858150737e56600ade6` |
 | source policy byte | `f3ce36eb2ab98b99e3dcbff7ec7137ad9f8ed0e3fb4748a751cf2ef12fa4a347` |
 | policy efectivo + eligibility | `0e54757834decfe8c59b33ff7aa0d6d57be89bbdc8dd2b76c920467cd4e63a36` |
 
 Implementación sellada: commit
-`433cf7d27674ffd02aede76e3ef0797d47a300ad`, tree lógico recursivo
-`e6a37bd30ccb28dd4ea4fdc66368d08b956269cb2248928877c386fb634d2e0d`.
+`9a7bd90cb0159ea0da64db7583a27ef44ee8dacb`, git tree
+`8fff40e2eddb74a85ca1525f0e621f061cbaec66` y tree lógico recursivo
+`fac5412bd6be2fe206f3045e9d5b44bd3dc30ab203519848e5b2915656f576be`.
 
-Las rondas 1–3 FAIL quedan preservadas en `docs/audits/`; ningún hash preliminar fue
+Las rondas 1–4 FAIL quedan preservadas en `docs/audits/`; ningún hash preliminar fue
 usado para pretrial o trial.
 
-Las correcciones de ronda 3 pasaron 525 pruebas, incluido source recursivo,
-schema LF/CRLF, manifest real, post-rename, D-26 no-identidad, mark tardío,
-gaps segmentados y liquidación con preview. La cuarta auditoría independiente
+Las correcciones de ronda 4 pasaron 529 pruebas, incluido inventario exacto de
+8 artefactos/42 réplicas, reclasificación D-27, cleanup de claim, seed D-26
+literal y router de auditorías 1–4. La quinta auditoría independiente
 sigue pendiente.
 
 Protegidos revalidados: v1 `416493…`, v2.0 `2ce3b4…`, config v2.0
