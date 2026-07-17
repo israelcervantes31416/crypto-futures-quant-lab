@@ -1,4 +1,4 @@
-# G5 — v2.1 refrozen pendiente de cuarta auditoría independiente
+# G5 — v2.1 corregida tras ronda 4, pendiente de refreeze
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** superficie documental del gate G5 (índice, reproducción y estado)
@@ -10,16 +10,17 @@
 ## Estado vinculante
 
 [`G5_STATUS.json`](G5_STATUS.json):
-**`G5_V2_1_REFROZEN_PENDING_FOURTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED`**. V1 quedó
+**`G5_V2_1_CORRECTED_AFTER_ROUND4_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED`**. V1 quedó
 `G5_V1_CLOSED_AS_NOT_EXECUTABLE_N1_UNCONSUMED`: 0/45 bloques evaluables, sin
 reserva/ejecución, resultado o clasificación. V2 conserva la estrategia y
 usa research continuous, fee 0.0005 y shortfall ratificado 3/6/12 bps. V2.0
 está frozen, pero la auditoría independiente terminó FAIL por 8 BLOCKER y 4
 MATERIAL. D-35/v2.1 corrigen esos hallazgos en rutas nuevas y ya tienen
-implementación/oráculos sintéticos. Las rondas v2.1 1 y 2 rechazaron freezes
-preliminares antes de N=1. La ronda 3 rechazó el refreeze por sellado de source,
-result manifest/publicación, D-26/D-27, mark y trazabilidad. Las correcciones
-están implementadas, probadas y refrozen; falta una cuarta auditoría fresh. No hubo
+  implementación/oráculos sintéticos. Las rondas v2.1 1–4 rechazaron freezes
+  antes de N=1. La ronda 4 rechazó el refreeze por aceptación semántica del
+  resultado, cleanup del claim, seed efectiva D-26 y router canónico. Las
+  correcciones están implementadas; faltan source commit, refreeze y quinta
+  auditoría fresh. No hubo
 integración, reserva ni ejecución. **N=1 permanece intacto.**
 
 ## Índice de la superficie G5
@@ -42,6 +43,8 @@ integración, reserva ni ejecución. **N=1 permanece intacto.**
 | [`../../audits/G2_V2_FREEZE_VALIDATION_REPORT.md`](../../audits/G2_V2_FREEZE_VALIDATION_REPORT.md) | validación interna post-freeze; no independiente |
 | [`../../audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md`](../../audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md) | dictamen independiente FAIL; N=1 intacto |
 | [`../../audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND2.md`](../../audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND2.md) | segundo dictamen v2.1 FAIL; corrección sin N=1 |
+| [`../../audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND3.md`](../../audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND3.md) | tercer dictamen v2.1 FAIL; corrección sin N=1 |
+| [`../../audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND4.md`](../../audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND4.md) | cuarto dictamen v2.1 FAIL; corrección sin N=1 |
 | [`../g2/candidates/v2.1/G2_PREREGISTRATION_v2.1.md`](../g2/candidates/v2.1/G2_PREREGISTRATION_v2.1.md) | fuente candidata del protocolo v2.1 ratificado |
 | [`../g2/ratifications/G2_V2_1_RATIFICATION.md`](../g2/ratifications/G2_V2_1_RATIFICATION.md) | autoridad USER D-35 y workflow condicionado |
 | [`../g2/frozen/G2_PREREGISTRATION_v2.1.md`](../g2/frozen/G2_PREREGISTRATION_v2.1.md) | protocolo v2.1 frozen y SHA-256 externo |

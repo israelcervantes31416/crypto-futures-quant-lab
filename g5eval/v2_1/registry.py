@@ -7,12 +7,15 @@ import re
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
+from g5eval.classification import ClassificationInput, classify
 from g5eval.errors import ProtocolViolation
 
+from . import protocol
 from .canonical import (atomic_write, canonical_bytes, fsync_directory,
-                        logical_hash, sha256_file)
+                        logical_hash, normalize, sha256_file)
 from .guards import TrialReadinessVerifier
 
 
@@ -89,6 +92,191 @@ class V21TrialRegistry:
         from .state_machine import V21StateMachine
         return V21StateMachine(self.path).load_document()
 
+    @staticmethod
+    def _decimal_or_none(value: object, field: str) -> Decimal | None:
+        if value is None:
+            return None
+        if not isinstance(value, str):
+            raise ProtocolViolation(f"result decimal field is not canonical: {field}")
+        try:
+            rendered = Decimal(value)
+        except InvalidOperation as exc:
+            raise ProtocolViolation(f"invalid result decimal: {field}") from exc
+        if not rendered.is_finite():
+            raise ProtocolViolation(f"non-finite result decimal: {field}")
+        return rendered
+
+    def _verify_access_log(self, artifact: object, record: TrialRecord) -> None:
+        if not isinstance(artifact, dict) or set(artifact) != {
+                "policy_sha256", "persistent_path", "persistent_sha256",
+                "chain_hash", "records", "forbidden_access_count"}:
+            raise ProtocolViolation("partition access result fields mismatch")
+        expected_rel = ("artifacts/g5/v2_1/access/"
+                        f"{record.trial_id}.attempt-{record.attempt}.jsonl")
+        if (artifact["policy_sha256"] != record.partition_policy_sha256 or
+                artifact["persistent_path"] != expected_rel or
+                artifact["forbidden_access_count"] != 0 or
+                not isinstance(artifact["records"], list) or
+                not artifact["records"]):
+            raise ProtocolViolation("partition access result identity mismatch")
+        path = self.root / expected_rel
+        if (not path.is_file() or
+                sha256_file(path) != artifact["persistent_sha256"]):
+            raise ProtocolViolation("persistent partition access log mismatch")
+        lines = path.read_bytes().splitlines(keepends=True)
+        if len(lines) != len(artifact["records"]):
+            raise ProtocolViolation("partition access log length mismatch")
+        previous: str | None = None
+        for sequence, (line, item) in enumerate(zip(lines, artifact["records"])):
+            if (not isinstance(item, dict) or set(item) != {
+                    "sequence", "operation", "relative_path", "decision",
+                    "reason", "previous_hash", "record_hash"} or
+                    canonical_bytes(item) != line or
+                    item["sequence"] != sequence or
+                    item["previous_hash"] != previous or
+                    item["decision"] != "ALLOW"):
+                raise ProtocolViolation("partition access log record mismatch")
+            body = {key: item[key] for key in (
+                "sequence", "operation", "relative_path", "decision", "reason",
+                "previous_hash")}
+            if logical_hash(body) != item["record_hash"]:
+                raise ProtocolViolation("partition access log chain mismatch")
+            previous = item["record_hash"]
+        if artifact["records"] != [json.loads(line) for line in lines]:
+            raise ProtocolViolation("embedded partition access log differs from disk")
+        if artifact["chain_hash"] != previous:
+            raise ProtocolViolation("partition access terminal hash mismatch")
+
+    def _verify_completed_result(self, record: TrialRecord,
+                                 prior: TrialRecord) -> None:
+        from .result_writer import ResultWriter
+        result_path = self.root / "artifacts/g5/v2_1/results" / record.trial_id
+        manifest = ResultWriter.verify(result_path)
+        if (sha256_file(result_path / "manifest.json") !=
+                record.result_manifest_sha256 or
+                manifest.get("trial_id") != record.trial_id):
+            raise ProtocolViolation("completed trial result manifest artifact mismatch")
+        descriptors = {item["name"]: item for item in manifest["artifacts"]}
+        if (len(descriptors) != len(manifest["artifacts"]) or
+                set(descriptors) != set(protocol.RESULT_ARTIFACTS) or
+                len(manifest["artifacts"]) != len(protocol.RESULT_ARTIFACTS)):
+            raise ProtocolViolation("completed trial result inventory mismatch")
+        artifacts = {
+            name: json.loads((result_path / item["path"]).read_text("ascii"))
+            for name, item in descriptors.items()
+        }
+
+        expected_run_manifest = {
+            "schema_version": "g5.v2_1.run_manifest.v1",
+            "trial_id": record.trial_id,
+            "protocol_version": "2.1",
+            "start_status": prior.status,
+            "registry_started_at_utc": prior.timestamp_utc,
+            "input_id": protocol.SEALED_INPUT_ID,
+            "input_manifest_sha256": record.input_manifest_sha256,
+            "partitions": ["warmup", "development"],
+            "locked_partitions": ["validation", "test"],
+            "scenarios": list(protocol.SCENARIOS),
+            "variants": list(protocol.VARIANTS),
+            "intervals": list(protocol.INTERVALS),
+            "fee_one_way": normalize(protocol.FEE),
+            "shortfall_one_way": normalize(protocol.SHORTFALL),
+            "funding_series_policy": "same_G3_series_all_scenarios",
+            "exit_status": "COMPLETED",
+            "error": None,
+        }
+        if artifacts["run_manifest"] != expected_run_manifest:
+            raise ProtocolViolation("completed trial run manifest mismatch")
+
+        expected_keys = set(protocol.REPLICA_KEYS)
+        summaries = artifacts["replica_summary"]
+        output_names = ("decisions", "fills", "funding", "equity")
+        if (not isinstance(summaries, dict) or set(summaries) != expected_keys or
+                any(not isinstance(artifacts[name], dict) or
+                    set(artifacts[name]) != expected_keys for name in output_names)):
+            raise ProtocolViolation("completed trial does not contain 42 exact replicas")
+        summary_fields = {
+            "variant", "scenario", "interval", "decision_count", "fill_count",
+            "funding_event_count", "equity_snapshot_count", "return_count",
+            "return_timestamps", "invalid_intervals", "non_evaluable_reasons",
+            "invalidity_flags", "complete_30d_blocks", "lower95", "upper95",
+            "observed_mean_30d", "final_equity", "realized_pnl",
+            "unrealized_pnl", "fees", "funding", "gross_multiple",
+            "ledger_hash", "event_order_hash",
+        }
+        for key in protocol.REPLICA_KEYS:
+            summary = summaries[key]
+            if not isinstance(summary, dict) or set(summary) != summary_fields:
+                raise ProtocolViolation(f"replica summary fields mismatch: {key}")
+            variant, scenario, interval = key.split("__")
+            if (summary["variant"], summary["scenario"], summary["interval"]) != (
+                    variant, scenario, interval):
+                raise ProtocolViolation(f"replica summary identity mismatch: {key}")
+            if any(not isinstance(artifacts[name][key], list)
+                   for name in output_names):
+                raise ProtocolViolation(f"replica output type mismatch: {key}")
+            expected_counts = {
+                "decision_count": len(artifacts["decisions"][key]),
+                "fill_count": len(artifacts["fills"][key]),
+                "funding_event_count": len(artifacts["funding"][key]),
+                "equity_snapshot_count": len(artifacts["equity"][key]),
+            }
+            if (any(summary[field] != value
+                        for field, value in expected_counts.items()) or
+                    not isinstance(summary["return_count"], int) or
+                    summary["return_count"] < 0 or
+                    not isinstance(summary["return_timestamps"], list) or
+                    len(summary["return_timestamps"]) != summary["return_count"] or
+                    not isinstance(summary["invalid_intervals"], int) or
+                    summary["invalid_intervals"] < 0 or
+                    not isinstance(summary["non_evaluable_reasons"], dict) or
+                    not isinstance(summary["invalidity_flags"], list) or
+                    not isinstance(summary["complete_30d_blocks"], int) or
+                    summary["complete_30d_blocks"] < 0 or
+                    not isinstance(summary["ledger_hash"], str) or
+                    not isinstance(summary["event_order_hash"], str) or
+                    re.fullmatch(r"[0-9a-f]{64}", summary["ledger_hash"]) is None or
+                    re.fullmatch(r"[0-9a-f]{64}", summary["event_order_hash"]) is None):
+                raise ProtocolViolation(f"replica output/count mismatch: {key}")
+
+        base = summaries["strategy__base__4h"]
+        adverse = summaries["strategy__adverse__4h"]
+        if (not isinstance(base["invalidity_flags"], list) or
+                not all(isinstance(item, str) for item in base["invalidity_flags"])):
+            raise ProtocolViolation("base invalidity flags are malformed")
+        complete_blocks = base["complete_30d_blocks"]
+        classification = classify(ClassificationInput(
+            lower95_base=self._decimal_or_none(base["lower95"], "lower95"),
+            upper95_base=self._decimal_or_none(base["upper95"], "upper95"),
+            observed_mean_base=self._decimal_or_none(
+                base["observed_mean_30d"], "observed_mean_30d"),
+            mean_delta_k=protocol.BAND if complete_blocks else None,
+            adverse_mean=self._decimal_or_none(
+                adverse["observed_mean_30d"], "adverse observed_mean_30d"),
+            evaluable_blocks=complete_blocks,
+            fee_backfill_turnover_fraction=Decimal(0),
+            invalidity_flags=tuple(base["invalidity_flags"])))
+        expected_classification = normalize({
+            "experiment_valid": classification.experiment_valid,
+            "classification": classification.classification,
+            "reasons": classification.reasons,
+            "objective_authority": "D-27_ONLY",
+            "complete_blocks": complete_blocks,
+            "lower95_base": base["lower95"],
+            "upper95_base": base["upper95"],
+            "observed_mean_base": base["observed_mean_30d"],
+            "mean_delta_k": protocol.BAND if complete_blocks else None,
+            "adverse_mean": adverse["observed_mean_30d"],
+            "non_evaluable_intervals": base["invalid_intervals"],
+            "non_evaluable_reasons": base["non_evaluable_reasons"],
+            "invalidity_flags": base["invalidity_flags"],
+        })
+        if (expected_classification["experiment_valid"] is not True or
+                artifacts["classification"] != expected_classification or
+                expected_classification["classification"] != record.classification):
+            raise ProtocolViolation("registry classification was not independently reproduced")
+        self._verify_access_log(artifacts["partition_access_log"], record)
+
     def verify_document(self, document: dict, *, verify_artifacts: bool = True
                         ) -> tuple[TrialRecord, ...]:
         from .state_machine import V21StateMachine
@@ -148,25 +336,7 @@ class V21TrialRegistry:
             elif record.failure_kind is not None or record.retryable:
                 raise ProtocolViolation("non-failure record carries retry classification")
             if record.status == "COMPLETED" and verify_artifacts:
-                from .result_writer import ResultWriter
-                result_path = (self.root / "artifacts/g5/v2_1/results" /
-                               record.trial_id)
-                manifest = ResultWriter.verify(result_path)
-                if (sha256_file(result_path / "manifest.json") !=
-                        record.result_manifest_sha256 or
-                        manifest.get("trial_id") != record.trial_id):
-                    raise ProtocolViolation(
-                        "completed trial result manifest artifact mismatch")
-                descriptors = [item for item in manifest["artifacts"]
-                               if item["name"] == "classification"]
-                if len(descriptors) != 1:
-                    raise ProtocolViolation(
-                        "completed trial classification artifact missing")
-                classification = json.loads((
-                    result_path / descriptors[0]["path"]).read_text("ascii"))
-                if classification.get("classification") != record.classification:
-                    raise ProtocolViolation(
-                        "registry classification differs from result artifact")
+                self._verify_completed_result(record, records[-1])
             records.append(record)
             previous = record.record_hash
         return tuple(records)

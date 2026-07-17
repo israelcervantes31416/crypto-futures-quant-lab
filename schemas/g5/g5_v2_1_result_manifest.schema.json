@@ -9,7 +9,18 @@
     "trial_id": {"pattern": "^g5-v2\\.1-[0-9A-Za-z.-]+$"},
     "artifacts": {
       "type": "array",
-      "minItems": 1,
+      "minItems": 8,
+      "maxItems": 8,
+      "allOf": [
+        {"contains": {"type": "object", "required": ["name"], "properties": {"name": {"const": "run_manifest"}}}},
+        {"contains": {"type": "object", "required": ["name"], "properties": {"name": {"const": "classification"}}}},
+        {"contains": {"type": "object", "required": ["name"], "properties": {"name": {"const": "replica_summary"}}}},
+        {"contains": {"type": "object", "required": ["name"], "properties": {"name": {"const": "decisions"}}}},
+        {"contains": {"type": "object", "required": ["name"], "properties": {"name": {"const": "fills"}}}},
+        {"contains": {"type": "object", "required": ["name"], "properties": {"name": {"const": "funding"}}}},
+        {"contains": {"type": "object", "required": ["name"], "properties": {"name": {"const": "equity"}}}},
+        {"contains": {"type": "object", "required": ["name"], "properties": {"name": {"const": "partition_access_log"}}}}
+      ],
       "items": {
         "type": "object",
         "additionalProperties": false,

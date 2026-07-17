@@ -15,7 +15,7 @@ reemplaza sus referencias de motor, funding y escenarios para v2.1.
 | `r90` 90d, `sigma30`, LONG/SHORT/FLAT, inverse-vol y banda 0.0022 | `g5eval/direction.py`, `volatility.py`, `weights.py`; `g5eval/v2_1/engine.py` | oráculos de dirección/volatilidad y `FrozenSemanticsTests` |
 | D-25 listing/delisting, endpoints exactos, ≥99 %, mediana diaria estrictamente rezagada y cap nocional `0.0001×` | `PartitionAccessPolicy`; `PortfolioEngine._eligibility/_decision` | `PointInTimeEligibilityOracles` |
 | D-26 seis controles, no seleccionables | `protocol.VARIANTS`; mismo `PortfolioEngine` | reporte de 42 réplicas |
-| Control negativo = permutación circular no-identidad de pesos target en ≥2 bloques completos 30d; seed sellada; un bloque/tail fuera | `SelectionTrialRunner._negative_control_weights`; `control_weights` | permutación no cero y single-block no-evaluable |
+| Control negativo = permutación circular no-identidad de pesos target en ≥2 bloques completos 30d; SHA-256 directo de seed sellada sin wrapper/sufijo; un bloque/tail fuera | `SelectionTrialRunner._negative_control_weights`; `control_weights` | oráculo independiente multi-bloque, permutación no cero y single-block no-evaluable |
 | Precio de señal/decision/reference/fill/mark separados; no same-close, proxy close ni regresión por mark antiguo tardío | `Bar`, `_events`, `_fill_pending`, `PortfolioLedger.execute` | causal prefix, future price/volume mutation, late mark y mark ausente |
 | Único bundle físico `0057d85…`; camino ejecutable sin materializador G3 | `load_sealed_input_bundle`; constants/pins | bundle real, sentinels y ausencia de `_stream_prefix` |
 | Allowlist exacta, no traversal/reparse/TOCTOU, identidades de intervalo | `_assert_chain_regular`, `_read_regular_bytes`, `validate_records` | corruption/symlink/locked path |
@@ -29,8 +29,8 @@ reemplaza sus referencias de motor, funding y escenarios para v2.1.
 | Un solo trial con 7×3×2=42 réplicas | `SelectionTrialRunner` sin overrides/preview | end-to-end synthetic exact-once |
 | State machine y registry comparten un `control.json` atómico | `V21StateMachine`, `V21TrialRegistry` | CAS, corrupción y transición simultánea |
 | N=1 1→0 antes del primer input económico | `V21TrialRegistry.reserve` con readiness doble bajo lock | READY no inyectable, segunda reserva falla |
-| Retry solo por `TechnicalFailure` del result store tras input verificado y sin output visible | `ResultWriter`, `SelectionTrialRunner` | retry policy, post-rename fsync y second retry |
-| Resultados canónicos, content-addressed, no-overwrite y vinculados a manifest real antes de `COMPLETED` | `ResultWriter`, registry/state verification | nonexistent manifest, corruption/no overwrite/extra file |
+| Retry solo por `TechnicalFailure` del result store tras input verificado y sin output visible; claim siempre limpiado | `ResultWriter`, `SelectionTrialRunner` | claim-fsync, retry policy, post-rename fsync y second retry |
+| Resultados canónicos, content-addressed, no-overwrite: 8 artefactos, 42 claves/conteos y reclasificación antes de `COMPLETED` | `ResultWriter`, registry/state semantic verification | manifest mínimo rechazado, end-to-end completo, corruption/no overwrite/extra file |
 | Validation/test/G6/testnet/live/dinero real siempre bloqueados | config, pretrial schemas y `TrialReadinessVerifier` | gate guards y validators |
 
 Cobertura machine-readable: `configs/g5/v2.1/g5_v2_1_requirement_test_map.json`.

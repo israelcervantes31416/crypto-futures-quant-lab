@@ -7,7 +7,7 @@
   "frozen": true,
   "authority": "docs/gates/g2/ratifications/G2_V2_1_RATIFICATION.json; D-35",
   "protected_lineage": {
-    "candidate_config_sha256": "15c8495f472e23a838febe357a8f71fbe240f38276c1fb0f140950ac1d9c2b17",
+    "candidate_config_sha256": "f9e557d7414ffe0572fdcc444b88eb0e7c5692fe8ffecf3619f3f7ac83aa56f6",
     "frozen_v1_sha256": "4164934b91fa0bd42ba8b1d7698cdd34b6f746b4c1aaece6e52c4ad6e5c1db3b",
     "frozen_v2_0_sha256": "2ce3b43a942cd9b467daf4c3351579068ec3a487f061dfe510de0a880de8b73c",
     "v2_0_final_config_sha256": "5f30576faf8515f9277947f30be7a5ae9bfd431968eecc5d2c47a61a41dcd7b1",
@@ -119,6 +119,8 @@
     "variants_in_same_trial": ["strategy", "flat_cash", "permanent_long_btc", "permanent_long_eth", "long_only_portfolio", "no_band_signal", "negative_control"],
     "intervals_in_same_trial": ["4h", "1d"],
     "replica_count": 42,
+    "required_result_artifacts": ["run_manifest", "classification", "replica_summary", "decisions", "fills", "funding", "equity", "partition_access_log"],
+    "classification_recomputed_before_completed": true,
     "atomic_runtime_control_path": "docs/gates/g5/runtime_v2_1/control.json",
     "retryable_exception": "TechnicalFailure from result-store I/O only after sealed inputs verify",
     "preview_or_economic_dry_run": false,

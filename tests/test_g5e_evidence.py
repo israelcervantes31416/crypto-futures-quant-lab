@@ -329,7 +329,9 @@ class CliAndGuardTests(unittest.TestCase):
                             .read_text(encoding="utf-8"))
         self.assertIn(status["status"], {
             "G5_V2_1_CORRECTED_AFTER_ROUND3_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED",
+            "G5_V2_1_CORRECTED_AFTER_ROUND4_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED",
             "G5_V2_1_REFROZEN_PENDING_FOURTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
+            "G5_V2_1_REFROZEN_PENDING_FIFTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
         })
         self.assertFalse(status["selection_trial_reserved"])
         self.assertEqual(status["selection_trial_budget_remaining"], 1)

@@ -60,6 +60,22 @@ VARIANTS = (
     "no_band_signal",
     "negative_control",
 )
+RESULT_ARTIFACTS = (
+    "run_manifest",
+    "classification",
+    "replica_summary",
+    "decisions",
+    "fills",
+    "funding",
+    "equity",
+    "partition_access_log",
+)
+REPLICA_KEYS = tuple(
+    f"{variant}__{scenario}__{interval}"
+    for variant in VARIANTS
+    for scenario in SCENARIOS
+    for interval in INTERVALS
+)
 NEGATIVE_CONTROL_SEED_MATERIAL = (
     "G2-CRYPTO-PERP-MVP|D-26|joint-target-weight-block-permutation|v2.1")
 NEGATIVE_CONTROL_MIN_COMPLETE_BLOCKS = 2
@@ -243,6 +259,10 @@ def verify_semantics(config: dict, *, final: bool, root: Path = ROOT) -> None:
             "gap_policy", ""):
         raise ProtocolViolation("D-27 gap policy changed")
     if (config["trial"].get("replica_count") != 42 or
+            config["trial"].get("required_result_artifacts") !=
+            list(RESULT_ARTIFACTS) or
+            config["trial"].get(
+                "classification_recomputed_before_completed") is not True or
             config["trial"].get("atomic_runtime_control_path") !=
             "docs/gates/g5/runtime_v2_1/control.json" or
             not config["trial"].get("retryable_exception", "").startswith(

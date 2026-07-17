@@ -6,12 +6,11 @@ the first economic input.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path, PurePosixPath
 
 from g5eval.errors import ProtocolViolation
-from g5eval.benchmark import circular_permutation_offset
-
 from . import protocol
 from .canonical import logical_hash, normalize, sha256_file
 from .data_access import (AccessRecorder, PhysicalPartitionLoader,
@@ -84,9 +83,10 @@ class SelectionTrialRunner:
                                      block_length)]
         if len(blocks) < protocol.NEGATIVE_CONTROL_MIN_COMPLETE_BLOCKS:
             return {}
-        offset = 1 + circular_permutation_offset(
-            f"{protocol.NEGATIVE_CONTROL_SEED_MATERIAL}|{interval}",
-            len(blocks) - 1)
+        seed = int.from_bytes(hashlib.sha256(
+            protocol.NEGATIVE_CONTROL_SEED_MATERIAL.encode("ascii")).digest(),
+                              "big")
+        offset = 1 + seed % (len(blocks) - 1)
         shifted = blocks[offset:] + blocks[:offset]
         result: dict[int, dict[str, object]] = {}
         for targets, sources in zip(blocks, shifted):
@@ -195,7 +195,7 @@ class SelectionTrialRunner:
                     "schema_version": "g5.v2_1.run_manifest.v1",
                     "trial_id": running.trial_id,
                     "protocol_version": "2.1",
-                    "start_status": "RUNNING",
+                    "start_status": running.status,
                     "registry_started_at_utc": running.timestamp_utc,
                     "input_id": input_manifest["input_id"],
                     "input_manifest_sha256": input_manifest_hash,

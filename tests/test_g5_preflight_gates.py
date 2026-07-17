@@ -305,7 +305,9 @@ class GateStatusGuardTests(unittest.TestCase):
         self.assertEqual(status["locked_partitions"], ["validation", "test"])
         self.assertIn(status["status"], {
             "G5_V2_1_CORRECTED_AFTER_ROUND3_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED",
+            "G5_V2_1_CORRECTED_AFTER_ROUND4_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED",
             "G5_V2_1_REFROZEN_PENDING_FOURTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
+            "G5_V2_1_REFROZEN_PENDING_FIFTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED",
         })
         self.assertFalse(status["selection_trial_reserved"])
         self.assertFalse(status["selection_trial_executed"])
@@ -328,7 +330,9 @@ class GateStatusGuardTests(unittest.TestCase):
         self.assertTrue(status["v2_1_preliminary_freeze_preserved"])
         self.assertEqual(status["v2_1_independent_audit_completed"], not refrozen)
         self.assertEqual(status["v2_1_independent_audit_verdict"],
-                         None if refrozen else "FAIL_ROUND3")
+                         None if refrozen else (
+                             "FAIL_ROUND4" if "ROUND4" in status["status"]
+                             else "FAIL_ROUND3"))
         self.assertFalse(status["v2_1_independent_audit_passed"])
         self.assertFalse(status["v2_1_selection_trial_reserved"])
         self.assertEqual(status["v2_1_selection_trial_budget_remaining"], 1)

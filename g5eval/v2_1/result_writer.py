@@ -63,9 +63,9 @@ class ResultWriter:
         except FileExistsError as exc:
             raise FileExistsError("result bundle write already claimed") from exc
         os.close(claim_fd)
-        fsync_directory(self.parent)
         stage: Path | None = None
         try:
+            fsync_directory(self.parent)
             if target.exists():
                 raise FileExistsError("result bundle already exists")
             stage = Path(tempfile.mkdtemp(prefix=f".{trial_id}.", dir=self.parent))

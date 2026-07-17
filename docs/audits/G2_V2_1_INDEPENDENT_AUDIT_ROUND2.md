@@ -1,5 +1,17 @@
 # Auditoría independiente G2 v2.1 — ronda 2
 
+**Estado:** ACTIVE_AUDIT_RECORD
+
+**Canónico para:** evidencia FAIL de la segunda ronda independiente v2.1 antes de N=1
+
+**Autoridad:** cuatro contextos fresh/read-only sobre commit exacto
+
+**Última revisión:** 2026-07-16
+
+**Sustituye:** ninguno; el audit final PASS se versionará por separado
+
+**No contiene:** resultados económicos, reserva, autorización de trial ni apertura de G6
+
 **Veredicto:** FAIL
 **Target:** commit `8abf2c70a1d1e6368ba7aa033b31d8d10b961106`; tree lógico `86f9815806f5db33d2c4aa3d9e3a599be5f50dee3bf9786b1d5408fad84d6e87`
 **Frozen:** `e9ee546ebb2474859ed493a82372852e79e95527254bf8fadfbf47d92ede23cc`

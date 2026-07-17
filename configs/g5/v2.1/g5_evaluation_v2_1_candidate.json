@@ -118,6 +118,8 @@
     "variants_in_same_trial": ["strategy", "flat_cash", "permanent_long_btc", "permanent_long_eth", "long_only_portfolio", "no_band_signal", "negative_control"],
     "intervals_in_same_trial": ["4h", "1d"],
     "replica_count": 42,
+    "required_result_artifacts": ["run_manifest", "classification", "replica_summary", "decisions", "fills", "funding", "equity", "partition_access_log"],
+    "classification_recomputed_before_completed": true,
     "atomic_runtime_control_path": "docs/gates/g5/runtime_v2_1/control.json",
     "retryable_exception": "TechnicalFailure from result-store I/O only after sealed inputs verify",
     "preview_or_economic_dry_run": false,

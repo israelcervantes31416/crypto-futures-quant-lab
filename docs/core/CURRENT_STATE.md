@@ -15,7 +15,7 @@
 - G3: **`G3_CLOSED_G4_BLOCKED`**. Cerrado tras auditoría final independiente y acto humano condicionado; evidencia en [`../gates/g3/closures/G3_CLOSURE_2026-07-15.md`](../gates/g3/closures/G3_CLOSURE_2026-07-15.md).
 - G4: **`G4_CLOSED_G5_BLOCKED`**. Cerrado tras implementación causal sintética, tres suites, auditoría adversarial y registro USER condicionado; sin evaluación de mercado.
 - G5: **BLOQUEADO para trial/G6** —
-  **`G5_V2_1_REFROZEN_PENDING_FOURTH_INDEPENDENT_AUDIT_N1_INTACT_G6_BLOCKED`**. V1 fue
+  **`G5_V2_1_CORRECTED_AFTER_ROUND4_PENDING_REFREEZE_AND_REAUDIT_N1_INTACT_G6_BLOCKED`**. V1 fue
   cerrada como no ejecutable en una determinación pretrial; frozen y config v1
   permanecen intactos, sin reserva/ejecución y con N=1 disponible. V2.0 fue
   ratificada sin resultados observados y congelada con fee 0.0005, cantidades
@@ -23,18 +23,18 @@
   hashes pero falló la consistencia científica/ejecutable. D-35 y v2.1 fueron
   ratificadas sin resultados: la implementación causal, barrera física, funding
   event-driven, cartera BTC/ETH, runner, registry y writer ya tienen oráculos
-  sintéticos. Las rondas independientes 1–3 rechazaron freezes antes de N=1.
-  La ronda 3 detectó source tree no recursivo, refreeze inalcanzable, manifest
-  de resultados falsificable, ventana post-rename, D-26 identidad, regresión
-  de mark, gaps globalmente inválidos y trazabilidad/schema stale. Esos
-  hallazgos fueron corregidos y el refreeze fija source commit `433cf7d…` con
-  tree lógico recursivo `e6a37bd3…`; aún no existe PASS.
+  sintéticos. Las rondas independientes 1–4 rechazaron freezes antes de N=1.
+  La ronda 4 detectó que `COMPLETED` admitía un bundle mínimo, un claim podía
+  quedar huérfano, el seed D-26 efectivo añadía material no congelado y el
+  router canónico omitía rondas. Esos cuatro hallazgos están corregidos en el
+  source actual; se requiere nuevo source commit, refreeze y quinta auditoría.
+  Aún no existe PASS.
   **N=1 intacto; sin
   señales, resultados, trial, integración ni autorización de G6.**
 
   El nuevo código elimina el materializador G3, fija el bundle `0057d85…`,
-  unifica control atómico y agrega oráculos D-25/D-26/D-27/riesgo. La suite de
-  525 tests y ambos validadores aceptables respaldan el refreeze interno.
+  unifica control atómico y agrega oráculos D-25/D-26/D-27/riesgo. La suite y
+  ambos validadores deben repetirse antes del nuevo refreeze.
 
 ## Estado G2 vinculante
 
@@ -99,8 +99,8 @@ y los protocolos v2.0/v2.1 en
 V1 tuvo 0/45 bloques evaluables. V2 está `human_ratified=true`, `frozen=true`,
 `independent_audit_completed=true`, `independent_audit_passed=false` y
 `trial_authorized=false`.
-V2.1 está `human_ratified=true`, `implemented=true`, `frozen=true`,
-`refreeze_required=false`, `independent_audit_completed=false` para la ronda 4,
+V2.1 está `human_ratified=true`, `implemented=true`, `frozen=false`,
+`refreeze_required=true`, `independent_audit_completed=true` con `FAIL_ROUND4`,
 `independent_audit_passed=false` y
 `trial_authorized=false`.
 `selection_trial_budget_remaining=1`,
@@ -113,5 +113,5 @@ MUST NOT alterar frozen/manifests v1/v2.0; cargar datos reales como input econó
 ## Siguiente acción autorizada
 
 No hay siguiente gate autorizado (`next_allowed_gate=null`). Procede únicamente
-la cuarta auditoría independiente fresh/read-only sobre el refreeze.
+el source commit, refreeze y quinta auditoría independiente fresh/read-only.
 N=1, pretrial, validation/test y G6 permanecen bloqueados hasta PASS.

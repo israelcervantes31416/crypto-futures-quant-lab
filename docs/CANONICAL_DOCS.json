@@ -1078,9 +1078,9 @@
   {
    "path": "docs/gates/g2/candidates/v2.1/G2_V2_1_AUDIT_FINDINGS_RESOLUTION.md",
    "title": "G2 v2.1 audit findings resolution",
-   "canonical_for": "resolution map for all eight blocker and four material v2.0 findings",
+   "canonical_for": "resolution map for v2.0 findings and v2.1 independent-audit rounds 1 through 4",
    "status": "ACTIVE_REMEDIATION_RECORD",
-   "authority": "v2.0 independent audit and D-35",
+   "authority": "v2.0 audit, v2.1 independent-audit rounds 1 through 4 and D-35",
    "required_for_tasks": ["g5-v2.1", "independent-audit"],
    "supersedes": [],
    "last_reviewed": "2026-07-16",
@@ -1158,6 +1158,42 @@
    "last_reviewed": "2026-07-16",
    "gate": "G2-G5",
    "validation_ids": ["DOC-G5-V21-011"]
+  },
+  {
+   "path": "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND2.md",
+   "title": "G2 v2.1 independent audit round 2",
+   "canonical_for": "second fresh read-only FAIL evidence before N1",
+   "status": "ACTIVE_AUDIT_RECORD",
+   "authority": "Four fresh-context read-only auditors",
+   "required_for_tasks": ["g5-v2.1", "refreeze", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-012"]
+  },
+  {
+   "path": "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND3.md",
+   "title": "G2 v2.1 independent audit round 3",
+   "canonical_for": "third fresh read-only FAIL evidence before N1",
+   "status": "ACTIVE_AUDIT_RECORD",
+   "authority": "Four fresh-context read-only auditors",
+   "required_for_tasks": ["g5-v2.1", "refreeze", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-013"]
+  },
+  {
+   "path": "docs/audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND4.md",
+   "title": "G2 v2.1 independent audit round 4",
+   "canonical_for": "fourth fresh read-only FAIL evidence before N1",
+   "status": "ACTIVE_AUDIT_RECORD",
+   "authority": "Four fresh-context read-only auditors",
+   "required_for_tasks": ["g5-v2.1", "refreeze", "independent-audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-16",
+   "gate": "G2-G5",
+   "validation_ids": ["DOC-G5-V21-014"]
   },
   {
    "path": "docs/audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md",
