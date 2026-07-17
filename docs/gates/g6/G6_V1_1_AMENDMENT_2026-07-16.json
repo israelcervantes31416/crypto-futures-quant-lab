@@ -1,0 +1,37 @@
+{
+  "schema_version": "g6.amendment.v1",
+  "gate": "G6",
+  "date": "2026-07-16",
+  "authority": "USER + D-40",
+  "origin_finding": "G6A-M01",
+  "origin_audit": "docs/audits/G6_FROZEN_INDEPENDENT_AUDIT.json",
+  "origin_audit_sha256": "8a0ee3249b4f6dd1c4f74319b1c6bcf1def1a01d7cc0b8c69122425cdd382a2f",
+  "scientific_scope": "none",
+  "sections_amended": {
+    "16": "replaced by the ratified D-40 rule: G7 only after final G6 PASS, valid post-result audit and a new specific human mandate; FAIL, NON_EVALUABLE, negative or INCONCLUSIVE keep G7 blocked",
+    "12": "removed stale 'pending ratification' wording; pinned validation total=1 remaining=1 reserved=false and test_opening total=1 remaining=1 reserved=false, ratified by D-37",
+    "18": "records O-22..O-26 as resolved by D-36..D-40; remaining human acts are per-phase authorizations, test opening and G7 interpretation"
+  },
+  "also_resolves": ["G6A-m01", "G6A-N01"],
+  "v1_0_sha256": "6541037b20db19456909727cb69b1d6c9cef5c89fd96b3d87eeddbda13f2ab76",
+  "v1_0_immutable": true,
+  "v1_1_path": "docs/gates/g6/frozen/G6_PREREGISTRATION_v1.1.md",
+  "v1_1_sha256": "e27f92bb92334f79bde920c9a0cc44c16b39850e4a561e20df8dee131f24dc89",
+  "final_config_preserved_byte_identical": true,
+  "final_config_sha256": "f8bdea0b92feead11bc6060fc08ad11cb8ec1f69601e7508601c948df93535ac",
+  "budgets": {
+    "validation_budget_total": 1,
+    "validation_budget_remaining": 1,
+    "validation_reserved": false,
+    "test_opening_budget_total": 1,
+    "test_opening_budget_remaining": 1,
+    "test_opening_reserved": false,
+    "executed": false
+  },
+  "decisions_unchanged": ["D-36", "D-37", "D-38", "D-39", "D-40"],
+  "g6_authorized": false,
+  "validation_open": false,
+  "test_final_locked": true,
+  "g7_authorized": false,
+  "new_audit_started": false
+}
