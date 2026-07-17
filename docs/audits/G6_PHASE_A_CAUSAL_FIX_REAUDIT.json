@@ -1,0 +1,54 @@
+{
+  "schema_version": "g6.phase_a_causal_fix_reaudit.v1",
+  "gate": "G6",
+  "date": "2026-07-17",
+  "verdict": "FAIL",
+  "finding_counts": {"BLOCKER": 0, "MATERIAL": 1, "MINOR": 0, "NOTE": 0},
+  "audited_head": "799a475554d6bba9bd791d6ef14c8e492cbc1cd6",
+  "audited_pr": 20,
+  "diff_index": "26a0277..799a475",
+  "finding": {
+    "id": "G6P-M01",
+    "severity": "MATERIAL",
+    "file": "g6eval/evaluability.py",
+    "symbol": "MARK_STALENESS_GUARD_MS",
+    "value_ms": 43200000,
+    "definition": "SETTLEMENT_PERIOD_MS * 3 // 2 (1.5 settlement periods = 12h)",
+    "summary": "the correction introduces a carry-forward recency cap that is not defined nor derivable from the frozen v1.1 contract, the final config, or the canonical v2.1 resolver",
+    "frozen_rule": "D-35: last non-null mark_price with event_time<=valuation_time, UNBOUNDED carry-forward, no staleness cap",
+    "v2_1_resolver": "g5eval/v2_1/engine.py has no staleness/expire/max_age code; flags non-evaluable only when a symbol never had a mark",
+    "config_has_field": false,
+    "mandate_rule": "point 8: if 1.5 periods is not defined/derivable from contract/config, classify MATERIAL and stop",
+    "no_auto_correction_applied": true
+  },
+  "positive_findings_confirmed": {
+    "prior_attempt_preserved_byte_for_byte": true,
+    "prior_attempt_scientific_result_valid": false,
+    "terminal_transition_not_rewritten": true,
+    "availability_by_available_time": true,
+    "future_mark_never_covers": true,
+    "no_exact_grid_equality_required": true,
+    "ms_offsets_do_not_zero_coverage": true,
+    "per_symbol_intersection_preserved": true,
+    "offline_reproduction_old_zero_new_fifteen": true,
+    "offline_covered_intervals_per_symbol": 1379,
+    "frozen_config_g5_n1_budgets_intact": true,
+    "no_test_access_no_bypass_no_todo": true
+  },
+  "remediation_options_human_only": [
+    "align phase A exactly with D-35 unbounded carry-forward (event_time<=valuation_time), no staleness cap; still fixes jitter and yields 15 blocks",
+    "ratify a staleness parameter as a new contract parameter via new version + re-freeze + audit"
+  ],
+  "full_suite_executed": false,
+  "pr_20_merged": false,
+  "validation_reserved": false,
+  "run_executed": false,
+  "budget": {
+    "validation_budget_remaining": 1, "validation_reserved": false,
+    "test_opening_budget_remaining": 1, "test_opening_reserved": false
+  },
+  "g6_authorized": false,
+  "validation_open": false,
+  "test_final_locked": true,
+  "g7_authorized": false
+}
