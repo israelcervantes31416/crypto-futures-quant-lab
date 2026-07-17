@@ -1220,9 +1220,9 @@
    "validation_ids": ["DOC-G6-001"]
   },
   {
-   "path": "docs/gates/g6/frozen/G6_PREREGISTRATION_v1.0.md",
-   "title": "G6 preregistration frozen v1.0",
-   "canonical_for": "immutable ratified G6 contract: evaluability phase, validation diagnostics and single reserved-test opening",
+   "path": "docs/gates/g6/frozen/G6_PREREGISTRATION_v1.1.md",
+   "title": "G6 preregistration frozen v1.1",
+   "canonical_for": "immutable ratified G6 contract aligned with D-40: evaluability phase, validation diagnostics and single reserved-test opening",
    "status": "ACTIVE_CANONICAL",
    "authority": "USER 2026-07-16 + D-36..D-40 + SHA-256 manifest",
    "required_for_tasks": ["g6", "gate-status", "independent-audit"],
