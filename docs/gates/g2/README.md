@@ -3,7 +3,7 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** proceso, artefactos y separación ratificación/freeze/autorización G3
 **Autoridad:** máquina de estados G2 y actos humanos requeridos
-**Última revisión:** 2026-07-14
+**Última revisión:** 2026-07-16
 **Sustituye:** `docs/preregistration/README.md`
 **No contiene:** resultados, autorización G4 ni permisos de trading
 
@@ -39,6 +39,21 @@ python .\bibliografia\hash_preregistration.py verify docs/gates/g2/frozen/G2_PRE
 El comando `generate` ya se ejecutó una vez bajo autoridad humana y no debe repetirse sobre v1.0. El formato del manifest es una única línea: `sha256_en_minúsculas`, dos espacios y ruta POSIX relativa. El CLI falla si el output ya existe y no ofrece `--force`. Cualquier modificación de bytes, incluso encoding, saltos de línea o espacios, invalida la verificación.
 
 El SHA-256 se almacena exclusivamente en el manifest y el JSON. Nunca se incrusta el digest ni un commit autorreferencial dentro del documento cuyos bytes se hashean.
+
+## V2 separada, ratificada y frozen
+
+`candidates/v2/` conserva el draft y la deliberación que no modifican v1.
+O-21 fue resuelta por D-34 y el acto USER está en
+`ratifications/G2_V2_RATIFICATION_2026-07-16.md`/`.json`. La autoridad v2 es
+`frozen/G2_PREREGISTRATION_v2.0.md`, verificada por
+`frozen/G2_PREREGISTRATION_v2.0.sha256`; su estado machine-readable es
+`G2_V2_RATIFIED_AND_FROZEN_PENDING_INDEPENDENT_AUDIT`. Ratificación, freeze,
+auditoría independiente y eventual autorización del trial son actos separados
+y secuenciales; solo los dos primeros están completos.
+
+```powershell
+python .\bibliografia\hash_preregistration.py verify docs/gates/g2/frozen/G2_PREREGISTRATION_v2.0.sha256
+```
 
 ## Regla de gate
 

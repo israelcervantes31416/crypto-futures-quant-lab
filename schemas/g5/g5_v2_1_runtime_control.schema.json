@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/g5/g5_v2_1_runtime_control.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "state_records", "trial_records"],
+  "properties": {
+    "schema_version": {"const": "g5.v2_1.runtime_control.v1"},
+    "state_records": {"type": "array", "items": {"$ref": "g5_v2_1_state_transition.schema.json"}},
+    "trial_records": {"type": "array", "maxItems": 5, "items": {"$ref": "g5_v2_1_trial_registry.schema.json"}}
+  }
+}

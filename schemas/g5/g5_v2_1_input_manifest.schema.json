@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/g5/g5_v2_1_input_manifest.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "g3_logical_summary_sha256", "g3_run_manifest_sha256", "split_manifest_logical_sha256", "partitions", "partition_bounds", "eligibility", "artifacts", "construction", "input_id"],
+  "properties": {
+    "schema_version": {"const": "g5.v2_1.input_manifest.v1"},
+    "g3_logical_summary_sha256": {"const": "e128b8b9968d73b3d689fea4b026b761fcdadc3f608ca492731a6bd5dfa0f2fe"},
+    "g3_run_manifest_sha256": {"const": "241b28293c82196673d355bcf9b1e15c5dd0b0261432fe2747f511f102af512d"},
+    "split_manifest_logical_sha256": {"const": "14c0b35a1759d70be08b5f4bb29a25253379f645dad7c30f8b56de75c50c33e5"},
+    "partitions": {"const": ["warmup", "development"]},
+    "partition_bounds": {
+      "const": {
+        "warmup": {"start_ms_inclusive": 1577836800000, "end_ms_exclusive": 1585612800000},
+        "development": {"start_ms_inclusive": 1585612800000, "end_ms_exclusive": 1704758400000}
+      }
+    },
+    "eligibility": {
+      "const": {
+        "continuous_research_profile": true,
+        "delisting_time": {"BTCUSDT": null, "ETHUSDT": null},
+        "exact_exchange_specs_deferred_to": "G7",
+        "listing_time": {"BTCUSDT": 1567965300000, "ETHUSDT": 1574840700000}
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["relative_path", "sha256", "logical_sha256", "record_count", "min_event_time", "max_event_time", "partition", "dataset", "symbol", "interval"],
+        "properties": {
+          "relative_path": {"pattern": "^(warmup|development)/(bars|funding_settlement)\\.(BTCUSDT|ETHUSDT)\\.(4h|1d|na)\\.jsonl$"},
+          "sha256": {"pattern": "^[0-9a-f]{64}$"},
+          "logical_sha256": {"pattern": "^[0-9a-f]{64}$"},
+          "record_count": {"type": "integer", "minimum": 1},
+          "min_event_time": {"type": "integer"},
+          "max_event_time": {"type": "integer"},
+          "partition": {"enum": ["warmup", "development"]},
+          "dataset": {"enum": ["bars", "funding_settlement"]},
+          "symbol": {"enum": ["BTCUSDT", "ETHUSDT"]},
+          "interval": {"type": ["string", "null"], "enum": ["4h", "1d", null]}
+        }
+      }
+    },
+    "construction": {"const": "unbuffered_exact_stop_at_frozen_last_development_event"},
+    "input_id": {"const": "0057d85f455adcc59975b53d9cb07f440f81cc962c881850287d46fe4d4221e2"}
+  }
+}

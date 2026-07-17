@@ -99,6 +99,17 @@ Cada ejecución MUST producir config, commit, environment lock, data manifest, u
 
 `g4sim/` materializa ARC-08…ARC-16/21 bajo D-31…D-33; `configs/g4/g4_requirement_test_map.json` enlaza cada SA con pruebas ejecutables. ARC-05…07 y ARC-17 permanecen G5; ARC-20 permanece G7. No existe ruta de órdenes live.
 
+### Frontera v2 research/testnet
+
+`g5eval/v2/continuous_execution.py` es un adaptador puro sobre semántica de
+fills/costos G4; no importa specs G7, datos, estrategia, registry ni transporte.
+`V2CandidateGuard` bloquea freeze-pretrial, reserva/ejecución, validation/test,
+G6, testnet y live. Ratificación, hash frozen y config final ya existen; siguen
+faltando auditoría independiente, validación verde registrada y autorización
+USER separada del trial. El perfil
+`venue_realistic_testnet_g7` solo describe una frontera futura sin endpoints,
+credenciales u órdenes.
+
 ## Referencias
 
 Autoridad y trazabilidad: [`../core/DECISIONS.md`](../core/DECISIONS.md), [`../theory/EVIDENCE_MAP.md`](../theory/EVIDENCE_MAP.md) y [`TEST_STRATEGY.md`](TEST_STRATEGY.md). Los contratos temáticos, no este mapa, gobiernan datos, backtest, costos y riesgo.

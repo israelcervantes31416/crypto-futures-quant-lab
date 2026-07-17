@@ -4,13 +4,13 @@ Investigación reproducible en Python sobre futuros de criptomonedas. No promete
 
 ## Estado
 
-G0 y G1 están cerrados. G2 quedó cerrado, ratificado mediante D-23…D-30 y congelado como v1.0 verificada (`G2_CLOSED_G3_AUTHORIZED`). El G3 autorizado read-only quedó cerrado (`G3_CLOSED_G4_BLOCKED`). G4 resolvió O-15/O-16/O-17 mediante D-31/D-32/D-33, implementó y auditó la mecánica sintética, y quedó cerrado (`G4_CLOSED_G5_BLOCKED`). G5 permanece bloqueado.
+G0/G1 están cerrados; G2 v1.0 sigue ratificado y frozen (`G2_CLOSED_G3_AUTHORIZED`); G3/G4 están cerrados. V1 cerró no ejecutable con N=1 intacto. V2.0 (`research_continuous_v2`) conserva hashes válidos, pero falló la auditoría independiente por defectos científicos y de ejecutabilidad; no fue integrada ni ejecutada. Estado: `G5_V2_FROZEN_INDEPENDENT_AUDIT_FAILED_N1_INTACT_G6_BLOCKED`; ver `docs/gates/g5/README.md`.
 
 Estado detallado: [CURRENT_STATE](docs/core/CURRENT_STATE.md). Superficies de gate: [G2](docs/gates/g2/README.md), [G3](docs/gates/g3/G3_README.md) y [G4](docs/gates/g4/README.md).
 
 ## Límites actuales
 
-La corrida G3 adquirió datos oficiales local-only, siempre fuera de Git. G4 solo usa fixtures e intents sintéticos etiquetados `MECHANICAL_FIXTURE_ONLY`. Siguen prohibidos TSMOM/`r90` sobre datos reales, selection trial, resultados de mercado, señales, apertura de validation/test final, testnet, dinero real, endpoints live y secretos. Binance sigue condicionado para México; OKX es fallback aislado. Frecuencia MVP: 4h + daily.
+La corrida G3 adquirió datos oficiales local-only, siempre fuera de Git. G4 solo usa fixtures e intents sintéticos etiquetados `MECHANICAL_FIXTURE_ONLY`; la v2 solo tiene pruebas sintéticas de mecánica. Siguen prohibidos TSMOM/`r90` sobre datos reales, selection trial, resultados de mercado, señales, apertura de validation/test final, G6, testnet, dinero real, endpoints live y secretos. Binance sigue condicionado para México; OKX es fallback aislado. Frecuencia MVP: 4h + daily.
 
 ## Estructura
 
@@ -21,7 +21,9 @@ docs/specs/       contratos de arquitectura, datos, backtest, costos, riesgo y p
 docs/gates/g2/    readiness, decisiones, plantilla y estado JSON
 docs/gates/g3/    contrato, reportes, cierre y estado JSON de datos
 docs/gates/g4/    implementación mecánica, fixtures, validación y estado JSON
+docs/gates/g5/    cierre v1, frozen v2, barreras y estado JSON
 g4sim/            motor causal sintético, ledger, riesgo y CLI offline
+g5eval/v2/        adaptación continua y guards del frozen, sin trial
 docs/references/  bibliografía anotada y cobertura real
 docs/workflows/   protocolos reutilizables
 docs/archive/     historia no operativa

@@ -3,7 +3,7 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** secuencia, entradas, salidas y autoridad de gates G0–G10
 **Autoridad:** decisiones D-01…D-33 y actos humanos de cierre
-**Última revisión:** 2026-07-15
+**Última revisión:** 2026-07-16
 **Sustituye:** `docs/roadmaps/ROADMAP.md`
 **No contiene:** calendario comprometido, estado detallado ni parámetros científicos abiertos
 
@@ -19,7 +19,7 @@
 | G2 | Hipótesis, universo y protocolo | usuario | **CERRADO, RATIFICADO Y CONGELADO** (D-23…D-30; v1.0) |
 | G3 | Datos verificados, contratos temporales y golden fixtures | autorización humana separada post-freeze | **CERRADO — `G3_CLOSED_G4_BLOCKED`** |
 | G4 | Backtester con costos/funding/liquidación verificado | autorización y auditoría adversarial | **CERRADO — `G4_CLOSED_G5_BLOCKED`** |
-| G5 | Baseline + hipótesis primaria evaluados | usuario | pendiente |
+| G5 | Baseline + hipótesis primaria evaluados | usuario | **`G5_V2_FROZEN_INDEPENDENT_AUDIT_FAILED_N1_INTACT_G6_BLOCKED`**; cero trial |
 | G6 | Multiplicidad/sensibilidad + test bloqueado de una apertura | usuario | pendiente |
 | G7 | Testnet: simulador vs testnet reconciliados | usuario | pendiente |
 | G8 | Shadow prospectivo firmado, sin órdenes | usuario | pendiente |
@@ -62,10 +62,14 @@
 - **Salida:** implementación y auditoría adversarial completas; cierre USER condicionado registrado. G5 bloqueado.
 - **Prohibido:** evaluar hipótesis o reportar resultados económicos antes de G5.
 
-### G5 — Baseline e hipótesis (exploratorio)
+### G5 — Baseline e hipótesis (exploratorio; estado vinculante: `../gates/g5/G5_STATUS.json`)
 
 - **Entregables:** baselines y única hipótesis preinscrita, netos de costos/funding; todas las ablaciones registradas.
 - **Salida:** continuar, replantear o abandonar. Un resultado negativo bien documentado es válido.
+- **Estado:** v1 cerrada pretrial como no ejecutable con frozen y N=1 intactos.
+  V2.0 quedó ratificada/frozen, pero la auditoría independiente falló por
+  contradicciones científicas y ausencia de trayectoria ejecutable causal.
+  N=1 sigue intacto; requiere versión nueva antes de otro freeze/auditoría.
 
 ### G6 — Validación y test bloqueado
 

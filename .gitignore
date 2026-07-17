@@ -51,10 +51,13 @@ datasets/
 *.sqlite*
 outputs/
 artifacts/g4/
+artifacts/g5/
+evidence_local/
 results/
 reports/generated/
 logs/
 *.log
+docs/gates/g5/runtime_v2_1/*.lock
 models/
 *.pkl
 *.joblib

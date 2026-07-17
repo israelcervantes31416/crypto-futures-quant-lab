@@ -1,0 +1,499 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://local.invalid/schemas/g5/g5_v2_1_config.schema.json",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+        "schema_version",
+        "protocol_version",
+        "config_id",
+        "candidate",
+        "human_ratified",
+        "frozen",
+        "authority",
+        "protected_lineage",
+        "data",
+        "strategy",
+        "causality",
+        "costs",
+        "portfolio",
+        "objective",
+        "trial"
+    ],
+    "properties": {
+        "schema_version": {
+            "enum": [
+                "g5.v2_1_config.candidate.v1",
+                "g5.v2_1_config.final.v1"
+            ]
+        },
+        "protocol_version": {
+            "const": "2.1"
+        },
+        "config_id": {
+            "type": "string",
+            "pattern": "^G5-EVAL-v2\\.1-(CANDIDATE|RATIFIED-FROZEN)$"
+        },
+        "candidate": {
+            "type": "boolean"
+        },
+        "human_ratified": {
+            "type": "boolean"
+        },
+        "frozen": {
+            "type": "boolean"
+        },
+        "authority": {
+            "type": "string",
+            "minLength": 1
+        },
+        "protected_lineage": {
+            "type": "object",
+            "additionalProperties": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+            },
+            "minProperties": 4
+        },
+        "data": {
+            "type": "object",
+            "required": [
+                "g3_logical_summary_sha256",
+                "g3_run_manifest_sha256",
+                "prefix_partition_pins_sha256",
+                "split_manifest_path",
+                "split_manifest_logical_sha256",
+                "allowed_partitions",
+                "locked_partitions",
+                "sealed_input_id",
+                "sealed_input_manifest_sha256",
+                "sealed_source_policy_sha256",
+                "effective_partition_eligibility_policy_sha256",
+                "runtime_monolithic_g3_materializer",
+                "eligibility"
+            ],
+            "properties": {
+                "g3_logical_summary_sha256": {
+                    "const": "e128b8b9968d73b3d689fea4b026b761fcdadc3f608ca492731a6bd5dfa0f2fe"
+                },
+                "g3_run_manifest_sha256": {
+                    "const": "241b28293c82196673d355bcf9b1e15c5dd0b0261432fe2747f511f102af512d"
+                },
+                "prefix_partition_pins_sha256": {
+                    "const": "c65f5d8fb63664a44fe83bec9113f4f0bca3c11a5a37557ffed66eb3233395f1"
+                },
+                "split_manifest_path": {
+                    "const": "docs/gates/g5/pretrial/G5_SPLIT_MANIFEST.json"
+                },
+                "split_manifest_logical_sha256": {
+                    "const": "14c0b35a1759d70be08b5f4bb29a25253379f645dad7c30f8b56de75c50c33e5"
+                },
+                "allowed_partitions": {
+                    "const": [
+                        "warmup",
+                        "development"
+                    ]
+                },
+                "locked_partitions": {
+                    "const": [
+                        "validation",
+                        "test"
+                    ]
+                },
+                "sealed_input_id": {
+                    "const": "0057d85f455adcc59975b53d9cb07f440f81cc962c881850287d46fe4d4221e2"
+                },
+                "sealed_input_manifest_sha256": {
+                    "const": "e8a38b7bf9e25ca2fffc8b3e3789fb40569c35a809b60858150737e56600ade6"
+                },
+                "sealed_source_policy_sha256": {
+                    "const": "f3ce36eb2ab98b99e3dcbff7ec7137ad9f8ed0e3fb4748a751cf2ef12fa4a347"
+                },
+                "effective_partition_eligibility_policy_sha256": {
+                    "const": "0e54757834decfe8c59b33ff7aa0d6d57be89bbdc8dd2b76c920467cd4e63a36"
+                },
+                "runtime_monolithic_g3_materializer": {
+                    "const": false
+                },
+                "eligibility": {
+                    "const": {
+                        "listing_time": {"BTCUSDT": 1567965300000, "ETHUSDT": 1574840700000},
+                        "delisting_time": {"BTCUSDT": null, "ETHUSDT": null},
+                        "exact_90d_endpoints": true,
+                        "minimum_window_completeness": "0.99",
+                        "lagged_daily_quote_volume_window_days": 30,
+                        "max_notional_fraction_of_lagged_daily_median": "0.0001",
+                        "exact_exchange_specs_deferred_to": "G7"
+                    }
+                }
+            },
+            "additionalProperties": true
+        },
+        "strategy": {
+            "type": "object",
+            "required": [
+                "family",
+                "symbols",
+                "primary_interval",
+                "daily_control_interval",
+                "direction_lookback_bars",
+                "volatility_lookback_returns",
+                "volatility_ddof",
+                "states",
+                "weights",
+                "band_round_trip",
+                "benchmark",
+                "benchmarks_and_controls",
+                "negative_control",
+                "negative_control_seed_material",
+                "negative_control_min_complete_blocks",
+                "negative_control_nonzero_offset_required"
+            ],
+            "properties": {
+                "family": {
+                    "const": "TSMOM_SIMPLE"
+                },
+                "symbols": {
+                    "const": [
+                        "BTCUSDT",
+                        "ETHUSDT"
+                    ]
+                },
+                "primary_interval": {
+                    "const": "4h"
+                },
+                "daily_control_interval": {
+                    "const": "1d"
+                },
+                "direction_lookback_bars": {
+                    "const": {
+                        "4h": 540,
+                        "1d": 90
+                    }
+                },
+                "volatility_lookback_returns": {
+                    "const": {
+                        "4h": 180,
+                        "1d": 30
+                    }
+                },
+                "volatility_ddof": {
+                    "const": 1
+                },
+                "states": {
+                    "const": [
+                        "LONG",
+                        "SHORT",
+                        "FLAT"
+                    ]
+                },
+                "weights": {
+                    "const": "inverse_vol_gross_normalized"
+                },
+                "band_round_trip": {
+                    "const": "0.0022"
+                },
+                "benchmark": {
+                    "const": "TSMOM_NO_BAND_CONTROL_SAME_ENGINE"
+                },
+                "benchmarks_and_controls": {
+                    "const": [
+                        "flat_cash",
+                        "permanent_long_btc",
+                        "permanent_long_eth",
+                        "long_only_portfolio",
+                        "no_band_signal",
+                        "negative_control"
+                    ]
+                },
+                "negative_control": {
+                    "type": "string"
+                },
+                "negative_control_seed_material": {
+                    "const": "G2-CRYPTO-PERP-MVP|D-26|joint-target-weight-block-permutation|v2.1"
+                },
+                "negative_control_min_complete_blocks": {
+                    "const": 2
+                },
+                "negative_control_nonzero_offset_required": {
+                    "const": true
+                }
+            },
+            "additionalProperties": true
+        },
+        "causality": {
+            "type": "object",
+            "required": [
+                "same_close_fill",
+                "mark_to_market",
+                "reference_execution_price"
+            ],
+            "properties": {
+                "same_close_fill": {
+                    "const": false
+                },
+                "mark_to_market": {
+                    "type": "string"
+                },
+                "reference_execution_price": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": true
+        },
+        "costs": {
+            "type": "object",
+            "required": [
+                "fee_taker_one_way",
+                "shortfall_one_way",
+                "funding_same_series_all_scenarios",
+                "funding_stress"
+            ],
+            "properties": {
+                "fee_taker_one_way": {
+                    "const": "0.0005"
+                },
+                "shortfall_one_way": {
+                    "const": {
+                        "base": "0.0003",
+                        "adverse": "0.0006",
+                        "stress": "0.0012"
+                    }
+                },
+                "funding_same_series_all_scenarios": {
+                    "const": true
+                },
+                "funding_stress": {
+                    "const": false
+                }
+            },
+            "additionalProperties": true
+        },
+        "portfolio": {
+            "type": "object",
+            "required": [
+                "initial_wallet_usdt",
+                "continuous_decimal_quantities",
+                "continuous_decimal_notionals",
+                "gross_exposure_max_equity_multiple",
+                "free_collateral_min_equity_fraction",
+                "liquidation_distance_min",
+                "decimal_context_precision",
+                "historical_exchange_rounding",
+                "exact_exchange_specs_gate"
+            ],
+            "properties": {
+                "initial_wallet_usdt": {
+                    "const": "10000"
+                },
+                "continuous_decimal_quantities": {
+                    "const": true
+                },
+                "continuous_decimal_notionals": {
+                    "const": true
+                },
+                "gross_exposure_max_equity_multiple": {
+                    "const": "1.0"
+                },
+                "free_collateral_min_equity_fraction": {
+                    "const": "0.25"
+                },
+                "liquidation_distance_min": {
+                    "const": "0.25"
+                },
+                "decimal_context_precision": {
+                    "const": 34
+                },
+                "historical_exchange_rounding": {
+                    "const": false
+                },
+                "exact_exchange_specs_gate": {
+                    "const": "G7"
+                }
+            },
+            "additionalProperties": true
+        },
+        "objective": {
+            "type": "object",
+            "required": [
+                "authority",
+                "estimand",
+                "block_length",
+                "minimum_complete_blocks",
+                "bootstrap_replications",
+                "bootstrap_percentiles",
+                "bootstrap_seed_material",
+                "bootstrap_generator",
+                "positive",
+                "negative",
+                "otherwise"
+            ],
+            "properties": {
+                "authority": {
+                    "const": "D-27_ONLY"
+                },
+                "estimand": {
+                    "const": "arithmetic_mean_of_nonoverlapping_30d_simple_net_portfolio_returns_vs_FLAT_zero"
+                },
+                "block_length": {
+                    "const": {
+                        "4h": 180,
+                        "1d": 30
+                    }
+                },
+                "minimum_complete_blocks": {
+                    "const": 12
+                },
+                "bootstrap_replications": {
+                    "const": 10000
+                },
+                "bootstrap_percentiles": {
+                    "const": [
+                        "2.5",
+                        "97.5"
+                    ]
+                },
+                "bootstrap_seed_material": {
+                    "const": "G2-CRYPTO-PERP-MVP|O-11|v0.2"
+                },
+                "bootstrap_generator": {
+                    "const": "sha256-counter-v1"
+                },
+                "positive": {
+                    "type": "string"
+                },
+                "negative": {
+                    "type": "string"
+                },
+                "otherwise": {
+                    "const": "INCONCLUSIVE"
+                }
+            },
+            "additionalProperties": true
+        },
+        "trial": {
+            "type": "object",
+            "required": [
+                "budget",
+                "scenarios_in_same_trial",
+                "variants_in_same_trial",
+                "intervals_in_same_trial",
+                "replica_count",
+                "required_result_artifacts",
+                "classification_recomputed_before_completed",
+                "validation_open",
+                "final_test_locked",
+                "g6_authorized",
+                "testnet_authorized",
+                "live_authorized",
+                "real_money_authorized"
+            ],
+            "properties": {
+                "budget": {
+                    "const": 1
+                },
+                "scenarios_in_same_trial": {
+                    "const": [
+                        "base",
+                        "adverse",
+                        "stress"
+                    ]
+                },
+                "variants_in_same_trial": {
+                    "const": [
+                        "strategy",
+                        "flat_cash",
+                        "permanent_long_btc",
+                        "permanent_long_eth",
+                        "long_only_portfolio",
+                        "no_band_signal",
+                        "negative_control"
+                    ]
+                },
+                "intervals_in_same_trial": {
+                    "const": [
+                        "4h",
+                        "1d"
+                    ]
+                },
+                "replica_count": {
+                    "const": 42
+                },
+                "required_result_artifacts": {
+                    "const": [
+                        "run_manifest",
+                        "classification",
+                        "replica_summary",
+                        "decisions",
+                        "fills",
+                        "funding",
+                        "equity",
+                        "partition_access_log"
+                    ]
+                },
+                "classification_recomputed_before_completed": {
+                    "const": true
+                },
+                "validation_open": {
+                    "const": false
+                },
+                "final_test_locked": {
+                    "const": true
+                },
+                "g6_authorized": {
+                    "const": false
+                },
+                "testnet_authorized": {
+                    "const": false
+                },
+                "live_authorized": {
+                    "const": false
+                },
+                "real_money_authorized": {
+                    "const": false
+                }
+            },
+            "additionalProperties": true
+        }
+    },
+    "allOf": [
+        {
+            "if": {
+                "properties": {
+                    "candidate": {
+                        "const": true
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "human_ratified": {
+                        "const": false
+                    },
+                    "frozen": {
+                        "const": false
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "candidate": {
+                        "const": false
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "human_ratified": {
+                        "const": true
+                    },
+                    "frozen": {
+                        "const": true
+                    }
+                }
+            }
+        }
+    ]
+}

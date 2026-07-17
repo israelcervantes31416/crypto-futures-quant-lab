@@ -1,0 +1,29 @@
+{
+  "schema_version": "g5.research_execution_profile.v2",
+  "profile_id": "research_continuous_v2",
+  "candidate": true,
+  "currently_executable": false,
+  "scope": "research_grade_not_venue_exact",
+  "quantity_type": "Decimal_continuous",
+  "notional_type": "Decimal_continuous",
+  "historical_tick_size": "not_used",
+  "historical_step_size": "not_used",
+  "historical_min_qty": "not_used",
+  "historical_min_notional": "not_used",
+  "historical_exchange_rounding": "not_used",
+  "required_mechanics": [
+    "causal_reference_price",
+    "positive_execution_lag",
+    "no_same_close_fill",
+    "fixed_shortfall_each_fill",
+    "fixed_taker_fee_each_fill",
+    "point_in_time_funding_exact_once",
+    "exposure_caps",
+    "margin_and_liquidation",
+    "risk_state_machine",
+    "ledger_and_equity_reconciliation"
+  ],
+  "permitted_only_after_ratification_freeze_audit": ["G5_selection_trial", "G6_if_separately_authorized"],
+  "forbidden_profile_import": "venue_realistic_testnet_g7",
+  "historical_fill_replication_claim": false
+}

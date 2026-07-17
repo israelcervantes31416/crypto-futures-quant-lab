@@ -2,8 +2,8 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** inferencia, validación temporal, multiplicidad y reporte científico
-**Autoridad:** D-01…D-07/D-14/D-23…D-30 y fuentes trazadas
-**Última revisión:** 2026-07-14
+**Autoridad:** D-01…D-07/D-14/D-23…D-35 y fuentes trazadas
+**Última revisión:** 2026-07-16
 **Sustituye:** playbook metodológico y metodología dispersa del expediente/G2
 **No contiene:** protocolo G2 íntegro, implementación ni resultados
 
@@ -33,7 +33,10 @@ El holdout se abre una sola vez por acto humano según D-28, con hash, timestamp
 
 ## TrialRegistry y taxonomía
 
-Desde el primer experimento de G4, TrialRegistry MUST ser append-only y registrar config/hash/código/datos/semilla/autor/motivo/resultado/error/parent.
+Todo experimento conserva registro hash-chained de config/código/datos/semilla,
+motivo, resultado/error y parent. Para G5 v2.1, la state chain y TrialRegistry
+comparten un único `control.json`: reserva+consumo N=1 y transición de estado
+son una sola operación atómica, no dos logs coordinados.
 
 - **Trial de selección:** variante cuyo desempeño puede influir en elegir/descartar; consume presupuesto.
 - **Robustez obligatoria:** escenario ejecutado y reportado para todas las especificaciones sin elegir ganadora; se registra, pero no crea estrategia competidora automáticamente.
@@ -74,7 +77,11 @@ D-27 fija el objetivo neto, el bootstrap y la jerarquía de criterios. Win rate 
 
 ## Baselines y controles
 
-D-26 ratifica FLAT, LONG permanente por activo, portafolio LONG, señal sin banda con sizing idéntico y control permutado determinista. Cada benchmark MUST corresponder a exposición y costos comparables.
+D-26 ratifica FLAT, LONG permanente por activo, portafolio LONG, señal sin banda
+con sizing idéntico y control permutado determinista. En v2.1 el control
+negativo permuta pesos target primarios en bloques completos de 30 días; no
+recalcula pesos con sigma contemporánea y el tail incompleto no puntúa. Cada
+benchmark MUST corresponder a exposición y costos comparables.
 
 ## Requisitos y pruebas
 
@@ -91,4 +98,10 @@ D-26 ratifica FLAT, LONG permanente por activo, portafolio LONG, señal sin band
 
 ## Supuestos, limitaciones y decisiones abiertas
 
-D-23…D-30 ratifican hipótesis, universo, métricas, split, trial budget y costos, pendientes de freeze. O-15…O-17 siguen abiertas; textos primarios pendientes limitan stationary bootstrap, purging fino y Reality Check. La fuente y cobertura se consultan en [`EVIDENCE_MAP.md`](EVIDENCE_MAP.md).
+D-23…D-35 ratifican hipótesis, universo, métricas, split, N=1, costos y la vía
+causal v2.1. V2.1 permanece bloqueada para pretrial/trial mientras no existan
+refreeze y auditoría independiente PASS; el estado exacto vive en
+`../core/CURRENT_STATE.md`. O-15…O-17 permanecen resueltas por D-31…D-33
+para el perfil de investigación; specs exactas de venue continúan diferidas a
+G7. Textos primarios pendientes limitan stationary bootstrap, purging fino y
+Reality Check. La fuente y cobertura se consultan en [`EVIDENCE_MAP.md`](EVIDENCE_MAP.md).

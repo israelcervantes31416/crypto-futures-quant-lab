@@ -3,7 +3,7 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** routing, autoridad y alcance de la documentación activa
 **Autoridad:** `CANONICAL_DOCS.json` y AGENTS
-**Última revisión:** 2026-07-15
+**Última revisión:** 2026-07-16
 **Sustituye:** mapas, handoffs y propuestas documentales anteriores
 **No contiene:** teoría, decisiones completas, estado detallado ni historia
 
@@ -24,7 +24,7 @@
 |---|---|---|---|---|---|---|---|
 | `core/PROJECT_CHARTER.md` | propósito/alcance | D-01…D-20 | alcance/éxito | estado fino | resumen ejecutivo | ACTIVE_CANONICAL | 2026-07-14 |
 | `core/CURRENT_STATE.md` | estado operativo único | JSON G2/G3 + ADR + cierre USER | gate/acción actual | teoría | estados/handoffs | ACTIVE_CANONICAL | 2026-07-15 |
-| `core/DECISIONS.md` | ADR D-01…D-33 | usuario/tag G1/registros G2/G4 | cambio normativo | O-xx completas | 02_DECISIONS | ACTIVE_CANONICAL | 2026-07-15 |
+| `core/DECISIONS.md` | ADR D-01…D-35 | usuario/tag G1/registros G2/G4/G5 | cambio normativo | O-xx completas | 02_DECISIONS | ACTIVE_CANONICAL | 2026-07-16 |
 | `core/OPEN_DECISIONS.md` | registro O-xx | usuario | bloqueos/autoridad | propuestas completas | 04_OPEN_DECISIONS | ACTIVE_CANONICAL | 2026-07-14 |
 | `core/ROADMAP.md` | gates G0–G10 | ADR/usuario | secuencia | calendario comprometido | roadmap v1.2 | ACTIVE_CANONICAL | 2026-07-14 |
 | `theory/DOMAIN_MODEL.md` | mecánica de perpetuos | fuentes+D-20…22 | datos/backtest/riesgo | fees permanentes | dossier/due diligence | ACTIVE_CANONICAL | 2026-07-14 |
@@ -41,6 +41,29 @@
 | `gates/g2/G2_DECISION_PACKET.md` | alternativas y protocolo O-06…14 | usuario | auditar ratificación G2 | freeze | paquete anterior | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/frozen/G2_PREREGISTRATION_v1.0.md` | protocolo G2 inmutable | ratificación+freeze USER+SHA-256 | G2/G3 | resultados/autorización G3 | template/candidate | FROZEN_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_PREREGISTRATION_STATUS.json` | estado machine-readable | schema 1.2 | validar gate | narrativa | JSON anterior | ACTIVE_CANONICAL | 2026-07-14 |
+| `gates/g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT.md` | draft v2 autosuficiente preservado | acto USER transición | linaje draft→frozen | autoridad vigente/resultados | ninguno | DRAFT_CANDIDATE | 2026-07-16 |
+| `gates/g2/candidates/v2/G2_PREREGISTRATION_v2.0_DRAFT_STATUS.json` | snapshot machine-readable del draft | validator v2 | verificar linaje | estado vigente de trial | ninguno | ACTIVE_CANDIDATE_STATUS | 2026-07-16 |
+| `gates/g2/candidates/v2/G2_V2_SHORTFALL_DECISION_PACKET.md` | evidencia y propuesta 3/6/12 bps | fuentes primarias/oficiales | auditar D-34 | autorización de trial | ninguno | CANDIDATE_PACKET | 2026-07-16 |
+| `gates/g2/candidates/v2/G2_V2_DRAFT_TO_FROZEN_DIFF.md` | diferencias exactas draft→frozen | D-34 + hashes | auditar transición v2 | resultados/audit independiente | ninguno | ACTIVE_LINEAGE_RECORD | 2026-07-16 |
+| `gates/g2/ratifications/G2_V2_RATIFICATION_2026-07-16.md` | acto humano que resuelve O-21 | USER | verificar autoridad v2 | trial/auditoría aprobada | ninguno | HUMAN_RATIFICATION_RECORD | 2026-07-16 |
+| `gates/g2/frozen/G2_PREREGISTRATION_v2.0.md` | protocolo v2.0 inmutable | D-34 + USER + SHA-256 | auditar v2 | resultados/autorización trial | draft v2 | FROZEN_CANONICAL | 2026-07-16 |
+| `gates/g2/frozen/G2_PREREGISTRATION_v2.0_STATUS.json` | estado/hashes v2 machine-readable | validator v2 | validar freeze | autoridad de trial | draft status | ACTIVE_FROZEN_STATUS | 2026-07-16 |
+| `gates/g2/freezes/G2_V2_FREEZE_2026-07-16.md` | cadena técnica del freeze v2 | USER + hashes | verificar freeze | pretrial freeze/audit | ninguno | HUMAN_AUTHORIZED_TECHNICAL_FREEZE_RECORD | 2026-07-16 |
+| `gates/g2/candidates/v2.1/G2_PREREGISTRATION_v2.1.md` | protocolo causal v2.1 completo | D-35 + USER | implementación/freeze/audit v2.1 | resultados | v2.0 no se edita | HUMAN_RATIFIED_CANDIDATE | 2026-07-16 |
+| `gates/g2/candidates/v2.1/G2_PREREGISTRATION_v2.1_STATUS.json` | estado candidato v2.1 | validator v2.1 | gate/status | resultados | ninguno | ACTIVE_CANDIDATE_STATUS | 2026-07-16 |
+| `gates/g2/candidates/v2.1/G2_V2_0_TO_V2_1_CHANGELOG.md` | linaje v2.0→v2.1 | D-35/audit v2.0 | auditar cambios | autoridad económica nueva | ninguno | ACTIVE_LINEAGE_RECORD | 2026-07-16 |
+| `gates/g2/candidates/v2.1/G2_V2_1_REQUIREMENT_IMPLEMENTATION_MAP.md` | requisito→código→prueba v2.1 | D-35 | trazabilidad | verdict independiente | ninguno | ACTIVE_TRACEABILITY_RECORD | 2026-07-16 |
+| `gates/g2/candidates/v2.1/G2_V2_1_AUDIT_FINDINGS_RESOLUTION.md` | resolución de 12 hallazgos v2.0 | audit v2.0 + D-35 | auditoría v2.1 | PASS anticipado | ninguno | ACTIVE_REMEDIATION_RECORD | 2026-07-16 |
+| `gates/g2/ratifications/G2_V2_1_RATIFICATION.md` | acto humano v2.1 | USER | verificar autoridad | resultado/trial ejecutado | ninguno | HUMAN_RATIFICATION_RECORD | 2026-07-16 |
+| `gates/g2/frozen/G2_PREREGISTRATION_v2.1.md` | protocolo v2.1 inmutable | D-35 + USER + SHA-256 | audit/pretrial v2.1 | resultados | candidato v2.1 | FROZEN_CANONICAL | 2026-07-16 |
+| `gates/g2/frozen/G2_PREREGISTRATION_v2.1_STATUS.json` | hashes/estado frozen v2.1 | validator v2.1 | gate/status | autorización trial | candidato status | ACTIVE_FROZEN_STATUS | 2026-07-16 |
+| `gates/g2/freezes/G2_V2_1_FREEZE_REPORT.md` | cadena técnica freeze v2.1 | USER + D-35 | verificar hash/source/env | audit PASS | ninguno | HUMAN_AUTHORIZED_TECHNICAL_FREEZE_RECORD | 2026-07-16 |
+| `audits/G2_V2_1_FREEZE_VALIDATION_REPORT.md` | validación interna pre-audit v2.1 | suites/validator | code review | independencia | ninguno | ACTIVE_VALIDATION_RECORD | 2026-07-16 |
+| `audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND1.md` | primera auditoría fresh/read-only v2.1 FAIL | cuatro auditores | corregir/refreeze | PASS anticipado | ninguno | ACTIVE_AUDIT_RECORD | 2026-07-16 |
+| `audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND2.md` | segunda auditoría fresh/read-only v2.1 FAIL | cuatro auditores | corregir/refreeze | PASS anticipado | ronda 1 | ACTIVE_AUDIT_RECORD | 2026-07-16 |
+| `audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND3.md` | tercera auditoría fresh/read-only v2.1 FAIL | cuatro auditores | corregir/refreeze | PASS anticipado | rondas 1–2 | ACTIVE_AUDIT_RECORD | 2026-07-16 |
+| `audits/G2_V2_1_INDEPENDENT_AUDIT_ROUND4.md` | cuarta auditoría fresh/read-only v2.1 FAIL | cuatro auditores | corregir/refreeze | PASS anticipado | rondas 1–3 | ACTIVE_AUDIT_RECORD | 2026-07-16 |
+| `audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.md` | certificación focal ronda 5 v2.1 PASS | certificación fresh/read-only + hashes + tests focales | verificar cierre R4/N=1 | resultados/trial | ronda 5 Codex inconclusa | ACTIVE_AUDIT_RECORD | 2026-07-16 |
 | `gates/g3/G3_README.md` | superficie G3: índice/reproducción/readiness/cierre | autorización G3 + specs | trabajo G3 | señales/backtests/autorización G4 | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
 | `gates/g3/G3_ACQUISITION_CONTRACT.md` | fuentes/corte/almacenamiento/política Git de datos | DATA_CONTRACT + D-21/D-22 | adquisición G3 | credenciales/endpoints privados | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
 | `gates/g3/G3_FIXTURES_CATALOG.md` | 35 casos sintéticos y cobertura de prueba | DATA_CONTRACT/TEST_STRATEGY | pruebas de datos | mercado real | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
@@ -54,6 +77,23 @@
 | `gates/g4/G4_LIMITATIONS.md` | fronteras y claims prohibidos | gate USER | interpretar alcance | autorización G5 | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
 | `gates/g4/G4_STATUS.json` | estado G4 machine-readable | validador + acto USER | validar gate | narrativa | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
 | `gates/g4/closures/G4_CLOSURE_2026-07-15.md` | auditoría y cierre humano G4 | USER + evidencia final | verificar cierre G4 | autorización G5 | ninguno | HUMAN_GATE_CLOSURE_RECORD | 2026-07-15 |
+| `gates/g5/README.md` | superficie e índice G5 | autorización USER + frozen G2 | trabajo/auditoría G5 | resultados de mercado/cierre G5 | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g5/G5_EVALUATION_CONTRACT.md` | requisitos G5-001…G5-012 | frozen G2 + D-23…33 | evaluación preinscrita | resultados/autorización G6 | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g5/G5_PROTOCOL_IMPLEMENTATION_MAP.md` | trazabilidad frozen→código→prueba | frozen G2 + contrato G5 | auditar implementación | interpretaciones nuevas | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g5/G5_PARTITION_LOCK_REPORT.md` | split real 60/20/20 y candado | frozen §10 + D-28 | verificar particiones | precios/retornos | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g5/G5_PRETRIAL_VALIDATION_REPORT.md` | evidencia pretrial sintética | suite + validadores | verificar readiness | datos reales | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g5/G5_SELECTION_TRIAL_REPORT.md` | bloqueo formal pre-trial (N=1 intacto) | preflight fail-closed | entender el bloqueo | resultados económicos | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g5/G5_RESULTS_SUMMARY.md` | ausencia declarada de resultados | reporte de bloqueo | verificar no-resultados | métricas de mercado | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g5/G5_LIMITATIONS.md` | limitaciones y trabajo futuro | contrato G5 + cierres | interpretar alcance | degradación de fallos | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g5/G5_STATUS.json` | estado G5 machine-readable | validador check_g5_gate | validar gate | autorización de G6 | ninguno | ACTIVE_CANONICAL | 2026-07-15 |
+| `gates/g5/authorizations/G5_AUTHORIZATION_2026-07-15.md` | acto humano que abre G5 | USER 2026-07-15 | verificar autoridad | cierre/resultados | ninguno | HUMAN_GATE_AUTHORIZATION_RECORD | 2026-07-15 |
+| `gates/g5/authorizations/G5_V1_TO_V2_AUTHORIZATION_2026-07-16.md` | acto de transición limitado | USER 2026-07-16 | verificar alcance v1→v2 | ratificación shortfall/trial | ninguno | HUMAN_TRANSITION_AUTHORIZATION_RECORD | 2026-07-16 |
+| `gates/g5/v1/G5_V1_EXECUTABILITY_CLOSURE.md` | cierre v1 no ejecutable | auditoría+USER | linaje v1/N=1 | resultado experimental | ninguno | ACTIVE_CLOSURE_RECORD | 2026-07-16 |
+| `gates/g5/v1/G5_V1_EXECUTABILITY_STATUS.json` | estado v1 machine-readable | validator v2 | comprobar hash/N=1 | v2 | ninguno | ACTIVE_CLOSURE_STATUS | 2026-07-16 |
+| `audits/G5_PR6_PR7_INDEPENDENT_AUDIT.md` | auditoría de PR #6/#7 | evidencia/código/tests | revisar transición | aprobación independiente v2 | ninguno | ACTIVE_AUDIT_RECORD | 2026-07-16 |
+| `audits/G5_V2_CANDIDATE_FINAL_ADVERSARIAL_AUDIT.md` | auditoría final interna v2 | diff/config/tests/Git | revisar candidata | independencia post-freeze | ninguno | ACTIVE_AUDIT_RECORD | 2026-07-16 |
+| `audits/G2_V2_FREEZE_VALIDATION_REPORT.md` | validación interna post-freeze | tests/validators/hashes | preparar auditoría independiente | aprobación independiente/trial | ninguno | ACTIVE_VALIDATION_RECORD | 2026-07-16 |
+| `audits/G2_V2_INDEPENDENT_FINAL_AUDIT.md` | auditoría científica/ejecutable independiente v2 | fresh-context auditors + evidencia | verificar cierre FAIL/N=1 | resultados/trial | ninguno | ACTIVE_AUDIT_RECORD | 2026-07-16 |
 | `evidence/BINANCE_USDM_AUTHENTICATED_ACCESS_2026-07-13.md` | evidencia limitada | atestación fechada | D-21/venue | elegibilidad jurídica | ninguno | ACTIVE_CANONICAL | 2026-07-14 |
 | `references/BIBLIOGRAPHY.md` | bibliografía anotada | references.bib | fuentes | cobertura total | 03_BIBLIOGRAPHY | ACTIVE_CANONICAL | 2026-07-14 |
 | `references/READING_LEDGER.md` | cobertura real | notas/manifests | atribución | bibliografía completa | ledger anterior | ACTIVE_CANONICAL | 2026-07-14 |
@@ -67,6 +107,7 @@
 - **Investigación estadística:** `core/OPEN_DECISIONS.md` → `theory/RESEARCH_METHODS.md` → `theory/EVIDENCE_MAP.md`.
 - **Implementación de datos futura:** `core/CURRENT_STATE.md` → `specs/DATA_CONTRACT.md` → `theory/DOMAIN_MODEL.md` → `specs/TEST_STRATEGY.md`.
 - **Backtester G4:** `gates/g4/README.md` → `specs/BACKTEST_CONTRACT.md` → costos → riesgo → test strategy.
+- **Transición G5 v1→v2:** `gates/g5/README.md` → cierre `gates/g5/v1/` → linaje `gates/g2/candidates/v2/` → ratificación → frozen v2 → auditoría independiente.
 - **Revisión adversarial:** `workflows/CODE_REVIEW_CHECKLIST.md` → specs afectadas → evidencia → diff/tests.
 - **Decisión humana de gate:** `core/CURRENT_STATE.md` → `core/OPEN_DECISIONS.md` → `gates/g2/` → `core/ROADMAP.md`.
 

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/g5/g5_v2_1_result_manifest.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "trial_id", "artifacts", "overwrite", "manifest_logical_sha256"],
+  "properties": {
+    "schema_version": {"const": "g5.v2_1.result_manifest.v1"},
+    "trial_id": {"pattern": "^g5-v2\\.1-[0-9A-Za-z.-]+$"},
+    "artifacts": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "allOf": [
+        {"contains": {"type": "object", "required": ["name"], "properties": {"name": {"const": "run_manifest"}}}},
+        {"contains": {"type": "object", "required": ["name"], "properties": {"name": {"const": "classification"}}}},
+        {"contains": {"type": "object", "required": ["name"], "properties": {"name": {"const": "replica_summary"}}}},
+        {"contains": {"type": "object", "required": ["name"], "properties": {"name": {"const": "decisions"}}}},
+        {"contains": {"type": "object", "required": ["name"], "properties": {"name": {"const": "fills"}}}},
+        {"contains": {"type": "object", "required": ["name"], "properties": {"name": {"const": "funding"}}}},
+        {"contains": {"type": "object", "required": ["name"], "properties": {"name": {"const": "equity"}}}},
+        {"contains": {"type": "object", "required": ["name"], "properties": {"name": {"const": "partition_access_log"}}}}
+      ],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "path", "sha256", "size"],
+        "properties": {
+          "name": {"pattern": "^[A-Za-z0-9_-]+$"},
+          "path": {"pattern": "^[A-Za-z0-9_-]+\\.[0-9a-f]{64}\\.json$"},
+          "sha256": {"pattern": "^[0-9a-f]{64}$"},
+          "size": {"type": "integer", "minimum": 1}
+        }
+      }
+    },
+    "overwrite": {"const": false},
+    "manifest_logical_sha256": {"pattern": "^[0-9a-f]{64}$"}
+  }
+}
