@@ -80,11 +80,22 @@ Política de almacenamiento local: [`../core/LOCAL_DATA_AND_ARTIFACT_POLICY.md`]
   reemplaza atómicamente; nunca declara COMPLETE. Antes de reanudar se verifican
   hashes, rutas, secuencias, parámetros, conteos y fronteras de toda página ya
   registrada. Una página verificada no vuelve a solicitarse.
+- **DECISIÓN B2.2.** La publicación de cada página usa el journal determinista
+  `pending_page.json`: primero registra dataset, metadata, request, hash y
+  tamaño; después publica raw, actualiza `progress.json` y solo entonces elimina
+  el journal. Un pending sin raw ni progress se descarta para volver a solicitar;
+  pending+raw se verifica y consolida sin red; pending+raw+progress se reconcilia
+  por igualdad exacta. Cualquier mismatch conserva la evidencia y falla.
 - **DECISIÓN B2.2.** `continuity_report.json` registra expected/actual,
   first/last, gaps, duplicados y páginas por símbolo y global. Solo después de
   ambos símbolos completos se publica `dataset_manifest.json` con
   `state=COMPLETE` y hashes completos de todos los artefactos; su propio hash
   no se incluye recursivamente.
+- **DECISIÓN B2.2.** El fast path COMPLETE vuelve a calcular hashes, tamaños,
+  metadata y continuidad desde las páginas raw y exige igualdad exacta entre
+  filesystem, manifest, progress, report y archivos estructurales. Rechaza
+  listas vacías/parciales, paths duplicados, faltantes, extras y cualquier
+  `pending_page.json`; no confía solo en estados o conteos declarados.
 
 ## Manejo fail-closed
 
@@ -100,9 +111,14 @@ Política de almacenamiento local: [`../core/LOCAL_DATA_AND_ARTIFACT_POLICY.md`]
   corrupción o metadata incompatible fallan sin ordenar, recortar, deduplicar
   ni rellenar. Se conservan páginas válidas y se escribe reporte INCOMPLETE;
   no existe manifest COMPLETE hasta alcanzar exactamente 86,400 barras.
+- **DECISIÓN B2.2.** Una raw huérfana es recuperable únicamente cuando un
+  `pending_page.json` válido prueba la transacción interrumpida. Raw sin journal
+  es evidencia no confiable y bloquea fail-closed; no se incorpora, borra ni
+  sobrescribe automáticamente. Un manifest COMPLETE inválido tampoco se repara
+  silenciosamente ni permite continuar hacia red.
 - **PROHIBICIÓN B2.2.** No hay fuente alterna, backfill favorable, gap filling
   ni overwrite. Un dataset COMPLETE válido termina idempotentemente tras la
-  verificación local mínima, sin red adicional.
+  verificación local integral, sin red adicional.
 
 ## Estado de feeds B2
 

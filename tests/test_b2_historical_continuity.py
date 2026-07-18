@@ -13,6 +13,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -466,7 +467,7 @@ class HistoricalIntegrationTests(unittest.TestCase):
                     progress, symbol="BTCUSDT", sequence=1, body=expected,
                     bars=hist.validate_page(kline_rows(START, 4), window=window()),
                     request=client.page_calls[0], http_status=200,
-                    receipt_time_ms=END + 1, rate_weight_headers={})
+                    receipt_time_ms=END + 1, rate_weight_headers={}, window=window())
             self.assertEqual(len(result["manifest_sha256"]), 64)
 
     def test_progress_is_atomic_and_never_declares_complete(self):
@@ -601,6 +602,343 @@ class HistoricalIntegrationTests(unittest.TestCase):
                 parser.parse_args(["history", "--output-root", "data/track_b/b2", *extra])
         with self.assertRaises(SystemExit):
             cli.reject_credential_args(["history", "--api-key", "x"])
+
+
+class InjectedPageCommitFailure(RuntimeError):
+    pass
+
+
+class CompleteIntegrityAndJournalTests(unittest.TestCase):
+    """Adversarial coverage for COMPLETE trust and raw→progress recovery."""
+
+    def _make_complete(self, tmp: str):
+        config = history_config()
+        result = cli.run_history(client=FakeHistoryClient(), config=config, output_root=tmp)
+        store = artifacts.HistoryDatasetStore(Path(tmp), config)
+        return config, store, result
+
+    @staticmethod
+    def _read(path: Path) -> dict:
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    @staticmethod
+    def _write(path: Path, document: dict) -> None:
+        artifacts.atomic_replace_json(path, document)
+
+    def _refresh_manifest_artifact(self, store, manifest: dict, relative: str) -> None:
+        path = store.dataset_dir.joinpath(*Path(relative).parts)
+        matches = [item for item in manifest["artifacts"]
+                   if item["relative_path"] == relative]
+        self.assertEqual(len(matches), 1, relative)
+        matches[0]["byte_size"] = path.stat().st_size
+        matches[0]["sha256"] = artifacts.sha256_file(path)
+
+    def _inject_first_page_failure(self, tmp: str, phase: str):
+        config = history_config()
+        client = FakeHistoryClient()
+
+        def fail_at_phase(_store, observed):
+            if observed == phase:
+                raise InjectedPageCommitFailure(phase)
+
+        with mock.patch.object(artifacts.HistoryDatasetStore, "_after_page_phase",
+                               fail_at_phase):
+            with self.assertRaises(InjectedPageCommitFailure):
+                cli.run_history(client=client, config=config, output_root=tmp)
+        return config, artifacts.HistoryDatasetStore(Path(tmp), config), client
+
+    # 1. Empty artifact lists are not COMPLETE evidence.
+    def test_complete_rejects_empty_artifacts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config, store, _ = self._make_complete(tmp)
+            manifest = self._read(store.manifest_path)
+            manifest["artifacts"] = []
+            self._write(store.manifest_path, manifest)
+            with self.assertRaises(artifacts.ArtifactError):
+                store.verified_complete_manifest(cli.history_window_from_config(config))
+
+    # 2. Inclusion is insufficient: every page must remain listed.
+    def test_complete_rejects_manifest_missing_one_page(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config, store, _ = self._make_complete(tmp)
+            manifest = self._read(store.manifest_path)
+            page = next(item for item in manifest["artifacts"]
+                        if item["relative_path"].startswith("pages/"))
+            manifest["artifacts"].remove(page)
+            self._write(store.manifest_path, manifest)
+            with self.assertRaises(artifacts.ArtifactError):
+                store.verified_complete_manifest(cli.history_window_from_config(config))
+
+    # 3. An artifact entry cannot be repeated.
+    def test_complete_rejects_duplicate_artifact_entry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config, store, _ = self._make_complete(tmp)
+            manifest = self._read(store.manifest_path)
+            manifest["artifacts"].append(copy.deepcopy(manifest["artifacts"][0]))
+            self._write(store.manifest_path, manifest)
+            with self.assertRaises(artifacts.ArtifactError):
+                store.verified_complete_manifest(cli.history_window_from_config(config))
+
+    # 4. A second spelling of the same physical path is not canonical.
+    def test_complete_rejects_duplicate_physical_path_alias(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config, store, _ = self._make_complete(tmp)
+            manifest = self._read(store.manifest_path)
+            progress = next(item for item in manifest["artifacts"]
+                            if item["relative_path"] == "progress.json")
+            alias = copy.deepcopy(progress)
+            alias["relative_path"] = "./progress.json"
+            manifest["artifacts"].append(alias)
+            self._write(store.manifest_path, manifest)
+            with self.assertRaises(artifacts.ArtifactError):
+                store.verified_complete_manifest(cli.history_window_from_config(config))
+
+    # 5. Non-page filesystem extras are forbidden too.
+    def test_complete_rejects_extra_real_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config, store, _ = self._make_complete(tmp)
+            (store.dataset_dir / "unexpected.bin").write_bytes(b"unexpected")
+            with self.assertRaises(artifacts.ArtifactError):
+                store.verified_complete_manifest(cli.history_window_from_config(config))
+
+    # 6. Raw pages absent from progress are orphans, never implicit evidence.
+    def test_complete_rejects_extra_unregistered_raw_page(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config, store, _ = self._make_complete(tmp)
+            orphan = store.dataset_dir / "pages" / "BTCUSDT" / "99999_0_0.raw.json"
+            orphan.write_bytes(b"[]")
+            with self.assertRaises(artifacts.ArtifactError):
+                store.verified_complete_manifest(cli.history_window_from_config(config))
+
+    # 7. Progress cannot refer to a missing raw file.
+    def test_complete_rejects_progress_page_with_missing_raw(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config, store, _ = self._make_complete(tmp)
+            progress = store.load_progress()
+            relative = progress["symbols"]["BTCUSDT"]["pages"][0]["relative_path"]
+            store.dataset_dir.joinpath(*Path(relative).parts).unlink()
+            with self.assertRaises(artifacts.ArtifactError):
+                store.verified_complete_manifest(cli.history_window_from_config(config))
+
+    # 8. A manifest page absent from progress is not consolidated.
+    def test_complete_rejects_manifest_page_absent_from_progress(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config, store, _ = self._make_complete(tmp)
+            progress = store.load_progress()
+            progress["symbols"]["BTCUSDT"]["pages"].pop()
+            self._write(store.progress_path, progress)
+            manifest = self._read(store.manifest_path)
+            self._refresh_manifest_artifact(store, manifest, "progress.json")
+            self._write(store.manifest_path, manifest)
+            with self.assertRaises(artifacts.ArtifactError):
+                store.verified_complete_manifest(cli.history_window_from_config(config))
+
+    # 9. Report page counts are checked against recomputed progress/raw.
+    def test_complete_rejects_report_progress_page_count_mismatch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config, store, _ = self._make_complete(tmp)
+            report = self._read(store.report_path)
+            report["symbols"]["BTCUSDT"]["page_count"] -= 1
+            self._write(store.report_path, report)
+            manifest = self._read(store.manifest_path)
+            self._refresh_manifest_artifact(store, manifest, "continuity_report.json")
+            self._write(store.manifest_path, manifest)
+            with self.assertRaises(artifacts.ArtifactError):
+                store.verified_complete_manifest(cli.history_window_from_config(config))
+
+    # 10. Manifest hashes are recalculated, not trusted.
+    def test_complete_rejects_wrong_manifest_hash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config, store, _ = self._make_complete(tmp)
+            manifest = self._read(store.manifest_path)
+            manifest["artifacts"][0]["sha256"] = "0" * 64
+            self._write(store.manifest_path, manifest)
+            with self.assertRaises(artifacts.ArtifactError):
+                store.verified_complete_manifest(cli.history_window_from_config(config))
+
+    # 11. Manifest sizes are recalculated too.
+    def test_complete_rejects_wrong_manifest_size(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config, store, _ = self._make_complete(tmp)
+            manifest = self._read(store.manifest_path)
+            manifest["artifacts"][0]["byte_size"] += 1
+            self._write(store.manifest_path, manifest)
+            with self.assertRaises(artifacts.ArtifactError):
+                store.verified_complete_manifest(cli.history_window_from_config(config))
+
+    # 12. Page request metadata must agree with its canonical cursor.
+    def test_complete_rejects_incompatible_page_metadata(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config, store, _ = self._make_complete(tmp)
+            progress = store.load_progress()
+            progress["symbols"]["BTCUSDT"]["pages"][0]["params"]["startTime"] += STEP
+            self._write(store.progress_path, progress)
+            manifest = self._read(store.manifest_path)
+            self._refresh_manifest_artifact(store, manifest, "progress.json")
+            self._write(store.manifest_path, manifest)
+            with self.assertRaises(artifacts.ArtifactError):
+                store.verified_complete_manifest(cli.history_window_from_config(config))
+
+    # 13. Declared continuity cannot hide a discontinuous raw payload.
+    def test_complete_rejects_discontinuous_raw_even_if_declared_complete(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config, store, _ = self._make_complete(tmp)
+            progress = store.load_progress()
+            page = progress["symbols"]["BTCUSDT"]["pages"][0]
+            raw_path = store.dataset_dir.joinpath(*Path(page["relative_path"]).parts)
+            rows = json.loads(raw_path.read_text(encoding="utf-8"))
+            rows[1][0] += STEP
+            rows[1][6] = rows[1][0] + STEP - 1
+            raw_path.write_bytes(json.dumps(rows, separators=(",", ":")).encode())
+            page["sha256"] = artifacts.sha256_file(raw_path)
+            page["byte_size"] = raw_path.stat().st_size
+            self._write(store.progress_path, progress)
+            manifest = self._read(store.manifest_path)
+            self._refresh_manifest_artifact(store, manifest, page["relative_path"])
+            self._refresh_manifest_artifact(store, manifest, "progress.json")
+            manifest["symbol_summaries"]["BTCUSDT"]["page_sha256"][0] = page["sha256"]
+            self._write(store.manifest_path, manifest)
+            with self.assertRaises((artifacts.ArtifactError, hist.HistoryError)):
+                store.verified_complete_manifest(cli.history_window_from_config(config))
+
+    # 14. A valid COMPLETE never constructs a network client.
+    def test_valid_complete_does_not_construct_or_call_client(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config, _store, _ = self._make_complete(tmp)
+            constructed = []
+
+            def forbidden_factory():
+                constructed.append(True)
+                raise AssertionError("client constructed")
+
+            result = cli.run_history(
+                config=config, output_root=tmp, client_factory=forbidden_factory)
+            self.assertTrue(result["idempotent"])
+            self.assertEqual(constructed, [])
+
+    # 15. An invalid COMPLETE fails before client construction or calls.
+    def test_invalid_complete_fails_before_any_client(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config, store, _ = self._make_complete(tmp)
+            manifest = self._read(store.manifest_path)
+            manifest["artifacts"] = []
+            self._write(store.manifest_path, manifest)
+            constructed = []
+            with self.assertRaises(artifacts.ArtifactError):
+                cli.run_history(
+                    config=config, output_root=tmp,
+                    client_factory=lambda: constructed.append(True))
+            self.assertEqual(constructed, [])
+
+    # 16. pending without raw is discarded and the page is requested again.
+    def test_recovery_after_pending_before_raw(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config, store, _ = self._inject_first_page_failure(tmp, "after_pending")
+            self.assertTrue(store.pending_path.is_file())
+            self.assertEqual(list((store.dataset_dir / "pages").rglob("*.raw.json")), [])
+            result = cli.run_history(client=FakeHistoryClient(), config=config, output_root=tmp)
+            self.assertEqual(result["manifest"]["state"], "COMPLETE")
+            self.assertFalse(store.pending_path.exists())
+
+    # 17. pending+raw without progress is recovered atomically.
+    def test_recovery_after_raw_before_progress(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config, store, _ = self._inject_first_page_failure(tmp, "after_raw")
+            self.assertTrue(store.pending_path.is_file())
+            self.assertEqual(len(store.load_progress()["symbols"]["BTCUSDT"]["pages"]), 0)
+            result = cli.run_history(client=FakeHistoryClient(), config=config, output_root=tmp)
+            self.assertEqual(result["manifest"]["actual_total_bars"], 20)
+            self.assertFalse(store.pending_path.exists())
+
+    # 18. pending+raw+progress verifies and only removes the journal.
+    def test_recovery_after_progress_before_pending_delete(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config, store, _ = self._inject_first_page_failure(tmp, "after_progress")
+            self.assertTrue(store.pending_path.is_file())
+            self.assertEqual(len(store.load_progress()["symbols"]["BTCUSDT"]["pages"]), 1)
+            result = cli.run_history(client=FakeHistoryClient(), config=config, output_root=tmp)
+            self.assertEqual(result["manifest"]["actual_total_bars"], 20)
+            self.assertFalse(store.pending_path.exists())
+
+    # 19. Direct journal recovery registers raw without progress.
+    def test_direct_recovery_registers_pending_raw(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config, store, _ = self._inject_first_page_failure(tmp, "after_raw")
+            progress = store.load_progress()
+            outcome = store.recover_pending_page(progress, cli.history_window_from_config(config))
+            self.assertEqual(outcome, "raw_registered")
+            self.assertEqual(len(store.load_progress()["symbols"]["BTCUSDT"]["pages"]), 1)
+            self.assertFalse(store.pending_path.exists())
+
+    # 20. Direct recovery recognizes an already-published progress entry.
+    def test_direct_recovery_accepts_matching_progress_raw_pending(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config, store, _ = self._inject_first_page_failure(tmp, "after_progress")
+            progress = store.load_progress()
+            outcome = store.recover_pending_page(progress, cli.history_window_from_config(config))
+            self.assertEqual(outcome, "already_registered")
+            self.assertFalse(store.pending_path.exists())
+
+    # 21. Raw without a journal is non-recoverable and blocks before network.
+    def test_unjournaled_raw_orphan_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config = history_config()
+            store = artifacts.HistoryDatasetStore(Path(tmp), config)
+            store.write_progress(store.load_progress())
+            orphan = store.dataset_dir / "pages" / "BTCUSDT" / "99999_0_0.raw.json"
+            orphan.parent.mkdir(parents=True)
+            orphan.write_bytes(b"[]")
+            client = FakeHistoryClient()
+            with self.assertRaises(artifacts.ArtifactError):
+                cli.run_history(client=client, config=config, output_root=tmp)
+            self.assertEqual((client.server_calls, client.exchange_calls, client.page_calls),
+                             (0, 0, []))
+
+    # 22. A pending hash mismatch preserves evidence and blocks.
+    def test_pending_wrong_hash_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config, store, _ = self._inject_first_page_failure(tmp, "after_raw")
+            pending = self._read(store.pending_path)
+            pending["page"]["sha256"] = "0" * 64
+            self._write(store.pending_path, pending)
+            with self.assertRaises(artifacts.ArtifactError):
+                store.recover_pending_page(
+                    store.load_progress(), cli.history_window_from_config(config))
+            self.assertTrue(store.pending_path.exists())
+
+    # 23. A journal cannot cross dataset identities.
+    def test_pending_other_dataset_id_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config, store, _ = self._inject_first_page_failure(tmp, "after_raw")
+            pending = self._read(store.pending_path)
+            pending["dataset_id"] = "b2_history_00000000000000000000"
+            self._write(store.pending_path, pending)
+            with self.assertRaises(artifacts.ArtifactError):
+                store.recover_pending_page(
+                    store.load_progress(), cli.history_window_from_config(config))
+            self.assertTrue(store.pending_path.exists())
+
+    # 24. A recovered raw page is not requested a second time.
+    def test_recovery_does_not_request_already_published_page(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config, _store, _ = self._inject_first_page_failure(tmp, "after_raw")
+            second = FakeHistoryClient()
+            cli.run_history(client=second, config=config, output_root=tmp)
+            btc_starts = [call["startTime"] for call in second.page_calls
+                          if call["symbol"] == "BTCUSDT"]
+            self.assertNotIn(START, btc_starts)
+            self.assertEqual(btc_starts, [START + 4 * STEP, START + 8 * STEP])
+
+    # 25. Recovery can finish with one exact artifact set and no journal.
+    def test_recovery_finishes_complete_without_extra_pages(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config, store, _ = self._inject_first_page_failure(tmp, "after_raw")
+            cli.run_history(client=FakeHistoryClient(), config=config, output_root=tmp)
+            progress = store.load_progress()
+            store.assert_exact_registered_pages(progress)
+            manifest = store.verified_complete_manifest(cli.history_window_from_config(config))
+            self.assertEqual(manifest["state"], "COMPLETE")
+            self.assertFalse(store.pending_path.exists())
 
 
 if __name__ == "__main__":
