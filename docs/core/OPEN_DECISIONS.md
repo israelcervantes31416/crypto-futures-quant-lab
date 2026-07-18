@@ -3,19 +3,19 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** registro de pendientes Track B y preguntas O-xx históricas resueltas
 **Autoridad:** usuario; los agentes no resuelven filas abiertas
-**Última revisión:** 2026-07-17
+**Última revisión:** 2026-07-18
 **Sustituye:** `04_OPEN_DECISIONS.md`
 **No contiene:** desarrollo completo de alternativas ni decisiones D-xx
 
-**Versión:** B1 formalizado — B2 bloqueado por elegibilidad Binance — 2026-07-17
+**Versión:** B1 formalizado — elegibilidad confirmada y B2 abierto — 2026-07-18
 **Autoridad final:** usuario, como matemático aplicado.
 **Regla:** no se contestan por defecto ni mediante parámetros heredados. Las resueltas conservan su ID como historia y remiten al ADR que las registra.
 **Estado de transición:** realineado a **Track B intradía (principal)**;
 **Track A (TSMOM 4h, G0–G6) PAUSADO**. G5 cerrado INCONCLUSIVE (N=1 consumido);
 G6 con contrato v1.1 y semántica D-35 auditados, sin resultado válido ni
-autorización. Ninguna O-xx histórica queda abierta. B1 está ratificado; los
-únicos pendientes vivos de Track B son la verificación externa que bloquea B2
-y los detalles expresamente `DEFERRED_TO_B2`.
+autorización. Ninguna O-xx histórica queda abierta. B1 está ratificado;
+B1-EXT-01 fue resuelto por el acto USER 2026-07-18 y los únicos pendientes
+vivos de Track B son los detalles expresamente `DEFERRED_TO_B2`.
 
 ## Cierre B1 — Track B intradía
 
@@ -34,11 +34,11 @@ Las preguntas B1-01…B1-08 quedaron resueltas por el acto USER 2026-07-17 y
 | B1-07 | RESUELTA: familias, benchmarks y presupuesto 6 | B1-ADR-04 |
 | B1-08 | RESUELTA: media diaria neta OOS, intervalo trivalente y pausa | B1-ADR-05 |
 
-## Únicos pendientes vivos — Track B
+## Estado de pendientes — Track B
 
 | ID | Estado | Pregunta o detalle | Efecto |
 |---|---|---|---|
-| B1-EXT-01 | OPEN · BLOCKS_B2 | Verificación manual USER de elegibilidad Binance desde México, Futures y API de la cuenta | Hasta confirmación o nuevo acto de venue: `b2_authorized=false`, `next_allowed_gate=null` |
+| B1-EXT-01 | RESOLVED | Verificación manual USER de elegibilidad Binance desde México, Futures y API de la cuenta | Resuelto por el [registro de apertura B2 del 2026-07-18](../gates/b2/authorizations/B2_OPENING_2026-07-18.md); `b2_authorized=true`, `next_allowed_gate="B2"`, datos públicos autorizados |
 | B2-DEF-01 | DEFERRED_TO_B2 | Necesidad/cobertura L2 bajo los triggers ratificados | No cambia el baseline L1 ni habilita maker |
 | B2-DEF-02 | DEFERRED_TO_B2 | Umbrales técnicos de stale/gaps/clock/spread-IS/conectividad/reconciliación | Deben fijarse antes del motor que los consuma |
 | B2-DEF-03 | DEFERRED_TO_B2 | Folds/vecindad de estabilidad y recalibración causal de schedule/ATR/slippage/latencia | Deben congelarse antes de evaluación; nunca después del test |
@@ -117,7 +117,8 @@ Las preguntas B1-01…B1-08 quedaron resueltas por el acto USER 2026-07-17 y
 Las O-xx de Track A están **resueltas** (O-06/O-07/O-08/O-10…O-17/O-21 por
 D-23…D-34; O-22…O-26 por D-36…D-40) y son **snapshot histórico** de Track A
 (pausado): no reabren ningún gate G2–G6 ni definen el siguiente paso global.
-La transición documental **B1 → ratificación humana → B2** quedó cumplida hasta
-la frontera de B2. B1 está formalizado, pero B2 permanece **BLOQUEADO** por
-B1-EXT-01 y requiere nuevo mandato tras satisfacer sus precondiciones. No se
-vuelve a G2, G3, G5 ni G6: Track A está pausado y preservado.
+La transición documental **B1 → confirmación humana de elegibilidad → B2** quedó
+cumplida por el acto USER 2026-07-18. B1-EXT-01 está resuelto; B2 está
+**AUTORIZADO** para datos públicos y B2-DEF-01…03 permanecen
+`DEFERRED_TO_B2`. No se vuelve a G2, G3, G5 ni G6: Track A está pausado y
+preservado.
