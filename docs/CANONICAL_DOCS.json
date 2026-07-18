@@ -462,8 +462,8 @@
   },
   {
    "path": "docs/specs/INTRADAY_B2_DATA_CONTRACT.md",
-   "title": "Track B B2 intraday public data contract (B2.1 REST foundation)",
-   "canonical_for": "narrative authority for the Track B B2 public data contract and its B2.1 REST slice",
+   "title": "Track B B2 intraday public data contract (B2.1 REST and B2.2 history)",
+   "canonical_for": "narrative authority for Track B B2 public REST acquisition and fixed historical 1m continuity",
    "status": "ACTIVE_CANONICAL",
    "authority": "USER B2 opening 2026-07-18, INTRADAY_B1_SPEC.md and verified official sources",
    "required_for_tasks": ["track-b", "b2", "data-contract"],
@@ -519,6 +519,54 @@
    "last_reviewed": "2026-07-18",
    "gate": "B2",
    "validation_ids": ["B2-TEST-001"]
+  },
+  {
+   "path": "configs/track_b/b2_history_v1.0.json",
+   "title": "Track B B2.2 fixed historical 1m config",
+   "canonical_for": "machine-readable fixed B2.2 historical window, page limit, resume and blocked authorizations",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "INTRADAY_B2_DATA_CONTRACT.md and USER B2.2 mandate 2026-07-18",
+   "required_for_tasks": ["track-b", "b2", "history", "data-acquisition", "validation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-18",
+   "gate": "B2",
+   "validation_ids": ["B2-HISTORY-CONFIG-001"]
+  },
+  {
+   "path": "schemas/track_b_b2_history.schema.json",
+   "title": "Track B B2.2 historical config JSON schema",
+   "canonical_for": "closed fail-closed schema for the fixed B2.2 historical dataset contract",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "INTRADAY_B2_DATA_CONTRACT.md and b2_history_v1.0.json",
+   "required_for_tasks": ["track-b", "b2", "history", "validation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-18",
+   "gate": "B2",
+   "validation_ids": ["B2-HISTORY-SCHEMA-001"]
+  },
+  {
+   "path": "docs/gates/b2/evidence/B2_HISTORY_SOURCES_2026-07-18.md",
+   "title": "Track B B2.2 verified historical kline sources",
+   "canonical_for": "verified official Binance USDS-M kline parameters, limits, weights and B2.2 boundary semantics",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "official Binance USDS-M documentation consulted 2026-07-18",
+   "required_for_tasks": ["track-b", "b2", "history", "evidence"],
+   "supersedes": ["B2.1 unverified maximum and weight-table limitation"],
+   "last_reviewed": "2026-07-18",
+   "gate": "B2",
+   "validation_ids": ["B2-HISTORY-SOURCES-001"]
+  },
+  {
+   "path": "tests/test_b2_historical_continuity.py",
+   "title": "Track B B2.2 focal offline continuity guard",
+   "canonical_for": "focal offline validation of B2.2 pagination, raw hashes, resume, continuity and COMPLETE manifest",
+   "status": "ACTIVE_RULES",
+   "authority": "INTRADAY_B2_DATA_CONTRACT.md history config schema and official sources",
+   "required_for_tasks": ["track-b", "b2", "history", "validation", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-18",
+   "gate": "B2",
+   "validation_ids": ["B2-HISTORY-TEST-001"]
   },
   {
    "path": "docs/gates/g2/README.md",

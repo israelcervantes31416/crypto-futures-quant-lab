@@ -67,16 +67,34 @@ class PythonAllowlistIntegrityTests(unittest.TestCase):
         )
 
     def test_b2_public_data_files_are_allowlisted(self) -> None:
-        # B2.1 public read-only acquisition is authorized as data code, not trading code.
+        # B2.1/B2.2 public read-only acquisition is authorized data code, not trading code.
         b2_files = {
             "b2data/__init__.py",
             "b2data/artifacts.py",
             "b2data/binance_usdm_public.py",
             "b2data/cli.py",
+            "b2data/history.py",
+            "tests/test_b2_historical_continuity.py",
             "tests/test_b2_public_rest_foundation.py",
         }
         self.assertTrue(b2_files <= validator.EXPECTED_PYTHON_FILES,
                         sorted(b2_files - validator.EXPECTED_PYTHON_FILES))
+
+    def test_b2_history_artifacts_are_registered_once_in_canon(self) -> None:
+        expected = {
+            "configs/track_b/b2_history_v1.0.json",
+            "schemas/track_b_b2_history.schema.json",
+            "docs/gates/b2/evidence/B2_HISTORY_SOURCES_2026-07-18.md",
+            "tests/test_b2_historical_continuity.py",
+        }
+        manifest = json.loads((ROOT / "docs" / "CANONICAL_DOCS.json").read_text(encoding="utf-8"))
+        paths = [item["path"] for item in manifest["documents"]]
+        for path in expected:
+            self.assertEqual(paths.count(path), 1, path)
+        index = (ROOT / "docs" / "DOCS_INDEX.md").read_text(encoding="utf-8")
+        for path in expected:
+            routed = path.removeprefix("docs/") if path.startswith("docs/") else f"../{path}"
+            self.assertIn(f"`{routed}`", index)
 
 
 class CanonicalManifestTests(unittest.TestCase):

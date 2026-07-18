@@ -227,10 +227,14 @@ G3_ENDPOINT_ENFORCEMENT_FILES = {
 # Hosts públicos read-only autorizados por B2 (apertura USER 2026-07-18) SOLO
 # dentro del paquete de adquisición pública b2data/ y sus config/schema/tests.
 # Trading, órdenes y endpoints privados siguen prohibidos en todo el repositorio.
-B2_READONLY_ALLOWED_PREFIXES = ("b2data/", "configs/track_b/b2_data",
-                                "schemas/track_b_b2_data", "tests/test_b2_public_rest")
+B2_READONLY_ALLOWED_PREFIXES = (
+    "b2data/", "configs/track_b/b2_data", "schemas/track_b_b2_data",
+    "tests/test_b2_public_rest", "configs/track_b/b2_history",
+    "schemas/track_b_b2_history", "tests/test_b2_historical_continuity",
+)
 B2_ENDPOINT_ENFORCEMENT_FILES = {
     "b2data/binance_usdm_public.py",
+    "tests/test_b2_historical_continuity.py",
     "tests/test_b2_public_rest_foundation.py",
 }
 G3_PUBLIC_DATA_HOSTS = {"data.binance.vision", "fapi.binance.com", "www.binance.com", "www.okx.com"}
