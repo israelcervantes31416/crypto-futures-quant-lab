@@ -1,16 +1,21 @@
 # Roadmap de automatización intradía (Track B)
 
 **Estado:** ACTIVE_CANONICAL
-**Canónico para:** secuencia de gates B0–B10 del track intradía
+**Canónico para:** único roadmap operativo principal (Track B): secuencia de gates B0–B10 del track intradía
 **Autoridad:** realineación intradía 2026-07-17 (USER)
 **Última revisión:** 2026-07-17
 **Sustituye:** ninguno
 **No contiene:** implementación, parámetros congelados ni autorizaciones
 
 Cada gate: objetivo · entregables · entrada · salida · riesgo · evidencia ·
-decisión humana · prohibido. Nada se implementa en esta tarea (estamos en B0).
+decisión humana · prohibido. Nada se implementa en esta tarea (documental).
 
-## B0 — Realineación y limpieza
+**Estado de gates (B0.1, 2026-07-17):** **B0 COMPLETADO** · **B1 ACTUAL /
+SIGUIENTE** · **B2–B10 PENDIENTES** (cada uno bloqueado hasta cerrar el gate
+previo). Este es el **único roadmap operativo principal**; `docs/core/ROADMAP.md`
+(gates G0–G10) es **histórico de Track A**, no operativo.
+
+## B0 — Realineación y limpieza — **COMPLETADO**
 - **Objetivo:** reorientar el repo a intradía; preservar Track A; limpiar ruido.
 - **Entregables:** README/charter/tracks/roadmap/mapas; ramas y snapshots
   archivados; índices actualizados.
@@ -19,7 +24,7 @@ decisión humana · prohibido. Nada se implementa en esta tarea (estamos en B0).
 - **Riesgo:** perder evidencia. **Evidencia:** tags/archive, validator PASS.
 - **Decisión humana:** aprobar realineación. **Prohibido:** implementar motor.
 
-## B1 — Especificación de mercado, horizonte y riesgo
+## B1 — Especificación de mercado, horizonte y riesgo — **ACTUAL / SIGUIENTE**
 - **Objetivo:** fijar frecuencia, horizonte, universo y límites de riesgo.
 - **Entregables:** especificación ratificada y decisiones abajo cerradas.
 - **Entrada:** B0 hecho. **Salida:** spec congelada por acto USER.
