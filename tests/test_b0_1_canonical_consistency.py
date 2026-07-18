@@ -7,9 +7,9 @@ numbers and never duplicate whole documents. They only assert the minimal set
 of canonical facts that must remain true so that neither Claude Code nor Codex
 can be misled back into G2-G6.
 
-Established invariants after B0.1:
+Permanent invariants after B0.1 and the authorized B1-to-B2 transition:
   * Track A (TSMOM 4h, G0-G6) is paused and preserved as a historical snapshot.
-  * B0 is completed; B1 is the single authorized next operative step.
+  * B0/B1 are completed; B2 is current and authorized only for public data.
   * docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md is the sole primary operative
     roadmap; docs/core/ROADMAP.md is a Track A historical roadmap only.
 """
@@ -30,6 +30,7 @@ TRACK_A_ROADMAP = ROOT / "docs" / "core" / "ROADMAP.md"
 INTRADAY_ROADMAP = ROOT / "docs" / "roadmap" / "INTRADAY_AUTOMATION_ROADMAP.md"
 DOCS_INDEX = ROOT / "docs" / "DOCS_INDEX.md"
 MANIFEST = ROOT / "docs" / "CANONICAL_DOCS.json"
+CONFIG = ROOT / "configs" / "track_b" / "b1_v1.0.json"
 
 
 def read(path: Path) -> str:
@@ -41,7 +42,7 @@ def manifest_by_path() -> dict[str, dict]:
     return {record["path"]: record for record in documents}
 
 
-class IntradayRoadmapIsOperativeAndB1IsNext(unittest.TestCase):
+class IntradayRoadmapIsOperativeAndB2IsCurrent(unittest.TestCase):
     def setUp(self) -> None:
         self.text = read(INTRADAY_ROADMAP)
 
@@ -51,15 +52,16 @@ class IntradayRoadmapIsOperativeAndB1IsNext(unittest.TestCase):
             "INTRADAY roadmap must not reassert 'estamos en B0'",
         )
 
-    def test_b0_completed_and_b1_is_current_next(self) -> None:
+    def test_b0_b1_completed_and_b2_is_current_authorized(self) -> None:
         self.assertRegex(self.text, r"B0[^\n]*COMPLETADO")
-        self.assertRegex(self.text, r"B1[^\n]*(ACTUAL|SIGUIENTE)")
+        self.assertRegex(self.text, r"B1[^\n]*(COMPLETADO|FORMALIZADO)")
+        self.assertRegex(self.text, r"B2[^\n]*ACTUAL[^\n]*AUTORIZADO|B2[^\n]*AUTORIZADO[^\n]*ACTUAL")
 
     def test_declares_itself_the_primary_operative_roadmap(self) -> None:
         self.assertRegex(self.text, r"(?i)roadmap operativo principal")
 
 
-class OpenDecisionsPointOnlyToB1(unittest.TestCase):
+class OpenDecisionsReflectB2Opening(unittest.TestCase):
     def setUp(self) -> None:
         self.text = read(OPEN_DECISIONS)
 
@@ -74,10 +76,24 @@ class OpenDecisionsPointOnlyToB1(unittest.TestCase):
             "OPEN_DECISIONS must not schedule the G6 freeze audit as current work",
         )
 
-    def test_sequence_is_b1_ratification_b2(self) -> None:
+    def test_b1_blocker_is_resolved_and_b2_details_remain_deferred(self) -> None:
+        self.assertRegex(self.text, r"(?m)^\|\s*B1-EXT-01\s*\|\s*RESOLVED\s*\|")
+        for decision in ("B2-DEF-01", "B2-DEF-02", "B2-DEF-03"):
+            with self.subTest(decision=decision):
+                self.assertRegex(
+                    self.text,
+                    rf"(?m)^\|\s*{decision}\s*\|\s*DEFERRED_TO_B2\s*\|",
+                )
+        self.assertRegex(self.text, r"(?i)B2[^\n]*AUTORIZADO")
+
+    def test_b1_is_not_open_and_sequence_does_not_return_to_track_a_gates(self) -> None:
+        self.assertIsNone(
+            re.search(r"(?im)^\|\s*B1-(?:0[1-8]|EXT-01)\s*\|\s*OPEN\b", self.text),
+            "OPEN_DECISIONS must not present a B1 decision or blocker as OPEN",
+        )
         self.assertRegex(
             self.text,
-            r"B1\s*→\s*ratificaci[oó]n\s+humana\s*→\s*B2",
+            r"(?i)no\s+se\s+vuelve\s+a\s+G2,\s*G3,\s*G5\s+ni\s+G6",
         )
 
 
@@ -96,12 +112,14 @@ class CurrentStateReflectsPausedTrackA(unittest.TestCase):
             "CURRENT_STATE must not present 'N=1 intacto' as the current state",
         )
 
-    def test_b1_is_the_single_next_step_and_global_gate_is_null(self) -> None:
-        self.assertRegex(self.text, r"(?i)B1 es el único siguiente paso autorizado")
+    def test_b1_complete_b2_current_and_global_gate_is_b2(self) -> None:
+        self.assertRegex(self.text, r"(?i)B1[^\n]*(COMPLETADO|FORMALIZADO)")
         self.assertRegex(
             self.text,
-            r"(?i)next_allowed_gate[^\n]*global[^\n]*null",
+            r"(?i)B2[^\n]*AUTORIZADO[^\n]*ACTUAL|B2[^\n]*ACTUAL[^\n]*AUTORIZADO",
         )
+        self.assertRegex(self.text, r'(?i)next_allowed_gate[^\n]*"B2"')
+        self.assertRegex(self.text, r"(?i)data_acquisition_authorized[^\n]*true")
 
     def test_does_not_present_g3_or_g6_as_the_next_global_gate(self) -> None:
         # The historical Track A G2 row legitimately keeps next_allowed_gate="G3";
@@ -138,6 +156,31 @@ class RoadmapsAreNotBothPrimary(unittest.TestCase):
             re.search(r"(?i)(?<!no\s)es\s+el\s+roadmap\s+operativo\s+principal\s+actual",
                       track_a),
         )
+
+
+class B2AuthorizationIsPublicDataOnly(unittest.TestCase):
+    def setUp(self) -> None:
+        self.authorization = json.loads(read(CONFIG))["authorization"]
+
+    def test_b2_and_public_data_are_authorized(self) -> None:
+        self.assertIs(self.authorization["b2_authorized"], True)
+        self.assertEqual(self.authorization["next_allowed_gate"], "B2")
+        self.assertIs(self.authorization["data_acquisition_authorized"], True)
+
+    def test_economic_and_execution_authorizations_remain_blocked(self) -> None:
+        blocked = (
+            "backtests_authorized",
+            "signals_authorized",
+            "validation_authorized",
+            "test_authorized",
+            "testnet_authorized",
+            "shadow_authorized",
+            "live_authorized",
+            "real_money_authorized",
+        )
+        for field in blocked:
+            with self.subTest(field=field):
+                self.assertIs(self.authorization[field], False)
 
 
 class DocsIndexRoutesOperativeWorkToTrackB(unittest.TestCase):
