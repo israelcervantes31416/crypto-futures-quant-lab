@@ -51,6 +51,22 @@ def record(path: str, canonical_for: str = "unique authority") -> dict[str, obje
     }
 
 
+class PythonAllowlistIntegrityTests(unittest.TestCase):
+    def test_tracked_python_files_match_validator_allowlist(self) -> None:
+        results = validator.Results()
+        tracked = validator.git_tracked(results)
+        self.assertEqual(results.failures, [], results.failures)
+        actual = {path for path in tracked if Path(path).suffix.lower() == ".py"}
+        expected = validator.EXPECTED_PYTHON_FILES
+        extra = sorted(actual - expected)
+        missing = sorted(expected - actual)
+        self.assertEqual(
+            actual,
+            expected,
+            f"Python allowlist drift: extra={extra}, missing={missing}",
+        )
+
+
 class CanonicalManifestTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
