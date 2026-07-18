@@ -13,7 +13,14 @@
 |---|---|---|---|---|---|---|---|
 | `../AGENTS.md` | entrada automática/routing | reglas repo | toda tarea de agente | teoría/historia | contexto anterior | ACTIVE | 2026-07-14 |
 | `../CLAUDE.md` | import y diferencias Claude | AGENTS | Claude Code | duplicación | ninguno | ACTIVE | 2026-07-14 |
-| `../README.md` | mapa humano | canon enlazado | orientación | expediente | README largo | ACTIVE | 2026-07-14 |
+| `../README.md` | mapa humano | canon enlazado | orientación | expediente | README largo | ACTIVE | 2026-07-17 |
+| `core/PROJECT_CHARTER.md` | propósito, éxito, principios, tracks, gobierno | USER 2026-07-17 | orientación estratégica | parámetros/resultados | ninguno | ACTIVE_CANONICAL | 2026-07-17 |
+| `core/REPOSITORY_MAP.md` | clasificación de rutas y reutilización Track B | realineación 2026-07-17 | mapear el repo | instrucciones | ninguno | ACTIVE_CANONICAL | 2026-07-17 |
+| `core/LOCAL_DATA_AND_ARTIFACT_POLICY.md` | qué se versiona vs local, secretos, restauración | realineación + .gitignore | datos/artefactos | secretos | ninguno | ACTIVE_CANONICAL | 2026-07-17 |
+| `tracks/TRACK_A_TSMOM_STATUS.md` | estado y utilidad de TSMOM 4h (PAUSADO) | realineación + gate JSON | Track A | duplicar hashes | ninguno | ACTIVE_CANONICAL | 2026-07-17 |
+| `tracks/TRACK_B_INTRADAY_CHARTER.md` | carta del track intradía (principal) | USER 2026-07-17 | Track B | parámetros congelados | ninguno | ACTIVE_CANONICAL | 2026-07-17 |
+| `roadmap/INTRADAY_AUTOMATION_ROADMAP.md` | gates B0–B10 intradía | USER 2026-07-17 | roadmap Track B | implementación | ninguno | ACTIVE_CANONICAL | 2026-07-17 |
+| `theory/INTRADAY_THEORY_REUSE_MAP.md` | reutilización teoría/módulos para intradía | realineación 2026-07-17 | planear Track B | bibliografía nueva | ninguno | ACTIVE_CANONICAL | 2026-07-17 |
 | `DOCS_INDEX.md` | router completo | manifest | elegir lectura | contenido temático | handoffs/mapas | ACTIVE_CANONICAL | 2026-07-14 |
 | `AGENTS.md` | reglas bajo docs | reglas repo | editar docs | teoría | reglas dispersas | ACTIVE | 2026-07-14 |
 | `CLAUDE.md` | diferencias Claude bajo docs | docs/AGENTS | Claude edita docs | reglas duplicadas | ninguno | ACTIVE | 2026-07-14 |

@@ -1,44 +1,96 @@
-# Carta del proyecto
+# Carta del proyecto (PROJECT_CHARTER)
 
 **Estado:** ACTIVE_CANONICAL
-**Canónico para:** propósito, alcance, autoridad y criterios de éxito del proyecto
-**Autoridad:** D-01, D-02, D-03, D-04, D-14, D-15 y D-17…D-19
-**Última revisión:** 2026-07-14
-**Sustituye:** `01_EXECUTIVE_SUMMARY.md` en su función de definición estable; secciones estables de `README.md`
-**No contiene:** estado operativo detallado, decisiones abiertas, parámetros científicos ni instrucciones de implementación
+**Canónico para:** propósito, éxito, principios, tracks y gobierno del proyecto
+**Autoridad:** USER (realineación intradía 2026-07-17)
+**Última revisión:** 2026-07-17
+**Sustituye:** ninguno
+**No contiene:** parámetros científicos, resultados ni estado de gate detallado
 
-## Objetivo y definición de éxito
+## 1. Propósito
 
-El proyecto investiga un laboratorio profesional y reproducible de futuros de criptomonedas en Python. Su valor demostrable es la calidad del método: datos trazables, inferencia honesta, simulación auditable, control de riesgo y comunicación explícita de incertidumbre. No promete rentabilidad ni presume alpha.
+Desarrollar un sistema automatizado de trading intradía de futuros cripto que
+busque rentabilidad neta real, protegiendo el capital.
 
-Éxito significa que un tercero puede reconstruir qué se decidió, qué información estaba disponible, qué ensayos se ejecutaron y por qué una conclusión positiva, negativa o inconclusa es defendible. Una hipótesis rechazada con rigor es un resultado válido.
+## 2. Misión
 
-## Alcance
+Buscar rentabilidad neta mediante evidencia estadística, ejecución disciplinada
+y control estricto del riesgo.
 
-- [DECISIÓN] Investigación LONG/SHORT/FLAT sobre derivados/futuros cripto; el MVP usa perpetuo lineal USDT con margen aislado conceptual (D-15/D-20).
-- [DECISIÓN] Binance queda condicionado a revalidación humana de elegibilidad para México y OKX es fallback automático; fuentes oficiales gratuitas son primarias (D-17/D-21).
-- [DECISIÓN] Frecuencia primaria 4h y control daily; scalping y 1h/15m/5m quedan fuera del MVP (D-22).
-- [DECISIÓN] El trabajo progresa por gates G0–G10. Ningún cierre o artefacto autoriza el siguiente gate salvo el acto humano exigido por el roadmap.
+## 3. Visión
 
-## Exclusiones actuales
+Una plataforma personal confiable de trading automatizado intradía, con track
+record verificable, capaz de escalar gradualmente hasta ser potencialmente una
+fuente sostenible de ingresos.
 
-El proyecto MUST NOT usar dinero real, conectar rutas de trading, emitir órdenes, operar testnet antes de G7, entrenar modelos, descargar mercado antes de G3 ni ejecutar backtests antes de G4. G9/G10 requieren un mandato humano nuevo y una revisión de seguridad independiente.
+## 4. Objetivo económico
 
-## Restricciones
+Expectativa neta positiva tras comisiones, spread, slippage, funding y
+latencia; drawdown y riesgo de ruina controlados; estabilidad fuera de muestra.
 
-- Jurisdicción declarada: México; la situación del venue MUST revalidarse con fuente oficial fechada antes de G7 y G9 (D-17).
-- Presupuesto operativo: máximo 1,000 MXN/mes; libros quedan fuera de ese límite y todo gasto requiere aprobación (D-18).
-- Dedicación de referencia: aproximadamente 40 h/semana; es capacidad, no compromiso de calendario (D-19).
-- Material privado, libros y capturas MUST permanecer fuera de Git salvo las dos fuentes históricas expresamente permitidas.
+## 5. Definición de éxito (progresiva, no solo PASS científico)
 
-## Principios de reproducibilidad
+Requiere acumulativamente: expectativa neta positiva; rendimiento después de
+todos los costos; drawdown controlado; estabilidad fuera de muestra; riesgo de
+ruina aceptable; ejecución correcta en tiempo real; track record testnet/shadow;
+desempeño con capital real pequeño; y capacidad de escalar sin degradación
+grave. Ningún PASS metodológico equivale por sí mismo a rentabilidad.
 
-Datos, configuraciones y artefactos MUST tener versión, linaje y checksum; el reloj de información MUST ser explícito; todos los ensayos MUST registrarse; los resultados MUST reportarse brutos y netos; los fallos y resultados negativos MUST conservarse. Hechos, decisiones, inferencias, supuestos, limitaciones y pendientes MUST distinguirse.
+## 6. Principios
 
-## Autoridad humana
+Rentabilidad neta y supervivencia del capital priman; investigación y auditoría
+son medios; sin look-ahead, costos incompletos ni datos dudosos; no repetir un
+resultado económico para obtener uno más favorable; bot automatizado desde el
+inicio; intradía de minutos a horas (no HFT); capital familiar separado del
+experimental; escalamiento progresivo y reversible; controles que protegen
+capital, no burocracia.
 
-Solo el usuario ratifica O-xx, modifica una decisión ratificada mediante ADR, autoriza el test bloqueado, congela una preinscripción o habilita un gate. Los agentes preparan evidencia, contratos, pruebas y diagnósticos; nunca sustituyen ese acto.
+## 7. Restricciones de riesgo
 
-## Límites de producción
+Overnight prohibido por defecto; límites de riesgo por trade, pérdida diaria,
+exposición y apalancamiento a fijar en B1; kill switches y control de drawdown
+obligatorios antes de capital real.
 
-Testnet, shadow y producción son evidencias diferentes. Testnet no demuestra fills económicos; shadow no autoriza órdenes; un backtest no prueba desempeño futuro. Producción permanece fuera del alcance hasta G9/G10.
+## 8. Política de automatización
+
+Señal → sizing → ejecución → gestión → cierre, automatizado y event-driven. La
+supervisión humana es de riesgo, autorización de gate y kill switch, no
+decisión trade a trade. No hay fase obligatoria de trading discrecional manual.
+
+## 9. Separación de capital
+
+El capital de necesidades familiares se mantiene en libros aparte y nunca se
+usa como capital experimental de trading.
+
+## 10. Política de escalamiento
+
+Progresivo y reversible: testnet → shadow → capital real mínimo → producción
+limitada → escalamiento. Cada salto exige evidencia de desempeño neto y
+estabilidad, y un acto humano; cualquier degradación revierte el nivel.
+
+## 11. No objetivos
+
+Trading discrecional manual como fase obligatoria; HFT de segundos/microsegundos;
+prometer ingresos inmediatos; sobreapalancamiento; usar gastos familiares como
+capital experimental; optimizar documentación como fin en sí; crear un segundo
+repositorio antes de tener un motor de ejecución estable.
+
+## 12. Tracks
+
+- **Track A — TSMOM 4h (G0–G6):** PAUSADO; benchmark/infra reutilizable
+  ([TRACK_A_TSMOM_STATUS](../tracks/TRACK_A_TSMOM_STATUS.md)).
+- **Track B — Intradía automatizado:** principal
+  ([TRACK_B_INTRADAY_CHARTER](../tracks/TRACK_B_INTRADAY_CHARTER.md)).
+
+## 13. Gobierno técnico mínimo
+
+Gates con criterios de entrada/salida; decisiones científicas ratificadas por
+el USER; frozen inmutables; auditoría independiente antes de consumir
+presupuestos irreversibles; validadores y tests como puerta de commit; sin
+force-push a historia publicada.
+
+## 14. Criterios para crear un repositorio de producción
+
+Solo tras un motor de ejecución event-driven estable y auditado, track record
+testnet+shadow positivo, controles de riesgo probados y un acto humano
+explícito. No antes.

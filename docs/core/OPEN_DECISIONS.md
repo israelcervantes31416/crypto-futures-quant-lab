@@ -10,7 +10,27 @@
 **Versión:** G2 v2.1 ratificado/frozen en corrección técnica — G3/G4 cerrados — 2026-07-16
 **Autoridad final:** usuario, como matemático aplicado.
 **Regla:** no se contestan por defecto ni mediante parámetros heredados. Las resueltas conservan su ID como historia y remiten al ADR que las registra.
-**Estado de transición:** **G5_V2_1_TRIAL_EXECUTED_INCONCLUSIVE_G5_CLOSED_G6_BLOCKED** — G5 cerrado con INCONCLUSIVE válido, N=1 consumido; G6 ratificado y congelado (**G6_FROZEN_PENDING_INDEPENDENT_AUDIT_NOT_AUTHORIZED**, D-36…D-40), sin implementar ni ejecutar.
+**Estado de transición:** realineado a **Track B intradía (principal)**;
+**Track A (TSMOM 4h, G0–G6) PAUSADO**. G5 cerrado INCONCLUSIVE (N=1 consumido);
+G6 con contrato v1.1 y semántica D-35 auditados, sin resultado válido ni
+autorización. Ninguna O-xx histórica queda abierta; las decisiones realmente
+abiertas ahora son las de Track B B1 (abajo, aún sin resolver).
+
+## Decisiones abiertas — Track B intradía (a resolver en B1)
+
+Estas son las únicas decisiones realmente abiertas. No son O-xx (científicas
+Track A ya resueltas) y ninguna se congela en esta tarea; su registro completo
+está en `docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md` y
+`docs/tracks/TRACK_B_INTRADAY_CHARTER.md`:
+
+- B1-01 frecuencia (5m vs 15m; datos base 1m) — OPEN.
+- B1-02 holding típico y holding máximo — OPEN.
+- B1-03 hora/regla de cierre diario — OPEN.
+- B1-04 nº máximo de trades diarios — OPEN.
+- B1-05 riesgo por trade / pérdida diaria máxima / exposición / apalancamiento — OPEN.
+- B1-06 universo (BTCUSDT/ETHUSDT u otro) — OPEN.
+- B1-07 familias de estrategia y benchmark — OPEN.
+- B1-08 criterio de rentabilidad y criterio de abandono — OPEN.
 
 ## Resueltas para G6 (acto USER 2026-07-16)
 
