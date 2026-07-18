@@ -47,8 +47,10 @@ NONE** (públicos, sin clave API, sin firma).
   (`x-mbx-used-weight-1m`) y se registra en el manifest, sin depender de cifras
   memorizadas.
 - **Parámetros:** `symbol` (obligatorio), `interval` (obligatorio; B2.1 usa
-  `1m`), `startTime` (ms), `endTime` (ms), `limit` (por defecto 500; máximo
-  documentado 1500; B2.1 lo fija en 5)
+  `1m`), `startTime` (ms), `endTime` (ms), `limit` (B2.1 lo fija en **5**). El
+  valor por defecto y el `limit` **máximo** documentados quedan **NO VERIFICADOS
+  EN ESA SESIÓN** (no se extrajeron directamente de la documentación oficial en
+  la consulta 2026-07-18) y no se usan en B2.1; pendientes de verificación.
 - **Timestamps:** `openTime` y `closeTime` en epoch **milisegundos UTC**
 - **Orden de datos:** array de arrays, **ascendente** por `openTime`
 - **Campos del array (orden oficial verificado):** `[0] openTime`, `[1] open`,
