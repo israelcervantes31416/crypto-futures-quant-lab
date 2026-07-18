@@ -105,13 +105,49 @@ def _has_duplicates(items: list) -> bool:
     return len(set(seen)) != len(seen)
 
 
-def validate_json_schema(instance, schema: dict, path: str = "$") -> list[str]:
-    """Valida `instance` contra el subconjunto de JSON Schema que usamos.
+# Conjunto explícito de keywords soportadas por el validador mínimo. Incluye las
+# de validación y las de metadata realmente usadas por track_b_b2_data.schema.json.
+# Cualquier keyword fuera de este conjunto es fail-closed (no se ignora).
+_SUPPORTED_SCHEMA_KEYWORDS = frozenset({
+    # metadata / anotaciones (no restringen la instancia):
+    "$schema", "$id", "title", "description",
+    # validación soportada:
+    "type", "const", "enum", "required", "properties", "additionalProperties",
+    "items", "minItems", "maxItems", "uniqueItems", "minimum", "maximum",
+    "minLength", "maxLength",
+})
 
-    Soporta: type, const, enum, minLength/maxLength, minimum/maximum,
-    minItems/maxItems, uniqueItems, items, properties, required y
-    additionalProperties=false. No soporta `$ref` (el schema es autocontenido).
+
+def _unsupported_schema_keywords(schema, path: str = "$") -> list[str]:
+    """Recorre recursivamente el schema y reporta keywords/formas no soportadas.
+
+    Fail-closed: una keyword desconocida (a cualquier nivel) o un
+    `additionalProperties` distinto de `false` produce un error en vez de
+    ignorarse, para que futuras restricciones no queden sin aplicar.
     """
+    errors: list[str] = []
+    if not isinstance(schema, dict):
+        return errors
+    for keyword in schema:
+        if keyword not in _SUPPORTED_SCHEMA_KEYWORDS:
+            errors.append(f"{path}: unsupported schema keyword {keyword!r} "
+                          f"(minimal validator is fail-closed)")
+    if "additionalProperties" in schema and schema["additionalProperties"] is not False:
+        errors.append(f"{path}: unsupported additionalProperties form "
+                      f"(only false is supported by the minimal validator)")
+    if "items" in schema and not isinstance(schema["items"], dict):
+        errors.append(f"{path}: unsupported items form (only a single subschema object)")
+    properties = schema.get("properties")
+    if isinstance(properties, dict):
+        for key, subschema in properties.items():
+            errors.extend(_unsupported_schema_keywords(subschema, f"{path}.properties.{key}"))
+    items = schema.get("items")
+    if isinstance(items, dict):
+        errors.extend(_unsupported_schema_keywords(items, f"{path}.items"))
+    return errors
+
+
+def _validate_instance(instance, schema: dict, path: str) -> list[str]:
     errors: list[str] = []
     declared_type = schema.get("type")
     if declared_type is not None and not _type_ok(instance, declared_type):
@@ -140,7 +176,7 @@ def validate_json_schema(instance, schema: dict, path: str = "$") -> list[str]:
         item_schema = schema.get("items")
         if isinstance(item_schema, dict):
             for index, item in enumerate(instance):
-                errors.extend(validate_json_schema(item, item_schema, f"{path}[{index}]"))
+                errors.extend(_validate_instance(item, item_schema, f"{path}[{index}]"))
     if isinstance(instance, dict):
         properties = schema.get("properties", {})
         for required in schema.get("required", []):
@@ -152,7 +188,22 @@ def validate_json_schema(instance, schema: dict, path: str = "$") -> list[str]:
                     errors.append(f"{path}: additional property {key!r} not allowed")
         for key, subschema in properties.items():
             if key in instance:
-                errors.extend(validate_json_schema(instance[key], subschema, f"{path}.{key}"))
+                errors.extend(_validate_instance(instance[key], subschema, f"{path}.{key}"))
+    return errors
+
+
+def validate_json_schema(instance, schema: dict, path: str = "$") -> list[str]:
+    """Valida `instance` contra el subconjunto soportado de JSON Schema.
+
+    Fail-closed: primero comprueba que el schema use solo keywords soportadas
+    (ver `_SUPPORTED_SCHEMA_KEYWORDS`); una keyword desconocida a cualquier nivel
+    es un error, no se ignora en silencio. Luego valida la instancia conservando:
+    type (bool no cuenta como integer/number), const, enum, required,
+    additionalProperties=false, arrays, uniqueItems, mínimos/máximos y longitudes.
+    No soporta `$ref` (el schema es autocontenido).
+    """
+    errors = _unsupported_schema_keywords(schema, path)
+    errors.extend(_validate_instance(instance, schema, path))
     return errors
 
 

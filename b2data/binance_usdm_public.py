@@ -355,21 +355,27 @@ def validate_closed_klines(rows: list, *, interval: str, limit: int, server_time
 
 
 def assert_symbols_supported(exchange_info, symbols) -> None:
-    """Valida contra exchangeInfo oficial: TRADING, PERPETUAL, USDT-margined."""
+    """Valida contra exchangeInfo oficial: TRADING, PERPETUAL, USDT-margined y
+    sin símbolos duplicados/ambiguos (no se deduplica: un símbolo repetido falla)."""
     if not isinstance(exchange_info, dict) or not isinstance(exchange_info.get("symbols"), list):
         raise IncoherentPayloadError("exchangeInfo payload missing symbols array")
-    by_symbol = {entry.get("symbol"): entry for entry in exchange_info["symbols"]
-                 if isinstance(entry, dict)}
+    entries = [entry for entry in exchange_info["symbols"] if isinstance(entry, dict)]
     for symbol in symbols:
-        entry = by_symbol.get(symbol)
-        if entry is None:
+        matching = [entry for entry in entries if entry.get("symbol") == symbol]
+        if not matching:
             raise SymbolNotSupportedError(f"{symbol} not present in exchangeInfo")
+        if len(matching) > 1:
+            raise SymbolNotSupportedError(
+                f"{symbol} appears {len(matching)} times in exchangeInfo (ambiguous/duplicate)")
+        entry = matching[0]
         if entry.get("status") != "TRADING":
             raise SymbolNotSupportedError(f"{symbol} status is not TRADING: {entry.get('status')!r}")
         if entry.get("contractType") != "PERPETUAL":
             raise SymbolNotSupportedError(f"{symbol} contractType is not PERPETUAL")
         if entry.get("quoteAsset") != "USDT":
             raise SymbolNotSupportedError(f"{symbol} quoteAsset is not USDT")
+        if entry.get("marginAsset") != "USDT":
+            raise SymbolNotSupportedError(f"{symbol} marginAsset is not USDT")
         if not symbol.endswith("USDT") or entry.get("baseAsset") != symbol[:-4]:
             raise SymbolNotSupportedError(f"{symbol} baseAsset does not match the ratified instrument")
 

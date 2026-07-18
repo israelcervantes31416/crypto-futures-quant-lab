@@ -55,6 +55,8 @@ EXPECTED_PYTHON_FILES = {
     "b2data/artifacts.py",
     "b2data/binance_usdm_public.py",
     "b2data/cli.py",
+    "b2data/history.py",
+    "tests/test_b2_historical_continuity.py",
     "tests/test_b2_public_rest_foundation.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
