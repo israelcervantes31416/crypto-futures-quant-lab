@@ -7,14 +7,20 @@
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, resultados ni estado remoto de Git
 
-## Estado actual y siguiente paso (B0.1, 2026-07-17)
+## Estado actual y siguiente frontera (B1, 2026-07-17)
 
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
-- **B0 (Track B): COMPLETADO** (realineación intradía fusionada).
+- **B0/B0.1 (Track B): COMPLETADOS** (realineación y canon fusionados).
 - **Track B (intradía automatizado): línea PRINCIPAL.**
-- **B1 es el único siguiente paso autorizado**; `next_allowed_gate` global = **null**.
+- **B1 FORMALIZADO Y COMPLETADO** por acto USER 2026-07-17; spec/config/schema
+  y registro de ratificación versionados, sin implementación ni presupuesto consumido.
+- **B2 BLOQUEADO** por verificación manual pendiente de elegibilidad Binance-MX,
+  Futures y API; `b2_authorized=false` y `next_allowed_gate` global = **null**.
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
+
+La afirmación histórica de B0.1 «**B1 es el único siguiente paso autorizado**»
+quedó consumada con esta formalización; no autoriza automáticamente B2.
 
 Todo lo que sigue bajo «Corte» y los estados de gate G0–G5 es un **snapshot
 histórico de Track A (corte 2026-07-16)**, preservado sin alterar cifras, hashes
@@ -75,8 +81,9 @@ línea principal (roadmap operativo): [`../roadmap/INTRADAY_AUTOMATION_ROADMAP.m
 
 > **Nota B0.1 (histórico):** este `next_allowed_gate="G3"` es el valor
 > **histórico** del estado G2 de Track A (pausado); **no es el siguiente paso
-> global**. El siguiente paso global es **B1**, con `next_allowed_gate` global
-> **null** (ver «Estado actual y siguiente paso»).
+> global**. La frase B0.1 «el siguiente paso global es B1» describe una
+> transición ya completada; hoy B1 está formalizado y B2 sigue bloqueado, con
+> `next_allowed_gate` global **null** (ver «Estado actual y siguiente frontera»).
 
 La fuente legible por máquina es [`../gates/g2/G2_PREREGISTRATION_STATUS.json`](../gates/g2/G2_PREREGISTRATION_STATUS.json). La autoridad científica fija es [`../gates/g2/frozen/G2_PREREGISTRATION_v1.0.md`](../gates/g2/frozen/G2_PREREGISTRATION_v1.0.md), verificada por su manifest externo.
 
@@ -164,16 +171,19 @@ en tag/rama `track-a-g6-paused-20260717` / `archive/track-a-g6-paused-20260717`.
   resultado económico válido ni autorización**. La corrida de Fase A previa
   quedó **invalidada** (PRE_ECONOMIC_EVALUABILITY, G6R-M01) y su evidencia se
   preserva inmutable.
-- **Track B:** PRINCIPAL, aún sin implementar
+- **Track B:** PRINCIPAL; B1 formalizado, aún sin motor ni datos B2
   ([`../tracks/TRACK_B_INTRADAY_CHARTER.md`](../tracks/TRACK_B_INTRADAY_CHARTER.md),
   [`../roadmap/INTRADAY_AUTOMATION_ROADMAP.md`](../roadmap/INTRADAY_AUTOMATION_ROADMAP.md)).
-  Cero estrategias intradía implementadas; cero autorización real.
+  Cero estrategias intradía implementadas; B2 bloqueado por elegibilidad
+  Binance pendiente; cero autorización real.
 
-## Siguiente acción autorizada
+## Siguiente frontera
 
-**B1 — Especificación de mercado, horizonte y riesgo (Track B).** No hay gate
-Track A autorizado (`next_allowed_gate=null`): G5 cerrado INCONCLUSIVE sin
-rerun; G6 sin resultado válido ni autorización. Validation, test final, G7,
-testnet, live y dinero real permanecen bloqueados y requieren mandato humano
-nuevo. Presupuestos G6 `validation` 1/1 y `test_opening` 1/1 **sin reservar**.
-PR y ramas históricos archivados; frozen y resultados intactos.
+**B2 — Datos intradía y microestructura (Track B): BLOQUEADO.** Requiere
+confirmación manual USER de elegibilidad Binance-MX/Futures/API o un nuevo acto
+humano de venue, focal B1 PASS y mandato que abra B2. No hay gate Track A
+autorizado (`next_allowed_gate=null`): G5 cerró INCONCLUSIVE sin rerun y G6 no
+tiene resultado válido ni autorización. Datos B2, backtest, señales,
+validation/test, testnet, shadow, live y dinero real permanecen bloqueados.
+Presupuestos G6 `validation` 1/1 y `test_opening` 1/1 siguen **sin reservar**;
+frozen y resultados históricos permanecen intactos.

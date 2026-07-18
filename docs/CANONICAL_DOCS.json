@@ -67,7 +67,7 @@
     "handoffs",
     "documentation proposal"
    ],
-   "last_reviewed": "2026-07-14",
+   "last_reviewed": "2026-07-17",
    "gate": "GLOBAL",
    "validation_ids": [
     "DOC-MANIFEST-001"
@@ -149,9 +149,9 @@
   {
    "path": "docs/core/DECISIONS.md",
    "title": "Decision register",
-   "canonical_for": "ratified D-01 through D-35",
+   "canonical_for": "historical D-01 through D-40 and Track B B1-ADR-01 through B1-ADR-05",
    "status": "ACTIVE_CANONICAL",
-   "authority": "Human ratification, g1-ratified, G2/G4/G5 records",
+   "authority": "Human ratification, Track A records and USER B1 act 2026-07-17",
    "required_for_tasks": [
     "decision",
     "architecture",
@@ -160,7 +160,7 @@
    "supersedes": [
     "02_DECISIONS.md"
    ],
-   "last_reviewed": "2026-07-16",
+   "last_reviewed": "2026-07-17",
    "gate": "GLOBAL",
    "validation_ids": [
     "DOC-ADR-001",
@@ -170,7 +170,7 @@
   {
    "path": "docs/core/OPEN_DECISIONS.md",
    "title": "Open decisions",
-   "canonical_for": "open-decisions register: Track B B1 decisions pending (Track A O-xx resolved, historical)",
+   "canonical_for": "Track B B1-EXT Binance eligibility and DEFERRED_TO_B2 register with historical resolved O-xx",
    "status": "ACTIVE_CANONICAL",
    "authority": "User",
    "required_for_tasks": [
@@ -387,6 +387,66 @@
     "TS-001",
     "TS-005"
    ]
+  },
+  {
+   "path": "docs/specs/INTRADAY_B1_SPEC.md",
+   "title": "Track B B1 market horizon execution and risk specification",
+   "canonical_for": "single narrative authority for the ratified Track B B1 contract",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER B1 ratification 2026-07-17 and B1-ADR-01 through B1-ADR-05",
+   "required_for_tasks": ["track-b", "b1", "b2-entry", "risk"],
+   "supersedes": ["open Track B B1 questions"],
+   "last_reviewed": "2026-07-17",
+   "gate": "B1",
+   "validation_ids": ["B1-SPEC-001"]
+  },
+  {
+   "path": "configs/track_b/b1_v1.0.json",
+   "title": "Track B B1 machine-readable contract",
+   "canonical_for": "machine-readable B1 parameters states and authorization guards",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "INTRADAY_B1_SPEC.md and USER B1 ratification",
+   "required_for_tasks": ["track-b", "b1", "b2-entry", "validation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-17",
+   "gate": "B1",
+   "validation_ids": ["B1-CONFIG-001"]
+  },
+  {
+   "path": "schemas/track_b_b1.schema.json",
+   "title": "Track B B1 JSON schema",
+   "canonical_for": "B1 config types ranges enums states and authorization coherence",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "INTRADAY_B1_SPEC.md and b1_v1.0.json",
+   "required_for_tasks": ["track-b", "b1", "validation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-17",
+   "gate": "B1",
+   "validation_ids": ["B1-SCHEMA-001"]
+  },
+  {
+   "path": "docs/gates/b1/ratifications/B1_RATIFICATION_2026-07-17.md",
+   "title": "Track B B1 human ratification record",
+   "canonical_for": "USER act formalizing B1 without authorizing B2",
+   "status": "HUMAN_GATE_AUTHORIZATION_RECORD",
+   "authority": "USER act dated 2026-07-17",
+   "required_for_tasks": ["track-b", "b1", "ratification", "b2-entry"],
+   "supersedes": ["open Track B B1 questions"],
+   "last_reviewed": "2026-07-17",
+   "gate": "B1",
+   "validation_ids": ["B1-RATIFICATION-001"]
+  },
+  {
+   "path": "tests/test_track_b_b1_contract.py",
+   "title": "Track B B1 focal semantic guard",
+   "canonical_for": "focal semantic validation of B1 artifacts parameters and gate state",
+   "status": "ACTIVE_RULES",
+   "authority": "INTRADAY_B1_SPEC.md config schema and canonical state",
+   "required_for_tasks": ["track-b", "b1", "validation", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-17",
+   "gate": "B1",
+   "validation_ids": ["B1-TEST-001"]
   },
   {
    "path": "docs/gates/g2/README.md",
@@ -1380,7 +1440,7 @@
    "title": "Intraday automation roadmap",
    "canonical_for": "primary operative roadmap (Track B): gate sequence B0-B10 of the intraday track",
    "status": "ACTIVE_CANONICAL",
-   "authority": "USER intraday realignment 2026-07-17",
+   "authority": "USER intraday realignment and B1 ratification 2026-07-17",
    "required_for_tasks": ["track-b", "roadmap"],
    "supersedes": [],
    "last_reviewed": "2026-07-17",

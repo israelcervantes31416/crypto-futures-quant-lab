@@ -1,9 +1,9 @@
 # Registro de decisiones cuantitativas y arquitectónicas
 
 **Estado:** ACTIVE_CANONICAL
-**Canónico para:** decisiones D-01…D-35 y su historial normativo
-**Autoridad:** ratificación humana; D-20/D-21/D-22 protegidas por el tag `g1-ratified`; D-23…D-30 por G2; D-31…D-33 por G4; D-34/D-35 por actos USER 2026-07-16
-**Última revisión:** 2026-07-16
+**Canónico para:** decisiones históricas D-01…D-40 y ADR B1 de Track B
+**Autoridad:** ratificación humana; D-20/D-21/D-22 protegidas por el tag `g1-ratified`; D-23…D-40 por sus actos Track A; B1-ADR-01…05 por USER 2026-07-17
+**Última revisión:** 2026-07-17
 **Sustituye:** `02_DECISIONS.md`
 **No contiene:** preguntas O-xx completas, estado operativo ni autorización implícita de gates
 
@@ -663,14 +663,93 @@ Los paquetes firmados de G1 se preservan exclusivamente como evidencia no operat
 - **Pruebas necesarias:** G7 nunca auto-autorizado; FAIL/NON_EVALUABLE/INCONCLUSIVE bloquean (planned).
 - **Ratificación requerida:** completada por el USER 2026-07-16.
 
+## B1-ADR-01 — Venue condicionado, universo y reloj de datos intradía
+
+- **Estado:** RATIFICADA; Track B; no modifica D-20/D-21/D-22 de Track A.
+- **Fecha:** 2026-07-17.
+- **Problema:** B1 debía fijar mercado, universo, frecuencia y datos mínimos sin asumir elegibilidad operativa.
+- **Alternativas:** venue abierto; Binance confirmado sin verificación; BTC/ETH simétricos; 1m/5m/15m como frecuencias primarias intercambiables.
+- **Evidencia:** mandato humano B1 y registro `../gates/b1/ratifications/B1_RATIFICATION_2026-07-17.md`; no es evidencia de alpha ni elegibilidad legal.
+- **Decisión:** [DECISIÓN] Binance USDⓈ-M queda condicionado a verificación manual México/Futures/API; BTCUSDT es discovery y ETHUSDT réplica locked sin retuning. Datos base 1m construyen 15m causal primaria; 5m es challenger y 1m no es primaria. UTC gobierna riesgo/P&L/conteos; el schedule 19:45/23:45/23:45–00:15 UTC es PROVISIONAL. El contrato completo vive en `../specs/INTRADAY_B1_SPEC.md`.
+- **Justificación:** cierra grados de libertad de mercado y tiempo preservando el bloqueo externo real.
+- **Consecuencias:** B2 permanece bloqueado mientras Binance no sea confirmado; si falla, un acto humano acotará otro venue.
+- **Riesgos:** cambios de elegibilidad, gaps de datos y microestructura insuficiente; L2 condicionado se difiere a B2.
+- **Condición de reversión:** nueva ADR USER y versión B1 nueva antes de observar desempeño.
+- **Impacto arquitectónico:** adapters neutrales al venue; clock UTC; datasets 1m/L1/trades/mark/index/funding/specs con exchange y receipt time.
+- **Pruebas necesarias:** schema/config focal, causalidad de barras futura y verificación oficial de venue en entrada B2.
+- **Ratificación requerida:** completada por USER 2026-07-17; no autoriza B2.
+
+## B1-ADR-02 — Horizonte, actividad, stops y límites de riesgo
+
+- **Estado:** RATIFICADA con schedule, time stop y ATR marcados PROVISIONAL.
+- **Fecha:** 2026-07-17.
+- **Problema:** limitar pérdidas y exposición antes de implementar o medir candidatos.
+- **Alternativas:** límites derivados del backtest; overnight; número de trades abierto; leverage como objetivo; stops universales.
+- **Evidencia:** tolerancias humanas del mandato B1; no son estimaciones de distribución futura.
+- **Decisión:** [DECISIÓN] máximo 4 entradas diarias; riesgo/trade 0.0025; riesgo abierto 0.005 y BTC/ETH alineado 0.00375; soft/hard daily 0.0075/0.01; DD reduce/halt 0.03/0.06; gross 1×, símbolo 0.75×, leverage setting 2×; una posición discovery y dos tras ETH. Holding mínimo 15m, time stop 4h PROVISIONAL, máximo 6h y overnight false. Stop estructural reduce-only, mark causal, 1–2 ATR(14) 15m PROVISIONAL, nunca ampliable; sin TP universal, pyramiding, grid, averaging loss ni martingale.
+- **Justificación:** RiskEngine solo puede reducir/vetar y el contrato no puede ampliarse tras observar resultados.
+- **Consecuencias:** soft bloquea entradas; hard/DD halt cancelan, cierran y exigen pausa/rearme humano; MaxDD OOS debe ser <6 %.
+- **Riesgos:** ATR/schedule pueden no transferir; su recalibración causal ocurre antes del freeze, no después del test.
+- **Condición de reversión:** nuevo acto USER/versionado previo a evaluación.
+- **Impacto arquitectónico:** límites externos reconciliados, estado fail-closed y precedencia explícita de exits.
+- **Pruebas necesarias:** boundaries, composición de pérdida diaria, caps simultáneos, no ampliación y cierre UTC.
+- **Ratificación requerida:** completada por USER 2026-07-17; no autoriza exposición real.
+
+## B1-ADR-03 — Costos, IS, maker y latencia
+
+- **Estado:** RATIFICADA; slippage y latencia son PROVISIONAL.
+- **Fecha:** 2026-07-17.
+- **Problema:** impedir P&L optimista, doble conteo del spread y crédito maker no simulado.
+- **Alternativas:** costo fijo; maker/rebates; fee actual retroactiva; spread más IS duplicado.
+- **Evidencia:** corrección humana B1 y principios D-06; cifras provisionales son supuestos conservadores, no percentiles estimados.
+- **Decisión:** [DECISIÓN] baseline taker a ambos lados; fees, half-spread, residual, IS, funding, latencia, impacto, adverse selection, partials/cancels/errores/cierre forzado separados. `IS=side*(fill-decision_mid)` y se descompone decision→arrival + half-spread + residual, sin sumar spread dos veces; fee/funding fuera de IS. Maker credit/rebate/BNB/VIP/fixed fee son false. Slippage BTC 1/3/8 y ETH 2/5/12 bps por lado; latencia 250/1000/5000 ms, ambos PROVISIONAL.
+- **Justificación:** preserva una identidad bruto→neto auditable antes de datos.
+- **Consecuencias:** maker solo se reabre con L2/queue/partials/cancels/markout/selección adversa; B2 reemplaza supuestos solo antes del freeze.
+- **Riesgos:** L1 puede ser insuficiente y la tarifa real puede no reconstruirse; se usa fallback oficial conservador.
+- **Condición de reversión:** nueva versión ratificada antes de evaluar; nunca selección por desempeño.
+- **Impacto arquitectónico:** CostModel desagregado con timestamps de decisión, llegada y fill.
+- **Pruebas necesarias:** signos/unidades, exact-once, no doble conteo y monotonicidad de estrés.
+- **Ratificación requerida:** completada por USER 2026-07-17.
+
+## B1-ADR-04 — Familias, benchmarks y presupuesto cerrado de candidatos
+
+- **Estado:** RATIFICADA.
+- **Fecha:** 2026-07-17.
+- **Problema:** controlar multiplicidad y evitar búsqueda masiva intradía.
+- **Alternativas:** candidatos ilimitados; familias/ML abiertas; ETH como nuevo trial; placebos seleccionables.
+- **Evidencia:** mandato humano B1 y protocolo anti-sobreajuste D-05 como principio general.
+- **Decisión:** [DECISIÓN] momentum/breakout primaria, VWAP mean reversion challenger y filtros de volatilidad/régimen/liquidez/volumen. Presupuesto exactamente 6: hasta 2 momentum15, 2 VWAP15, una traducción 5m de familia fija y un logistic fijo. Una selección; sin reciclaje/retuning. ETH locked y placebos no consumen ni pueden ganar. Benchmarks cerrados: flat, signo previo, breakout simple, VWAP simple, placebo determinista y logistic fijo; bruto sin costo solo diagnóstico.
+- **Justificación:** hace observable y finita la multiplicidad antes de resultados.
+- **Consecuencias:** XGBoost/CatBoost/deep/RL/HFT/opacos/mass optimization quedan fuera; familia nueva exige USER.
+- **Riesgos:** seis candidatos pueden no contener una ventaja; agotarlos sin PASS pausa Track B.
+- **Condición de reversión:** acto humano nuevo sin reciclar intentos ya observados.
+- **Impacto arquitectónico:** registry append-only, slots tipados y controles no seleccionables.
+- **Pruebas necesarias:** presupuesto 6, categorías exactas, no retune/recycle y réplica ETH separada.
+- **Ratificación requerida:** completada por USER 2026-07-17; presupuesto aún no consumido.
+
+## B1-ADR-05 — Métrica diaria OOS, clasificación y entrada condicionada a B2
+
+- **Estado:** RATIFICADA; estabilidad/folds conservan componentes PROVISIONAL/DEFERRED_TO_B2.
+- **Fecha:** 2026-07-17.
+- **Problema:** una métrica ambigua o clasificación por punto permitiría reetiquetar incertidumbre y avanzar sin elegibilidad.
+- **Alternativas:** accuracy/hit rate; retorno por trade primario; clasificación binaria; B2 automático al documentar B1.
+- **Evidencia:** correcciones vinculantes del USER en el registro B1.
+- **Decisión:** [DECISIÓN] métrica primaria = límite inferior IC95 de media diaria neta OOS, riesgo fijo/costos completos, block bootstrap por días UTC con no-trade days; expectancy/trade R>0 simultánea. Clasificación exacta POSITIVE/NEGATIVE/INCONCLUSIVE según `../specs/INTRADAY_B1_SPEC.md`; INCONCLUSIVE consume presupuesto, no retunea ni avanza. Estabilidad provisional ≥75 % folds positivos, concentración ≤50 %, base/adverse positivos, vecindad sin cambio de signo y DD<6 %, con folds/vecindad diferidos a B2.
+- **Justificación:** protege la incertidumbre y jerarquiza el estimando económico correcto.
+- **Consecuencias:** B1 queda completo pero `b2_authorized=false` y `next_allowed_gate=null` hasta verificación Binance y nuevo mandato; ninguna otra autorización cambia.
+- **Riesgos:** baja potencia, muestra insuficiente o microestructura incierta pueden cerrar INCONCLUSIVE.
+- **Condición de reversión:** nueva ADR USER antes de evaluación; un resultado observado nunca relaja la regla.
+- **Impacto arquitectónico:** MetricEngine diario UTC, clasificación interval-based y guard B2 derivado de precondiciones.
+- **Pruebas necesarias:** focal B1, schema/config, casos de borde IC y guards de autorización.
+- **Ratificación requerida:** completada por USER 2026-07-17; no abre B2/testnet/live.
+
 ## DECISIONES BLOQUEANTES PENDIENTES DEL USUARIO
 
-No queda una decisión científica inmediata abierta. O-22…O-26 fueron
-resueltas por D-36…D-40: el preregistro G6 está ratificado y congelado, con
-presupuestos definidos sin reservar. Solo proceden actos de gate (auditoría
-independiente del freeze G6 y, en su momento, autorizaciones por fase).
-Persiste la verificación externa de elegibilidad México de D-21 antes de
-G7/G9.
+B1 quedó formalizado por B1-ADR-01…05. Persiste `B1-EXT-01`: verificación
+manual USER de elegibilidad Binance-MX, Futures y API. Mientras esté pendiente,
+B2 permanece bloqueado con `b2_authorized=false` y `next_allowed_gate=null`;
+los detalles `DEFERRED_TO_B2` no son autorización ni parámetros libres.
+O-22…O-26 y D-36…D-40 son historia Track A, con sus presupuestos sin reservar.
 
 ## Registro de decisiones históricas reabiertas o rechazadas
 

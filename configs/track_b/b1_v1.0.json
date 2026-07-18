@@ -1,0 +1,350 @@
+{
+  "schema_version": "1.0",
+  "track": "B",
+  "gate": "B1",
+  "ratification_date": "2026-07-17",
+  "authority": "USER",
+  "state": "RATIFIED",
+  "venue": {
+    "state": "RATIFIED",
+    "primary": "BINANCE_USDM",
+    "venue_status": "CONDITIONAL_MANUAL_ELIGIBILITY_PENDING",
+    "jurisdiction": "MX",
+    "eligibility_confirmed": false,
+    "futures_access_confirmed": false,
+    "api_access_confirmed": false,
+    "fallback_policy": "SCOPED_HUMAN_VENUE_DECISION_REQUIRED",
+    "contract": {
+      "type": "LINEAR_USDT_PERPETUAL",
+      "margin_mode": "ISOLATED_CONCEPTUAL",
+      "specification_source": "OFFICIAL_EXCHANGE_INFO"
+    }
+  },
+  "universe": {
+    "state": "RATIFIED",
+    "discovery_symbol": "BTCUSDT",
+    "replication_symbol": "ETHUSDT",
+    "replication_mode": "LOCKED_FROM_BTC",
+    "replication_retuning_allowed": false,
+    "eth_exclusion_allowed": true,
+    "btc_may_continue_if_eligible": true
+  },
+  "market_data": {
+    "state": "RATIFIED",
+    "intervals": [
+      "15m",
+      "5m",
+      "1m"
+    ],
+    "base_interval": "1m",
+    "primary_signal_interval": "15m",
+    "challenger_interval": "5m",
+    "one_minute_primary_allowed": false,
+    "ordinary_signals_confirmed_bars_only": true,
+    "ordinary_entries_after_close": true,
+    "risk_exits_intrabar_allowed": true,
+    "b2_required_feeds": [
+      "KLINES_1M",
+      "BEST_BID_ASK_L1",
+      "AGG_TRADES",
+      "MARK_PRICE",
+      "INDEX_PRICE",
+      "FUNDING_RATE_TIME_INTERVAL",
+      "EXCHANGE_AND_RECEIPT_TIMESTAMPS",
+      "EXCHANGE_INFO_FILTERS"
+    ],
+    "l2": {
+      "state": "DEFERRED_TO_B2",
+      "required_if": [
+        "MAKER_OR_QUEUE_MODEL",
+        "PASSIVE_PARTIAL_FILLS",
+        "DEPTH_SIGNAL",
+        "IMPACT_BEYOND_L1",
+        "MATERIAL_L1_CONSUMPTION"
+      ]
+    }
+  },
+  "horizon": {
+    "state": "RATIFIED",
+    "ordinary_min_hold_minutes": 15,
+    "typical_hold_minutes_descriptive": [
+      30,
+      180
+    ],
+    "time_stop_hours": 4,
+    "time_stop_state": "PROVISIONAL",
+    "max_hold_hours": 6,
+    "overnight_allowed": false,
+    "close_precedence": [
+      "KILL_OR_RISK_STOP",
+      "HARD_DAILY_OR_DRAWDOWN",
+      "SESSION_CLOSE",
+      "SIGNAL_OR_STRUCTURE",
+      "TIME_STOP"
+    ],
+    "schedule": {
+      "state": "PROVISIONAL",
+      "canonical_timezone": "UTC",
+      "local_timezone_use": "DISPLAY_ONLY",
+      "last_entry_utc": "19:45",
+      "flat_utc": "23:45",
+      "reconciliation_start_utc": "23:45",
+      "reconciliation_end_utc": "00:15",
+      "residual_after_window": "OPERATIONAL_INCIDENT_AND_HALT",
+      "recalibrate_before_strategy_freeze": true,
+      "recalibrate_after_final_test": false
+    }
+  },
+  "activity": {
+    "state": "RATIFIED",
+    "max_daily_new_entries": 4,
+    "reversal_counts_as_new_entry": true,
+    "flat_is_valid": true,
+    "pyramiding_allowed": false,
+    "addons_allowed": false,
+    "grid_allowed": false,
+    "martingale_allowed": false,
+    "averaging_loss_allowed": false,
+    "risk_increase_after_losses_allowed": false,
+    "risk_increase_after_intraday_gains_allowed": false
+  },
+  "risk": {
+    "state": "RATIFIED",
+    "risk_per_trade": 0.0025,
+    "reduced_risk_per_trade": 0.00125,
+    "max_open_risk": 0.005,
+    "max_aligned_btc_eth_risk": 0.00375,
+    "soft_daily_loss": 0.0075,
+    "hard_daily_loss": 0.01,
+    "drawdown_reduce": 0.03,
+    "drawdown_halt": 0.06,
+    "oos_max_drawdown_strictly_below": 0.06,
+    "gross_exposure_max": 1.0,
+    "symbol_exposure_max": 0.75,
+    "venue_leverage_max": 2.0,
+    "max_positions_discovery": 1,
+    "max_positions_after_eth_admission": 2,
+    "daily_loss_components": [
+      "REALIZED_PNL",
+      "UNREALIZED_PNL",
+      "FEES",
+      "FUNDING",
+      "ESTIMATED_EXIT_COST"
+    ],
+    "human_rearm_required_after_halt": true
+  },
+  "stops_and_exits": {
+    "state": "RATIFIED",
+    "stop_basis": "STRUCTURAL_INVALIDATION",
+    "atr_state": "PROVISIONAL",
+    "atr_period": 14,
+    "atr_interval": "15m",
+    "atr_min_multiple": 1.0,
+    "atr_max_multiple": 2.0,
+    "no_trade_if_required_above_max": true,
+    "trigger_price": "CAUSAL_MARK",
+    "fill_price": "LATER_EXECUTABLE_PRICE",
+    "reduce_only": true,
+    "stop_widening_allowed": false,
+    "stop_removal_allowed": false,
+    "liquidation_is_stop": false,
+    "universal_take_profit": false,
+    "baseline_trailing_stop": false,
+    "max_momentum_trailing_challengers": 1,
+    "fixed_take_profit_role": "CHALLENGER_ONLY"
+  },
+  "costs": {
+    "state": "RATIFIED",
+    "baseline_execution": "TAKER_BOTH_SIDES",
+    "maker_credit": false,
+    "rebate_assumed": false,
+    "bnb_discount_assumed": false,
+    "vip_tier_assumed": false,
+    "fixed_fee_assumed": false,
+    "fee_source_precedence": [
+      "VERIFIED_ACCOUNT_AND_SYMBOL",
+      "CONSERVATIVE_OFFICIAL_FALLBACK"
+    ],
+    "components": [
+      "ENTRY_FEE",
+      "EXIT_FEE",
+      "HALF_SPREAD",
+      "RESIDUAL_SLIPPAGE",
+      "IMPLEMENTATION_SHORTFALL",
+      "FUNDING",
+      "LATENCY",
+      "IMPACT",
+      "ADVERSE_SELECTION",
+      "PARTIALS",
+      "CANCELS",
+      "ERRORS",
+      "FORCED_CLOSE"
+    ],
+    "implementation_shortfall_formula": "side*(fill-decision_mid)",
+    "half_spread_formula": "side*(exec_quote_at_arrival-arrival_mid)",
+    "residual_formula": "side*(fill-exec_quote_at_arrival)",
+    "spread_double_count_allowed": false,
+    "fees_and_funding_outside_is": true,
+    "residual_slippage_bps_per_side": {
+      "state": "PROVISIONAL",
+      "BTCUSDT": {
+        "base": 1,
+        "adverse": 3,
+        "stress": 8
+      },
+      "ETHUSDT": {
+        "base": 2,
+        "adverse": 5,
+        "stress": 12
+      }
+    },
+    "latency_decision_to_arrival_ms": {
+      "state": "PROVISIONAL",
+      "base": 250,
+      "adverse": 1000,
+      "stress": 5000
+    }
+  },
+  "research": {
+    "state": "RATIFIED",
+    "primary_family": "MOMENTUM_BREAKOUT",
+    "challenger_family": "VWAP_MEAN_REVERSION",
+    "allowed_filters": [
+      "VOLATILITY",
+      "REGIME",
+      "LIQUIDITY",
+      "VOLUME"
+    ],
+    "fixed_model_benchmark": "LOGISTIC_REGRESSION",
+    "candidate_budget": 6,
+    "candidate_slots": {
+      "momentum_15m_max": 2,
+      "vwap_15m_max": 2,
+      "fixed_family_5m_translation_max": 1,
+      "fixed_logistic_max": 1
+    },
+    "single_selection": true,
+    "budget_recycling_allowed": false,
+    "retuning_allowed": false,
+    "eth_replication_counts_as_candidate": false,
+    "placebos_selectable": false,
+    "new_family_requires_human_act": true,
+    "excluded_models": [
+      "XGBOOST",
+      "CATBOOST",
+      "DEEP_LEARNING",
+      "REINFORCEMENT_LEARNING",
+      "HFT",
+      "OPAQUE_MODELS",
+      "MASS_INDICATOR_COMBINATIONS",
+      "MASS_OPTIMIZATION"
+    ],
+    "benchmarks": [
+      "FLAT_NO_TRADE",
+      "PRIOR_RETURN_SIGN",
+      "SIMPLE_BREAKOUT",
+      "SIMPLE_VWAP",
+      "DETERMINISTIC_RANDOM_PLACEBO",
+      "FIXED_LOGISTIC"
+    ],
+    "gross_no_cost_is_diagnostic_only": true
+  },
+  "evaluation": {
+    "state": "RATIFIED",
+    "primary_metric": {
+      "name": "LOWER_95_CI_OOS_DAILY_MEAN_NET_RETURN",
+      "basis": "DAILY_MEAN_NET_OOS_RETURN",
+      "risk": "FIXED",
+      "costs": "FULL",
+      "bootstrap_unit": "UTC_DAY",
+      "include_no_trade_days": true,
+      "net_expectancy_per_trade_r_must_exceed": 0.0,
+      "accuracy_role": "DESCRIPTIVE_ONLY"
+    },
+    "classifications": [
+      "POSITIVE",
+      "NEGATIVE",
+      "INCONCLUSIVE"
+    ],
+    "stability": {
+      "state": "PROVISIONAL",
+      "positive_folds_min_fraction": 0.75,
+      "max_single_fold_pnl_fraction": 0.5,
+      "max_top_5pct_trades_pnl_fraction": 0.5,
+      "predefined_neighborhood_sign_change_allowed": false,
+      "base_point_must_be_positive": true,
+      "adverse_point_must_be_positive": true,
+      "max_drawdown_strictly_below": 0.06,
+      "folds_and_neighborhood_state": "DEFERRED_TO_B2"
+    },
+    "inconclusive_consumes_budget": true,
+    "inconclusive_allows_retuning": false,
+    "inconclusive_can_advance": false,
+    "causal_failure_invalidates": true
+  },
+  "kill_switches": {
+    "state": "RATIFIED",
+    "events": [
+      "SOFT_DAILY_LOSS",
+      "HARD_DAILY_LOSS",
+      "DRAWDOWN_REDUCE_OR_HALT",
+      "STALE_DATA",
+      "UNRESOLVED_GAPS",
+      "CLOCK_SKEW",
+      "SPREAD_OR_IS_STRESS",
+      "WEBSOCKET_DOWN",
+      "HTTP_429_418_503",
+      "UNKNOWN_ORDER",
+      "DUPLICATE_ORDER",
+      "EXCHANGE_LEDGER_MISMATCH",
+      "STOP_CANNOT_BE_VERIFIED",
+      "RESIDUAL_AFTER_CLOSE",
+      "INVALID_CREDENTIALS",
+      "INCOMPATIBLE_RATE_LIMITS",
+      "RECONCILIATION_FAILED"
+    ],
+    "technical_thresholds_state": "DEFERRED_TO_B2"
+  },
+  "parameter_states": {
+    "allowed": [
+      "RATIFIED",
+      "PROVISIONAL",
+      "DEFERRED_TO_B2"
+    ],
+    "provisional": [
+      "horizon.time_stop_hours",
+      "horizon.schedule",
+      "stops_and_exits.atr",
+      "costs.residual_slippage_bps_per_side",
+      "costs.latency_decision_to_arrival_ms",
+      "evaluation.stability"
+    ],
+    "deferred_to_b2": [
+      "market_data.l2",
+      "kill_switches.technical_thresholds",
+      "evaluation.stability.folds_and_neighborhood"
+    ]
+  },
+  "authorization": {
+    "preconditions": {
+      "b1_formalized": true,
+      "user_ratification_recorded": true,
+      "venue_universe_frequency_budget_fixed": true,
+      "provisional_risk_and_costs_fixed": true,
+      "official_sources_required": true,
+      "focal_b1_test_present": true,
+      "binance_eligibility_confirmed": false
+    },
+    "b2_authorized": false,
+    "next_allowed_gate": null,
+    "data_acquisition_authorized": false,
+    "backtests_authorized": false,
+    "signals_authorized": false,
+    "validation_authorized": false,
+    "test_authorized": false,
+    "testnet_authorized": false,
+    "shadow_authorized": false,
+    "live_authorized": false,
+    "real_money_authorized": false
+  }
+}
