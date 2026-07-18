@@ -1,11 +1,22 @@
 # Roadmap por gates — trading cuantitativo de futuros cripto
 
-**Estado:** ACTIVE_CANONICAL
-**Canónico para:** secuencia, entradas, salidas y autoridad de gates G0–G10
-**Autoridad:** decisiones D-01…D-33 y actos humanos de cierre
-**Última revisión:** 2026-07-16
+**Estado:** ACTIVE_CANONICAL (histórico Track A; no operativo)
+**Canónico para:** secuencia histórica de gates G0–G10 de **Track A** (solo referencia; no operativo; no autoriza acciones)
+**Autoridad:** decisiones D-01…D-33 y actos humanos de cierre (histórico Track A; subordinado a `../tracks/TRACK_A_TSMOM_STATUS.md`)
+**Última revisión:** 2026-07-17
 **Sustituye:** `docs/roadmaps/ROADMAP.md`
 **No contiene:** calendario comprometido, estado detallado ni parámetros científicos abiertos
+
+> **HISTÓRICO — TRACK A (no operativo).** Describe la secuencia de gates
+> **G0–G10 de Track A (TSMOM 4h)**, que está **PAUSADO**.
+> **No es el roadmap operativo principal actual** y **no autoriza acciones**.
+> Sus estados G0–G10 son **históricos de Track A** y quedan **subordinados a
+> [`../tracks/TRACK_A_TSMOM_STATUS.md`](../tracks/TRACK_A_TSMOM_STATUS.md)** para
+> su interpretación histórica.
+> **No debe usarse para decidir el siguiente paso global** del proyecto.
+> El roadmap operativo principal es
+> [`../roadmap/INTRADAY_AUTOMATION_ROADMAP.md`](../roadmap/INTRADAY_AUTOMATION_ROADMAP.md)
+> (Track B); el siguiente paso global es **B1**.
 
 **Capacidad planificada:** ~40 h/semana (D-19), no promesa de calendario.
 **Regla:** ningún gate se salta ni se cierra sin criterios de salida y acto de autoridad. Un artefacto técnico no autoriza por sí solo el gate siguiente.

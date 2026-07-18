@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0",
- "last_reviewed": "2026-07-16",
+ "last_reviewed": "2026-07-17",
  "documents": [
   {
    "path": "AGENTS.md",
@@ -129,9 +129,9 @@
   {
    "path": "docs/core/CURRENT_STATE.md",
    "title": "Current state",
-   "canonical_for": "current operational and gate state",
+   "canonical_for": "current global operational state (Track B primary; Track A paused) and historical Track A gate snapshot",
    "status": "ACTIVE_CANONICAL",
-   "authority": "G2 G3 G4 status JSON, ratified ADR, and USER gate records",
+   "authority": "USER intraday realignment 2026-07-17 for current state; G2 G3 G4 status JSON and USER gate records for the historical Track A snapshot",
    "required_for_tasks": [
     "state",
     "gate"
@@ -140,8 +140,8 @@
     "transient state summaries",
     "handoffs"
    ],
-   "last_reviewed": "2026-07-16",
-   "gate": "G2-G5",
+   "last_reviewed": "2026-07-17",
+   "gate": "GLOBAL",
    "validation_ids": [
     "DOC-STATE-001"
    ]
@@ -170,7 +170,7 @@
   {
    "path": "docs/core/OPEN_DECISIONS.md",
    "title": "Open decisions",
-   "canonical_for": "single O-xx register",
+   "canonical_for": "open-decisions register: Track B B1 decisions pending (Track A O-xx resolved, historical)",
    "status": "ACTIVE_CANONICAL",
    "authority": "User",
    "required_for_tasks": [
@@ -181,27 +181,27 @@
    "supersedes": [
     "04_OPEN_DECISIONS.md"
    ],
-   "last_reviewed": "2026-07-16",
-   "gate": "G2+",
+   "last_reviewed": "2026-07-17",
+   "gate": "TRACK_B",
    "validation_ids": [
     "DOC-OPEN-001"
    ]
   },
   {
    "path": "docs/core/ROADMAP.md",
-   "title": "Gate roadmap",
-   "canonical_for": "gate sequence outputs and authority",
+   "title": "Gate roadmap (Track A, historical)",
+   "canonical_for": "Track A historical gate sequence G0-G10 (reference only, non-operative)",
    "status": "ACTIVE_CANONICAL",
-   "authority": "Ratified decisions and user gates",
+   "authority": "Track A ratified decisions and user gates (historical; subordinate to docs/tracks/TRACK_A_TSMOM_STATUS.md)",
    "required_for_tasks": [
-    "gate",
-    "planning"
+    "track-a",
+    "history"
    ],
    "supersedes": [
     "docs/roadmaps/ROADMAP.md"
    ],
-   "last_reviewed": "2026-07-14",
-   "gate": "G0-G10",
+   "last_reviewed": "2026-07-17",
+   "gate": "TRACK_A",
    "validation_ids": [
     "DOC-GATE-001"
    ]
@@ -1378,7 +1378,7 @@
   {
    "path": "docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md",
    "title": "Intraday automation roadmap",
-   "canonical_for": "gate sequence B0-B10 of the intraday track",
+   "canonical_for": "primary operative roadmap (Track B): gate sequence B0-B10 of the intraday track",
    "status": "ACTIVE_CANONICAL",
    "authority": "USER intraday realignment 2026-07-17",
    "required_for_tasks": ["track-b", "roadmap"],

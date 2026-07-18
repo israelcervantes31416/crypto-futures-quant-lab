@@ -1,13 +1,28 @@
 # Estado operativo actual
 
 **Estado:** ACTIVE_CANONICAL
-**Canónico para:** estado de gates y trabajo autorizado ahora
-**Autoridad:** estados G2/G3/G4 legibles por máquina, decisiones ratificadas y actos humanos de gate
-**Última revisión:** 2026-07-16
+**Canónico para:** estado global operativo actual (Track B principal; Track A pausado) y snapshot histórico de gates de Track A
+**Autoridad:** realineación intradía 2026-07-17 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
+**Última revisión:** 2026-07-17
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, resultados ni estado remoto de Git
 
-## Corte
+## Estado actual y siguiente paso (B0.1, 2026-07-17)
+
+- **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
+- **B0 (Track B): COMPLETADO** (realineación intradía fusionada).
+- **Track B (intradía automatizado): línea PRINCIPAL.**
+- **B1 es el único siguiente paso autorizado**; `next_allowed_gate` global = **null**.
+- **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
+  (pausado), no el siguiente paso global.
+
+Todo lo que sigue bajo «Corte» y los estados de gate G0–G5 es un **snapshot
+histórico de Track A (corte 2026-07-16)**, preservado sin alterar cifras, hashes
+ni resultados; **no autoriza acciones ni define el siguiente paso global**. Estado
+vivo de Track A: [`../tracks/TRACK_A_TSMOM_STATUS.md`](../tracks/TRACK_A_TSMOM_STATUS.md);
+línea principal (roadmap operativo): [`../roadmap/INTRADAY_AUTOMATION_ROADMAP.md`](../roadmap/INTRADAY_AUTOMATION_ROADMAP.md).
+
+## Corte — snapshot histórico de Track A (2026-07-16)
 
 - G0: **CERRADO**.
 - G1: **CERRADO Y RATIFICADO**; D-20/D-21/D-22 son invariantes.
@@ -40,8 +55,9 @@
   certificación focal fresh/read-only que verificó el cierre de los cuatro
   hallazgos con **PASS — 0 BLOCKER, 0 MATERIAL**
   ([`../audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.md`](../audits/G2_V2_1_INDEPENDENT_FINAL_AUDIT.md)).
-  **N=1 intacto; sin
-  señales, resultados, trial, integración ni autorización de G6.**
+  **En esa certificación pre-trial, N=1 seguía disponible; sin señales,
+  resultados, trial, integración ni autorización de G6** (estado histórico
+  posteriormente superado: el trial único se ejecutó y **N=1 quedó consumido**).
 
   El nuevo código elimina el materializador G3, fija el bundle `0057d85…`,
   unifica control atómico y agrega oráculos D-25/D-26/D-27/riesgo. La suite de
@@ -56,6 +72,11 @@
 | `g3_transition_authorized` | `true` |
 | `g3_blocked` | `false` |
 | `next_allowed_gate` | `"G3"` |
+
+> **Nota B0.1 (histórico):** este `next_allowed_gate="G3"` es el valor
+> **histórico** del estado G2 de Track A (pausado); **no es el siguiente paso
+> global**. El siguiente paso global es **B1**, con `next_allowed_gate` global
+> **null** (ver «Estado actual y siguiente paso»).
 
 La fuente legible por máquina es [`../gates/g2/G2_PREREGISTRATION_STATUS.json`](../gates/g2/G2_PREREGISTRATION_STATUS.json). La autoridad científica fija es [`../gates/g2/frozen/G2_PREREGISTRATION_v1.0.md`](../gates/g2/frozen/G2_PREREGISTRATION_v1.0.md), verificada por su manifest externo.
 
@@ -85,8 +106,9 @@ auditoría independiente v2.1 con cero BLOCKER/MATERIAL antes de N=1.
 - Datos reales local-only, fuera de Git; frozen G2 intacto.
 - Las limitaciones de tarifa vacía, cobertura preobservada y materialización OKX están registradas sin autorizar G4.
 
-## Autorización G4 vigente
+## Autorización G4 (histórica Track A)
 
+Snapshot histórico (Track A, pausado); no es autorización operativa vigente.
 G4 MAY implementar y probar con fixtures sintéticos el reloj, eventos, sizing,
 allocation, riesgo, costos, funding, margen, liquidación, ejecución simulada,
 Ledger, posiciones, TrialRegistry, artefactos y orquestación mecánica. El estado
