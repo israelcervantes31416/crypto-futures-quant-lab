@@ -47,19 +47,18 @@ class EvaluabilityThresholdTests(unittest.TestCase):
         self.assertEqual(report.evaluable_blocks, 12)
         self.assertTrue(report.satisfied)
 
-    def test_gap_cannot_bridge_blocks(self):
+    def test_mid_series_gap_bridged_by_causal_carry_forward(self):
         end = T0 + 12 * protocol.BLOCK_MS
         btc = [mark(t, symbol="BTCUSDT") for t in range(T0, end, H8)]
         eth = [mark(t, symbol="ETHUSDT") for t in range(T0, end, H8)]
-        # hueco REAL sostenido en BTC (varios settlements omitidos > guarda de
-        # staleness): el segmento común se parte y un bloque se pierde para
-        # todo el universo. El carry-forward tolera jitter, no huecos reales.
+        # D-35 literal (G6P-M01): el último mark causal se arrastra sin
+        # expiración; un hueco a mitad de serie NO rompe el bloque.
         mid = len(btc) // 2
         del btc[mid:mid + 4]
         report = project_evaluable_blocks(
             btc + eth, start_ms=T0, end_ms=end, interval_ms=H8)
-        self.assertLess(report.evaluable_blocks, 12)
-        self.assertEqual(report.verdict, "NON_EVALUABLE")
+        self.assertEqual(report.evaluable_blocks, 12)
+        self.assertEqual(report.verdict, "EVALUABILITY_SATISFIED")
 
     def test_below_threshold_blocks_economic_phases(self):
         from g6eval.classification import classify_g6
@@ -92,21 +91,20 @@ class CrossSymbolIntersectionTests(unittest.TestCase):
         self.assertEqual(report.evaluable_blocks, 0)
         self.assertEqual(report.verdict, "NON_EVALUABLE")
 
-    def test_disjoint_symbol_coverage_yields_zero_common_blocks(self):
-        # Cobertura temporalmente disjunta: BTC solo en la primera mitad, ETH
-        # solo en la segunda. La intersección por símbolo es vacía y ningún
-        # préstamo entre símbolos puede completar un bloque común (G6E-M01),
-        # independientemente de la ventana de carry-forward.
-        half = T0 + 6 * protocol.BLOCK_MS
-        records = (self.btc(half) +
-                   [mark(t, symbol="ETHUSDT") for t in range(half, self.END12, H8)])
-        report = self.project(records)
+    def test_symbol_with_zero_marks_yields_zero_common_blocks(self):
+        # G6E-M01: un símbolo del universo sin NINGÚN mark causal nunca está
+        # cubierto; la intersección es 0 y ningún otro símbolo lo suple.
+        report = self.project(self.btc(self.END12))  # ETH ausente por completo
         self.assertEqual(report.evaluable_blocks, 0)
         self.assertEqual(report.verdict, "NON_EVALUABLE")
 
-    def test_btc_twelve_eth_eleven_gives_exactly_eleven(self):
-        eth_end = T0 + 11 * protocol.BLOCK_MS
-        report = self.project(self.btc(self.END12) + self.eth(eth_end))
+    def test_eth_first_mark_one_block_late_gives_exactly_eleven(self):
+        # Bajo carry-forward D-35 la no cobertura de un símbolo ocurre solo
+        # ANTES de su primer mark causal. ETH arranca un bloque tarde -> la
+        # intersección común empieza un bloque tarde -> 11 comunes.
+        eth = [mark(t, symbol="ETHUSDT")
+               for t in range(T0 + protocol.BLOCK_MS, self.END12, H8)]
+        report = self.project(self.btc(self.END12) + eth)
         self.assertEqual(report.evaluable_blocks, 11)
         self.assertEqual(report.verdict, "NON_EVALUABLE")
 
@@ -115,16 +113,17 @@ class CrossSymbolIntersectionTests(unittest.TestCase):
         self.assertEqual(report.evaluable_blocks, 12)
         self.assertEqual(report.verdict, "EVALUABILITY_SATISFIED")
 
-    def test_single_symbol_real_gap_invalidates_block_for_whole_universe(self):
-        # Un hueco REAL sostenido (varios settlements omitidos, > guarda de
-        # staleness) rompe el bloque común; el jitter de ms de un solo
-        # settlement NO (test específico en JitterCausalCoverageTests).
+    def test_mid_series_gap_is_bridged_by_carry_forward(self):
+        # D-35 literal: el último mark causal se arrastra indefinidamente; un
+        # hueco a mitad de serie NO expira el mark ni rompe el bloque. La no
+        # cobertura solo existe antes del primer mark o si el símbolo no tiene
+        # ninguno. (Corrección G6P-M01: sin guarda de staleness no canónica.)
         eth = self.eth(self.END12)
         mid = len(eth) // 2
-        del eth[mid:mid + 4]  # ~32h sin cobertura ETH > 1.5 periodos
+        del eth[mid:mid + 4]
         report = self.project(self.btc(self.END12) + eth)
-        self.assertLess(report.evaluable_blocks, 12)
-        self.assertEqual(report.verdict, "NON_EVALUABLE")
+        self.assertEqual(report.evaluable_blocks, 12)
+        self.assertEqual(report.verdict, "EVALUABILITY_SATISFIED")
 
     def test_input_order_does_not_change_result(self):
         records = self.btc(self.END12) + self.eth(self.END12)
@@ -175,18 +174,39 @@ class JitterCausalCoverageTests(unittest.TestCase):
         self.assertFalse(usable_at(m, T0))
         self.assertTrue(usable_at(m, T0 + 1))
 
-    def test_causal_carry_forward_until_next_valid_mark(self):
-        # Un mark arrastra su cobertura hacia adelante dentro de la guarda.
-        m = mark(T0, symbol="BTCUSDT")
-        self.assertTrue(usable_at(m, T0))
-        self.assertTrue(usable_at(m, T0 + H8))          # ~1 periodo
-        self.assertFalse(usable_at(m, T0 + 2 * H8))     # > 1.5 periodos: stale
+    def test_latest_causal_mark_supersedes_previous(self):
+        # El bloque queda cubierto por el conjunto de marks; un mark más
+        # reciente sustituye al anterior sin dejar hueco (carry-forward).
+        recs = [mark(T0, symbol=s) for s in protocol.UNIVERSE] + \
+               [mark(T0 + protocol.BLOCK_MS, symbol=s) for s in protocol.UNIVERSE]
+        # ambos símbolos con primer mark en T0 -> cubierto de T0 en adelante
+        self.assertGreaterEqual(self._blocks(recs), 12)
 
-    def test_stale_mark_beyond_guard_not_reused(self):
-        from g6eval.evaluability import MARK_STALENESS_GUARD_MS
+    def test_long_gap_does_not_expire_mark_under_d35(self):
+        # D-35: no hay expiración. Un mark causal permanece usable aunque
+        # transcurran muchos periodos sin otro mark.
         m = mark(T0, symbol="BTCUSDT")
-        self.assertTrue(usable_at(m, T0 + MARK_STALENESS_GUARD_MS))
-        self.assertFalse(usable_at(m, T0 + MARK_STALENESS_GUARD_MS + 1))
+        self.assertTrue(usable_at(m, T0 + H8))
+        self.assertTrue(usable_at(m, T0 + 2 * H8))
+        self.assertTrue(usable_at(m, T0 + 100 * protocol.BLOCK_MS))
+
+    def test_equivalence_with_v21_resolver_rule(self):
+        # Equivalencia con el resolver canónico v2.1: un símbolo está cubierto
+        # en t sii ya se procesó algún mark no nulo con available_time<=t
+        # (self.marks lo retiene; sin expiración). Referencia = simulación de
+        # esa regla; debe coincidir con la cobertura de Fase A.
+        from g6eval.evaluability import _symbol_coverage
+        recs = [mark(T0 + i * H8 + ((i * 7) % 5 - 2), symbol="BTCUSDT")
+                for i in range(200) if i % 3 != 0]  # con jitter y huecos
+        times = range(T0, T0 + 200 * H8, H8)
+
+        def v21_reference(t):
+            avail = sorted(r.available_time for r in recs)
+            return any(a <= t for a in avail)  # self.marks tiene el símbolo
+
+        fase_a = _symbol_coverage(recs, "BTCUSDT", times)
+        reference = [v21_reference(t) for t in times]
+        self.assertEqual(fase_a, reference)
 
     def test_lf_crlf_and_order_invariant(self):
         recs = [mark(T0 + i * H8 + ((i % 3) - 1), symbol=sym)
