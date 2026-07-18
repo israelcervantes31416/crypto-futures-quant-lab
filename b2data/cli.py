@@ -1,10 +1,10 @@
-"""CLI pública B2 para sonda REST y dataset histórico 1m reanudable.
+"""CLI pública B2 para sonda REST y datasets reanudables B2.2/B2.3a.
 
     python -m b2data.cli probe --output-root <RUTA_LOCAL_APROBADA>
 
 No acepta API key, secret, símbolos, intervalos, límites ni fechas como
-argumentos. No incluye trading. Todos los parámetros históricos provienen del
-config versionado B2.2.
+argumentos. No incluye trading. Todos los parámetros provienen de los configs
+versionados B2.2/B2.3a.
 """
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ from pathlib import Path
 from . import artifacts
 from . import binance_usdm_public as pub
 from . import history as hist
+from . import public_feeds as feeds
 
 CONFIG_REL = "configs/track_b/b2_data_v1.0.json"
 SCHEMA_REL = "schemas/track_b_b2_data.schema.json"
@@ -74,6 +75,22 @@ def build_history_client(base_config: dict, history_config: dict, **overrides) -
         max_response_bytes=http["max_response_bytes"],
         allowed_symbols=history_config["symbols"],
         historical_page_limit=history_config["page_limit"],
+    )
+    kwargs.update(overrides)
+    return pub.ReadOnlyPublicClient(**kwargs)
+
+
+def build_feeds_client(config: dict, **overrides) -> pub.ReadOnlyPublicClient:
+    http = config["http"]
+    kwargs = dict(
+        base_url=config["base_url"],
+        user_agent=config["user_agent"],
+        timeout_s=http["timeout_seconds"],
+        max_retries=http["max_retries"],
+        min_interval_ms=http["min_interval_ms"],
+        max_response_bytes=http["max_response_bytes"],
+        allowed_symbols=config["symbols"],
+        historical_page_limit=config["kline_page_limit"],
     )
     kwargs.update(overrides)
     return pub.ReadOnlyPublicClient(**kwargs)
@@ -442,6 +459,25 @@ def _print_history_summary(result: dict) -> None:
         print("resume             : COMPLETE verified locally; no network requests")
 
 
+def _print_feeds_summary(result: dict) -> None:
+    report = result["quality_report"]
+    print(f"dataset_id        : {result['dataset_id']}")
+    for feed in ("mark_price_klines", "index_price_klines", "funding_rate"):
+        for symbol, item in report["feeds"][feed]["symbols"].items():
+            print(
+                f"  {feed}/{symbol}: pages={item['page_count']} rows={item['record_count']} "
+                f"first={item['first_timestamp']} last={item['last_timestamp']} "
+                f"duplicates={item['duplicates']} complete={str(item['complete']).lower()}")
+    for feed in ("book_ticker", "premium_index"):
+        count = sum(item["record_count"] for item in report["feeds"][feed]["symbols"].values())
+        print(f"  {feed}: snapshots={count} complete={str(report['feeds'][feed]['complete']).lower()}")
+    print(f"state             : {report['state']}")
+    print(f"manifest_sha256   : {result['manifest_sha256'][:12]}")
+    print(f"local_path        : {result['relative_path']}  (local, not versioned)")
+    if result.get("idempotent"):
+        print("resume             : COMPLETE verified locally; no network requests")
+
+
 def reject_credential_args(argv: list[str]) -> None:
     lowered = " ".join(argv).lower()
     for token in _CREDENTIAL_TOKENS:
@@ -459,6 +495,11 @@ def build_parser() -> argparse.ArgumentParser:
     history = sub.add_parser("history", help="acquire/resume the fixed versioned B2.2 historical window")
     history.add_argument("--output-root", required=True,
                          help="local ignored output root; historical parameters cannot be overridden")
+    public_feeds = sub.add_parser(
+        "feeds", help="acquire/resume the fixed versioned B2.3a public REST feeds")
+    public_feeds.add_argument(
+        "--output-root", required=True,
+        help="local ignored output root; feed parameters cannot be overridden")
     return parser
 
 
@@ -484,6 +525,19 @@ def main(argv: list[str] | None = None) -> int:
             print(f"history acquisition failed: {type(exc).__name__}: {exc}", file=sys.stderr)
             return 1
         _print_history_summary(result)
+        return 0
+    if args.command == "feeds":
+        try:
+            feeds_config, _ = feeds.load_config_and_schema()
+            result = feeds.run_public_feeds(
+                config=feeds_config, output_root=args.output_root,
+                client_factory=lambda: build_feeds_client(feeds_config))
+        except (artifacts.ArtifactError, feeds.PublicFeedsError, hist.HistoryError,
+                pub.PublicRequestError, OSError, ValueError) as exc:
+            print(f"public feeds acquisition failed: {type(exc).__name__}: {exc}",
+                  file=sys.stderr)
+            return 1
+        _print_feeds_summary(result)
         return 0
     return 2
 

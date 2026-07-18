@@ -35,7 +35,7 @@ ni resultados; **no autoriza acciones ni define el siguiente paso global**. Esta
 vivo de Track A: [`../tracks/TRACK_A_TSMOM_STATUS.md`](../tracks/TRACK_A_TSMOM_STATUS.md);
 línea principal (roadmap operativo): [`../roadmap/INTRADAY_AUTOMATION_ROADMAP.md`](../roadmap/INTRADAY_AUTOMATION_ROADMAP.md).
 
-## B2.1/B2.2 — REST público e histórico 1m
+## B2.1/B2.2/B2.3a — REST público, histórico 1m y cinco feeds
 
 - **B2 sigue ACTUAL**; **no se declara B2 completado**. B2.1 implementa el
   fundamento REST **público read-only** (server time, exchangeInfo, klines 1m)
@@ -48,15 +48,22 @@ línea principal (roadmap operativo): [`../roadmap/INTRADAY_AUTOMATION_ROADMAP.m
   `2026-07-18T00:00:00Z` exclusiva, BTCUSDT/ETHUSDT 1m, 44 páginas y 43,200
   barras por símbolo, 86,400 total, first/last exactos, cero gaps y cero
   duplicados. Dataset y evidencia detallada permanecen locales e ignorados por Git.
-- **Sin WebSockets ni feeds de microestructura completos**: aggTrades, L1,
-  mark/index price, funding y streams quedan PENDING; L2 DEFERRED.
+- **B2.3a COMPLETADO Y DATASET LOCAL VERIFICADO.** Una corrida real única
+  preservó mark-price e index-price 1m (43,200 por símbolo en cada feed),
+  funding histórico válido y no vacío para BTCUSDT/ETHUSDT, dos snapshots
+  bookTicker y dos premiumIndex; cero gaps/duplicados en mark/index y cierre
+  `COMPLETE` con hashes/tamaños verificados. Evidencia local ignorada por Git.
+- **B2.3b ACTUAL/PENDIENTE:** aggTrades históricos oficiales permanecen
+  diferidos; por ello B2.3 global **NO** está completado. B2.4 WebSocket sigue
+  PENDIENTE y L2 DEFERRED.
 - **Sin credenciales, sin clave API, sin endpoints autenticados.**
 - **Backtests, señales, selección de estrategias y ejecución siguen
   bloqueados**; `next_allowed_gate="B2"` y `data_acquisition_authorized=true`
   solo habilitan datos públicos.
 - Contrato: [`../specs/INTRADAY_B2_DATA_CONTRACT.md`](../specs/INTRADAY_B2_DATA_CONTRACT.md);
   fuentes oficiales: [`../gates/b2/evidence/B2_PUBLIC_REST_SOURCES_2026-07-18.md`](../gates/b2/evidence/B2_PUBLIC_REST_SOURCES_2026-07-18.md)
-  y [`../gates/b2/evidence/B2_HISTORY_SOURCES_2026-07-18.md`](../gates/b2/evidence/B2_HISTORY_SOURCES_2026-07-18.md).
+  [`../gates/b2/evidence/B2_HISTORY_SOURCES_2026-07-18.md`](../gates/b2/evidence/B2_HISTORY_SOURCES_2026-07-18.md)
+  y [`../gates/b2/evidence/B2_PUBLIC_FEEDS_SOURCES_2026-07-18.md`](../gates/b2/evidence/B2_PUBLIC_FEEDS_SOURCES_2026-07-18.md).
 
 ## Corte — snapshot histórico de Track A (2026-07-16)
 
@@ -202,7 +209,7 @@ en tag/rama `track-a-g6-paused-20260717` / `archive/track-a-g6-paused-20260717`.
   quedó **invalidada** (PRE_ECONOMIC_EVALUABILITY, G6R-M01) y su evidencia se
   preserva inmutable.
 - **Track B:** PRINCIPAL; B1 formalizado y B2 autorizado para datos públicos;
-  B2.1 completado y B2.2 implementado con dataset histórico local verificado
+  B2.1/B2.2 completados y B2.3a con dataset local verificado; B2.3b pendiente
   ([`../tracks/TRACK_B_INTRADAY_CHARTER.md`](../tracks/TRACK_B_INTRADAY_CHARTER.md),
   [`../roadmap/INTRADAY_AUTOMATION_ROADMAP.md`](../roadmap/INTRADAY_AUTOMATION_ROADMAP.md)).
   Cero estrategias intradía implementadas; elegibilidad Binance confirmada;
@@ -213,8 +220,9 @@ en tag/rama `track-a-g6-paused-20260717` / `archive/track-a-g6-paused-20260717`.
 **B2 — Datos intradía y microestructura (Track B): AUTORIZADO Y ACTUAL.** El
 acto USER 2026-07-18 confirmó elegibilidad Binance-MX/Futures/API y autorizó
 exclusivamente adquisición inicial mediante endpoints públicos, sin clave API.
-La rebanada B2.2 ya tiene dataset histórico local verificado; **B2 no está
-completado** porque B2.3/B2.4 permanecen pendientes.
+Las rebanadas B2.2 y B2.3a ya tienen datasets locales verificados; **B2 no está
+completado** porque B2.3b y B2.4 permanecen pendientes. B2.3b es la frontera
+actual; B2.4 no se declara actual antes de cerrarla.
 No hay gate Track A autorizado: G5 cerró INCONCLUSIVE sin rerun y G6 no tiene
 resultado válido ni autorización. B3–B10, backtests, señales, validation/test,
 testnet, shadow, live y dinero real permanecen bloqueados. Presupuestos G6
