@@ -1,0 +1,57 @@
+{
+  "schema": "track_b_b2_data",
+  "schema_version": "1.0",
+  "track": "B",
+  "gate": "B2",
+  "slice": "B2.1",
+  "venue": "BINANCE_USDM",
+  "public_only": true,
+  "authentication_allowed": false,
+  "base_url": "https://fapi.binance.com",
+  "user_agent": "track-b-b2data/0.1 (public-read-only; official-sources-only)",
+  "http": {
+    "timeout_seconds": 10,
+    "max_retries": 3,
+    "min_interval_ms": 400,
+    "max_response_bytes": 8388608
+  },
+  "discovery_symbol": "BTCUSDT",
+  "replication_symbol": "ETHUSDT",
+  "symbols": ["BTCUSDT", "ETHUSDT"],
+  "interval": "1m",
+  "probe_closed_bars_per_symbol": 5,
+  "max_probe_total_bars": 10,
+  "bulk_backfill_authorized": false,
+  "websocket_authorized": false,
+  "receipt_timestamp_required": true,
+  "sha256_required": true,
+  "atomic_write": true,
+  "overwrite_allowed": false,
+  "output_root": {
+    "path": "data/track_b/b2",
+    "versioned": false
+  },
+  "endpoints": {
+    "server_time": {"status": "IMPLEMENTED_B2_1", "method": "GET", "path": "/fapi/v1/time", "security": "NONE"},
+    "exchange_info": {"status": "IMPLEMENTED_B2_1", "method": "GET", "path": "/fapi/v1/exchangeInfo", "security": "NONE"},
+    "klines_1m": {"status": "IMPLEMENTED_B2_1", "method": "GET", "path": "/fapi/v1/klines", "security": "NONE"},
+    "agg_trades": {"status": "PENDING"},
+    "book_ticker_l1": {"status": "PENDING"},
+    "mark_price": {"status": "PENDING"},
+    "index_price": {"status": "PENDING"},
+    "funding": {"status": "PENDING"},
+    "websocket_receipt_stream": {"status": "PENDING"},
+    "l2_depth": {"status": "DEFERRED"}
+  },
+  "authorization": {
+    "data_acquisition_authorized": true,
+    "backtests_authorized": false,
+    "signals_authorized": false,
+    "strategy_selection_authorized": false,
+    "trading_authorized": false,
+    "testnet_authorized": false,
+    "shadow_authorized": false,
+    "live_authorized": false,
+    "real_money_authorized": false
+  }
+}
