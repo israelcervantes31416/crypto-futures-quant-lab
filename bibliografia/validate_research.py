@@ -50,6 +50,12 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_canonical_docs.py",
     "tests/test_hash_preregistration.py",
     "tests/test_track_b_b1_contract.py",
+    # B2.1 (autorización USER 2026-07-18): adquisición pública read-only Track B.
+    "b2data/__init__.py",
+    "b2data/artifacts.py",
+    "b2data/binance_usdm_public.py",
+    "b2data/cli.py",
+    "tests/test_b2_public_rest_foundation.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
@@ -215,6 +221,15 @@ G3_ENDPOINT_ENFORCEMENT_FILES = {
     "tests/test_canonical_docs.py", "tests/test_g3_gate_guards.py",
     "tests/test_g3_core.py", "tests/test_g5_preflight_gates.py",
     "g5evidence/sources.py", "tests/test_g5e_evidence.py",
+}
+# Hosts públicos read-only autorizados por B2 (apertura USER 2026-07-18) SOLO
+# dentro del paquete de adquisición pública b2data/ y sus config/schema/tests.
+# Trading, órdenes y endpoints privados siguen prohibidos en todo el repositorio.
+B2_READONLY_ALLOWED_PREFIXES = ("b2data/", "configs/track_b/b2_data",
+                                "schemas/track_b_b2_data", "tests/test_b2_public_rest")
+B2_ENDPOINT_ENFORCEMENT_FILES = {
+    "b2data/binance_usdm_public.py",
+    "tests/test_b2_public_rest_foundation.py",
 }
 G3_PUBLIC_DATA_HOSTS = {"data.binance.vision", "fapi.binance.com", "www.binance.com", "www.okx.com"}
 G3_FORBIDDEN_URL_TOKENS = (
@@ -2496,12 +2511,15 @@ def check_security_and_tracked_files(results: Results, tracked: set[str]) -> Non
         # Endpoints de trading/privados: prohibidos SIEMPRE, en todo el repo.
         # Excepción única: los módulos/pruebas cuyo propósito es DEFINIR y VERIFICAR
         # la blocklist citan los tokens para rechazarlos.
-        if FORBIDDEN_TRADING_ENDPOINT.search(text) and rel not in G3_ENDPOINT_ENFORCEMENT_FILES:
+        if (FORBIDDEN_TRADING_ENDPOINT.search(text)
+                and rel not in G3_ENDPOINT_ENFORCEMENT_FILES
+                and rel not in B2_ENDPOINT_ENFORCEMENT_FILES):
             results.failures.append(f"forbidden trading/private endpoint token in {rel}")
         if any(pattern.search(text) for pattern in live_endpoint_patterns):
-            # G3 (autorización 2026-07-15): hosts públicos read-only permitidos
-            # únicamente dentro del paquete de datos y sus tests/config.
-            if rel.startswith(G3_READONLY_ALLOWED_PREFIXES) or rel in G3_ENDPOINT_ENFORCEMENT_FILES:
+            # Hosts públicos read-only permitidos únicamente dentro de los paquetes
+            # de datos autorizados y sus tests/config: G3 (2026-07-15) y B2 (2026-07-18).
+            if (rel.startswith(G3_READONLY_ALLOWED_PREFIXES) or rel in G3_ENDPOINT_ENFORCEMENT_FILES
+                    or rel.startswith(B2_READONLY_ALLOWED_PREFIXES) or rel in B2_ENDPOINT_ENFORCEMENT_FILES):
                 continue
             results.failures.append(f"live endpoint configured in {rel}")
 
