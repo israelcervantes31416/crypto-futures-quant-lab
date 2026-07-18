@@ -1,0 +1,423 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/track_b_b1.schema.json",
+  "title": "Track B B1 ratified market and risk contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "track",
+    "gate",
+    "ratification_date",
+    "authority",
+    "state",
+    "venue",
+    "universe",
+    "market_data",
+    "horizon",
+    "activity",
+    "risk",
+    "stops_and_exits",
+    "costs",
+    "research",
+    "evaluation",
+    "kill_switches",
+    "parameter_states",
+    "authorization"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "track": {"const": "B"},
+    "gate": {"const": "B1"},
+    "ratification_date": {"type": "string", "pattern": "^2026-07-17$"},
+    "authority": {"const": "USER"},
+    "state": {"const": "RATIFIED"},
+    "venue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "primary", "venue_status", "jurisdiction", "eligibility_confirmed", "futures_access_confirmed", "api_access_confirmed", "fallback_policy", "contract"],
+      "properties": {
+        "state": {"const": "RATIFIED"},
+        "primary": {"const": "BINANCE_USDM"},
+        "venue_status": {"enum": ["CONDITIONAL_MANUAL_ELIGIBILITY_PENDING", "ELIGIBILITY_CONFIRMED", "INELIGIBLE_BLOCKED"]},
+        "jurisdiction": {"const": "MX"},
+        "eligibility_confirmed": {"type": "boolean"},
+        "futures_access_confirmed": {"type": "boolean"},
+        "api_access_confirmed": {"type": "boolean"},
+        "fallback_policy": {"const": "SCOPED_HUMAN_VENUE_DECISION_REQUIRED"},
+        "contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "margin_mode", "specification_source"],
+          "properties": {
+            "type": {"const": "LINEAR_USDT_PERPETUAL"},
+            "margin_mode": {"const": "ISOLATED_CONCEPTUAL"},
+            "specification_source": {"const": "OFFICIAL_EXCHANGE_INFO"}
+          }
+        }
+      }
+    },
+    "universe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "discovery_symbol", "replication_symbol", "replication_mode", "replication_retuning_allowed", "eth_exclusion_allowed", "btc_may_continue_if_eligible"],
+      "properties": {
+        "state": {"const": "RATIFIED"},
+        "discovery_symbol": {"const": "BTCUSDT"},
+        "replication_symbol": {"const": "ETHUSDT"},
+        "replication_mode": {"const": "LOCKED_FROM_BTC"},
+        "replication_retuning_allowed": {"const": false},
+        "eth_exclusion_allowed": {"const": true},
+        "btc_may_continue_if_eligible": {"const": true}
+      }
+    },
+    "market_data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "intervals", "base_interval", "primary_signal_interval", "challenger_interval", "one_minute_primary_allowed", "ordinary_signals_confirmed_bars_only", "ordinary_entries_after_close", "risk_exits_intrabar_allowed", "b2_required_feeds", "l2"],
+      "properties": {
+        "state": {"const": "RATIFIED"},
+        "intervals": {"const": ["15m", "5m", "1m"]},
+        "base_interval": {"const": "1m"},
+        "primary_signal_interval": {"const": "15m"},
+        "challenger_interval": {"const": "5m"},
+        "one_minute_primary_allowed": {"const": false},
+        "ordinary_signals_confirmed_bars_only": {"const": true},
+        "ordinary_entries_after_close": {"const": true},
+        "risk_exits_intrabar_allowed": {"const": true},
+        "b2_required_feeds": {
+          "type": "array",
+          "minItems": 8,
+          "uniqueItems": true,
+          "items": {"type": "string"}
+        },
+        "l2": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "required_if"],
+          "properties": {
+            "state": {"const": "DEFERRED_TO_B2"},
+            "required_if": {"type": "array", "minItems": 5, "uniqueItems": true, "items": {"type": "string"}}
+          }
+        }
+      }
+    },
+    "horizon": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "ordinary_min_hold_minutes", "typical_hold_minutes_descriptive", "time_stop_hours", "time_stop_state", "max_hold_hours", "overnight_allowed", "close_precedence", "schedule"],
+      "properties": {
+        "state": {"const": "RATIFIED"},
+        "ordinary_min_hold_minutes": {"const": 15},
+        "typical_hold_minutes_descriptive": {"const": [30, 180]},
+        "time_stop_hours": {"const": 4},
+        "time_stop_state": {"const": "PROVISIONAL"},
+        "max_hold_hours": {"const": 6},
+        "overnight_allowed": {"const": false},
+        "close_precedence": {"type": "array", "minItems": 5, "uniqueItems": true, "items": {"type": "string"}},
+        "schedule": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "canonical_timezone", "local_timezone_use", "last_entry_utc", "flat_utc", "reconciliation_start_utc", "reconciliation_end_utc", "residual_after_window", "recalibrate_before_strategy_freeze", "recalibrate_after_final_test"],
+          "properties": {
+            "state": {"const": "PROVISIONAL"},
+            "canonical_timezone": {"const": "UTC"},
+            "local_timezone_use": {"const": "DISPLAY_ONLY"},
+            "last_entry_utc": {"const": "19:45"},
+            "flat_utc": {"const": "23:45"},
+            "reconciliation_start_utc": {"const": "23:45"},
+            "reconciliation_end_utc": {"const": "00:15"},
+            "residual_after_window": {"const": "OPERATIONAL_INCIDENT_AND_HALT"},
+            "recalibrate_before_strategy_freeze": {"const": true},
+            "recalibrate_after_final_test": {"const": false}
+          }
+        }
+      }
+    },
+    "activity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "max_daily_new_entries", "reversal_counts_as_new_entry", "flat_is_valid", "pyramiding_allowed", "addons_allowed", "grid_allowed", "martingale_allowed", "averaging_loss_allowed", "risk_increase_after_losses_allowed", "risk_increase_after_intraday_gains_allowed"],
+      "properties": {
+        "state": {"const": "RATIFIED"},
+        "max_daily_new_entries": {"const": 4},
+        "reversal_counts_as_new_entry": {"const": true},
+        "flat_is_valid": {"const": true},
+        "pyramiding_allowed": {"const": false},
+        "addons_allowed": {"const": false},
+        "grid_allowed": {"const": false},
+        "martingale_allowed": {"const": false},
+        "averaging_loss_allowed": {"const": false},
+        "risk_increase_after_losses_allowed": {"const": false},
+        "risk_increase_after_intraday_gains_allowed": {"const": false}
+      }
+    },
+    "risk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "risk_per_trade", "reduced_risk_per_trade", "max_open_risk", "max_aligned_btc_eth_risk", "soft_daily_loss", "hard_daily_loss", "drawdown_reduce", "drawdown_halt", "oos_max_drawdown_strictly_below", "gross_exposure_max", "symbol_exposure_max", "venue_leverage_max", "max_positions_discovery", "max_positions_after_eth_admission", "daily_loss_components", "human_rearm_required_after_halt"],
+      "properties": {
+        "state": {"const": "RATIFIED"},
+        "risk_per_trade": {"type": "number", "const": 0.0025, "exclusiveMinimum": 0, "maximum": 0.0025},
+        "reduced_risk_per_trade": {"type": "number", "const": 0.00125, "exclusiveMinimum": 0, "maximum": 0.00125},
+        "max_open_risk": {"type": "number", "const": 0.005, "exclusiveMinimum": 0, "maximum": 0.005},
+        "max_aligned_btc_eth_risk": {"type": "number", "const": 0.00375, "exclusiveMinimum": 0, "maximum": 0.00375},
+        "soft_daily_loss": {"type": "number", "const": 0.0075, "exclusiveMinimum": 0, "maximum": 0.0075},
+        "hard_daily_loss": {"type": "number", "const": 0.01, "exclusiveMinimum": 0, "maximum": 0.01},
+        "drawdown_reduce": {"type": "number", "const": 0.03, "exclusiveMinimum": 0, "maximum": 0.03},
+        "drawdown_halt": {"type": "number", "const": 0.06, "exclusiveMinimum": 0, "maximum": 0.06},
+        "oos_max_drawdown_strictly_below": {"type": "number", "const": 0.06, "exclusiveMinimum": 0, "maximum": 0.06},
+        "gross_exposure_max": {"type": "number", "const": 1.0, "exclusiveMinimum": 0, "maximum": 1.0},
+        "symbol_exposure_max": {"type": "number", "const": 0.75, "exclusiveMinimum": 0, "maximum": 0.75},
+        "venue_leverage_max": {"type": "number", "const": 2.0, "exclusiveMinimum": 0, "maximum": 2.0},
+        "max_positions_discovery": {"type": "integer", "const": 1, "minimum": 1, "maximum": 1},
+        "max_positions_after_eth_admission": {"type": "integer", "const": 2, "minimum": 1, "maximum": 2},
+        "daily_loss_components": {"type": "array", "minItems": 5, "uniqueItems": true, "items": {"type": "string"}},
+        "human_rearm_required_after_halt": {"const": true}
+      }
+    },
+    "stops_and_exits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "stop_basis", "atr_state", "atr_period", "atr_interval", "atr_min_multiple", "atr_max_multiple", "no_trade_if_required_above_max", "trigger_price", "fill_price", "reduce_only", "stop_widening_allowed", "stop_removal_allowed", "liquidation_is_stop", "universal_take_profit", "baseline_trailing_stop", "max_momentum_trailing_challengers", "fixed_take_profit_role"],
+      "properties": {
+        "state": {"const": "RATIFIED"},
+        "stop_basis": {"const": "STRUCTURAL_INVALIDATION"},
+        "atr_state": {"const": "PROVISIONAL"},
+        "atr_period": {"const": 14},
+        "atr_interval": {"const": "15m"},
+        "atr_min_multiple": {"const": 1.0},
+        "atr_max_multiple": {"const": 2.0},
+        "no_trade_if_required_above_max": {"const": true},
+        "trigger_price": {"const": "CAUSAL_MARK"},
+        "fill_price": {"const": "LATER_EXECUTABLE_PRICE"},
+        "reduce_only": {"const": true},
+        "stop_widening_allowed": {"const": false},
+        "stop_removal_allowed": {"const": false},
+        "liquidation_is_stop": {"const": false},
+        "universal_take_profit": {"const": false},
+        "baseline_trailing_stop": {"const": false},
+        "max_momentum_trailing_challengers": {"const": 1},
+        "fixed_take_profit_role": {"const": "CHALLENGER_ONLY"}
+      }
+    },
+    "costs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "baseline_execution", "maker_credit", "rebate_assumed", "bnb_discount_assumed", "vip_tier_assumed", "fixed_fee_assumed", "fee_source_precedence", "components", "implementation_shortfall_formula", "half_spread_formula", "residual_formula", "spread_double_count_allowed", "fees_and_funding_outside_is", "residual_slippage_bps_per_side", "latency_decision_to_arrival_ms"],
+      "properties": {
+        "state": {"const": "RATIFIED"},
+        "baseline_execution": {"const": "TAKER_BOTH_SIDES"},
+        "maker_credit": {"const": false},
+        "rebate_assumed": {"const": false},
+        "bnb_discount_assumed": {"const": false},
+        "vip_tier_assumed": {"const": false},
+        "fixed_fee_assumed": {"const": false},
+        "fee_source_precedence": {"type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true, "items": {"type": "string"}},
+        "components": {"type": "array", "minItems": 13, "uniqueItems": true, "items": {"type": "string"}},
+        "implementation_shortfall_formula": {"type": "string"},
+        "half_spread_formula": {"type": "string"},
+        "residual_formula": {"type": "string"},
+        "spread_double_count_allowed": {"const": false},
+        "fees_and_funding_outside_is": {"const": true},
+        "residual_slippage_bps_per_side": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "BTCUSDT", "ETHUSDT"],
+          "properties": {
+            "state": {"const": "PROVISIONAL"},
+            "BTCUSDT": {"const": {"base": 1, "adverse": 3, "stress": 8}},
+            "ETHUSDT": {"const": {"base": 2, "adverse": 5, "stress": 12}}
+          }
+        },
+        "latency_decision_to_arrival_ms": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "base", "adverse", "stress"],
+          "properties": {
+            "state": {"const": "PROVISIONAL"},
+            "base": {"const": 250},
+            "adverse": {"const": 1000},
+            "stress": {"const": 5000}
+          }
+        }
+      }
+    },
+    "research": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "primary_family", "challenger_family", "allowed_filters", "fixed_model_benchmark", "candidate_budget", "candidate_slots", "single_selection", "budget_recycling_allowed", "retuning_allowed", "eth_replication_counts_as_candidate", "placebos_selectable", "new_family_requires_human_act", "excluded_models", "benchmarks", "gross_no_cost_is_diagnostic_only"],
+      "properties": {
+        "state": {"const": "RATIFIED"},
+        "primary_family": {"const": "MOMENTUM_BREAKOUT"},
+        "challenger_family": {"const": "VWAP_MEAN_REVERSION"},
+        "allowed_filters": {"type": "array", "minItems": 4, "uniqueItems": true, "items": {"type": "string"}},
+        "fixed_model_benchmark": {"const": "LOGISTIC_REGRESSION"},
+        "candidate_budget": {"type": "integer", "const": 6, "minimum": 1, "maximum": 6},
+        "candidate_slots": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["momentum_15m_max", "vwap_15m_max", "fixed_family_5m_translation_max", "fixed_logistic_max"],
+          "properties": {
+            "momentum_15m_max": {"const": 2},
+            "vwap_15m_max": {"const": 2},
+            "fixed_family_5m_translation_max": {"const": 1},
+            "fixed_logistic_max": {"const": 1}
+          }
+        },
+        "single_selection": {"const": true},
+        "budget_recycling_allowed": {"const": false},
+        "retuning_allowed": {"const": false},
+        "eth_replication_counts_as_candidate": {"const": false},
+        "placebos_selectable": {"const": false},
+        "new_family_requires_human_act": {"const": true},
+        "excluded_models": {"type": "array", "minItems": 8, "uniqueItems": true, "items": {"type": "string"}},
+        "benchmarks": {"type": "array", "minItems": 6, "uniqueItems": true, "items": {"type": "string"}},
+        "gross_no_cost_is_diagnostic_only": {"const": true}
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "primary_metric", "classifications", "stability", "inconclusive_consumes_budget", "inconclusive_allows_retuning", "inconclusive_can_advance", "causal_failure_invalidates"],
+      "properties": {
+        "state": {"const": "RATIFIED"},
+        "primary_metric": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "basis", "risk", "costs", "bootstrap_unit", "include_no_trade_days", "net_expectancy_per_trade_r_must_exceed", "accuracy_role"],
+          "properties": {
+            "name": {"const": "LOWER_95_CI_OOS_DAILY_MEAN_NET_RETURN"},
+            "basis": {"const": "DAILY_MEAN_NET_OOS_RETURN"},
+            "risk": {"const": "FIXED"},
+            "costs": {"const": "FULL"},
+            "bootstrap_unit": {"const": "UTC_DAY"},
+            "include_no_trade_days": {"const": true},
+            "net_expectancy_per_trade_r_must_exceed": {"const": 0.0},
+            "accuracy_role": {"const": "DESCRIPTIVE_ONLY"}
+          }
+        },
+        "classifications": {"const": ["POSITIVE", "NEGATIVE", "INCONCLUSIVE"]},
+        "stability": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "positive_folds_min_fraction", "max_single_fold_pnl_fraction", "max_top_5pct_trades_pnl_fraction", "predefined_neighborhood_sign_change_allowed", "base_point_must_be_positive", "adverse_point_must_be_positive", "max_drawdown_strictly_below", "folds_and_neighborhood_state"],
+          "properties": {
+            "state": {"const": "PROVISIONAL"},
+            "positive_folds_min_fraction": {"const": 0.75},
+            "max_single_fold_pnl_fraction": {"const": 0.5},
+            "max_top_5pct_trades_pnl_fraction": {"const": 0.5},
+            "predefined_neighborhood_sign_change_allowed": {"const": false},
+            "base_point_must_be_positive": {"const": true},
+            "adverse_point_must_be_positive": {"const": true},
+            "max_drawdown_strictly_below": {"const": 0.06},
+            "folds_and_neighborhood_state": {"const": "DEFERRED_TO_B2"}
+          }
+        },
+        "inconclusive_consumes_budget": {"const": true},
+        "inconclusive_allows_retuning": {"const": false},
+        "inconclusive_can_advance": {"const": false},
+        "causal_failure_invalidates": {"const": true}
+      }
+    },
+    "kill_switches": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "events", "technical_thresholds_state"],
+      "properties": {
+        "state": {"const": "RATIFIED"},
+        "events": {"type": "array", "minItems": 17, "uniqueItems": true, "items": {"type": "string"}},
+        "technical_thresholds_state": {"const": "DEFERRED_TO_B2"}
+      }
+    },
+    "parameter_states": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allowed", "provisional", "deferred_to_b2"],
+      "properties": {
+        "allowed": {"const": ["RATIFIED", "PROVISIONAL", "DEFERRED_TO_B2"]},
+        "provisional": {"type": "array", "minItems": 6, "uniqueItems": true, "items": {"type": "string"}},
+        "deferred_to_b2": {"type": "array", "minItems": 3, "uniqueItems": true, "items": {"type": "string"}}
+      }
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["preconditions", "b2_authorized", "next_allowed_gate", "data_acquisition_authorized", "backtests_authorized", "signals_authorized", "validation_authorized", "test_authorized", "testnet_authorized", "shadow_authorized", "live_authorized", "real_money_authorized"],
+      "properties": {
+        "preconditions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["b1_formalized", "user_ratification_recorded", "venue_universe_frequency_budget_fixed", "provisional_risk_and_costs_fixed", "official_sources_required", "focal_b1_test_present", "binance_eligibility_confirmed"],
+          "properties": {
+            "b1_formalized": {"type": "boolean"},
+            "user_ratification_recorded": {"type": "boolean"},
+            "venue_universe_frequency_budget_fixed": {"type": "boolean"},
+            "provisional_risk_and_costs_fixed": {"type": "boolean"},
+            "official_sources_required": {"type": "boolean"},
+            "focal_b1_test_present": {"type": "boolean"},
+            "binance_eligibility_confirmed": {"type": "boolean"}
+          }
+        },
+        "b2_authorized": {"type": "boolean"},
+        "next_allowed_gate": {"enum": [null, "B2"]},
+        "data_acquisition_authorized": {"const": false},
+        "backtests_authorized": {"const": false},
+        "signals_authorized": {"const": false},
+        "validation_authorized": {"const": false},
+        "test_authorized": {"const": false},
+        "testnet_authorized": {"const": false},
+        "shadow_authorized": {"const": false},
+        "live_authorized": {"const": false},
+        "real_money_authorized": {"const": false}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"b2_authorized": {"const": true}}},
+          "then": {
+            "properties": {
+              "next_allowed_gate": {"const": "B2"},
+              "preconditions": {
+                "properties": {
+                  "b1_formalized": {"const": true},
+                  "user_ratification_recorded": {"const": true},
+                  "venue_universe_frequency_budget_fixed": {"const": true},
+                  "provisional_risk_and_costs_fixed": {"const": true},
+                  "official_sources_required": {"const": true},
+                  "focal_b1_test_present": {"const": true},
+                  "binance_eligibility_confirmed": {"const": true}
+                }
+              }
+            }
+          },
+          "else": {"properties": {"next_allowed_gate": {"const": null}}}
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"venue": {"properties": {"eligibility_confirmed": {"const": false}}}}},
+      "then": {
+        "properties": {
+          "authorization": {
+            "properties": {
+              "b2_authorized": {"const": false},
+              "next_allowed_gate": {"const": null},
+              "preconditions": {"properties": {"binance_eligibility_confirmed": {"const": false}}}
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "authorization": {
+            "properties": {
+              "preconditions": {"properties": {"binance_eligibility_confirmed": {"const": true}}}
+            }
+          }
+        }
+      }
+    }
+  ]
+}
