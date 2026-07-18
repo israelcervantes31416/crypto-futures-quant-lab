@@ -1,4 +1,4 @@
-"""Cliente HTTP GET público read-only para Binance USDⓈ-M Futures (B2.1).
+"""Cliente HTTP GET público read-only para Binance USDⓈ-M Futures (B2.1/B2.3a).
 
 Endpoints públicos verificados (documentación oficial, consulta 2026-07-18,
 `docs/gates/b2/evidence/B2_PUBLIC_REST_SOURCES_2026-07-18.md`):
@@ -6,6 +6,8 @@ Endpoints públicos verificados (documentación oficial, consulta 2026-07-18,
 - GET `/fapi/v1/time`          — server time (security NONE)
 - GET `/fapi/v1/exchangeInfo`  — exchange information (security NONE)
 - GET `/fapi/v1/klines`        — klines/candlesticks (security NONE)
+- GET `/fapi/v1/markPriceKlines`, `/fapi/v1/indexPriceKlines`
+- GET `/fapi/v1/fundingRate`, `/fapi/v1/ticker/bookTicker`, `/fapi/v1/premiumIndex`
 
 Propiedades: solo GET; host tomado del config (no disperso); sin cabeceras de
 autenticación; nunca envía X-MBX-APIKEY; sin leer credenciales del entorno;
@@ -311,6 +313,83 @@ class ReadOnlyPublicClient:
                 raise IncoherentPayloadError(
                     f"non-integer historical kline timestamps at index {index}")
         return response, rows
+
+    def _price_kline_page(self, *, path: str, endpoint: str, symbol_param: str,
+                          value: str, interval: str, start_time_ms: int,
+                          end_time_ms: int, limit: int) -> tuple[PublicResponse, list]:
+        """Página histórica de mark/index klines (arrays de 12, openTime[0]/closeTime[6])."""
+        step = interval_to_ms(interval)
+        if self.allowed_symbols and value not in self.allowed_symbols:
+            raise SymbolNotSupportedError(f"symbol/pair not authorized by B2 feeds config: {value!r}")
+        for name, candidate in (("start_time_ms", start_time_ms),
+                                ("end_time_ms", end_time_ms), ("limit", limit)):
+            if not isinstance(candidate, int) or isinstance(candidate, bool):
+                raise IncoherentPayloadError(f"{name} must be an integer")
+        if start_time_ms < 0 or end_time_ms < start_time_ms:
+            raise IncoherentPayloadError("price-kline request has an invalid time range")
+        if start_time_ms % step != 0:
+            raise IncoherentPayloadError("price-kline start_time_ms is not interval-aligned")
+        if not 1 <= limit <= self.historical_page_limit:
+            raise IncoherentPayloadError(
+                f"limit {limit} exceeds authorized page_limit {self.historical_page_limit}")
+        params = {symbol_param: value, "interval": interval,
+                  "startTime": start_time_ms, "endTime": end_time_ms, "limit": limit}
+        response = self.request(path, params, endpoint)
+        rows = parse_klines(response.body)
+        if len(rows) > limit:
+            raise IncoherentPayloadError(f"price-kline page returned {len(rows)} rows above limit {limit}")
+        for index, row in enumerate(rows):
+            if not isinstance(row, list) or len(row) < 7:
+                raise IncoherentPayloadError(f"malformed price-kline row at index {index}")
+            if (not isinstance(row[0], int) or isinstance(row[0], bool)
+                    or not isinstance(row[6], int) or isinstance(row[6], bool)):
+                raise IncoherentPayloadError(f"non-integer price-kline timestamps at index {index}")
+        return response, rows
+
+    def get_mark_price_klines(self, symbol: str, interval: str, start_time_ms: int,
+                              end_time_ms: int, limit: int) -> tuple[PublicResponse, list]:
+        return self._price_kline_page(
+            path="/fapi/v1/markPriceKlines", endpoint="mark_price_klines", symbol_param="symbol",
+            value=symbol, interval=interval, start_time_ms=start_time_ms,
+            end_time_ms=end_time_ms, limit=limit)
+
+    def get_index_price_klines(self, pair: str, interval: str, start_time_ms: int,
+                               end_time_ms: int, limit: int) -> tuple[PublicResponse, list]:
+        return self._price_kline_page(
+            path="/fapi/v1/indexPriceKlines", endpoint="index_price_klines", symbol_param="pair",
+            value=pair, interval=interval, start_time_ms=start_time_ms,
+            end_time_ms=end_time_ms, limit=limit)
+
+    def get_funding_rate_page(self, symbol: str, start_time_ms: int,
+                              end_time_ms: int, limit: int) -> tuple[PublicResponse, list]:
+        if self.allowed_symbols and symbol not in self.allowed_symbols:
+            raise SymbolNotSupportedError(f"symbol not authorized by B2 feeds config: {symbol!r}")
+        for name, candidate in (("start_time_ms", start_time_ms),
+                                ("end_time_ms", end_time_ms), ("limit", limit)):
+            if not isinstance(candidate, int) or isinstance(candidate, bool):
+                raise IncoherentPayloadError(f"{name} must be an integer")
+        if start_time_ms < 0 or end_time_ms < start_time_ms or not 1 <= limit <= 1000:
+            raise IncoherentPayloadError("funding request parameters invalid")
+        params = {"symbol": symbol, "startTime": start_time_ms,
+                  "endTime": end_time_ms, "limit": limit}
+        response = self.request("/fapi/v1/fundingRate", params, "funding_rate")
+        rows = _load_json(response.body)
+        if not isinstance(rows, list):
+            raise IncoherentPayloadError("funding payload must be a JSON array")
+        if len(rows) > limit:
+            raise IncoherentPayloadError(
+                f"funding page returned {len(rows)} rows above limit {limit}")
+        return response, rows
+
+    def get_book_ticker(self, symbol: str) -> PublicResponse:
+        if self.allowed_symbols and symbol not in self.allowed_symbols:
+            raise SymbolNotSupportedError(f"symbol not authorized by B2 feeds config: {symbol!r}")
+        return self.request("/fapi/v1/ticker/bookTicker", {"symbol": symbol}, "book_ticker")
+
+    def get_premium_index(self, symbol: str) -> PublicResponse:
+        if self.allowed_symbols and symbol not in self.allowed_symbols:
+            raise SymbolNotSupportedError(f"symbol not authorized by B2 feeds config: {symbol!r}")
+        return self.request("/fapi/v1/premiumIndex", {"symbol": symbol}, "premium_index")
 
     def get_closed_klines(self, symbol: str, interval: str, limit: int,
                           server_time_ms: int) -> tuple[PublicResponse, list[dict]]:

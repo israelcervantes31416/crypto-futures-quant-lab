@@ -56,7 +56,9 @@ EXPECTED_PYTHON_FILES = {
     "b2data/binance_usdm_public.py",
     "b2data/cli.py",
     "b2data/history.py",
+    "b2data/public_feeds.py",
     "tests/test_b2_historical_continuity.py",
+    "tests/test_b2_public_feeds.py",
     "tests/test_b2_public_rest_foundation.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
@@ -231,12 +233,25 @@ B2_READONLY_ALLOWED_PREFIXES = (
     "b2data/", "configs/track_b/b2_data", "schemas/track_b_b2_data",
     "tests/test_b2_public_rest", "configs/track_b/b2_history",
     "schemas/track_b_b2_history", "tests/test_b2_historical_continuity",
+    "configs/track_b/b2_public_feeds", "schemas/track_b_b2_public_feeds",
+    "tests/test_b2_public_feeds",
 )
 B2_ENDPOINT_ENFORCEMENT_FILES = {
     "b2data/binance_usdm_public.py",
     "tests/test_b2_historical_continuity.py",
     "tests/test_b2_public_rest_foundation.py",
 }
+
+
+def is_readonly_live_endpoint_allowed(relative_path: str) -> bool:
+    return (
+        relative_path.startswith(G3_READONLY_ALLOWED_PREFIXES)
+        or relative_path in G3_ENDPOINT_ENFORCEMENT_FILES
+        or relative_path.startswith(B2_READONLY_ALLOWED_PREFIXES)
+        or relative_path in B2_ENDPOINT_ENFORCEMENT_FILES
+    )
+
+
 G3_PUBLIC_DATA_HOSTS = {"data.binance.vision", "fapi.binance.com", "www.binance.com", "www.okx.com"}
 G3_FORBIDDEN_URL_TOKENS = (
     "listenkey", "signature", "apikey", "api_key", "timestamp=", "recvwindow",
@@ -2524,8 +2539,7 @@ def check_security_and_tracked_files(results: Results, tracked: set[str]) -> Non
         if any(pattern.search(text) for pattern in live_endpoint_patterns):
             # Hosts públicos read-only permitidos únicamente dentro de los paquetes
             # de datos autorizados y sus tests/config: G3 (2026-07-15) y B2 (2026-07-18).
-            if (rel.startswith(G3_READONLY_ALLOWED_PREFIXES) or rel in G3_ENDPOINT_ENFORCEMENT_FILES
-                    or rel.startswith(B2_READONLY_ALLOWED_PREFIXES) or rel in B2_ENDPOINT_ENFORCEMENT_FILES):
+            if is_readonly_live_endpoint_allowed(rel):
                 continue
             results.failures.append(f"live endpoint configured in {rel}")
 
@@ -2687,8 +2701,7 @@ def check_local_full(results: Results, downloads: list[dict[str, str]]) -> None:
                 rel_local = path.relative_to(ROOT).as_posix()
                 if rel_local.startswith("data/"):
                     validate_g3_local_evidence(path, rel_local, text)
-                elif (not rel_local.startswith(G3_READONLY_ALLOWED_PREFIXES)
-                      and rel_local not in G3_ENDPOINT_ENFORCEMENT_FILES):
+                elif not is_readonly_live_endpoint_allowed(rel_local):
                     results.failures.append(f"live endpoint configured in local file {rel_local}")
             elif path.suffix.lower() in config_suffixes:
                 rel_local = path.relative_to(ROOT).as_posix()

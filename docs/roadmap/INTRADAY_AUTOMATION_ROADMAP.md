@@ -52,9 +52,12 @@ no operativo.
   **Prohibido:** proxies o backfills favorables, backtests, señales o ejecución.
 - **Progresión B2:** **B2.1** REST foundation (COMPLETADO) · **B2.2**
   historical bars and continuity (IMPLEMENTADO Y DATASET LOCAL VERIFICADO:
-  43,200+43,200 barras, 44+44 páginas, cero gaps/duplicados) · **B2.3** trades/L1/mark/index/
-  funding (PENDIENTE) · **B2.4** live public streams and quality closure
-  (PENDIENTE). B3–B10 sin cambios.
+  43,200+43,200 barras, 44+44 páginas, cero gaps/duplicados) · **B2.3a**
+  mark/index/funding + snapshots bookTicker/premiumIndex (COMPLETADO Y DATASET
+  LOCAL VERIFICADO: cuatro series de 43,200, funding válido para ambos símbolos,
+  cuatro snapshots y cero gaps/duplicados mark/index) · **B2.3b** aggTrades
+  (ACTUAL/PENDIENTE; B2.3 global NO completado) · **B2.4** live public streams
+  and quality closure (PENDIENTE, no actual). B3–B10 sin cambios.
 
 ## B3 — Backtester event-driven — **PENDIENTE**
 - **Objetivo:** simulador causal por evento (órdenes, fills, latencia, costos).
