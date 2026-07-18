@@ -66,6 +66,18 @@ class PythonAllowlistIntegrityTests(unittest.TestCase):
             f"Python allowlist drift: extra={extra}, missing={missing}",
         )
 
+    def test_b2_public_data_files_are_allowlisted(self) -> None:
+        # B2.1 public read-only acquisition is authorized as data code, not trading code.
+        b2_files = {
+            "b2data/__init__.py",
+            "b2data/artifacts.py",
+            "b2data/binance_usdm_public.py",
+            "b2data/cli.py",
+            "tests/test_b2_public_rest_foundation.py",
+        }
+        self.assertTrue(b2_files <= validator.EXPECTED_PYTHON_FILES,
+                        sorted(b2_files - validator.EXPECTED_PYTHON_FILES))
+
 
 class CanonicalManifestTests(unittest.TestCase):
     def setUp(self) -> None:

@@ -461,6 +461,66 @@
    "validation_ids": ["B1-TEST-001"]
   },
   {
+   "path": "docs/specs/INTRADAY_B2_DATA_CONTRACT.md",
+   "title": "Track B B2 intraday public data contract (B2.1 REST foundation)",
+   "canonical_for": "narrative authority for the Track B B2 public data contract and its B2.1 REST slice",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER B2 opening 2026-07-18, INTRADAY_B1_SPEC.md and verified official sources",
+   "required_for_tasks": ["track-b", "b2", "data-contract"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-18",
+   "gate": "B2",
+   "validation_ids": ["B2-CONTRACT-001"]
+  },
+  {
+   "path": "configs/track_b/b2_data_v1.0.json",
+   "title": "Track B B2 public data machine-readable contract",
+   "canonical_for": "machine-readable B2 public data acquisition contract, symbols interval probe limits and blocked authorizations",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "INTRADAY_B2_DATA_CONTRACT.md and USER B2 opening",
+   "required_for_tasks": ["track-b", "b2", "data-acquisition", "validation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-18",
+   "gate": "B2",
+   "validation_ids": ["B2-CONFIG-001"]
+  },
+  {
+   "path": "schemas/track_b_b2_data.schema.json",
+   "title": "Track B B2 public data JSON schema",
+   "canonical_for": "B2 public data config schema: allowed symbols interval probe limits and forbidden authentication bulk and websocket",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "INTRADAY_B2_DATA_CONTRACT.md and b2_data_v1.0.json",
+   "required_for_tasks": ["track-b", "b2", "validation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-18",
+   "gate": "B2",
+   "validation_ids": ["B2-SCHEMA-001"]
+  },
+  {
+   "path": "docs/gates/b2/evidence/B2_PUBLIC_REST_SOURCES_2026-07-18.md",
+   "title": "Track B B2.1 verified official public REST sources",
+   "canonical_for": "verified official Binance USDS-M public REST sources for B2.1 (server time, exchange info, klines)",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "official Binance USDS-M documentation consulted 2026-07-18",
+   "required_for_tasks": ["track-b", "b2", "evidence"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-18",
+   "gate": "B2",
+   "validation_ids": ["B2-SOURCES-001"]
+  },
+  {
+   "path": "tests/test_b2_public_rest_foundation.py",
+   "title": "Track B B2.1 focal offline guard",
+   "canonical_for": "focal offline validation of B2.1 public REST acquisition, atomic storage and blocked authorizations",
+   "status": "ACTIVE_RULES",
+   "authority": "INTRADAY_B2_DATA_CONTRACT.md config schema and sources",
+   "required_for_tasks": ["track-b", "b2", "validation", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-18",
+   "gate": "B2",
+   "validation_ids": ["B2-TEST-001"]
+  },
+  {
    "path": "docs/gates/g2/README.md",
    "title": "G2 process",
    "canonical_for": "G2 artifacts and transition separation",

@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/track_b/track_b_b2_data.schema.json",
+  "title": "Track B B2 public data acquisition contract (B2.1 REST foundation)",
+  "description": "Machine-readable contract for Binance USDS-M public read-only intraday data acquisition. Closes every relevant object with additionalProperties=false and rejects extra symbols, other intervals, more than five bars per symbol, authentication, API keys, bulk backfill, WebSocket, backtests, signals, trading, real money, writes without hash and silent overwrite.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "schema_version", "track", "gate", "slice", "venue",
+    "public_only", "authentication_allowed", "base_url", "user_agent", "http",
+    "discovery_symbol", "replication_symbol", "symbols", "interval",
+    "probe_closed_bars_per_symbol", "max_probe_total_bars",
+    "bulk_backfill_authorized", "websocket_authorized",
+    "receipt_timestamp_required", "sha256_required", "atomic_write",
+    "overwrite_allowed", "output_root", "endpoints", "authorization"
+  ],
+  "properties": {
+    "schema": {"const": "track_b_b2_data"},
+    "schema_version": {"const": "1.0"},
+    "track": {"const": "B"},
+    "gate": {"const": "B2"},
+    "slice": {"const": "B2.1"},
+    "venue": {"const": "BINANCE_USDM"},
+    "public_only": {"const": true},
+    "authentication_allowed": {"const": false},
+    "base_url": {"const": "https://fapi.binance.com"},
+    "user_agent": {"type": "string", "minLength": 8, "maxLength": 120},
+    "http": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["timeout_seconds", "max_retries", "min_interval_ms", "max_response_bytes"],
+      "properties": {
+        "timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 60},
+        "max_retries": {"type": "integer", "minimum": 1, "maximum": 5},
+        "min_interval_ms": {"type": "integer", "minimum": 0, "maximum": 5000},
+        "max_response_bytes": {"type": "integer", "minimum": 1024, "maximum": 67108864}
+      }
+    },
+    "discovery_symbol": {"const": "BTCUSDT"},
+    "replication_symbol": {"const": "ETHUSDT"},
+    "symbols": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {"enum": ["BTCUSDT", "ETHUSDT"]}
+    },
+    "interval": {"const": "1m"},
+    "probe_closed_bars_per_symbol": {"const": 5},
+    "max_probe_total_bars": {"const": 10},
+    "bulk_backfill_authorized": {"const": false},
+    "websocket_authorized": {"const": false},
+    "receipt_timestamp_required": {"const": true},
+    "sha256_required": {"const": true},
+    "atomic_write": {"const": true},
+    "overwrite_allowed": {"const": false},
+    "output_root": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "versioned"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "versioned": {"const": false}
+      }
+    },
+    "endpoints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "server_time", "exchange_info", "klines_1m", "agg_trades",
+        "book_ticker_l1", "mark_price", "index_price", "funding",
+        "websocket_receipt_stream", "l2_depth"
+      ],
+      "properties": {
+        "server_time": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "method", "path", "security"],
+          "properties": {
+            "status": {"const": "IMPLEMENTED_B2_1"},
+            "method": {"const": "GET"},
+            "path": {"const": "/fapi/v1/time"},
+            "security": {"const": "NONE"}
+          }
+        },
+        "exchange_info": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "method", "path", "security"],
+          "properties": {
+            "status": {"const": "IMPLEMENTED_B2_1"},
+            "method": {"const": "GET"},
+            "path": {"const": "/fapi/v1/exchangeInfo"},
+            "security": {"const": "NONE"}
+          }
+        },
+        "klines_1m": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "method", "path", "security"],
+          "properties": {
+            "status": {"const": "IMPLEMENTED_B2_1"},
+            "method": {"const": "GET"},
+            "path": {"const": "/fapi/v1/klines"},
+            "security": {"const": "NONE"}
+          }
+        },
+        "agg_trades": {"type": "object", "additionalProperties": false, "required": ["status"], "properties": {"status": {"const": "PENDING"}}},
+        "book_ticker_l1": {"type": "object", "additionalProperties": false, "required": ["status"], "properties": {"status": {"const": "PENDING"}}},
+        "mark_price": {"type": "object", "additionalProperties": false, "required": ["status"], "properties": {"status": {"const": "PENDING"}}},
+        "index_price": {"type": "object", "additionalProperties": false, "required": ["status"], "properties": {"status": {"const": "PENDING"}}},
+        "funding": {"type": "object", "additionalProperties": false, "required": ["status"], "properties": {"status": {"const": "PENDING"}}},
+        "websocket_receipt_stream": {"type": "object", "additionalProperties": false, "required": ["status"], "properties": {"status": {"const": "PENDING"}}},
+        "l2_depth": {"type": "object", "additionalProperties": false, "required": ["status"], "properties": {"status": {"const": "DEFERRED"}}}
+      }
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "data_acquisition_authorized", "backtests_authorized",
+        "signals_authorized", "strategy_selection_authorized",
+        "trading_authorized", "testnet_authorized", "shadow_authorized",
+        "live_authorized", "real_money_authorized"
+      ],
+      "properties": {
+        "data_acquisition_authorized": {"const": true},
+        "backtests_authorized": {"const": false},
+        "signals_authorized": {"const": false},
+        "strategy_selection_authorized": {"const": false},
+        "trading_authorized": {"const": false},
+        "testnet_authorized": {"const": false},
+        "shadow_authorized": {"const": false},
+        "live_authorized": {"const": false},
+        "real_money_authorized": {"const": false}
+      }
+    }
+  }
+}
