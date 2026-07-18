@@ -159,11 +159,15 @@ def _receipt_range(progress: dict) -> tuple[int, int]:
     return min(values), max(values)
 
 
-def run_history(*, client: pub.ReadOnlyPublicClient, config: dict, output_root: str) -> dict:
+def run_history(*, config: dict, output_root: str,
+                client: pub.ReadOnlyPublicClient | None = None,
+                client_factory=None) -> dict:
     """Descarga/reanuda el único dataset histórico autorizado por el config."""
+    if client is not None and client_factory is not None:
+        raise artifacts.ArtifactError("provide client or client_factory, not both")
     window = history_window_from_config(config)
     store = artifacts.HistoryDatasetStore(Path(output_root), config)
-    complete_manifest = store.verified_complete_manifest()
+    complete_manifest = store.verified_complete_manifest(window)
     if complete_manifest is not None:
         return {
             "dataset_id": store.dataset_id,
@@ -180,6 +184,18 @@ def run_history(*, client: pub.ReadOnlyPublicClient, config: dict, output_root: 
     pages_by_symbol: dict[str, list[dict]] = {symbol: [] for symbol in config["symbols"]}
 
     try:
+        store.recover_pending_page(progress, window)
+        for symbol in config["symbols"]:
+            pages, bars = store.verified_symbol_pages(progress, symbol, window)
+            pages_by_symbol[symbol] = pages
+            bars_by_symbol[symbol] = bars
+        store.assert_exact_registered_pages(progress)
+        if client is None:
+            if client_factory is None:
+                raise artifacts.ArtifactError(
+                    "incomplete history dataset requires a public client factory")
+            client = client_factory()
+
         server_body = store.read_verified_control(progress, "server_time.raw.json")
         if server_body is None:
             server_resp = client.get_server_time()
@@ -218,9 +234,8 @@ def run_history(*, client: pub.ReadOnlyPublicClient, config: dict, output_root: 
             pub.assert_symbols_supported(exchange_info, config["symbols"])
 
         for symbol in config["symbols"]:
-            verified_pages, bars = store.verified_symbol_pages(progress, symbol, window)
-            pages_by_symbol[symbol] = verified_pages
-            bars_by_symbol[symbol] = bars
+            verified_pages = pages_by_symbol[symbol]
+            bars = bars_by_symbol[symbol]
             cursor = (hist.next_start_after(bars[-1]["open_time"], window.interval_ms)
                       if bars else window.start_ms)
             while cursor < window.end_ms_exclusive:
@@ -253,7 +268,7 @@ def run_history(*, client: pub.ReadOnlyPublicClient, config: dict, output_root: 
                     progress, symbol=symbol, sequence=len(verified_pages) + 1,
                     body=response.body, bars=page_bars, request=expected_params,
                     http_status=response.status, receipt_time_ms=response.receipt_time_ms,
-                    rate_weight_headers=response.rate_weight_headers)
+                    rate_weight_headers=response.rate_weight_headers, window=window)
                 verified_pages.append(metadata)
                 bars.extend(page_bars)
                 cursor = hist.next_start_after(page_bars[-1]["open_time"], window.interval_ms)
@@ -299,7 +314,10 @@ def run_history(*, client: pub.ReadOnlyPublicClient, config: dict, output_root: 
             "public_only": True,
             "authentication_allowed": False,
         }
-        manifest = store.write_complete_manifest(manifest_header)
+        store.write_complete_manifest(manifest_header, progress)
+        manifest = store.verified_complete_manifest(window)
+        if manifest is None:  # pragma: no cover - publication invariant
+            raise artifacts.ArtifactError("COMPLETE manifest disappeared after publication")
         return {
             "dataset_id": store.dataset_id,
             "manifest": manifest,
@@ -457,10 +475,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "history":
         base_config, _ = load_config_and_schema()
         history_config, _ = load_history_config_and_schema()
-        client = build_history_client(base_config, history_config)
         try:
-            result = run_history(client=client, config=history_config,
-                                 output_root=args.output_root)
+            result = run_history(
+                config=history_config, output_root=args.output_root,
+                client_factory=lambda: build_history_client(base_config, history_config))
         except (artifacts.ArtifactError, hist.HistoryError,
                 pub.PublicRequestError, OSError, ValueError) as exc:
             print(f"history acquisition failed: {type(exc).__name__}: {exc}", file=sys.stderr)
