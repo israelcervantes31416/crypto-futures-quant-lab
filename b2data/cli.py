@@ -1,23 +1,27 @@
-"""CLI mínima de adquisición pública B2.1.
+"""CLI pública B2 para sonda REST y dataset histórico 1m reanudable.
 
     python -m b2data.cli probe --output-root <RUTA_LOCAL_APROBADA>
 
-No acepta API key ni secret como argumentos. No incluye trading, bulk download
-ni fechas arbitrarias. Obtiene exactamente: server time, exchangeInfo y las
-cinco últimas barras 1m cerradas de BTCUSDT y ETHUSDT (diez barras en total).
+No acepta API key, secret, símbolos, intervalos, límites ni fechas como
+argumentos. No incluye trading. Todos los parámetros históricos provienen del
+config versionado B2.2.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 from . import artifacts
 from . import binance_usdm_public as pub
+from . import history as hist
 
 CONFIG_REL = "configs/track_b/b2_data_v1.0.json"
 SCHEMA_REL = "schemas/track_b_b2_data.schema.json"
+HISTORY_CONFIG_REL = "configs/track_b/b2_history_v1.0.json"
+HISTORY_SCHEMA_REL = "schemas/track_b_b2_history.schema.json"
 _CREDENTIAL_TOKENS = ("apikey", "api-key", "api_key", "secret", "token", "signature", "passphrase", "private")
 
 
@@ -47,6 +51,278 @@ def build_client(config: dict, **overrides) -> pub.ReadOnlyPublicClient:
     )
     kwargs.update(overrides)
     return pub.ReadOnlyPublicClient(**kwargs)
+
+
+def load_history_config_and_schema(root: Path | None = None) -> tuple[dict, dict]:
+    root = root or repo_root()
+    config = json.loads((root / HISTORY_CONFIG_REL).read_text(encoding="utf-8"))
+    schema = json.loads((root / HISTORY_SCHEMA_REL).read_text(encoding="utf-8"))
+    errors = artifacts.validate_json_schema(config, schema)
+    if errors:
+        raise SystemExit("B2 history config fails schema:\n- " + "\n- ".join(errors))
+    return config, schema
+
+
+def build_history_client(base_config: dict, history_config: dict, **overrides) -> pub.ReadOnlyPublicClient:
+    http = base_config["http"]
+    kwargs = dict(
+        base_url=base_config["base_url"],
+        user_agent=base_config["user_agent"],
+        timeout_s=http["timeout_seconds"],
+        max_retries=http["max_retries"],
+        min_interval_ms=http["min_interval_ms"],
+        max_response_bytes=http["max_response_bytes"],
+        allowed_symbols=history_config["symbols"],
+        historical_page_limit=history_config["page_limit"],
+    )
+    kwargs.update(overrides)
+    return pub.ReadOnlyPublicClient(**kwargs)
+
+
+def utc_text_to_ms(value: str) -> int:
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        raise hist.WindowError(f"invalid UTC timestamp in history config: {value!r}") from None
+    if parsed.tzinfo is None or parsed.utcoffset() != timezone.utc.utcoffset(parsed):
+        raise hist.WindowError(f"history timestamp is not UTC: {value!r}")
+    return int(parsed.timestamp() * 1000)
+
+
+def history_window_from_config(config: dict) -> hist.HistoryWindow:
+    window = hist.validate_window(
+        utc_text_to_ms(config["start_utc"]),
+        utc_text_to_ms(config["end_utc_exclusive"]),
+        config["interval_ms"],
+    )
+    count = hist.expected_count(window)
+    if count != config["expected_bars_per_symbol"]:
+        raise hist.WindowError("history config expected_bars_per_symbol is inconsistent with its window")
+    if count * len(config["symbols"]) != config["expected_total_bars"]:
+        raise hist.WindowError("history config expected_total_bars is inconsistent with its symbols/window")
+    return window
+
+
+def _summary_dict(window: hist.HistoryWindow, bars: list[dict], page_count: int,
+                  errors: list[str] | None = None) -> dict:
+    summary = hist.summarize_continuity(window, bars)
+    return {
+        "expected_count": summary.expected_count,
+        "actual_count": summary.actual_count,
+        "first_open_ms": summary.first_open_ms,
+        "last_open_ms": summary.last_open_ms,
+        "expected_first_open_ms": window.start_ms,
+        "expected_last_open_ms": window.end_ms_exclusive - window.interval_ms,
+        "gap_count": summary.gap_count,
+        "duplicate_count": summary.duplicate_count,
+        "page_count": page_count,
+        "complete": summary.complete,
+        "errors": list(errors or []),
+    }
+
+
+def _continuity_report(config: dict, window: hist.HistoryWindow,
+                       bars_by_symbol: dict[str, list[dict]],
+                       pages_by_symbol: dict[str, list[dict]],
+                       errors: list[str] | None = None) -> dict:
+    symbol_reports = {}
+    for symbol in config["symbols"]:
+        bars = bars_by_symbol.get(symbol, [])
+        provisional = hist.summarize_continuity(window, bars)
+        symbol_errors = list(errors or []) if not provisional.complete else []
+        symbol_reports[symbol] = _summary_dict(
+            window, bars, len(pages_by_symbol.get(symbol, [])), symbol_errors)
+    actual_total = sum(item["actual_count"] for item in symbol_reports.values())
+    complete = (actual_total == config["expected_total_bars"]
+                and all(item["complete"] for item in symbol_reports.values())
+                and not errors)
+    return {
+        "schema": artifacts.HISTORY_REPORT_SCHEMA,
+        "schema_version": config["schema_version"],
+        "dataset_id": artifacts.history_dataset_id(config),
+        "state": "COMPLETE" if complete else "INCOMPLETE",
+        "expected_total_bars": config["expected_total_bars"],
+        "actual_total_bars": actual_total,
+        "complete": complete,
+        "symbols": symbol_reports,
+        "errors": list(errors or []),
+    }
+
+
+def _receipt_range(progress: dict) -> tuple[int, int]:
+    values = []
+    values.extend(item["receipt_time_ms"] for item in progress["controls"].values())
+    for entry in progress["symbols"].values():
+        values.extend(page["receipt_time_ms"] for page in entry["pages"])
+    if not values:
+        raise artifacts.ArtifactError("cannot complete a dataset without receipt timestamps")
+    return min(values), max(values)
+
+
+def run_history(*, client: pub.ReadOnlyPublicClient, config: dict, output_root: str) -> dict:
+    """Descarga/reanuda el único dataset histórico autorizado por el config."""
+    window = history_window_from_config(config)
+    store = artifacts.HistoryDatasetStore(Path(output_root), config)
+    complete_manifest = store.verified_complete_manifest()
+    if complete_manifest is not None:
+        return {
+            "dataset_id": store.dataset_id,
+            "manifest": complete_manifest,
+            "manifest_sha256": artifacts.sha256_file(store.manifest_path),
+            "relative_path": f"history/{store.dataset_id}",
+            "idempotent": True,
+        }
+
+    progress = store.load_progress()
+    if not store.progress_path.exists():
+        store.write_progress(progress)
+    bars_by_symbol: dict[str, list[dict]] = {symbol: [] for symbol in config["symbols"]}
+    pages_by_symbol: dict[str, list[dict]] = {symbol: [] for symbol in config["symbols"]}
+
+    try:
+        server_body = store.read_verified_control(progress, "server_time.raw.json")
+        if server_body is None:
+            server_resp = client.get_server_time()
+            server_time_ms = pub.parse_server_time_ms(server_resp.body)
+            if server_time_ms < window.end_ms_exclusive:
+                raise hist.WindowError("history end_ms_exclusive is not completely in the exchange past")
+            store.record_control(
+                progress, name="server_time.raw.json", body=server_resp.body,
+                endpoint=server_resp.endpoint, path=server_resp.path, params=server_resp.params,
+                http_status=server_resp.status, receipt_time_ms=server_resp.receipt_time_ms,
+                rate_weight_headers=server_resp.rate_weight_headers)
+        else:
+            server_time_ms = pub.parse_server_time_ms(server_body)
+            if server_time_ms < window.end_ms_exclusive:
+                raise hist.WindowError("stored server time does not place the history window in the past")
+
+        exchange_body = store.read_verified_control(progress, "exchange_info.raw.json")
+        if exchange_body is None:
+            exchange_resp = client.get_exchange_info()
+            try:
+                exchange_info = json.loads(exchange_resp.body.decode("utf-8"))
+            except (UnicodeDecodeError, ValueError) as exc:
+                raise pub.IncoherentPayloadError(f"invalid exchangeInfo JSON: {exc}") from None
+            pub.assert_symbols_supported(exchange_info, config["symbols"])
+            store.record_control(
+                progress, name="exchange_info.raw.json", body=exchange_resp.body,
+                endpoint=exchange_resp.endpoint, path=exchange_resp.path, params=exchange_resp.params,
+                http_status=exchange_resp.status, receipt_time_ms=exchange_resp.receipt_time_ms,
+                rate_weight_headers=exchange_resp.rate_weight_headers,
+                record_count=len(exchange_info.get("symbols", [])))
+        else:
+            try:
+                exchange_info = json.loads(exchange_body.decode("utf-8"))
+            except (UnicodeDecodeError, ValueError) as exc:
+                raise pub.IncoherentPayloadError(f"invalid stored exchangeInfo JSON: {exc}") from None
+            pub.assert_symbols_supported(exchange_info, config["symbols"])
+
+        for symbol in config["symbols"]:
+            verified_pages, bars = store.verified_symbol_pages(progress, symbol, window)
+            pages_by_symbol[symbol] = verified_pages
+            bars_by_symbol[symbol] = bars
+            cursor = (hist.next_start_after(bars[-1]["open_time"], window.interval_ms)
+                      if bars else window.start_ms)
+            while cursor < window.end_ms_exclusive:
+                remaining = (window.end_ms_exclusive - cursor) // window.interval_ms
+                request_limit = min(config["page_limit"], remaining)
+                end_inclusive = window.end_ms_exclusive - 1
+                response, rows = client.get_historical_klines(
+                    symbol, config["interval"], cursor, end_inclusive, request_limit)
+                page_bars = hist.validate_page(rows, window=window, expected_remaining=remaining)
+                if len(page_bars) != request_limit:
+                    raise hist.PageError(
+                        f"unexpected page count for {symbol}: {len(page_bars)} != {request_limit}")
+                if page_bars[0]["open_time"] != cursor:
+                    raise hist.BoundaryError(
+                        f"page for {symbol} does not start at requested cursor {cursor}")
+                if bars:
+                    hist.validate_boundary(bars[-1]["open_time"], page_bars[0]["open_time"],
+                                           window.interval_ms)
+                    hist.assert_progress(bars[-1]["open_time"], page_bars[-1]["open_time"])
+                expected_params = {
+                    "symbol": symbol,
+                    "interval": config["interval"],
+                    "startTime": cursor,
+                    "endTime": end_inclusive,
+                    "limit": request_limit,
+                }
+                if response.params != expected_params:
+                    raise artifacts.ArtifactError(f"HTTP request metadata mismatch for {symbol}")
+                metadata = store.record_page(
+                    progress, symbol=symbol, sequence=len(verified_pages) + 1,
+                    body=response.body, bars=page_bars, request=expected_params,
+                    http_status=response.status, receipt_time_ms=response.receipt_time_ms,
+                    rate_weight_headers=response.rate_weight_headers)
+                verified_pages.append(metadata)
+                bars.extend(page_bars)
+                cursor = hist.next_start_after(page_bars[-1]["open_time"], window.interval_ms)
+
+            summary = hist.summarize_continuity(window, bars)
+            expected_pages = ((config["expected_bars_per_symbol"] + config["page_limit"] - 1)
+                              // config["page_limit"])
+            if not summary.complete or len(verified_pages) != expected_pages:
+                raise hist.HistoryError(
+                    f"final continuity/count mismatch for {symbol}: "
+                    f"complete={summary.complete}, pages={len(verified_pages)}/{expected_pages}")
+
+        report = _continuity_report(config, window, bars_by_symbol, pages_by_symbol)
+        if not report["complete"]:
+            raise hist.HistoryError("global continuity report is not complete")
+        store.write_continuity_report(report)
+        receipt_min, receipt_max = _receipt_range(progress)
+        symbol_summaries = {}
+        for symbol, summary in report["symbols"].items():
+            symbol_summaries[symbol] = dict(summary)
+            symbol_summaries[symbol]["page_sha256"] = [
+                page["sha256"] for page in pages_by_symbol[symbol]
+            ]
+        manifest_header = {
+            "config_version": config["schema_version"],
+            "schema_version": config["schema_version"],
+            "venue": config["venue"],
+            "symbols": config["symbols"],
+            "interval": config["interval"],
+            "interval_ms": config["interval_ms"],
+            "start_utc": config["start_utc"],
+            "end_utc_exclusive": config["end_utc_exclusive"],
+            "start_ms": window.start_ms,
+            "end_ms_exclusive": window.end_ms_exclusive,
+            "expected_total_bars": config["expected_total_bars"],
+            "actual_total_bars": report["actual_total_bars"],
+            "gap_count": sum(item["gap_count"] for item in report["symbols"].values()),
+            "duplicate_count": sum(item["duplicate_count"] for item in report["symbols"].values()),
+            "symbol_summaries": symbol_summaries,
+            "receipt_time_min_ms": receipt_min,
+            "receipt_time_max_ms": receipt_max,
+            "relative_path": f"history/{store.dataset_id}",
+            "public_only": True,
+            "authentication_allowed": False,
+        }
+        manifest = store.write_complete_manifest(manifest_header)
+        return {
+            "dataset_id": store.dataset_id,
+            "manifest": manifest,
+            "manifest_sha256": artifacts.sha256_file(store.manifest_path),
+            "relative_path": f"history/{store.dataset_id}",
+            "idempotent": False,
+        }
+    except Exception as exc:
+        error = f"{type(exc).__name__}: {exc}"
+        try:
+            current = store.load_progress()
+            for symbol in config["symbols"]:
+                try:
+                    pages, bars = store.verified_symbol_pages(current, symbol, window)
+                    pages_by_symbol[symbol] = pages
+                    bars_by_symbol[symbol] = bars
+                except Exception:
+                    pass
+            store.write_continuity_report(
+                _continuity_report(config, window, bars_by_symbol, pages_by_symbol, [error]))
+        except Exception:
+            pass
+        raise
 
 
 def run_probe(*, client: pub.ReadOnlyPublicClient, config: dict, output_root: str) -> dict:
@@ -129,6 +405,25 @@ def _print_summary(result: dict) -> None:
     print(f"local_path        : {result['output_root']}/{run_id}  (local, not versioned)")
 
 
+def _print_history_summary(result: dict) -> None:
+    manifest = result["manifest"]
+    print(f"dataset_id        : {result['dataset_id']}")
+    for symbol in manifest["symbols"]:
+        item = manifest["symbol_summaries"][symbol]
+        page_hashes = ",".join(value[:12] for value in item["page_sha256"])
+        print(
+            f"  {symbol}: pages={item['page_count']} rows={item['actual_count']} "
+            f"first_open={item['first_open_ms']} ({artifacts.iso_utc(item['first_open_ms'])}) "
+            f"last_open={item['last_open_ms']} ({artifacts.iso_utc(item['last_open_ms'])}) "
+            f"gaps={item['gap_count']} duplicates={item['duplicate_count']} "
+            f"page_sha256={page_hashes}")
+    print(f"state             : {manifest['state']}")
+    print(f"manifest_sha256   : {result['manifest_sha256'][:12]}")
+    print(f"local_path        : {result['relative_path']}  (local, not versioned)")
+    if result.get("idempotent"):
+        print("resume             : COMPLETE verified locally; no network requests")
+
+
 def reject_credential_args(argv: list[str]) -> None:
     lowered = " ".join(argv).lower()
     for token in _CREDENTIAL_TOKENS:
@@ -138,11 +433,14 @@ def reject_credential_args(argv: list[str]) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="b2data.cli",
-                                     description="B2.1 Binance USDS-M public read-only probe")
+                                     description="B2 Binance USDS-M public read-only data acquisition")
     sub = parser.add_subparsers(dest="command", required=True)
     probe = sub.add_parser("probe", help="acquire one minimal public probe (server time, exchangeInfo, 5+5 klines)")
     probe.add_argument("--output-root", required=True,
                        help="local approved output root (LOCAL_DATA_AND_ARTIFACT_POLICY.md); not versioned")
+    history = sub.add_parser("history", help="acquire/resume the fixed versioned B2.2 historical window")
+    history.add_argument("--output-root", required=True,
+                         help="local ignored output root; historical parameters cannot be overridden")
     return parser
 
 
@@ -155,6 +453,19 @@ def main(argv: list[str] | None = None) -> int:
         client = build_client(config)
         result = run_probe(client=client, config=config, output_root=args.output_root)
         _print_summary(result)
+        return 0
+    if args.command == "history":
+        base_config, _ = load_config_and_schema()
+        history_config, _ = load_history_config_and_schema()
+        client = build_history_client(base_config, history_config)
+        try:
+            result = run_history(client=client, config=history_config,
+                                 output_root=args.output_root)
+        except (artifacts.ArtifactError, hist.HistoryError,
+                pub.PublicRequestError, OSError, ValueError) as exc:
+            print(f"history acquisition failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+            return 1
+        _print_history_summary(result)
         return 0
     return 2
 

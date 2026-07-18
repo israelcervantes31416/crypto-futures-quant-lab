@@ -35,14 +35,19 @@ ni resultados; **no autoriza acciones ni define el siguiente paso global**. Esta
 vivo de Track A: [`../tracks/TRACK_A_TSMOM_STATUS.md`](../tracks/TRACK_A_TSMOM_STATUS.md);
 línea principal (roadmap operativo): [`../roadmap/INTRADAY_AUTOMATION_ROADMAP.md`](../roadmap/INTRADAY_AUTOMATION_ROADMAP.md).
 
-## B2.1 — Fundamento REST público (implementado, en PR)
+## B2.1/B2.2 — REST público e histórico 1m
 
 - **B2 sigue ACTUAL**; **no se declara B2 completado**. B2.1 implementa el
   fundamento REST **público read-only** (server time, exchangeInfo, klines 1m)
   de Binance USDⓈ-M para BTCUSDT/ETHUSDT, con almacenamiento local atómico,
   hash SHA-256 y manifest por corrida.
-- **No existe dataset histórico todavía**: solo una sonda mínima (≤10 barras
-  cerradas 1m) local y no versionada.
+- **B2.1 COMPLETADO. B2.2 IMPLEMENTADO Y DATASET LOCAL VERIFICADO.** La paginación
+  secuencial/reanudable, raw pages inmutables, SHA-256, progress, reporte de
+  continuidad y manifest COMPLETE están implementados con pruebas offline.
+- **Corrida real única COMPLETE:** ventana fija `2026-06-18T00:00:00Z` a
+  `2026-07-18T00:00:00Z` exclusiva, BTCUSDT/ETHUSDT 1m, 44 páginas y 43,200
+  barras por símbolo, 86,400 total, first/last exactos, cero gaps y cero
+  duplicados. Dataset y evidencia detallada permanecen locales e ignorados por Git.
 - **Sin WebSockets ni feeds de microestructura completos**: aggTrades, L1,
   mark/index price, funding y streams quedan PENDING; L2 DEFERRED.
 - **Sin credenciales, sin clave API, sin endpoints autenticados.**
@@ -50,7 +55,8 @@ línea principal (roadmap operativo): [`../roadmap/INTRADAY_AUTOMATION_ROADMAP.m
   bloqueados**; `next_allowed_gate="B2"` y `data_acquisition_authorized=true`
   solo habilitan datos públicos.
 - Contrato: [`../specs/INTRADAY_B2_DATA_CONTRACT.md`](../specs/INTRADAY_B2_DATA_CONTRACT.md);
-  fuentes oficiales: [`../gates/b2/evidence/B2_PUBLIC_REST_SOURCES_2026-07-18.md`](../gates/b2/evidence/B2_PUBLIC_REST_SOURCES_2026-07-18.md).
+  fuentes oficiales: [`../gates/b2/evidence/B2_PUBLIC_REST_SOURCES_2026-07-18.md`](../gates/b2/evidence/B2_PUBLIC_REST_SOURCES_2026-07-18.md)
+  y [`../gates/b2/evidence/B2_HISTORY_SOURCES_2026-07-18.md`](../gates/b2/evidence/B2_HISTORY_SOURCES_2026-07-18.md).
 
 ## Corte — snapshot histórico de Track A (2026-07-16)
 
@@ -195,8 +201,8 @@ en tag/rama `track-a-g6-paused-20260717` / `archive/track-a-g6-paused-20260717`.
   resultado económico válido ni autorización**. La corrida de Fase A previa
   quedó **invalidada** (PRE_ECONOMIC_EVALUABILITY, G6R-M01) y su evidencia se
   preserva inmutable.
-- **Track B:** PRINCIPAL; B1 formalizado y B2 autorizado para datos públicos,
-  aún sin motor ni datos adquiridos
+- **Track B:** PRINCIPAL; B1 formalizado y B2 autorizado para datos públicos;
+  B2.1 completado y B2.2 implementado con dataset histórico local verificado
   ([`../tracks/TRACK_B_INTRADAY_CHARTER.md`](../tracks/TRACK_B_INTRADAY_CHARTER.md),
   [`../roadmap/INTRADAY_AUTOMATION_ROADMAP.md`](../roadmap/INTRADAY_AUTOMATION_ROADMAP.md)).
   Cero estrategias intradía implementadas; elegibilidad Binance confirmada;
@@ -207,6 +213,8 @@ en tag/rama `track-a-g6-paused-20260717` / `archive/track-a-g6-paused-20260717`.
 **B2 — Datos intradía y microestructura (Track B): AUTORIZADO Y ACTUAL.** El
 acto USER 2026-07-18 confirmó elegibilidad Binance-MX/Futures/API y autorizó
 exclusivamente adquisición inicial mediante endpoints públicos, sin clave API.
+La rebanada B2.2 ya tiene dataset histórico local verificado; **B2 no está
+completado** porque B2.3/B2.4 permanecen pendientes.
 No hay gate Track A autorizado: G5 cerró INCONCLUSIVE sin rerun y G6 no tiene
 resultado válido ni autorización. B3–B10, backtests, señales, validation/test,
 testnet, shadow, live y dinero real permanecen bloqueados. Presupuestos G6

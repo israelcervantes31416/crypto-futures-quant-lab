@@ -34,9 +34,10 @@ FORBIDDEN_URL_TOKENS = (
 )
 FORBIDDEN_HEADERS = ("x-mbx-apikey", "authorization", "cookie", "ok-access-key")
 
-# Solo se soporta 1m en B2.1 (el resto de resoluciones es trabajo posterior).
+# Solo se soporta 1m en B2 (el resto de resoluciones es trabajo posterior).
 INTERVAL_MS = {"1m": 60_000}
 MAX_BARS_PER_REQUEST = 5
+MAX_DOCUMENTED_KLINE_LIMIT = 1500
 RETRY_AFTER_CAP_S = 120
 
 
@@ -150,7 +151,9 @@ class ReadOnlyPublicClient:
     def __init__(self, *, base_url: str, user_agent: str, timeout_s: int = 10,
                  max_retries: int = 3, min_interval_ms: int = 0,
                  max_response_bytes: int = 8 * 1024 * 1024,
-                 opener=None, sleep=time.sleep, now_ms=_now_ms):
+                 opener=None, sleep=time.sleep, now_ms=_now_ms,
+                 allowed_symbols: tuple[str, ...] | list[str] | None = None,
+                 historical_page_limit: int = MAX_BARS_PER_REQUEST):
         if not base_url.startswith("https://"):
             raise ForbiddenRequestError("base_url must be https")
         self._base = base_url.rstrip("/")
@@ -163,6 +166,13 @@ class ReadOnlyPublicClient:
         self._sleep = sleep
         self._now_ms = now_ms
         self._last_request_ms = 0
+        self.allowed_symbols = tuple(allowed_symbols or ())
+        if (not isinstance(historical_page_limit, int)
+                or isinstance(historical_page_limit, bool)
+                or not 1 <= historical_page_limit <= MAX_DOCUMENTED_KLINE_LIMIT):
+            raise IncoherentPayloadError(
+                f"historical_page_limit must be within 1..{MAX_DOCUMENTED_KLINE_LIMIT}")
+        self.historical_page_limit = historical_page_limit
 
     # -- transporte -------------------------------------------------------- #
     def _throttle(self) -> None:
@@ -259,6 +269,48 @@ class ReadOnlyPublicClient:
             "limit": int(limit),
         }
         return self.request("/fapi/v1/klines", params, "klines_1m")
+
+    def get_historical_klines(self, symbol: str, interval: str, start_time_ms: int,
+                              end_time_ms: int, limit: int) -> tuple[PublicResponse, list]:
+        """Obtiene una página histórica pública sin ordenar, recortar ni deduplicar.
+
+        `end_time_ms` es inclusivo para la petición Binance. La capa histórica
+        convierte su contrato local exclusivo antes de invocar este método.
+        """
+        step = interval_to_ms(interval)
+        if self.allowed_symbols and symbol not in self.allowed_symbols:
+            raise SymbolNotSupportedError(f"symbol not authorized by B2 history config: {symbol!r}")
+        for name, value in (("start_time_ms", start_time_ms),
+                            ("end_time_ms", end_time_ms), ("limit", limit)):
+            if not isinstance(value, int) or isinstance(value, bool):
+                raise IncoherentPayloadError(f"{name} must be an integer")
+        if start_time_ms < 0 or end_time_ms < start_time_ms:
+            raise IncoherentPayloadError("historical kline request has an invalid time range")
+        if start_time_ms % step != 0:
+            raise IncoherentPayloadError("historical start_time_ms is not interval-aligned")
+        if not 1 <= limit <= self.historical_page_limit:
+            raise IncoherentPayloadError(
+                f"limit {limit} exceeds authorized history page_limit {self.historical_page_limit}")
+        params = {
+            "symbol": symbol,
+            "interval": interval,
+            "startTime": start_time_ms,
+            "endTime": end_time_ms,
+            "limit": limit,
+        }
+        response = self.request("/fapi/v1/klines", params, "historical_klines_1m")
+        rows = parse_klines(response.body)
+        if len(rows) > limit:
+            raise IncoherentPayloadError(
+                f"historical page returned {len(rows)} rows above requested limit {limit}")
+        for index, row in enumerate(rows):
+            if not isinstance(row, list) or len(row) < 7:
+                raise IncoherentPayloadError(f"malformed historical kline row at index {index}")
+            if (not isinstance(row[0], int) or isinstance(row[0], bool)
+                    or not isinstance(row[6], int) or isinstance(row[6], bool)):
+                raise IncoherentPayloadError(
+                    f"non-integer historical kline timestamps at index {index}")
+        return response, rows
 
     def get_closed_klines(self, symbol: str, interval: str, limit: int,
                           server_time_ms: int) -> tuple[PublicResponse, list[dict]]:

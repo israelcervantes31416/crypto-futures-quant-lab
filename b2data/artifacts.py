@@ -20,6 +20,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
+from . import history as hist
+
 _SAFE_SEGMENT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
 MANIFEST_NAME = "manifest.json"
@@ -64,6 +66,18 @@ def atomic_write_bytes(path: Path, data: bytes) -> None:
         stream.flush()
         os.fsync(stream.fileno())
     tmp.replace(path)
+
+
+def atomic_create_bytes(path: Path, data: bytes) -> None:
+    """Escritura atómica inmutable: un target existente es conflicto."""
+    if path.exists():
+        raise RunConflictError(f"artifact already exists (overwrite not allowed): {path.name}")
+    atomic_write_bytes(path, data)
+
+
+def atomic_replace_json(path: Path, obj) -> None:
+    """Reemplazo atómico reservado a estado mutable (progress/report)."""
+    atomic_write_bytes(path, canonical_json_bytes(obj))
 
 
 def canonical_json_bytes(obj) -> bytes:
@@ -276,4 +290,274 @@ class ProbeRunWriter:
         manifest["artifacts"] = manifest_artifacts
         manifest_bytes = canonical_json_bytes(manifest)
         atomic_write_bytes(run_dir / MANIFEST_NAME, manifest_bytes)
+        return manifest
+
+
+# --------------------------------------------------------------------------- #
+# Dataset histórico B2.2: páginas raw inmutables + progress reanudable
+# --------------------------------------------------------------------------- #
+HISTORY_PROGRESS_NAME = "progress.json"
+HISTORY_REPORT_NAME = "continuity_report.json"
+HISTORY_MANIFEST_NAME = "dataset_manifest.json"
+HISTORY_PROGRESS_SCHEMA = "track_b.b2_history_progress.v1"
+HISTORY_REPORT_SCHEMA = "track_b.b2_history_continuity.v1"
+HISTORY_MANIFEST_SCHEMA = "track_b.b2_history_dataset_manifest.v1"
+
+
+def history_dataset_id(config: dict) -> str:
+    """ID determinista sin reloj, usuario ni ruta local."""
+    identity = {
+        "venue": config["venue"],
+        "symbols": config["symbols"],
+        "interval": config["interval"],
+        "start_utc": config["start_utc"],
+        "end_utc_exclusive": config["end_utc_exclusive"],
+        "schema_version": config["schema_version"],
+        "config_contract": "track_b_b2_history",
+    }
+    return "b2_history_" + sha256_bytes(canonical_json_bytes(identity))[:20]
+
+
+def _safe_relative_path(root: Path, relative: str) -> Path:
+    candidate = Path(relative)
+    if candidate.is_absolute() or ".." in candidate.parts:
+        raise ArtifactError(f"unsafe relative artifact path: {relative!r}")
+    target = root.joinpath(*candidate.parts)
+    try:
+        target.resolve().relative_to(root.resolve())
+    except ValueError:
+        raise ArtifactError(f"artifact path escapes dataset: {relative!r}") from None
+    return target
+
+
+def _allowed_weight_headers(headers: dict) -> dict:
+    result = {}
+    for key, value in (headers or {}).items():
+        lowered = str(key).lower()
+        if not (lowered.startswith("x-mbx-used-weight") or lowered == "retry-after"):
+            raise ArtifactError(f"non-allowlisted response header: {lowered}")
+        result[lowered] = str(value)
+    return result
+
+
+class HistoryDatasetStore:
+    """Persistencia local reanudable; no contiene transporte ni rellena datos."""
+
+    def __init__(self, output_root: Path, config: dict):
+        self.output_root = Path(output_root).resolve()
+        self.config = config
+        self.dataset_id = history_dataset_id(config)
+        self.dataset_dir = self.output_root / "history" / self.dataset_id
+        self.progress_path = self.dataset_dir / HISTORY_PROGRESS_NAME
+        self.report_path = self.dataset_dir / HISTORY_REPORT_NAME
+        self.manifest_path = self.dataset_dir / HISTORY_MANIFEST_NAME
+        self.config_sha256 = sha256_bytes(canonical_json_bytes(config))
+
+    def _initial_progress(self) -> dict:
+        return {
+            "schema": HISTORY_PROGRESS_SCHEMA,
+            "schema_version": self.config["schema_version"],
+            "dataset_id": self.dataset_id,
+            "config_sha256": self.config_sha256,
+            "state": "IN_PROGRESS",
+            "controls": {},
+            "symbols": {symbol: {"pages": []} for symbol in self.config["symbols"]},
+        }
+
+    def load_progress(self) -> dict:
+        if not self.progress_path.exists():
+            return self._initial_progress()
+        try:
+            progress = json.loads(self.progress_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, ValueError) as exc:
+            raise ArtifactError(f"invalid progress.json: {exc}") from None
+        expected = self._initial_progress()
+        for key in ("schema", "schema_version", "dataset_id", "config_sha256", "state"):
+            if progress.get(key) != expected[key]:
+                raise ArtifactError(f"progress metadata incompatible: {key}")
+        if set(progress.get("symbols", {})) != set(self.config["symbols"]):
+            raise ArtifactError("progress metadata incompatible: symbols")
+        if not isinstance(progress.get("controls"), dict):
+            raise ArtifactError("progress controls must be an object")
+        for symbol in self.config["symbols"]:
+            entry = progress["symbols"].get(symbol)
+            if not isinstance(entry, dict) or not isinstance(entry.get("pages"), list):
+                raise ArtifactError(f"progress pages invalid for {symbol}")
+        return progress
+
+    def write_progress(self, progress: dict) -> None:
+        self.dataset_dir.mkdir(parents=True, exist_ok=True)
+        if progress.get("state") == "COMPLETE":
+            raise ArtifactError("progress.json cannot declare COMPLETE")
+        atomic_replace_json(self.progress_path, progress)
+
+    def record_control(self, progress: dict, *, name: str, body: bytes,
+                       endpoint: str, path: str, params: dict, http_status: int,
+                       receipt_time_ms: int, rate_weight_headers: dict,
+                       record_count: int | None = None) -> None:
+        if name not in ("server_time.raw.json", "exchange_info.raw.json"):
+            raise ArtifactError(f"unexpected history control artifact: {name}")
+        target = self.dataset_dir / name
+        atomic_create_bytes(target, body)
+        progress["controls"][name] = {
+            "relative_path": name,
+            "sha256": sha256_file(target),
+            "byte_size": len(body),
+            "endpoint": endpoint,
+            "method": "GET",
+            "path": path,
+            "params": dict(params),
+            "http_status": int(http_status),
+            "receipt_time_ms": int(receipt_time_ms),
+            "rate_weight_headers": _allowed_weight_headers(rate_weight_headers),
+            "record_count": record_count,
+        }
+        self.write_progress(progress)
+
+    def read_verified_control(self, progress: dict, name: str) -> bytes | None:
+        metadata = progress.get("controls", {}).get(name)
+        if metadata is None:
+            return None
+        if metadata.get("relative_path") != name:
+            raise ArtifactError(f"control metadata incompatible: {name}")
+        target = _safe_relative_path(self.dataset_dir, name)
+        if not target.is_file():
+            raise ArtifactError(f"missing control artifact: {name}")
+        if sha256_file(target) != metadata.get("sha256"):
+            raise ArtifactError(f"control hash mismatch: {name}")
+        body = target.read_bytes()
+        if len(body) != metadata.get("byte_size"):
+            raise ArtifactError(f"control byte size mismatch: {name}")
+        return body
+
+    def record_page(self, progress: dict, *, symbol: str, sequence: int,
+                    body: bytes, bars: list[dict], request: dict,
+                    http_status: int, receipt_time_ms: int,
+                    rate_weight_headers: dict) -> dict:
+        if symbol not in self.config["symbols"] or not bars:
+            raise ArtifactError("cannot record an empty or unauthorized historical page")
+        first_open = bars[0]["open_time"]
+        last_open = bars[-1]["open_time"]
+        relative = f"pages/{symbol}/{sequence:05d}_{first_open}_{last_open}.raw.json"
+        target = _safe_relative_path(self.dataset_dir, relative)
+        atomic_create_bytes(target, body)
+        metadata = {
+            "symbol": symbol,
+            "sequence": sequence,
+            "relative_path": relative,
+            "sha256": sha256_file(target),
+            "byte_size": len(body),
+            "record_count": len(bars),
+            "first_open_ms": first_open,
+            "last_open_ms": last_open,
+            "method": "GET",
+            "path": "/fapi/v1/klines",
+            "params": dict(request),
+            "http_status": int(http_status),
+            "receipt_time_ms": int(receipt_time_ms),
+            "rate_weight_headers": _allowed_weight_headers(rate_weight_headers),
+        }
+        progress["symbols"][symbol]["pages"].append(metadata)
+        self.write_progress(progress)
+        return metadata
+
+    def verified_symbol_pages(self, progress: dict, symbol: str,
+                              window: hist.HistoryWindow) -> tuple[list[dict], list[dict]]:
+        pages = progress["symbols"][symbol]["pages"]
+        verified_pages: list[dict] = []
+        all_bars: list[dict] = []
+        previous_last: int | None = None
+        cursor = window.start_ms
+        for expected_sequence, metadata in enumerate(pages, start=1):
+            if metadata.get("symbol") != symbol or metadata.get("sequence") != expected_sequence:
+                raise ArtifactError(f"page sequence metadata incompatible for {symbol}")
+            expected_relative = (
+                f"pages/{symbol}/{expected_sequence:05d}_"
+                f"{metadata.get('first_open_ms')}_{metadata.get('last_open_ms')}.raw.json")
+            if metadata.get("relative_path") != expected_relative:
+                raise ArtifactError(f"page path metadata incompatible for {symbol} sequence {expected_sequence}")
+            params = metadata.get("params")
+            if not isinstance(params, dict) or params.get("symbol") != symbol:
+                raise ArtifactError(f"page request metadata incompatible for {symbol}")
+            if (params.get("interval") != self.config["interval"]
+                    or params.get("startTime") != cursor
+                    or params.get("endTime") != window.end_ms_exclusive - 1
+                    or not isinstance(params.get("limit"), int)
+                    or not 1 <= params["limit"] <= self.config["page_limit"]):
+                raise ArtifactError(f"page request parameters incompatible for {symbol} sequence {expected_sequence}")
+            target = _safe_relative_path(self.dataset_dir, expected_relative)
+            if not target.is_file() or sha256_file(target) != metadata.get("sha256"):
+                raise ArtifactError(f"page hash mismatch for {symbol} sequence {expected_sequence}")
+            body = target.read_bytes()
+            if len(body) != metadata.get("byte_size"):
+                raise ArtifactError(f"page byte size mismatch for {symbol} sequence {expected_sequence}")
+            try:
+                rows = json.loads(body.decode("utf-8"))
+            except (UnicodeDecodeError, ValueError) as exc:
+                raise ArtifactError(f"invalid raw page JSON for {symbol}: {exc}") from None
+            bars = hist.validate_page(rows, window=window)
+            if (len(bars) != metadata.get("record_count")
+                    or not bars
+                    or bars[0]["open_time"] != metadata.get("first_open_ms")
+                    or bars[-1]["open_time"] != metadata.get("last_open_ms")):
+                raise ArtifactError(f"page content metadata mismatch for {symbol} sequence {expected_sequence}")
+            if len(bars) > params["limit"] or bars[0]["open_time"] != cursor:
+                raise ArtifactError(f"page cursor/count mismatch for {symbol} sequence {expected_sequence}")
+            if previous_last is not None:
+                hist.validate_boundary(previous_last, bars[0]["open_time"], window.interval_ms)
+                hist.assert_progress(previous_last, bars[-1]["open_time"])
+            previous_last = bars[-1]["open_time"]
+            cursor = hist.next_start_after(previous_last, window.interval_ms)
+            verified_pages.append(metadata)
+            all_bars.extend(bars)
+        return verified_pages, all_bars
+
+    def write_continuity_report(self, report: dict) -> None:
+        self.dataset_dir.mkdir(parents=True, exist_ok=True)
+        atomic_replace_json(self.report_path, report)
+
+    def write_complete_manifest(self, manifest: dict) -> dict:
+        if self.manifest_path.exists():
+            raise RunConflictError("dataset_manifest.json already exists")
+        artifacts_list = []
+        for path in sorted(self.dataset_dir.rglob("*")):
+            if (not path.is_file() or path == self.manifest_path
+                    or path.name.endswith(".part")):
+                continue
+            relative = path.relative_to(self.dataset_dir).as_posix()
+            artifacts_list.append({
+                "relative_path": relative,
+                "byte_size": path.stat().st_size,
+                "sha256": sha256_file(path),
+            })
+        document = dict(manifest)
+        document["schema"] = HISTORY_MANIFEST_SCHEMA
+        document["state"] = "COMPLETE"
+        document["dataset_id"] = self.dataset_id
+        document["artifacts"] = artifacts_list
+        atomic_create_bytes(self.manifest_path, canonical_json_bytes(document))
+        return document
+
+    def verified_complete_manifest(self) -> dict | None:
+        if not self.manifest_path.exists():
+            return None
+        try:
+            manifest = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, ValueError) as exc:
+            raise ArtifactError(f"invalid dataset_manifest.json: {exc}") from None
+        if (manifest.get("schema") != HISTORY_MANIFEST_SCHEMA
+                or manifest.get("state") != "COMPLETE"
+                or manifest.get("dataset_id") != self.dataset_id):
+            raise ArtifactError("dataset manifest metadata incompatible")
+        listed = manifest.get("artifacts")
+        if not isinstance(listed, list):
+            raise ArtifactError("dataset manifest artifacts must be a list")
+        for item in listed:
+            if not isinstance(item, dict):
+                raise ArtifactError("invalid dataset manifest artifact entry")
+            target = _safe_relative_path(self.dataset_dir, item.get("relative_path", ""))
+            if (not target.is_file() or target == self.manifest_path
+                    or target.stat().st_size != item.get("byte_size")
+                    or sha256_file(target) != item.get("sha256")):
+                raise ArtifactError(f"dataset manifest hash mismatch: {item.get('relative_path')}")
         return manifest
