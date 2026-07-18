@@ -3,7 +3,7 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** registro único de preguntas O-xx, autoridad y evidencia requerida
 **Autoridad:** usuario; los agentes no resuelven filas abiertas
-**Última revisión:** 2026-07-16
+**Última revisión:** 2026-07-17
 **Sustituye:** `04_OPEN_DECISIONS.md`
 **No contiene:** desarrollo completo de alternativas ni decisiones D-xx
 
@@ -32,7 +32,7 @@ está en `docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md` y
 - B1-07 familias de estrategia y benchmark — OPEN.
 - B1-08 criterio de rentabilidad y criterio de abandono — OPEN.
 
-## Resueltas para G6 (acto USER 2026-07-16)
+## Resueltas para G6 (acto USER 2026-07-16; histórico Track A)
 
 | ID | Pregunta | Resolución | Registro |
 |---|---|---|---|
@@ -103,8 +103,14 @@ está en `docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md` y
 
 ## Secuencia recomendada
 
-O-06/O-07/O-08/O-10…O-17/O-21 están resueltas por D-23…D-34; O-22…O-26 por
-D-36…D-40. D-35 gobernó v2.1 hasta el cierre de G5 (INCONCLUSIVE válido, N=1
-consumido, sin rerun). Ahora solo procede la auditoría independiente del
-freeze G6; nada económico, validation/test cerrados, presupuestos G6 sin
-reservar, G6/G7/testnet no autorizados.
+Las O-xx de Track A están **resueltas** (O-06/O-07/O-08/O-10…O-17/O-21 por
+D-23…D-34; O-22…O-26 por D-36…D-40) y son **snapshot histórico** de Track A
+(pausado): no reabren ningún gate G2–G6 ni definen el siguiente paso global.
+La secuencia operativa vigente es inequívoca:
+
+**B1 → ratificación humana → B2.**
+
+B1 (mercado, frecuencia, holding, cierre intradía, riesgo, costos, estrategias
+candidatas y criterios económicos) es el único trabajo abierto; sus decisiones
+**no se formalizan en esta tarea (B0.1)**. No procede volver a G2, G3, G5 ni G6
+ni reabrir la auditoría del freeze G6: Track A está pausado y preservado.

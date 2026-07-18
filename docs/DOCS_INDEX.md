@@ -19,7 +19,7 @@
 | `core/LOCAL_DATA_AND_ARTIFACT_POLICY.md` | qué se versiona vs local, secretos, restauración | realineación + .gitignore | datos/artefactos | secretos | ninguno | ACTIVE_CANONICAL | 2026-07-17 |
 | `tracks/TRACK_A_TSMOM_STATUS.md` | estado y utilidad de TSMOM 4h (PAUSADO) | realineación + gate JSON | Track A | duplicar hashes | ninguno | ACTIVE_CANONICAL | 2026-07-17 |
 | `tracks/TRACK_B_INTRADAY_CHARTER.md` | carta del track intradía (principal) | USER 2026-07-17 | Track B | parámetros congelados | ninguno | ACTIVE_CANONICAL | 2026-07-17 |
-| `roadmap/INTRADAY_AUTOMATION_ROADMAP.md` | gates B0–B10 intradía | USER 2026-07-17 | roadmap Track B | implementación | ninguno | ACTIVE_CANONICAL | 2026-07-17 |
+| `roadmap/INTRADAY_AUTOMATION_ROADMAP.md` | **roadmap operativo principal**: gates B0–B10 intradía | USER 2026-07-17 | roadmap operativo actual (Track B) | implementación | ninguno | ACTIVE_CANONICAL | 2026-07-17 |
 | `theory/INTRADAY_THEORY_REUSE_MAP.md` | reutilización teoría/módulos para intradía | realineación 2026-07-17 | planear Track B | bibliografía nueva | ninguno | ACTIVE_CANONICAL | 2026-07-17 |
 | `DOCS_INDEX.md` | router completo | manifest | elegir lectura | contenido temático | handoffs/mapas | ACTIVE_CANONICAL | 2026-07-14 |
 | `AGENTS.md` | reglas bajo docs | reglas repo | editar docs | teoría | reglas dispersas | ACTIVE | 2026-07-14 |
@@ -33,7 +33,7 @@
 | `core/CURRENT_STATE.md` | estado operativo único | JSON G2/G3 + ADR + cierre USER | gate/acción actual | teoría | estados/handoffs | ACTIVE_CANONICAL | 2026-07-15 |
 | `core/DECISIONS.md` | ADR D-01…D-35 | usuario/tag G1/registros G2/G4/G5 | cambio normativo | O-xx completas | 02_DECISIONS | ACTIVE_CANONICAL | 2026-07-16 |
 | `core/OPEN_DECISIONS.md` | registro O-xx | usuario | bloqueos/autoridad | propuestas completas | 04_OPEN_DECISIONS | ACTIVE_CANONICAL | 2026-07-14 |
-| `core/ROADMAP.md` | gates G0–G10 | ADR/usuario | secuencia | calendario comprometido | roadmap v1.2 | ACTIVE_CANONICAL | 2026-07-14 |
+| `core/ROADMAP.md` | gates G0–G10 — **histórico Track A** (no operativo) | ADR/usuario (histórico) | linaje/secuencia histórica Track A | calendario comprometido | roadmap v1.2 | ACTIVE_CANONICAL·HISTÓRICO | 2026-07-17 |
 | `theory/DOMAIN_MODEL.md` | mecánica de perpetuos | fuentes+D-20…22 | datos/backtest/riesgo | fees permanentes | dossier/due diligence | ACTIVE_CANONICAL | 2026-07-14 |
 | `theory/RESEARCH_METHODS.md` | método estadístico | D-01…07/D-14/D-23…30 | hipótesis/validación | protocolo íntegro | playbook | ACTIVE_CANONICAL | 2026-07-14 |
 | `theory/EVIDENCE_MAP.md` | fuente→requisito/prueba | ledger/notas | justificar afirmación | bibliografía completa | 05_TRACEABILITY | ACTIVE_CANONICAL | 2026-07-14 |
@@ -135,13 +135,14 @@
 
 ## Rutas de lectura
 
+- **Continuidad operativa actual (Track B, principal):** `core/CURRENT_STATE.md` → `core/OPEN_DECISIONS.md` (B1) → `tracks/TRACK_B_INTRADAY_CHARTER.md` → `roadmap/INTRADAY_AUTOMATION_ROADMAP.md`.
 - **Nuevo agente:** `../AGENTS.md` → `core/CURRENT_STATE.md` → documento de routing.
-- **Investigación estadística:** `core/OPEN_DECISIONS.md` → `theory/RESEARCH_METHODS.md` → `theory/EVIDENCE_MAP.md`.
-- **Implementación de datos futura:** `core/CURRENT_STATE.md` → `specs/DATA_CONTRACT.md` → `theory/DOMAIN_MODEL.md` → `specs/TEST_STRATEGY.md`.
-- **Backtester G4:** `gates/g4/README.md` → `specs/BACKTEST_CONTRACT.md` → costos → riesgo → test strategy.
-- **Transición G5 v1→v2:** `gates/g5/README.md` → cierre `gates/g5/v1/` → linaje `gates/g2/candidates/v2/` → ratificación → frozen v2 → auditoría independiente.
+- **Investigación estadística (Track A, histórico):** `core/OPEN_DECISIONS.md` → `theory/RESEARCH_METHODS.md` → `theory/EVIDENCE_MAP.md`.
+- **Implementación de datos futura (Track A, histórico):** `core/CURRENT_STATE.md` → `specs/DATA_CONTRACT.md` → `theory/DOMAIN_MODEL.md` → `specs/TEST_STRATEGY.md`.
+- **Backtester G4 (Track A, histórico):** `gates/g4/README.md` → `specs/BACKTEST_CONTRACT.md` → costos → riesgo → test strategy.
+- **Transición G5 v1→v2 (Track A, histórico):** `gates/g5/README.md` → cierre `gates/g5/v1/` → linaje `gates/g2/candidates/v2/` → ratificación → frozen v2 → auditoría independiente.
 - **Revisión adversarial:** `workflows/CODE_REVIEW_CHECKLIST.md` → specs afectadas → evidencia → diff/tests.
-- **Decisión humana de gate:** `core/CURRENT_STATE.md` → `core/OPEN_DECISIONS.md` → `gates/g2/` → `core/ROADMAP.md`.
+- **Decisión de gate (Track A, histórico):** `core/CURRENT_STATE.md` (snapshot) → `tracks/TRACK_A_TSMOM_STATUS.md` → `core/ROADMAP.md` (histórico Track A). No define el siguiente paso global.
 
 ## Archivo
 
