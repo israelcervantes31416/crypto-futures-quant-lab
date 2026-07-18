@@ -50,8 +50,9 @@ no operativo.
 - **Riesgo:** look-ahead/survivorship. **Evidencia:** cobertura y calidad.
 - **Decisión humana:** completada 2026-07-18 para Binance y datos públicos.
   **Prohibido:** proxies o backfills favorables, backtests, señales o ejecución.
-- **Progresión B2:** **B2.1** REST foundation (ACTUAL, en PR) · **B2.2**
-  historical bars and continuity (PENDIENTE) · **B2.3** trades/L1/mark/index/
+- **Progresión B2:** **B2.1** REST foundation (COMPLETADO) · **B2.2**
+  historical bars and continuity (IMPLEMENTADO Y DATASET LOCAL VERIFICADO:
+  43,200+43,200 barras, 44+44 páginas, cero gaps/duplicados) · **B2.3** trades/L1/mark/index/
   funding (PENDIENTE) · **B2.4** live public streams and quality closure
   (PENDIENTE). B3–B10 sin cambios.
 
