@@ -46,8 +46,10 @@ LOCAL_EXCLUDED_PREFIXES = (
 EXPECTED_PYTHON_FILES = {
     "bibliografia/hash_preregistration.py",
     "bibliografia/validate_research.py",
-    "tests/test_hash_preregistration.py",
+    "tests/test_b0_1_canonical_consistency.py",
     "tests/test_canonical_docs.py",
+    "tests/test_hash_preregistration.py",
+    "tests/test_track_b_b1_contract.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",

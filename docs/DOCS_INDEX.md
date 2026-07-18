@@ -3,7 +3,7 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** routing, autoridad y alcance de la documentación activa
 **Autoridad:** `CANONICAL_DOCS.json` y AGENTS
-**Última revisión:** 2026-07-16
+**Última revisión:** 2026-07-17
 **Sustituye:** mapas, handoffs y propuestas documentales anteriores
 **No contiene:** teoría, decisiones completas, estado detallado ni historia
 
@@ -30,9 +30,9 @@
 | Documento | Propósito | Autoridad | Cuándo leer | No contiene | Sustituye | Estado | Revisión |
 |---|---|---|---|---|---|---|---|
 | `core/PROJECT_CHARTER.md` | propósito/alcance | D-01…D-20 | alcance/éxito | estado fino | resumen ejecutivo | ACTIVE_CANONICAL | 2026-07-14 |
-| `core/CURRENT_STATE.md` | estado operativo único | JSON G2/G3 + ADR + cierre USER | gate/acción actual | teoría | estados/handoffs | ACTIVE_CANONICAL | 2026-07-15 |
-| `core/DECISIONS.md` | ADR D-01…D-35 | usuario/tag G1/registros G2/G4/G5 | cambio normativo | O-xx completas | 02_DECISIONS | ACTIVE_CANONICAL | 2026-07-16 |
-| `core/OPEN_DECISIONS.md` | registro O-xx | usuario | bloqueos/autoridad | propuestas completas | 04_OPEN_DECISIONS | ACTIVE_CANONICAL | 2026-07-14 |
+| `core/CURRENT_STATE.md` | estado operativo único | USER + estados históricos Track A | gate/acción actual | teoría | estados/handoffs | ACTIVE_CANONICAL | 2026-07-17 |
+| `core/DECISIONS.md` | ADR D-01…D-40 históricas + B1-ADR-01…05 | actos USER Track A/B | cambio normativo | O-xx completas | 02_DECISIONS | ACTIVE_CANONICAL | 2026-07-17 |
+| `core/OPEN_DECISIONS.md` | pendientes B1-EXT/B2-DEF + O-xx históricos | usuario | bloqueos/autoridad | propuestas completas | 04_OPEN_DECISIONS | ACTIVE_CANONICAL | 2026-07-17 |
 | `core/ROADMAP.md` | gates G0–G10 — **histórico Track A** (no operativo) | ADR/usuario (histórico) | linaje/secuencia histórica Track A | calendario comprometido | roadmap v1.2 | ACTIVE_CANONICAL·HISTÓRICO | 2026-07-17 |
 | `theory/DOMAIN_MODEL.md` | mecánica de perpetuos | fuentes+D-20…22 | datos/backtest/riesgo | fees permanentes | dossier/due diligence | ACTIVE_CANONICAL | 2026-07-14 |
 | `theory/RESEARCH_METHODS.md` | método estadístico | D-01…07/D-14/D-23…30 | hipótesis/validación | protocolo íntegro | playbook | ACTIVE_CANONICAL | 2026-07-14 |
@@ -43,6 +43,11 @@
 | `specs/COST_AND_FUNDING_MODEL.md` | fricciones/signos | D-06/20…22/D-30 | costos/backtest | tarifas vigentes | COST_MODEL_SPEC | ACTIVE_CANONICAL | 2026-07-14 |
 | `specs/RISK_POLICY.md` | sizing/límites/pausa | D-02/03/07/20/D-31…33 | riesgo | límites live | leverage policy | ACTIVE_CANONICAL | 2026-07-15 |
 | `specs/TEST_STRATEGY.md` | verificación por gate | requisitos specs | pruebas/review | código de tests | pruebas dispersas | ACTIVE_CANONICAL | 2026-07-14 |
+| `specs/INTRADAY_B1_SPEC.md` | autoridad narrativa única de mercado/horizonte/riesgo B1 | USER + B1-ADR-01…05 | Track B B1/B2 | resultados/implementación/autorización B2 | preguntas B1 abiertas | ACTIVE_CANONICAL | 2026-07-17 |
+| `../configs/track_b/b1_v1.0.json` | espejo machine-readable B1 y guards | spec B1 + ratificación USER | validar parámetros/estado | narrativa | ninguno | ACTIVE_CANONICAL | 2026-07-17 |
+| `../schemas/track_b_b1.schema.json` | tipos/rangos/enums/coherencia B1 | spec/config B1 | validar config | parámetros nuevos | ninguno | ACTIVE_CANONICAL | 2026-07-17 |
+| `gates/b1/ratifications/B1_RATIFICATION_2026-07-17.md` | acto USER que formaliza B1 sin abrir B2 | USER 2026-07-17 | verificar autoridad B1 | elegibilidad confirmada/resultados | preguntas B1 abiertas | HUMAN_GATE_AUTHORIZATION_RECORD | 2026-07-17 |
+| `../tests/test_track_b_b1_contract.py` | guard semántico focal B1 | spec/config/schema/estado | cambio B1 | test de estrategia | ninguno | ACTIVE_RULES | 2026-07-17 |
 | `gates/g2/README.md` | proceso G2 | state machine | cualquier tarea G2 | freeze/autorización G3 | prereg README | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_READINESS.md` | preparación/límites | evidencia+ledger+D-23…30+actos G2/G3 | trabajo G3 | resultados/G4 | readiness brief | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_DECISION_PACKET.md` | alternativas y protocolo O-06…14 | usuario | auditar ratificación G2 | freeze | paquete anterior | ACTIVE_CANONICAL | 2026-07-14 |
@@ -135,7 +140,7 @@
 
 ## Rutas de lectura
 
-- **Continuidad operativa actual (Track B, principal):** `core/CURRENT_STATE.md` → `core/OPEN_DECISIONS.md` (B1) → `tracks/TRACK_B_INTRADAY_CHARTER.md` → `roadmap/INTRADAY_AUTOMATION_ROADMAP.md`.
+- **Continuidad operativa actual (Track B, principal):** `core/CURRENT_STATE.md` → `specs/INTRADAY_B1_SPEC.md` → `core/OPEN_DECISIONS.md` (B1-EXT/B2-DEF) → `roadmap/INTRADAY_AUTOMATION_ROADMAP.md`.
 - **Nuevo agente:** `../AGENTS.md` → `core/CURRENT_STATE.md` → documento de routing.
 - **Investigación estadística (Track A, histórico):** `core/OPEN_DECISIONS.md` → `theory/RESEARCH_METHODS.md` → `theory/EVIDENCE_MAP.md`.
 - **Implementación de datos futura (Track A, histórico):** `core/CURRENT_STATE.md` → `specs/DATA_CONTRACT.md` → `theory/DOMAIN_MODEL.md` → `specs/TEST_STRATEGY.md`.

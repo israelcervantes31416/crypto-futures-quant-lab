@@ -1,36 +1,47 @@
 # Decisiones abiertas que cambian el diseño
 
 **Estado:** ACTIVE_CANONICAL
-**Canónico para:** registro único de preguntas O-xx, autoridad y evidencia requerida
+**Canónico para:** registro de pendientes Track B y preguntas O-xx históricas resueltas
 **Autoridad:** usuario; los agentes no resuelven filas abiertas
 **Última revisión:** 2026-07-17
 **Sustituye:** `04_OPEN_DECISIONS.md`
 **No contiene:** desarrollo completo de alternativas ni decisiones D-xx
 
-**Versión:** G2 v2.1 ratificado/frozen en corrección técnica — G3/G4 cerrados — 2026-07-16
+**Versión:** B1 formalizado — B2 bloqueado por elegibilidad Binance — 2026-07-17
 **Autoridad final:** usuario, como matemático aplicado.
 **Regla:** no se contestan por defecto ni mediante parámetros heredados. Las resueltas conservan su ID como historia y remiten al ADR que las registra.
 **Estado de transición:** realineado a **Track B intradía (principal)**;
 **Track A (TSMOM 4h, G0–G6) PAUSADO**. G5 cerrado INCONCLUSIVE (N=1 consumido);
 G6 con contrato v1.1 y semántica D-35 auditados, sin resultado válido ni
-autorización. Ninguna O-xx histórica queda abierta; las decisiones realmente
-abiertas ahora son las de Track B B1 (abajo, aún sin resolver).
+autorización. Ninguna O-xx histórica queda abierta. B1 está ratificado; los
+únicos pendientes vivos de Track B son la verificación externa que bloquea B2
+y los detalles expresamente `DEFERRED_TO_B2`.
 
-## Decisiones abiertas — Track B intradía (a resolver en B1)
+## Cierre B1 — Track B intradía
 
-Estas son las únicas decisiones realmente abiertas. No son O-xx (científicas
-Track A ya resueltas) y ninguna se congela en esta tarea; su registro completo
-está en `docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md` y
-`docs/tracks/TRACK_B_INTRADAY_CHARTER.md`:
+Las preguntas B1-01…B1-08 quedaron resueltas por el acto USER 2026-07-17 y
+`B1-ADR-01…B1-ADR-05`; su autoridad narrativa única es
+`../specs/INTRADAY_B1_SPEC.md`:
 
-- B1-01 frecuencia (5m vs 15m; datos base 1m) — OPEN.
-- B1-02 holding típico y holding máximo — OPEN.
-- B1-03 hora/regla de cierre diario — OPEN.
-- B1-04 nº máximo de trades diarios — OPEN.
-- B1-05 riesgo por trade / pérdida diaria máxima / exposición / apalancamiento — OPEN.
-- B1-06 universo (BTCUSDT/ETHUSDT u otro) — OPEN.
-- B1-07 familias de estrategia y benchmark — OPEN.
-- B1-08 criterio de rentabilidad y criterio de abandono — OPEN.
+| ID | Resolución | Registro |
+|---|---|---|
+| B1-01 | RESUELTA: 15m primaria, 5m challenger, 1m base | B1-ADR-01 |
+| B1-02 | RESUELTA: mínimo 15m, time stop 4h provisional, máximo 6h | B1-ADR-02 |
+| B1-03 | RESUELTA: UTC; schedule 19:45/23:45/00:15 provisional | B1-ADR-01/B1-ADR-02 |
+| B1-04 | RESUELTA: máximo 4 entradas nuevas/día; reversal cuenta | B1-ADR-02 |
+| B1-05 | RESUELTA: riesgo, DD, exposición y leverage del contrato B1 | B1-ADR-02 |
+| B1-06 | RESUELTA: BTC discovery; ETH locked replication | B1-ADR-01 |
+| B1-07 | RESUELTA: familias, benchmarks y presupuesto 6 | B1-ADR-04 |
+| B1-08 | RESUELTA: media diaria neta OOS, intervalo trivalente y pausa | B1-ADR-05 |
+
+## Únicos pendientes vivos — Track B
+
+| ID | Estado | Pregunta o detalle | Efecto |
+|---|---|---|---|
+| B1-EXT-01 | OPEN · BLOCKS_B2 | Verificación manual USER de elegibilidad Binance desde México, Futures y API de la cuenta | Hasta confirmación o nuevo acto de venue: `b2_authorized=false`, `next_allowed_gate=null` |
+| B2-DEF-01 | DEFERRED_TO_B2 | Necesidad/cobertura L2 bajo los triggers ratificados | No cambia el baseline L1 ni habilita maker |
+| B2-DEF-02 | DEFERRED_TO_B2 | Umbrales técnicos de stale/gaps/clock/spread-IS/conectividad/reconciliación | Deben fijarse antes del motor que los consuma |
+| B2-DEF-03 | DEFERRED_TO_B2 | Folds/vecindad de estabilidad y recalibración causal de schedule/ATR/slippage/latencia | Deben congelarse antes de evaluación; nunca después del test |
 
 ## Resueltas para G6 (acto USER 2026-07-16; histórico Track A)
 
@@ -101,16 +112,12 @@ está en `docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md` y
   mark G3 no nulo, bundle físico, control atómico y cierre condicionado. Las
   correcciones de auditoría no reabren parámetros económicos.
 
-## Secuencia recomendada
+## Secuencia operativa
 
 Las O-xx de Track A están **resueltas** (O-06/O-07/O-08/O-10…O-17/O-21 por
 D-23…D-34; O-22…O-26 por D-36…D-40) y son **snapshot histórico** de Track A
 (pausado): no reabren ningún gate G2–G6 ni definen el siguiente paso global.
-La secuencia operativa vigente es inequívoca:
-
-**B1 → ratificación humana → B2.**
-
-B1 (mercado, frecuencia, holding, cierre intradía, riesgo, costos, estrategias
-candidatas y criterios económicos) es el único trabajo abierto; sus decisiones
-**no se formalizan en esta tarea (B0.1)**. No procede volver a G2, G3, G5 ni G6
-ni reabrir la auditoría del freeze G6: Track A está pausado y preservado.
+La transición documental **B1 → ratificación humana → B2** quedó cumplida hasta
+la frontera de B2. B1 está formalizado, pero B2 permanece **BLOQUEADO** por
+B1-EXT-01 y requiere nuevo mandato tras satisfacer sus precondiciones. No se
+vuelve a G2, G3, G5 ni G6: Track A está pausado y preservado.
