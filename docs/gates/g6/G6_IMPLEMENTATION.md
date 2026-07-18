@@ -27,17 +27,20 @@ Trazabilidad requisito→módulo→prueba: `G6_REQUIREMENT_TEST_MAP.json`
 
 ## Decisiones técnicas restrictivas (sin tocar el frozen)
 
-1. **Cobertura de mark causal D-35 (corrección G6R-M01):** la Fase A usa la
-   semántica congelada D-35 —el último mark no nulo cuyo `available_time <=`
-   valuation_time (carry-forward), disponibilidad gobernada por
-   `available_time` (nunca look-ahead)— con una **guarda de staleness de 1.5
-   periodos de settlement** (`MARK_STALENESS_GUARD_MS`). Un `event_time` con
-   offset de milisegundos del venue NO deja de cubrir el siguiente slot; un
-   hueco real sostenido (settlements omitidos > guarda) sí produce no
-   cobertura. Sustituye la ventana half-open exact-grid original, que era
-   frágil al jitter de ms y produjo el `NON_EVALUABLE` disputado del primer
-   intento (0 vs 15 bloques). La guarda es integridad de datos, no un
-   parámetro científico. La intersección por símbolo (G6E-M01) se conserva.
+1. **Cobertura de mark causal D-35 literal (correcciones G6R-M01 y G6P-M01):**
+   la Fase A aplica exactamente la semántica congelada D-35 —el último
+   `mark_price` no nulo con disponibilidad `available_time <= valuation_time`,
+   **carry-forward ilimitado, sin cota de staleness, expiración ni ventana
+   máxima**, idéntico al resolver del motor v2.1 (`self.marks` retiene el
+   último valor; no evaluable solo si un símbolo nunca tuvo mark). Un
+   `event_time` con offset de milisegundos del venue es irrelevante (la
+   disponibilidad la gobierna `available_time`); un mark futuro nunca cubre un
+   slot anterior. La no cobertura ocurre únicamente antes del primer mark
+   causal de un símbolo o si el símbolo no tiene ninguno. Esto sustituye tanto
+   la ventana half-open exact-grid original (frágil al jitter, G6R-M01) como
+   la guarda de staleness de 1.5 periodos —un parámetro no canónico que la
+   reauditoría rechazó (G6P-M01)—. La intersección por símbolo (G6E-M01) se
+   conserva.
 1b. **Intersección por símbolo (corrección G6E-M01):** la evaluabilidad se
    calcula por símbolo y un intervalo solo cuenta si CADA símbolo del
    universo congelado (BTCUSDT+ETHUSDT) tiene mark causal; prohibidos la

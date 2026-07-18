@@ -41,32 +41,21 @@ def validate_record(record: MarkCoverageRecord) -> None:
         raise ProtocolViolation("mark available before its event: acausal record")
 
 
-# Cadencia de settlement del funding G3 (8h). No es un parámetro científico:
-# es la periodicidad del propio dato heredada de G3/D-34.
-SETTLEMENT_PERIOD_MS = 8 * 3_600_000
-# Guarda de staleness para la PROYECCIÓN no económica de la Fase A. La
-# causalidad congelada D-35 usa el último mark no nulo con event_time (vía
-# available_time) <= valuation_time (carry-forward). Un mark arrastrado más de
-# 1.5 periodos de settlement señala un hueco real de datos (un settlement
-# omitido de forma sostenida), no el jitter de milisegundos del venue. Es una
-# guarda de integridad de datos, NO un umbral científico: nunca se activa sobre
-# la serie densa real y no altera el conteo de bloques. Corrige G6R-M01, que
-# nacía de una ventana half-open exact-grid frágil a offsets de milisegundos.
-MARK_STALENESS_GUARD_MS = SETTLEMENT_PERIOD_MS * 3 // 2
-
-
 def usable_at(record: MarkCoverageRecord, valuation_time: int) -> bool:
-    """¿Este mark, por sí solo, cubre causalmente valuation_time?
+    """¿Este mark, por sí solo, está causalmente disponible en valuation_time?
 
-    Semántica congelada D-35: disponibilidad gobernada por `available_time`
-    (nunca look-ahead) y el mark arrastra su valor hacia adelante hasta la
-    guarda de staleness. Un `event_time` con offset de milisegundos NO impide
-    que el mark cubra el siguiente slot de rejilla; un mark futuro
-    (`available_time > valuation_time`) nunca cubre un slot anterior.
+    Semántica congelada D-35, aplicada literalmente (corrección G6P-M01): el
+    último `mark_price` no nulo con disponibilidad `available_time <=`
+    valuation_time. NO existe cota de staleness, expiración ni ventana máxima:
+    un mark disponible arrastra su valor hacia adelante indefinidamente
+    (carry-forward ilimitado), exactamente como el resolver del motor v2.1
+    (`self.marks` retiene el último valor; no evaluable solo si un símbolo
+    nunca tuvo mark). Un `event_time` con offset de milisegundos es
+    irrelevante: la disponibilidad la gobierna `available_time`. Un mark
+    futuro (`available_time > valuation_time`) nunca cubre un slot anterior.
     """
     validate_record(record)
-    return (record.available_time <= valuation_time <=
-            record.event_time + MARK_STALENESS_GUARD_MS)
+    return record.available_time <= valuation_time
 
 
 @dataclass(frozen=True)
