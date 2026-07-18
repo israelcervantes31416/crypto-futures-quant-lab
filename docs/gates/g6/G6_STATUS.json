@@ -1,7 +1,11 @@
 {
   "schema_version": "g6.status.v2",
   "gate": "G6",
-  "status": "G6_PHASE_A_CAUSAL_SEMANTICS_ALIGNED_PENDING_FINAL_INDEPENDENT_REAUDIT_NOT_AUTHORIZED",
+  "status": "G6_D35_FINAL_REAUDIT_PASSED_READY_FOR_VALIDATION_RUN_NOT_AUTHORIZED",
+  "d35_final_reaudit_verdict": "PASS",
+  "d35_final_reaudit_record_path": "docs/audits/G6_D35_FINAL_REAUDIT.md",
+  "d35_final_reaudit_json_path": "docs/audits/G6_D35_FINAL_REAUDIT.json",
+  "d35_final_reaudit_full_suite": "596 tests OK",
   "phase_a_fix_reaudit_verdict": "FAIL",
   "phase_a_fix_reaudit_finding": "G6P-M01",
   "phase_a_fix_reaudit_record_path": "docs/audits/G6_PHASE_A_CAUSAL_FIX_REAUDIT.md",
@@ -125,5 +129,5 @@
   "real_money_authorized": false,
   "g7_authorized": false,
   "next_allowed_gate": null,
-  "next_permitted_action": "final_independent_reaudit_of_phase_a_causal_alignment_then_new_human_authorization_for_a_fresh_run"
+  "next_permitted_action": "new_human_authorization_and_freeze_then_single_fresh_validation_run"
 }
