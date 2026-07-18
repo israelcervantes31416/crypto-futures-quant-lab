@@ -49,6 +49,11 @@
 | `gates/b1/ratifications/B1_RATIFICATION_2026-07-17.md` | acto USER que formaliza B1 sin abrir B2 | USER 2026-07-17 | verificar autoridad B1 | elegibilidad confirmada/resultados | preguntas B1 abiertas | HUMAN_GATE_AUTHORIZATION_RECORD | 2026-07-17 |
 | `gates/b2/authorizations/B2_OPENING_2026-07-18.md` | registro humano de autorización del gate B2 para datos públicos | USER 2026-07-18 | verificar apertura B2 | datos personales/credenciales/resultados | B1-EXT-01 abierto | HUMAN_GATE_AUTHORIZATION_RECORD | 2026-07-18 |
 | `../tests/test_track_b_b1_contract.py` | guard semántico focal B1 y apertura B2 | spec/config/schema/estado | cambio B1/B2 | test de estrategia | ninguno | ACTIVE_RULES | 2026-07-18 |
+| `specs/INTRADAY_B2_DATA_CONTRACT.md` | contrato de datos públicos B2 (rebanada B2.1 REST) | USER B2 + fuentes oficiales | Track B B2/datos | señales/normalizado/credenciales | ninguno | ACTIVE_CANONICAL | 2026-07-18 |
+| `../configs/track_b/b2_data_v1.0.json` | espejo machine-readable B2: símbolos/intervalo/límites/autorizaciones | contrato B2 + acto USER | validar adquisición | secretos | ninguno | ACTIVE_CANONICAL | 2026-07-18 |
+| `../schemas/track_b_b2_data.schema.json` | schema Draft 2020-12 del config B2 | contrato/config B2 | validar config | endpoints nuevos | ninguno | ACTIVE_CANONICAL | 2026-07-18 |
+| `gates/b2/evidence/B2_PUBLIC_REST_SOURCES_2026-07-18.md` | endpoints públicos oficiales verificados (server time/exchangeInfo/klines) | doc oficial Binance 2026-07-18 | verificar fuentes | credenciales/privados | ninguno | ACTIVE_CANONICAL | 2026-07-18 |
+| `../tests/test_b2_public_rest_foundation.py` | guard offline focal B2.1 | contrato/config/schema/fuentes | cambio B2.1 | red/fecha viva | ninguno | ACTIVE_RULES | 2026-07-18 |
 | `gates/g2/README.md` | proceso G2 | state machine | cualquier tarea G2 | freeze/autorización G3 | prereg README | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_READINESS.md` | preparación/límites | evidencia+ledger+D-23…30+actos G2/G3 | trabajo G3 | resultados/G4 | readiness brief | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_DECISION_PACKET.md` | alternativas y protocolo O-06…14 | usuario | auditar ratificación G2 | freeze | paquete anterior | ACTIVE_CANONICAL | 2026-07-14 |

@@ -35,6 +35,23 @@ ni resultados; **no autoriza acciones ni define el siguiente paso global**. Esta
 vivo de Track A: [`../tracks/TRACK_A_TSMOM_STATUS.md`](../tracks/TRACK_A_TSMOM_STATUS.md);
 línea principal (roadmap operativo): [`../roadmap/INTRADAY_AUTOMATION_ROADMAP.md`](../roadmap/INTRADAY_AUTOMATION_ROADMAP.md).
 
+## B2.1 — Fundamento REST público (implementado, en PR)
+
+- **B2 sigue ACTUAL**; **no se declara B2 completado**. B2.1 implementa el
+  fundamento REST **público read-only** (server time, exchangeInfo, klines 1m)
+  de Binance USDⓈ-M para BTCUSDT/ETHUSDT, con almacenamiento local atómico,
+  hash SHA-256 y manifest por corrida.
+- **No existe dataset histórico todavía**: solo una sonda mínima (≤10 barras
+  cerradas 1m) local y no versionada.
+- **Sin WebSockets ni feeds de microestructura completos**: aggTrades, L1,
+  mark/index price, funding y streams quedan PENDING; L2 DEFERRED.
+- **Sin credenciales, sin clave API, sin endpoints autenticados.**
+- **Backtests, señales, selección de estrategias y ejecución siguen
+  bloqueados**; `next_allowed_gate="B2"` y `data_acquisition_authorized=true`
+  solo habilitan datos públicos.
+- Contrato: [`../specs/INTRADAY_B2_DATA_CONTRACT.md`](../specs/INTRADAY_B2_DATA_CONTRACT.md);
+  fuentes oficiales: [`../gates/b2/evidence/B2_PUBLIC_REST_SOURCES_2026-07-18.md`](../gates/b2/evidence/B2_PUBLIC_REST_SOURCES_2026-07-18.md).
+
 ## Corte — snapshot histórico de Track A (2026-07-16)
 
 - G0: **CERRADO**.
