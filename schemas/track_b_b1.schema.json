@@ -55,7 +55,26 @@
             "specification_source": {"const": "OFFICIAL_EXCHANGE_INFO"}
           }
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"venue_status": {"const": "ELIGIBILITY_CONFIRMED"}}},
+          "then": {
+            "properties": {
+              "eligibility_confirmed": {"const": true},
+              "futures_access_confirmed": {"const": true},
+              "api_access_confirmed": {"const": true}
+            }
+          },
+          "else": {
+            "properties": {
+              "eligibility_confirmed": {"const": false},
+              "futures_access_confirmed": {"const": false},
+              "api_access_confirmed": {"const": false}
+            }
+          }
+        }
+      ]
     },
     "universe": {
       "type": "object",
@@ -361,7 +380,7 @@
         },
         "b2_authorized": {"type": "boolean"},
         "next_allowed_gate": {"enum": [null, "B2"]},
-        "data_acquisition_authorized": {"const": false},
+        "data_acquisition_authorized": {"type": "boolean"},
         "backtests_authorized": {"const": false},
         "signals_authorized": {"const": false},
         "validation_authorized": {"const": false},
@@ -377,6 +396,7 @@
           "then": {
             "properties": {
               "next_allowed_gate": {"const": "B2"},
+              "data_acquisition_authorized": {"const": true},
               "preconditions": {
                 "properties": {
                   "b1_formalized": {"const": true},
@@ -390,7 +410,12 @@
               }
             }
           },
-          "else": {"properties": {"next_allowed_gate": {"const": null}}}
+          "else": {
+            "properties": {
+              "next_allowed_gate": {"const": null},
+              "data_acquisition_authorized": {"const": false}
+            }
+          }
         }
       ]
     }

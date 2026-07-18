@@ -2,18 +2,18 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** único roadmap operativo principal (Track B): secuencia de gates B0–B10 del track intradía
-**Autoridad:** realineación intradía 2026-07-17 (USER)
-**Última revisión:** 2026-07-17
+**Autoridad:** realineación intradía 2026-07-17 y apertura B2 2026-07-18 (USER)
+**Última revisión:** 2026-07-18
 **Sustituye:** ninguno
-**No contiene:** implementación, parámetros congelados ni autorizaciones
+**No contiene:** implementación, parámetros congelados ni autorización de gates posteriores
 
 Cada gate: objetivo · entregables · entrada · salida · riesgo · evidencia ·
-decisión humana · prohibido. B1 sigue siendo una formalización documental: no
-implementa motor, descarga datos ni consume presupuesto.
+decisión humana · prohibido. B1 sigue siendo una formalización documental. La
+apertura B2 autoriza datos públicos, no motor, backtests ni ejecución.
 
-**Estado de gates (B1, 2026-07-17):** **B0 COMPLETADO** · **B0.1 COMPLETADO** ·
-**B1 COMPLETADO — SIGUIENTE frontera B2** · **B2 BLOQUEADO** por elegibilidad
-Binance pendiente · **B3–B10 PENDIENTES**. Este es el **único roadmap operativo
+**Estado de gates (B2, 2026-07-18):** **B0 COMPLETADO** · **B0.1 COMPLETADO** ·
+**B1 COMPLETADO** · **B2 ACTUAL / AUTORIZADO** para datos públicos ·
+**B3–B10 PENDIENTES**. Este es el **único roadmap operativo
 principal**; `docs/core/ROADMAP.md` (gates G0–G10) es **histórico de Track A**,
 no operativo.
 
@@ -41,14 +41,15 @@ no operativo.
 - **Decisión humana:** completada 2026-07-17. **Prohibido:** usar datos para
   elegir parámetros tras observar desempeño o interpretar B1 como autorización B2.
 
-## B2 — Datos intradía y microestructura — **BLOQUEADO / SIGUIENTE CONDICIONADO**
+## B2 — Datos intradía y microestructura — **ACTUAL / AUTORIZADO**
 - **Objetivo:** datos 1m point-in-time, spread/funding/velas, calidad y gaps.
 - **Entregables:** contrato de datos intradía, adquisición local, manifests/hash.
-- **Entrada:** B1 formalizado + focal PASS + elegibilidad Binance-MX/Futures/API
-  confirmada (o nuevo acto humano de venue) + mandato de apertura B2.
+- **Entrada:** SATISFECHA por B1 formalizado + focal PASS + acto USER 2026-07-18
+  que confirmó elegibilidad Binance-MX/Futures/API y abrió B2.
 - **Salida:** dataset verificado por hash, fuera de Git.
 - **Riesgo:** look-ahead/survivorship. **Evidencia:** cobertura y calidad.
-- **Decisión humana:** fuente/venue. **Prohibido:** proxies o backfills favorables.
+- **Decisión humana:** completada 2026-07-18 para Binance y datos públicos.
+  **Prohibido:** proxies o backfills favorables, backtests, señales o ejecución.
 
 ## B3 — Backtester event-driven — **PENDIENTE**
 - **Objetivo:** simulador causal por evento (órdenes, fills, latencia, costos).
@@ -110,6 +111,9 @@ no operativo.
 
 La autoridad narrativa es `../specs/INTRADAY_B1_SPEC.md`; el estado legible por
 máquina es `../../configs/track_b/b1_v1.0.json`. Las decisiones B1 están
-cerradas. Permanecen vivos únicamente B1-EXT-01 (elegibilidad Binance, bloquea
-B2) y los detalles `DEFERRED_TO_B2` registrados en `../core/OPEN_DECISIONS.md`.
-`b2_authorized=false`, `next_allowed_gate=null`; B3–B10 continúan pendientes.
+cerradas. El acto USER 2026-07-18 resolvió B1-EXT-01; permanecen vivos solo los
+detalles `DEFERRED_TO_B2` registrados en `../core/OPEN_DECISIONS.md`:
+`b2_authorized=true`,
+`next_allowed_gate="B2"` y `data_acquisition_authorized=true`. B2 debe comenzar
+con endpoints públicos; backtests y ejecución no están autorizados. B3–B10
+continúan pendientes.

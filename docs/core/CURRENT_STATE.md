@@ -2,25 +2,32 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** estado global operativo actual (Track B principal; Track A pausado) y snapshot histórico de gates de Track A
-**Autoridad:** realineación intradía 2026-07-17 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
-**Última revisión:** 2026-07-17
+**Autoridad:** realineación intradía 2026-07-17 y apertura B2 2026-07-18 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
+**Última revisión:** 2026-07-18
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B1, 2026-07-17)
+## Estado actual y siguiente frontera (B2, 2026-07-18)
 
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
-- **B0/B0.1 (Track B): COMPLETADOS** (realineación y canon fusionados).
+- **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
 - **Track B (intradía automatizado): línea PRINCIPAL.**
 - **B1 FORMALIZADO Y COMPLETADO** por acto USER 2026-07-17; spec/config/schema
   y registro de ratificación versionados, sin implementación ni presupuesto consumido.
-- **B2 BLOQUEADO** por verificación manual pendiente de elegibilidad Binance-MX,
-  Futures y API; `b2_authorized=false` y `next_allowed_gate` global = **null**.
+- **Elegibilidad Binance-MX CONFIRMADA** por acto USER 2026-07-18: KYC,
+  Futures USDⓈ-M y acceso a Gestión de API confirmados, sin crear ni compartir
+  clave API ([registro](../gates/b2/authorizations/B2_OPENING_2026-07-18.md)).
+- **B2 AUTORIZADO Y ACTUAL** para adquirir exclusivamente datos públicos:
+  `b2_authorized=true`, `next_allowed_gate="B2"` y
+  `data_acquisition_authorized=true`.
+- **B3–B10 PENDIENTES/BLOQUEADOS.** Backtests, señales, validation/test,
+  testnet, shadow, live y dinero real continúan sin autorización.
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 
 La afirmación histórica de B0.1 «**B1 es el único siguiente paso autorizado**»
-quedó consumada con esta formalización; no autoriza automáticamente B2.
+quedó consumada con la formalización B1. B2 fue abierto después por el acto USER
+independiente del 2026-07-18; B1 no lo autorizó automáticamente.
 
 Todo lo que sigue bajo «Corte» y los estados de gate G0–G5 es un **snapshot
 histórico de Track A (corte 2026-07-16)**, preservado sin alterar cifras, hashes
@@ -82,8 +89,8 @@ línea principal (roadmap operativo): [`../roadmap/INTRADAY_AUTOMATION_ROADMAP.m
 > **Nota B0.1 (histórico):** este `next_allowed_gate="G3"` es el valor
 > **histórico** del estado G2 de Track A (pausado); **no es el siguiente paso
 > global**. La frase B0.1 «el siguiente paso global es B1» describe una
-> transición ya completada; hoy B1 está formalizado y B2 sigue bloqueado, con
-> `next_allowed_gate` global **null** (ver «Estado actual y siguiente frontera»).
+> transición ya completada; hoy B1 está formalizado y B2 está autorizado y
+> actual, con `next_allowed_gate="B2"` global (ver «Estado actual y siguiente frontera»).
 
 La fuente legible por máquina es [`../gates/g2/G2_PREREGISTRATION_STATUS.json`](../gates/g2/G2_PREREGISTRATION_STATUS.json). La autoridad científica fija es [`../gates/g2/frozen/G2_PREREGISTRATION_v1.0.md`](../gates/g2/frozen/G2_PREREGISTRATION_v1.0.md), verificada por su manifest externo.
 
@@ -171,19 +178,20 @@ en tag/rama `track-a-g6-paused-20260717` / `archive/track-a-g6-paused-20260717`.
   resultado económico válido ni autorización**. La corrida de Fase A previa
   quedó **invalidada** (PRE_ECONOMIC_EVALUABILITY, G6R-M01) y su evidencia se
   preserva inmutable.
-- **Track B:** PRINCIPAL; B1 formalizado, aún sin motor ni datos B2
+- **Track B:** PRINCIPAL; B1 formalizado y B2 autorizado para datos públicos,
+  aún sin motor ni datos adquiridos
   ([`../tracks/TRACK_B_INTRADAY_CHARTER.md`](../tracks/TRACK_B_INTRADAY_CHARTER.md),
   [`../roadmap/INTRADAY_AUTOMATION_ROADMAP.md`](../roadmap/INTRADAY_AUTOMATION_ROADMAP.md)).
-  Cero estrategias intradía implementadas; B2 bloqueado por elegibilidad
-  Binance pendiente; cero autorización real.
+  Cero estrategias intradía implementadas; elegibilidad Binance confirmada;
+  backtests, señales y ejecución siguen bloqueados.
 
 ## Siguiente frontera
 
-**B2 — Datos intradía y microestructura (Track B): BLOQUEADO.** Requiere
-confirmación manual USER de elegibilidad Binance-MX/Futures/API o un nuevo acto
-humano de venue, focal B1 PASS y mandato que abra B2. No hay gate Track A
-autorizado (`next_allowed_gate=null`): G5 cerró INCONCLUSIVE sin rerun y G6 no
-tiene resultado válido ni autorización. Datos B2, backtest, señales,
-validation/test, testnet, shadow, live y dinero real permanecen bloqueados.
-Presupuestos G6 `validation` 1/1 y `test_opening` 1/1 siguen **sin reservar**;
-frozen y resultados históricos permanecen intactos.
+**B2 — Datos intradía y microestructura (Track B): AUTORIZADO Y ACTUAL.** El
+acto USER 2026-07-18 confirmó elegibilidad Binance-MX/Futures/API y autorizó
+exclusivamente adquisición inicial mediante endpoints públicos, sin clave API.
+No hay gate Track A autorizado: G5 cerró INCONCLUSIVE sin rerun y G6 no tiene
+resultado válido ni autorización. B3–B10, backtests, señales, validation/test,
+testnet, shadow, live y dinero real permanecen bloqueados. Presupuestos G6
+`validation` 1/1 y `test_opening` 1/1 siguen **sin reservar**; frozen y
+resultados históricos permanecen intactos.
