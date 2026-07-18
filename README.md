@@ -1,47 +1,98 @@
-# Laboratorio cuantitativo de futuros cripto
+# Sistema cuantitativo automatizado de futuros cripto
 
-Investigación reproducible en Python sobre futuros de criptomonedas. No promete rentabilidad ni contiene trading implementado.
+Proyecto personal orientado a desarrollar, validar y desplegar progresivamente
+un sistema automatizado de trading intradía de futuros de criptomonedas, con
+el objetivo de alcanzar rentabilidad neta sostenible y ajustada por riesgo.
 
-## Estado
+El sistema busca realizar operaciones de minutos a pocas horas, cerrar
+posiciones dentro del mismo día y evitar posiciones overnight por defecto.
 
-G0/G1 están cerrados; G2 v1.0 sigue ratificado y frozen (`G2_CLOSED_G3_AUTHORIZED`); G3/G4 están cerrados. V1 cerró no ejecutable con N=1 intacto. V2.0 (`research_continuous_v2`) conserva hashes válidos, pero falló la auditoría independiente por defectos científicos y de ejecutabilidad; no fue integrada ni ejecutada. Estado: `G5_V2_FROZEN_INDEPENDENT_AUDIT_FAILED_N1_INTACT_G6_BLOCKED`; ver `docs/gates/g5/README.md`.
+La investigación reproducible, el backtesting causal, la gestión de costos,
+la validación fuera de muestra y los controles operativos son medios para
+evaluar y proteger la ventaja económica.
 
-Estado detallado: [CURRENT_STATE](docs/core/CURRENT_STATE.md). Superficies de gate: [G2](docs/gates/g2/README.md), [G3](docs/gates/g3/G3_README.md) y [G4](docs/gates/g4/README.md).
+La rentabilidad no está garantizada y el sistema todavía no está autorizado
+para operar en producción con dinero real.
 
-## Límites actuales
+## Propósito, misión y visión
 
-La corrida G3 adquirió datos oficiales local-only, siempre fuera de Git. G4 solo usa fixtures e intents sintéticos etiquetados `MECHANICAL_FIXTURE_ONLY`; la v2 solo tiene pruebas sintéticas de mecánica. Siguen prohibidos TSMOM/`r90` sobre datos reales, selection trial, resultados de mercado, señales, apertura de validation/test final, G6, testnet, dinero real, endpoints live y secretos. Binance sigue condicionado para México; OKX es fallback aislado. Frecuencia MVP: 4h + daily.
+- **Propósito:** identificar y explotar de forma disciplinada una ventaja
+  económica real en futuros cripto intradía, protegiendo el capital.
+- **Misión:** buscar rentabilidad neta mediante evidencia estadística,
+  ejecución automatizada y control estricto del riesgo.
+- **Visión:** una plataforma personal confiable de trading automatizado
+  intradía, con track record verificable y escalamiento gradual y reversible.
+- **Objetivo económico:** expectativa neta positiva después de comisiones,
+  spread, slippage, funding y latencia, con drawdown y riesgo de ruina
+  controlados. Carta completa: [PROJECT_CHARTER](docs/core/PROJECT_CHARTER.md).
 
-## Estructura
+## Estado actual
+
+- **Track A — TSMOM 4h (G0–G6): PAUSADO.** Investigación histórica, benchmark
+  e infraestructura reutilizable, conservada íntegra. G0–G4 cerrados;
+  G5 cerrado **INCONCLUSIVE** (N=1 consumido); G6 con contrato v1.1 y semántica
+  causal D-35 auditados, motor verificado sintéticamente, **sin resultado
+  económico válido ni autorización**. Ver [Track A](docs/tracks/TRACK_A_TSMOM_STATUS.md)
+  (registro de pausa en `docs/archive/TRACK_A_PAUSE_2026-07-17.md`).
+- **Track B — Intradía automatizado: track principal (aún sin implementar).**
+  Ver [Track B](docs/tracks/TRACK_B_INTRADAY_CHARTER.md) y el
+  [roadmap B0–B10](docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md).
+- **Próximo paso: B1** (especificación de mercado, horizonte y riesgo).
+- Gates G0–G4 heredados: G1 CERRADO Y RATIFICADO; **G2_CLOSED_G3_AUTHORIZED**
+  (G2 congelado v1.0); **G3 CERRADO** y autorizado en su día; G4 cerrado.
+
+## Horizonte intradía y automatización
+
+Operación de minutos a pocas horas, cierre en el mismo día, sin overnight por
+defecto; LONG/SHORT/FLAT. No es HFT (no se compite por microsegundos). El bot
+se diseña automatizado de extremo a extremo (señal → gestión → cierre); no hay
+etapa obligatoria de trading discrecional manual. La supervisión humana es de
+riesgo y autorización de gate, no decisión trade a trade.
+
+## Ruta hacia producción
+
+`backtest event-driven → validación fuera de muestra → testnet → shadow live →
+capital real mínimo supervisado → producción autónoma limitada → escalamiento`
+(B3–B10). Cada transición exige evidencia y acto humano; ningún PASS
+metodológico equivale por sí mismo a rentabilidad.
+
+## Estructura del repositorio
 
 ```text
-docs/core/        propósito, estado, decisiones y roadmap
-docs/theory/      dominio, métodos y evidencia
-docs/specs/       contratos de arquitectura, datos, backtest, costos, riesgo y pruebas
-docs/gates/g2/    readiness, decisiones, plantilla y estado JSON
-docs/gates/g3/    contrato, reportes, cierre y estado JSON de datos
-docs/gates/g4/    implementación mecánica, fixtures, validación y estado JSON
-docs/gates/g5/    cierre v1, frozen v2, barreras y estado JSON
-g4sim/            motor causal sintético, ledger, riesgo y CLI offline
-g5eval/v2/        adaptación continua y guards del frozen, sin trial
-docs/references/  bibliografía anotada y cobertura real
-docs/workflows/   protocolos reutilizables
-docs/archive/     historia no operativa
-bibliografia/     notas, manifests, políticas y validadores
+docs/core/     propósito, estado, decisiones, charter, políticas, mapa
+docs/tracks/   Track A (TSMOM 4h) y Track B (intradía)
+docs/roadmap/  roadmap de automatización intradía B0–B10
+docs/theory/   dominio, métodos, evidencia y mapa de reutilización intradía
+docs/specs/    contratos de arquitectura, datos, backtest, costos, riesgo, tests
+docs/gates/    superficies y estados de G2–G6 (Track A)
+docs/archive/  historia no operativa (linaje, pausas, limpiezas)
+g3data/ g4sim/ g5eval/ g6eval/   datos, motor causal, evaluación (reutilizables)
+tests/         suites sintéticas
+bibliografia/  notas, manifests, políticas y validadores
+configs/ schemas/   configuración y contratos legibles por máquina
 ```
 
-## Ruta de lectura
+Mapa completo: [REPOSITORY_MAP](docs/core/REPOSITORY_MAP.md).
 
-1. Agentes: [AGENTS.md](AGENTS.md) → [DOCS_INDEX](docs/DOCS_INDEX.md) → ruta asignada.
-2. Usuario G2: [CURRENT_STATE](docs/core/CURRENT_STATE.md) → [OPEN_DECISIONS](docs/core/OPEN_DECISIONS.md) → [G2_READINESS](docs/gates/g2/G2_READINESS.md) → [G2_DECISION_PACKET](docs/gates/g2/G2_DECISION_PACKET.md).
-3. Implementación futura: contrato temático en `docs/specs/` + teoría/evidencia indicada.
+## Advertencia de riesgo
 
-## Validación
+El trading de futuros cripto con apalancamiento puede producir pérdidas
+totales. Este proyecto es experimental, personal y no constituye asesoría
+financiera. El capital de necesidades familiares se mantiene separado del
+capital experimental. No hay promesa de ingresos.
+
+## Comandos básicos
 
 ```powershell
-python -m unittest discover -s tests -v
 python .\bibliografia\validate_research.py --mode repo
-python .\bibliografia\validate_research.py --mode local-full
+python -m unittest discover -s tests
+git diff --check
 ```
 
+## Documentación principal
+
+[CURRENT_STATE](docs/core/CURRENT_STATE.md) ·
+[PROJECT_CHARTER](docs/core/PROJECT_CHARTER.md) ·
+[DOCS_INDEX](docs/DOCS_INDEX.md) · [AGENTS](AGENTS.md) ·
+[política de datos](docs/core/LOCAL_DATA_AND_ARTIFACT_POLICY.md).
 `docs/archive/` conserva linaje y no es autoridad operativa.

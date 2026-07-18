@@ -1326,6 +1326,78 @@
    "last_reviewed": "2026-07-16",
    "gate": "G5",
    "validation_ids": ["DOC-G5-V2-005"]
+  },
+  {
+   "path": "docs/core/REPOSITORY_MAP.md",
+   "title": "Repository map",
+   "canonical_for": "classification of repository paths and their Track B reuse",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "Intraday realignment 2026-07-17",
+   "required_for_tasks": ["orientation", "repository-map"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-17",
+   "gate": "PROJECT",
+   "validation_ids": ["DOC-CORE-REPOMAP-001"]
+  },
+  {
+   "path": "docs/core/LOCAL_DATA_AND_ARTIFACT_POLICY.md",
+   "title": "Local data and artifact policy",
+   "canonical_for": "what is versioned, what stays local, secrets and restoration policy",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "Intraday realignment 2026-07-17 plus .gitignore",
+   "required_for_tasks": ["data-policy", "orientation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-17",
+   "gate": "PROJECT",
+   "validation_ids": ["DOC-CORE-DATAPOL-001"]
+  },
+  {
+   "path": "docs/tracks/TRACK_A_TSMOM_STATUS.md",
+   "title": "Track A TSMOM 4h status",
+   "canonical_for": "paused status and reusable utility of the TSMOM 4h line (G0-G6)",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "Intraday realignment 2026-07-17 plus gate JSON states",
+   "required_for_tasks": ["track-a", "gate-status"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-17",
+   "gate": "TRACK_A",
+   "validation_ids": ["DOC-TRACK-A-001"]
+  },
+  {
+   "path": "docs/tracks/TRACK_B_INTRADAY_CHARTER.md",
+   "title": "Track B intraday charter",
+   "canonical_for": "definition of the primary automated intraday track (not yet implemented)",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER intraday realignment 2026-07-17",
+   "required_for_tasks": ["track-b", "intraday"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-17",
+   "gate": "TRACK_B",
+   "validation_ids": ["DOC-TRACK-B-001"]
+  },
+  {
+   "path": "docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md",
+   "title": "Intraday automation roadmap",
+   "canonical_for": "gate sequence B0-B10 of the intraday track",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER intraday realignment 2026-07-17",
+   "required_for_tasks": ["track-b", "roadmap"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-17",
+   "gate": "TRACK_B",
+   "validation_ids": ["DOC-ROADMAP-B-001"]
+  },
+  {
+   "path": "docs/theory/INTRADAY_THEORY_REUSE_MAP.md",
+   "title": "Intraday theory reuse map",
+   "canonical_for": "which Track A theory, bibliography and modules serve Track B",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "Intraday realignment 2026-07-17",
+   "required_for_tasks": ["track-b", "theory-reuse"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-17",
+   "gate": "TRACK_B",
+   "validation_ids": ["DOC-THEORY-INTRADAY-001"]
   }
  ]
 }

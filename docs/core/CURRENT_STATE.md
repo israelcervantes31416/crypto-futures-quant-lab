@@ -125,60 +125,33 @@ Tras el cierre: `selection_trial_reserved=true`,
 
 MUST NOT alterar frozen/manifests v1/v2.0; cargar datos reales como input económico antes de freeze+auditoría+pretrial; ejecutar TSMOM/`r90`, señales, reservar/ejecutar el `selection_trial` o producir resultados antes de readiness; abrir validation/test/G6; optimizar; usar testnet; enviar órdenes; operar dinero real; conectar endpoints live ni almacenar secretos.
 
+## Realineación intradía (2026-07-17)
+
+El proyecto se realineó hacia un **bot intradía automatizado** (Track B) como
+línea principal; **Track A (TSMOM 4h, G0–G6) queda PAUSADO** y preservado
+íntegro (ver [`../tracks/TRACK_A_TSMOM_STATUS.md`](../tracks/TRACK_A_TSMOM_STATUS.md);
+registro de pausa en `docs/archive/TRACK_A_PAUSE_2026-07-17.md`).
+No se implementó ningún motor intradía; esta fue solo limpieza, consolidación
+y realineación. **No se consumió ningún presupuesto** y **no se perdió
+evidencia**. Restauración: tag `pre-intraday-realignment-20260717`; head Track A
+en tag/rama `track-a-g6-paused-20260717` / `archive/track-a-g6-paused-20260717`.
+
+- **Track A:** PAUSADO — G0–G4 cerrados; G5 INCONCLUSIVE (N=1 consumido); G6
+  con contrato v1.1 y semántica causal **D-35 (carry-forward ilimitado, sin
+  cota de staleness)** auditada PASS y motor verificado sintéticamente, **sin
+  resultado económico válido ni autorización**. La corrida de Fase A previa
+  quedó **invalidada** (PRE_ECONOMIC_EVALUABILITY, G6R-M01) y su evidencia se
+  preserva inmutable.
+- **Track B:** PRINCIPAL, aún sin implementar
+  ([`../tracks/TRACK_B_INTRADAY_CHARTER.md`](../tracks/TRACK_B_INTRADAY_CHARTER.md),
+  [`../roadmap/INTRADAY_AUTOMATION_ROADMAP.md`](../roadmap/INTRADAY_AUTOMATION_ROADMAP.md)).
+  Cero estrategias intradía implementadas; cero autorización real.
+
 ## Siguiente acción autorizada
 
-No hay siguiente gate autorizado (`next_allowed_gate=null`). G5 está CERRADO
-con resultado INCONCLUSIVE válido y N=1 consumido; no existe rerun. G6,
-validation, test final, testnet, live y dinero real permanecen bloqueados y
-requieren un mandato humano nuevo.
-
-G6 está congelado en v1.1:
-**`G6_V1_1_FROZEN_PENDING_INDEPENDENT_AUDIT_NOT_AUTHORIZED`**
-([`../gates/g6/G6_STATUS.json`](../gates/g6/G6_STATUS.json)). El acto USER
-2026-07-16 resolvió O-22…O-26 como D-36…D-40 y congeló v1.0 (`6541037b…`);
-la auditoría independiente de v1.0 dio **FAIL** (G6A-M01: §16 contradecía
-D-40 sobre el gating de G7 —
-[`../audits/G6_FROZEN_INDEPENDENT_AUDIT.md`](../audits/G6_FROZEN_INDEPENDENT_AUDIT.md)).
-La enmienda autorizada
-[`../gates/g6/G6_V1_1_AMENDMENT_2026-07-16.md`](../gates/g6/G6_V1_1_AMENDMENT_2026-07-16.md)
-produjo el contrato v1.1 (`e27f92bb…`), con v1.0 inmutable como linaje,
-config final byte a byte (`f8bdea0b…`) y cadena extendida. La auditoría
-independiente de v1.1 dio **PASS — 0 BLOCKER, 0 MATERIAL**
-([`../audits/G6_V1_1_INDEPENDENT_AUDIT.md`](../audits/G6_V1_1_INDEPENDENT_AUDIT.md)):
-G6A-M01 resuelto, contrato alineado con D-40 y listo para implementación.
-Presupuestos validation=1 y test_opening=1 SIN reservar.
-El motor G6 está implementado en `g6eval/` conforme al contrato v1.1 y
-verificado SOLO sintéticamente. La auditoría independiente del motor dio
-**FAIL** (G6E-M01: la Fase A agrupaba cobertura de mark por unión entre
-símbolos —
-[`../audits/G6_ENGINE_INDEPENDENT_AUDIT.md`](../audits/G6_ENGINE_INDEPENDENT_AUDIT.md));
-la corrección autorizada aplica **intersección por símbolo** sobre el
-universo congelado y verificación interna de la attestation (G6E-m01). La
-reauditoría independiente dio **PASS — 0 BLOCKER, 0 MATERIAL** (24 sondas
-adversariales, suite completa 588 OK;
-[`../audits/G6_ENGINE_CORRECTION_REAUDIT.md`](../audits/G6_ENGINE_CORRECTION_REAUDIT.md)):
-estado
-**`G6_ENGINE_INDEPENDENT_AUDIT_PASSED_READY_FOR_VALIDATION_AUTHORIZATION_NOT_AUTHORIZED`**.
-`g6_authorized=false`; cero datos reales, cero economía; la fase de
-validation exige acto humano y reserva formal del presupuesto (1); G7
-bloqueado por D-40.
-
-El acto USER 2026-07-17 autorizó UNA corrida real sobre validation. La
-Fase A se ejecutó y cerró `NON_EVALUABLE` **sin reservar presupuestos ni
-producir economía**; la auditoría post-run disputó el veredicto (G6R-M01).
-El intento quedó registrado como **PRE_ECONOMIC_EVALUABILITY inválido**
-(errata [`../gates/g6/runtime/G6_PHASE_A_ATTEMPT_ERRATA.json`](../gates/g6/runtime/G6_PHASE_A_ATTEMPT_ERRATA.json),
-evidencia previa preservada e inmutable) y **G6R-M01 fue corregido**:
-la Fase A ahora usa el carry-forward causal congelado D-35 (guarda de
-staleness de 1.5 periodos), robusto al jitter de ms; reproducción offline
-exact-grid 0 vs D-35 15 bloques. Estado
-**`G6_PHASE_A_ATTEMPT_INVALIDATED_TECHNICAL_DEFECT_CORRECTED_PENDING_INDEPENDENT_REAUDIT_NOT_AUTHORIZED`**.
-`g6_authorized=false`; budgets validation 1/1 y test_opening 1/1 intactos;
-test jamás accedido; G7 bloqueado. Pendiente: reauditoría independiente de
-la corrección y nueva autorización humana para una corrida fresca.
-
-Mantenimiento post-cierre 2026-07-16 completado: `guards.git_output` conserva
-las columnas porcelain (solo remueve CR/LF finales, con pruebas focales) y el
-test de integridad de main dejó de fijar un SHA de punta — ahora exige que el
-merge de cierre `a37d4b7…` sea ancestro de main/HEAD, frozen v1/v2.0/G4
-intactos, G5 cerrado, N=1 consumido y G6 bloqueado. Sin cambios científicos.
+**B1 — Especificación de mercado, horizonte y riesgo (Track B).** No hay gate
+Track A autorizado (`next_allowed_gate=null`): G5 cerrado INCONCLUSIVE sin
+rerun; G6 sin resultado válido ni autorización. Validation, test final, G7,
+testnet, live y dinero real permanecen bloqueados y requieren mandato humano
+nuevo. Presupuestos G6 `validation` 1/1 y `test_opening` 1/1 **sin reservar**.
+PR y ramas históricos archivados; frozen y resultados intactos.
