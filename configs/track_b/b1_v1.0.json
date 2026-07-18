@@ -8,11 +8,11 @@
   "venue": {
     "state": "RATIFIED",
     "primary": "BINANCE_USDM",
-    "venue_status": "CONDITIONAL_MANUAL_ELIGIBILITY_PENDING",
+    "venue_status": "ELIGIBILITY_CONFIRMED",
     "jurisdiction": "MX",
-    "eligibility_confirmed": false,
-    "futures_access_confirmed": false,
-    "api_access_confirmed": false,
+    "eligibility_confirmed": true,
+    "futures_access_confirmed": true,
+    "api_access_confirmed": true,
     "fallback_policy": "SCOPED_HUMAN_VENUE_DECISION_REQUIRED",
     "contract": {
       "type": "LINEAR_USDT_PERPETUAL",
@@ -333,11 +333,11 @@
       "provisional_risk_and_costs_fixed": true,
       "official_sources_required": true,
       "focal_b1_test_present": true,
-      "binance_eligibility_confirmed": false
+      "binance_eligibility_confirmed": true
     },
-    "b2_authorized": false,
-    "next_allowed_gate": null,
-    "data_acquisition_authorized": false,
+    "b2_authorized": true,
+    "next_allowed_gate": "B2",
+    "data_acquisition_authorized": true,
     "backtests_authorized": false,
     "signals_authorized": false,
     "validation_authorized": false,

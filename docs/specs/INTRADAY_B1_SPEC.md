@@ -2,10 +2,10 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** contrato narrativo único de B1 para Track B
-**Autoridad:** ratificación USER 2026-07-17; B1-ADR-01…B1-ADR-05
-**Última revisión:** 2026-07-17
+**Autoridad:** ratificación USER 2026-07-17; B1-ADR-01…B1-ADR-05; apertura B2 USER 2026-07-18
+**Última revisión:** 2026-07-18
 **Sustituye:** decisiones B1 abiertas en el charter y roadmap
-**No contiene:** alpha, resultados, implementación, datos adquiridos ni autorización B2/testnet/live
+**No contiene:** alpha, resultados, implementación, datos adquiridos, credenciales ni autorización de gates posteriores
 
 ## Alcance y semántica de estado
 
@@ -24,20 +24,22 @@ El acto de autoridad está en
   debe resolver con fuentes oficiales, datos o pruebas sintéticas.
 
 La formalización no afirma alpha, rentabilidad esperada ni viabilidad operativa.
-No autoriza datos B2, backtest, señales, validation/test, testnet, shadow, live ni
-dinero real. Binance continúa condicionado; mientras su elegibilidad manual no
-se confirme, `b2_authorized=false` y `next_allowed_gate=null`.
+Al ratificarse B1, la elegibilidad de Binance estaba pendiente. El USER la
+confirmó mediante el
+[`registro de apertura B2 del 2026-07-18`](../gates/b2/authorizations/B2_OPENING_2026-07-18.md):
+`b2_authorized=true`, `next_allowed_gate="B2"` y
+`data_acquisition_authorized=true` exclusivamente para datos públicos. Backtest,
+señales, validation/test, testnet, shadow, live y dinero real siguen sin autorización.
 
 ## Mercado, venue y universo — RATIFIED
 
 - Instrumento: perpetuo lineal USDT-margined, LONG/SHORT/FLAT, con isolated
   conceptual. Las especificaciones BTCUSDT y ETHUSDT se validarán contra
   `exchangeInfo` oficial antes de cualquier uso.
-- Venue candidato: Binance USDⓈ-M, estado
-  `CONDITIONAL_MANUAL_ELIGIBILITY_PENDING`. La persona usuaria debe verificar
-  elegibilidad desde México, acceso a Futures y disponibilidad de API para su
-  cuenta. Si falla, B2 permanece bloqueado y un acto posterior acotará otro
-  venue; no hay fallback operativo automático en B1.
+- Venue primario: Binance USDⓈ-M, estado `ELIGIBILITY_CONFIRMED`. La elegibilidad
+  desde México, el acceso a Futures y la disponibilidad de Gestión de API fueron
+  confirmados por el USER el 2026-07-18, sin crear ni compartir una clave API.
+  No hay fallback operativo automático en B1.
 - BTCUSDT es el único símbolo de discovery. ETHUSDT es réplica locked de la
   configuración BTC congelada: sin retuning ni selección independiente. ETH
   puede excluirse por inviabilidad; BTC puede continuar solo si satisface sus
@@ -208,16 +210,18 @@ track es acto exclusivamente humano y preserva infraestructura y evidencia.
 
 ## Entrada a B2 y autorizaciones
 
-B1 queda formalizado, pero B2 **no está autorizado**. Todas estas condiciones
-son conjuntas:
+B1 queda formalizado y B2 **está autorizado**. Al ratificarse B1, la condición
+4 seguía pendiente; el acto USER del 2026-07-18 la satisfizo y abrió B2. Las
+condiciones conjuntas son:
 
 1. spec, config, schema y ratificación B1 versionados y focal test PASS;
 2. venue, universo, frecuencias y presupuesto fijados;
 3. límites provisionales de riesgo/costos fijados y fuentes oficiales exigidas;
-4. elegibilidad manual Binance-MX, Futures y API confirmada por USER, o nuevo
-   acto humano que formalice otro venue;
+4. elegibilidad manual Binance-MX, Futures y API confirmada por USER;
 5. estado canónico coherente y nuevo mandato que abra B2.
 
-Hasta entonces: `b2_authorized=false`, `next_allowed_gate=null`, y todas las
-autorizaciones de backtest, señales, validation/test, testnet, shadow, live y
-dinero real permanecen `false`.
+El registro de apertura documenta esas precondiciones sin datos personales ni
+credenciales. B2 debe comenzar con endpoints públicos:
+`b2_authorized=true`, `next_allowed_gate="B2"` y
+`data_acquisition_authorized=true`. Las autorizaciones de backtest, señales,
+validation/test, testnet, shadow, live y dinero real permanecen `false`.

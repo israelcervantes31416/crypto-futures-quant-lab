@@ -1,4 +1,4 @@
-"""Focal semantic guard for the ratified Track B B1 contract."""
+"""Focal semantic guard for the ratified B1 contract and B2 opening."""
 
 from __future__ import annotations
 
@@ -15,7 +15,9 @@ SPEC = ROOT / "docs/specs/INTRADAY_B1_SPEC.md"
 CONFIG = ROOT / "configs/track_b/b1_v1.0.json"
 SCHEMA = ROOT / "schemas/track_b_b1.schema.json"
 RATIFICATION = ROOT / "docs/gates/b1/ratifications/B1_RATIFICATION_2026-07-17.md"
+B2_OPENING = ROOT / "docs/gates/b2/authorizations/B2_OPENING_2026-07-18.md"
 CURRENT_STATE = ROOT / "docs/core/CURRENT_STATE.md"
+OPEN_DECISIONS = ROOT / "docs/core/OPEN_DECISIONS.md"
 ROADMAP = ROOT / "docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md"
 TRACK_A_ROADMAP = ROOT / "docs/core/ROADMAP.md"
 
@@ -99,8 +101,8 @@ def schema_errors(instance: Any, schema: dict[str, Any], path: str = "$") -> lis
 
 
 class B1ArtifactsAndSchema(unittest.TestCase):
-    def test_four_normative_artifacts_exist_and_config_validates(self) -> None:
-        for path in (SPEC, CONFIG, SCHEMA, RATIFICATION):
+    def test_normative_artifacts_and_human_records_exist_and_config_validates(self) -> None:
+        for path in (SPEC, CONFIG, SCHEMA, RATIFICATION, B2_OPENING):
             with self.subTest(path=path):
                 self.assertTrue(path.is_file())
         config = json.loads(read(CONFIG))
@@ -117,6 +119,56 @@ class B1ArtifactsAndSchema(unittest.TestCase):
         unknown = copy.deepcopy(config)
         unknown["risk"]["unratified_risk_override"] = 0.1
         self.assertTrue(schema_errors(unknown, schema))
+
+    def test_schema_rejects_partial_eligibility_or_incoherent_b2_opening(self) -> None:
+        config = json.loads(read(CONFIG))
+        schema = json.loads(read(SCHEMA))
+
+        for key in (
+            "eligibility_confirmed",
+            "futures_access_confirmed",
+            "api_access_confirmed",
+        ):
+            partial = copy.deepcopy(config)
+            partial["venue"][key] = False
+            with self.subTest(partial_eligibility=key):
+                self.assertTrue(schema_errors(partial, schema))
+
+        no_data = copy.deepcopy(config)
+        no_data["authorization"]["data_acquisition_authorized"] = False
+        self.assertTrue(schema_errors(no_data, schema))
+
+        for key in config["authorization"]["preconditions"]:
+            missing_precondition = copy.deepcopy(config)
+            missing_precondition["authorization"]["preconditions"][key] = False
+            with self.subTest(missing_precondition=key):
+                self.assertTrue(schema_errors(missing_precondition, schema))
+
+        closed = copy.deepcopy(config)
+        closed["authorization"]["b2_authorized"] = False
+        self.assertTrue(schema_errors(closed, schema))
+        closed["authorization"]["next_allowed_gate"] = None
+        closed["authorization"]["data_acquisition_authorized"] = False
+        self.assertEqual(schema_errors(closed, schema), [])
+
+    def test_schema_rejects_premature_economic_or_execution_authorization(self) -> None:
+        config = json.loads(read(CONFIG))
+        schema = json.loads(read(SCHEMA))
+        blocked = (
+            "backtests_authorized",
+            "signals_authorized",
+            "validation_authorized",
+            "test_authorized",
+            "testnet_authorized",
+            "shadow_authorized",
+            "live_authorized",
+            "real_money_authorized",
+        )
+        for key in blocked:
+            premature = copy.deepcopy(config)
+            premature["authorization"][key] = True
+            with self.subTest(premature_authorization=key):
+                self.assertTrue(schema_errors(premature, schema))
 
 
 class B1ExactSemantics(unittest.TestCase):
@@ -169,32 +221,54 @@ class B1ExactSemantics(unittest.TestCase):
             ["RATIFIED", "PROVISIONAL", "DEFERRED_TO_B2"],
         )
 
-    def test_every_authorization_is_false_and_b2_is_derived(self) -> None:
+    def test_eligibility_and_b2_data_authorization_are_exact(self) -> None:
+        venue = self.config["venue"]
         authorization = self.config["authorization"]
         preconditions = authorization["preconditions"]
-        self.assertFalse(preconditions["binance_eligibility_confirmed"])
+        self.assertEqual(venue["venue_status"], "ELIGIBILITY_CONFIRMED")
+        self.assertTrue(venue["eligibility_confirmed"])
+        self.assertTrue(venue["futures_access_confirmed"])
+        self.assertTrue(venue["api_access_confirmed"])
+        self.assertTrue(all(preconditions.values()))
         self.assertEqual(authorization["b2_authorized"], all(preconditions.values()))
-        self.assertIsNone(authorization["next_allowed_gate"])
-        for key, value in authorization.items():
-            if key.endswith("_authorized"):
-                with self.subTest(key=key):
-                    self.assertIs(value, False)
+        self.assertEqual(authorization["next_allowed_gate"], "B2")
+        self.assertTrue(authorization["data_acquisition_authorized"])
+        blocked = (
+            "backtests_authorized",
+            "signals_authorized",
+            "validation_authorized",
+            "test_authorized",
+            "testnet_authorized",
+            "shadow_authorized",
+            "live_authorized",
+            "real_money_authorized",
+        )
+        for key in blocked:
+            with self.subTest(blocked_authorization=key):
+                self.assertFalse(authorization[key])
 
 
 class B1CanonicalState(unittest.TestCase):
     def test_current_state_and_roadmaps_are_coherent(self) -> None:
         state = read(CURRENT_STATE)
+        decisions = read(OPEN_DECISIONS)
         roadmap = read(ROADMAP)
         track_a = read(TRACK_A_ROADMAP)
         self.assertRegex(state, r"(?i)Track A[^\n]*PAUSADO")
         self.assertRegex(state, r"(?i)B1[^\n]*(FORMALIZADO|COMPLETADO)")
-        self.assertRegex(state, r"(?i)B2[^\n]*BLOQUEADO")
+        self.assertRegex(state, r"(?i)B2[^\n]*(AUTORIZADO[^\n]*ACTUAL|ACTUAL[^\n]*AUTORIZADO)")
+        self.assertIn('next_allowed_gate="B2"', state)
+        self.assertIn("data_acquisition_authorized=true", state)
         self.assertRegex(roadmap, r"B0[^\n]*COMPLETADO")
         self.assertRegex(roadmap, r"B0\.1[^\n]*COMPLETADO")
         self.assertRegex(roadmap, r"B1[^\n]*COMPLETADO")
-        self.assertRegex(roadmap, r"B2[^\n]*BLOQUEAD[OA]")
+        self.assertRegex(roadmap, r"B2[^\n]*(ACTUAL[^\n]*AUTORIZADO|AUTORIZADO[^\n]*ACTUAL)")
         for gate in range(3, 11):
             self.assertRegex(roadmap, rf"B{gate}[^\n]*PENDIENTE")
+        self.assertRegex(decisions, r"B1-EXT-01\s*\|\s*RESOLVED")
+        self.assertIn("B2_OPENING_2026-07-18.md", decisions)
+        for decision in ("B2-DEF-01", "B2-DEF-02", "B2-DEF-03"):
+            self.assertRegex(decisions, rf"{decision}\s*\|\s*DEFERRED_TO_B2")
         self.assertRegex(track_a, r"(?i)hist[oó]rico[^\n]*Track A|Track A[^\n]*hist[oó]rico")
         self.assertRegex(track_a, r"(?i)no es el roadmap operativo principal")
 
