@@ -17,8 +17,8 @@
       "decision": "D-36/D-38",
       "config": "configs/g6/g6_final.json#evaluability",
       "schema": "schemas/g6/g6_final.schema.json",
-      "module": "g6eval/evaluability.py::project_evaluable_blocks (intersección por símbolo del universo congelado; corrección G6E-M01)",
-      "test": "tests/test_g6_evaluability.py::EvaluabilityThresholdTests + CrossSymbolIntersectionTests (11->NON_EVALUABLE, 12->satisfied, gap sin puente, símbolo ausente/parcial/alternado->0 u 11 comunes, orden estable, símbolo no declarado no sustituye)",
+      "module": "g6eval/evaluability.py::project_evaluable_blocks + usable_at (intersección por símbolo G6E-M01; carry-forward causal D-35 ILIMITADO sin guarda de staleness, G6R-M01 y G6P-M01)",
+      "test": "tests/test_g6_evaluability.py::EvaluabilityThresholdTests + CrossSymbolIntersectionTests + JitterCausalCoverageTests (11->NON_EVALUABLE, 12->satisfied, hueco a mitad de serie puenteado por carry-forward, offsets de ms no anulan cobertura, mark futuro/available posterior rechazados, mark no expira nunca, símbolo sin marks/no declarado->0, primer mark tardío reduce comunes, orden/LF-CRLF invariante, equivalencia con resolver v2.1, reproducción incidente exact-grid 0 vs D-35 15 bloques)",
       "evidence": "docs/audits/G5_V2_1_POST_RESULT_INDEPENDENT_AUDIT.json#metrics_base_4h"
     },
     "G6-PART-001": {

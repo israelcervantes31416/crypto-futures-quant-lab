@@ -1,0 +1,63 @@
+{
+  "schema_version": "g6.validation_run_post_audit.v1",
+  "gate": "G6",
+  "date": "2026-07-17",
+  "run_verdict": "PHASE_A_EXECUTED_CLOSED_NON_EVALUABLE",
+  "closure_disputed": true,
+  "finding_counts": {"BLOCKER": 0, "MATERIAL": 1, "MINOR": 0, "NOTE": 0},
+  "prerun_commit": "6d18468512fe2fdfd76286766bb04d7ea0ad1caf",
+  "base_commit": "a6174f0aee6fc0391cb0ba7cdab357535fc7f32e",
+  "phase_a": {
+    "partition": "validation",
+    "bounds_ms": [1704758400000, 1744502400000],
+    "intervals_examined": 1380,
+    "per_symbol_non_null_marks": {"BTCUSDT": 1380, "ETHUSDT": 1380},
+    "per_symbol_complete_blocks_runner_semantics": {"BTCUSDT": 0, "ETHUSDT": 0},
+    "common_complete_blocks_runner_semantics": 0,
+    "covered_intervals": 1198,
+    "uncovered_intervals": 182,
+    "verdict_emitted": "NON_EVALUABLE"
+  },
+  "finding": {
+    "id": "G6R-M01",
+    "severity": "MATERIAL",
+    "file": "g6eval/evaluability.py",
+    "summary": "phase A half-open coverage evaluated on the exact settlement grid is fragile to venue timestamp jitter: 182 settlements carry millisecond event_time offsets, so a mark fails to cover its own slot despite available_time==event_time for 100% of marks",
+    "frozen_semantics_recount": "under inherited D-35 causality (last non-null mark with event_time<=valuation_time, the phase B engine rule): coverage 1379/1380 per symbol and 15 common complete 30d blocks (>=12)",
+    "conclusion": "the NON_EVALUABLE verdict is an implementation artifact stricter than the frozen contract, not the contract verdict; synthetic audits could not catch it because fixtures had no timestamp jitter",
+    "no_auto_correction_applied": true
+  },
+  "irreversibility_accounting": {
+    "validation_budget_remaining": 1,
+    "validation_reserved": false,
+    "validation_executed": false,
+    "test_opening_budget_remaining": 1,
+    "test_opening_reserved": false,
+    "trial_id_issued": null,
+    "economic_output_present": false,
+    "phase_b_executed": false,
+    "note": "the frozen contract (section 12) closes NON_EVALUABLE without consuming budgets; the mandate's expectation of a consumed validation budget did not occur because no reserve gate was ever reached"
+  },
+  "access_control": {
+    "test_records_materialized": 0,
+    "test_boundary_ms": 1744502400000,
+    "deny_records_in_access_log": true,
+    "partitions_read": ["metadata_only(validation funding metadata)"]
+  },
+  "runtime": {
+    "control_path": "docs/gates/g6/runtime/control.json",
+    "terminal_state": "G6_CLOSED",
+    "transitions": 6,
+    "closure_classification": "NON_EVALUABLE",
+    "closure_sha256": "f331f9f5e3c8f25349112c995b2addfe094cd5e79afd69bf1c1681821a12f2a1"
+  },
+  "untouched": {
+    "frozen_v1_1_sha256": "e27f92bb92334f79bde920c9a0cc44c16b39850e4a561e20df8dee131f24dc89",
+    "final_config_sha256": "f8bdea0b92feead11bc6060fc08ad11cb8ec1f69601e7508601c948df93535ac",
+    "g5_n1_results": true,
+    "d36_d40": true
+  },
+  "human_decision_required": "accept NON_EVALUABLE closure as-is, or treat G6R-M01 as a pre-economic implementation defect (no budget consumed, no economics observed), align phase A with D-35 semantics, reaudit and decide on a new run authorization",
+  "g7_authorized": false,
+  "test_final_locked": true
+}

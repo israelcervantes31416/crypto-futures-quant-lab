@@ -20,10 +20,10 @@ class CausalityTests(unittest.TestCase):
         # antes de estar disponible: inutilizable (no lookahead)
         self.assertFalse(usable_at(record, T0))
         self.assertFalse(usable_at(record, T0 + 89_999))
-        # disponible: cubre solo hacia adelante, half-open en su settlement
+        # disponible: carry-forward causal D-35 ilimitado (sin expiración)
         self.assertTrue(usable_at(record, T0 + 90_000))
-        self.assertTrue(usable_at(record, T0 + H8 - 1))
-        self.assertFalse(usable_at(record, T0 + H8))
+        self.assertTrue(usable_at(record, T0 + H8))          # jitter no rompe
+        self.assertTrue(usable_at(record, T0 + 100 * H8))    # nunca expira
 
     def test_coverage_never_extends_backwards(self):
         record = MarkCoverageRecord(

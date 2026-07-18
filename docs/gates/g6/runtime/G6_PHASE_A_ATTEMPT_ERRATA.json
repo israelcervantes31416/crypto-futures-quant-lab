@@ -1,0 +1,41 @@
+{
+  "schema_version": "g6.phase_a_attempt_errata.v1",
+  "gate": "G6",
+  "date": "2026-07-17",
+  "purpose": "canonical supersession/errata layer over the first phase A attempt; preserves all prior evidence and marks its verdict invalid for scientific decisions without rewriting the persisted terminal transition",
+  "attempt_kind": "PRE_ECONOMIC_EVALUABILITY",
+  "scientific_result_valid": false,
+  "recorded_verdict": "NON_EVALUABLE",
+  "invalidation_reason": "G6R-M01",
+  "invalidation_detail": "phase A used an exact-grid half-open coverage window [available_time, event_time+8h) that is fragile to venue millisecond timestamp jitter; under the frozen D-35 causal carry-forward semantics the validation window is evaluable (15 common 30d blocks, >=12)",
+  "economic_output_present": false,
+  "phase_b_executed": false,
+  "trial_id": null,
+  "validation_budget_consumed": false,
+  "test_accessed": false,
+  "rerun_permitted_only_after_fix_audit_and_new_human_authorization": true,
+  "preserved_immutable_artifacts": {
+    "runtime_control": {"path": "docs/gates/g6/runtime/control.json", "sha256": "6363eb8f52c3195a5efbca7882308e5bea1bcfa626df6e55d42e4ef2ad71e9e6", "terminal_state": "G6_CLOSED", "note": "existing state chain is NOT rewritten; this errata is an additive layer"},
+    "phase_a_report": {"path": "artifacts/g6/validation/phase_a_evaluability.json", "sha256": "0441ea796662e01ae2933dc1ed54ab73e990a1f365c49e47e35bbfa076b4b680"},
+    "closure": {"path": "artifacts/g6/validation/closure_non_evaluable.json", "sha256": "f331f9f5e3c8f25349112c995b2addfe094cd5e79afd69bf1c1681821a12f2a1"},
+    "access_log": {"path": "artifacts/g6/validation/access_log.jsonl", "sha256": "6fdaa803c0378aba2d9710e10aaf38340315768849939d3a995507ce21a218fe"},
+    "post_run_audit_json": {"path": "docs/audits/G6_VALIDATION_RUN_POST_AUDIT.json", "sha256": "fe29a4ba2c1cd9c180e0d1559e6f3ca95627940df59ee912af77ce27782805c4"}
+  },
+  "correction": {
+    "finding": "G6R-M01",
+    "module": "g6eval/evaluability.py",
+    "change": "coverage aligned with frozen D-35 causal carry-forward: availability gated by available_time (no look-ahead), the most recent mark carries forward within a staleness guard of 1.5 settlement periods; millisecond event_time offsets no longer drop the next grid slot; genuine sustained data holes still produce non-coverage; cross-symbol intersection (G6E-M01) preserved",
+    "single_definition": true,
+    "frozen_engine_untouched": "g5eval/v2_1/engine.py not modified (frozen source 9a7bd90)",
+    "offline_reproduction": "exact-grid semantics -> 0 common blocks; corrected D-35 carry-forward -> 15 common blocks (covered_intervals 1379/1380); read from byte-hash pinned frozen G3 funding metadata, no economics, no reserve, no test access"
+  },
+  "final_gate_state": "G6_PHASE_A_ATTEMPT_INVALIDATED_TECHNICAL_DEFECT_CORRECTED_PENDING_INDEPENDENT_REAUDIT_NOT_AUTHORIZED",
+  "budgets": {
+    "validation_budget_remaining": 1, "validation_reserved": false, "validation_executed": false,
+    "test_opening_budget_remaining": 1, "test_opening_reserved": false, "test_opening_executed": false
+  },
+  "g6_authorized": false,
+  "validation_open": false,
+  "test_final_locked": true,
+  "g7_authorized": false
+}

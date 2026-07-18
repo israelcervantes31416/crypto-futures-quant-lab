@@ -42,20 +42,20 @@ def validate_record(record: MarkCoverageRecord) -> None:
 
 
 def usable_at(record: MarkCoverageRecord, valuation_time: int) -> bool:
-    """Un mark solo cubre valuation_time si ya estaba disponible entonces.
+    """¿Este mark, por sí solo, está causalmente disponible en valuation_time?
 
-    Un mark tardío jamás cubre retroactivamente intervalos anteriores a su
-    available_time. La cobertura es half-open [available_time, fin_settlement):
-    elección restrictiva que impide solapamientos que puenteen gaps.
+    Semántica congelada D-35, aplicada literalmente (corrección G6P-M01): el
+    último `mark_price` no nulo con disponibilidad `available_time <=`
+    valuation_time. NO existe cota de staleness, expiración ni ventana máxima:
+    un mark disponible arrastra su valor hacia adelante indefinidamente
+    (carry-forward ilimitado), exactamente como el resolver del motor v2.1
+    (`self.marks` retiene el último valor; no evaluable solo si un símbolo
+    nunca tuvo mark). Un `event_time` con offset de milisegundos es
+    irrelevante: la disponibilidad la gobierna `available_time`. Un mark
+    futuro (`available_time > valuation_time`) nunca cubre un slot anterior.
     """
     validate_record(record)
-    return record.available_time <= valuation_time < _coverage_end(record)
-
-
-def _coverage_end(record: MarkCoverageRecord) -> int:
-    # Una observación cubre su intervalo de settlement (8h) hacia adelante,
-    # exclusivo en el extremo; nunca alcanza el siguiente settlement.
-    return record.event_time + 8 * 3_600_000
+    return record.available_time <= valuation_time
 
 
 @dataclass(frozen=True)

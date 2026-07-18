@@ -1,0 +1,46 @@
+{
+  "schema_version": "g6.d35_final_reaudit.v1",
+  "gate": "G6",
+  "date": "2026-07-17",
+  "verdict": "PASS",
+  "finding_counts": {"BLOCKER": 0, "MATERIAL": 0, "MINOR": 0, "NOTE": 0},
+  "audited_head": "e8a8283c85e37ea2d62ef451841a92c059aa1769",
+  "audited_pr": 20,
+  "diff_index": "799a475..e8a8283",
+  "closes_finding": "G6P-M01",
+  "carry_forward_unbounded_no_staleness": true,
+  "usable_at_rule": "record.available_time <= valuation_time (last non-null causal mark, unbounded carry-forward, no staleness cap)",
+  "removed_symbols": ["MARK_STALENESS_GUARD_MS", "SETTLEMENT_PERIOD_MS", "1.5_multiplier", "max_age", "stale_after", "expiration_window"],
+  "equivalence_with_v21_resolver": true,
+  "verified": {
+    "no_coverage_before_first_mark": true,
+    "future_mark_never_covers": true,
+    "mark_never_expires": true,
+    "per_symbol_intersection": true,
+    "symbol_without_mark_zero_common": true,
+    "prior_attempt_preserved_byte_for_byte": true,
+    "prior_attempt_scientific_result_valid": false,
+    "frozen_config_g5_n1_budgets_intact": true,
+    "no_test_access_no_new_params_no_bypass": true
+  },
+  "offline_reproduction": {
+    "old_exact_grid_common_blocks": 0,
+    "d35_common_blocks": 15,
+    "covered_intervals_per_symbol": 1379,
+    "read_from": "byte-hash pinned frozen G3 funding metadata; no economics, no reserve, no test access"
+  },
+  "tests": {
+    "focal": "86 OK",
+    "full_suite": "596 tests OK (4 known skips)",
+    "validator_repo": "PASS",
+    "git_diff_check": "OK"
+  },
+  "budget": {
+    "validation_budget_remaining": 1, "validation_reserved": false, "validation_executed": false,
+    "test_opening_budget_remaining": 1, "test_opening_reserved": false, "test_opening_executed": false
+  },
+  "g6_authorized": false,
+  "validation_open": false,
+  "test_final_locked": true,
+  "g7_authorized": false
+}
