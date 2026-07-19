@@ -2,12 +2,12 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** estado global operativo actual (Track B principal; Track A pausado) y snapshot histórico de gates de Track A
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18 y mandato B5-C03 2026-07-19 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03 y extensión pública B2/B34 180d 2026-07-19 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
 **Última revisión:** 2026-07-19
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B5-C03 completo, 2026-07-19)
+## Estado actual y siguiente frontera (B2/B34 180d COMPLETE; B5 3/6 intacto, 2026-07-19)
 
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
 - **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
@@ -26,6 +26,15 @@
   barras, backtester determinista y benchmarks de ingeniería sobre TRAIN. La
   clausura real quedó **COMPLETE** y se registra en
   [`../gates/b34/evidence/B34_REAL_BUILD_2026-07-18.md`](../gates/b34/evidence/B34_REAL_BUILD_2026-07-18.md).
+- **EXTENSIÓN PÚBLICA B2/B34 180d COMPLETE.** Una construcción lógica
+  reanudable añadió solo TRAIN hacia atrás desde `2026-01-19`, reutilizó sin
+  diferencias el sufijo verificado desde `2026-06-18` y publicó nuevos
+  datasets history `b2_history_3906454b27a12bbacec8`, feeds
+  `b2_public_feeds_ef9f6a70d5a04e3d66dc` y analítico
+  `b34_analytic_d2c50179e5ff5fcf61fa`. VALIDATION/TEST conservaron exactamente
+  sus filas, orden, representación y labels previos, sin métricas ni consumo.
+  C01–C03 no se reejecutaron; B5 sigue 3/6, C04 no está congelado y B6–B10
+  permanecen bloqueados. Evidencia: [`../gates/b34/evidence/B234_180D_EXTENSION_2026-07-19.md`](../gates/b34/evidence/B234_180D_EXTENSION_2026-07-19.md).
 - **B5-C01 COMPLETO: `TRAIN_SCREEN_FAIL`.** La corrida real única de
   `B5-C01-MOM15-DONCHIAN4` consumió C01 1/6 y momentum 15m 1/2. BTC discovery
   tuvo 72 entradas/18 días, neto BASE -0.0759326508290264920895715442,
@@ -93,13 +102,18 @@ línea principal (roadmap operativo): [`../roadmap/INTRADAY_AUTOMATION_ROADMAP.m
   funding histórico válido y no vacío para BTCUSDT/ETHUSDT, dos snapshots
   bookTicker y dos premiumIndex; cero gaps/duplicados en mark/index y cierre
   `COMPLETE` con hashes/tamaños verificados. Evidencia local ignorada por Git.
+- **Versión 180d COMPLETE y preservada:** history, mark e index tienen 259,200
+  barras por símbolo, funding observado 540 eventos por símbolo y el B34 15m
+  nuevo 17,280 barras por símbolo. El solapamiento 30d y las 1,152 filas OOS
+  por símbolo son byte-idénticos a la versión previa; ambos linajes siguen
+  válidos y verificables.
 - **B2.3b DIFERIDO/NO BLOQUEANTE PARA BAR-BASED:** aggTrades históricos
   oficiales permanecen diferidos; por ello B2.3 global **NO** está completado.
   B2.4 WebSocket sigue DIFERIDO y L2 DEFERRED.
 - **Sin credenciales, sin clave API, sin endpoints autenticados.**
 - El acto B2 solo habilitó datos públicos. Actos USER posteriores autorizaron
   el dataset 15m, motor mínimo, benchmarks y, separadamente, las corridas TRAIN
-  completas de C01 y C02. No queda otra corrida de estrategia autorizada;
+  completas de C01, C02 y C03. No queda otra corrida de estrategia autorizada;
   cualquier candidato nuevo, retuning, VALIDATION/TEST y ejecución siguen
   bloqueados.
 - Contrato: [`../specs/INTRADAY_B2_DATA_CONTRACT.md`](../specs/INTRADAY_B2_DATA_CONTRACT.md);
