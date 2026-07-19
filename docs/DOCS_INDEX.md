@@ -62,6 +62,11 @@
 | `../schemas/track_b_b2_public_feeds.schema.json` | schema cerrado del config B2.3a | contrato/config B2.3a | validar feeds públicos | overrides/credenciales | ninguno | ACTIVE_CANONICAL | 2026-07-18 |
 | `gates/b2/evidence/B2_PUBLIC_FEEDS_SOURCES_2026-07-18.md` | endpoints oficiales mark/index/funding/bookTicker/premiumIndex y deferral aggTrades | doc oficial Binance 2026-07-18 | verificar fuentes B2.3 | credenciales/privados | ninguno | ACTIVE_CANONICAL | 2026-07-18 |
 | `../tests/test_b2_public_feeds.py` | guard offline focal B2.3a de paginación, journal, calidad y COMPLETE | contrato/config/schema/fuentes | cambio B2.3a | red/dataset real | ninguno | ACTIVE_RULES | 2026-07-18 |
+| `specs/INTRADAY_B34_ANALYTIC_BACKTEST_CONTRACT.md` | contrato causal del dataset 15m, funding, splits y backtester mínimo B3/B4 | USER B3/B4 + B1/B2 | Track B B3/B4 bar-based | estrategia/evaluación OOS/ejecución | ninguno | ACTIVE_CANONICAL | 2026-07-18 |
+| `../configs/track_b/b34_backtester_v1.0.json` | fuentes, ventana, fee, slippage, split, ejecución y bloqueos B34 exactos | contrato B34 + actos USER | build/benchmark B34 | overrides económicos | ninguno | ACTIVE_CANONICAL | 2026-07-18 |
+| `../schemas/track_b_b34_backtester.schema.json` | schema cerrado fail-closed del config B34 | contrato/config B34 | validar config | parámetros alternos | ninguno | ACTIVE_CANONICAL | 2026-07-18 |
+| `gates/b34/evidence/B34_REAL_BUILD_2026-07-18.md` | evidencia de clausura real única build + benchmarks TRAIN | manifests B2/B34 + mandato USER | verificar B3/B4 mínimo | alpha/VALIDATION/TEST | ninguno | ACTIVE_CANONICAL | 2026-07-18 |
+| `../tests/test_b34_analytic_backtester.py` | guard offline B34 de integridad, causalidad, funding, splits, costos y gates | contrato/config/schema B34 | cambio B3/B4 | red/estrategia | ninguno | ACTIVE_RULES | 2026-07-18 |
 | `gates/g2/README.md` | proceso G2 | state machine | cualquier tarea G2 | freeze/autorización G3 | prereg README | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_READINESS.md` | preparación/límites | evidencia+ledger+D-23…30+actos G2/G3 | trabajo G3 | resultados/G4 | readiness brief | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_DECISION_PACKET.md` | alternativas y protocolo O-06…14 | usuario | auditar ratificación G2 | freeze | paquete anterior | ACTIVE_CANONICAL | 2026-07-14 |
@@ -154,7 +159,7 @@
 
 ## Rutas de lectura
 
-- **Continuidad operativa actual (Track B, principal):** `core/CURRENT_STATE.md` → `gates/b2/authorizations/B2_OPENING_2026-07-18.md` → `specs/INTRADAY_B1_SPEC.md` → `core/OPEN_DECISIONS.md` (B1-EXT resuelto/B2-DEF) → `roadmap/INTRADAY_AUTOMATION_ROADMAP.md`.
+- **Continuidad operativa actual (Track B, principal):** `core/CURRENT_STATE.md` → `specs/INTRADAY_B34_ANALYTIC_BACKTEST_CONTRACT.md` → `gates/b34/evidence/B34_REAL_BUILD_2026-07-18.md` → `roadmap/INTRADAY_AUTOMATION_ROADMAP.md`.
 - **Nuevo agente:** `../AGENTS.md` → `core/CURRENT_STATE.md` → documento de routing.
 - **Investigación estadística (Track A, histórico):** `core/OPEN_DECISIONS.md` → `theory/RESEARCH_METHODS.md` → `theory/EVIDENCE_MAP.md`.
 - **Implementación de datos futura (Track A, histórico):** `core/CURRENT_STATE.md` → `specs/DATA_CONTRACT.md` → `theory/DOMAIN_MODEL.md` → `specs/TEST_STRATEGY.md`.

@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0",
- "last_reviewed": "2026-07-17",
+ "last_reviewed": "2026-07-18",
  "documents": [
   {
    "path": "AGENTS.md",
@@ -1602,6 +1602,66 @@
    "last_reviewed": "2026-07-17",
    "gate": "TRACK_B",
    "validation_ids": ["DOC-TRACK-B-001"]
+  },
+  {
+   "path": "configs/track_b/b34_backtester_v1.0.json",
+   "title": "Track B B3/B4 minimum backtester configuration",
+   "canonical_for": "closed machine-readable B34 sources, 15m aggregation, fee, slippage, splits, execution and authorization guards",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER B3/B4 transition and ratification acts 2026-07-18",
+   "required_for_tasks": ["track-b", "b3", "b4", "backtester", "validation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-18",
+   "gate": "B3-B4",
+   "validation_ids": ["B34-CONFIG-001"]
+  },
+  {
+   "path": "schemas/track_b_b34_backtester.schema.json",
+   "title": "Track B B3/B4 minimum backtester schema",
+   "canonical_for": "fail-closed structural validation of the exact B34 configuration and unsafe overrides",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B34 config and USER ratification 2026-07-18",
+   "required_for_tasks": ["track-b", "b3", "b4", "validation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-18",
+   "gate": "B3-B4",
+   "validation_ids": ["B34-SCHEMA-001"]
+  },
+  {
+   "path": "docs/specs/INTRADAY_B34_ANALYTIC_BACKTEST_CONTRACT.md",
+   "title": "Track B B3/B4 analytic and backtest contract",
+   "canonical_for": "causal analytic dataset, funding alignment and minimum engineering backtester semantics for B34",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER B3/B4 transition and economic ratification 2026-07-18 plus B1/B2 contracts",
+   "required_for_tasks": ["track-b", "b3", "b4", "backtester", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-18",
+   "gate": "B3-B4",
+   "validation_ids": ["B34-CONTRACT-001"]
+  },
+  {
+   "path": "docs/gates/b34/evidence/B34_REAL_BUILD_2026-07-18.md",
+   "title": "Track B B34 real build evidence",
+   "canonical_for": "single authorized B34 real analytic build and TRAIN engineering benchmark closure evidence",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER mandate 2026-07-18 and verified local B2/B34 manifests",
+   "required_for_tasks": ["track-b", "b3", "b4", "gate-status", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-18",
+   "gate": "B3-B4",
+   "validation_ids": ["B34-EVIDENCE-001"]
+  },
+  {
+   "path": "tests/test_b34_analytic_backtester.py",
+   "title": "Track B B34 analytic backtester tests",
+   "canonical_for": "offline executable guards for B34 input integrity, aggregation, causality, funding, splits, costs and authorizations",
+   "status": "ACTIVE_RULES",
+   "authority": "B34 contract and USER ratification 2026-07-18",
+   "required_for_tasks": ["track-b", "b3", "b4", "validation", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-18",
+   "gate": "B3-B4",
+   "validation_ids": ["B34-TEST-001"]
   },
   {
    "path": "docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md",
