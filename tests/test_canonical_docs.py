@@ -131,6 +131,34 @@ class PythonAllowlistIntegrityTests(unittest.TestCase):
             self.assertTrue(validator.is_readonly_live_endpoint_allowed(path), path)
         self.assertFalse(validator.is_readonly_live_endpoint_allowed("configs/unrelated.json"))
 
+    def test_b34_files_are_exactly_allowlisted(self) -> None:
+        expected = {
+            "b34/__init__.py",
+            "b34/analytic.py",
+            "b34/backtester.py",
+            "b34/cli.py",
+            "tests/test_b34_analytic_backtester.py",
+        }
+        self.assertTrue(expected <= validator.EXPECTED_PYTHON_FILES,
+                        sorted(expected - validator.EXPECTED_PYTHON_FILES))
+        self.assertNotIn("b34/**", validator.EXPECTED_PYTHON_FILES)
+
+    def test_b34_canonical_artifacts_are_registered_once(self) -> None:
+        expected = {
+            "configs/track_b/b34_backtester_v1.0.json",
+            "schemas/track_b_b34_backtester.schema.json",
+            "docs/specs/INTRADAY_B34_ANALYTIC_BACKTEST_CONTRACT.md",
+            "docs/gates/b34/evidence/B34_REAL_BUILD_2026-07-18.md",
+            "tests/test_b34_analytic_backtester.py",
+        }
+        manifest = json.loads((ROOT / "docs" / "CANONICAL_DOCS.json").read_text(encoding="utf-8"))
+        paths = [item["path"] for item in manifest["documents"]]
+        index = (ROOT / "docs" / "DOCS_INDEX.md").read_text(encoding="utf-8")
+        for path in expected:
+            self.assertEqual(paths.count(path), 1, path)
+            routed = path.removeprefix("docs/") if path.startswith("docs/") else f"../{path}"
+            self.assertIn(f"`{routed}`", index)
+
 
 class CanonicalManifestTests(unittest.TestCase):
     def setUp(self) -> None:
