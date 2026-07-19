@@ -569,6 +569,54 @@
    "validation_ids": ["B2-HISTORY-TEST-001"]
   },
   {
+   "path": "configs/track_b/b2_public_feeds_v1.0.json",
+   "title": "Track B B2.3a fixed public REST feeds config",
+   "canonical_for": "machine-readable B2.3a mark/index/funding and snapshot acquisition contract",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "INTRADAY_B2_DATA_CONTRACT.md and USER B2.3a mandate 2026-07-18",
+   "required_for_tasks": ["track-b", "b2", "public-feeds", "data-acquisition", "validation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-18",
+   "gate": "B2",
+   "validation_ids": ["B2-PUBLIC-FEEDS-CONFIG-001"]
+  },
+  {
+   "path": "schemas/track_b_b2_public_feeds.schema.json",
+   "title": "Track B B2.3a public REST feeds config JSON schema",
+   "canonical_for": "closed fail-closed schema for the fixed five-feed B2.3a dataset contract",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "INTRADAY_B2_DATA_CONTRACT.md and b2_public_feeds_v1.0.json",
+   "required_for_tasks": ["track-b", "b2", "public-feeds", "validation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-18",
+   "gate": "B2",
+   "validation_ids": ["B2-PUBLIC-FEEDS-SCHEMA-001"]
+  },
+  {
+   "path": "docs/gates/b2/evidence/B2_PUBLIC_FEEDS_SOURCES_2026-07-18.md",
+   "title": "Track B B2.3 verified public feed sources",
+   "canonical_for": "official Binance USDS-M mark/index/funding/bookTicker/premiumIndex sources and B2.3b aggTrades deferral",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "official Binance USDS-M documentation consulted 2026-07-18",
+   "required_for_tasks": ["track-b", "b2", "public-feeds", "evidence"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-18",
+   "gate": "B2",
+   "validation_ids": ["B2-PUBLIC-FEEDS-SOURCES-001"]
+  },
+  {
+   "path": "tests/test_b2_public_feeds.py",
+   "title": "Track B B2.3a focal offline public feeds guard",
+   "canonical_for": "focal offline validation of B2.3a pagination, raw integrity, recovery, quality and COMPLETE closure",
+   "status": "ACTIVE_RULES",
+   "authority": "INTRADAY_B2_DATA_CONTRACT.md public feeds config schema and official sources",
+   "required_for_tasks": ["track-b", "b2", "public-feeds", "validation", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-18",
+   "gate": "B2",
+   "validation_ids": ["B2-PUBLIC-FEEDS-TEST-001"]
+  },
+  {
    "path": "docs/gates/g2/README.md",
    "title": "G2 process",
    "canonical_for": "G2 artifacts and transition separation",

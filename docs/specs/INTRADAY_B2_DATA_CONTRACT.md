@@ -1,18 +1,21 @@
 # Contrato de datos intradía B2 (Track B)
 
 **Estado:** ACTIVE_CANONICAL
-**Canónico para:** contrato de adquisición pública B2.1 REST y dataset histórico B2.2 de Binance USDⓈ-M
+**Canónico para:** adquisición pública B2.1 REST, histórico B2.2 y cinco feeds REST B2.3a de Binance USDⓈ-M
 **Autoridad:** apertura B2 USER 2026-07-18; `INTRADAY_B1_SPEC.md`; fuentes oficiales verificadas
 **Última revisión:** 2026-07-18
 **Sustituye:** ninguno
 **No contiene:** señales, indicadores, retornos, labels, P&L, credenciales ni datos normalizados
 
-Espejos legibles por máquina: [`../../configs/track_b/b2_data_v1.0.json`](../../configs/track_b/b2_data_v1.0.json)
-y [`../../configs/track_b/b2_history_v1.0.json`](../../configs/track_b/b2_history_v1.0.json),
-validados por [`../../schemas/track_b_b2_data.schema.json`](../../schemas/track_b_b2_data.schema.json)
-y [`../../schemas/track_b_b2_history.schema.json`](../../schemas/track_b_b2_history.schema.json).
+Espejos legibles por máquina: [`../../configs/track_b/b2_data_v1.0.json`](../../configs/track_b/b2_data_v1.0.json),
+[`../../configs/track_b/b2_history_v1.0.json`](../../configs/track_b/b2_history_v1.0.json)
+y [`../../configs/track_b/b2_public_feeds_v1.0.json`](../../configs/track_b/b2_public_feeds_v1.0.json),
+validados por [`../../schemas/track_b_b2_data.schema.json`](../../schemas/track_b_b2_data.schema.json),
+[`../../schemas/track_b_b2_history.schema.json`](../../schemas/track_b_b2_history.schema.json)
+y [`../../schemas/track_b_b2_public_feeds.schema.json`](../../schemas/track_b_b2_public_feeds.schema.json).
 Fuentes oficiales verificadas: [`../gates/b2/evidence/B2_PUBLIC_REST_SOURCES_2026-07-18.md`](../gates/b2/evidence/B2_PUBLIC_REST_SOURCES_2026-07-18.md)
-y [`../gates/b2/evidence/B2_HISTORY_SOURCES_2026-07-18.md`](../gates/b2/evidence/B2_HISTORY_SOURCES_2026-07-18.md).
+y [`../gates/b2/evidence/B2_HISTORY_SOURCES_2026-07-18.md`](../gates/b2/evidence/B2_HISTORY_SOURCES_2026-07-18.md),
+más [`../gates/b2/evidence/B2_PUBLIC_FEEDS_SOURCES_2026-07-18.md`](../gates/b2/evidence/B2_PUBLIC_FEEDS_SOURCES_2026-07-18.md).
 Política de almacenamiento local: [`../core/LOCAL_DATA_AND_ARTIFACT_POLICY.md`](../core/LOCAL_DATA_AND_ARTIFACT_POLICY.md).
 
 ## Alcance y no-alcance
@@ -32,6 +35,13 @@ Política de almacenamiento local: [`../core/LOCAL_DATA_AND_ARTIFACT_POLICY.md`]
   2026-07-18T00:00:00Z)`: 30 días UTC, **43,200** barras 1m por símbolo y
   **86,400** total. Fechas, símbolos, intervalo, conteos y `page_limit=1000`
   viven solo en el config histórico versionado; la CLI no admite overrides.
+- **DECISIÓN B2.3a.** La misma ventana fija y retícula 1m gobiernan mark-price
+  e index-price klines: 43,200 registros por símbolo/pair en cada feed. Funding
+  usa esa ventana con conteo y cadencia observados, sin imponer 8h. BookTicker
+  L1 y premiumIndex son una observación REST puntual por símbolo.
+- **FUERA DE ALCANCE B2.3a.** aggTrades queda `DEFERRED_B2_3B`; archivos ZIP,
+  WebSocket, señales, features, retornos, labels y backtests no forman parte del
+  dataset COMPLETE B2.3a.
 
 ## Tiempo y semántica de barras
 
@@ -96,6 +106,21 @@ Política de almacenamiento local: [`../core/LOCAL_DATA_AND_ARTIFACT_POLICY.md`]
   filesystem, manifest, progress, report y archivos estructurales. Rechaza
   listas vacías/parciales, paths duplicados, faltantes, extras y cualquier
   `pending_page.json`; no confía solo en estados o conteos declarados.
+- **DECISIÓN B2.3a.** `public_feeds/<dataset_id>/` reutiliza esas mismas
+  primitivas: raw bytes inmutables, SHA-256, `progress.json` mutable que nunca
+  declara COMPLETE, journal `pending_page.json`, recuperación raw→progress,
+  rechazo de raw huérfana e igualdad exacta entre filesystem, progress,
+  `quality_report.json` y `dataset_manifest.json`.
+- **DECISIÓN B2.3a.** Mark/index delegan continuidad exclusivamente a
+  `b2data/history.py`. Funding exige `fundingTime` entero, único y ascendente y
+  `fundingRate` decimal finito; conserva y reporta intervalos observados sin
+  convertir variabilidad de cadencia en error. Los snapshots exigen precios
+  finitos, L1 no cruzado y timestamps enteros.
+- **DECISIÓN B2.3a.** El manifest COMPLETE existe solo con cuatro series
+  mark/index de 43,200 filas, funding no vacío y válido para ambos símbolos,
+  dos bookTicker y dos premiumIndex, cero gaps/duplicados mark/index y todos los
+  hashes/tamaños verificados. Un COMPLETE válido termina sin crear cliente ni
+  usar red; uno inválido falla antes de red.
 
 ## Manejo fail-closed
 
@@ -119,6 +144,10 @@ Política de almacenamiento local: [`../core/LOCAL_DATA_AND_ARTIFACT_POLICY.md`]
 - **PROHIBICIÓN B2.2.** No hay fuente alterna, backfill favorable, gap filling
   ni overwrite. Un dataset COMPLETE válido termina idempotentemente tras la
   verificación local integral, sin red adicional.
+- **PROHIBICIÓN B2.3a.** Sin recorte, ordenamiento, deduplicación silenciosa,
+  overwrite, fuente alterna, credenciales, endpoint autenticado ni ampliación
+  de autorización. Un funding vacío inicial, sin progreso o fuera de ventana
+  bloquea; aggTrades no se simula ni se declara adquirido.
 
 ## Estado de feeds B2
 
@@ -127,11 +156,11 @@ Política de almacenamiento local: [`../core/LOCAL_DATA_AND_ARTIFACT_POLICY.md`]
 | server time (`/fapi/v1/time`) | **IMPLEMENTED_B2_1** |
 | exchange info (`/fapi/v1/exchangeInfo`) | **IMPLEMENTED_B2_1** |
 | klines 1m (`/fapi/v1/klines`) | **IMPLEMENTED_B2_1** |
-| aggTrades | **PENDING** |
-| best bid/ask L1 | **PENDING** |
-| mark price | **PENDING** |
-| index price | **PENDING** |
-| funding | **PENDING** |
+| aggTrades | **DEFERRED_B2_3B / ACTUAL-PENDIENTE** |
+| best bid/ask L1 | **IMPLEMENTED_B2_3A_SNAPSHOT / DATASET VERIFICADO** |
+| mark price | **IMPLEMENTED_B2_3A / DATASET VERIFICADO** |
+| index price | **IMPLEMENTED_B2_3A / DATASET VERIFICADO** |
+| funding | **IMPLEMENTED_B2_3A / DATASET VERIFICADO** |
 | WebSocket receipt stream | **PENDING** |
 | L2 order book | **DEFERRED** bajo los triggers de `INTRADAY_B1_SPEC.md` |
 
@@ -141,7 +170,12 @@ Política de almacenamiento local: [`../core/LOCAL_DATA_AND_ARTIFACT_POLICY.md`]
 - **B2.2** historical bars and continuity — **IMPLEMENTADO Y DATASET LOCAL
   VERIFICADO** por la corrida única: 43,200 barras BTCUSDT, 43,200 ETHUSDT,
   86,400 total, 44 páginas por símbolo, cero gaps y cero duplicados.
-- **B2.3** trades / L1 / mark / index / funding — **PENDING**.
+- **B2.3a** mark/index/funding + snapshots L1/premiumIndex — **COMPLETADO Y
+  DATASET LOCAL VERIFICADO** por una corrida real única: cuatro series de
+  43,200, funding válido no vacío en ambos símbolos, cuatro snapshots y cero
+  gaps/duplicados mark/index.
+- **B2.3b** aggTrades históricos oficiales — **ACTUAL/PENDIENTE**. Por ello
+  **B2.3 global todavía no está completado**.
 - **B2.4** live public streams and quality closure — **PENDING**.
 
 Backtests, señales, selección de estrategias, testnet, shadow, live y dinero

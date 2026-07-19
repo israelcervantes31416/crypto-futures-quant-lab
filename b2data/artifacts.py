@@ -27,6 +27,27 @@ _SAFE_SEGMENT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 MANIFEST_NAME = "manifest.json"
 MANIFEST_SCHEMA = "track_b.b2_public_rest_manifest.v1"
 
+PUBLIC_FEEDS_PROGRESS_NAME = "progress.json"
+PUBLIC_FEEDS_REPORT_NAME = "quality_report.json"
+PUBLIC_FEEDS_MANIFEST_NAME = "dataset_manifest.json"
+PUBLIC_FEEDS_PENDING_NAME = "pending_page.json"
+PUBLIC_FEEDS_PROGRESS_SCHEMA = "track_b.b2_public_feeds_progress.v1"
+PUBLIC_FEEDS_REPORT_SCHEMA = "track_b.b2_public_feeds_quality.v1"
+PUBLIC_FEEDS_MANIFEST_SCHEMA = "track_b.b2_public_feeds_manifest.v1"
+PUBLIC_FEEDS_PENDING_SCHEMA = "track_b.b2_public_feeds_pending.v1"
+
+_PUBLIC_FEEDS_SERIES = (
+    "mark_price_klines", "index_price_klines", "funding_rate",
+)
+_PUBLIC_FEEDS_SNAPSHOTS = ("book_ticker", "premium_index")
+_PUBLIC_FEEDS_METADATA_KEYS = {
+    "kind", "feed", "symbol", "sequence", "relative_path", "sha256",
+    "byte_size", "record_count", "first_timestamp", "last_timestamp",
+    "endpoint", "method", "path", "params", "http_status",
+    "receipt_time_ms", "server_time_ms", "rate_weight_headers",
+}
+_PUBLIC_FEEDS_MANIFEST_ARTIFACT_KEYS = {"relative_path", "byte_size", "sha256"}
+
 
 class ArtifactError(RuntimeError):
     """Error de almacenamiento o de integridad de artefactos."""
@@ -326,6 +347,22 @@ def history_dataset_id(config: dict) -> str:
         "config_contract": "track_b_b2_history",
     }
     return "b2_history_" + sha256_bytes(canonical_json_bytes(identity))[:20]
+
+
+def public_feeds_dataset_id(config: dict) -> str:
+    """ID B2.3a determinista, independiente de reloj, usuario y ruta local."""
+    identity = {
+        "venue": config["venue"],
+        "symbols": config["symbols"],
+        "interval": config["interval"],
+        "klines_start_utc": config["klines_start_utc"],
+        "klines_end_utc_exclusive": config["klines_end_utc_exclusive"],
+        "funding_start_utc": config["funding_start_utc"],
+        "funding_end_utc_exclusive": config["funding_end_utc_exclusive"],
+        "schema_version": config["schema_version"],
+        "config_contract": "track_b_b2_public_feeds",
+    }
+    return "b2_public_feeds_" + sha256_bytes(canonical_json_bytes(identity))[:20]
 
 
 def _safe_relative_path(root: Path, relative: str) -> Path:
@@ -903,4 +940,394 @@ class HistoryDatasetStore:
         manifest_header = {key: value for key, value in manifest.items() if key != "artifacts"}
         if manifest_header != expected_header:
             raise ArtifactError("dataset manifest summary disagrees with verified progress/report/raw")
+        return manifest
+
+
+class PublicFeedsDatasetStore:
+    """Store transaccional B2.3a construido sobre las primitivas B2.2.
+
+    El store gobierna publicación raw→progress, recuperación y cierre exacto.
+    La semántica de cada payload se valida en ``public_feeds.py``.
+    """
+
+    def __init__(self, output_root: Path, config: dict):
+        self.output_root = Path(output_root).resolve()
+        self.config = config
+        self.dataset_id = public_feeds_dataset_id(config)
+        self.dataset_dir = self.output_root / "public_feeds" / self.dataset_id
+        self.progress_path = self.dataset_dir / PUBLIC_FEEDS_PROGRESS_NAME
+        self.report_path = self.dataset_dir / PUBLIC_FEEDS_REPORT_NAME
+        self.manifest_path = self.dataset_dir / PUBLIC_FEEDS_MANIFEST_NAME
+        self.pending_path = self.dataset_dir / PUBLIC_FEEDS_PENDING_NAME
+        self.config_sha256 = sha256_bytes(canonical_json_bytes(config))
+
+    def _initial_progress(self) -> dict:
+        symbols = self.config["symbols"]
+        return {
+            "schema": PUBLIC_FEEDS_PROGRESS_SCHEMA,
+            "schema_version": self.config["schema_version"],
+            "dataset_id": self.dataset_id,
+            "config_sha256": self.config_sha256,
+            "state": "IN_PROGRESS",
+            "controls": {},
+            "series": {
+                feed: {symbol: {"pages": []} for symbol in symbols}
+                for feed in _PUBLIC_FEEDS_SERIES
+            },
+            "snapshots": {
+                feed: {symbol: None for symbol in symbols}
+                for feed in _PUBLIC_FEEDS_SNAPSHOTS
+            },
+        }
+
+    def load_progress(self) -> dict:
+        if not self.progress_path.exists():
+            return self._initial_progress()
+        progress = _load_json_object(self.progress_path, PUBLIC_FEEDS_PROGRESS_NAME)
+        expected = self._initial_progress()
+        if set(progress) != set(expected):
+            raise ArtifactError("public feeds progress keys incompatible")
+        for key in ("schema", "schema_version", "dataset_id", "config_sha256", "state"):
+            if progress.get(key) != expected[key]:
+                raise ArtifactError(f"public feeds progress metadata incompatible: {key}")
+        if set(progress.get("controls", {})) - {"server_time", "exchange_info"}:
+            raise ArtifactError("public feeds progress controls are incompatible")
+        if set(progress.get("series", {})) != set(_PUBLIC_FEEDS_SERIES):
+            raise ArtifactError("public feeds progress series are incompatible")
+        if set(progress.get("snapshots", {})) != set(_PUBLIC_FEEDS_SNAPSHOTS):
+            raise ArtifactError("public feeds progress snapshots are incompatible")
+        symbols = set(self.config["symbols"])
+        for feed in _PUBLIC_FEEDS_SERIES:
+            entries = progress["series"][feed]
+            if not isinstance(entries, dict) or set(entries) != symbols:
+                raise ArtifactError(f"public feeds progress symbols incompatible for {feed}")
+            for symbol, entry in entries.items():
+                if not isinstance(entry, dict) or set(entry) != {"pages"}:
+                    raise ArtifactError(f"public feeds progress entry incompatible for {feed}/{symbol}")
+                if not isinstance(entry["pages"], list):
+                    raise ArtifactError(f"public feeds pages must be a list for {feed}/{symbol}")
+        for feed in _PUBLIC_FEEDS_SNAPSHOTS:
+            entries = progress["snapshots"][feed]
+            if not isinstance(entries, dict) or set(entries) != symbols:
+                raise ArtifactError(f"public feeds snapshot symbols incompatible for {feed}")
+            if any(value is not None and not isinstance(value, dict)
+                   for value in entries.values()):
+                raise ArtifactError(f"public feeds snapshot metadata invalid for {feed}")
+        return progress
+
+    def write_progress(self, progress: dict) -> None:
+        self.dataset_dir.mkdir(parents=True, exist_ok=True)
+        if progress.get("state") == "COMPLETE":
+            raise ArtifactError("public feeds progress.json cannot declare COMPLETE")
+        atomic_replace_json(self.progress_path, progress)
+
+    def _expected_relative(self, kind: str, feed: str, symbol: str | None,
+                           sequence: int) -> str:
+        if kind == "control":
+            expected = {
+                "server_time": "server_time.raw.json",
+                "exchange_info": "exchange_info.raw.json",
+            }
+            if feed not in expected or symbol is not None or sequence != 1:
+                raise ArtifactError("public feeds control identity incompatible")
+            return expected[feed]
+        if kind == "page":
+            if feed not in _PUBLIC_FEEDS_SERIES or symbol not in self.config["symbols"]:
+                raise ArtifactError("public feeds page identity incompatible")
+            return f"{feed}/{symbol}/{sequence:05d}.raw.json"
+        if kind == "snapshot":
+            if feed not in _PUBLIC_FEEDS_SNAPSHOTS or symbol not in self.config["symbols"]:
+                raise ArtifactError("public feeds snapshot identity incompatible")
+            if sequence != 1:
+                raise ArtifactError("public feeds snapshot sequence incompatible")
+            return f"snapshots/{feed}/{symbol}.raw.json"
+        raise ArtifactError(f"unsupported public feeds artifact kind: {kind!r}")
+
+    def _validate_metadata(self, metadata: dict) -> Path:
+        if not isinstance(metadata, dict) or set(metadata) != _PUBLIC_FEEDS_METADATA_KEYS:
+            raise ArtifactError("public feeds artifact metadata keys incompatible")
+        kind = metadata.get("kind")
+        feed = metadata.get("feed")
+        symbol = metadata.get("symbol")
+        sequence = metadata.get("sequence")
+        if not _is_int(sequence, minimum=1):
+            raise ArtifactError("public feeds artifact sequence invalid")
+        expected_relative = self._expected_relative(kind, feed, symbol, sequence)
+        if metadata.get("relative_path") != expected_relative:
+            raise ArtifactError("public feeds artifact path metadata incompatible")
+        digest = metadata.get("sha256")
+        if not isinstance(digest, str) or not _SHA256_LOWER.fullmatch(digest):
+            raise ArtifactError("public feeds artifact SHA-256 metadata invalid")
+        if (not _is_int(metadata.get("byte_size"), minimum=1)
+                or not _is_int(metadata.get("record_count"), minimum=0)
+                or metadata.get("method") != "GET"
+                or not isinstance(metadata.get("endpoint"), str)
+                or not isinstance(metadata.get("path"), str)
+                or not isinstance(metadata.get("params"), dict)
+                or not _is_int(metadata.get("http_status"), minimum=200)
+                or metadata["http_status"] >= 300
+                or not _is_int(metadata.get("receipt_time_ms"), minimum=1)
+                or not _is_int(metadata.get("server_time_ms"), minimum=1)):
+            raise ArtifactError("public feeds provenance metadata invalid")
+        first = metadata.get("first_timestamp")
+        last = metadata.get("last_timestamp")
+        if ((first is None) != (last is None)
+                or (first is not None and not _is_int(first, minimum=0))
+                or (last is not None and not _is_int(last, minimum=0))
+                or (first is not None and first > last)):
+            raise ArtifactError("public feeds artifact timestamps invalid")
+        headers = metadata.get("rate_weight_headers")
+        if not isinstance(headers, dict) or _allowed_weight_headers(headers) != headers:
+            raise ArtifactError("public feeds response headers invalid")
+        return _safe_relative_path(self.dataset_dir, expected_relative)
+
+    def _registered(self, progress: dict, metadata: dict) -> dict | None:
+        kind = metadata["kind"]
+        feed = metadata["feed"]
+        symbol = metadata["symbol"]
+        sequence = metadata["sequence"]
+        if kind == "control":
+            return progress["controls"].get(feed)
+        if kind == "snapshot":
+            return progress["snapshots"][feed][symbol]
+        pages = progress["series"][feed][symbol]["pages"]
+        return pages[sequence - 1] if sequence <= len(pages) else None
+
+    def _register(self, progress: dict, metadata: dict) -> None:
+        kind = metadata["kind"]
+        feed = metadata["feed"]
+        symbol = metadata["symbol"]
+        sequence = metadata["sequence"]
+        existing = self._registered(progress, metadata)
+        if existing is not None:
+            if existing != metadata:
+                raise ArtifactError("public feeds pending artifact disagrees with progress.json")
+            return
+        if kind == "control":
+            progress["controls"][feed] = metadata
+        elif kind == "snapshot":
+            progress["snapshots"][feed][symbol] = metadata
+        else:
+            pages = progress["series"][feed][symbol]["pages"]
+            if sequence != len(pages) + 1:
+                raise ArtifactError("public feeds page is out of canonical sequence")
+            pages.append(metadata)
+
+    def record_artifact(self, progress: dict, *, kind: str, feed: str,
+                        symbol: str | None, sequence: int, body: bytes,
+                        record_count: int, first_timestamp: int | None,
+                        last_timestamp: int | None, endpoint: str, path: str,
+                        params: dict, http_status: int, receipt_time_ms: int,
+                        server_time_ms: int, rate_weight_headers: dict) -> dict:
+        relative = self._expected_relative(kind, feed, symbol, sequence)
+        metadata = {
+            "kind": kind,
+            "feed": feed,
+            "symbol": symbol,
+            "sequence": sequence,
+            "relative_path": relative,
+            "sha256": sha256_bytes(body),
+            "byte_size": len(body),
+            "record_count": record_count,
+            "first_timestamp": first_timestamp,
+            "last_timestamp": last_timestamp,
+            "endpoint": endpoint,
+            "method": "GET",
+            "path": path,
+            "params": dict(params),
+            "http_status": int(http_status),
+            "receipt_time_ms": int(receipt_time_ms),
+            "server_time_ms": int(server_time_ms),
+            "rate_weight_headers": _allowed_weight_headers(rate_weight_headers),
+        }
+        target = self._validate_metadata(metadata)
+        if self.pending_path.exists():
+            raise RunConflictError("public feeds pending_page.json already exists")
+        if target.exists() or self._registered(progress, metadata) is not None:
+            raise RunConflictError(f"public feeds artifact already exists: {relative}")
+        pending = {
+            "schema": PUBLIC_FEEDS_PENDING_SCHEMA,
+            "dataset_id": self.dataset_id,
+            "artifact": metadata,
+        }
+        atomic_create_bytes(self.pending_path, canonical_json_bytes(pending))
+        self._after_artifact_phase("after_pending")
+        atomic_create_bytes(target, body)
+        self._after_artifact_phase("after_raw")
+        self._verify_raw(metadata)
+        self._register(progress, metadata)
+        self.write_progress(progress)
+        self._after_artifact_phase("after_progress")
+        self._remove_pending()
+        return metadata
+
+    def _after_artifact_phase(self, _phase: str) -> None:
+        """No-op hook for deterministic offline fault injection."""
+
+    def _remove_pending(self) -> None:
+        if not self.pending_path.is_file():
+            raise ArtifactError("public feeds pending_page.json disappeared")
+        self.pending_path.unlink()
+
+    def _verify_raw(self, metadata: dict) -> bytes:
+        target = self._validate_metadata(metadata)
+        if not target.is_file() or sha256_file(target) != metadata["sha256"]:
+            raise ArtifactError(f"public feeds raw hash mismatch: {metadata['relative_path']}")
+        body = target.read_bytes()
+        if len(body) != metadata["byte_size"]:
+            raise ArtifactError(f"public feeds raw size mismatch: {metadata['relative_path']}")
+        return body
+
+    def recover_pending(self, progress: dict) -> str | None:
+        if not self.pending_path.exists():
+            return None
+        pending = _load_json_object(self.pending_path, PUBLIC_FEEDS_PENDING_NAME)
+        if set(pending) != {"schema", "dataset_id", "artifact"}:
+            raise ArtifactError("public feeds pending_page.json keys incompatible")
+        if (pending.get("schema") != PUBLIC_FEEDS_PENDING_SCHEMA
+                or pending.get("dataset_id") != self.dataset_id
+                or not isinstance(pending.get("artifact"), dict)):
+            raise ArtifactError("public feeds pending_page.json metadata incompatible")
+        metadata = pending["artifact"]
+        target = self._validate_metadata(metadata)
+        existing = self._registered(progress, metadata)
+        if existing is not None:
+            if existing != metadata:
+                raise ArtifactError("public feeds pending artifact disagrees with progress.json")
+            self._verify_raw(metadata)
+            self._remove_pending()
+            return "already_registered"
+        if not target.exists():
+            self._remove_pending()
+            return "retry_required"
+        self._verify_raw(metadata)
+        self._register(progress, metadata)
+        self.write_progress(progress)
+        self._remove_pending()
+        return "raw_registered"
+
+    def registered_metadata(self, progress: dict) -> list[dict]:
+        items = list(progress["controls"].values())
+        for feed in _PUBLIC_FEEDS_SERIES:
+            for symbol in self.config["symbols"]:
+                items.extend(progress["series"][feed][symbol]["pages"])
+        for feed in _PUBLIC_FEEDS_SNAPSHOTS:
+            for symbol in self.config["symbols"]:
+                item = progress["snapshots"][feed][symbol]
+                if item is not None:
+                    items.append(item)
+        paths = [item.get("relative_path") for item in items if isinstance(item, dict)]
+        if len(paths) != len(set(paths)):
+            raise ArtifactError("duplicate public feeds raw path in progress.json")
+        return items
+
+    def verified_raw(self, progress: dict) -> dict[str, bytes]:
+        result = {}
+        for metadata in self.registered_metadata(progress):
+            body = self._verify_raw(metadata)
+            result[metadata["relative_path"]] = body
+        return result
+
+    def assert_exact_registered_raw(self, progress: dict) -> None:
+        registered = {item["relative_path"] for item in self.registered_metadata(progress)}
+        actual = {
+            path.relative_to(self.dataset_dir).as_posix()
+            for path in self.dataset_dir.rglob("*.raw.json")
+            if path.is_file()
+        } if self.dataset_dir.exists() else set()
+        if actual != registered:
+            raise ArtifactError(
+                "public feeds raw artifact set mismatch: "
+                f"missing={sorted(registered - actual)}, unregistered={sorted(actual - registered)}")
+
+    def write_quality_report(self, report: dict) -> None:
+        self.dataset_dir.mkdir(parents=True, exist_ok=True)
+        atomic_replace_json(self.report_path, report)
+
+    def _expected_complete_artifacts(self, progress: dict) -> set[str]:
+        return ({PUBLIC_FEEDS_PROGRESS_NAME, PUBLIC_FEEDS_REPORT_NAME}
+                | {item["relative_path"] for item in self.registered_metadata(progress)})
+
+    def _actual_non_manifest_files(self) -> set[str]:
+        return {
+            path.relative_to(self.dataset_dir).as_posix()
+            for path in self.dataset_dir.rglob("*")
+            if path.is_file() and path != self.manifest_path
+        }
+
+    def write_complete_manifest(self, header: dict, progress: dict) -> dict:
+        if self.manifest_path.exists():
+            raise RunConflictError("public feeds dataset_manifest.json already exists")
+        if self.pending_path.exists():
+            raise ArtifactError("cannot publish COMPLETE with pending_page.json")
+        expected = self._expected_complete_artifacts(progress)
+        actual = self._actual_non_manifest_files()
+        if actual != expected:
+            raise ArtifactError(
+                "cannot publish public feeds COMPLETE with artifact set mismatch: "
+                f"missing={sorted(expected - actual)}, extra={sorted(actual - expected)}")
+        listed = []
+        for relative in sorted(expected):
+            target = _safe_relative_path(self.dataset_dir, relative)
+            listed.append({
+                "relative_path": relative,
+                "byte_size": target.stat().st_size,
+                "sha256": sha256_file(target),
+            })
+        document = dict(header)
+        document.update({
+            "schema": PUBLIC_FEEDS_MANIFEST_SCHEMA,
+            "state": "COMPLETE",
+            "dataset_id": self.dataset_id,
+            "artifacts": listed,
+        })
+        atomic_create_bytes(self.manifest_path, canonical_json_bytes(document))
+        return document
+
+    def verified_complete_manifest(self, progress: dict, expected_report: dict,
+                                   expected_header: dict) -> dict | None:
+        if not self.manifest_path.exists():
+            return None
+        if self.pending_path.exists():
+            raise ArtifactError("public feeds COMPLETE contains pending_page.json")
+        manifest = _load_json_object(self.manifest_path, PUBLIC_FEEDS_MANIFEST_NAME)
+        if (manifest.get("schema") != PUBLIC_FEEDS_MANIFEST_SCHEMA
+                or manifest.get("state") != "COMPLETE"
+                or manifest.get("dataset_id") != self.dataset_id):
+            raise ArtifactError("public feeds dataset manifest metadata incompatible")
+        listed = manifest.get("artifacts")
+        if not isinstance(listed, list) or not listed:
+            raise ArtifactError("public feeds manifest artifacts must be non-empty")
+        paths = []
+        for item in listed:
+            if not isinstance(item, dict) or set(item) != _PUBLIC_FEEDS_MANIFEST_ARTIFACT_KEYS:
+                raise ArtifactError("invalid public feeds manifest artifact entry")
+            relative = item.get("relative_path")
+            digest = item.get("sha256")
+            size = item.get("byte_size")
+            if (not isinstance(relative, str) or not relative
+                    or relative == PUBLIC_FEEDS_MANIFEST_NAME
+                    or not _is_int(size, minimum=0)
+                    or not isinstance(digest, str)
+                    or not _SHA256_LOWER.fullmatch(digest)):
+                raise ArtifactError("invalid public feeds manifest artifact types")
+            target = _safe_relative_path(self.dataset_dir, relative)
+            if (not target.is_file() or target.stat().st_size != size
+                    or sha256_file(target) != digest):
+                raise ArtifactError(f"public feeds manifest hash mismatch: {relative}")
+            paths.append(relative)
+        if len(paths) != len(set(paths)):
+            raise ArtifactError("duplicate path in public feeds dataset manifest")
+        self.assert_exact_registered_raw(progress)
+        expected_artifacts = self._expected_complete_artifacts(progress)
+        actual = self._actual_non_manifest_files()
+        if set(paths) != expected_artifacts or actual != expected_artifacts:
+            raise ArtifactError("public feeds filesystem/manifest/progress artifact sets differ")
+        report = _load_json_object(self.report_path, PUBLIC_FEEDS_REPORT_NAME)
+        if report != expected_report or report.get("state") != "COMPLETE":
+            raise ArtifactError("quality_report.json disagrees with verified public feeds raw")
+        header = {key: value for key, value in manifest.items()
+                  if key not in {"schema", "state", "dataset_id", "artifacts"}}
+        if header != expected_header:
+            raise ArtifactError("public feeds manifest summary disagrees with verified raw/report")
         return manifest
