@@ -1,4 +1,4 @@
-"""Closed CLI for the separately authorized B5 C01/C02 TRAIN runs."""
+"""Closed CLI for separately authorized B5 C01/C02/C03 TRAIN runs."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from pathlib import Path
 
 from b34 import analytic
 
-from . import c01_breakout, c02_basis_mean_reversion
+from . import c01_breakout, c02_basis_mean_reversion, c03_prev_utc_breakout
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -19,6 +19,8 @@ def build_parser() -> argparse.ArgumentParser:
     run_c01.add_argument("--output-root", required=True)
     run_c02 = subparsers.add_parser("run-c02")
     run_c02.add_argument("--output-root", required=True)
+    run_c03 = subparsers.add_parser("run-c03")
+    run_c03.add_argument("--output-root", required=True)
     return parser
 
 
@@ -28,12 +30,16 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "run-c01":
             module = c01_breakout
             result = module.run_c01(output_root=Path(args.output_root))
-        else:
+        elif args.command == "run-c02":
             module = c02_basis_mean_reversion
             result = module.run_c02(output_root=Path(args.output_root))
+        else:
+            module = c03_prev_utc_breakout
+            result = module.run_c03(output_root=Path(args.output_root))
     except (c01_breakout.B5Error, c02_basis_mean_reversion.B5Error,
+            c03_prev_utc_breakout.B5Error,
             analytic.B34Error, OSError, ValueError) as exc:
-        label = "C01" if args.command == "run-c01" else "C02"
+        label = args.command.removeprefix("run-").upper()
         print(f"B5 {label} FAIL: {exc}", file=sys.stderr)
         return 2
     payload = {

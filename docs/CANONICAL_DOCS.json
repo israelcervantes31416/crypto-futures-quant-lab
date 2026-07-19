@@ -1784,6 +1784,66 @@
    "validation_ids": ["B5-C02-TEST-001"]
   },
   {
+   "path": "configs/track_b/b5_c03_v1.0.json",
+   "title": "Track B B5 C03 frozen candidate configuration",
+   "canonical_for": "closed machine-readable identity, previous UTC day close-range breakout rules, costs, TRAIN screen and authorization guards for B5-C03",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER B5-C03 freeze act 2026-07-19",
+   "required_for_tasks": ["track-b", "b5", "candidate", "validation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-19",
+   "gate": "B5",
+   "validation_ids": ["B5-C03-CONFIG-001"]
+  },
+  {
+   "path": "schemas/track_b_b5_c03.schema.json",
+   "title": "Track B B5 C03 frozen candidate schema",
+   "canonical_for": "fail-closed structural validation of every frozen B5-C03 day-level, signal, timing, cost, screen and authorization rule",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B5-C03 config and USER freeze act 2026-07-19",
+   "required_for_tasks": ["track-b", "b5", "candidate", "validation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-19",
+   "gate": "B5",
+   "validation_ids": ["B5-C03-SCHEMA-001"]
+  },
+  {
+   "path": "docs/specs/INTRADAY_B5_C03_CONTRACT.md",
+   "title": "Track B B5 C03 frozen candidate contract",
+   "canonical_for": "previous complete UTC day close-range levels, causal breakout, one-entry activity, costs, TRAIN screen and exact-once artifact semantics for B5-C03",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER B5-C03 freeze act 2026-07-19 plus B34 contract",
+   "required_for_tasks": ["track-b", "b5", "candidate", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-19",
+   "gate": "B5",
+   "validation_ids": ["B5-C03-CONTRACT-001"]
+  },
+  {
+   "path": "docs/gates/b5/evidence/B5_C03_TRAIN_RESULT_2026-07-19.md",
+   "title": "Track B B5 C03 TRAIN result evidence",
+   "canonical_for": "single authorized B5-C03 TRAIN discovery and locked replication result evidence",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER B5-C03 run mandate 2026-07-19 and verified local candidate manifest",
+   "required_for_tasks": ["track-b", "b5", "candidate", "gate-status", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-19",
+   "gate": "B5",
+   "validation_ids": ["B5-C03-EVIDENCE-001"]
+  },
+  {
+   "path": "tests/test_b5_c03_prev_utc_breakout.py",
+   "title": "Track B B5 C03 candidate tests",
+   "canonical_for": "offline executable guards for B5-C03 previous-day levels, causal signal state, one-entry activity, costs, screen, artifacts and sealed splits",
+   "status": "ACTIVE_RULES",
+   "authority": "B5-C03 contract and USER freeze act 2026-07-19",
+   "required_for_tasks": ["track-b", "b5", "candidate", "validation", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-19",
+   "gate": "B5",
+   "validation_ids": ["B5-C03-TEST-001"]
+  },
+  {
    "path": "docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md",
    "title": "Intraday automation roadmap",
    "canonical_for": "primary operative roadmap (Track B): gate sequence B0-B10 of the intraday track",

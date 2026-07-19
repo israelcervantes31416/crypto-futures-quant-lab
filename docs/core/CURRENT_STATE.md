@@ -7,7 +7,7 @@
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B5-C02 completo, 2026-07-18)
+## Estado actual y siguiente frontera (B5-C03 congelado pre-run, 2026-07-19)
 
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
 - **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
@@ -48,6 +48,13 @@
   cero. Fingerprint `774b48fe59844155256669bb25511d97ff65fd94c12aefe777769c25b882df8d`.
   C01 permanece intacto; VALIDATION/TEST y toda autorización posterior siguen
   bloqueados.
+- **B5-C03 CONGELADO; CORRIDA TRAIN ÚNICA PENDIENTE.** El acto USER separado
+  del 2026-07-19 fijó `B5-C03-BRK15-PREVUTC` como slot 3/6 y abrió una sola
+  corrida TRAIN en estado `AUTHORIZED_ONCE`. La familia nueva
+  `SESSION_BREAKOUT` consume 1/2 solo al publicar manifest `COMPLETE`. Usa el
+  rango de cierres del día UTC previo completo, máximo una entrada diaria,
+  BTC discovery y ETH `LOCKED_FROM_BTC`. No hay resultados ni métricas aún;
+  C01/C02, VALIDATION/TEST y toda ejecución posterior permanecen intactos.
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 
@@ -251,8 +258,9 @@ en tag/rama `track-a-g6-paused-20260717` / `archive/track-a-g6-paused-20260717`.
 El acto USER separado congeló y consumó C02 2/6, basis mean reversion 15m 1/2,
 con `TRAIN_SCREEN_FAIL`; su evidencia está en
 [`../gates/b5/evidence/B5_C02_TRAIN_RESULT_2026-07-18.md`](../gates/b5/evidence/B5_C02_TRAIN_RESULT_2026-07-18.md).
-C02 no se retunea ni se reejecuta. Un candidato siguiente exige un acto humano
-nuevo y un slot distinto; no se abre VALIDATION tras FAIL. B2.3b/B2.4 continúan
+C02 no se retunea ni se reejecuta. El acto USER 2026-07-19 congeló C03 3/6 y
+SESSION_BREAKOUT 15m 1/2 con una única corrida TRAIN todavía pendiente; no se
+abre VALIDATION por este freeze. B2.3b/B2.4 continúan
 diferidos; B2 global no se declara cerrado. VALIDATION/TEST no se consumieron y
 siguen sellados.
 No hay gate Track A autorizado: G5 cerró INCONCLUSIVE sin rerun y G6 no tiene
