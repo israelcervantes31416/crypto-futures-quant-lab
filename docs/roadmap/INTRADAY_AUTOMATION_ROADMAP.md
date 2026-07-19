@@ -2,18 +2,21 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** único roadmap operativo principal (Track B): secuencia de gates B0–B10 del track intradía
-**Autoridad:** realineación intradía 2026-07-17 y apertura B2 2026-07-18 (USER)
+**Autoridad:** realineación intradía 2026-07-17, apertura B2 y mandatos B3/B4 mínimo 2026-07-18 (USER)
 **Última revisión:** 2026-07-18
 **Sustituye:** ninguno
 **No contiene:** implementación, parámetros congelados ni autorización de gates posteriores
 
 Cada gate: objetivo · entregables · entrada · salida · riesgo · evidencia ·
 decisión humana · prohibido. B1 sigue siendo una formalización documental. La
-apertura B2 autoriza datos públicos, no motor, backtests ni ejecución.
+apertura B2 autorizó datos públicos; actos USER posteriores autorizan solo el
+dataset 15m, motor mínimo y benchmarks de ingeniería TRAIN descritos en B3/B4.
 
 **Estado de gates (B2, 2026-07-18):** **B0 COMPLETADO** · **B0.1 COMPLETADO** ·
-**B1 COMPLETADO** · **B2 ACTUAL / AUTORIZADO** para datos públicos ·
-**B3–B10 PENDIENTES**. Este es el **único roadmap operativo
+**B1 COMPLETADO** · **B2 ACTUAL / AUTORIZADO** para datos públicos, con
+**B2.1/B2.2/B2.3a COMPLETADOS; B2.3b/B2.4 DIFERIDOS** ·
+**B3-bar-data y B4-minimal-backtester IMPLEMENTADOS/EN PR** · estrategia y
+**B5–B10 PENDIENTES/BLOQUEADOS**. Este es el **único roadmap operativo
 principal**; `docs/core/ROADMAP.md` (gates G0–G10) es **histórico de Track A**,
 no operativo.
 
@@ -41,7 +44,7 @@ no operativo.
 - **Decisión humana:** completada 2026-07-17. **Prohibido:** usar datos para
   elegir parámetros tras observar desempeño o interpretar B1 como autorización B2.
 
-## B2 — Datos intradía y microestructura — **ACTUAL / AUTORIZADO**
+## B2 — Datos intradía y microestructura — **PARCIAL; REBANADAS BAR-BASED COMPLETAS**
 - **Objetivo:** datos 1m point-in-time, spread/funding/velas, calidad y gaps.
 - **Entregables:** contrato de datos intradía, adquisición local, manifests/hash.
 - **Entrada:** SATISFECHA por B1 formalizado + focal PASS + acto USER 2026-07-18
@@ -49,29 +52,35 @@ no operativo.
 - **Salida:** dataset verificado por hash, fuera de Git.
 - **Riesgo:** look-ahead/survivorship. **Evidencia:** cobertura y calidad.
 - **Decisión humana:** completada 2026-07-18 para Binance y datos públicos.
-  **Prohibido:** proxies o backfills favorables, backtests, señales o ejecución.
+  El alcance B2 por sí solo no autorizó backtests; la autorización B3/B4 mínima
+  posterior no permite proxies, señales, estrategia ni ejecución.
 - **Progresión B2:** **B2.1** REST foundation (COMPLETADO) · **B2.2**
   historical bars and continuity (IMPLEMENTADO Y DATASET LOCAL VERIFICADO:
   43,200+43,200 barras, 44+44 páginas, cero gaps/duplicados) · **B2.3a**
   mark/index/funding + snapshots bookTicker/premiumIndex (COMPLETADO Y DATASET
   LOCAL VERIFICADO: cuatro series de 43,200, funding válido para ambos símbolos,
   cuatro snapshots y cero gaps/duplicados mark/index) · **B2.3b** aggTrades
-  (ACTUAL/PENDIENTE; B2.3 global NO completado) · **B2.4** live public streams
-  and quality closure (PENDIENTE, no actual). B3–B10 sin cambios.
+  (DIFERIDO; B2.3 global NO completado) · **B2.4** live public streams
+  and quality closure (DIFERIDO). Ambos son no bloqueantes únicamente para la
+  primera estrategia futura basada en barras.
 
-## B3 — Backtester event-driven — **PENDIENTE**
-- **Objetivo:** simulador causal por evento (órdenes, fills, latencia, costos).
-- **Entregables:** motor event-driven + oráculos sintéticos + tests.
-- **Entrada:** B2. **Salida:** paridad sintética y no-look-ahead auditados.
-- **Riesgo:** fills irreales. **Evidencia:** tests de causalidad/costos.
-- **Decisión humana:** supuestos de ejecución. **Prohibido:** economía real.
+## B3 — Backtester — **B3-BAR-DATA IMPLEMENTADO/EN PR; MOTOR UNIVERSAL PENDIENTE**
+- **Objetivo mínimo:** dataset causal 15m y motor determinista de exposición por
+  barra con lag, mark, funding, fee, slippage y cierre UTC.
+- **Entregables:** CSV/manifests locales, motor mínimo, oráculos offline y
+  evidencia real COMPLETE de FLAT/LONG_INTRADAY sobre TRAIN.
+- **Entrada:** B2.2/B2.3a verificados + actos USER B3/B4. **Salida:** suficiente
+  para comenzar después una estrategia bar-based.
+- **Riesgo:** confundir benchmark mecánico con ventaja. **Prohibido:** estrategia,
+  evaluación económica, VALIDATION/TEST, órdenes o ejecución.
 
-## B4 — Estrategias candidatas y benchmarks — **PENDIENTE**
-- **Objetivo:** familias de señal intradía y benchmarks (incl. Track A régimen).
-- **Entregables:** catálogo de estrategias y benchmarks preinscritos.
-- **Entrada:** B3. **Salida:** hipótesis preinscritas. **Riesgo:** p-hacking.
-- **Evidencia:** preinscripción. **Decisión humana:** hipótesis primaria.
-- **Prohibido:** seleccionar tras ver resultados.
+## B4 — Estrategias candidatas y benchmarks — **BACKTESTER MÍNIMO IMPLEMENTADO/EN PR; ESTRATEGIA PENDIENTE**
+- **Objetivo mínimo cumplido:** FLAT y LONG_INTRADAY como benchmarks de
+  ingeniería TRAIN; ALTERNATING solo sintético.
+- **Pendiente:** acto y PR separados para una única estrategia bar-based.
+- **Riesgo:** p-hacking. **Evidencia:** contrato/config/test B34 y clausura real.
+- **Prohibido:** TSMOM, búsqueda, selección, ML, optimización, evaluación
+  económica o uso de VALIDATION/TEST.
 
 ## B5 — Selección y validación fuera de muestra — **PENDIENTE**
 - **Objetivo:** evaluar en development, validar OOS, test bloqueado.
@@ -123,5 +132,6 @@ cerradas. El acto USER 2026-07-18 resolvió B1-EXT-01; permanecen vivos solo los
 detalles `DEFERRED_TO_B2` registrados en `../core/OPEN_DECISIONS.md`:
 `b2_authorized=true`,
 `next_allowed_gate="B2"` y `data_acquisition_authorized=true`. B2 debe comenzar
-con endpoints públicos; backtests y ejecución no están autorizados. B3–B10
-continúan pendientes.
+con endpoints públicos. Los actos USER B3/B4 posteriores autorizan solo el
+incremento mínimo documentado; estrategia, evaluación económica, B5–B10 y
+ejecución continúan pendientes o bloqueados.
