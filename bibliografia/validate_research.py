@@ -55,6 +55,7 @@ EXPECTED_PYTHON_FILES = {
     "b2data/artifacts.py",
     "b2data/binance_usdm_public.py",
     "b2data/cli.py",
+    "b2data/extension_180d.py",
     "b2data/history.py",
     "b2data/public_feeds.py",
     "tests/test_b2_historical_continuity.py",
@@ -65,7 +66,9 @@ EXPECTED_PYTHON_FILES = {
     "b34/analytic.py",
     "b34/backtester.py",
     "b34/cli.py",
+    "b34/extension_180d.py",
     "tests/test_b34_analytic_backtester.py",
+    "tests/test_b234_180d_extension.py",
     # B5-C01 (acto USER 2026-07-18): candidato Donchian congelado, solo TRAIN.
     "b5/__init__.py",
     "b5/c01_breakout.py",
