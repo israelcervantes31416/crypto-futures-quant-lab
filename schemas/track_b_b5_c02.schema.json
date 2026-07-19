@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/track_b_b5_c02.schema.json",
+  "title": "Track B frozen B5 C02 candidate configuration",
+  "type": "object",
+  "required": ["schema_version", "schema_path", "track", "gate", "candidate", "data", "strategy", "costs", "train_screen", "output", "authorizations"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "schema_path": {"const": "schemas/track_b_b5_c02.schema.json"},
+    "track": {"const": "B"},
+    "gate": {"const": "B5"},
+    "candidate": {"const": {
+      "candidate_id": "B5-C02-MR15-BASISZ32", "name": "BASIS_ZSCORE_MEAN_REVERSION_32_15M",
+      "candidate_slot": 2, "candidate_slots_total": 6, "family": "BASIS_MEAN_REVERSION",
+      "basis_mean_reversion_15m_slot": 1, "basis_mean_reversion_15m_slots_total": 2,
+      "discovery_symbol": "BTCUSDT", "replication_symbol": "ETHUSDT",
+      "replication_mode": "LOCKED_FROM_BTC", "retuning_allowed": false,
+      "optimization_allowed": false
+    }},
+    "data": {"const": {
+      "analytic_dataset_id": "b34_analytic_e1f02dbe8cd0daf30c3c",
+      "analytic_manifest_sha256": "b15b8fd8b2e2807d67e92faed1003ab37048fc4f7f4053789516fe95d6b10997",
+      "decision_interval": "15m", "interval_ms": 900000, "economic_split": "TRAIN",
+      "train_start_utc": "2026-06-18T00:00:00Z", "train_end_utc_exclusive": "2026-07-06T00:00:00Z",
+      "train_start_ms": 1781740800000, "train_end_ms_exclusive": 1783296000000,
+      "expected_train_bars_per_symbol": 1728, "validation_consumption_allowed": false,
+      "test_consumption_allowed": false
+    }},
+    "strategy": {"const": {
+      "basis_definition": "MARK_CLOSE_DIV_INDEX_CLOSE_MINUS_ONE",
+      "lookback_complete_bars": 32, "current_bar_in_window": false,
+      "variance": "POPULATION", "variance_divisor": 32,
+      "entry_z": "1.5", "entry_comparison": "STRICT", "exit_z": "0",
+      "long_entry_rule": "ZSCORE_LT_NEGATIVE_ENTRY_Z",
+      "short_entry_rule": "ZSCORE_GT_POSITIVE_ENTRY_Z",
+      "long_exit_rule": "ZSCORE_GTE_EXIT_Z", "short_exit_rule": "ZSCORE_LTE_EXIT_Z",
+      "execution_lag_bars": 1, "same_bar_execution_allowed": false,
+      "allowed_exposures": [-1, 0, 1], "pyramiding_allowed": false,
+      "addons_allowed": false, "time_stop_bars": 8, "absolute_max_hold_bars": 16,
+      "earliest_entry_utc": "00:15", "last_entry_utc": "19:45",
+      "forced_flat_utc": "23:45", "max_daily_entries_per_symbol": 4,
+      "blocked_signal_deferred": false, "window_resets_at_midnight": false,
+      "warmup_uses_train_only": true, "overnight_allowed": false,
+      "decimal_precision": 50, "decimal_rounding": "ROUND_HALF_EVEN"
+    }},
+    "costs": {"const": {
+      "fee_taker_per_side": "0.0005", "fee_basis": "TURNOVER_TIMES_NORMALIZED_NOTIONAL",
+      "maker_assumed": false, "rebate_assumed": false, "bnb_discount_assumed": false,
+      "vip_tier_assumed": false, "fees_and_slippage_separate": true, "funding_separate": true,
+      "scenarios": {"BASE": {"BTCUSDT": 1, "ETHUSDT": 2}, "ADVERSE": {"BTCUSDT": 3, "ETHUSDT": 5}, "STRESS": {"BTCUSDT": 8, "ETHUSDT": 12}}
+    }},
+    "train_screen": {"const": {
+      "discovery_symbol": "BTCUSDT",
+      "allowed_states": ["TRAIN_SCREEN_PASS", "TRAIN_SCREEN_FAIL", "TRAIN_INSUFFICIENT_ACTIVITY", "TECHNICALLY_INVALID"],
+      "precedence": ["TECHNICALLY_INVALID", "TRAIN_INSUFFICIENT_ACTIVITY", "TRAIN_SCREEN_PASS", "TRAIN_SCREEN_FAIL"],
+      "minimum_entries": 10, "minimum_active_utc_days": 5,
+      "base_net_return_strictly_greater_than": "0", "adverse_net_return_strictly_greater_than": "0",
+      "base_max_drawdown_strictly_less_than": "0.06", "required_overnight_positions": 0,
+      "required_rule_violations": 0, "stress_part_of_pass": false,
+      "replication_role": "LOCKED_REPLICATION", "classification_is_out_of_sample": false
+    }},
+    "output": {"const": {
+      "root_relative": "data/track_b/b5", "format": "CSV_JSON",
+      "artifact_count_excluding_manifest": 17, "overwrite_allowed": false,
+      "deterministic": true, "sha256_required": true, "atomic_writes_required": true,
+      "relative_paths_required": true, "manifest_after_complete_only": true
+    }},
+    "authorizations": {"const": {
+      "candidate_implementation_allowed": true, "train_economic_run_allowed": true,
+      "validation_consumption_allowed": false, "test_consumption_allowed": false,
+      "strategy_search_allowed": false, "optimization_allowed": false, "retuning_allowed": false,
+      "testnet_allowed": false, "shadow_allowed": false, "live_allowed": false,
+      "trading_allowed": false, "real_money_allowed": false
+    }}
+  },
+  "additionalProperties": false
+}

@@ -72,6 +72,11 @@
 | `specs/INTRADAY_B5_C01_CONTRACT.md` | contrato causal del primer candidato Donchian 4×15m y pantalla TRAIN | acto USER B5-C01 + B34 | Track B B5-C01 | VALIDATION/TEST/ejecución | ninguno | ACTIVE_CANONICAL | 2026-07-18 |
 | `gates/b5/evidence/B5_C01_TRAIN_RESULT_2026-07-18.md` | evidencia de la corrida real única BTC discovery + ETH locked | runner/manifest C01 + mandato USER | verificar C01 | OOS/autorización posterior | ninguno | ACTIVE_CANONICAL | 2026-07-18 |
 | `../tests/test_b5_c01_breakout.py` | guard offline de señal, reloj, costos, pantalla y artefactos C01 | contrato/config/schema C01 | cambio B5-C01 | red/retuning/OOS | ninguno | ACTIVE_RULES | 2026-07-18 |
+| `../configs/track_b/b5_c02_v1.0.json` | huella cerrada de C02: z-score causal del basis, costos, pantalla y bloqueos | acto USER B5-C02 + contrato | ejecutar/auditar C02 | overrides/resultados | ninguno | ACTIVE_CANONICAL | 2026-07-18 |
+| `../schemas/track_b_b5_c02.schema.json` | schema cerrado fail-closed del config C02 | config/acto USER | validar freeze C02 | parámetros alternos | ninguno | ACTIVE_CANONICAL | 2026-07-18 |
+| `specs/INTRADAY_B5_C02_CONTRACT.md` | contrato causal del segundo candidato, basis z-score 32×15m y pantalla TRAIN | acto USER B5-C02 + B34 | Track B B5-C02 | VALIDATION/TEST/ejecución | ninguno | ACTIVE_CANONICAL | 2026-07-18 |
+| `gates/b5/evidence/B5_C02_TRAIN_RESULT_2026-07-18.md` | evidencia de la corrida real única BTC discovery + ETH locked de C02 | runner/manifest C02 + mandato USER | verificar C02 | OOS/autorización posterior | ninguno | ACTIVE_CANONICAL | 2026-07-18 |
+| `../tests/test_b5_c02_basis_mean_reversion.py` | guard offline de rolling causal, señal, reloj, costos, pantalla y artefactos C02 | contrato/config/schema C02 | cambio B5-C02 | red/retuning/OOS | ninguno | ACTIVE_RULES | 2026-07-18 |
 | `gates/g2/README.md` | proceso G2 | state machine | cualquier tarea G2 | freeze/autorización G3 | prereg README | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_READINESS.md` | preparación/límites | evidencia+ledger+D-23…30+actos G2/G3 | trabajo G3 | resultados/G4 | readiness brief | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_DECISION_PACKET.md` | alternativas y protocolo O-06…14 | usuario | auditar ratificación G2 | freeze | paquete anterior | ACTIVE_CANONICAL | 2026-07-14 |
@@ -164,7 +169,7 @@
 
 ## Rutas de lectura
 
-- **Continuidad operativa actual (Track B, principal):** `core/CURRENT_STATE.md` → `specs/INTRADAY_B5_C01_CONTRACT.md` → `gates/b5/evidence/B5_C01_TRAIN_RESULT_2026-07-18.md` → `roadmap/INTRADAY_AUTOMATION_ROADMAP.md`.
+- **Continuidad operativa actual (Track B, principal):** `core/CURRENT_STATE.md` → `specs/INTRADAY_B5_C02_CONTRACT.md` → `gates/b5/evidence/B5_C02_TRAIN_RESULT_2026-07-18.md` → `roadmap/INTRADAY_AUTOMATION_ROADMAP.md`; C01 permanece preservado en su contrato/evidencia propios.
 - **Nuevo agente:** `../AGENTS.md` → `core/CURRENT_STATE.md` → documento de routing.
 - **Investigación estadística (Track A, histórico):** `core/OPEN_DECISIONS.md` → `theory/RESEARCH_METHODS.md` → `theory/EVIDENCE_MAP.md`.
 - **Implementación de datos futura (Track A, histórico):** `core/CURRENT_STATE.md` → `specs/DATA_CONTRACT.md` → `theory/DOMAIN_MODEL.md` → `specs/TEST_STRATEGY.md`.
