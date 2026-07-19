@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/schemas/track_b_b34_backtester.schema.json",
+  "title": "Track B B3/B4 minimum analytic backtester configuration",
+  "type": "object",
+  "required": [
+    "schema_version", "schema_path", "track", "slice", "venue", "symbols",
+    "source_interval", "source_interval_ms", "decision_interval", "interval_ms",
+    "window", "source_datasets", "required_sources", "aggTrades_required",
+    "websocket_required", "aggregation", "execution", "costs", "splits",
+    "benchmarks", "output", "authorizations"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "schema_path": {"const": "schemas/track_b_b34_backtester.schema.json"},
+    "track": {"const": "B"},
+    "slice": {"const": "B3_B4_MINIMUM"},
+    "venue": {"const": "BINANCE_USDM"},
+    "symbols": {"const": ["BTCUSDT", "ETHUSDT"]},
+    "source_interval": {"const": "1m"},
+    "source_interval_ms": {"const": 60000},
+    "decision_interval": {"const": "15m"},
+    "interval_ms": {"const": 900000},
+    "window": {"const": {
+      "start_utc": "2026-06-18T00:00:00Z",
+      "end_utc_exclusive": "2026-07-18T00:00:00Z",
+      "start_ms": 1781740800000,
+      "end_ms_exclusive": 1784332800000,
+      "expected_source_bars_per_symbol": 43200,
+      "expected_analytic_bars_per_symbol": 2880,
+      "expected_analytic_bars_total": 5760
+    }},
+    "source_datasets": {"const": {
+      "root_relative": "data/track_b/b2",
+      "history_dataset_id": "b2_history_cb1a4adb714db33995f5",
+      "public_feeds_dataset_id": "b2_public_feeds_3ac3e165b268e0c64988"
+    }},
+    "required_sources": {"const": ["trade_ohlcv", "mark_price", "index_price", "funding"]},
+    "aggTrades_required": {"const": false},
+    "websocket_required": {"const": false},
+    "aggregation": {"const": {
+      "source_bars_per_decision_bar": 15,
+      "fill_allowed": false,
+      "interpolation_allowed": false,
+      "silent_sort_allowed": false,
+      "silent_deduplication_allowed": false,
+      "bar_close_inclusive_offset_ms": 1,
+      "funding_interval_semantics": "BAR_OPEN_INCLUSIVE_DECISION_TIME_EXCLUSIVE"
+    }},
+    "execution": {"const": {
+      "execution_lag_bars": 1,
+      "same_bar_execution_allowed": false,
+      "lookahead_allowed": false,
+      "position_mode": "ONE_WAY",
+      "allowed_exposures": [-1, 0, 1],
+      "max_absolute_exposure": 1,
+      "force_flat_daily": true,
+      "flat_utc": "23:45",
+      "overnight_allowed": false,
+      "timezone": "UTC"
+    }},
+    "costs": {"const": {
+      "fee_taker_per_side": "0.0005",
+      "fee_basis": "TURNOVER_TIMES_NORMALIZED_NOTIONAL",
+      "maker_assumed": false,
+      "rebate_assumed": false,
+      "bnb_discount_assumed": false,
+      "vip_tier_assumed": false,
+      "slippage_scenario": "BASE",
+      "residual_slippage_bps_per_side": {"BTCUSDT": 1, "ETHUSDT": 2},
+      "fees_and_slippage_separate": true,
+      "funding_separate": true
+    }},
+    "splits": {"const": [
+      {"label": "TRAIN", "start_ms": 1781740800000, "end_ms_exclusive": 1783296000000, "expected_bars_per_symbol": 1728, "economic_consumption_allowed": true},
+      {"label": "VALIDATION", "start_ms": 1783296000000, "end_ms_exclusive": 1783814400000, "expected_bars_per_symbol": 576, "economic_consumption_allowed": false},
+      {"label": "TEST", "start_ms": 1783814400000, "end_ms_exclusive": 1784332800000, "expected_bars_per_symbol": 576, "economic_consumption_allowed": false}
+    ]},
+    "benchmarks": {"const": {
+      "real_allowed": ["FLAT", "LONG_INTRADAY"],
+      "synthetic_only": ["ALTERNATING_SYNTHETIC"],
+      "economic_split": "TRAIN",
+      "validation_metrics_allowed": false,
+      "test_metrics_allowed": false
+    }},
+    "output": {"const": {
+      "format": "CSV",
+      "overwrite_allowed": false,
+      "deterministic": true,
+      "sha256_required": true,
+      "atomic_writes_required": true
+    }},
+    "authorizations": {"const": {
+      "bar_analytic_build_authorized": true,
+      "minimal_engineering_benchmarks_authorized": true,
+      "strategy_search_allowed": false,
+      "optimization_allowed": false,
+      "out_of_sample_consumption_allowed": false,
+      "strategy_implementation_allowed": false,
+      "testnet_allowed": false,
+      "shadow_allowed": false,
+      "live_allowed": false,
+      "trading_allowed": false,
+      "real_money_allowed": false
+    }}
+  },
+  "additionalProperties": false
+}

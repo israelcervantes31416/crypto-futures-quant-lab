@@ -2,12 +2,12 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** estado global operativo actual (Track B principal; Track A pausado) y snapshot histórico de gates de Track A
-**Autoridad:** realineación intradía 2026-07-17 y apertura B2 2026-07-18 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
+**Autoridad:** realineación intradía 2026-07-17, apertura B2 y mandatos B3/B4 mínimo 2026-07-18 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
 **Última revisión:** 2026-07-18
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B2, 2026-07-18)
+## Estado actual y siguiente frontera (B3/B4 mínimo, 2026-07-18)
 
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
 - **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
@@ -17,11 +17,18 @@
 - **Elegibilidad Binance-MX CONFIRMADA** por acto USER 2026-07-18: KYC,
   Futures USDⓈ-M y acceso a Gestión de API confirmados, sin crear ni compartir
   clave API ([registro](../gates/b2/authorizations/B2_OPENING_2026-07-18.md)).
-- **B2 AUTORIZADO Y ACTUAL** para adquirir exclusivamente datos públicos:
-  `b2_authorized=true`, `next_allowed_gate="B2"` y
-  `data_acquisition_authorized=true`.
-- **B3–B10 PENDIENTES/BLOQUEADOS.** Backtests, señales, validation/test,
-  testnet, shadow, live y dinero real continúan sin autorización.
+- **B2.1/B2.2/B2.3a COMPLETADOS**; B2.3b aggTrades y B2.4 WebSocket siguen
+  diferidos. B2 no se declara globalmente terminado.
+- **B2 AUTORIZADO Y ACTUAL** para su alcance de datos públicos pendiente, con
+  `next_allowed_gate="B2"` y `data_acquisition_authorized=true`; esa continuidad
+  no bloquea ni amplía el mandato B3/B4 bar-based.
+- **B3-bar-data IMPLEMENTADO/EN PR** y **B4-minimal-backtester IMPLEMENTADO/EN
+  PR** por actos USER 2026-07-18, limitados a barras, backtester determinista y
+  benchmarks de ingeniería sobre TRAIN. La clausura real quedó **COMPLETE** y se registra en
+  [`../gates/b34/evidence/B34_REAL_BUILD_2026-07-18.md`](../gates/b34/evidence/B34_REAL_BUILD_2026-07-18.md).
+- **Ninguna estrategia ni evaluación económica está implementada o ejecutada.**
+  VALIDATION/TEST, selección, testnet, shadow, live, trading y dinero real
+  continúan bloqueados.
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 
@@ -53,13 +60,14 @@ línea principal (roadmap operativo): [`../roadmap/INTRADAY_AUTOMATION_ROADMAP.m
   funding histórico válido y no vacío para BTCUSDT/ETHUSDT, dos snapshots
   bookTicker y dos premiumIndex; cero gaps/duplicados en mark/index y cierre
   `COMPLETE` con hashes/tamaños verificados. Evidencia local ignorada por Git.
-- **B2.3b ACTUAL/PENDIENTE:** aggTrades históricos oficiales permanecen
-  diferidos; por ello B2.3 global **NO** está completado. B2.4 WebSocket sigue
-  PENDIENTE y L2 DEFERRED.
+- **B2.3b DIFERIDO/NO BLOQUEANTE PARA BAR-BASED:** aggTrades históricos
+  oficiales permanecen diferidos; por ello B2.3 global **NO** está completado.
+  B2.4 WebSocket sigue DIFERIDO y L2 DEFERRED.
 - **Sin credenciales, sin clave API, sin endpoints autenticados.**
-- **Backtests, señales, selección de estrategias y ejecución siguen
-  bloqueados**; `next_allowed_gate="B2"` y `data_acquisition_authorized=true`
-  solo habilitan datos públicos.
+- El acto B2 solo habilitó datos públicos. Actos USER posteriores autorizan
+  exclusivamente el dataset 15m, motor mínimo y FLAT/LONG_INTRADAY sobre TRAIN;
+  señales, estrategia, selección, evaluación económica y ejecución siguen
+  bloqueados.
 - Contrato: [`../specs/INTRADAY_B2_DATA_CONTRACT.md`](../specs/INTRADAY_B2_DATA_CONTRACT.md);
   fuentes oficiales: [`../gates/b2/evidence/B2_PUBLIC_REST_SOURCES_2026-07-18.md`](../gates/b2/evidence/B2_PUBLIC_REST_SOURCES_2026-07-18.md)
   [`../gates/b2/evidence/B2_HISTORY_SOURCES_2026-07-18.md`](../gates/b2/evidence/B2_HISTORY_SOURCES_2026-07-18.md)
@@ -217,14 +225,12 @@ en tag/rama `track-a-g6-paused-20260717` / `archive/track-a-g6-paused-20260717`.
 
 ## Siguiente frontera
 
-**B2 — Datos intradía y microestructura (Track B): AUTORIZADO Y ACTUAL.** El
-acto USER 2026-07-18 confirmó elegibilidad Binance-MX/Futures/API y autorizó
-exclusivamente adquisición inicial mediante endpoints públicos, sin clave API.
-Las rebanadas B2.2 y B2.3a ya tienen datasets locales verificados; **B2 no está
-completado** porque B2.3b y B2.4 permanecen pendientes. B2.3b es la frontera
-actual; B2.4 no se declara actual antes de cerrarla.
+**Primera estrategia Track B basada en barras: PENDIENTE DE ACTO E
+IMPLEMENTACIÓN SEPARADOS.** B3-bar-data y B4-minimal-backtester dejan la
+infraestructura mínima preparada, sin constituir una estrategia ni evidencia
+económica. B2.3b/B2.4 continúan diferidos y no bloquean ese caso bar-based; B2
+global no se declara cerrado. VALIDATION/TEST no se consumen.
 No hay gate Track A autorizado: G5 cerró INCONCLUSIVE sin rerun y G6 no tiene
-resultado válido ni autorización. B3–B10, backtests, señales, validation/test,
-testnet, shadow, live y dinero real permanecen bloqueados. Presupuestos G6
-`validation` 1/1 y `test_opening` 1/1 siguen **sin reservar**; frozen y
-resultados históricos permanecen intactos.
+resultado válido ni autorización. Testnet, shadow, live, trading y dinero real
+permanecen bloqueados. Presupuestos G6 `validation` 1/1 y `test_opening` 1/1
+siguen **sin reservar**; frozen y resultados históricos permanecen intactos.
