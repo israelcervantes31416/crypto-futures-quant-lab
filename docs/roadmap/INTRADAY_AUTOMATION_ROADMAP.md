@@ -2,8 +2,8 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** único roadmap operativo principal (Track B): secuencia de gates B0–B10 del track intradía
-**Autoridad:** realineación intradía 2026-07-17, apertura B2 y mandatos B3/B4 mínimo 2026-07-18 (USER)
-**Última revisión:** 2026-07-18
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18 y mandato B5-C03 2026-07-19 (USER)
+**Última revisión:** 2026-07-19
 **Sustituye:** ninguno
 **No contiene:** implementación, parámetros congelados ni autorización de gates posteriores
 
@@ -18,7 +18,7 @@ dataset 15m, motor mínimo y benchmarks de ingeniería TRAIN descritos en B3/B4.
 **B3-bar-data y B4-minimal-backtester INTEGRADOS** · **B5-C01 COMPLETO:
 TRAIN_SCREEN_FAIL; C01 1/6 Y MOMENTUM 1/2 CONSUMIDOS** · **B5-C02 COMPLETO:
 TRAIN_SCREEN_FAIL; C02 2/6 Y BASIS MEAN REVERSION 1/2 CONSUMIDOS** · VALIDATION y
-**B5-C03 CONGELADO/AUTHORIZED_ONCE; CORRIDA TRAIN PENDIENTE** · VALIDATION y
+**B5-C03 COMPLETO: TRAIN_SCREEN_FAIL; C03 3/6 Y SESSION_BREAKOUT 1/2 CONSUMIDOS** · VALIDATION y
 **B6–B10 PENDIENTES/BLOQUEADOS**. Este es el **único roadmap operativo
 principal**; `docs/core/ROADMAP.md` (gates G0–G10) es **histórico de Track A**,
 no operativo.
@@ -83,8 +83,8 @@ no operativo.
   ingeniería TRAIN; ALTERNATING solo sintético.
 - **Candidatos:** C01 Donchian 4×15m y C02 basis z-score 32×15m permanecen
   cerrados, consumidos y sin retuning. C03 previous UTC day close-range
-  breakout quedó congelado pre-run como slot 3/6, `SESSION_BREAKOUT` 1/2,
-  máximo una entrada diaria. Todos usan BTC discovery y ETH locked replication.
+  breakout también cerró consumido como slot 3/6, `SESSION_BREAKOUT` 1/2 y
+  máximo una entrada diaria. Todos usaron BTC discovery y ETH locked replication.
 - **Riesgo:** p-hacking. **Evidencia:** contrato/config/test B34 y clausura real.
 - **Prohibido:** TSMOM, búsqueda, selección, ML, optimización, evaluación
   económica o uso de VALIDATION/TEST.
@@ -104,17 +104,23 @@ no operativo.
   días y netos -0.1440713457390710617479968753 /
   -0.1798106832207822707593809499 / -0.2575450060735095499545645873.
   Cero infracciones técnicas, overnight cero y cero consumo OOS.
-- **Incremento C03 congelado, pre-run:** `B5-C03-BRK15-PREVUTC` tiene reglas,
-  costos y pantalla TRAIN fijados antes de observar resultados. El acto USER
-  autoriza exactamente una corrida TRAIN; aún no hay manifest, resultado ni
-  slot consumido. VALIDATION/TEST permanecen sellados.
+- **Incremento completado:** C03 `B5-C03-BRK15-PREVUTC` publicó `COMPLETE` y
+  clasificó `TRAIN_SCREEN_FAIL`; consumió C03 3/6 y `SESSION_BREAKOUT` 15m 1/2.
+  BTC tuvo 14 entradas/14 días, turnover 28, holding 4.5/16 y netos
+  BASE/ADVERSE/STRESS -0.0174562921533223473872216158 /
+  -0.0229530073139350120141895935 / -0.0365653769108286965263012393;
+  MaxDD BASE 0.05684630704518149978029470114. ETH locked tuvo 14 entradas/14
+  días, turnover 28, holding 4.785714285714285714285714286/16 y netos
+  -0.0524279172305966771268269355 / -0.0603757221249109731525523909 /
+  -0.0786714063684648132547877802. Cero infracciones, overnight y consumo OOS;
+  runner `CONSUMED`.
 - **Entregables:** protocolo de partición/validación intradía, clasificación.
 - **Entrada:** B4. **Salida:** clasificación reproducible y auditada.
 - **Riesgo:** fuga de test. **Evidencia:** auditoría independiente.
 - **Decisión humana:** apertura del test. **Prohibido:** repetir por resultado.
-- **Siguiente acción autorizada:** ejecutar una vez la corrida TRAIN congelada
-  de C03. C01/C02 no se retunean ni reejecutan; VALIDATION no se abre por este
-  acto. B6 y toda ejecución posterior permanecen bloqueados.
+- **Siguiente acción posible:** C04 requiere un acto humano nuevo y slot separado.
+  C01/C02/C03 no se retunean ni reejecutan; VALIDATION no se abre tras FAIL.
+  B6 y toda ejecución posterior permanecen bloqueados.
 
 ## B6 — Testnet automatizado — **PENDIENTE**
 - **Objetivo:** ejecución automatizada en testnet, reconciliación.

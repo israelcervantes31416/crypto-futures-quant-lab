@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from decimal import Decimal
 from pathlib import Path
+from unittest import mock
 
 from b2data import artifacts as b2art
 from b34 import analytic, backtester
@@ -200,6 +201,14 @@ def rehash(directory: Path, relative: str) -> None:
     manifest_path.write_bytes(b2art.canonical_json_bytes(manifest))
 
 
+def snapshot_tree(directory: Path) -> dict[str, tuple[int, str]]:
+    return {
+        path.relative_to(directory).as_posix(): (
+            path.stat().st_size, b2art.sha256_file(path))
+        for path in sorted(directory.rglob("*")) if path.is_file()
+    }
+
+
 class ConfigAndIdentityTests(unittest.TestCase):
     def test_01_config_schema_exact(self) -> None:
         cfg, schema = c03.load_config_and_schema(ROOT)
@@ -226,8 +235,8 @@ class ConfigAndIdentityTests(unittest.TestCase):
                           candidate["session_breakout_15m_slot"]),
                          ("SESSION_BREAKOUT", 1))
 
-    def test_05_pre_run_state_authorized_once(self) -> None:
-        self.assertIn(c03.CANDIDATE_RUN_STATE, {"AUTHORIZED_ONCE", "CONSUMED"})
+    def test_05_post_run_state_is_consumed(self) -> None:
+        self.assertEqual(c03.CANDIDATE_RUN_STATE, "CONSUMED")
 
     def test_06_execution_order_is_btc_then_eth(self) -> None:
         self.assertEqual(c03.EXECUTION_ORDER, ("BTCUSDT", "ETHUSDT"))
@@ -514,6 +523,13 @@ class BundleAndCliTests(unittest.TestCase):
         shutil.copytree(self.bundle, target)
         return target
 
+    def assert_consumed(self, output_root: Path) -> None:
+        with self.assertRaises(c03.OutputConflictError) as caught:
+            c03.run_c03(output_root=output_root, root=ROOT)
+        self.assertEqual(
+            str(caught.exception),
+            "B5-C03 is consumed; economic rerun is forbidden")
+
     def test_45_exact_17_artifact_bundle_verifies(self) -> None:
         verified = c03.verify_candidate_manifest(self.bundle, ROOT)
         self.assertEqual((verified["state"], verified["artifact_count"]),
@@ -610,6 +626,75 @@ class BundleAndCliTests(unittest.TestCase):
                     "optimization_allowed", "strategy_search_allowed",
                     "retuning_allowed"):
             self.assertFalse(auth[key], key)
+
+    def test_57_consumed_run_rejects_original_output_root(self) -> None:
+        self.assert_consumed(ROOT / "data/track_b/b5")
+
+    def test_58_consumed_run_rejects_empty_alternate_output_root(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "alternate-output-root"
+            output.mkdir()
+            self.assertEqual(list(output.iterdir()), [])
+            self.assert_consumed(output)
+            self.assertEqual(list(output.iterdir()), [])
+
+    def test_59_consumed_run_rejects_simulated_other_drive(self) -> None:
+        self.assert_consumed(Path("Z:/simulated-other-device/c03-output"))
+
+    def test_60_consumed_run_blocks_before_b34(self) -> None:
+        with mock.patch.object(
+                c03.analytic, "verify_analytic_dataset") as verify_b34:
+            self.assert_consumed(Path("Z:/never-resolved"))
+        verify_b34.assert_not_called()
+
+    def test_61_consumed_run_blocks_before_filesystem(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "missing" / "nested" / "output"
+            self.assert_consumed(output)
+            self.assertFalse(output.exists())
+
+    def test_62_consumed_run_blocks_before_evidence_write(self) -> None:
+        with mock.patch.object(c03, "_render_evidence") as render, \
+                mock.patch.object(c03.b2art, "atomic_create_bytes") as create, \
+                mock.patch.object(c03.b2art, "atomic_write_bytes") as write:
+            self.assert_consumed(Path("Z:/no-output"))
+        render.assert_not_called()
+        create.assert_not_called()
+        write.assert_not_called()
+
+    def test_63_cli_returns_exit_2_for_consumed_candidate(self) -> None:
+        stderr = io.StringIO()
+        with mock.patch("sys.stderr", stderr):
+            status = cli.main([
+                "run-c03", "--output-root", "Z:/alternate-c03-output"])
+        self.assertEqual(status, 2)
+        self.assertIn(
+            "B5 C03 FAIL: B5-C03 is consumed; economic rerun is forbidden",
+            stderr.getvalue())
+
+    def test_64_read_only_manifest_verifier_remains_operational(self) -> None:
+        verified = c03.verify_candidate_manifest(self.bundle, ROOT)
+        self.assertEqual((verified["state"], verified["artifact_count"]),
+                         ("COMPLETE", 17))
+
+    def test_65_consumed_run_leaves_existing_artifacts_intact(self) -> None:
+        before = snapshot_tree(self.bundle)
+        self.assert_consumed(ROOT / "data/track_b/b5")
+        self.assertEqual(snapshot_tree(self.bundle), before)
+
+    def test_66_consumed_slot_and_screen_remain_exact(self) -> None:
+        evidence = (ROOT / c03.EVIDENCE_RELATIVE).read_text(encoding="utf-8")
+        self.assertIn("C03 consumido `3/6`", evidence)
+        self.assertIn("SESSION_BREAKOUT 15m consumido `1/2`", evidence)
+        self.assertIn("**TRAIN_SCREEN_FAIL**", evidence)
+
+    def test_67_validation_and_test_remain_unconsumed(self) -> None:
+        verified = c03.verify_candidate_manifest(self.bundle, ROOT)
+        self.assertFalse(verified["manifest"]["validation_consumed"])
+        self.assertFalse(verified["manifest"]["test_consumed"])
+        auth = config()["authorizations"]
+        self.assertFalse(auth["validation_consumption_allowed"])
+        self.assertFalse(auth["test_consumption_allowed"])
 
 
 if __name__ == "__main__":

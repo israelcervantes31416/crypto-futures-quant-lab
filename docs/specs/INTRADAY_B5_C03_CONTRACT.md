@@ -85,10 +85,12 @@ escritura atómica y no-overwrite son obligatorios. El verificador recalcula
 niveles, señales, métricas y pantalla desde signals/ledgers, concilia
 `mark_close` con B34 TRAIN y exige contrato=manifest=filesystem.
 
-Pre-run, `CANDIDATE_RUN_STATE = "AUTHORIZED_ONCE"` permite una sola corrida.
-Tras manifest `COMPLETE`, se congela `CONSUMED`: la corrida queda cerrada antes
-de B34 o filesystem, independientemente de output root/equipo/artefactos. Solo
-`verify_candidate_manifest` permanece operativo read-only.
+El freeze pre-run usó `CANDIDATE_RUN_STATE = "AUTHORIZED_ONCE"` para permitir
+una sola corrida. El manifest `COMPLETE` ya fue publicado y el estado vigente
+es `CONSUMED`: la corrida queda cerrada permanentemente antes de B34 o
+filesystem, independientemente de output root, unidad, equipo, directorio o
+ausencia de artefactos. Solo `verify_candidate_manifest` permanece operativo
+read-only y no consume datos ni slots.
 
 ## Trazabilidad
 

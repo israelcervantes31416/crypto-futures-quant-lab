@@ -2,12 +2,12 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** estado global operativo actual (Track B principal; Track A pausado) y snapshot histórico de gates de Track A
-**Autoridad:** realineación intradía 2026-07-17, apertura B2 y mandatos B3/B4 mínimo 2026-07-18 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
-**Última revisión:** 2026-07-18
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18 y mandato B5-C03 2026-07-19 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
+**Última revisión:** 2026-07-19
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B5-C03 congelado pre-run, 2026-07-19)
+## Estado actual y siguiente frontera (B5-C03 completo, 2026-07-19)
 
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
 - **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
@@ -48,13 +48,20 @@
   cero. Fingerprint `774b48fe59844155256669bb25511d97ff65fd94c12aefe777769c25b882df8d`.
   C01 permanece intacto; VALIDATION/TEST y toda autorización posterior siguen
   bloqueados.
-- **B5-C03 CONGELADO; CORRIDA TRAIN ÚNICA PENDIENTE.** El acto USER separado
-  del 2026-07-19 fijó `B5-C03-BRK15-PREVUTC` como slot 3/6 y abrió una sola
-  corrida TRAIN en estado `AUTHORIZED_ONCE`. La familia nueva
-  `SESSION_BREAKOUT` consume 1/2 solo al publicar manifest `COMPLETE`. Usa el
-  rango de cierres del día UTC previo completo, máximo una entrada diaria,
-  BTC discovery y ETH `LOCKED_FROM_BTC`. No hay resultados ni métricas aún;
-  C01/C02, VALIDATION/TEST y toda ejecución posterior permanecen intactos.
+- **B5-C03 COMPLETO: `TRAIN_SCREEN_FAIL`.** La corrida real única de
+  `B5-C03-BRK15-PREVUTC` publicó paquete `COMPLETE`, consumió C03 3/6 y
+  `SESSION_BREAKOUT` 15m 1/2, y dejó el runner `CONSUMED`. Execution commit
+  `b95ec04270f362b47a6c35428b75559b2a55b3d6`; fingerprint
+  `9226ed5575cd3aca5b21786dbc55b07ecd53d1028a0fe0c86f73cee1282b1a48`.
+  BTC discovery tuvo 14 entradas/14 días, turnover 28, holding medio/máximo
+  4.5/16 barras, netos BASE/ADVERSE/STRESS
+  -0.0174562921533223473872216158 / -0.0229530073139350120141895935 /
+  -0.0365653769108286965263012393 y MaxDD BASE
+  0.05684630704518149978029470114. ETH `LOCKED_FROM_BTC` tuvo 14 entradas/14
+  días, turnover 28, holding 4.785714285714285714285714286/16 y netos
+  -0.0524279172305966771268269355 / -0.0603757221249109731525523909 /
+  -0.0786714063684648132547877802. Cero infracciones y overnight; C01/C02,
+  VALIDATION/TEST y toda autorización posterior permanecen intactos.
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 
@@ -258,9 +265,9 @@ en tag/rama `track-a-g6-paused-20260717` / `archive/track-a-g6-paused-20260717`.
 El acto USER separado congeló y consumó C02 2/6, basis mean reversion 15m 1/2,
 con `TRAIN_SCREEN_FAIL`; su evidencia está en
 [`../gates/b5/evidence/B5_C02_TRAIN_RESULT_2026-07-18.md`](../gates/b5/evidence/B5_C02_TRAIN_RESULT_2026-07-18.md).
-C02 no se retunea ni se reejecuta. El acto USER 2026-07-19 congeló C03 3/6 y
-SESSION_BREAKOUT 15m 1/2 con una única corrida TRAIN todavía pendiente; no se
-abre VALIDATION por este freeze. B2.3b/B2.4 continúan
+C02 no se retunea ni se reejecuta. C03 cerró `TRAIN_SCREEN_FAIL`, consumido 3/6
+y SESSION_BREAKOUT 15m 1/2; tampoco se retunea ni reejecuta y no abre
+VALIDATION. C04 requiere un acto humano nuevo. B2.3b/B2.4 continúan
 diferidos; B2 global no se declara cerrado. VALIDATION/TEST no se consumieron y
 siguen sellados.
 No hay gate Track A autorizado: G5 cerró INCONCLUSIVE sin rerun y G6 no tiene
