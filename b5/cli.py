@@ -1,4 +1,4 @@
-"""Closed CLI for the single authorized B5-C01 TRAIN run."""
+"""Closed CLI for the separately authorized B5 C01/C02 TRAIN runs."""
 
 from __future__ import annotations
 
@@ -9,27 +9,36 @@ from pathlib import Path
 
 from b34 import analytic
 
-from . import c01_breakout
+from . import c01_breakout, c02_basis_mean_reversion
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m b5.cli")
     subparsers = parser.add_subparsers(dest="command", required=True)
-    run = subparsers.add_parser("run-c01")
-    run.add_argument("--output-root", required=True)
+    run_c01 = subparsers.add_parser("run-c01")
+    run_c01.add_argument("--output-root", required=True)
+    run_c02 = subparsers.add_parser("run-c02")
+    run_c02.add_argument("--output-root", required=True)
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
-        result = c01_breakout.run_c01(output_root=Path(args.output_root))
-    except (c01_breakout.B5Error, analytic.B34Error, OSError, ValueError) as exc:
-        print(f"B5 C01 FAIL: {exc}", file=sys.stderr)
+        if args.command == "run-c01":
+            module = c01_breakout
+            result = module.run_c01(output_root=Path(args.output_root))
+        else:
+            module = c02_basis_mean_reversion
+            result = module.run_c02(output_root=Path(args.output_root))
+    except (c01_breakout.B5Error, c02_basis_mean_reversion.B5Error,
+            analytic.B34Error, OSError, ValueError) as exc:
+        label = "C01" if args.command == "run-c01" else "C02"
+        print(f"B5 {label} FAIL: {exc}", file=sys.stderr)
         return 2
     payload = {
         "state": "COMPLETE",
-        "candidate_id": c01_breakout.CANDIDATE_ID,
+        "candidate_id": module.CANDIDATE_ID,
         "candidate_fingerprint": result["candidate_fingerprint"],
         "candidate_manifest_sha256": result["candidate_manifest_sha256"],
         "train_screen": result["train_screen"]["state"],

@@ -7,7 +7,7 @@
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B5-C01, 2026-07-18)
+## Estado actual y siguiente frontera (B5-C02 completo, 2026-07-18)
 
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
 - **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
@@ -34,6 +34,20 @@
   retuning. Fingerprint `d34e41484e53bb50ce7e5c33e51e551091c88a511694ede26e35c84115632ba8`.
   VALIDATION/TEST, otro candidato sin acto, testnet, shadow, live, trading y
   dinero real continúan bloqueados.
+- **B5-C02 COMPLETO: `TRAIN_SCREEN_FAIL`.** La corrida real única de
+  `B5-C02-MR15-BASISZ32` publicó paquete `COMPLETE` y consumió C02 2/6 y
+  `BASIS_MEAN_REVERSION` 15m 1/2. BTC discovery tuvo 72 entradas/18 días,
+  neto BASE -0.0868177796547292427696768804, ADVERSE
+  -0.1127622508692472333286950541, STRESS
+  -0.1744665177447156056055419703 y MaxDD BASE
+  0.0868479875742836219403832768. ETH `LOCKED_FROM_BTC` tuvo 71 entradas/18
+  días, neto BASE -0.1440713457390710617479968753, ADVERSE
+  -0.1798106832207822707593809499, STRESS
+  -0.2575450060735095499545645873 y MaxDD BASE
+  0.1477281893618630535411266436. Hubo cero infracciones técnicas y overnight
+  cero. Fingerprint `774b48fe59844155256669bb25511d97ff65fd94c12aefe777769c25b882df8d`.
+  C01 permanece intacto; VALIDATION/TEST y toda autorización posterior siguen
+  bloqueados.
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 
@@ -70,9 +84,10 @@ línea principal (roadmap operativo): [`../roadmap/INTRADAY_AUTOMATION_ROADMAP.m
   B2.4 WebSocket sigue DIFERIDO y L2 DEFERRED.
 - **Sin credenciales, sin clave API, sin endpoints autenticados.**
 - El acto B2 solo habilitó datos públicos. Actos USER posteriores autorizaron
-  el dataset 15m, motor mínimo, benchmarks y, separadamente, el único candidato
-  congelado B5-C01 sobre TRAIN. Otra estrategia, retuning, VALIDATION/TEST y
-  ejecución siguen bloqueados.
+  el dataset 15m, motor mínimo, benchmarks y, separadamente, las corridas TRAIN
+  completas de C01 y C02. No queda otra corrida de estrategia autorizada;
+  cualquier candidato nuevo, retuning, VALIDATION/TEST y ejecución siguen
+  bloqueados.
 - Contrato: [`../specs/INTRADAY_B2_DATA_CONTRACT.md`](../specs/INTRADAY_B2_DATA_CONTRACT.md);
   fuentes oficiales: [`../gates/b2/evidence/B2_PUBLIC_REST_SOURCES_2026-07-18.md`](../gates/b2/evidence/B2_PUBLIC_REST_SOURCES_2026-07-18.md)
   [`../gates/b2/evidence/B2_HISTORY_SOURCES_2026-07-18.md`](../gates/b2/evidence/B2_HISTORY_SOURCES_2026-07-18.md)
@@ -230,13 +245,16 @@ en tag/rama `track-a-g6-paused-20260717` / `archive/track-a-g6-paused-20260717`.
 
 ## Siguiente frontera
 
-**C01 no se retunea ni se reejecuta.** Tras `TRAIN_SCREEN_FAIL`, la única
-siguiente acción de estrategia posible es un acto humano separado que congele
-otro candidato y consuma un slot distinto. C01 permanece consumido 1/6 y
-momentum 15m 1/2. Su resultado completo está en
+**C01 no se retunea ni se reejecuta.** C01 permanece consumido 1/6 y momentum
+15m 1/2. Su resultado completo está en
 [`../gates/b5/evidence/B5_C01_TRAIN_RESULT_2026-07-18.md`](../gates/b5/evidence/B5_C01_TRAIN_RESULT_2026-07-18.md).
-B2.3b/B2.4 continúan diferidos; B2 global no se declara cerrado.
-VALIDATION/TEST no se consumieron y siguen sellados.
+El acto USER separado congeló y consumó C02 2/6, basis mean reversion 15m 1/2,
+con `TRAIN_SCREEN_FAIL`; su evidencia está en
+[`../gates/b5/evidence/B5_C02_TRAIN_RESULT_2026-07-18.md`](../gates/b5/evidence/B5_C02_TRAIN_RESULT_2026-07-18.md).
+C02 no se retunea ni se reejecuta. Un candidato siguiente exige un acto humano
+nuevo y un slot distinto; no se abre VALIDATION tras FAIL. B2.3b/B2.4 continúan
+diferidos; B2 global no se declara cerrado. VALIDATION/TEST no se consumieron y
+siguen sellados.
 No hay gate Track A autorizado: G5 cerró INCONCLUSIVE sin rerun y G6 no tiene
 resultado válido ni autorización. Testnet, shadow, live, trading y dinero real
 permanecen bloqueados. Presupuestos G6 `validation` 1/1 y `test_opening` 1/1
