@@ -67,6 +67,11 @@
 | `../schemas/track_b_b34_backtester.schema.json` | schema cerrado fail-closed del config B34 | contrato/config B34 | validar config | parámetros alternos | ninguno | ACTIVE_CANONICAL | 2026-07-18 |
 | `gates/b34/evidence/B34_REAL_BUILD_2026-07-18.md` | evidencia de clausura real única build + benchmarks TRAIN | manifests B2/B34 + mandato USER | verificar B3/B4 mínimo | alpha/VALIDATION/TEST | ninguno | ACTIVE_CANONICAL | 2026-07-18 |
 | `../tests/test_b34_analytic_backtester.py` | guard offline B34 de integridad, causalidad, funding, splits, costos y gates | contrato/config/schema B34 | cambio B3/B4 | red/estrategia | ninguno | ACTIVE_RULES | 2026-07-18 |
+| `../configs/track_b/b5_c01_v1.0.json` | huella cerrada de C01: reglas, costos, pantalla y bloqueos | acto USER B5-C01 + contrato | ejecutar/auditar C01 | overrides/resultados | ninguno | ACTIVE_CANONICAL | 2026-07-18 |
+| `../schemas/track_b_b5_c01.schema.json` | schema cerrado fail-closed del config C01 | config/acto USER | validar freeze C01 | parámetros alternos | ninguno | ACTIVE_CANONICAL | 2026-07-18 |
+| `specs/INTRADAY_B5_C01_CONTRACT.md` | contrato causal del primer candidato Donchian 4×15m y pantalla TRAIN | acto USER B5-C01 + B34 | Track B B5-C01 | VALIDATION/TEST/ejecución | ninguno | ACTIVE_CANONICAL | 2026-07-18 |
+| `gates/b5/evidence/B5_C01_TRAIN_RESULT_2026-07-18.md` | evidencia de la corrida real única BTC discovery + ETH locked | runner/manifest C01 + mandato USER | verificar C01 | OOS/autorización posterior | ninguno | ACTIVE_CANONICAL | 2026-07-18 |
+| `../tests/test_b5_c01_breakout.py` | guard offline de señal, reloj, costos, pantalla y artefactos C01 | contrato/config/schema C01 | cambio B5-C01 | red/retuning/OOS | ninguno | ACTIVE_RULES | 2026-07-18 |
 | `gates/g2/README.md` | proceso G2 | state machine | cualquier tarea G2 | freeze/autorización G3 | prereg README | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_READINESS.md` | preparación/límites | evidencia+ledger+D-23…30+actos G2/G3 | trabajo G3 | resultados/G4 | readiness brief | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_DECISION_PACKET.md` | alternativas y protocolo O-06…14 | usuario | auditar ratificación G2 | freeze | paquete anterior | ACTIVE_CANONICAL | 2026-07-14 |
@@ -159,7 +164,7 @@
 
 ## Rutas de lectura
 
-- **Continuidad operativa actual (Track B, principal):** `core/CURRENT_STATE.md` → `specs/INTRADAY_B34_ANALYTIC_BACKTEST_CONTRACT.md` → `gates/b34/evidence/B34_REAL_BUILD_2026-07-18.md` → `roadmap/INTRADAY_AUTOMATION_ROADMAP.md`.
+- **Continuidad operativa actual (Track B, principal):** `core/CURRENT_STATE.md` → `specs/INTRADAY_B5_C01_CONTRACT.md` → `gates/b5/evidence/B5_C01_TRAIN_RESULT_2026-07-18.md` → `roadmap/INTRADAY_AUTOMATION_ROADMAP.md`.
 - **Nuevo agente:** `../AGENTS.md` → `core/CURRENT_STATE.md` → documento de routing.
 - **Investigación estadística (Track A, histórico):** `core/OPEN_DECISIONS.md` → `theory/RESEARCH_METHODS.md` → `theory/EVIDENCE_MAP.md`.
 - **Implementación de datos futura (Track A, histórico):** `core/CURRENT_STATE.md` → `specs/DATA_CONTRACT.md` → `theory/DOMAIN_MODEL.md` → `specs/TEST_STRATEGY.md`.

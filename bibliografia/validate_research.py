@@ -66,6 +66,11 @@ EXPECTED_PYTHON_FILES = {
     "b34/backtester.py",
     "b34/cli.py",
     "tests/test_b34_analytic_backtester.py",
+    # B5-C01 (acto USER 2026-07-18): candidato Donchian congelado, solo TRAIN.
+    "b5/__init__.py",
+    "b5/c01_breakout.py",
+    "b5/cli.py",
+    "tests/test_b5_c01_breakout.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
