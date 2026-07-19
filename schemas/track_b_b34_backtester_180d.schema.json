@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/track_b_b34_backtester_180d.schema.json",
+  "title": "Track B B34 180-day analytic exact contract",
+  "type": "object",
+  "const": {
+    "schema_version": "1.0-180d",
+    "schema_path": "schemas/track_b_b34_backtester_180d.schema.json",
+    "track": "B",
+    "slice": "B3_B4_180D_EXTENSION",
+    "venue": "BINANCE_USDM",
+    "symbols": [
+      "BTCUSDT",
+      "ETHUSDT"
+    ],
+    "source_interval": "1m",
+    "source_interval_ms": 60000,
+    "decision_interval": "15m",
+    "interval_ms": 900000,
+    "window": {
+      "start_utc": "2026-01-19T00:00:00Z",
+      "end_utc_exclusive": "2026-07-18T00:00:00Z",
+      "start_ms": 1768780800000,
+      "end_ms_exclusive": 1784332800000,
+      "expected_source_bars_per_symbol": 259200,
+      "expected_analytic_bars_per_symbol": 17280,
+      "expected_analytic_bars_total": 34560
+    },
+    "source_datasets": {
+      "root_relative": "data/track_b/b2",
+      "history_dataset_id": "b2_history_3906454b27a12bbacec8",
+      "public_feeds_dataset_id": "b2_public_feeds_ef9f6a70d5a04e3d66dc"
+    },
+    "required_sources": [
+      "trade_ohlcv",
+      "mark_price",
+      "index_price",
+      "funding"
+    ],
+    "aggTrades_required": false,
+    "websocket_required": false,
+    "aggregation": {
+      "source_bars_per_decision_bar": 15,
+      "fill_allowed": false,
+      "interpolation_allowed": false,
+      "silent_sort_allowed": false,
+      "silent_deduplication_allowed": false,
+      "bar_close_inclusive_offset_ms": 1,
+      "funding_interval_semantics": "BAR_OPEN_INCLUSIVE_DECISION_TIME_EXCLUSIVE"
+    },
+    "execution": {
+      "execution_lag_bars": 1,
+      "same_bar_execution_allowed": false,
+      "lookahead_allowed": false,
+      "position_mode": "ONE_WAY",
+      "allowed_exposures": [
+        -1,
+        0,
+        1
+      ],
+      "max_absolute_exposure": 1,
+      "force_flat_daily": true,
+      "flat_utc": "23:45",
+      "overnight_allowed": false,
+      "timezone": "UTC"
+    },
+    "costs": {
+      "fee_taker_per_side": "0.0005",
+      "fee_basis": "TURNOVER_TIMES_NORMALIZED_NOTIONAL",
+      "maker_assumed": false,
+      "rebate_assumed": false,
+      "bnb_discount_assumed": false,
+      "vip_tier_assumed": false,
+      "slippage_scenario": "BASE",
+      "residual_slippage_bps_per_side": {
+        "BTCUSDT": 1,
+        "ETHUSDT": 2
+      },
+      "fees_and_slippage_separate": true,
+      "funding_separate": true
+    },
+    "splits": [
+      {
+        "label": "TRAIN",
+        "start_ms": 1768780800000,
+        "end_ms_exclusive": 1783296000000,
+        "expected_bars_per_symbol": 16128,
+        "economic_consumption_allowed": true
+      },
+      {
+        "label": "VALIDATION",
+        "start_ms": 1783296000000,
+        "end_ms_exclusive": 1783814400000,
+        "expected_bars_per_symbol": 576,
+        "economic_consumption_allowed": false
+      },
+      {
+        "label": "TEST",
+        "start_ms": 1783814400000,
+        "end_ms_exclusive": 1784332800000,
+        "expected_bars_per_symbol": 576,
+        "economic_consumption_allowed": false
+      }
+    ],
+    "preservation": {
+      "overlap_start_ms": 1781740800000,
+      "overlap_end_ms_exclusive": 1784332800000,
+      "validation_start_ms": 1783296000000,
+      "test_start_ms": 1783814400000,
+      "prior_analytic_dataset_id": "b34_analytic_e1f02dbe8cd0daf30c3c",
+      "prior_manifest_sha256": "b15b8fd8b2e2807d67e92faed1003ab37048fc4f7f4053789516fe95d6b10997",
+      "byte_value_order_label_identity_required": true,
+      "economic_read_allowed": false
+    },
+    "benchmarks": {
+      "real_allowed": [],
+      "synthetic_only": [],
+      "economic_split": "NONE",
+      "validation_metrics_allowed": false,
+      "test_metrics_allowed": false
+    },
+    "output": {
+      "format": "CSV",
+      "overwrite_allowed": false,
+      "deterministic": true,
+      "sha256_required": true,
+      "atomic_writes_required": true,
+      "preservation_report_required": true
+    },
+    "authorizations": {
+      "bar_analytic_build_authorized": true,
+      "minimal_engineering_benchmarks_authorized": false,
+      "strategy_search_allowed": false,
+      "optimization_allowed": false,
+      "out_of_sample_consumption_allowed": false,
+      "strategy_implementation_allowed": false,
+      "candidate_run_allowed": false,
+      "testnet_allowed": false,
+      "shadow_allowed": false,
+      "live_allowed": false,
+      "trading_allowed": false,
+      "real_money_allowed": false
+    }
+  }
+}
