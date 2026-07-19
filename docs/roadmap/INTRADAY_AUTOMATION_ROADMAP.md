@@ -16,8 +16,9 @@ dataset 15m, motor mínimo y benchmarks de ingeniería TRAIN descritos en B3/B4.
 **B1 COMPLETADO** · **B2 ACTUAL / AUTORIZADO** para datos públicos, con
 **B2.1/B2.2/B2.3a COMPLETADOS; B2.3b/B2.4 DIFERIDOS** ·
 **B3-bar-data y B4-minimal-backtester INTEGRADOS** · **B5-C01 COMPLETO:
-TRAIN_SCREEN_FAIL; C01 1/6 Y MOMENTUM 1/2 CONSUMIDOS** · VALIDATION y **B6–B10
-PENDIENTES/BLOQUEADOS**. Este es el **único roadmap operativo
+TRAIN_SCREEN_FAIL; C01 1/6 Y MOMENTUM 1/2 CONSUMIDOS** · **B5-C02 COMPLETO:
+TRAIN_SCREEN_FAIL; C02 2/6 Y BASIS MEAN REVERSION 1/2 CONSUMIDOS** · VALIDATION y
+**B6–B10 PENDIENTES/BLOQUEADOS**. Este es el **único roadmap operativo
 principal**; `docs/core/ROADMAP.md` (gates G0–G10) es **histórico de Track A**,
 no operativo.
 
@@ -79,24 +80,35 @@ no operativo.
 ## B4 — Estrategias candidatas y benchmarks — **BACKTESTER MÍNIMO INTEGRADO; OTRAS ESTRATEGIAS PENDIENTES**
 - **Objetivo mínimo cumplido:** FLAT y LONG_INTRADAY como benchmarks de
   ingeniería TRAIN; ALTERNATING solo sintético.
-- **Candidato activo:** C01 Donchian 4×15m congelado por acto USER separado;
-  BTC discovery y ETH locked replication únicamente sobre TRAIN.
+- **Candidatos:** C01 Donchian 4×15m y C02 basis z-score 32×15m permanecen
+  cerrados, consumidos y sin retuning. Ambos usaron BTC discovery y ETH locked
+  replication únicamente sobre TRAIN.
 - **Riesgo:** p-hacking. **Evidencia:** contrato/config/test B34 y clausura real.
 - **Prohibido:** TSMOM, búsqueda, selección, ML, optimización, evaluación
   económica o uso de VALIDATION/TEST.
 
-## B5 — Selección y validación fuera de muestra — **C01 TRAIN FAIL; VALIDATION PENDIENTE/BLOQUEADA**
+## B5 — Selección y validación fuera de muestra — **C01/C02 TRAIN FAIL; VALIDATION PENDIENTE/BLOQUEADA**
 - **Objetivo:** evaluar en development, validar OOS, test bloqueado.
 - **Incremento completado:** C01 se ejecutó una vez sobre TRAIN con pantalla
   predefinida: `TRAIN_SCREEN_FAIL`; C01 1/6 y momentum 1/2 consumidos. BTC tuvo
   actividad suficiente pero netos BASE/ADVERSE negativos y MaxDD BASE 9.50%.
   ETH fue replicación locked. No es clasificación OOS; C01 no se retunea.
+- **Incremento completado:** C02 `B5-C02-MR15-BASISZ32` publicó paquete
+  `COMPLETE` y clasificó `TRAIN_SCREEN_FAIL`; consumió C02 2/6 y familia
+  `BASIS_MEAN_REVERSION` 15m 1/2. BTC tuvo 72 entradas/18 días, netos
+  BASE/ADVERSE/STRESS -0.0868177796547292427696768804 /
+  -0.1127622508692472333286950541 / -0.1744665177447156056055419703 y
+  MaxDD BASE 0.0868479875742836219403832768. ETH locked tuvo 71 entradas/18
+  días y netos -0.1440713457390710617479968753 /
+  -0.1798106832207822707593809499 / -0.2575450060735095499545645873.
+  Cero infracciones técnicas, overnight cero y cero consumo OOS.
 - **Entregables:** protocolo de partición/validación intradía, clasificación.
 - **Entrada:** B4. **Salida:** clasificación reproducible y auditada.
 - **Riesgo:** fuga de test. **Evidencia:** auditoría independiente.
 - **Decisión humana:** apertura del test. **Prohibido:** repetir por resultado.
-- **Siguiente acción posible:** acto separado para otro candidato; VALIDATION de
-  C01 no se abre tras FAIL.
+- **Siguiente acción posible:** un candidato distinto requiere acto humano nuevo
+  y slot separado. C01/C02 no se retunean ni reejecutan y VALIDATION no se abre
+  tras FAIL. B6 y toda ejecución posterior permanecen bloqueados.
 
 ## B6 — Testnet automatizado — **PENDIENTE**
 - **Objetivo:** ejecución automatizada en testnet, reconciliación.
