@@ -75,6 +75,13 @@ pero fallo económico/riesgo produce `TRAIN_SCREEN_FAIL`; una infracción técni
 produce `TECHNICALLY_INVALID`. STRESS es diagnóstico y ETH no decide la
 pantalla. Esto no es OOS.
 
+La precedencia es `TECHNICALLY_INVALID` → `TRAIN_INSUFFICIENT_ACTIVITY` →
+`TRAIN_SCREEN_PASS` → `TRAIN_SCREEN_FAIL`. Las infracciones se recalculan desde
+signals y ledgers: causalidad/integridad, overnight, límite diario, ventana de
+entrada, holding 16/24, dominio de exposición, fill same-bar, forced-flat,
+retuning, igualdad de exposiciones por escenario, huella BTC/ETH y consumo de
+VALIDATION/TEST. Ningún retorno económico puede desplazar una invalidez técnica.
+
 ## B5-C01-REQ-006 — Artefactos y exact-once
 
 El directorio local ignorado usa candidato/fingerprint SHA-256 y publica config
@@ -82,17 +89,21 @@ snapshot, referencia fuente, dos señales CSV, seis ledgers, seis summaries,
 pantalla y manifest. Todos los paths son relativos, las escrituras atómicas y
 el overwrite está prohibido. El manifest aparece último, solo tras ambos
 símbolos y tres escenarios, y marca los slots 1/6 y 1/2 consumidos.
+El verificador exige exactamente 17 artefactos listados —tres estructurales,
+dos señales, seis ledgers y seis summaries— más el manifest no autorreferente;
+la igualdad entre contrato, manifest y filesystem es exacta, sin paths
+duplicados, inseguros, faltantes, extras, temporales ni metadata incompatible.
 
 ## Trazabilidad
 
 | Requisito | Decisión/evidencia | Prueba directa |
 |---|---|---|
-| B5-C01-REQ-001 | acto USER + manifest B34 | casos 1–8, 41–46 |
-| B5-C01-REQ-002 | congelación C01 | casos 3–16, 26–29 |
-| B5-C01-REQ-003 | congelación C01 | casos 17–25 |
-| B5-C01-REQ-004 | B34 + costos USER | casos 30–36 |
-| B5-C01-REQ-005 | pantalla USER previa | casos 37–40 |
-| B5-C01-REQ-006 | política local + exact-once | casos 44–49 |
+| B5-C01-REQ-001 | acto USER + manifest B34 | `ConfigAndIdentityTests`, `SignalCausalityTests` y guard TRAIN-only |
+| B5-C01-REQ-002 | congelación C01 | `SignalCausalityTests` y huella BTC/ETH |
+| B5-C01-REQ-003 | congelación C01 | `TimingAndActivityTests` y regresiones técnicas de reloj/holding |
+| B5-C01-REQ-004 | B34 + costos USER | `CostAndScreenTests.test_36_*` a `test_42_*` |
+| B5-C01-REQ-005 | pantalla USER previa | `CostAndScreenTests.test_43_*` a `test_48_*` y `TechnicalPrecedenceRegressionTests` |
+| B5-C01-REQ-006 | política local + exact-once | `BoundariesArtifactsAndCliTests` y `BundleIntegrityRegressionTests` |
 
 La evidencia real única se registra en
 [`../gates/b5/evidence/B5_C01_TRAIN_RESULT_2026-07-18.md`](../gates/b5/evidence/B5_C01_TRAIN_RESULT_2026-07-18.md).
