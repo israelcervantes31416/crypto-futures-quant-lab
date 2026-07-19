@@ -16,6 +16,7 @@ from b34 import analytic, backtester
 
 
 CANDIDATE_ID = "B5-C02-MR15-BASISZ32"
+CANDIDATE_RUN_STATE = "CONSUMED"
 EXECUTION_ORDER = ("BTCUSDT", "ETHUSDT")
 SCENARIO_ORDER = ("BASE", "ADVERSE", "STRESS")
 CONFIG_RELATIVE = Path("configs/track_b/b5_c02_v1.0.json")
@@ -1086,6 +1087,11 @@ def verify_candidate_manifest(candidate_dir: Path, root: Path | None = None,
 def run_c02(*, output_root: Path, root: Path | None = None,
             analytic_output_root: Path | None = None,
             write_evidence: bool = True) -> dict:
+    if CANDIDATE_RUN_STATE != "CONSUMED":
+        raise CandidateIntegrityError("B5-C02 frozen run state is invalid")
+    raise OutputConflictError(
+        "B5-C02 is consumed; economic rerun is forbidden")
+
     base = (root or repo_root()).resolve()
     config, _ = load_config_and_schema(base)
     auth = config["authorizations"]
