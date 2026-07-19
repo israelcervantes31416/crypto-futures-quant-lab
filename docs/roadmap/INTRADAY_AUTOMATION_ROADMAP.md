@@ -15,8 +15,9 @@ dataset 15m, motor mínimo y benchmarks de ingeniería TRAIN descritos en B3/B4.
 **Estado de gates (B2, 2026-07-18):** **B0 COMPLETADO** · **B0.1 COMPLETADO** ·
 **B1 COMPLETADO** · **B2 ACTUAL / AUTORIZADO** para datos públicos, con
 **B2.1/B2.2/B2.3a COMPLETADOS; B2.3b/B2.4 DIFERIDOS** ·
-**B3-bar-data y B4-minimal-backtester IMPLEMENTADOS/EN PR** · estrategia y
-**B5–B10 PENDIENTES/BLOQUEADOS**. Este es el **único roadmap operativo
+**B3-bar-data y B4-minimal-backtester INTEGRADOS** · **B5-C01 COMPLETO:
+TRAIN_SCREEN_FAIL; C01 1/6 Y MOMENTUM 1/2 CONSUMIDOS** · VALIDATION y **B6–B10
+PENDIENTES/BLOQUEADOS**. Este es el **único roadmap operativo
 principal**; `docs/core/ROADMAP.md` (gates G0–G10) es **histórico de Track A**,
 no operativo.
 
@@ -52,8 +53,9 @@ no operativo.
 - **Salida:** dataset verificado por hash, fuera de Git.
 - **Riesgo:** look-ahead/survivorship. **Evidencia:** cobertura y calidad.
 - **Decisión humana:** completada 2026-07-18 para Binance y datos públicos.
-  El alcance B2 por sí solo no autorizó backtests; la autorización B3/B4 mínima
-  posterior no permite proxies, señales, estrategia ni ejecución.
+  El alcance B2 por sí solo no autorizó backtests. B3/B4 y el acto B5-C01 son
+  autorizaciones posteriores, separadas y limitadas; no habilitan proxies,
+  otra estrategia, VALIDATION/TEST ni ejecución.
 - **Progresión B2:** **B2.1** REST foundation (COMPLETADO) · **B2.2**
   historical bars and continuity (IMPLEMENTADO Y DATASET LOCAL VERIFICADO:
   43,200+43,200 barras, 44+44 páginas, cero gaps/duplicados) · **B2.3a**
@@ -64,7 +66,7 @@ no operativo.
   and quality closure (DIFERIDO). Ambos son no bloqueantes únicamente para la
   primera estrategia futura basada en barras.
 
-## B3 — Backtester — **B3-BAR-DATA IMPLEMENTADO/EN PR; MOTOR UNIVERSAL PENDIENTE**
+## B3 — Backtester — **B3-BAR-DATA INTEGRADO; MOTOR UNIVERSAL PENDIENTE**
 - **Objetivo mínimo:** dataset causal 15m y motor determinista de exposición por
   barra con lag, mark, funding, fee, slippage y cierre UTC.
 - **Entregables:** CSV/manifests locales, motor mínimo, oráculos offline y
@@ -74,20 +76,27 @@ no operativo.
 - **Riesgo:** confundir benchmark mecánico con ventaja. **Prohibido:** estrategia,
   evaluación económica, VALIDATION/TEST, órdenes o ejecución.
 
-## B4 — Estrategias candidatas y benchmarks — **BACKTESTER MÍNIMO IMPLEMENTADO/EN PR; ESTRATEGIA PENDIENTE**
+## B4 — Estrategias candidatas y benchmarks — **BACKTESTER MÍNIMO INTEGRADO; OTRAS ESTRATEGIAS PENDIENTES**
 - **Objetivo mínimo cumplido:** FLAT y LONG_INTRADAY como benchmarks de
   ingeniería TRAIN; ALTERNATING solo sintético.
-- **Pendiente:** acto y PR separados para una única estrategia bar-based.
+- **Candidato activo:** C01 Donchian 4×15m congelado por acto USER separado;
+  BTC discovery y ETH locked replication únicamente sobre TRAIN.
 - **Riesgo:** p-hacking. **Evidencia:** contrato/config/test B34 y clausura real.
 - **Prohibido:** TSMOM, búsqueda, selección, ML, optimización, evaluación
   económica o uso de VALIDATION/TEST.
 
-## B5 — Selección y validación fuera de muestra — **PENDIENTE**
+## B5 — Selección y validación fuera de muestra — **C01 TRAIN FAIL; VALIDATION PENDIENTE/BLOQUEADA**
 - **Objetivo:** evaluar en development, validar OOS, test bloqueado.
+- **Incremento completado:** C01 se ejecutó una vez sobre TRAIN con pantalla
+  predefinida: `TRAIN_SCREEN_FAIL`; C01 1/6 y momentum 1/2 consumidos. BTC tuvo
+  actividad suficiente pero netos BASE/ADVERSE negativos y MaxDD BASE 9.50%.
+  ETH fue replicación locked. No es clasificación OOS; C01 no se retunea.
 - **Entregables:** protocolo de partición/validación intradía, clasificación.
 - **Entrada:** B4. **Salida:** clasificación reproducible y auditada.
 - **Riesgo:** fuga de test. **Evidencia:** auditoría independiente.
 - **Decisión humana:** apertura del test. **Prohibido:** repetir por resultado.
+- **Siguiente acción posible:** acto separado para otro candidato; VALIDATION de
+  C01 no se abre tras FAIL.
 
 ## B6 — Testnet automatizado — **PENDIENTE**
 - **Objetivo:** ejecución automatizada en testnet, reconciliación.
@@ -132,6 +141,6 @@ cerradas. El acto USER 2026-07-18 resolvió B1-EXT-01; permanecen vivos solo los
 detalles `DEFERRED_TO_B2` registrados en `../core/OPEN_DECISIONS.md`:
 `b2_authorized=true`,
 `next_allowed_gate="B2"` y `data_acquisition_authorized=true`. B2 debe comenzar
-con endpoints públicos. Los actos USER B3/B4 posteriores autorizan solo el
-incremento mínimo documentado; estrategia, evaluación económica, B5–B10 y
+con endpoints públicos. Los actos USER B3/B4 y B5-C01 posteriores autorizan
+solo sus incrementos documentados; otra estrategia, VALIDATION/TEST, B6–B10 y
 ejecución continúan pendientes o bloqueados.
