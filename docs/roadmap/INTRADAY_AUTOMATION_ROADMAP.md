@@ -2,7 +2,7 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** único roadmap operativo principal (Track B): secuencia de gates B0–B10 del track intradía
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18 y mandato B5-C03 2026-07-19 (USER)
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03 y extensión pública B2/B34 180d 2026-07-19 (USER)
 **Última revisión:** 2026-07-19
 **Sustituye:** ninguno
 **No contiene:** implementación, parámetros congelados ni autorización de gates posteriores
@@ -12,9 +12,10 @@ decisión humana · prohibido. B1 sigue siendo una formalización documental. La
 apertura B2 autorizó datos públicos; actos USER posteriores autorizan solo el
 dataset 15m, motor mínimo y benchmarks de ingeniería TRAIN descritos en B3/B4.
 
-**Estado de gates (B2, 2026-07-18):** **B0 COMPLETADO** · **B0.1 COMPLETADO** ·
+**Estado de gates (B2, 2026-07-19):** **B0 COMPLETADO** · **B0.1 COMPLETADO** ·
 **B1 COMPLETADO** · **B2 ACTUAL / AUTORIZADO** para datos públicos, con
 **B2.1/B2.2/B2.3a COMPLETADOS; B2.3b/B2.4 DIFERIDOS** ·
+**B2/B34 180d COMPLETE CON SOLO TRAIN EXTENDIDO; OOS PRESERVADO** ·
 **B3-bar-data y B4-minimal-backtester INTEGRADOS** · **B5-C01 COMPLETO:
 TRAIN_SCREEN_FAIL; C01 1/6 Y MOMENTUM 1/2 CONSUMIDOS** · **B5-C02 COMPLETO:
 TRAIN_SCREEN_FAIL; C02 2/6 Y BASIS MEAN REVERSION 1/2 CONSUMIDOS** · VALIDATION y
@@ -67,6 +68,10 @@ no operativo.
   (DIFERIDO; B2.3 global NO completado) · **B2.4** live public streams
   and quality closure (DIFERIDO). Ambos son no bloqueantes únicamente para la
   primera estrategia futura basada en barras.
+- **Extensión 180d completada:** nuevos datasets versionados history/feeds
+  `1m` y B34 `15m` cubren `[2026-01-19, 2026-07-18)`. Solo se adquirió el
+  prefijo anterior al 18-jun; el solapamiento y VALIDATION/TEST son idénticos
+  al linaje previo. No hubo señales, métricas, candidatos ni consumo OOS.
 
 ## B3 — Backtester — **B3-BAR-DATA INTEGRADO; MOTOR UNIVERSAL PENDIENTE**
 - **Objetivo mínimo:** dataset causal 15m y motor determinista de exposición por
@@ -77,6 +82,9 @@ no operativo.
   para comenzar después una estrategia bar-based.
 - **Riesgo:** confundir benchmark mecánico con ventaja. **Prohibido:** estrategia,
   evaluación económica, VALIDATION/TEST, órdenes o ejecución.
+- **Dataset analítico extendido:** 17,280 barras/símbolo; TRAIN 16,128,
+  VALIDATION 576 y TEST 576. La nueva versión no reconstruyó benchmarks y
+  preservó sin cambios fórmulas, columnas, costos, lag y atribución funding.
 
 ## B4 — Estrategias candidatas y benchmarks — **BACKTESTER MÍNIMO INTEGRADO; OTRAS ESTRATEGIAS PENDIENTES**
 - **Objetivo mínimo cumplido:** FLAT y LONG_INTRADAY como benchmarks de
@@ -120,6 +128,7 @@ no operativo.
 - **Decisión humana:** apertura del test. **Prohibido:** repetir por resultado.
 - **Siguiente acción posible:** C04 requiere un acto humano nuevo y slot separado.
   C01/C02/C03 no se retunean ni reejecutan; VALIDATION no se abre tras FAIL.
+  La extensión 180d no consume slot: B5 permanece 3/6. C04 sigue sin freeze;
   B6 y toda ejecución posterior permanecen bloqueados.
 
 ## B6 — Testnet automatizado — **PENDIENTE**
