@@ -159,6 +159,33 @@ class PythonAllowlistIntegrityTests(unittest.TestCase):
             routed = path.removeprefix("docs/") if path.startswith("docs/") else f"../{path}"
             self.assertIn(f"`{routed}`", index)
 
+    def test_b5_c01_files_are_exactly_allowlisted(self) -> None:
+        expected = {
+            "b5/__init__.py",
+            "b5/c01_breakout.py",
+            "b5/cli.py",
+            "tests/test_b5_c01_breakout.py",
+        }
+        self.assertTrue(expected <= validator.EXPECTED_PYTHON_FILES,
+                        sorted(expected - validator.EXPECTED_PYTHON_FILES))
+        self.assertNotIn("b5/**", validator.EXPECTED_PYTHON_FILES)
+
+    def test_b5_c01_canonical_artifacts_are_registered_once(self) -> None:
+        expected = {
+            "configs/track_b/b5_c01_v1.0.json",
+            "schemas/track_b_b5_c01.schema.json",
+            "docs/specs/INTRADAY_B5_C01_CONTRACT.md",
+            "docs/gates/b5/evidence/B5_C01_TRAIN_RESULT_2026-07-18.md",
+            "tests/test_b5_c01_breakout.py",
+        }
+        manifest = json.loads((ROOT / "docs" / "CANONICAL_DOCS.json").read_text(encoding="utf-8"))
+        paths = [item["path"] for item in manifest["documents"]]
+        index = (ROOT / "docs" / "DOCS_INDEX.md").read_text(encoding="utf-8")
+        for path in expected:
+            self.assertEqual(paths.count(path), 1, path)
+            routed = path.removeprefix("docs/") if path.startswith("docs/") else f"../{path}"
+            self.assertIn(f"`{routed}`", index)
+
 
 class CanonicalManifestTests(unittest.TestCase):
     def setUp(self) -> None:

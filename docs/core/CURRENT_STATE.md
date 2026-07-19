@@ -7,7 +7,7 @@
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B3/B4 mínimo, 2026-07-18)
+## Estado actual y siguiente frontera (B5-C01, 2026-07-18)
 
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
 - **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
@@ -22,13 +22,18 @@
 - **B2 AUTORIZADO Y ACTUAL** para su alcance de datos públicos pendiente, con
   `next_allowed_gate="B2"` y `data_acquisition_authorized=true`; esa continuidad
   no bloquea ni amplía el mandato B3/B4 bar-based.
-- **B3-bar-data IMPLEMENTADO/EN PR** y **B4-minimal-backtester IMPLEMENTADO/EN
-  PR** por actos USER 2026-07-18, limitados a barras, backtester determinista y
-  benchmarks de ingeniería sobre TRAIN. La clausura real quedó **COMPLETE** y se registra en
+- **B3-bar-data y B4-minimal-backtester INTEGRADOS** por PR #30, limitados a
+  barras, backtester determinista y benchmarks de ingeniería sobre TRAIN. La
+  clausura real quedó **COMPLETE** y se registra en
   [`../gates/b34/evidence/B34_REAL_BUILD_2026-07-18.md`](../gates/b34/evidence/B34_REAL_BUILD_2026-07-18.md).
-- **Ninguna estrategia ni evaluación económica está implementada o ejecutada.**
-  VALIDATION/TEST, selección, testnet, shadow, live, trading y dinero real
-  continúan bloqueados.
+- **B5-C01 COMPLETO: `TRAIN_SCREEN_FAIL`.** La corrida real única de
+  `B5-C01-MOM15-DONCHIAN4` consumió C01 1/6 y momentum 15m 1/2. BTC discovery
+  tuvo 72 entradas/18 días, neto BASE -0.0759326508290264920895715442,
+  ADVERSE -0.1021912038012477454357938648 y MaxDD BASE
+  0.09500505396781135209312145324. ETH se replicó `LOCKED_FROM_BTC`, sin
+  retuning. Fingerprint `d34e41484e53bb50ce7e5c33e51e551091c88a511694ede26e35c84115632ba8`.
+  VALIDATION/TEST, otro candidato sin acto, testnet, shadow, live, trading y
+  dinero real continúan bloqueados.
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 
@@ -64,10 +69,10 @@ línea principal (roadmap operativo): [`../roadmap/INTRADAY_AUTOMATION_ROADMAP.m
   oficiales permanecen diferidos; por ello B2.3 global **NO** está completado.
   B2.4 WebSocket sigue DIFERIDO y L2 DEFERRED.
 - **Sin credenciales, sin clave API, sin endpoints autenticados.**
-- El acto B2 solo habilitó datos públicos. Actos USER posteriores autorizan
-  exclusivamente el dataset 15m, motor mínimo y FLAT/LONG_INTRADAY sobre TRAIN;
-  señales, estrategia, selección, evaluación económica y ejecución siguen
-  bloqueados.
+- El acto B2 solo habilitó datos públicos. Actos USER posteriores autorizaron
+  el dataset 15m, motor mínimo, benchmarks y, separadamente, el único candidato
+  congelado B5-C01 sobre TRAIN. Otra estrategia, retuning, VALIDATION/TEST y
+  ejecución siguen bloqueados.
 - Contrato: [`../specs/INTRADAY_B2_DATA_CONTRACT.md`](../specs/INTRADAY_B2_DATA_CONTRACT.md);
   fuentes oficiales: [`../gates/b2/evidence/B2_PUBLIC_REST_SOURCES_2026-07-18.md`](../gates/b2/evidence/B2_PUBLIC_REST_SOURCES_2026-07-18.md)
   [`../gates/b2/evidence/B2_HISTORY_SOURCES_2026-07-18.md`](../gates/b2/evidence/B2_HISTORY_SOURCES_2026-07-18.md)
@@ -225,11 +230,13 @@ en tag/rama `track-a-g6-paused-20260717` / `archive/track-a-g6-paused-20260717`.
 
 ## Siguiente frontera
 
-**Primera estrategia Track B basada en barras: PENDIENTE DE ACTO E
-IMPLEMENTACIÓN SEPARADOS.** B3-bar-data y B4-minimal-backtester dejan la
-infraestructura mínima preparada, sin constituir una estrategia ni evidencia
-económica. B2.3b/B2.4 continúan diferidos y no bloquean ese caso bar-based; B2
-global no se declara cerrado. VALIDATION/TEST no se consumen.
+**C01 no se retunea ni se reejecuta.** Tras `TRAIN_SCREEN_FAIL`, la única
+siguiente acción de estrategia posible es un acto humano separado que congele
+otro candidato y consuma un slot distinto. C01 permanece consumido 1/6 y
+momentum 15m 1/2. Su resultado completo está en
+[`../gates/b5/evidence/B5_C01_TRAIN_RESULT_2026-07-18.md`](../gates/b5/evidence/B5_C01_TRAIN_RESULT_2026-07-18.md).
+B2.3b/B2.4 continúan diferidos; B2 global no se declara cerrado.
+VALIDATION/TEST no se consumieron y siguen sellados.
 No hay gate Track A autorizado: G5 cerró INCONCLUSIVE sin rerun y G6 no tiene
 resultado válido ni autorización. Testnet, shadow, live, trading y dinero real
 permanecen bloqueados. Presupuestos G6 `validation` 1/1 y `test_opening` 1/1
