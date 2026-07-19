@@ -20,6 +20,15 @@ Una corrida real que publique el manifest `COMPLETE` consume C02 cualquiera
 que sea `PASS`, `FAIL` o `INSUFFICIENT`. Un defecto técnico anterior a ese
 manifest no consume el slot y no autoriza una repetición automática.
 
+La corrida real ya publicó el manifest `COMPLETE` y consumió C02. El estado
+post-run congelado es `CANDIDATE_RUN_STATE = "CONSUMED"`: `run_c02` queda
+cerrado permanentemente y toda invocación falla antes de verificar B34, leer
+datos económicos, resolver o crear el directorio candidato y producir archivos.
+El cierre no depende de `output_root`, de la presencia de artefactos locales,
+de una unidad o equipo concretos ni admite override por parámetro, CLI, entorno
+o flag de prueba. Solo `verify_candidate_manifest` permanece habilitado para
+verificación read-only del paquete ya publicado.
+
 Fuera de alcance: parámetros alternativos, optimización, búsqueda, C01,
 aggTrades, WebSocket, VALIDATION, TEST, Track A, testnet, shadow, live, órdenes,
 trading o dinero real.
@@ -108,6 +117,11 @@ El verificador exige igualdad exacta contrato=manifest=filesystem, sin paths
 duplicados, faltantes, extras o inseguros. Recalcula ventanas, targets, métricas,
 pantalla y hashes desde signals y ledgers, y en la corrida real vuelve a
 conciliar `basis_close` contra las barras TRAIN B34 verificadas.
+
+Después del manifest `COMPLETE` y del consumo del slot, el estado post-run
+`CONSUMED` es irreversible: la corrida económica no puede repetirse aunque se
+elija otro output root, falte el directorio local o los artefactos se eliminen
+accidentalmente. La verificación read-only no consume datos ni slots.
 
 ## Trazabilidad
 
