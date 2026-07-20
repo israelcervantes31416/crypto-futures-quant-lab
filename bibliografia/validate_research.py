@@ -74,10 +74,12 @@ EXPECTED_PYTHON_FILES = {
     "b5/c01_breakout.py",
     "b5/c02_basis_mean_reversion.py",
     "b5/c03_prev_utc_breakout.py",
+    "b5/c04_cumulative_vwap_reversion.py",
     "b5/cli.py",
     "tests/test_b5_c01_breakout.py",
     "tests/test_b5_c02_basis_mean_reversion.py",
     "tests/test_b5_c03_prev_utc_breakout.py",
+    "tests/test_b5_c04_cumulative_vwap_reversion.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
