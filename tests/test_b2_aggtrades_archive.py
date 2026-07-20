@@ -575,6 +575,22 @@ class DiskPrecheckTests(unittest.TestCase):
         self.assertGreater(short["deficit_bytes"], 0)
 
 
+class StreamingTests(unittest.TestCase):
+    def test_open_single_csv_lines_streams_events_bounded(self):
+        rows = [raw_event(1, "100", "2", 0, 1, JAN1, False),
+                raw_event(2, "101", "1", 2, 2, JAN1 + 1, True)]
+        zip_bytes = make_zip("S-aggTrades-2026-01.csv", events_to_csv(rows))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "S-aggTrades-2026-01.zip"
+            path.write_bytes(zip_bytes)
+            with agg.open_single_csv_lines(path, "S-aggTrades-2026-01.csv") as lines:
+                events = list(agg.iter_events(
+                    lines, period_start_ms=JAN1, period_end_ms_exclusive=JAN_END))
+        self.assertEqual([e["agg_trade_id"] for e in events], [1, 2])
+        self.assertEqual(events[0]["price"], Decimal("100"))
+        self.assertEqual(events[1]["is_buyer_maker"], True)
+
+
 class CanonAndPythonAllowlistTests(unittest.TestCase):
     def test_new_python_files_are_allowlisted(self):
         import sys
