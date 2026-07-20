@@ -223,10 +223,12 @@ class B234ExtensionContractTests(unittest.TestCase):
             self.assertIn(candidate, state)
         self.assertGreaterEqual(state.count("TRAIN_SCREEN_FAIL"), 3)
         self.assertIn("consumió C03 3/6", state)
-        self.assertIn("C04 requiere un acto humano nuevo", roadmap)
+        self.assertIn("requiere un acto humano nuevo", roadmap)
         self.assertIn("C01/C02/C03 no se retunean ni reejecutan", roadmap)
         self.assertIn("VALIDATION/TEST no se consumieron", state)
-        self.assertFalse((ROOT / "configs/track_b/b5_c04_v1.0.json").exists())
+        # Acto USER 2026-07-20: C04 quedó congelado bajo su propio mandato;
+        # su freeze es versionado y exact-once como C01-C03.
+        self.assertTrue((ROOT / "configs/track_b/b5_c04_v1.0.json").exists())
         evidence = "\n".join((ROOT / path).read_text(encoding="utf-8") for path in (
             "docs/gates/b5/evidence/B5_C01_TRAIN_RESULT_2026-07-18.md",
             "docs/gates/b5/evidence/B5_C02_TRAIN_RESULT_2026-07-18.md",

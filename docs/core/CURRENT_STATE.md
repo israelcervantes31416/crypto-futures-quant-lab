@@ -2,12 +2,12 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** estado global operativo actual (Track B principal; Track A pausado) y snapshot histórico de gates de Track A
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03 y extensión pública B2/B34 180d 2026-07-19 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
-**Última revisión:** 2026-07-19
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19 y B5-C04 2026-07-20 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
+**Última revisión:** 2026-07-20
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B2/B34 180d COMPLETE; B5 3/6 intacto, 2026-07-19)
+## Estado actual y siguiente frontera (B5-C04 COMPLETO; B5 4/6, 2026-07-20)
 
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
 - **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
@@ -33,7 +33,7 @@
   `b2_public_feeds_ef9f6a70d5a04e3d66dc` y analítico
   `b34_analytic_d2c50179e5ff5fcf61fa`. VALIDATION/TEST conservaron exactamente
   sus filas, orden, representación y labels previos, sin métricas ni consumo.
-  C01–C03 no se reejecutaron; B5 sigue 3/6, C04 no está congelado y B6–B10
+  C01–C03 no se reejecutaron; la extensión no consumió slot y B6–B10
   permanecen bloqueados. Evidencia: [`../gates/b34/evidence/B234_180D_EXTENSION_2026-07-19.md`](../gates/b34/evidence/B234_180D_EXTENSION_2026-07-19.md).
 - **B5-C01 COMPLETO: `TRAIN_SCREEN_FAIL`.** La corrida real única de
   `B5-C01-MOM15-DONCHIAN4` consumió C01 1/6 y momentum 15m 1/2. BTC discovery
@@ -70,6 +70,24 @@
   días, turnover 28, holding 4.785714285714285714285714286/16 y netos
   -0.0524279172305966771268269355 / -0.0603757221249109731525523909 /
   -0.0786714063684648132547877802. Cero infracciones y overnight; C01/C02,
+  VALIDATION/TEST y toda autorización posterior permanecen intactos.
+- **B5-C04 COMPLETO: `TRAIN_SCREEN_FAIL`.** La corrida real única de
+  `B5-C04-MR15-CUMVWAP20` (reversión al VWAP acumulado UTC, H=0.0020, primer
+  candidato sobre el TRAIN extendido 180d de 168 días/16,128 barras por
+  símbolo) publicó paquete `COMPLETE`, consumió C04 4/6 y `VWAP_MEAN_REVERSION`
+  1/2, y dejó el runner `CONSUMED`. Execution commit
+  `ed890fb8a4b4791e96a62fac6ab2ddd3250388b2`; fingerprint
+  `e751afd07a76a4369b879d9d410d2f00098cadb79d27c8be540579345bea6ab3`; manifest
+  SHA-256 `d424e1b6c5b64dc66740bf5842f48060343a86fe71b9fc8b1ba21322639862df`.
+  BTC discovery tuvo 167 entradas/167 días, turnover 334 (>60 entradas y
+  turnover >120 clasifican FAIL por sí solos), holding medio/máximo
+  8.017964071856287425149700599/16 y netos BASE/ADVERSE/STRESS
+  -0.1600038255123226795143009872 / -0.2143144114215600029581403202 /
+  -0.3352596231780958174940782025 con MaxDD BASE
+  0.1830379021103134930480376398. ETH `LOCKED_FROM_BTC` tuvo 168 entradas/168
+  días, turnover 336, holding 7.035714285714285714285714286/16 y netos
+  -0.0892864397140480975944054413 / -0.1766518537779469436120113681 /
+  -0.3493666101611216385769559979. Cero infracciones y overnight; C01/C02/C03,
   VALIDATION/TEST y toda autorización posterior permanecen intactos.
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
@@ -113,9 +131,9 @@ línea principal (roadmap operativo): [`../roadmap/INTRADAY_AUTOMATION_ROADMAP.m
 - **Sin credenciales, sin clave API, sin endpoints autenticados.**
 - El acto B2 solo habilitó datos públicos. Actos USER posteriores autorizaron
   el dataset 15m, motor mínimo, benchmarks y, separadamente, las corridas TRAIN
-  completas de C01, C02 y C03. No queda otra corrida de estrategia autorizada;
-  cualquier candidato nuevo, retuning, VALIDATION/TEST y ejecución siguen
-  bloqueados.
+  completas de C01, C02, C03 y C04. No queda otra corrida de estrategia
+  autorizada; cualquier candidato nuevo, retuning, VALIDATION/TEST y ejecución
+  siguen bloqueados.
 - Contrato: [`../specs/INTRADAY_B2_DATA_CONTRACT.md`](../specs/INTRADAY_B2_DATA_CONTRACT.md);
   fuentes oficiales: [`../gates/b2/evidence/B2_PUBLIC_REST_SOURCES_2026-07-18.md`](../gates/b2/evidence/B2_PUBLIC_REST_SOURCES_2026-07-18.md)
   [`../gates/b2/evidence/B2_HISTORY_SOURCES_2026-07-18.md`](../gates/b2/evidence/B2_HISTORY_SOURCES_2026-07-18.md)
@@ -281,7 +299,12 @@ con `TRAIN_SCREEN_FAIL`; su evidencia está en
 [`../gates/b5/evidence/B5_C02_TRAIN_RESULT_2026-07-18.md`](../gates/b5/evidence/B5_C02_TRAIN_RESULT_2026-07-18.md).
 C02 no se retunea ni se reejecuta. C03 cerró `TRAIN_SCREEN_FAIL`, consumido 3/6
 y SESSION_BREAKOUT 15m 1/2; tampoco se retunea ni reejecuta y no abre
-VALIDATION. C04 requiere un acto humano nuevo. B2.3b/B2.4 continúan
+VALIDATION. El acto USER 2026-07-20 congeló, ejecutó exactamente una vez y
+cerró C04 `TRAIN_SCREEN_FAIL`, consumido 4/6 y VWAP_MEAN_REVERSION 1/2 sobre
+el TRAIN 180d; su evidencia está en
+[`../gates/b5/evidence/B5_C04_TRAIN_RESULT_2026-07-20.md`](../gates/b5/evidence/B5_C04_TRAIN_RESULT_2026-07-20.md).
+C04 no se retunea ni se reejecuta y no abre VALIDATION. C05 y C06 permanecen
+disponibles y cada uno requiere un acto humano nuevo. B2.3b/B2.4 continúan
 diferidos; B2 global no se declara cerrado. VALIDATION/TEST no se consumieron y
 siguen sellados.
 No hay gate Track A autorizado: G5 cerró INCONCLUSIVE sin rerun y G6 no tiene
