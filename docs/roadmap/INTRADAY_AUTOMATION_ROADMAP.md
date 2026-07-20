@@ -93,13 +93,14 @@ no operativo.
   cerrados, consumidos y sin retuning. C03 previous UTC day close-range
   breakout también cerró consumido como slot 3/6, `SESSION_BREAKOUT` 1/2 y
   máximo una entrada diaria. C04 cumulative VWAP reversion cerró consumido
-  como slot 4/6 y `VWAP_MEAN_REVERSION` 1/2 sobre el TRAIN 180d. Todos usaron
-  BTC discovery y ETH locked replication.
+  como slot 4/6 y `VWAP_MEAN_REVERSION` 1/2 sobre el TRAIN 180d. C05 logístico
+  walk-forward cost-aware cerró consumido como slot 5/6 y `FIXED_LOGISTIC` 1/1.
+  Todos usaron BTC discovery y ETH locked replication.
 - **Riesgo:** p-hacking. **Evidencia:** contrato/config/test B34 y clausura real.
 - **Prohibido:** TSMOM, búsqueda, selección, ML, optimización, evaluación
   económica o uso de VALIDATION/TEST.
 
-## B5 — Selección y validación fuera de muestra — **C01–C04 TRAIN FAIL; VALIDATION PENDIENTE/BLOQUEADA**
+## B5 — Selección y validación fuera de muestra — **C01–C05 SIN PASS; VALIDATION PENDIENTE/BLOQUEADA**
 - **Objetivo:** evaluar en development, validar OOS, test bloqueado.
 - **Incremento completado:** C01 se ejecutó una vez sobre TRAIN con pantalla
   predefinida: `TRAIN_SCREEN_FAIL`; C01 1/6 y momentum 1/2 consumidos. BTC tuvo
@@ -135,15 +136,29 @@ no operativo.
   -0.0892864397140480975944054413 / -0.1766518537779469436120113681 /
   -0.3493666101611216385769559979. Cero infracciones, overnight y consumo OOS;
   runner `CONSUMED`.
+- **Incremento completado:** C05 `B5-C05-LOG15-WF4H-COST20` (logístico ridge
+  IRLS walk-forward determinista, refit diario expanding tras 42 días, 11
+  features causales, target dirección 4h, filtro cost-aware H=0.0020, TRAIN
+  180d) publicó `COMPLETE` y clasificó `TRAIN_INSUFFICIENT_ACTIVITY`; consumió
+  C05 5/6 y `FIXED_LOGISTIC` 1/1. 126 refits FITTED por símbolo, cero
+  model_failures. BTC tuvo 12 entradas/12 días (<20 → actividad insuficiente),
+  turnover 24, holding 16/16 y netos BASE/ADVERSE/STRESS
+  -0.0148024431832075441503977494 / -0.0195292778392714818664140988 /
+  -0.0312514697151798300093285803; MaxDD BASE 0.05538428763579018815182836168.
+  ETH locked tuvo 36 entradas/36 días, turnover 72 y netos
+  0.138062176024414209780800645 / 0.113734001947509674361630101 /
+  0.058944812754231269648980056; ETH no decide. Cero infracciones, overnight y
+  consumo OOS; runner `CONSUMED`.
 - **Entregables:** protocolo de partición/validación intradía, clasificación.
 - **Entrada:** B4. **Salida:** clasificación reproducible y auditada.
 - **Riesgo:** fuga de test. **Evidencia:** auditoría independiente.
 - **Decisión humana:** apertura del test. **Prohibido:** repetir por resultado.
-- **Siguiente acción posible:** cada uno de C05/C06
+- **Siguiente acción posible:** solo C06
   requiere un acto humano nuevo y slot separado.
-  C01/C02/C03 no se retunean ni reejecutan; C04 tampoco.
-  VALIDATION no se abre tras FAIL. La extensión 180d no consumió slot; el acto
-  C04 dejó B5 en 4/6. B6 y toda ejecución posterior permanecen bloqueados.
+  C01/C02/C03 no se retunean ni reejecutan; C04 ni C05 tampoco.
+  VALIDATION no se abre tras FAIL o actividad insuficiente. La extensión 180d
+  no consumió slot; los actos C04 y C05 dejaron B5 en 5/6 y agotaron la familia
+  FIXED_LOGISTIC 1/1. B6 y toda ejecución posterior permanecen bloqueados.
 
 ## B6 — Testnet automatizado — **PENDIENTE**
 - **Objetivo:** ejecución automatizada en testnet, reconciliación.
