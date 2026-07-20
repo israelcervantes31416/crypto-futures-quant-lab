@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import copy
+import csv
 import hashlib
 import inspect
 import json
 import tempfile
 import unittest
+from decimal import Decimal
 from pathlib import Path
 
 from b2data import artifacts
@@ -243,6 +245,200 @@ class B234ExtensionContractTests(unittest.TestCase):
         self.assertNotIn("max_drawdown", combined)
         self.assertLess(b34_source.index('"analytic_manifest.json"'),
                         b34_source.rindex('"analytic_manifest.json"'))
+
+
+def parsed_source_rows(count: int, *, base: str = "100",
+                       with_volume: bool = True) -> list[dict]:
+    rows = []
+    for index in range(count):
+        price = Decimal(base) + Decimal(index % 7)
+        row = {"open_time": index * 60000, "close_time": (index + 1) * 60000 - 1,
+               "open": price, "high": price + Decimal("2"),
+               "low": price - Decimal("1"), "close": price + Decimal("1")}
+        if with_volume:
+            row.update({"volume": Decimal("2"), "quote_volume": Decimal("200"),
+                        "trade_count": 3})
+        rows.append(row)
+    return rows
+
+
+def synthetic_analytic_package(root: Path) -> tuple[dict, dict, dict, list[dict]]:
+    """Fully offline analytic package regenerable from its own synthetic sources."""
+    bars = 4
+    end = bars * 900000
+    config = {
+        "schema_version": "1.0",
+        "symbols": ["BTCUSDT", "ETHUSDT"],
+        "source_interval": "1m", "source_interval_ms": 60000,
+        "decision_interval": "15m", "interval_ms": 900000,
+        "window": {"start_ms": 0, "end_ms_exclusive": end,
+                   "expected_source_bars_per_symbol": bars * 15,
+                   "expected_analytic_bars_per_symbol": bars,
+                   "expected_analytic_bars_total": bars * 2},
+        "aggregation": {"source_bars_per_decision_bar": 15},
+        "source_datasets": {"history_dataset_id": "h-synth",
+                            "public_feeds_dataset_id": "p-synth"},
+        "splits": [
+            {"label": "TRAIN", "start_ms": 0, "end_ms_exclusive": 1800000,
+             "expected_bars_per_symbol": 2, "economic_consumption_allowed": True},
+            {"label": "VALIDATION", "start_ms": 1800000, "end_ms_exclusive": 2700000,
+             "expected_bars_per_symbol": 1, "economic_consumption_allowed": False},
+            {"label": "TEST", "start_ms": 2700000, "end_ms_exclusive": end,
+             "expected_bars_per_symbol": 1, "economic_consumption_allowed": False},
+        ],
+        "preservation": {"prior_analytic_dataset_id": "prior-synth",
+                         "prior_manifest_sha256": "0" * 64,
+                         "overlap_start_ms": 900000,
+                         "overlap_end_ms_exclusive": end,
+                         "validation_start_ms": 1800000,
+                         "test_start_ms": 2700000},
+    }
+    sources = {"trade": {}, "mark": {}, "index": {}, "funding": {},
+               "history_manifest_sha256": "1" * 64,
+               "feeds_manifest_sha256": "2" * 64}
+    for symbol in config["symbols"]:
+        sources["trade"][symbol] = parsed_source_rows(bars * 15)
+        sources["mark"][symbol] = parsed_source_rows(bars * 15, base="200", with_volume=False)
+        sources["index"][symbol] = parsed_source_rows(bars * 15, base="190", with_volume=False)
+        sources["funding"][symbol] = []
+    rows = {symbol: analytic.aggregate_symbol(
+        symbol, sources["trade"][symbol], sources["mark"][symbol],
+        sources["index"][symbol], sources["funding"][symbol], config)
+        for symbol in config["symbols"]}
+    old = {"rows_by_symbol": {
+        symbol: [row for row in rows[symbol]
+                 if int(row["bar_open_ms"]) >= config["preservation"]["overlap_start_ms"]]
+        for symbol in config["symbols"]}}
+    (root / "bars").mkdir()
+    listed: list[dict] = []
+
+    def publish(relative: str, body: bytes) -> None:
+        (root / relative).write_bytes(body)
+        listed.append({"relative_path": relative, "byte_size": len(body),
+                       "sha256": hashlib.sha256(body).hexdigest()})
+
+    for symbol in config["symbols"]:
+        publish(f"bars/{symbol}_15m.csv",
+                analytic.csv_bytes(rows[symbol], analytic.ANALYTIC_COLUMNS))
+    publish("quality_report.json",
+            artifacts.canonical_json_bytes(analytic._quality_report(config, rows, sources)))
+    publish("split_manifest.json",
+            artifacts.canonical_json_bytes(analytic._split_manifest(config, rows)))
+    publish("preservation_report.json",
+            artifacts.canonical_json_bytes(b34ext._preservation_report(config, rows, old)))
+    return config, sources, old, listed
+
+
+class B34ReconciliationTests(unittest.TestCase):
+    def read_bars(self, root: Path, config: dict) -> dict[str, list[dict]]:
+        disk = {}
+        for symbol in config["symbols"]:
+            with (root / f"bars/{symbol}_15m.csv").open(
+                    "r", encoding="utf-8", newline="") as handle:
+                disk[symbol] = list(csv.DictReader(handle))
+        return disk
+
+    def test_013_exact_synthetic_package_is_accepted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            config, sources, old, _ = synthetic_analytic_package(root)
+            rebuilt = b34ext._reconcile_against_sources(root, config, sources, old)
+            self.assertEqual({symbol: len(rows) for symbol, rows in rebuilt.items()},
+                             {"BTCUSDT": 4, "ETHUSDT": 4})
+
+    def test_014_train_prefix_alteration_is_rejected_despite_manifest_update(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            config, sources, old, listed = synthetic_analytic_package(root)
+            target = root / "bars/BTCUSDT_15m.csv"
+            with target.open("r", encoding="utf-8", newline="") as handle:
+                rows = list(csv.DictReader(handle))
+            self.assertLess(int(rows[0]["bar_open_ms"]),
+                            config["preservation"]["overlap_start_ms"])
+            rows[0]["close"] = "999"
+            body = analytic.csv_bytes(rows, analytic.ANALYTIC_COLUMNS)
+            target.write_bytes(body)
+            for item in listed:
+                if item["relative_path"] == "bars/BTCUSDT_15m.csv":
+                    item.update(byte_size=len(body),
+                                sha256=hashlib.sha256(body).hexdigest())
+            b34ext._manifest_files(root, {"artifacts": listed})
+            b34ext._preservation_report(config, self.read_bars(root, config), old)
+            with self.assertRaisesRegex(b34ext.ExtensionAnalyticError,
+                                        "reconstruction for BTCUSDT"):
+                b34ext._reconcile_against_sources(root, config, sources, old)
+
+    def test_015_quality_report_alteration_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            config, sources, old, _ = synthetic_analytic_package(root)
+            quality = json.loads((root / "quality_report.json").read_text(encoding="utf-8"))
+            quality["symbols"]["BTCUSDT"]["funding_event_count"] = 1
+            (root / "quality_report.json").write_bytes(
+                artifacts.canonical_json_bytes(quality))
+            self.assertEqual((quality["state"], quality["total_bars"]), ("COMPLETE", 8))
+            with self.assertRaisesRegex(b34ext.ExtensionAnalyticError,
+                                        "quality_report.json differs"):
+                b34ext._reconcile_against_sources(root, config, sources, old)
+
+    def test_016_split_manifest_alteration_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            config, sources, old, _ = synthetic_analytic_package(root)
+            splits = json.loads((root / "split_manifest.json").read_text(encoding="utf-8"))
+            splits["splits"][0]["economic_consumption_allowed"] = False
+            (root / "split_manifest.json").write_bytes(
+                artifacts.canonical_json_bytes(splits))
+            self.assertEqual(splits["state"], "COMPLETE")
+            with self.assertRaisesRegex(b34ext.ExtensionAnalyticError,
+                                        "split_manifest.json differs"):
+                b34ext._reconcile_against_sources(root, config, sources, old)
+
+    def test_017_manifest_header_mutations_are_rejected(self):
+        config, schema = b34ext.load_config_and_schema(ROOT)
+        dataset_id = analytic.analytic_dataset_id(config, schema)
+        manifest = {
+            "schema": "track-b-b34-analytic-180d-manifest-v1",
+            "state": "COMPLETE",
+            "analytic_dataset_id": dataset_id,
+            "execution_commit": "a" * 40,
+            "config_sha256": hashlib.sha256(
+                artifacts.canonical_json_bytes(config)).hexdigest(),
+            "schema_sha256": hashlib.sha256(
+                artifacts.canonical_json_bytes(schema)).hexdigest(),
+            "source_dataset_ids": config["source_datasets"],
+            "prior_analytic_dataset_id": config["preservation"]["prior_analytic_dataset_id"],
+            "prior_manifest_sha256": config["preservation"]["prior_manifest_sha256"],
+            "window": config["window"],
+            "decision_interval": config["decision_interval"],
+            "economic_metrics_computed": False,
+            "validation_consumed": False,
+            "test_consumed": False,
+        }
+        b34ext._verify_manifest_header(manifest, config=config, schema=schema,
+                                       dataset_id=dataset_id)
+        for key, value in (
+                ("source_dataset_ids", dict(config["source_datasets"],
+                                            history_dataset_id="tampered")),
+                ("window", dict(config["window"], start_ms=0)),
+                ("prior_manifest_sha256", "f" * 64),
+                ("execution_commit", "not-a-full-git-sha"),
+                ("economic_metrics_computed", True),
+        ):
+            changed = copy.deepcopy(manifest)
+            changed[key] = value
+            with self.subTest(key=key):
+                with self.assertRaises(b34ext.ExtensionAnalyticError):
+                    b34ext._verify_manifest_header(changed, config=config,
+                                                   schema=schema, dataset_id=dataset_id)
+
+    def test_018_reconciliation_computes_no_economic_metrics(self):
+        source = inspect.getsource(b34ext)
+        self.assertIn("_reconcile_against_sources", source)
+        self.assertIn("aggregate_symbol", source)
+        for token in ("gross_return", "net_return", "max_drawdown", "equity",
+                      "run_backtest", "screen", "signal"):
+            self.assertNotIn(token, source)
 
 
 if __name__ == "__main__":

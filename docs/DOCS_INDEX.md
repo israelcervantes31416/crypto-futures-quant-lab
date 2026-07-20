@@ -74,7 +74,7 @@
 | `../schemas/track_b_b2_public_feeds_180d.schema.json` | schema exacto fail-closed de feeds 180d | config/contrato 180d | validar freeze | parámetros alternos | ninguno | ACTIVE_CANONICAL | 2026-07-19 |
 | `../configs/track_b/b34_backtester_180d_v1.0.json` | fuentes/splits/preservación exactos del analítico 180d | contrato B234 180d + B34 v1 | build estructural 15m | benchmarks/candidatos/OOS | ninguno | ACTIVE_CANONICAL | 2026-07-19 |
 | `../schemas/track_b_b34_backtester_180d.schema.json` | schema exacto fail-closed del B34 180d | config/contrato 180d | validar freeze | overrides económicos | ninguno | ACTIVE_CANONICAL | 2026-07-19 |
-| `gates/b34/evidence/B234_180D_EXTENSION_2026-07-19.md` | freeze y cierre verificable de adquisición/build 180d | manifests locales verificados + mandato USER | auditar linaje/calidad | datos/métricas | PENDING hasta ejecución | ACTIVE_CANONICAL | 2026-07-19 |
+| `gates/b34/evidence/B234_180D_EXTENSION_2026-07-19.md` | freeze y cierre verificable de adquisición/build 180d | manifests locales verificados + mandato USER | auditar linaje/calidad | datos/métricas | ninguno | ACTIVE_CANONICAL | 2026-07-19 |
 | `../tests/test_b234_180d_extension.py` | guards offline de ventana, linaje, raw/OOS y gates | contrato/config/schema 180d | cambio B2/B34 180d | red/economía | ninguno | ACTIVE_RULES | 2026-07-19 |
 | `../configs/track_b/b5_c01_v1.0.json` | huella cerrada de C01: reglas, costos, pantalla y bloqueos | acto USER B5-C01 + contrato | ejecutar/auditar C01 | overrides/resultados | ninguno | ACTIVE_CANONICAL | 2026-07-18 |
 | `../schemas/track_b_b5_c01.schema.json` | schema cerrado fail-closed del config C01 | config/acto USER | validar freeze C01 | parámetros alternos | ninguno | ACTIVE_CANONICAL | 2026-07-18 |
