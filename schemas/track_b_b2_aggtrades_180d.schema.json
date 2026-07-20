@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "track_b_b2_aggtrades_180d.schema.json",
+  "title": "Track B B2.3b aggTrades 180d archive contract",
+  "description": "Closed fail-closed schema for the fixed public Data Vision aggTrades 180d dataset.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "track", "gate", "slice", "venue", "public_only",
+    "authentication_allowed", "aggregator_version", "symbols", "source",
+    "window", "monthly_periods", "daily_periods", "expected_archives_per_symbol",
+    "expected_archives_total", "aggtrades_schema", "reconciliation",
+    "disk_precheck", "download", "output_root_default", "authorizations"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0-aggtrades-180d"},
+    "track": {"const": "B"},
+    "gate": {"const": "B2"},
+    "slice": {"const": "B2.3B_AGGTRADES_180D"},
+    "venue": {"const": "BINANCE_USDM"},
+    "public_only": {"const": true},
+    "authentication_allowed": {"const": false},
+    "aggregator_version": {"const": "1.0"},
+    "symbols": {
+      "type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true,
+      "items": {"type": "string", "enum": ["BTCUSDT", "ETHUSDT"]}
+    },
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "provider", "base_url", "monthly_path_template", "daily_path_template",
+        "checksum_suffix", "rest_aggtrades_used_for_history"
+      ],
+      "properties": {
+        "provider": {"const": "BINANCE_DATA_VISION"},
+        "base_url": {"const": "https://data.binance.vision/data/futures/um/"},
+        "monthly_path_template": {"const": "monthly/aggTrades/{symbol}/{symbol}-aggTrades-{period}.zip"},
+        "daily_path_template": {"const": "daily/aggTrades/{symbol}/{symbol}-aggTrades-{period}.zip"},
+        "checksum_suffix": {"const": ".CHECKSUM"},
+        "rest_aggtrades_used_for_history": {"const": false}
+      }
+    },
+    "window": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "start_utc", "end_utc_exclusive", "start_ms", "end_ms_exclusive",
+        "minute_ms", "expected_minutes_per_symbol"
+      ],
+      "properties": {
+        "start_utc": {"const": "2026-01-19T00:00:00Z"},
+        "end_utc_exclusive": {"const": "2026-07-18T00:00:00Z"},
+        "start_ms": {"const": 1768780800000},
+        "end_ms_exclusive": {"const": 1784332800000},
+        "minute_ms": {"const": 60000},
+        "expected_minutes_per_symbol": {"const": 259200}
+      }
+    },
+    "monthly_periods": {
+      "type": "array", "minItems": 6, "maxItems": 6, "uniqueItems": true,
+      "items": {"type": "string", "minLength": 7, "maxLength": 7}
+    },
+    "daily_periods": {
+      "type": "array", "minItems": 17, "maxItems": 17, "uniqueItems": true,
+      "items": {"type": "string", "minLength": 10, "maxLength": 10}
+    },
+    "expected_archives_per_symbol": {"const": 23},
+    "expected_archives_total": {"const": 46},
+    "aggtrades_schema": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "columns", "is_buyer_maker_false_is_taker_buy",
+        "is_buyer_maker_true_is_taker_sell"
+      ],
+      "properties": {
+        "columns": {
+          "type": "array", "minItems": 7, "maxItems": 7, "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1, "maxLength": 32}
+        },
+        "is_buyer_maker_false_is_taker_buy": {"const": true},
+        "is_buyer_maker_true_is_taker_sell": {"const": true}
+      }
+    },
+    "reconciliation": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "history_dataset_id", "quote_relative_error_max", "ohlc_exact_required",
+        "base_volume_exact_required", "trade_count_is_diagnostic"
+      ],
+      "properties": {
+        "history_dataset_id": {"const": "b2_history_3906454b27a12bbacec8"},
+        "quote_relative_error_max": {"const": "1e-8"},
+        "ohlc_exact_required": {"const": true},
+        "base_volume_exact_required": {"const": true},
+        "trade_count_is_diagnostic": {"const": true}
+      }
+    },
+    "disk_precheck": {
+      "type": "object", "additionalProperties": false,
+      "required": ["compressed_multiplier", "free_margin_gib"],
+      "properties": {
+        "compressed_multiplier": {"const": "2.2"},
+        "free_margin_gib": {"const": 5}
+      }
+    },
+    "download": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "max_concurrency", "max_retries", "timeout_seconds",
+        "backoff_base_seconds", "backoff_cap_seconds", "user_agent"
+      ],
+      "properties": {
+        "max_concurrency": {"type": "integer", "minimum": 1, "maximum": 2},
+        "max_retries": {"type": "integer", "minimum": 1, "maximum": 10},
+        "timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 600},
+        "backoff_base_seconds": {"type": "integer", "minimum": 1, "maximum": 60},
+        "backoff_cap_seconds": {"type": "integer", "minimum": 1, "maximum": 600},
+        "user_agent": {"type": "string", "minLength": 8, "maxLength": 200}
+      }
+    },
+    "output_root_default": {"const": "data/track_b/b2/aggtrades"},
+    "authorizations": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "data_acquisition_authorized", "backtests_authorized", "signals_authorized",
+        "economic_metrics_authorized", "candidate_run_allowed",
+        "out_of_sample_consumption_allowed", "c06_authorized", "validation_authorized",
+        "test_authorized", "trading_authorized", "testnet_authorized",
+        "shadow_authorized", "live_authorized", "real_money_authorized"
+      ],
+      "properties": {
+        "data_acquisition_authorized": {"const": true},
+        "backtests_authorized": {"const": false},
+        "signals_authorized": {"const": false},
+        "economic_metrics_authorized": {"const": false},
+        "candidate_run_allowed": {"const": false},
+        "out_of_sample_consumption_allowed": {"const": false},
+        "c06_authorized": {"const": false},
+        "validation_authorized": {"const": false},
+        "test_authorized": {"const": false},
+        "trading_authorized": {"const": false},
+        "testnet_authorized": {"const": false},
+        "shadow_authorized": {"const": false},
+        "live_authorized": {"const": false},
+        "real_money_authorized": {"const": false}
+      }
+    }
+  }
+}

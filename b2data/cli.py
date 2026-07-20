@@ -14,6 +14,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from . import aggtrades_archive as aggt
 from . import artifacts
 from . import binance_usdm_public as pub
 from . import history as hist
@@ -500,7 +501,79 @@ def build_parser() -> argparse.ArgumentParser:
     public_feeds.add_argument(
         "--output-root", required=True,
         help="local ignored output root; feed parameters cannot be overridden")
+    aggtrades = sub.add_parser(
+        "aggtrades", help="B2.3b public aggTrades 180d archive (Data Vision): precheck/acquire/verify")
+    aggtrades.add_argument("action", choices=("precheck", "acquire", "verify"))
+    aggtrades.add_argument(
+        "--output-root", required=True,
+        help="local ignored aggTrades output root; parameters cannot be overridden")
+    aggtrades.add_argument(
+        "--b2-output-root", default=None,
+        help="local B2 output root providing the verified 1m history authority")
     return parser
+
+
+def _git_head_sha() -> str:
+    import subprocess
+    result = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(repo_root()),
+                            text=True, encoding="utf-8", capture_output=True, check=True)
+    return result.stdout.strip()
+
+
+def run_aggtrades(args) -> int:
+    import shutil
+    config, schema = aggt.load_config_and_schema()
+    store = aggt.AggTradesStore(Path(args.output_root), config)
+    b2_root = Path(args.b2_output_root) if args.b2_output_root else (
+        repo_root() / "data/track_b/b2")
+    if args.action == "precheck":
+        store.output_root.mkdir(parents=True, exist_ok=True)
+        free = shutil.disk_usage(store.output_root).free
+        client = aggt.DataVisionClient(
+            base_url=config["source"]["base_url"],
+            user_agent=config["download"]["user_agent"],
+            timeout_s=config["download"]["timeout_seconds"],
+            max_retries=config["download"]["max_retries"],
+            backoff_base_s=config["download"]["backoff_base_seconds"],
+            backoff_cap_s=config["download"]["backoff_cap_seconds"])
+        report = aggt.source_precheck(config, client, free)
+        print(f"aggtrades precheck: compressed={report['compressed_bytes']} "
+              f"required={report['required_bytes']} free={report['free_bytes']} "
+              f"sufficient={str(report['sufficient']).lower()} "
+              f"deficit={report['deficit_bytes']}")
+        return 0 if report["sufficient"] else 1
+    if args.action == "acquire":
+        store.output_root.mkdir(parents=True, exist_ok=True)
+        free = shutil.disk_usage(store.output_root).free
+        client = aggt.DataVisionClient(
+            base_url=config["source"]["base_url"],
+            user_agent=config["download"]["user_agent"],
+            timeout_s=config["download"]["timeout_seconds"],
+            max_retries=config["download"]["max_retries"],
+            backoff_base_s=config["download"]["backoff_base_seconds"],
+            backoff_cap_s=config["download"]["backoff_cap_seconds"])
+        report = aggt.source_precheck(config, client, free)
+        if not report["sufficient"]:
+            print(f"aggtrades acquire refused: insufficient disk, deficit={report['deficit_bytes']} bytes",
+                  file=sys.stderr)
+            return 1
+        checksums = aggt.download_all(config, store, client)
+        per_symbol, records = aggt.aggregate_from_archives(config, store, checksums)
+        reference, history_sha = aggt.load_history_reference(config, b2_output_root=b2_root)
+        result = aggt.build_dataset(
+            config=config, schema=schema, store=store, per_symbol=per_symbol,
+            records=records, reference=reference, checksums=checksums,
+            execution_commit_sha=_git_head_sha(), history_manifest_sha256=history_sha)
+        print(f"aggtrades dataset_id={result['dataset_id']} "
+              f"manifest_sha256={result['manifest_sha256']}")
+        return 0
+    checksums = aggt.checksums_from_disk(config, store)
+    reference, _ = aggt.load_history_reference(config, b2_output_root=b2_root)
+    result = aggt.verify_dataset(config=config, schema=schema, store=store,
+                                 reference=reference, checksums=checksums)
+    print(f"aggtrades verify OK dataset_id={result['dataset_id']} "
+          f"manifest_sha256={result['manifest_sha256']}")
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -539,6 +612,13 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         _print_feeds_summary(result)
         return 0
+    if args.command == "aggtrades":
+        try:
+            return run_aggtrades(args)
+        except (aggt.AggTradesError, artifacts.ArtifactError, OSError, ValueError) as exc:
+            print(f"aggtrades {args.action} failed: {type(exc).__name__}: {exc}",
+                  file=sys.stderr)
+            return 1
     return 2
 
 
