@@ -96,6 +96,11 @@
 | `specs/INTRADAY_B5_C04_CONTRACT.md` | contrato causal del cuarto candidato, reversión al VWAP acumulado UTC 15m sobre TRAIN 180d | acto USER B5-C04 + B34 180d | Track B B5-C04 | VALIDATION/TEST/ejecución posterior | ninguno | ACTIVE_CANONICAL | 2026-07-20 |
 | `gates/b5/evidence/B5_C04_TRAIN_RESULT_2026-07-20.md` | evidencia PENDING y luego resultado de la corrida única BTC discovery + ETH locked C04 | runner/manifest C04 + mandato USER | verificar C04 | OOS/autorización posterior | ninguno | ACTIVE_CANONICAL | 2026-07-20 |
 | `../tests/test_b5_c04_cumulative_vwap_reversion.py` | guard offline de fórmula VWAP, señal, reloj, costos, pantalla y artefactos C04 | contrato/config/schema C04 | cambio B5-C04 | red/retuning/OOS | ninguno | ACTIVE_RULES | 2026-07-20 |
+| `../configs/track_b/b5_c05_v1.0.json` | huella cerrada de C05: modelo logístico walk-forward, features, filtro cost-aware, costos, pantalla y bloqueos | acto USER B5-C05 + contrato | ejecutar/auditar C05 | overrides/resultados | ninguno | ACTIVE_CANONICAL | 2026-07-20 |
+| `../schemas/track_b_b5_c05.schema.json` | schema cerrado fail-closed del config C05 | config/acto USER | validar freeze C05 | parámetros alternos | ninguno | ACTIVE_CANONICAL | 2026-07-20 |
+| `specs/INTRADAY_B5_C05_CONTRACT.md` | contrato causal del quinto candidato, logístico walk-forward cost-aware 15m sobre TRAIN 180d | acto USER B5-C05 + B34 180d | Track B B5-C05 | VALIDATION/TEST/ejecución posterior | ninguno | ACTIVE_CANONICAL | 2026-07-20 |
+| `gates/b5/evidence/B5_C05_TRAIN_RESULT_2026-07-20.md` | evidencia PENDING y luego resultado de la corrida única BTC discovery + ETH locked C05 | runner/manifest C05 + mandato USER | verificar C05 | OOS/autorización posterior | ninguno | ACTIVE_CANONICAL | 2026-07-20 |
+| `../tests/test_b5_c05_walkforward_logistic.py` | guard offline de features, labels, modelo walk-forward, filtro cost-aware, pantalla y artefactos C05 | contrato/config/schema C05 | cambio B5-C05 | red/retuning/OOS | ninguno | ACTIVE_RULES | 2026-07-20 |
 | `gates/g2/README.md` | proceso G2 | state machine | cualquier tarea G2 | freeze/autorización G3 | prereg README | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_READINESS.md` | preparación/límites | evidencia+ledger+D-23…30+actos G2/G3 | trabajo G3 | resultados/G4 | readiness brief | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_DECISION_PACKET.md` | alternativas y protocolo O-06…14 | usuario | auditar ratificación G2 | freeze | paquete anterior | ACTIVE_CANONICAL | 2026-07-14 |
@@ -188,7 +193,7 @@
 
 ## Rutas de lectura
 
-- **Continuidad operativa actual (Track B, principal):** `core/CURRENT_STATE.md` → `specs/INTRADAY_B5_C04_CONTRACT.md` → `gates/b5/evidence/B5_C04_TRAIN_RESULT_2026-07-20.md` → `roadmap/INTRADAY_AUTOMATION_ROADMAP.md`; C01/C02/C03 permanecen preservados en sus contratos/evidencias propios.
+- **Continuidad operativa actual (Track B, principal):** `core/CURRENT_STATE.md` → `specs/INTRADAY_B5_C05_CONTRACT.md` → `gates/b5/evidence/B5_C05_TRAIN_RESULT_2026-07-20.md` → `roadmap/INTRADAY_AUTOMATION_ROADMAP.md`; C01/C02/C03/C04 permanecen preservados en sus contratos/evidencias propios.
 - **Nuevo agente:** `../AGENTS.md` → `core/CURRENT_STATE.md` → documento de routing.
 - **Investigación estadística (Track A, histórico):** `core/OPEN_DECISIONS.md` → `theory/RESEARCH_METHODS.md` → `theory/EVIDENCE_MAP.md`.
 - **Implementación de datos futura (Track A, histórico):** `core/CURRENT_STATE.md` → `specs/DATA_CONTRACT.md` → `theory/DOMAIN_MODEL.md` → `specs/TEST_STRATEGY.md`.

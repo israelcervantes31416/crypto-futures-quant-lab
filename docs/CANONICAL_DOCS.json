@@ -2012,6 +2012,66 @@
    "validation_ids": ["B5-C04-TEST-001"]
   },
   {
+   "path": "configs/track_b/b5_c05_v1.0.json",
+   "title": "Track B B5 C05 frozen candidate configuration",
+   "canonical_for": "closed machine-readable identity, walk-forward logistic model, features, cost-aware filter, costs, TRAIN screen and authorization guards for B5-C05",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER B5-C05 freeze act 2026-07-20",
+   "required_for_tasks": ["track-b", "b5", "candidate", "validation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-20",
+   "gate": "B5",
+   "validation_ids": ["B5-C05-CONFIG-001"]
+  },
+  {
+   "path": "schemas/track_b_b5_c05.schema.json",
+   "title": "Track B B5 C05 frozen candidate schema",
+   "canonical_for": "fail-closed structural validation of every frozen B5-C05 feature, target, model, filter, timing, cost, screen and authorization rule",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B5-C05 config and USER freeze act 2026-07-20",
+   "required_for_tasks": ["track-b", "b5", "candidate", "validation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-20",
+   "gate": "B5",
+   "validation_ids": ["B5-C05-SCHEMA-001"]
+  },
+  {
+   "path": "docs/specs/INTRADAY_B5_C05_CONTRACT.md",
+   "title": "Track B B5 C05 frozen candidate contract",
+   "canonical_for": "causal features, forward-return target, walk-forward logistic refit, cost-aware filter, one-entry activity, costs, TRAIN screen and exact-once artifact semantics for B5-C05",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER B5-C05 freeze act 2026-07-20 plus B34 180d contract",
+   "required_for_tasks": ["track-b", "b5", "candidate", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-20",
+   "gate": "B5",
+   "validation_ids": ["B5-C05-CONTRACT-001"]
+  },
+  {
+   "path": "docs/gates/b5/evidence/B5_C05_TRAIN_RESULT_2026-07-20.md",
+   "title": "Track B B5 C05 TRAIN result evidence",
+   "canonical_for": "single authorized B5-C05 TRAIN discovery and locked pipeline replication result evidence",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER B5-C05 run mandate 2026-07-20 and verified local candidate manifest",
+   "required_for_tasks": ["track-b", "b5", "candidate", "gate-status", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-20",
+   "gate": "B5",
+   "validation_ids": ["B5-C05-EVIDENCE-001"]
+  },
+  {
+   "path": "tests/test_b5_c05_walkforward_logistic.py",
+   "title": "Track B B5 C05 candidate tests",
+   "canonical_for": "offline executable guards for B5-C05 features, labels, walk-forward logistic model, cost-aware filter, screen, artifacts and sealed splits",
+   "status": "ACTIVE_RULES",
+   "authority": "B5-C05 contract and USER freeze act 2026-07-20",
+   "required_for_tasks": ["track-b", "b5", "candidate", "validation", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-20",
+   "gate": "B5",
+   "validation_ids": ["B5-C05-TEST-001"]
+  },
+  {
    "path": "docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md",
    "title": "Intraday automation roadmap",
    "canonical_for": "primary operative roadmap (Track B): gate sequence B0-B10 of the intraday track",
