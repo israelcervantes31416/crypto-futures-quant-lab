@@ -208,8 +208,8 @@ class ConfigAndIdentityTests(unittest.TestCase):
         self.assertEqual((candidate["family"], candidate["fixed_logistic_slot"]),
                          ("FIXED_LOGISTIC", 1))
 
-    def test_05_run_state_is_frozen_value(self):
-        self.assertIn(c05.CANDIDATE_RUN_STATE, {"AUTHORIZED_ONCE", "CONSUMED"})
+    def test_05_post_run_state_is_consumed(self):
+        self.assertEqual(c05.CANDIDATE_RUN_STATE, "CONSUMED")
 
     def test_06_execution_order_btc_then_eth(self):
         self.assertEqual(c05.EXECUTION_ORDER, ("BTCUSDT", "ETHUSDT"))
