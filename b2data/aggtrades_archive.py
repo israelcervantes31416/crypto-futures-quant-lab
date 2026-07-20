@@ -16,7 +16,9 @@ whole contract is exercised offline; a real acquisition streams to a temporary
 """
 from __future__ import annotations
 
+import contextlib
 import io
+import itertools
 import json
 import re
 import time
@@ -294,24 +296,26 @@ def _is_data_line(line: str) -> bool:
     return len(line.split(",")) == 7
 
 
-def parse_events(raw: bytes, *, period_start_ms: int,
-                 period_end_ms_exclusive: int) -> list[dict]:
-    """Parse and fail-closed validate every aggTrades row from one archive CSV.
+def iter_events(lines, *, period_start_ms: int, period_end_ms_exclusive: int):
+    """Stream-validate aggTrades rows from an iterable of raw CSV lines.
 
-    Accepts the official header or a bare seven-field body; rejects any other
-    schema. Enforces per-row types, ``first<=last`` trade ids, strictly
-    increasing ``agg_trade_id``, non-decreasing ``transact_time``, exact
-    ``true``/``false`` booleans and file-period containment.
+    Bounded memory: never materializes the file. Accepts the official header or
+    a bare seven-field body; rejects any other schema. Enforces per-row types,
+    ``first<=last`` trade ids, strictly increasing ``agg_trade_id``,
+    non-decreasing ``transact_time``, exact ``true``/``false`` booleans and
+    file-period containment.
     """
-    lines = _decode_csv(raw)
-    first = lines[0]
+    iterator = iter(lines)
+    try:
+        first = next(iterator)
+    except StopIteration:
+        raise SchemaError("aggTrades CSV is empty") from None
     if first == AGGTRADES_HEADER:
-        body = lines[1:]
+        body = iterator
     elif _is_data_line(first):
-        body = lines
+        body = itertools.chain([first], iterator)
     else:
         raise SchemaError(f"unrecognized aggTrades schema header: {first!r}")
-    events: list[dict] = []
     previous_id: int | None = None
     previous_time: int | None = None
     for index, line in enumerate(body):
@@ -336,12 +340,18 @@ def parse_events(raw: bytes, *, period_start_ms: int,
         if not period_start_ms <= transact < period_end_ms_exclusive:
             raise RowError(f"row {index}: transact_time outside declared file period")
         previous_id, previous_time = agg_id, transact
-        events.append({
+        yield {
             "agg_trade_id": agg_id, "price": price, "quantity": quantity,
             "first_trade_id": first_trade, "last_trade_id": last_trade,
             "transact_time": transact, "is_buyer_maker": maker_raw == "true",
-        })
-    return events
+        }
+
+
+def parse_events(raw: bytes, *, period_start_ms: int,
+                 period_end_ms_exclusive: int) -> list[dict]:
+    """Materializing wrapper over ``iter_events`` for small in-memory CSVs/tests."""
+    return list(iter_events(_decode_csv(raw), period_start_ms=period_start_ms,
+                            period_end_ms_exclusive=period_end_ms_exclusive))
 
 
 # --------------------------------------------------------------------------- #
@@ -363,28 +373,32 @@ class MinuteAggregator:
         self.timestamp_regression_count = 0
         self.agg_id_gap_count = 0
 
-    def add_events(self, events: list[dict]) -> None:
+    def add_events(self, events) -> None:
         for event in events:
-            self.rows_raw += 1
-            agg_id = event["agg_trade_id"]
-            transact = event["transact_time"]
-            if self._last_id is not None:
-                if agg_id == self._last_id:
-                    self.duplicate_count += 1
-                    raise RowError(f"{self.symbol}: duplicate agg_trade_id {agg_id}")
-                if agg_id <= self._last_id:
-                    raise RowError(f"{self.symbol}: agg_trade_id not strictly increasing across files")
-                if agg_id != self._last_id + 1:
-                    self.agg_id_gap_count += 1
-            if self._last_time is not None and transact < self._last_time:
-                self.timestamp_regression_count += 1
-                raise RowError(f"{self.symbol}: transact_time regressed across files")
-            self._last_id, self._last_time = agg_id, transact
-            minute = (transact // MINUTE_MS) * MINUTE_MS
-            if not self.start_ms <= minute < self.end_ms:
-                continue
-            self.rows_in_window += 1
-            self._accumulate(minute, event)
+            self.add_event(event)
+
+    def add_event(self, event: dict) -> None:
+        """Fold one validated event; bounded memory (only minute buckets grow)."""
+        self.rows_raw += 1
+        agg_id = event["agg_trade_id"]
+        transact = event["transact_time"]
+        if self._last_id is not None:
+            if agg_id == self._last_id:
+                self.duplicate_count += 1
+                raise RowError(f"{self.symbol}: duplicate agg_trade_id {agg_id}")
+            if agg_id <= self._last_id:
+                raise RowError(f"{self.symbol}: agg_trade_id not strictly increasing across files")
+            if agg_id != self._last_id + 1:
+                self.agg_id_gap_count += 1
+        if self._last_time is not None and transact < self._last_time:
+            self.timestamp_regression_count += 1
+            raise RowError(f"{self.symbol}: transact_time regressed across files")
+        self._last_id, self._last_time = agg_id, transact
+        minute = (transact // MINUTE_MS) * MINUTE_MS
+        if not self.start_ms <= minute < self.end_ms:
+            return
+        self.rows_in_window += 1
+        self._accumulate(minute, event)
 
     def _accumulate(self, minute: int, event: dict) -> None:
         price = event["price"]
@@ -782,12 +796,7 @@ class DataVisionClient:
 # --------------------------------------------------------------------------- #
 # ZIP safety
 # --------------------------------------------------------------------------- #
-def read_single_csv(zip_bytes: bytes, expected_csv_name: str) -> bytes:
-    """Open a Data Vision archive and return its single safe CSV member."""
-    try:
-        archive = zipfile.ZipFile(io.BytesIO(zip_bytes))
-    except zipfile.BadZipFile as exc:
-        raise SourceError(f"corrupt ZIP: {exc}") from None
+def _validate_single_member(archive: zipfile.ZipFile, expected_csv_name: str) -> str:
     names = archive.namelist()
     csv_names = [name for name in names if name.lower().endswith(".csv")]
     if len(names) != 1 or len(csv_names) != 1:
@@ -797,7 +806,31 @@ def read_single_csv(zip_bytes: bytes, expected_csv_name: str) -> bytes:
     if (posix != name or posix.startswith("/") or ".." in posix.split("/")
             or ":" in name or name != expected_csv_name):
         raise SourceError(f"unsafe or unexpected ZIP member: {name!r}")
-    return archive.read(name)
+    return name
+
+
+def read_single_csv(zip_bytes: bytes, expected_csv_name: str) -> bytes:
+    """Open a Data Vision archive and return its single safe CSV member (in memory)."""
+    try:
+        archive = zipfile.ZipFile(io.BytesIO(zip_bytes))
+    except zipfile.BadZipFile as exc:
+        raise SourceError(f"corrupt ZIP: {exc}") from None
+    with archive:
+        return archive.read(_validate_single_member(archive, expected_csv_name))
+
+
+@contextlib.contextmanager
+def open_single_csv_lines(zip_path: Path, expected_csv_name: str):
+    """Yield a bounded-memory line iterator over the archive's single CSV member."""
+    try:
+        archive = zipfile.ZipFile(zip_path)
+    except zipfile.BadZipFile as exc:
+        raise SourceError(f"corrupt ZIP: {exc}") from None
+    with archive:
+        name = _validate_single_member(archive, expected_csv_name)
+        with archive.open(name) as binary:
+            text = io.TextIOWrapper(binary, encoding="utf-8", newline="")
+            yield (raw.rstrip("\r\n") for raw in text)
 
 
 # --------------------------------------------------------------------------- #
@@ -901,22 +934,31 @@ def aggregate_from_archives(config: dict, store: AggTradesStore,
             if observed != official:
                 raise SourceError(f"{entry.zip_name}: ZIP SHA-256 != official checksum")
             expected_csv = entry.zip_name[:-4] + ".csv"
-            events = parse_events(
-                read_single_csv(zip_path.read_bytes(), expected_csv),
-                period_start_ms=entry.period_start_ms,
-                period_end_ms_exclusive=entry.period_end_ms_exclusive)
-            in_window = sum(1 for event in events if _minute_in_window(event["transact_time"], window))
+            rows_total = 0
+            rows_in_window = 0
+            first_event: dict | None = None
+            last_event: dict | None = None
+            with open_single_csv_lines(zip_path, expected_csv) as lines:
+                for event in iter_events(
+                        lines, period_start_ms=entry.period_start_ms,
+                        period_end_ms_exclusive=entry.period_end_ms_exclusive):
+                    rows_total += 1
+                    if first_event is None:
+                        first_event = event
+                    last_event = event
+                    if _minute_in_window(event["transact_time"], window):
+                        rows_in_window += 1
+                    aggregator.add_event(event)
             records.append({
                 "symbol": symbol, "kind": entry.kind, "period": entry.period,
                 "relative_url": entry.zip_rel_url, "byte_size": zip_path.stat().st_size,
                 "official_checksum": official, "observed_sha256": observed,
-                "rows_total": len(events), "rows_in_window": in_window,
-                "first_transact_time_ms": events[0]["transact_time"] if events else None,
-                "last_transact_time_ms": events[-1]["transact_time"] if events else None,
-                "first_agg_trade_id": events[0]["agg_trade_id"] if events else None,
-                "last_agg_trade_id": events[-1]["agg_trade_id"] if events else None,
+                "rows_total": rows_total, "rows_in_window": rows_in_window,
+                "first_transact_time_ms": first_event["transact_time"] if first_event else None,
+                "last_transact_time_ms": last_event["transact_time"] if last_event else None,
+                "first_agg_trade_id": first_event["agg_trade_id"] if first_event else None,
+                "last_agg_trade_id": last_event["agg_trade_id"] if last_event else None,
             })
-            aggregator.add_events(events)
             verified += 1
         per_symbol[symbol] = {
             "aggregator": aggregator,
