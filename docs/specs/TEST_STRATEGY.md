@@ -43,6 +43,7 @@ MUST incluir: retorno cero con costos; lineal long/short/partial-close/flip; fun
 | `test_governance` | TS-001, TS-002, TS-003, TS-004, TS-005 | validator/meta/security | coverage manifest and runner policy |
 | `g5_evaluation` | G5-001, G5-002, G5-003, G5-004, G5-005, G5-006, G5-007, G5-008, G5-009, G5-010, G5-011, G5-012, G5-013, G5-014, G5-015 | oracle/property/gate/parity sintética | frozen v2.1 + oráculos manuales (`tests/test_g5_v21_*`; mapa `configs/g5/v2.1/g5_v2_1_requirement_test_map.json`) |
 | `g5_v2_frozen` | V2-C01…V2-C56 (mapa cerrado) | oracle/property/schema/hash/gate/Git | fixtures sintéticos; mapa `configs/g5/v2/g5_v2_requirement_test_map.json` |
+| `b234_180d_extension` | B234-180D-001…012 | config/schema/lineage/hash/boundary/gate | ventana exacta, prefijo-only, raw overlap byte-identical, OOS sellado y ausencia de candidatos/métricas (`tests/test_b234_180d_extension.py`) |
 
 ## Pruebas de causalidad y timestamps
 
