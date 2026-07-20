@@ -254,13 +254,9 @@ def _manifest_files(dataset_dir: Path, manifest: dict) -> None:
         raise ExtensionAnalyticError("analytic manifest/filesystem set differs from contract")
 
 
-def verify(*, output_root: Path, root: Path | None = None,
-           b2_output_root: Path | None = None) -> dict:
-    base = (root or repo_root()).resolve()
-    config, schema = load_config_and_schema(base)
-    dataset_id = analytic.analytic_dataset_id(config, schema)
-    dataset_dir = Path(output_root).resolve() / "analytic" / dataset_id
-    manifest = _load(dataset_dir / "analytic_manifest.json", "180d analytic manifest")
+def _verify_manifest_header(manifest: dict, *, config: dict, schema: dict,
+                            dataset_id: str) -> None:
+    """The manifest header must match the frozen 180d config field by field."""
     if (manifest.get("schema") != "track-b-b34-analytic-180d-manifest-v1"
             or manifest.get("state") != "COMPLETE"
             or manifest.get("analytic_dataset_id") != dataset_id
@@ -273,6 +269,55 @@ def verify(*, output_root: Path, root: Path | None = None,
     if (manifest.get("config_sha256") != hashlib.sha256(b2art.canonical_json_bytes(config)).hexdigest()
             or manifest.get("schema_sha256") != hashlib.sha256(b2art.canonical_json_bytes(schema)).hexdigest()):
         raise ExtensionAnalyticError("180d analytic config/schema hash mismatch")
+    if (manifest.get("source_dataset_ids") != config["source_datasets"]
+            or manifest.get("prior_analytic_dataset_id")
+            != config["preservation"]["prior_analytic_dataset_id"]
+            or manifest.get("prior_manifest_sha256")
+            != config["preservation"]["prior_manifest_sha256"]
+            or manifest.get("window") != config["window"]
+            or manifest.get("decision_interval") != config["decision_interval"]):
+        raise ExtensionAnalyticError("180d analytic manifest header differs from frozen config")
+
+
+def _reconcile_against_sources(dataset_dir: Path, config: dict, sources: dict,
+                               old: dict) -> dict[str, list[dict]]:
+    """H-01: rebuild every analytic bar from the verified B2 sources with the
+    same aggregation authority used by the build and require byte-for-byte
+    equality of the published bars and of the canonical reports."""
+    expected_rows = {symbol: analytic.aggregate_symbol(
+        symbol, sources["trade"][symbol], sources["mark"][symbol],
+        sources["index"][symbol], sources["funding"][symbol], config)
+        for symbol in config["symbols"]}
+    for symbol in config["symbols"]:
+        published = (dataset_dir / f"bars/{symbol}_15m.csv").read_bytes()
+        if published != analytic.csv_bytes(expected_rows[symbol], analytic.ANALYTIC_COLUMNS):
+            raise ExtensionAnalyticError(
+                f"analytic bars differ from verified B2 reconstruction for {symbol}")
+    regenerated = {
+        "quality_report.json": analytic._quality_report(config, expected_rows, sources),
+        "split_manifest.json": analytic._split_manifest(config, expected_rows),
+        "preservation_report.json": _preservation_report(config, expected_rows, old),
+    }
+    for name, expected in regenerated.items():
+        body = (dataset_dir / name).read_bytes()
+        try:
+            published_object = json.loads(body.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError) as exc:
+            raise ExtensionAnalyticError(f"invalid {name}: {exc}") from None
+        if published_object != expected or body != b2art.canonical_json_bytes(expected):
+            raise ExtensionAnalyticError(
+                f"{name} differs from report regenerated from verified sources")
+    return expected_rows
+
+
+def verify(*, output_root: Path, root: Path | None = None,
+           b2_output_root: Path | None = None) -> dict:
+    base = (root or repo_root()).resolve()
+    config, schema = load_config_and_schema(base)
+    dataset_id = analytic.analytic_dataset_id(config, schema)
+    dataset_dir = Path(output_root).resolve() / "analytic" / dataset_id
+    manifest = _load(dataset_dir / "analytic_manifest.json", "180d analytic manifest")
+    _verify_manifest_header(manifest, config=config, schema=schema, dataset_id=dataset_id)
     b2_root = (Path(b2_output_root).resolve() if b2_output_root is not None
                else base / config["source_datasets"]["root_relative"])
     sources = verify_b2_sources(config, b2_output_root=b2_root, root=base)
@@ -281,6 +326,8 @@ def verify(*, output_root: Path, root: Path | None = None,
             "public_feeds": sources["feeds_manifest_sha256"]}:
         raise ExtensionAnalyticError("analytic source manifest hashes differ from verified B2")
     _manifest_files(dataset_dir, manifest)
+    old = _old_dataset(Path(output_root), config, base)
+    _reconcile_against_sources(dataset_dir, config, sources, old)
     rows = {}
     expected_counts = {item["label"]: item["expected_bars_per_symbol"]
                        for item in config["splits"]}
@@ -319,7 +366,6 @@ def verify(*, output_root: Path, root: Path | None = None,
             or preservation.get("validation_consumed") is not False
             or preservation.get("test_consumed") is not False):
         raise ExtensionAnalyticError("analytic reports are not exact/COMPLETE/sealed")
-    old = _old_dataset(Path(output_root), config, base)
     if preservation != _preservation_report(config, rows, old):
         raise ExtensionAnalyticError("preservation report differs from frozen overlap/OOS")
     return {"analytic_dataset_id": dataset_id, "dataset_dir": dataset_dir,

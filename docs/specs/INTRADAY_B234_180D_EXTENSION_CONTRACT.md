@@ -52,8 +52,16 @@ contener 17,280 barras por símbolo y 34,560 totales, con estos splits:
 
 El CSV completo del solapamiento de 30 días, y en particular las 1,152 filas
 OOS por símbolo, debe ser idéntico en bytes canónicos, valores, orden y
-`split_label` al dataset B34 anterior. La verificación es exclusivamente
-estructural: no calcula retornos, métricas, pantallas ni selección.
+`split_label` al dataset B34 anterior. La verificación read-only reconstruye
+además, desde las fuentes B2 verificadas integralmente y con la misma
+autoridad de agregación del build, las 17,280 barras por símbolo, y exige
+igualdad byte por byte contra los CSV publicados (prefijo TRAIN, solapamiento,
+VALIDATION y TEST; valores, orden, columnas, representación decimal y
+`split_label`); regenera en memoria los reportes de calidad, splits y
+preservación y exige igualdad exacta de objeto y de bytes canónicos, junto con
+el header completo del manifest contra el config congelado. Sigue siendo
+exclusivamente estructural: no calcula retornos, métricas, pantallas ni
+selección.
 
 ## Cierre y gates
 
