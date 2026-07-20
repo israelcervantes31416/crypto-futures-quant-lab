@@ -2,12 +2,12 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** estado global operativo actual (Track B principal; Track A pausado) y snapshot histórico de gates de Track A
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19 y B5-C04 2026-07-20 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19 y B5-C04/B5-C05 2026-07-20 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
 **Última revisión:** 2026-07-20
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B5-C04 COMPLETO; B5 4/6, 2026-07-20)
+## Estado actual y siguiente frontera (B5-C05 COMPLETO; B5 5/6, 2026-07-20)
 
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
 - **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
@@ -89,6 +89,24 @@
   -0.0892864397140480975944054413 / -0.1766518537779469436120113681 /
   -0.3493666101611216385769559979. Cero infracciones y overnight; C01/C02/C03,
   VALIDATION/TEST y toda autorización posterior permanecen intactos.
+- **B5-C05 COMPLETO: `TRAIN_INSUFFICIENT_ACTIVITY`.** La corrida real única de
+  `B5-C05-LOG15-WF4H-COST20` (logístico ridge IRLS determinista walk-forward,
+  refit diario expanding tras 42 días, 11 features causales, target dirección
+  4h, filtro cost-aware H=0.0020, sobre el TRAIN 180d de 168 días) publicó
+  paquete `COMPLETE`, consumió C05 5/6 y `FIXED_LOGISTIC` 1/1, y dejó el runner
+  `CONSUMED`. Execution commit `568ab5f8c268d3fcbec08bc9d2506ce8d1777940`;
+  fingerprint `8cfedf930493b33fcb51f1a684e4cc0f2caf1a2d181e8218efb3efbfa81a4434`;
+  manifest SHA-256 `6361be3d6a5fd4ba6e0e668fba38c5c4eefa15c7a179bf6a88f4af6c2e0f29fa`.
+  126 refits FITTED por símbolo, cero MODEL_WARMUP_BLOCKED tras el warmup, cero
+  model_failures. BTC discovery tuvo 12 entradas/12 días (<20 → actividad
+  insuficiente por precedencia, sin infracciones), turnover 24, holding 16/16 y
+  netos BASE/ADVERSE/STRESS -0.0148024431832075441503977494 /
+  -0.0195292778392714818664140988 / -0.0312514697151798300093285803 con MaxDD
+  BASE 0.05538428763579018815182836168. ETH `LOCKED_PIPELINE_FROM_BTC` tuvo 36
+  entradas/36 días, turnover 72 y netos 0.138062176024414209780800645 /
+  0.113734001947509674361630101 / 0.058944812754231269648980056; ETH no decide.
+  Cero overnight y consumo OOS; C01–C04, VALIDATION/TEST y toda autorización
+  posterior permanecen intactos.
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 
@@ -131,9 +149,9 @@ línea principal (roadmap operativo): [`../roadmap/INTRADAY_AUTOMATION_ROADMAP.m
 - **Sin credenciales, sin clave API, sin endpoints autenticados.**
 - El acto B2 solo habilitó datos públicos. Actos USER posteriores autorizaron
   el dataset 15m, motor mínimo, benchmarks y, separadamente, las corridas TRAIN
-  completas de C01, C02, C03 y C04. No queda otra corrida de estrategia
-  autorizada; cualquier candidato nuevo, retuning, VALIDATION/TEST y ejecución
-  siguen bloqueados.
+  completas de C01, C02, C03, C04 y C05. No queda otra corrida de estrategia
+  autorizada; cualquier candidato nuevo (C06), retuning, VALIDATION/TEST y
+  ejecución siguen bloqueados.
 - Contrato: [`../specs/INTRADAY_B2_DATA_CONTRACT.md`](../specs/INTRADAY_B2_DATA_CONTRACT.md);
   fuentes oficiales: [`../gates/b2/evidence/B2_PUBLIC_REST_SOURCES_2026-07-18.md`](../gates/b2/evidence/B2_PUBLIC_REST_SOURCES_2026-07-18.md)
   [`../gates/b2/evidence/B2_HISTORY_SOURCES_2026-07-18.md`](../gates/b2/evidence/B2_HISTORY_SOURCES_2026-07-18.md)
@@ -303,8 +321,12 @@ VALIDATION. El acto USER 2026-07-20 congeló, ejecutó exactamente una vez y
 cerró C04 `TRAIN_SCREEN_FAIL`, consumido 4/6 y VWAP_MEAN_REVERSION 1/2 sobre
 el TRAIN 180d; su evidencia está en
 [`../gates/b5/evidence/B5_C04_TRAIN_RESULT_2026-07-20.md`](../gates/b5/evidence/B5_C04_TRAIN_RESULT_2026-07-20.md).
-C04 no se retunea ni se reejecuta y no abre VALIDATION. C05 y C06 permanecen
-disponibles y cada uno requiere un acto humano nuevo. B2.3b/B2.4 continúan
+C04 no se retunea ni se reejecuta y no abre VALIDATION. El acto USER 2026-07-20
+congeló, ejecutó exactamente una vez y cerró C05 `TRAIN_INSUFFICIENT_ACTIVITY`,
+consumido 5/6 y FIXED_LOGISTIC 1/1 sobre el TRAIN 180d; su evidencia está en
+[`../gates/b5/evidence/B5_C05_TRAIN_RESULT_2026-07-20.md`](../gates/b5/evidence/B5_C05_TRAIN_RESULT_2026-07-20.md).
+C05 no se retunea ni se reejecuta y no abre VALIDATION. Solo C06 permanece
+disponible y requiere un acto humano nuevo. B2.3b/B2.4 continúan
 diferidos; B2 global no se declara cerrado. VALIDATION/TEST no se consumieron y
 siguen sellados.
 No hay gate Track A autorizado: G5 cerró INCONCLUSIVE sin rerun y G6 no tiene
