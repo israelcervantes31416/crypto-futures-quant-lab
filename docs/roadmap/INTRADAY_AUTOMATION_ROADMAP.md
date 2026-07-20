@@ -92,12 +92,14 @@ no operativo.
 - **Candidatos:** C01 Donchian 4×15m y C02 basis z-score 32×15m permanecen
   cerrados, consumidos y sin retuning. C03 previous UTC day close-range
   breakout también cerró consumido como slot 3/6, `SESSION_BREAKOUT` 1/2 y
-  máximo una entrada diaria. Todos usaron BTC discovery y ETH locked replication.
+  máximo una entrada diaria. C04 cumulative VWAP reversion cerró consumido
+  como slot 4/6 y `VWAP_MEAN_REVERSION` 1/2 sobre el TRAIN 180d. Todos usaron
+  BTC discovery y ETH locked replication.
 - **Riesgo:** p-hacking. **Evidencia:** contrato/config/test B34 y clausura real.
 - **Prohibido:** TSMOM, búsqueda, selección, ML, optimización, evaluación
   económica o uso de VALIDATION/TEST.
 
-## B5 — Selección y validación fuera de muestra — **C01/C02 TRAIN FAIL; VALIDATION PENDIENTE/BLOQUEADA**
+## B5 — Selección y validación fuera de muestra — **C01–C04 TRAIN FAIL; VALIDATION PENDIENTE/BLOQUEADA**
 - **Objetivo:** evaluar en development, validar OOS, test bloqueado.
 - **Incremento completado:** C01 se ejecutó una vez sobre TRAIN con pantalla
   predefinida: `TRAIN_SCREEN_FAIL`; C01 1/6 y momentum 1/2 consumidos. BTC tuvo
@@ -122,14 +124,26 @@ no operativo.
   -0.0524279172305966771268269355 / -0.0603757221249109731525523909 /
   -0.0786714063684648132547877802. Cero infracciones, overnight y consumo OOS;
   runner `CONSUMED`.
+- **Incremento completado:** C04 `B5-C04-MR15-CUMVWAP20` (reversión al VWAP
+  acumulado UTC, H=0.0020, TRAIN extendido 180d de 168 días) publicó `COMPLETE`
+  y clasificó `TRAIN_SCREEN_FAIL`; consumió C04 4/6 y `VWAP_MEAN_REVERSION`
+  1/2. BTC tuvo 167 entradas/167 días (>60 entradas y turnover 334 >120 ya
+  clasifican FAIL), netos BASE/ADVERSE/STRESS
+  -0.1600038255123226795143009872 / -0.2143144114215600029581403202 /
+  -0.3352596231780958174940782025 y MaxDD BASE 0.1830379021103134930480376398.
+  ETH locked tuvo 168 entradas/168 días y netos
+  -0.0892864397140480975944054413 / -0.1766518537779469436120113681 /
+  -0.3493666101611216385769559979. Cero infracciones, overnight y consumo OOS;
+  runner `CONSUMED`.
 - **Entregables:** protocolo de partición/validación intradía, clasificación.
 - **Entrada:** B4. **Salida:** clasificación reproducible y auditada.
 - **Riesgo:** fuga de test. **Evidencia:** auditoría independiente.
 - **Decisión humana:** apertura del test. **Prohibido:** repetir por resultado.
-- **Siguiente acción posible:** C04 requiere un acto humano nuevo y slot separado.
-  C01/C02/C03 no se retunean ni reejecutan; VALIDATION no se abre tras FAIL.
-  La extensión 180d no consume slot: B5 permanece 3/6. C04 sigue sin freeze;
-  B6 y toda ejecución posterior permanecen bloqueados.
+- **Siguiente acción posible:** cada uno de C05/C06
+  requiere un acto humano nuevo y slot separado.
+  C01/C02/C03 no se retunean ni reejecutan; C04 tampoco.
+  VALIDATION no se abre tras FAIL. La extensión 180d no consumió slot; el acto
+  C04 dejó B5 en 4/6. B6 y toda ejecución posterior permanecen bloqueados.
 
 ## B6 — Testnet automatizado — **PENDIENTE**
 - **Objetivo:** ejecución automatizada en testnet, reconciliación.

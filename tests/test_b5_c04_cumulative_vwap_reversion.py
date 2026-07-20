@@ -251,9 +251,8 @@ class ConfigAndIdentityTests(unittest.TestCase):
                           candidate["vwap_mean_reversion_slot"]),
                          ("VWAP_MEAN_REVERSION", 1))
 
-    def test_05_run_state_is_frozen_value(self) -> None:
-        self.assertIn(c04.CANDIDATE_RUN_STATE,
-                      {"AUTHORIZED_ONCE", "CONSUMED"})
+    def test_05_post_run_state_is_consumed(self) -> None:
+        self.assertEqual(c04.CANDIDATE_RUN_STATE, "CONSUMED")
 
     def test_06_execution_order_is_btc_then_eth(self) -> None:
         self.assertEqual(c04.EXECUTION_ORDER, ("BTCUSDT", "ETHUSDT"))
@@ -579,9 +578,8 @@ class BundleAndCliTests(unittest.TestCase):
         return target
 
     def assert_consumed(self, output_root: Path) -> None:
-        with mock.patch.object(c04, "CANDIDATE_RUN_STATE", "CONSUMED"):
-            with self.assertRaises(c04.OutputConflictError) as caught:
-                c04.run_c04(output_root=output_root, root=ROOT)
+        with self.assertRaises(c04.OutputConflictError) as caught:
+            c04.run_c04(output_root=output_root, root=ROOT)
         self.assertEqual(
             str(caught.exception),
             "B5-C04 is consumed; economic rerun is forbidden")
@@ -705,8 +703,7 @@ class BundleAndCliTests(unittest.TestCase):
         self.assert_consumed(Path("Z:/simulated-other-device/c04-output"))
 
     def test_66_consumed_run_blocks_before_b34(self) -> None:
-        with mock.patch.object(c04, "CANDIDATE_RUN_STATE", "CONSUMED"), \
-                mock.patch.object(c04.b34ext, "verify") as verify_b34:
+        with mock.patch.object(c04.b34ext, "verify") as verify_b34:
             with self.assertRaises(c04.OutputConflictError):
                 c04.run_c04(output_root=Path("Z:/never-resolved"), root=ROOT)
         verify_b34.assert_not_called()
@@ -718,8 +715,7 @@ class BundleAndCliTests(unittest.TestCase):
             self.assertFalse(output.exists())
 
     def test_68_consumed_run_blocks_before_evidence_write(self) -> None:
-        with mock.patch.object(c04, "CANDIDATE_RUN_STATE", "CONSUMED"), \
-                mock.patch.object(c04, "_render_evidence") as render, \
+        with mock.patch.object(c04, "_render_evidence") as render, \
                 mock.patch.object(c04.b2art, "atomic_create_bytes") as create, \
                 mock.patch.object(c04.b2art, "atomic_write_bytes") as write:
             with self.assertRaises(c04.OutputConflictError):
@@ -730,8 +726,7 @@ class BundleAndCliTests(unittest.TestCase):
 
     def test_69_cli_returns_exit_2_for_consumed_candidate(self) -> None:
         stderr = io.StringIO()
-        with mock.patch.object(c04, "CANDIDATE_RUN_STATE", "CONSUMED"), \
-                mock.patch("sys.stderr", stderr):
+        with mock.patch("sys.stderr", stderr):
             status = cli.main([
                 "run-c04", "--output-root", "Z:/alternate-c04-output"])
         self.assertEqual(status, 2)
@@ -749,7 +744,13 @@ class BundleAndCliTests(unittest.TestCase):
         self.assert_consumed(ROOT / "data/track_b/b5")
         self.assertEqual(snapshot_tree(self.bundle), before)
 
-    def test_72_validation_and_test_remain_unconsumed(self) -> None:
+    def test_72_consumed_slot_and_screen_remain_exact(self) -> None:
+        evidence = (ROOT / c04.EVIDENCE_RELATIVE).read_text(encoding="utf-8")
+        self.assertIn("C04 consumido `4/6`", evidence)
+        self.assertIn("VWAP_MEAN_REVERSION consumido `1/2`", evidence)
+        self.assertIn("**TRAIN_SCREEN_FAIL**", evidence)
+
+    def test_73_validation_and_test_remain_unconsumed(self) -> None:
         verified = c04.verify_candidate_manifest(self.bundle, ROOT)
         self.assertFalse(verified["manifest"]["validation_consumed"])
         self.assertFalse(verified["manifest"]["test_consumed"])
