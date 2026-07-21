@@ -14,7 +14,7 @@ dataset 15m, motor mínimo y benchmarks de ingeniería TRAIN descritos en B3/B4.
 
 **Estado de gates (B2, 2026-07-19):** **B0 COMPLETADO** · **B0.1 COMPLETADO** ·
 **B1 COMPLETADO** · **B2 ACTUAL / AUTORIZADO** para datos públicos, con
-**B2.1/B2.2/B2.3a COMPLETADOS; B2.3b/B2.4 DIFERIDOS** ·
+**B2.1/B2.2/B2.3a COMPLETADOS; B2.3b aggTrades 180d COMPLETE (v3-A); B2.4 DIFERIDO** ·
 **B2/B34 180d COMPLETE CON SOLO TRAIN EXTENDIDO; OOS PRESERVADO** ·
 **B3-bar-data y B4-minimal-backtester INTEGRADOS** · **B5-C01 COMPLETO:
 TRAIN_SCREEN_FAIL; C01 1/6 Y MOMENTUM 1/2 CONSUMIDOS** · **B5-C02 COMPLETO:
@@ -65,8 +65,11 @@ no operativo.
   mark/index/funding + snapshots bookTicker/premiumIndex (COMPLETADO Y DATASET
   LOCAL VERIFICADO: cuatro series de 43,200, funding válido para ambos símbolos,
   cuatro snapshots y cero gaps/duplicados mark/index) · **B2.3b** aggTrades
-  (DIFERIDO; B2.3 global NO completado) · **B2.4** live public streams
-  and quality closure (DIFERIDO). Ambos son no bloqueantes únicamente para la
+  180d **COMPLETE** (contrato v3-A reforzado; 46 ZIP Data Vision verificados,
+  259,200 min/símbolo, dataset `b2_aggtrades_180d_edc849c445b1de26`; cross-check
+  klines DIAGNÓSTICO con 45/42 días `COVERAGE_GAP` y
+  `market_coverage_is_complete=false`; B2.3 global NO completado) · **B2.4**
+  live public streams and quality closure (DIFERIDO). Ambos son no bloqueantes únicamente para la
   primera estrategia futura basada en barras.
 - **Extensión 180d completada:** nuevos datasets versionados history/feeds
   `1m` y B34 `15m` cubren `[2026-01-19, 2026-07-18)`. Solo se adquirió el
