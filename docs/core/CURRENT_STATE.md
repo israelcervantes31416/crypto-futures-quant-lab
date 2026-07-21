@@ -17,8 +17,9 @@
 - **Elegibilidad Binance-MX CONFIRMADA** por acto USER 2026-07-18: KYC,
   Futures USDⓈ-M y acceso a Gestión de API confirmados, sin crear ni compartir
   clave API ([registro](../gates/b2/authorizations/B2_OPENING_2026-07-18.md)).
-- **B2.1/B2.2/B2.3a COMPLETADOS**; B2.3b aggTrades y B2.4 WebSocket siguen
-  diferidos. B2 no se declara globalmente terminado.
+- **B2.1/B2.2/B2.3a COMPLETADOS**; **B2.3b aggTrades COMPLETE** (dataset
+  `b2_aggtrades_180d_edc849c445b1de26`, contrato v3-A reforzado — ver más abajo);
+  B2.4 WebSocket sigue diferido. B2 no se declara globalmente terminado.
 - **B2 AUTORIZADO Y ACTUAL** para su alcance de datos públicos pendiente, con
   `next_allowed_gate="B2"` y `data_acquisition_authorized=true`; esa continuidad
   no bloquea ni amplía el mandato B3/B4 bar-based.
@@ -143,9 +144,22 @@ línea principal (roadmap operativo): [`../roadmap/INTRADAY_AUTOMATION_ROADMAP.m
   nuevo 17,280 barras por símbolo. El solapamiento 30d y las 1,152 filas OOS
   por símbolo son byte-idénticos a la versión previa; ambos linajes siguen
   válidos y verificables.
-- **B2.3b DIFERIDO/NO BLOQUEANTE PARA BAR-BASED:** aggTrades históricos
-  oficiales permanecen diferidos; por ello B2.3 global **NO** está completado.
-  B2.4 WebSocket sigue DIFERIDO y L2 DEFERRED.
+- **B2.3b aggTrades 180d COMPLETE (contrato v3-A reforzado).** Los 46 ZIP
+  públicos de Binance Data Vision (`futures/um`, 8,646,155,255 B, 23/símbolo)
+  se verificaron por SHA-256 oficial y se agregaron por `floor(transact_time/
+  60000)` a `microstructure/{BTCUSDT,ETHUSDT}_1m.csv` con **259,200 minutos/
+  símbolo** (0 vacíos/duplicados/gaps/regresiones; `buy+sell=total` y
+  `vwap×base=quote` a 1e-8). Dataset `b2_aggtrades_180d_edc849c445b1de26`,
+  manifest SHA-256 `c9ca8c02ba7a5679cb4d774e6e7d41927fe33fdb70c7353a383d1a529b3db7bc`,
+  execution commit `32b804f80ffe0fcbff24da6b011d7f2156620a14`; local, no
+  versionado. El cross-check contra klines es **DIAGNÓSTICO** (no sella
+  COMPLETE): BTC 45/180 y ETH 42/180 días `COVERAGE_GAP` (gap de ventana
+  1.886e-4 / 1.359e-4; peor 3.16e-3 / 3.05e-3), `market_coverage_is_complete=
+  false` (producto aggTrades con cobertura con pérdida; klines/raw trades como
+  auditoría; [ADR](../gates/b2/decisions/B2_AGGTRADES_RECONCILIATION_ADR_2026-07-20.md)).
+  Verifier read-only PASS. **No consumió slot B5** ni métricas económicas; C06
+  sigue disponible y **requiere una política de coverage-gap antes de ejecutarse**.
+  B2.4 WebSocket sigue DIFERIDO y L2 DEFERRED; B2.3 global no se declara cerrado.
 - **Sin credenciales, sin clave API, sin endpoints autenticados.**
 - El acto B2 solo habilitó datos públicos. Actos USER posteriores autorizaron
   el dataset 15m, motor mínimo, benchmarks y, separadamente, las corridas TRAIN
