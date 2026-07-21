@@ -4,7 +4,7 @@
 **Canónico para:** contrato del dataset histórico público de aggTrades USDⓈ-M (BTCUSDT/ETHUSDT) alineado a la ventana B34 de 180 días, con agregación canónica a un minuto y reconciliación contra el histórico 1m de B2
 **Autoridad:** acto USER 2026-07-20 (incremento estructural B2.3b), `INTRADAY_B2_DATA_CONTRACT.md`, fuentes oficiales verificadas y la ventana B34 180d
 **Última revisión:** 2026-07-20
-**Sustituye:** ninguno (el diferido histórico B2.3b deja de estar pendiente para el archivo Data Vision; el feed REST `agg_trades` permanece DEFERRED)
+**Sustituye:** la reconciliación exacta por minuto vs klines del freeze inicial (v1), reemplazada por el contrato dual v2 (ADR 2026-07-20); el feed REST `agg_trades` permanece DEFERRED
 **No contiene:** señales, estrategia, backtest, métricas económicas, P&L, consumo OOS, credenciales ni endpoints privados
 
 ## Propósito
@@ -87,18 +87,39 @@ del primer/último evento. Cantidades, precios, notional, VWAP e imbalance usan
 Decimal; `vwap` e `quote_imbalance` se cuantizan de forma determinista a 1e-12;
 serialización canónica de punto fijo dependiente solo del valor.
 
-## Reconciliación contra B2/B34
+**Identidades internas HARD (fail-closed, umbral 1e-8, no ampliable):** por
+minuto se exige `taker_buy_base_qty + taker_sell_base_qty = total_base_qty`,
+`taker_buy_quote_qty + taker_sell_quote_qty = total_quote_qty`,
+`signed_* = taker_buy_* − taker_sell_*` y
+`|vwap × total_base_qty − total_quote_qty| / total_quote_qty <= 1e-8`. Estas
+identidades gobiernan el propio dataset y son independientes del cross-check
+contra klines.
 
-DECISIÓN. El histórico 1m ya verificado (`b2_history_3906454b27a12bbacec8`) es
-autoridad independiente. Por símbolo y minuto se exige `open`/`high`/`low`/
-`close` exactos y `total_base_qty` igual al `volume` del kline. Para
-`total_quote_qty` contra `quote_volume`,
-`relative_error = |agg_quote − kline_quote| / max(1, |kline_quote|)` con umbral
-congelado `<= 1e-8`. La comparación de `constituent_trade_span_count` contra
-`trade_count` es **diagnóstica**: se registra el mismatch pero no altera datos
-ni condiciona COMPLETE. Cualquier diferencia OHLC, de volumen base o de quote
-por encima del umbral produce estado `DATA_MISMATCH`, no publica manifest
-COMPLETE, no debilita tolerancias y se detiene.
+## Reconciliación contra B2/B34 — contrato DUAL (v2)
+
+DECISIÓN (ver [ADR](../gates/b2/decisions/B2_AGGTRADES_RECONCILIATION_ADR_2026-07-20.md)).
+Los aggTrades y los klines `/fapi/v1/klines` son productos oficiales que
+bucketean distinto los trades de frontera de minuto; la reconciliación exacta
+por minuto es empíricamente inalcanzable (diferencia de construcción, no
+corrupción). El histórico 1m verificado (`b2_history_3906454b27a12bbacec8`) es
+autoridad de cross-check, **no** autoridad del minuto.
+
+- **HARD (bloqueante):** por día UTC completo y por toda la ventana,
+  `total_base_qty` y `total_quote_qty` de aggTrades contra el `volume` y
+  `quote_volume` del kline agregados, con
+  `relative_error = |agg − kline| / max(1, |kline|)` y **tolerancia congelada
+  `<= 1e-5`**. Un día o la ventana que la supere ⇒ estado `DATA_MISMATCH`, no
+  publica manifest COMPLETE, no debilita tolerancias, registra ejemplos y se
+  detiene. Los días de frontera inicial/final se registran por separado.
+- **DIAGNÓSTICO (no bloqueante):** por minuto se registran mismatches de OHLC,
+  base, quote y `trade_count`, el máximo error relativo por minuto y la
+  conservación a 5m/15m/60m/diario, etiquetados como diferencia de construcción
+  entre productos, **nunca** como corrección aplicada al dataset ni como gate de
+  COMPLETE.
+
+Los aggTrades no se mueven, dividen ni reasignan para imitar los klines. El
+umbral interno `1e-8` gobierna solo las identidades internas del propio dataset
+(ver validaciones) y **no** se amplía ni se reutiliza para el cross-check.
 
 ## Reportes, manifest y verifier
 
