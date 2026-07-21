@@ -120,15 +120,15 @@ def synthetic_config(symbols=("AAAUSDT",)):
         "expected_archives_per_symbol": 1,
         "expected_archives_total": 1 * len(symbols),
         "reconciliation": {
-            "mode": "dual",
+            "mode": "internal_gate_kline_diagnostic",
             "history_dataset_id": "b2_history_synth",
-            "cross_check_metrics": ["total_base_qty", "total_quote_qty"],
-            "daily_cross_check_relative_tolerance": "1e-5",
-            "window_cross_check_relative_tolerance": "1e-5",
             "internal_identity_relative_tolerance": "1e-8",
-            "per_minute_reconciliation_is_diagnostic": True,
-            "ohlc_reconciliation_is_diagnostic": True,
+            "kline_cross_check_blocks_complete": False,
+            "coverage_status_tolerance": "1e-5",
+            "coverage_status_values": ["EXACT_OR_NEAR", "COVERAGE_GAP"],
             "trade_count_is_diagnostic": True,
+            "c06_requires_coverage_gap_policy": True,
+            "market_coverage_is_complete": False,
         },
         "disk_precheck": {"compressed_multiplier": "2.2", "free_margin_gib": 5},
         "download": {"user_agent": "test-agent"},
@@ -383,7 +383,7 @@ class AggregationTests(unittest.TestCase):
 # Reconciliation
 # --------------------------------------------------------------------------- #
 class ReconciliationTests(unittest.TestCase):
-    """B2.3b v2 DUAL contract: daily/window cross-check blocks; per-minute is diagnostic."""
+    """B2.3b v3: kline cross-check is DIAGNOSTIC ONLY; it never gates COMPLETE."""
 
     def setUp(self):
         self.config = synthetic_config()
@@ -394,55 +394,38 @@ class ReconciliationTests(unittest.TestCase):
         self.reference = reference_from_events("AAAUSDT", self.events, self.config["window"])
         self.minutes = sorted(self.reference["AAAUSDT"])
 
-    def test_exact_reconciliation_is_complete(self):
+    def test_reconcile_never_blocks_and_reports_coverage(self):
         r = agg.reconcile("AAAUSDT", self.rows, self.reference, self.config)
-        self.assertEqual(r["state"], "COMPLETE")
-        self.assertTrue(r["cross_check"]["within_tolerance"])
-        d = r["diagnostics"]
-        self.assertEqual((d["ohlc_mismatch_count"], d["base_volume_mismatch_count"],
-                          d["quote_volume_mismatch_count"]), (0, 0, 0))
+        self.assertFalse(r["kline_cross_check_blocks_complete"])
+        self.assertEqual(r["coverage_status_counts"], {"EXACT_OR_NEAR": 1, "COVERAGE_GAP": 0})
+        self.assertEqual(r["daily"][0]["coverage_status"], "EXACT_OR_NEAR")
+        self.assertEqual(r["window"]["coverage_base_ratio"], "1")
 
-    def test_boundary_transfer_that_conserves_the_day_is_complete(self):
-        # A kline boundary reassignment: move base+quote from minute0 to minute1.
-        # Per-minute base/quote now differ, but the UTC-day totals are conserved.
+    def test_boundary_transfer_conserving_the_day_is_exact_or_near(self):
+        # move base+quote between adjacent minutes: per-minute differs, day total conserved
         ref = copy.deepcopy(self.reference)
         m0, m1 = self.minutes[0], self.minutes[1]
-        ref["AAAUSDT"][m0]["volume"] -= Decimal("1")
-        ref["AAAUSDT"][m1]["volume"] += Decimal("1")
-        ref["AAAUSDT"][m0]["quote_volume"] -= Decimal("100")
-        ref["AAAUSDT"][m1]["quote_volume"] += Decimal("100")
+        ref["AAAUSDT"][m0]["volume"] -= Decimal("1"); ref["AAAUSDT"][m1]["volume"] += Decimal("1")
+        ref["AAAUSDT"][m0]["quote_volume"] -= Decimal("100"); ref["AAAUSDT"][m1]["quote_volume"] += Decimal("100")
         r = agg.reconcile("AAAUSDT", self.rows, ref, self.config)
-        self.assertEqual(r["state"], "COMPLETE")  # daily conserved -> not blocking
-        self.assertEqual(r["cross_check"]["days_base_exceeding"], 0)
-        self.assertEqual(r["diagnostics"]["base_volume_mismatch_count"], 2)  # recorded only
-        self.assertEqual(r["diagnostics"]["quote_volume_mismatch_count"], 2)
+        self.assertEqual(r["coverage_status_counts"], {"EXACT_OR_NEAR": 1, "COVERAGE_GAP": 0})
+        self.assertGreaterEqual(r["mismatch"]["minute_mismatch_count"], 2)  # recorded only
 
-    def test_uncompensated_daily_base_difference_is_data_mismatch(self):
+    def test_coverage_gap_is_recorded_not_blocking(self):
         ref = copy.deepcopy(self.reference)
-        ref["AAAUSDT"][self.minutes[0]]["volume"] += Decimal("1")  # not compensated elsewhere
-        r = agg.reconcile("AAAUSDT", self.rows, ref, self.config)
-        self.assertEqual(r["state"], "DATA_MISMATCH")
-        self.assertEqual(r["cross_check"]["days_base_exceeding"], 1)
+        ref["AAAUSDT"][self.minutes[0]]["volume"] += Decimal("1")        # kline > agg, uncompensated
+        ref["AAAUSDT"][self.minutes[0]]["quote_volume"] += Decimal("100")
+        r = agg.reconcile("AAAUSDT", self.rows, ref, self.config)        # must NOT raise
+        self.assertEqual(r["coverage_status_counts"], {"EXACT_OR_NEAR": 0, "COVERAGE_GAP": 1})
+        self.assertEqual(r["daily"][0]["coverage_status"], "COVERAGE_GAP")
+        self.assertEqual(r["daily"][0]["residual_sign"], 1)             # aggTrades below kline
+        self.assertEqual(r["coverage_stats"]["residual_sign_days"]["agg_below_kline"], 1)
 
-    def test_ohlc_only_difference_is_diagnostic_not_blocking(self):
-        ref = copy.deepcopy(self.reference)
-        ref["AAAUSDT"][self.minutes[0]]["close"] = Decimal("999999")
-        r = agg.reconcile("AAAUSDT", self.rows, ref, self.config)
-        self.assertEqual(r["state"], "COMPLETE")
-        self.assertGreaterEqual(r["diagnostics"]["ohlc_mismatch_count"], 1)
-
-    def test_tiny_daily_quote_difference_within_tolerance_is_complete(self):
+    def test_tiny_gap_within_tolerance_is_exact_or_near(self):
         ref = copy.deepcopy(self.reference)
         ref["AAAUSDT"][self.minutes[0]]["quote_volume"] += Decimal("0.0001")  # ~4.8e-8 of the day
         r = agg.reconcile("AAAUSDT", self.rows, ref, self.config)
-        self.assertEqual(r["state"], "COMPLETE")
-
-    def test_daily_quote_difference_above_tolerance_is_data_mismatch(self):
-        ref = copy.deepcopy(self.reference)
-        ref["AAAUSDT"][self.minutes[0]]["quote_volume"] += Decimal("0.05")  # ~2.4e-5 of the day
-        r = agg.reconcile("AAAUSDT", self.rows, ref, self.config)
-        self.assertEqual(r["state"], "DATA_MISMATCH")
-        self.assertEqual(r["cross_check"]["days_quote_exceeding"], 1)
+        self.assertEqual(r["daily"][0]["coverage_status"], "EXACT_OR_NEAR")
 
 
 class InternalIdentityAndBoundaryTests(unittest.TestCase):
@@ -565,12 +548,15 @@ class BuildAndVerifyTests(unittest.TestCase):
             manifest = result["manifest"]
             self.assertEqual(manifest["state"], "COMPLETE")
             for flag in ("economic_metrics_computed", "candidate_executed",
-                         "c06_consumed", "validation_consumed", "test_consumed"):
+                         "c06_consumed", "validation_consumed", "test_consumed",
+                         "market_coverage_is_complete"):
                 self.assertIs(manifest[flag], False, flag)
+            self.assertFalse(manifest["reconciliation"]["kline_cross_check_blocks_complete"])
             verified = agg.verify_dataset(config=config, schema=schema, store=store,
                                           reference=reference, checksums=checksums)
             self.assertEqual(verified["dataset_id"], result["dataset_id"])
-            self.assertEqual(verified["reconciliation_report"]["state"], "COMPLETE")
+            # exact synthetic -> no coverage gap recorded; kline check is diagnostic-only
+            self.assertFalse(verified["reconciliation_report"]["any_coverage_gap_days"])
             # Manifest never lists itself.
             listed = {item["relative_path"] for item in manifest["artifacts"]}
             self.assertNotIn("aggtrades_manifest.json", listed)
@@ -613,15 +599,24 @@ class BuildAndVerifyTests(unittest.TestCase):
                 agg.verify_dataset(config=config, schema=schema, store=store,
                                    reference=reference, checksums=checksums)
 
-    def test_build_fails_closed_on_uncompensated_daily_mismatch(self):
+    def test_build_succeeds_with_coverage_gap_recorded(self):
+        # v3: a kline coverage gap does NOT block COMPLETE (it is recorded as diagnostic).
         config = synthetic_config()
         rows = three_minute_events()
-        bad_reference = reference_from_events("AAAUSDT", rows, config["window"])
-        first = min(bad_reference["AAAUSDT"])
-        bad_reference["AAAUSDT"][first]["volume"] += Decimal("5")  # daily base no longer conserved
+        gap_reference = reference_from_events("AAAUSDT", rows, config["window"])
+        first = min(gap_reference["AAAUSDT"])
+        gap_reference["AAAUSDT"][first]["volume"] += Decimal("5")      # kline > aggTrades
+        gap_reference["AAAUSDT"][first]["quote_volume"] += Decimal("500")
         with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaises(agg.ReconciliationError):
-                build_synth_dataset(tmp, config, rows, reference=bad_reference)
+            store, schema, checksums, reference, result = build_synth_dataset(
+                tmp, config, rows, reference=gap_reference)
+            self.assertEqual(result["manifest"]["state"], "COMPLETE")   # published despite gap
+            recon = result["reconciliation_report"]["symbols"]["AAAUSDT"]
+            self.assertEqual(recon["coverage_status_counts"]["COVERAGE_GAP"], 1)
+            self.assertTrue(result["reconciliation_report"]["any_coverage_gap_days"])
+            # and it re-verifies read-only without error
+            agg.verify_dataset(config=config, schema=schema, store=store,
+                               reference=reference, checksums=checksums)
 
 
 # --------------------------------------------------------------------------- #

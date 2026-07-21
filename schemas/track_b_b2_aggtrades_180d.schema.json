@@ -13,7 +13,7 @@
     "disk_precheck", "download", "output_root_default", "authorizations"
   ],
   "properties": {
-    "schema_version": {"const": "1.1-aggtrades-180d"},
+    "schema_version": {"const": "1.2-aggtrades-180d"},
     "track": {"const": "B"},
     "gate": {"const": "B2"},
     "slice": {"const": "B2.3B_AGGTRADES_180D"},
@@ -83,24 +83,24 @@
     "reconciliation": {
       "type": "object", "additionalProperties": false,
       "required": [
-        "mode", "history_dataset_id", "cross_check_metrics",
-        "daily_cross_check_relative_tolerance", "window_cross_check_relative_tolerance",
-        "internal_identity_relative_tolerance", "per_minute_reconciliation_is_diagnostic",
-        "ohlc_reconciliation_is_diagnostic", "trade_count_is_diagnostic"
+        "mode", "history_dataset_id", "internal_identity_relative_tolerance",
+        "kline_cross_check_blocks_complete", "coverage_status_tolerance",
+        "coverage_status_values", "trade_count_is_diagnostic",
+        "c06_requires_coverage_gap_policy", "market_coverage_is_complete"
       ],
       "properties": {
-        "mode": {"const": "dual"},
+        "mode": {"const": "internal_gate_kline_diagnostic"},
         "history_dataset_id": {"const": "b2_history_3906454b27a12bbacec8"},
-        "cross_check_metrics": {
-          "type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true,
-          "items": {"type": "string", "enum": ["total_base_qty", "total_quote_qty"]}
-        },
-        "daily_cross_check_relative_tolerance": {"const": "1e-5"},
-        "window_cross_check_relative_tolerance": {"const": "1e-5"},
         "internal_identity_relative_tolerance": {"const": "1e-8"},
-        "per_minute_reconciliation_is_diagnostic": {"const": true},
-        "ohlc_reconciliation_is_diagnostic": {"const": true},
-        "trade_count_is_diagnostic": {"const": true}
+        "kline_cross_check_blocks_complete": {"const": false},
+        "coverage_status_tolerance": {"const": "1e-5"},
+        "coverage_status_values": {
+          "type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true,
+          "items": {"type": "string", "enum": ["EXACT_OR_NEAR", "COVERAGE_GAP"]}
+        },
+        "trade_count_is_diagnostic": {"const": true},
+        "c06_requires_coverage_gap_policy": {"const": true},
+        "market_coverage_is_complete": {"const": false}
       }
     },
     "disk_precheck": {
