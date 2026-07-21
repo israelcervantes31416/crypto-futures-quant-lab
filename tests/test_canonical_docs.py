@@ -304,6 +304,7 @@ class PythonAllowlistIntegrityTests(unittest.TestCase):
             "configs/track_b/b2_aggtrades_180d_v1.0.json",
             "schemas/track_b_b2_aggtrades_180d.schema.json",
             "docs/specs/INTRADAY_B2_AGGTRADES_180D_CONTRACT.md",
+            "docs/gates/b2/decisions/B2_AGGTRADES_RECONCILIATION_ADR_2026-07-20.md",
             "docs/gates/b2/evidence/B2_AGGTRADES_180D_2026-07-20.md",
             "tests/test_b2_aggtrades_archive.py",
         }

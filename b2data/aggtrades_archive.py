@@ -452,7 +452,8 @@ class MinuteAggregator:
         if quote > bucket["max_event_quote_qty"]:
             bucket["max_event_quote_qty"] = quote
 
-    def finalize(self) -> list[dict]:
+    def finalize(self, internal_tol: Decimal = Decimal("1e-8")) -> list[dict]:
+        self._internal_tol = internal_tol
         expected = (self.end_ms - self.start_ms) // MINUTE_MS
         rows: list[dict] = []
         empty = 0
@@ -475,8 +476,15 @@ class MinuteAggregator:
         signed_quote = bucket["taker_buy_quote_qty"] - bucket["taker_sell_quote_qty"]
         if total_base <= 0 or total_quote <= 0:
             raise WindowError(f"{self.symbol}: non-positive totals at minute {minute}")
+        # HARD internal identities (fail-closed; 1e-8 lives here, never widened)
+        if (bucket["taker_buy_base_qty"] + bucket["taker_sell_base_qty"] != total_base
+                or bucket["taker_buy_quote_qty"] + bucket["taker_sell_quote_qty"] != total_quote):
+            raise WindowError(f"{self.symbol}: taker split != total at minute {minute}")
         vwap = (total_quote / total_base).quantize(_QUANTIZE)
         imbalance = (signed_quote / total_quote).quantize(_QUANTIZE)
+        tol = getattr(self, "_internal_tol", Decimal("1e-8"))
+        if abs(vwap * total_base - total_quote) / total_quote > tol:
+            raise WindowError(f"{self.symbol}: vwap*base != quote beyond {tol} at minute {minute}")
         return {
             "symbol": self.symbol,
             "minute_open_ms": str(minute),
@@ -520,57 +528,148 @@ def micro_csv_bytes(rows: list[dict]) -> bytes:
 # --------------------------------------------------------------------------- #
 # Reconciliation against the verified B2 1m history (independent authority)
 # --------------------------------------------------------------------------- #
+DAY_MS = 86_400_000
+
+
+def _rel(agg: Decimal, kline: Decimal) -> Decimal:
+    return abs(agg - kline) / max(Decimal(1), abs(kline))
+
+
+def _conservation_bins(rows: list[dict], ref: dict) -> dict:
+    """DIAGNOSTIC: non-overlapping W-minute base-volume conservation vs klines.
+
+    B2.3b v2 authority: aggTrades keep their floor(t/60000) minute; these bins
+    only show how boundary construction differences vanish as granularity grows.
+    """
+    if not rows:
+        return {}
+    start = int(rows[0]["minute_open_ms"])
+    result = {}
+    for W in (5, 15, 60, 1440):
+        width = W * MINUTE_MS
+        mismatched = 0
+        total = 0
+        cur = None
+        agg_sum = Decimal(0)
+        kln_sum = Decimal(0)
+        for row in rows:
+            minute = int(row["minute_open_ms"])
+            b = (minute - start) // width
+            if cur is None:
+                cur = b
+            if b != cur:
+                total += 1
+                if agg_sum != kln_sum:
+                    mismatched += 1
+                agg_sum = Decimal(0)
+                kln_sum = Decimal(0)
+                cur = b
+            agg_sum += dec(row["total_base_qty"], "base")
+            kln_sum += ref[minute]["volume"]
+        total += 1
+        if agg_sum != kln_sum:
+            mismatched += 1
+        result["daily" if W == 1440 else f"{W}m"] = {
+            "mismatched_bins": mismatched, "total_bins": total}
+    return result
+
+
 def reconcile(symbol: str, rows: list[dict], reference: dict, config: dict) -> dict:
-    """Compare canonical minutes against 1m kline authority; fail-closed."""
-    threshold = Decimal(config["reconciliation"]["quote_relative_error_max"])
-    ohlc_mismatch = 0
-    base_mismatch = 0
-    quote_mismatch = 0
-    trade_count_diag_mismatch = 0
-    max_quote_rel_error = Decimal(0)
-    examples: list[str] = []
+    """B2.3b v2 DUAL reconciliation against the verified 1m kline authority.
+
+    HARD (blocking): per full UTC day and over the whole window, aggTrades
+    total_base/total_quote must match the aggregated kline volume/quote_volume
+    within the frozen relative tolerance. aggTrades are NOT moved, split or
+    reassigned to mimic klines. DIAGNOSTIC (non-blocking): per-minute OHLC,
+    base, quote and trade_count deltas — recorded, never gating COMPLETE.
+    """
+    rc = config["reconciliation"]
+    daily_tol = Decimal(rc["daily_cross_check_relative_tolerance"])
+    window_tol = Decimal(rc["window_cross_check_relative_tolerance"])
     ref = reference.get(symbol, {})
     if len(ref) < len(rows):
         raise ReconciliationError(f"{symbol}: reference has fewer minutes than aggTrades")
+
+    day_agg_base: dict[int, Decimal] = {}
+    day_agg_quote: dict[int, Decimal] = {}
+    day_kln_base: dict[int, Decimal] = {}
+    day_kln_quote: dict[int, Decimal] = {}
+    win_agg_base = win_agg_quote = win_kln_base = win_kln_quote = Decimal(0)
+    ohlc_mm = base_mm = quote_mm = tcnt_mm = 0
+    max_min_qerr = Decimal(0)
+    examples: list[str] = []
     for row in rows:
         minute = int(row["minute_open_ms"])
         bar = ref.get(minute)
         if bar is None:
             raise ReconciliationError(f"{symbol}: no reference kline for minute {minute}")
-        if (dec(row["open"], "open") != bar["open"]
-                or dec(row["high"], "high") != bar["high"]
-                or dec(row["low"], "low") != bar["low"]
-                or dec(row["close"], "close") != bar["close"]):
-            ohlc_mismatch += 1
+        day = (minute // DAY_MS) * DAY_MS
+        ab = dec(row["total_base_qty"], "base")
+        aq = dec(row["total_quote_qty"], "quote")
+        kb, kq = bar["volume"], bar["quote_volume"]
+        day_agg_base[day] = day_agg_base.get(day, Decimal(0)) + ab
+        day_agg_quote[day] = day_agg_quote.get(day, Decimal(0)) + aq
+        day_kln_base[day] = day_kln_base.get(day, Decimal(0)) + kb
+        day_kln_quote[day] = day_kln_quote.get(day, Decimal(0)) + kq
+        win_agg_base += ab; win_agg_quote += aq; win_kln_base += kb; win_kln_quote += kq
+        # diagnostics only (do not gate COMPLETE)
+        if (dec(row["open"], "o") != bar["open"] or dec(row["high"], "h") != bar["high"]
+                or dec(row["low"], "l") != bar["low"] or dec(row["close"], "c") != bar["close"]):
+            ohlc_mm += 1
+        if ab != kb:
+            base_mm += 1
+        if aq != kq:
+            quote_mm += 1
+            rel = _rel(aq, kq)
+            if rel > max_min_qerr:
+                max_min_qerr = rel
             if len(examples) < 8:
-                examples.append(f"OHLC@{minute}")
-        if dec(row["total_base_qty"], "base") != bar["volume"]:
-            base_mismatch += 1
-            if len(examples) < 8:
-                examples.append(f"BASE@{minute}")
-        agg_quote = dec(row["total_quote_qty"], "quote")
-        kline_quote = bar["quote_volume"]
-        rel = abs(agg_quote - kline_quote) / max(Decimal(1), abs(kline_quote))
-        if rel > max_quote_rel_error:
-            max_quote_rel_error = rel
-        if rel > threshold:
-            quote_mismatch += 1
-            if len(examples) < 8:
-                examples.append(f"QUOTE@{minute}:{dec_str(rel)}")
+                examples.append(f"min={minute} dbase={dec_str(ab - kb)} dquote={dec_str(aq - kq)}")
         if int(row["constituent_trade_span_count"]) != bar["trade_count"]:
-            trade_count_diag_mismatch += 1
-    state = "COMPLETE" if not (ohlc_mismatch or base_mismatch or quote_mismatch) else "DATA_MISMATCH"
+            tcnt_mm += 1
+
+    days = sorted(day_agg_base)
+    daily_base_max = max((_rel(day_agg_base[d], day_kln_base[d]) for d in days), default=Decimal(0))
+    daily_quote_max = max((_rel(day_agg_quote[d], day_kln_quote[d]) for d in days), default=Decimal(0))
+    days_base_exceed = sum(1 for d in days if _rel(day_agg_base[d], day_kln_base[d]) > daily_tol)
+    days_quote_exceed = sum(1 for d in days if _rel(day_agg_quote[d], day_kln_quote[d]) > daily_tol)
+    win_base_rel = _rel(win_agg_base, win_kln_base)
+    win_quote_rel = _rel(win_agg_quote, win_kln_quote)
+    within = (days_base_exceed == 0 and days_quote_exceed == 0
+              and win_base_rel <= window_tol and win_quote_rel <= window_tol)
     return {
         "symbol": symbol,
-        "minutes_compared": len(rows),
-        "ohlc_mismatch_count": ohlc_mismatch,
-        "base_volume_mismatch_count": base_mismatch,
-        "quote_volume_mismatch_count": quote_mismatch,
-        "max_quote_relative_error": dec_str(max_quote_rel_error),
-        "trade_count_diagnostic_mismatch_count": trade_count_diag_mismatch,
-        "quote_relative_error_max_threshold": config["reconciliation"]["quote_relative_error_max"],
-        "state": state,
-        "examples": examples,
+        "state": "COMPLETE" if within else "DATA_MISMATCH",
+        "cross_check": {
+            "blocking": True,
+            "metrics": list(rc["cross_check_metrics"]),
+            "daily_tolerance": rc["daily_cross_check_relative_tolerance"],
+            "window_tolerance": rc["window_cross_check_relative_tolerance"],
+            "days_compared": len(days),
+            "days_base_exceeding": days_base_exceed,
+            "days_quote_exceeding": days_quote_exceed,
+            "max_daily_base_relative_error": dec_str(daily_base_max),
+            "max_daily_quote_relative_error": dec_str(daily_quote_max),
+            "window_base_relative_error": dec_str(win_base_rel),
+            "window_quote_relative_error": dec_str(win_quote_rel),
+            "first_utc_day_ms": days[0] if days else None,
+            "last_utc_day_ms": days[-1] if days else None,
+            "within_tolerance": within,
+        },
+        "diagnostics": {
+            "blocking": False,
+            "note": ("per-minute deltas are construction differences between two official "
+                     "Binance products (aggTrades vs klines) at minute boundaries; "
+                     "no correction is applied to the aggTrades dataset"),
+            "minutes_compared": len(rows),
+            "ohlc_mismatch_count": ohlc_mm,
+            "base_volume_mismatch_count": base_mm,
+            "quote_volume_mismatch_count": quote_mm,
+            "trade_count_diagnostic_mismatch_count": tcnt_mm,
+            "max_minute_quote_relative_error": dec_str(max_min_qerr),
+            "conservation_bin_mismatches": _conservation_bins(rows, ref),
+            "examples": examples,
+        },
     }
 
 
@@ -611,13 +710,19 @@ def build_quality_report(config: dict, per_symbol: dict) -> dict:
 
 
 def build_reconciliation_report(config: dict, per_symbol: dict) -> dict:
+    rc = config["reconciliation"]
     symbols = {symbol: per_symbol[symbol]["reconciliation"] for symbol in config["symbols"]}
     state = "COMPLETE" if all(item["state"] == "COMPLETE" for item in symbols.values()) else "DATA_MISMATCH"
     return {
-        "schema": "track_b.b2_aggtrades_180d_reconciliation.v1",
+        "schema": "track_b.b2_aggtrades_180d_reconciliation.v2",
+        "mode": rc["mode"],
         "state": state,
-        "history_dataset_id": config["reconciliation"]["history_dataset_id"],
-        "quote_relative_error_max_threshold": config["reconciliation"]["quote_relative_error_max"],
+        "blocking_rule": ("per-UTC-day and whole-window base/quote cross-check within "
+                          "the frozen relative tolerance; per-minute deltas are diagnostic only"),
+        "history_dataset_id": rc["history_dataset_id"],
+        "daily_cross_check_relative_tolerance": rc["daily_cross_check_relative_tolerance"],
+        "window_cross_check_relative_tolerance": rc["window_cross_check_relative_tolerance"],
+        "internal_identity_relative_tolerance": rc["internal_identity_relative_tolerance"],
         "symbols": symbols,
     }
 
@@ -962,7 +1067,8 @@ def aggregate_from_archives(config: dict, store: AggTradesStore,
             verified += 1
         per_symbol[symbol] = {
             "aggregator": aggregator,
-            "rows": aggregator.finalize(),
+            "rows": aggregator.finalize(
+                Decimal(config["reconciliation"]["internal_identity_relative_tolerance"])),
             "verified_archives": verified,
         }
     return per_symbol, records
@@ -1080,9 +1186,12 @@ def _manifest_header(config: dict, schema: dict, identifier: str, inventory: dic
                    "expected_archives_total": config["expected_archives_total"],
                    "checksum_inventory": inventory},
         "reconciliation": {
+            "mode": config["reconciliation"]["mode"],
             "history_dataset_id": config["reconciliation"]["history_dataset_id"],
             "history_manifest_sha256": history_manifest_sha256,
-            "quote_relative_error_max": config["reconciliation"]["quote_relative_error_max"]},
+            "daily_cross_check_relative_tolerance": config["reconciliation"]["daily_cross_check_relative_tolerance"],
+            "window_cross_check_relative_tolerance": config["reconciliation"]["window_cross_check_relative_tolerance"],
+            "internal_identity_relative_tolerance": config["reconciliation"]["internal_identity_relative_tolerance"]},
         "public_only": True,
         "authentication_allowed": False,
         "economic_metrics_computed": False,

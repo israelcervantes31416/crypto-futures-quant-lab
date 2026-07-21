@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0-aggtrades-180d",
+  "schema_version": "1.1-aggtrades-180d",
   "track": "B",
   "gate": "B2",
   "slice": "B2.3B_AGGTRADES_180D",
@@ -42,10 +42,14 @@
     "is_buyer_maker_true_is_taker_sell": true
   },
   "reconciliation": {
+    "mode": "dual",
     "history_dataset_id": "b2_history_3906454b27a12bbacec8",
-    "quote_relative_error_max": "1e-8",
-    "ohlc_exact_required": true,
-    "base_volume_exact_required": true,
+    "cross_check_metrics": ["total_base_qty", "total_quote_qty"],
+    "daily_cross_check_relative_tolerance": "1e-5",
+    "window_cross_check_relative_tolerance": "1e-5",
+    "internal_identity_relative_tolerance": "1e-8",
+    "per_minute_reconciliation_is_diagnostic": true,
+    "ohlc_reconciliation_is_diagnostic": true,
     "trade_count_is_diagnostic": true
   },
   "disk_precheck": {

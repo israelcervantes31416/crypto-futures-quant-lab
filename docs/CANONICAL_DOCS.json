@@ -629,6 +629,18 @@
    "validation_ids": ["B2-AGGTRADES-CONTRACT-001"]
   },
   {
+   "path": "docs/gates/b2/decisions/B2_AGGTRADES_RECONCILIATION_ADR_2026-07-20.md",
+   "title": "Track B B2.3b aggTrades reconciliation dual-contract ADR",
+   "canonical_for": "architecture decision adopting the dual reconciliation contract (internal identities plus daily/window kline cross-check) for the B2.3b public aggTrades dataset",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER act 2026-07-20 on empirical boundary evidence and INTRADAY_B2_AGGTRADES_180D_CONTRACT.md",
+   "required_for_tasks": ["track-b", "b2", "aggtrades", "decision"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-20",
+   "gate": "B2",
+   "validation_ids": ["B2-AGGTRADES-ADR-001"]
+  },
+  {
    "path": "configs/track_b/b2_aggtrades_180d_v1.0.json",
    "title": "Track B B2.3b aggTrades 180d machine-readable config",
    "canonical_for": "machine-readable B2.3b public aggTrades archive contract: Data Vision source, window, inventory, reconciliation and blocked authorizations",

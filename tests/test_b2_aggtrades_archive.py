@@ -119,8 +119,17 @@ def synthetic_config(symbols=("AAAUSDT",)):
         "daily_periods": [],
         "expected_archives_per_symbol": 1,
         "expected_archives_total": 1 * len(symbols),
-        "reconciliation": {"history_dataset_id": "b2_history_synth",
-                           "quote_relative_error_max": "1e-8"},
+        "reconciliation": {
+            "mode": "dual",
+            "history_dataset_id": "b2_history_synth",
+            "cross_check_metrics": ["total_base_qty", "total_quote_qty"],
+            "daily_cross_check_relative_tolerance": "1e-5",
+            "window_cross_check_relative_tolerance": "1e-5",
+            "internal_identity_relative_tolerance": "1e-8",
+            "per_minute_reconciliation_is_diagnostic": True,
+            "ohlc_reconciliation_is_diagnostic": True,
+            "trade_count_is_diagnostic": True,
+        },
         "disk_precheck": {"compressed_multiplier": "2.2", "free_margin_gib": 5},
         "download": {"user_agent": "test-agent"},
     }
@@ -374,54 +383,109 @@ class AggregationTests(unittest.TestCase):
 # Reconciliation
 # --------------------------------------------------------------------------- #
 class ReconciliationTests(unittest.TestCase):
+    """B2.3b v2 DUAL contract: daily/window cross-check blocks; per-minute is diagnostic."""
+
     def setUp(self):
         self.config = synthetic_config()
-        self.rows_events = three_minute_events()
-        window = {"start_ms": JAN1, "end_ms_exclusive": JAN1 + agg.MINUTE_MS}
+        self.events = three_minute_events()  # 3 minutes, base=7 quote=700 each; one UTC day
         aggregator = agg.MinuteAggregator("AAAUSDT", self.config["window"])
-        aggregator.add_events(self.rows_events)
+        aggregator.add_events(self.events)
         self.rows = aggregator.finalize()
-        self.reference = reference_from_events("AAAUSDT", self.rows_events, self.config["window"])
+        self.reference = reference_from_events("AAAUSDT", self.events, self.config["window"])
+        self.minutes = sorted(self.reference["AAAUSDT"])
 
     def test_exact_reconciliation_is_complete(self):
-        report = agg.reconcile("AAAUSDT", self.rows, self.reference, self.config)
-        self.assertEqual(report["state"], "COMPLETE")
-        self.assertEqual(report["ohlc_mismatch_count"], 0)
-        self.assertEqual(report["base_volume_mismatch_count"], 0)
-        self.assertEqual(report["quote_volume_mismatch_count"], 0)
+        r = agg.reconcile("AAAUSDT", self.rows, self.reference, self.config)
+        self.assertEqual(r["state"], "COMPLETE")
+        self.assertTrue(r["cross_check"]["within_tolerance"])
+        d = r["diagnostics"]
+        self.assertEqual((d["ohlc_mismatch_count"], d["base_volume_mismatch_count"],
+                          d["quote_volume_mismatch_count"]), (0, 0, 0))
 
-    def test_ohlc_mismatch_is_data_mismatch(self):
+    def test_boundary_transfer_that_conserves_the_day_is_complete(self):
+        # A kline boundary reassignment: move base+quote from minute0 to minute1.
+        # Per-minute base/quote now differ, but the UTC-day totals are conserved.
         ref = copy.deepcopy(self.reference)
-        first = min(ref["AAAUSDT"])
-        ref["AAAUSDT"][first]["close"] = Decimal("12345")
-        report = agg.reconcile("AAAUSDT", self.rows, ref, self.config)
-        self.assertEqual(report["state"], "DATA_MISMATCH")
-        self.assertEqual(report["ohlc_mismatch_count"], 1)
+        m0, m1 = self.minutes[0], self.minutes[1]
+        ref["AAAUSDT"][m0]["volume"] -= Decimal("1")
+        ref["AAAUSDT"][m1]["volume"] += Decimal("1")
+        ref["AAAUSDT"][m0]["quote_volume"] -= Decimal("100")
+        ref["AAAUSDT"][m1]["quote_volume"] += Decimal("100")
+        r = agg.reconcile("AAAUSDT", self.rows, ref, self.config)
+        self.assertEqual(r["state"], "COMPLETE")  # daily conserved -> not blocking
+        self.assertEqual(r["cross_check"]["days_base_exceeding"], 0)
+        self.assertEqual(r["diagnostics"]["base_volume_mismatch_count"], 2)  # recorded only
+        self.assertEqual(r["diagnostics"]["quote_volume_mismatch_count"], 2)
 
-    def test_base_volume_mismatch_is_data_mismatch(self):
+    def test_uncompensated_daily_base_difference_is_data_mismatch(self):
         ref = copy.deepcopy(self.reference)
-        first = min(ref["AAAUSDT"])
-        ref["AAAUSDT"][first]["volume"] = ref["AAAUSDT"][first]["volume"] + Decimal("1")
-        report = agg.reconcile("AAAUSDT", self.rows, ref, self.config)
-        self.assertEqual(report["state"], "DATA_MISMATCH")
-        self.assertEqual(report["base_volume_mismatch_count"], 1)
+        ref["AAAUSDT"][self.minutes[0]]["volume"] += Decimal("1")  # not compensated elsewhere
+        r = agg.reconcile("AAAUSDT", self.rows, ref, self.config)
+        self.assertEqual(r["state"], "DATA_MISMATCH")
+        self.assertEqual(r["cross_check"]["days_base_exceeding"], 1)
 
-    def test_quote_mismatch_above_threshold_is_data_mismatch(self):
+    def test_ohlc_only_difference_is_diagnostic_not_blocking(self):
         ref = copy.deepcopy(self.reference)
-        first = min(ref["AAAUSDT"])
-        # 700 -> 700.001 is a ~1.4e-6 relative error, well above 1e-8.
-        ref["AAAUSDT"][first]["quote_volume"] = Decimal("700.001")
-        report = agg.reconcile("AAAUSDT", self.rows, ref, self.config)
-        self.assertEqual(report["state"], "DATA_MISMATCH")
-        self.assertEqual(report["quote_volume_mismatch_count"], 1)
+        ref["AAAUSDT"][self.minutes[0]]["close"] = Decimal("999999")
+        r = agg.reconcile("AAAUSDT", self.rows, ref, self.config)
+        self.assertEqual(r["state"], "COMPLETE")
+        self.assertGreaterEqual(r["diagnostics"]["ohlc_mismatch_count"], 1)
 
-    def test_tiny_quote_error_within_threshold_is_tolerated(self):
+    def test_tiny_daily_quote_difference_within_tolerance_is_complete(self):
         ref = copy.deepcopy(self.reference)
-        first = min(ref["AAAUSDT"])
-        ref["AAAUSDT"][first]["quote_volume"] = Decimal("700.000000000001")
-        report = agg.reconcile("AAAUSDT", self.rows, ref, self.config)
-        self.assertEqual(report["state"], "COMPLETE")
-        self.assertEqual(report["quote_volume_mismatch_count"], 0)
+        ref["AAAUSDT"][self.minutes[0]]["quote_volume"] += Decimal("0.0001")  # ~4.8e-8 of the day
+        r = agg.reconcile("AAAUSDT", self.rows, ref, self.config)
+        self.assertEqual(r["state"], "COMPLETE")
+
+    def test_daily_quote_difference_above_tolerance_is_data_mismatch(self):
+        ref = copy.deepcopy(self.reference)
+        ref["AAAUSDT"][self.minutes[0]]["quote_volume"] += Decimal("0.05")  # ~2.4e-5 of the day
+        r = agg.reconcile("AAAUSDT", self.rows, ref, self.config)
+        self.assertEqual(r["state"], "DATA_MISMATCH")
+        self.assertEqual(r["cross_check"]["days_quote_exceeding"], 1)
+
+
+class InternalIdentityAndBoundaryTests(unittest.TestCase):
+    def test_internal_taker_split_violation_fails_closed(self):
+        window = {"start_ms": JAN1, "end_ms_exclusive": JAN1 + agg.MINUTE_MS}
+        aggregator = agg.MinuteAggregator("S", window)
+        aggregator.add_events([raw_event(1, "100", "2", 0, 0, JAN1 + 1, False)])
+        aggregator.minutes[JAN1]["taker_buy_base_qty"] = Decimal("999")  # corrupt split identity
+        with self.assertRaises(agg.WindowError):
+            aggregator.finalize()
+
+    def test_vwap_identity_holds_within_internal_tolerance(self):
+        window = {"start_ms": JAN1, "end_ms_exclusive": JAN1 + agg.MINUTE_MS}
+        aggregator = agg.MinuteAggregator("S", window)
+        aggregator.add_events([raw_event(1, "100", "3", 0, 0, JAN1 + 1, False),
+                               raw_event(2, "101", "7", 1, 1, JAN1 + 2, True)])
+        row = aggregator.finalize(Decimal("1e-8"))[0]
+        v, b, q = (Decimal(row["vwap"]), Decimal(row["total_base_qty"]),
+                   Decimal(row["total_quote_qty"]))
+        self.assertLessEqual(abs(v * b - q) / q, Decimal("1e-8"))
+
+    def test_boundary_event_at_59_998ms_floors_into_its_minute(self):
+        window = {"start_ms": JAN1, "end_ms_exclusive": JAN1 + 2 * agg.MINUTE_MS}
+        aggregator = agg.MinuteAggregator("S", window)
+        aggregator.add_events([
+            raw_event(1, "100", "1", 0, 0, JAN1 + 59998, False),           # 00:00:59.998 -> minute0
+            raw_event(2, "100", "1", 1, 1, JAN1 + agg.MINUTE_MS, False)])  # 00:01:00.000 -> minute1
+        rows = aggregator.finalize()
+        self.assertEqual(rows[0]["last_event_ms"], str(JAN1 + 59998))
+        self.assertEqual(rows[1]["first_event_ms"], str(JAN1 + agg.MINUTE_MS))
+
+    def test_wide_span_aggtrade_is_not_split_across_minutes(self):
+        # An aggTrade whose constituent trade ids span 101 trades, stamped just before the
+        # boundary, stays WHOLE in its floor-minute (we never split to mimic klines).
+        window = {"start_ms": JAN1, "end_ms_exclusive": JAN1 + 2 * agg.MINUTE_MS}
+        aggregator = agg.MinuteAggregator("S", window)
+        aggregator.add_events([
+            raw_event(1, "100", "5", 0, 100, JAN1 + 59999, False),
+            raw_event(2, "100", "1", 101, 101, JAN1 + agg.MINUTE_MS + 1, False)])
+        rows = aggregator.finalize()
+        self.assertEqual(rows[0]["total_base_qty"], "5")
+        self.assertEqual(rows[0]["constituent_trade_span_count"], "101")
+        self.assertEqual(rows[1]["total_base_qty"], "1")
 
 
 # --------------------------------------------------------------------------- #
@@ -549,12 +613,12 @@ class BuildAndVerifyTests(unittest.TestCase):
                 agg.verify_dataset(config=config, schema=schema, store=store,
                                    reference=reference, checksums=checksums)
 
-    def test_build_fails_closed_on_data_mismatch(self):
+    def test_build_fails_closed_on_uncompensated_daily_mismatch(self):
         config = synthetic_config()
         rows = three_minute_events()
         bad_reference = reference_from_events("AAAUSDT", rows, config["window"])
         first = min(bad_reference["AAAUSDT"])
-        bad_reference["AAAUSDT"][first]["close"] = Decimal("1")
+        bad_reference["AAAUSDT"][first]["volume"] += Decimal("5")  # daily base no longer conserved
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(agg.ReconciliationError):
                 build_synth_dataset(tmp, config, rows, reference=bad_reference)

@@ -13,7 +13,7 @@
     "disk_precheck", "download", "output_root_default", "authorizations"
   ],
   "properties": {
-    "schema_version": {"const": "1.0-aggtrades-180d"},
+    "schema_version": {"const": "1.1-aggtrades-180d"},
     "track": {"const": "B"},
     "gate": {"const": "B2"},
     "slice": {"const": "B2.3B_AGGTRADES_180D"},
@@ -83,14 +83,23 @@
     "reconciliation": {
       "type": "object", "additionalProperties": false,
       "required": [
-        "history_dataset_id", "quote_relative_error_max", "ohlc_exact_required",
-        "base_volume_exact_required", "trade_count_is_diagnostic"
+        "mode", "history_dataset_id", "cross_check_metrics",
+        "daily_cross_check_relative_tolerance", "window_cross_check_relative_tolerance",
+        "internal_identity_relative_tolerance", "per_minute_reconciliation_is_diagnostic",
+        "ohlc_reconciliation_is_diagnostic", "trade_count_is_diagnostic"
       ],
       "properties": {
+        "mode": {"const": "dual"},
         "history_dataset_id": {"const": "b2_history_3906454b27a12bbacec8"},
-        "quote_relative_error_max": {"const": "1e-8"},
-        "ohlc_exact_required": {"const": true},
-        "base_volume_exact_required": {"const": true},
+        "cross_check_metrics": {
+          "type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true,
+          "items": {"type": "string", "enum": ["total_base_qty", "total_quote_qty"]}
+        },
+        "daily_cross_check_relative_tolerance": {"const": "1e-5"},
+        "window_cross_check_relative_tolerance": {"const": "1e-5"},
+        "internal_identity_relative_tolerance": {"const": "1e-8"},
+        "per_minute_reconciliation_is_diagnostic": {"const": true},
+        "ohlc_reconciliation_is_diagnostic": {"const": true},
         "trade_count_is_diagnostic": {"const": true}
       }
     },
