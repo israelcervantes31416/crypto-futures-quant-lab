@@ -574,102 +574,129 @@ def _conservation_bins(rows: list[dict], ref: dict) -> dict:
     return result
 
 
-def reconcile(symbol: str, rows: list[dict], reference: dict, config: dict) -> dict:
-    """B2.3b v2 DUAL reconciliation against the verified 1m kline authority.
+def _nearest_rank(ordered: list, p: int) -> Decimal:
+    if not ordered:
+        return Decimal(0)
+    k = max(1, (p * len(ordered) + 99) // 100)  # ceil(p*n/100)
+    return ordered[min(k, len(ordered)) - 1]
 
-    HARD (blocking): per full UTC day and over the whole window, aggTrades
-    total_base/total_quote must match the aggregated kline volume/quote_volume
-    within the frozen relative tolerance. aggTrades are NOT moved, split or
-    reassigned to mimic klines. DIAGNOSTIC (non-blocking): per-minute OHLC,
-    base, quote and trade_count deltas — recorded, never gating COMPLETE.
+
+def reconcile(symbol: str, rows: list[dict], reference: dict, config: dict) -> dict:
+    """B2.3b v3 reconciliation: the kline cross-check is DIAGNOSTIC ONLY and never
+    gates COMPLETE (COMPLETE is gated on the aggTrades internal identities). It
+    records, per UTC day, coverage_base/quote_ratio and _gap, a coverage_status
+    flag, and per-minute/day/window mismatch — a mandatory reproducible diagnostic.
+    aggTrades are never moved, split, imputed or reassigned; klines/raw trades
+    stay as independent audit authorities (research/live parity is preserved).
     """
     rc = config["reconciliation"]
-    daily_tol = Decimal(rc["daily_cross_check_relative_tolerance"])
-    window_tol = Decimal(rc["window_cross_check_relative_tolerance"])
+    cov_tol = Decimal(rc["coverage_status_tolerance"])
     ref = reference.get(symbol, {})
     if len(ref) < len(rows):
         raise ReconciliationError(f"{symbol}: reference has fewer minutes than aggTrades")
-
-    day_agg_base: dict[int, Decimal] = {}
-    day_agg_quote: dict[int, Decimal] = {}
-    day_kln_base: dict[int, Decimal] = {}
-    day_kln_quote: dict[int, Decimal] = {}
-    win_agg_base = win_agg_quote = win_kln_base = win_kln_quote = Decimal(0)
-    ohlc_mm = base_mm = quote_mm = tcnt_mm = 0
-    max_min_qerr = Decimal(0)
-    examples: list[str] = []
+    day_ab: dict[int, Decimal] = {}
+    day_aq: dict[int, Decimal] = {}
+    day_kb: dict[int, Decimal] = {}
+    day_kq: dict[int, Decimal] = {}
+    day_span: dict[int, int] = {}
+    day_kc: dict[int, int] = {}
+    win_ab = win_aq = win_kb = win_kq = Decimal(0)
+    minute_mm = tcnt_mm = 0
     for row in rows:
         minute = int(row["minute_open_ms"])
         bar = ref.get(minute)
         if bar is None:
             raise ReconciliationError(f"{symbol}: no reference kline for minute {minute}")
         day = (minute // DAY_MS) * DAY_MS
-        ab = dec(row["total_base_qty"], "base")
-        aq = dec(row["total_quote_qty"], "quote")
+        ab = dec(row["total_base_qty"], "base"); aq = dec(row["total_quote_qty"], "quote")
         kb, kq = bar["volume"], bar["quote_volume"]
-        day_agg_base[day] = day_agg_base.get(day, Decimal(0)) + ab
-        day_agg_quote[day] = day_agg_quote.get(day, Decimal(0)) + aq
-        day_kln_base[day] = day_kln_base.get(day, Decimal(0)) + kb
-        day_kln_quote[day] = day_kln_quote.get(day, Decimal(0)) + kq
-        win_agg_base += ab; win_agg_quote += aq; win_kln_base += kb; win_kln_quote += kq
-        # diagnostics only (do not gate COMPLETE)
-        if (dec(row["open"], "o") != bar["open"] or dec(row["high"], "h") != bar["high"]
-                or dec(row["low"], "l") != bar["low"] or dec(row["close"], "c") != bar["close"]):
-            ohlc_mm += 1
-        if ab != kb:
-            base_mm += 1
-        if aq != kq:
-            quote_mm += 1
-            rel = _rel(aq, kq)
-            if rel > max_min_qerr:
-                max_min_qerr = rel
-            if len(examples) < 8:
-                examples.append(f"min={minute} dbase={dec_str(ab - kb)} dquote={dec_str(aq - kq)}")
-        if int(row["constituent_trade_span_count"]) != bar["trade_count"]:
+        span = int(row["constituent_trade_span_count"])
+        day_ab[day] = day_ab.get(day, Decimal(0)) + ab
+        day_aq[day] = day_aq.get(day, Decimal(0)) + aq
+        day_kb[day] = day_kb.get(day, Decimal(0)) + kb
+        day_kq[day] = day_kq.get(day, Decimal(0)) + kq
+        day_span[day] = day_span.get(day, 0) + span
+        day_kc[day] = day_kc.get(day, 0) + bar["trade_count"]
+        win_ab += ab; win_aq += aq; win_kb += kb; win_kq += kq
+        if ab != kb or aq != kq:
+            minute_mm += 1
+        if span != bar["trade_count"]:
             tcnt_mm += 1
 
-    days = sorted(day_agg_base)
-    daily_base_max = max((_rel(day_agg_base[d], day_kln_base[d]) for d in days), default=Decimal(0))
-    daily_quote_max = max((_rel(day_agg_quote[d], day_kln_quote[d]) for d in days), default=Decimal(0))
-    days_base_exceed = sum(1 for d in days if _rel(day_agg_base[d], day_kln_base[d]) > daily_tol)
-    days_quote_exceed = sum(1 for d in days if _rel(day_agg_quote[d], day_kln_quote[d]) > daily_tol)
-    win_base_rel = _rel(win_agg_base, win_kln_base)
-    win_quote_rel = _rel(win_agg_quote, win_kln_quote)
-    within = (days_base_exceed == 0 and days_quote_exceed == 0
-              and win_base_rel <= window_tol and win_quote_rel <= window_tol)
+    days = sorted(day_ab)
+    daily = []
+    exact = gap = day_mm = sign_below = sign_above = sign_equal = 0
+    base_gaps: list[Decimal] = []
+    months_gap: dict[str, int] = {}
+    for d in days:
+        cbr = (day_ab[d] / day_kb[d]) if day_kb[d] else Decimal(1)
+        cqr = (day_aq[d] / day_kq[d]) if day_kq[d] else Decimal(1)
+        cbg = Decimal(1) - cbr
+        cqg = Decimal(1) - cqr
+        status = ("EXACT_OR_NEAR" if (abs(cbg) <= cov_tol and abs(cqg) <= cov_tol)
+                  else "COVERAGE_GAP")
+        date = artifacts.iso_utc(d)[:10]
+        if day_ab[d] != day_kb[d]:
+            day_mm += 1
+        if cbg > 0:
+            sign_below += 1        # aggTrades below kline (coverage gap)
+        elif cbg < 0:
+            sign_above += 1
+        else:
+            sign_equal += 1
+        if status == "EXACT_OR_NEAR":
+            exact += 1
+        else:
+            gap += 1
+            months_gap[date[:7]] = months_gap.get(date[:7], 0) + 1
+        base_gaps.append(abs(cbg))
+        daily.append({
+            "day_open_ms": d, "date": date,
+            "source": "daily" if date >= "2026-07-01" else "monthly",
+            "coverage_base_ratio": dec_str(cbr.quantize(_QUANTIZE)),
+            "coverage_quote_ratio": dec_str(cqr.quantize(_QUANTIZE)),
+            "coverage_base_gap": dec_str(cbg.quantize(_QUANTIZE)),
+            "coverage_quote_gap": dec_str(cqg.quantize(_QUANTIZE)),
+            "coverage_status": status,
+            "trade_count_difference": day_span[d] - day_kc[d],
+            "residual_sign": (1 if cbg > 0 else (-1 if cbg < 0 else 0)),
+        })
+    ordered = sorted(base_gaps)
+    win_cbg = (Decimal(1) - win_ab / win_kb) if win_kb else Decimal(0)
+    win_cqg = (Decimal(1) - win_aq / win_kq) if win_kq else Decimal(0)
     return {
         "symbol": symbol,
-        "state": "COMPLETE" if within else "DATA_MISMATCH",
-        "cross_check": {
-            "blocking": True,
-            "metrics": list(rc["cross_check_metrics"]),
-            "daily_tolerance": rc["daily_cross_check_relative_tolerance"],
-            "window_tolerance": rc["window_cross_check_relative_tolerance"],
+        "kline_cross_check_blocks_complete": False,
+        "note": ("kline cross-check is DIAGNOSTIC ONLY; COMPLETE is gated on aggTrades "
+                 "internal identities. aggTrades are the canonical microstructure product "
+                 "(research/live parity); klines and raw trades are independent audit authorities. "
+                 "No aggTrade is moved, split, imputed or reassigned."),
+        "window": {
+            "coverage_base_ratio": dec_str((win_ab / win_kb).quantize(_QUANTIZE)) if win_kb else "1",
+            "coverage_quote_ratio": dec_str((win_aq / win_kq).quantize(_QUANTIZE)) if win_kq else "1",
+            "coverage_base_gap": dec_str(win_cbg.quantize(_QUANTIZE)),
+            "coverage_quote_gap": dec_str(win_cqg.quantize(_QUANTIZE)),
+            "base_mismatch": win_ab != win_kb,
+        },
+        "coverage_status_counts": {"EXACT_OR_NEAR": exact, "COVERAGE_GAP": gap},
+        "coverage_stats": {
             "days_compared": len(days),
-            "days_base_exceeding": days_base_exceed,
-            "days_quote_exceeding": days_quote_exceed,
-            "max_daily_base_relative_error": dec_str(daily_base_max),
-            "max_daily_quote_relative_error": dec_str(daily_quote_max),
-            "window_base_relative_error": dec_str(win_base_rel),
-            "window_quote_relative_error": dec_str(win_quote_rel),
-            "first_utc_day_ms": days[0] if days else None,
-            "last_utc_day_ms": days[-1] if days else None,
-            "within_tolerance": within,
+            "days_affected": gap,
+            "worst_base_gap": dec_str(ordered[-1] if ordered else Decimal(0)),
+            "median_base_gap": dec_str(_nearest_rank(ordered, 50)),
+            "p95_base_gap": dec_str(_nearest_rank(ordered, 95)),
+            "p99_base_gap": dec_str(_nearest_rank(ordered, 99)),
+            "months_affected": dict(sorted(months_gap.items())),
+            "residual_sign_days": {"agg_below_kline": sign_below,
+                                   "agg_above_kline": sign_above, "equal": sign_equal},
         },
-        "diagnostics": {
-            "blocking": False,
-            "note": ("per-minute deltas are construction differences between two official "
-                     "Binance products (aggTrades vs klines) at minute boundaries; "
-                     "no correction is applied to the aggTrades dataset"),
-            "minutes_compared": len(rows),
-            "ohlc_mismatch_count": ohlc_mm,
-            "base_volume_mismatch_count": base_mm,
-            "quote_volume_mismatch_count": quote_mm,
+        "mismatch": {
+            "minute_mismatch_count": minute_mm,
+            "day_mismatch_count": day_mm,
             "trade_count_diagnostic_mismatch_count": tcnt_mm,
-            "max_minute_quote_relative_error": dec_str(max_min_qerr),
             "conservation_bin_mismatches": _conservation_bins(rows, ref),
-            "examples": examples,
         },
+        "daily": daily,
     }
 
 
@@ -681,6 +708,7 @@ def build_quality_report(config: dict, per_symbol: dict) -> dict:
     for symbol in config["symbols"]:
         agg = per_symbol[symbol]["aggregator"]
         rows = per_symbol[symbol]["rows"]
+        recon = per_symbol[symbol]["reconciliation"]
         symbols[symbol] = {
             "expected_archives": config["expected_archives_per_symbol"],
             "verified_archives": per_symbol[symbol]["verified_archives"],
@@ -698,11 +726,18 @@ def build_quality_report(config: dict, per_symbol: dict) -> dict:
                 (dec(r["taker_sell_base_qty"], "x") for r in rows), Decimal(0))),
             "total_quote_qty": dec_str(sum(
                 (dec(r["total_quote_qty"], "x") for r in rows), Decimal(0))),
+            # v3 coverage summary (DIAGNOSTIC; does not gate COMPLETE)
+            "coverage_status_counts": recon["coverage_status_counts"],
+            "coverage_stats": recon["coverage_stats"],
+            "window_coverage": recon["window"],
             "state": "COMPLETE" if len(rows) == config["window"]["expected_minutes_per_symbol"] else "INCOMPLETE",
         }
     return {
-        "schema": "track_b.b2_aggtrades_180d_quality.v1",
+        "schema": "track_b.b2_aggtrades_180d_quality.v2",
+        # COMPLETE means internal/structural completeness (259,200 minutes/symbol);
+        # coverage vs klines is a non-blocking diagnostic recorded above.
         "state": "COMPLETE" if all(item["state"] == "COMPLETE" for item in symbols.values()) else "INCOMPLETE",
+        "market_coverage_is_complete": False,
         "window": {"start_ms": config["window"]["start_ms"],
                    "end_ms_exclusive": config["window"]["end_ms_exclusive"]},
         "symbols": symbols,
@@ -712,17 +747,18 @@ def build_quality_report(config: dict, per_symbol: dict) -> dict:
 def build_reconciliation_report(config: dict, per_symbol: dict) -> dict:
     rc = config["reconciliation"]
     symbols = {symbol: per_symbol[symbol]["reconciliation"] for symbol in config["symbols"]}
-    state = "COMPLETE" if all(item["state"] == "COMPLETE" for item in symbols.values()) else "DATA_MISMATCH"
+    any_gap = any(s["coverage_status_counts"]["COVERAGE_GAP"] > 0 for s in symbols.values())
     return {
-        "schema": "track_b.b2_aggtrades_180d_reconciliation.v2",
+        "schema": "track_b.b2_aggtrades_180d_reconciliation.v3",
         "mode": rc["mode"],
-        "state": state,
-        "blocking_rule": ("per-UTC-day and whole-window base/quote cross-check within "
-                          "the frozen relative tolerance; per-minute deltas are diagnostic only"),
+        "kline_cross_check_blocks_complete": False,
+        "blocking_rule": ("kline cross-check is DIAGNOSTIC ONLY and never gates COMPLETE; "
+                          "COMPLETE is gated on aggTrades internal identities. Coverage gaps are "
+                          "recorded, never corrected; the dataset is NOT complete market coverage."),
         "history_dataset_id": rc["history_dataset_id"],
-        "daily_cross_check_relative_tolerance": rc["daily_cross_check_relative_tolerance"],
-        "window_cross_check_relative_tolerance": rc["window_cross_check_relative_tolerance"],
+        "coverage_status_tolerance": rc["coverage_status_tolerance"],
         "internal_identity_relative_tolerance": rc["internal_identity_relative_tolerance"],
+        "any_coverage_gap_days": any_gap,
         "symbols": symbols,
     }
 
@@ -1136,13 +1172,13 @@ def build_dataset(*, config: dict, schema: dict, store: AggTradesStore,
     for symbol in config["symbols"]:
         per_symbol[symbol]["reconciliation"] = reconcile(
             symbol, per_symbol[symbol]["rows"], reference, config)
+    # v3: the kline cross-check is DIAGNOSTIC ONLY and never gates COMPLETE.
+    # COMPLETE is gated on the aggTrades internal identities (enforced during
+    # aggregation/finalize) plus structural completeness (259,200 minutes/symbol).
     reconciliation = build_reconciliation_report(config, per_symbol)
-    if reconciliation["state"] != "COMPLETE":
-        raise ReconciliationError(
-            f"aggTrades reconciliation is DATA_MISMATCH: {reconciliation['symbols']}")
     quality = build_quality_report(config, per_symbol)
     if quality["state"] != "COMPLETE":
-        raise WindowError("aggTrades quality report is not COMPLETE")
+        raise WindowError("aggTrades quality report is not COMPLETE (internal/structural gate)")
     inventory_report = build_source_inventory(config, records)
     dataset_dir.mkdir(parents=True, exist_ok=False)
     listed: list[dict] = []
@@ -1189,9 +1225,11 @@ def _manifest_header(config: dict, schema: dict, identifier: str, inventory: dic
             "mode": config["reconciliation"]["mode"],
             "history_dataset_id": config["reconciliation"]["history_dataset_id"],
             "history_manifest_sha256": history_manifest_sha256,
-            "daily_cross_check_relative_tolerance": config["reconciliation"]["daily_cross_check_relative_tolerance"],
-            "window_cross_check_relative_tolerance": config["reconciliation"]["window_cross_check_relative_tolerance"],
+            "kline_cross_check_blocks_complete": False,
+            "coverage_status_tolerance": config["reconciliation"]["coverage_status_tolerance"],
             "internal_identity_relative_tolerance": config["reconciliation"]["internal_identity_relative_tolerance"]},
+        "market_coverage_is_complete": False,
+        "c06_requires_coverage_gap_policy": True,
         "public_only": True,
         "authentication_allowed": False,
         "economic_metrics_computed": False,
@@ -1242,7 +1280,8 @@ def verify_dataset(*, config: dict, schema: dict, store: AggTradesStore,
             or manifest.get("candidate_executed") is not False
             or manifest.get("c06_consumed") is not False
             or manifest.get("validation_consumed") is not False
-            or manifest.get("test_consumed") is not False):
+            or manifest.get("test_consumed") is not False
+            or manifest.get("market_coverage_is_complete") is not False):
         raise AggTradesError("aggTrades manifest metadata/state/flags invalid")
     if (manifest.get("config_sha256") != artifacts.sha256_bytes(artifacts.canonical_json_bytes(config))
             or manifest.get("schema_sha256") != artifacts.sha256_bytes(artifacts.canonical_json_bytes(schema))
@@ -1253,9 +1292,7 @@ def verify_dataset(*, config: dict, schema: dict, store: AggTradesStore,
     for symbol in config["symbols"]:
         per_symbol[symbol]["reconciliation"] = reconcile(
             symbol, per_symbol[symbol]["rows"], reference, config)
-    reconciliation = build_reconciliation_report(config, per_symbol)
-    if reconciliation["state"] != "COMPLETE":
-        raise ReconciliationError("aggTrades reconciliation is DATA_MISMATCH on verify")
+    reconciliation = build_reconciliation_report(config, per_symbol)  # DIAGNOSTIC, non-blocking
     quality = build_quality_report(config, per_symbol)
     inventory_report = build_source_inventory(config, records)
 
