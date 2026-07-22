@@ -1,0 +1,162 @@
+{
+  "schema": "track-b-b7-candidate-v1",
+  "schema_path": "schemas/track_b_b7_candidate.schema.json",
+  "campaign_id": "B7-ALPHA-RESEARCH-2026-01",
+  "version_target": "v0.2.0-alpha-research",
+  "candidate_id": "B7-C03",
+  "candidate_order": 3,
+  "name": "POST_FUNDING_CROWDING_UNWIND_15M",
+  "family": "POST_FUNDING_CROWDING_UNWIND",
+  "economic_hypothesis": "After an unusually large observed funding settlement aligned with the same-sign perpetual premium, crowded directional demand can unwind over the following hour.",
+  "mechanism": "The strategy acts only after a funding event is settled and observable. A rolling event-tail test identifies unusual crowding; same-sign basis confirms the premium direction; the position is contrarian to that crowding and exits on basis convergence or time.",
+  "evidence_basis": [
+    {
+      "citation_key": "he2024perpetual",
+      "use": "Funding is a first-order anchoring flow and transaction costs create a non-trivial convergence band.",
+      "limitation": "The paper does not prove a post-settlement contrarian alpha, the frozen tail rule or taker profitability."
+    },
+    {
+      "citation_key": "schmeling2023cryptocarry",
+      "use": "Carry and margin constraints motivate crowding as a falsifiable risk mechanism.",
+      "limitation": "Dated-futures basis/carry is not perpetual funding and supplies no operational signal magnitude."
+    }
+  ],
+  "required_inputs": [
+    "bar_open_ms",
+    "decision_time_ms",
+    "basis_close",
+    "funding_rate_applied",
+    "funding_event_count",
+    "funding_events",
+    "split_label"
+  ],
+  "data_contract": {
+    "analytic_dataset_id": "b34_analytic_d2c50179e5ff5fcf61fa",
+    "analytic_manifest_sha256": "2d4d2f4fe12557b24e829bbc333a70042e04cd14adcf5ed0baa9d44c8b51d52c",
+    "economic_split": "TRAIN",
+    "decision_interval": "15m",
+    "expected_train_bars_per_symbol": 16128,
+    "validation_consumption_allowed": false,
+    "test_consumption_allowed": false,
+    "oos_consumption_allowed": false
+  },
+  "information_timing": {
+    "decision_time": "BAR_CLOSE_T_AFTER_SETTLEMENT_EVENT",
+    "feature_cutoff": "The current settled event must lie in [bar_open_t, decision_time_t), be recorded in funding_events and already be observable. The 32-event reference sample excludes the current event.",
+    "funding_estimate_as_feature_allowed": false,
+    "future_or_revised_settlement_as_feature_allowed": false,
+    "retroactive_settlement_feature_allowed": false,
+    "execution_time": "OPEN_T_PLUS_1",
+    "lookahead_allowed": false,
+    "prefix_invariance_required": true
+  },
+  "signal_definition": {
+    "event_filter": "funding_event_count_t == 1 and exactly 32 earlier single-event funding observations are available",
+    "tail_threshold": "nearest-rank 0.90 quantile of abs(rate) over the previous 32 eligible funding events, excluding the current event; rank = ceil(0.90 * 32) in ascending order",
+    "long_setup": "current_rate < 0 and basis_close_t < 0 and abs(current_rate) > tail_threshold",
+    "short_setup": "current_rate > 0 and basis_close_t > 0 and abs(current_rate) > tail_threshold",
+    "neutral": "FLAT when no event occurs, multiple events occur, history is incomplete, the current absolute rate is not strictly above the tail threshold, signs disagree or an entry guard blocks the setup"
+  },
+  "entry_rule": {
+    "long": "Request LONG only after an unusually negative observed settlement with negative basis, when flat and all activity guards pass.",
+    "short": "Request SHORT only after an unusually positive observed settlement with positive basis, when flat and all activity guards pass.",
+    "fill": "The request executes at open t+1 through b34.backtester; it never captures the funding event used as the signal."
+  },
+  "exit_rule": {
+    "ordinary": "Request FLAT when basis_close is zero or changes to the opposite sign from its entry value, or after four executed holding bars, whichever occurs first.",
+    "reversal": "Direct reversal is forbidden; a later funding event while open cannot add or flip exposure.",
+    "stop_loss": "NONE",
+    "take_profit": "NONE"
+  },
+  "maximum_holding": {
+    "bars": 4,
+    "minutes": 60
+  },
+  "forced_flat": {
+    "utc_bar_open": "23:45",
+    "authority": "b34.backtester",
+    "overnight_allowed": false
+  },
+  "exposure_set": [-1, 0, 1],
+  "expected_activity_class": {
+    "class": "MODERATE_20_TO_80_EXPECTED_NOT_MEASURED",
+    "basis": "A strict rolling 90th-percentile event tail selects roughly a minority of settlements by construction before daily cap/cooldown, without inspecting realized campaign counts.",
+    "data_checked": false
+  },
+  "turnover_control": {
+    "maximum_entries_per_symbol_per_utc_day": 1,
+    "post_exit_cooldown_bars": 32,
+    "pyramiding_allowed": false,
+    "addons_allowed": false,
+    "direct_reversal_allowed": false,
+    "maximum_campaign_screen_turnover": "160"
+  },
+  "cost_model_reference": {
+    "contract": "docs/specs/INTRADAY_B5_C06_CONTRACT.md#b5-c06-req-006--costos-y-escenarios",
+    "fee_taker_per_side": "0.0005",
+    "slippage_bps_per_side": {
+      "BASE": {"BTCUSDT": 1, "ETHUSDT": 2},
+      "ADVERSE": {"BTCUSDT": 3, "ETHUSDT": 5},
+      "STRESS": {"BTCUSDT": 8, "ETHUSDT": 12}
+    },
+    "funding_separate": true
+  },
+  "decisive_symbol": "BTCUSDT",
+  "replication_symbol": "ETHUSDT",
+  "replication_mode": "LOCKED_FORMULA_AND_PARAMETERS_FROM_BTC",
+  "replication_decides": false,
+  "frozen_parameters": {
+    "eligible_event_count_required": 32,
+    "tail_quantile": "0.90",
+    "quantile_method": "NEAREST_RANK_CEIL",
+    "current_rate_comparison": "STRICTLY_GREATER_ABSOLUTE_VALUE",
+    "require_single_current_event": true,
+    "require_same_sign_basis": true,
+    "maximum_entries_per_utc_day": 1,
+    "post_exit_cooldown_bars": 32,
+    "maximum_holding_bars": 4,
+    "execution_lag_bars": 1,
+    "parameter_overrides_allowed": false
+  },
+  "dissimilarity_from_previous_candidates": "Event-conditioned post-settlement crowding unwind: funding selects the episode and raw basis sign only confirms direction. It is not a rolling basis z-score, generic basis mean reversion, flow strategy, opening-range rule, VWAP rule or price breakout.",
+  "overfitting_controls": {
+    "single_configuration": true,
+    "grid_search_allowed": false,
+    "parameter_sweep_allowed": false,
+    "retuning_allowed": false,
+    "retrospective_selection_allowed": false,
+    "indicator_combination_justification": "Funding tail and same-sign basis are the cash-flow shock and its contemporaneous price imprint; no additional indicator votes are used."
+  },
+  "implementation_files_planned": [
+    "b5/b7_c03_post_funding_unwind.py",
+    "tests/test_b7_c03_post_funding_unwind.py"
+  ],
+  "train_screen": {
+    "precedence": ["TECHNICALLY_INVALID", "TRAIN_INSUFFICIENT_ACTIVITY", "TRAIN_SCREEN_PASS", "TRAIN_SCREEN_FAIL"],
+    "gross_return_strictly_greater_than": "0",
+    "base_net_return_strictly_greater_than": "0",
+    "adverse_net_return_strictly_greater_than": "0",
+    "minimum_entries": 20,
+    "maximum_entries": 80,
+    "minimum_active_utc_days": 20,
+    "maximum_turnover": "160",
+    "base_max_drawdown_strictly_less_than": "0.06",
+    "required_overnight_positions": 0,
+    "required_rule_violations": 0,
+    "stress_part_of_pass": false
+  },
+  "execution_state": "NOT_EXECUTED",
+  "authorizations": {
+    "implementation_in_current_increment_allowed": false,
+    "execution_in_current_increment_allowed": false,
+    "next_increment_implementation_allowed": false,
+    "next_increment_single_train_run_allowed": false,
+    "validation_allowed": false,
+    "test_allowed": false,
+    "oos_allowed": false,
+    "testnet_allowed": false,
+    "live_allowed": false,
+    "real_orders_allowed": false,
+    "real_money_allowed": false
+  }
+}
