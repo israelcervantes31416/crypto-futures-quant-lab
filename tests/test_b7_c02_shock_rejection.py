@@ -503,18 +503,17 @@ class ResultEvidenceTests(unittest.TestCase):
         self.assertFalse(self.result["rerun_allowed"])
         self.assertFalse(self.result["overwrite_allowed"])
 
-    def test_55_campaign_moves_only_to_c03_documentary_scope(self) -> None:
+    def test_55_c02_remains_consumed_train_screen_fail_in_campaign(self) -> None:
+        # C02 is slot 2 of a campaign that later consumed C03 and closed; this
+        # guard asserts C02's own frozen consumption, not the transient post-C02
+        # campaign scope (which has since advanced/closed).
         campaign = json.loads((ROOT / c02.CAMPAIGN_RELATIVE).read_text(encoding="utf-8"))
         campaign_schema = json.loads(
             (ROOT / c02.CAMPAIGN_SCHEMA_RELATIVE).read_text(encoding="utf-8"))
         self.assertEqual(b2art.validate_json_schema(campaign, campaign_schema), [])
-        self.assertEqual(campaign["state"], "C02_CONSUMED_C03_ONLY")
-        self.assertEqual(campaign["budget_consumed"], 2)
-        self.assertEqual([item["execution_state"] for item in campaign["candidates"]],
-                         ["CONSUMED_TRAIN_SCREEN_FAIL", "CONSUMED_TRAIN_SCREEN_FAIL",
-                          "NOT_EXECUTED"])
-        self.assertEqual(campaign["next_increment"]["next_authorized_scope"],
-                         "B7_C03_ONLY")
+        by_id = {item["candidate_id"]: item for item in campaign["candidates"]}
+        self.assertEqual(by_id["B7-C02"]["execution_state"], "CONSUMED_TRAIN_SCREEN_FAIL")
+        self.assertGreaterEqual(campaign["budget_consumed"], 2)
         self.assertEqual(self.manifest["train_screen_state"], "TRAIN_SCREEN_FAIL")
 
 

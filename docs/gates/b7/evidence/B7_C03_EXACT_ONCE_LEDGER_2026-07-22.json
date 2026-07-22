@@ -1,0 +1,18 @@
+{
+  "armed_at_utc": "2026-07-22T21:53:25.695725Z",
+  "attempts_started": 1,
+  "campaign_id": "B7-ALPHA-RESEARCH-2026-01",
+  "candidate_fingerprint": "52392393991ff3312fb33484d77641bc7acab65ccff7432e29a5af84990b6512",
+  "candidate_id": "B7-C03",
+  "candidate_manifest_sha256": "1f06ef547c230cd4b41995cea1c4daa4590ab9f57a84b9a7af0d05325b6d244e",
+  "completed_at_utc": "2026-07-22T21:53:36.381953Z",
+  "execution_commit_sha": "5a6f3133c308fd61bc50739ee0d7666827345a62",
+  "execution_freeze_sha256": "72cb84442e80c78b4a9db7269c37234d43327f637ec044e0e9247801c743179b",
+  "final_state": "TRAIN_SCREEN_FAIL",
+  "overwrite_allowed": false,
+  "rerun_allowed": false,
+  "result_sha256": "f08706f9a5c093bbf7584d48dde607ec06d243aaef0fde2c9de0bcd275dcec72",
+  "schema": "track-b-b7-c03-exact-once-control-v1",
+  "started_at_utc": "2026-07-22T21:53:31.542523Z",
+  "state": "CONSUMED"
+}

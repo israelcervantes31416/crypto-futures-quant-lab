@@ -63,14 +63,15 @@ class B7AlphaResearchFreezeTests(unittest.TestCase):
 
     def test_exact_budget_order_and_execution_state(self) -> None:
         self.assertEqual(self.campaign["campaign_id"], "B7-ALPHA-RESEARCH-2026-01")
-        self.assertEqual(self.campaign["state"], "C01_CONSUMED_C02_ONLY")
-        self.assertEqual((self.campaign["budget_consumed"], self.campaign["budget_total"]), (1, 3))
+        self.assertEqual(self.campaign["state"], "CLOSED_NO_PASS")
+        self.assertEqual((self.campaign["budget_consumed"], self.campaign["budget_total"]), (3, 3))
         expected = ["B7-C01", "B7-C02", "B7-C03"]
         self.assertEqual(self.campaign["candidate_order"], expected)
         self.assertEqual([item["candidate_id"] for item in self.candidates], expected)
         self.assertTrue(all(item["execution_state"] == "NOT_EXECUTED" for item in self.candidates))
         self.assertEqual([item["execution_state"] for item in self.campaign["candidates"]],
-                         ["CONSUMED_TRAIN_SCREEN_FAIL", "NOT_EXECUTED", "NOT_EXECUTED"])
+                         ["CONSUMED_TRAIN_SCREEN_FAIL", "CONSUMED_TRAIN_SCREEN_FAIL",
+                          "CONSUMED_TRAIN_SCREEN_FAIL"])
 
     def test_campaign_pins_candidate_bytes(self) -> None:
         by_id = {item["candidate_id"]: item for item in self.campaign["candidates"]}
@@ -202,28 +203,28 @@ class B7AlphaResearchFreezeTests(unittest.TestCase):
                         "real_money_allowed"):
                 self.assertFalse(auth[key])
 
-    def test_only_c01_runner_and_exact_result_exist(self) -> None:
-        self.assertTrue((ROOT / self.candidates[0]["implementation_files_planned"][0]).is_file())
-        self.assertTrue((ROOT / self.candidates[0]["implementation_files_planned"][1]).is_file())
-        for candidate in self.candidates[1:]:
+    def test_all_three_runners_and_consumed_evidence_exist(self) -> None:
+        for candidate in self.candidates:
             for relative in candidate["implementation_files_planned"]:
-                self.assertFalse((ROOT / relative).exists())
+                self.assertTrue((ROOT / relative).is_file())
         b7_evidence = ROOT / "docs/gates/b7/evidence"
+        expected = [POSTMORTEM_PATH.name, "B7_CAMPAIGN_CLOSEOUT_2026-07-22.json"]
+        for cid in ("C01", "C02", "C03"):
+            expected += [
+                f"B7_{cid}_CANDIDATE_MANIFEST_2026-07-22.json",
+                f"B7_{cid}_EXACT_ONCE_LEDGER_2026-07-22.json",
+                f"B7_{cid}_EXECUTION_FREEZE_2026-07-22.json",
+                f"B7_{cid}_TRAIN_RESULT_2026-07-22.json",
+                f"B7_{cid}_TRAIN_RESULT_2026-07-22.md",
+            ]
         self.assertEqual(sorted(path.name for path in b7_evidence.iterdir()),
-                         sorted([
-                             POSTMORTEM_PATH.name,
-                             "B7_C01_CANDIDATE_MANIFEST_2026-07-22.json",
-                             "B7_C01_EXECUTION_FREEZE_2026-07-22.json",
-                             "B7_C01_EXACT_ONCE_LEDGER_2026-07-22.json",
-                             "B7_C01_TRAIN_RESULT_2026-07-22.json",
-                             "B7_C01_TRAIN_RESULT_2026-07-22.md",
-                         ]))
+                         sorted(expected))
 
-    def test_next_increment_is_c02_only_after_c01_fail(self) -> None:
+    def test_next_increment_is_closed_after_no_pass(self) -> None:
         nxt = self.campaign["next_increment"]
-        self.assertEqual(nxt["only_candidate"], "B7-C02")
-        self.assertEqual(nxt["scope"], "IMPLEMENT_AND_EXECUTE_EXACTLY_ONCE_B7_C02_ON_TRAIN")
-        self.assertEqual(nxt["next_authorized_scope"], "B7_C02_ONLY")
+        self.assertEqual(nxt["only_candidate"], "NONE")
+        self.assertEqual(nxt["scope"], "CAMPAIGN_CLOSED_NO_PASS")
+        self.assertEqual(nxt["next_authorized_scope"], "NONE_B7_CLOSED")
         self.assertFalse(nxt["c02_before_c01_consumed_allowed"])
         self.assertFalse(nxt["c03_before_c02_consumed_allowed"])
         self.assertFalse(self.campaign["execution_policy"]["candidate_c04_allowed"])
@@ -240,9 +241,10 @@ class B7AlphaResearchFreezeTests(unittest.TestCase):
         decision = DECISION_PATH.read_text(encoding="utf-8")
         for text in (current, roadmap):
             self.assertIn("B7-ALPHA-RESEARCH-2026-01", text)
+            self.assertIn("CLOSED_NO_PASS", text)
             self.assertIn("TRAIN_SCREEN_FAIL", text)
-            self.assertIn("1/3", text)
-            self.assertIn("B7-C01", text)
+            self.assertIn("3/3", text)
+            self.assertIn("B7-C03", text)
             self.assertIn("VALIDATION/TEST/OOS", text)
         self.assertIn("FROZEN_NOT_EXECUTED", decision)
         self.assertIn("0/3", decision)
@@ -272,11 +274,61 @@ class B7AlphaResearchFreezeTests(unittest.TestCase):
             "schemas/track_b_b7_alpha_research_campaign.schema.json",
             "schemas/track_b_b7_candidate.schema.json",
             "schemas/track_b_b7_postmortem_freeze.schema.json",
+            "schemas/track_b_b7_c02_result.schema.json",
+            "schemas/track_b_b7_c03_result.schema.json",
+            "schemas/track_b_b7_campaign_closeout.schema.json",
+            "tests/test_b7_c02_shock_rejection.py",
+            "tests/test_b7_c03_post_funding_unwind.py",
             "docs/gates/b7/evidence/B7_POSTMORTEM_AND_CAMPAIGN_FREEZE_2026-07-22.json",
+            "docs/gates/b7/evidence/B7_CAMPAIGN_CLOSEOUT_2026-07-22.json",
             "docs/gates/b7/decisions/B7_ALPHA_RESEARCH_FREEZE_2026-07-22.md",
+            "docs/gates/b7/decisions/B7_CAMPAIGN_CLOSEOUT_2026-07-22.md",
             "tests/test_b7_alpha_research_freeze.py",
         }
         self.assertTrue(expected <= paths)
+
+    def test_campaign_closeout_is_no_pass_and_sealed(self) -> None:
+        closeout = load_json(
+            ROOT / "docs/gates/b7/evidence/B7_CAMPAIGN_CLOSEOUT_2026-07-22.json")
+        closeout_schema = load_json(
+            ROOT / "schemas/track_b_b7_campaign_closeout.schema.json")
+        self.assertEqual(b2art.validate_json_schema(closeout, closeout_schema), [])
+        self.assertEqual(closeout_schema["properties"]["state"]["const"], "CLOSED_NO_PASS")
+        self.assertEqual(closeout["state"], "CLOSED_NO_PASS")
+        self.assertEqual(closeout["budget_consumed"], 3)
+        self.assertEqual(closeout["train_screen_pass"], 0)
+        self.assertEqual(closeout["train_screen_fail"], 3)
+        self.assertEqual(closeout["train_insufficient_activity"], 0)
+        self.assertEqual(closeout["technically_invalid"], 0)
+        self.assertFalse(closeout["profitable_strategy_demonstrated"])
+        self.assertFalse(closeout["train_candidate_passed"])
+        self.assertFalse(closeout["real_money_authorized"])
+        self.assertFalse(closeout["candidate_c04_allowed"])
+        self.assertEqual(closeout["next_authorized_scope"], "NONE_B7_CLOSED")
+        self.assertEqual([c["candidate_id"] for c in closeout["candidates"]],
+                         ["B7-C01", "B7-C02", "B7-C03"])
+        self.assertTrue(all(c["final_state"] == "TRAIN_SCREEN_FAIL"
+                            for c in closeout["candidates"]))
+        self.assertTrue(all(c["exact_once_state"] == "CONSUMED"
+                            for c in closeout["candidates"]))
+        for key in ("validation_consumed", "test_consumed", "oos_consumed",
+                    "testnet_used", "live_used", "real_orders_sent", "real_money_used"):
+            self.assertFalse(closeout[key])
+
+    def test_campaign_closeout_matches_frozen_result_evidence(self) -> None:
+        closeout = load_json(
+            ROOT / "docs/gates/b7/evidence/B7_CAMPAIGN_CLOSEOUT_2026-07-22.json")
+        for c in closeout["candidates"]:
+            result = load_json(ROOT / c["result_evidence"])
+            self.assertEqual(c["execution_commit_sha"], result["execution_commit_sha"])
+            self.assertEqual(c["candidate_fingerprint"], result["candidate_fingerprint"])
+            self.assertEqual(c["reason_codes"], result["reason_codes"])
+            self.assertEqual(c["btc"]["gross_return"],
+                             result["metrics"]["BTCUSDT"]["gross_return"])
+            self.assertEqual(c["btc"]["base_net_return"],
+                             result["metrics"]["BTCUSDT"]["BASE"]["net_return"])
+            self.assertEqual(c["btc"]["adverse_net_return"],
+                             result["metrics"]["BTCUSDT"]["ADVERSE"]["net_return"])
 
 
 if __name__ == "__main__":

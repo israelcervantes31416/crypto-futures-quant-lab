@@ -2,12 +2,12 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** estado global operativo actual (Track B principal; Track A pausado) y snapshot histórico de gates de Track A
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1, cierre científico B5/B5.1, B6 paper local, auditoría/release final B6, apertura/freeze B7 y corrida TRAIN exact-once B7-C01 2026-07-22 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1, cierre científico B5/B5.1, B6 paper local, auditoría/release final B6, apertura/freeze B7, corridas TRAIN exact-once B7-C01/C02/C03 y cierre B7 `CLOSED_NO_PASS` 2026-07-22 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
 **Última revisión:** 2026-07-22
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, artefactos íntegros de resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B5/B5.1 `CLOSED_NO_PASS`; B6 PAPER LOCAL v1 `FINAL_AUDIT_PASS`; `v0.1.0-paper-local` RELEASED; B7-C01 `TRAIN_SCREEN_FAIL`, 1/3; testnet bloqueado, 2026-07-22)
+## Estado actual y siguiente frontera (B5/B5.1 `CLOSED_NO_PASS`; B6 PAPER LOCAL v1 `FINAL_AUDIT_PASS`; `v0.1.0-paper-local` RELEASED; B7 `CLOSED_NO_PASS` 3/3, C01/C02/C03 `TRAIN_SCREEN_FAIL`; testnet bloqueado, 2026-07-22)
 
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
 - **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
@@ -256,8 +256,50 @@
   Cero infracciones y overnight; VALIDATION/TEST/OOS, testnet, live, órdenes
   reales y dinero real no se usaron. Evidencia:
   [`../gates/b7/evidence/B7_C01_TRAIN_RESULT_2026-07-22.json`](../gates/b7/evidence/B7_C01_TRAIN_RESULT_2026-07-22.json).
-  C02 y C03 permanecen `NOT_EXECUTED`; el siguiente alcance es `B7_C02_ONLY`,
-  sin implementación ni ejecución en este incremento y sin abrir VALIDATION.
+  El siguiente alcance fue `B7_C02_ONLY`; C01 no se retunea ni reejecuta.
+- **B7-C02 COMPLETO: `TRAIN_SCREEN_FAIL`; B7 2/3.** La corrida real única de
+  `LIQUIDITY_SHOCK_REJECTION_REVERSAL_15M` (familia `PRICE_SHOCK_REJECTION`:
+  shock de rango 2.5×, sweep de extremo de 4 barras, wick de rechazo ≥60%, close
+  location y volumen ≥ mediana previa de 32 barras; holding 2 barras, cooldown 16,
+  una entrada por día UTC, fill en open t+1) consumió C02 y dejó el ledger
+  exact-once `CONSUMED`. BTCUSDT decisor tuvo bruto positivo
+  `0.0243218240829437538982604551` pero netos BASE/ADVERSE negativos
+  `-0.026210836467007957036438037 / -0.0424418041810971317894960825`, 42
+  entradas/42 días, turnover 84 y MaxDD BASE `0.05110690668413672636118982168`:
+  el borde no sobrevive costos. ETHUSDT locked no decisor tuvo 43 entradas/43
+  días. Execution commit `5d14b212ecae02d109a561baab9258b374b1cab7`; fingerprint
+  `1f79cc4f4bec119a758ab5a9d6f40f0c37bc7fdf19c06196d9dfbc75e44b9405`. Cero
+  infracciones y overnight; VALIDATION/TEST/OOS, testnet, live, órdenes reales y
+  dinero real no se usaron. Evidencia:
+  [`../gates/b7/evidence/B7_C02_TRAIN_RESULT_2026-07-22.json`](../gates/b7/evidence/B7_C02_TRAIN_RESULT_2026-07-22.json).
+- **B7-C03 COMPLETO: `TRAIN_SCREEN_FAIL`; B7 3/3.** La corrida real única de
+  `POST_FUNDING_CROWDING_UNWIND_15M` (familia `POST_FUNDING_CROWDING_UNWIND`:
+  entrada contraria tras un evento de funding liquidado y observable cuyo valor
+  absoluto excede estrictamente la cola nearest-rank 0.90 de los 32 eventos
+  previos, con confirmación de signo de basis; holding 4 barras o convergencia de
+  basis, cooldown 32, una entrada por día, fill en open t+1 que nunca captura el
+  evento señal) consumió C03 y dejó el ledger exact-once `CONSUMED`. BTCUSDT
+  decisor **no tuvo borde bruto** (`-0.0256391247050590009582854015`), con netos
+  BASE/ADVERSE `-0.0532069573283337682648064002 /
+  -0.0622614937158979369874461861`, 24 entradas/24 días y turnover 48. ETHUSDT
+  locked no decisor tuvo 26 entradas/26 días. Execution commit
+  `5a6f3133c308fd61bc50739ee0d7666827345a62`; fingerprint
+  `52392393991ff3312fb33484d77641bc7acab65ccff7432e29a5af84990b6512`. Cero
+  infracciones y overnight; VALIDATION/TEST/OOS y toda autorización posterior
+  siguen intactos. Evidencia:
+  [`../gates/b7/evidence/B7_C03_TRAIN_RESULT_2026-07-22.json`](../gates/b7/evidence/B7_C03_TRAIN_RESULT_2026-07-22.json).
+- **CIERRE B7: `CLOSED_NO_PASS`; presupuesto 3/3, 0 PASS.** Los tres candidatos
+  congelados C01/C02/C03 quedaron `CONSUMED_TRAIN_SCREEN_FAIL`; hubo 3
+  `TRAIN_SCREEN_FAIL`, 0 `TRAIN_INSUFFICIENT_ACTIVITY`, 0 técnicamente inválidos
+  y 0 PASS. No se crea B7-C04, no se amplía presupuesto, no se retunea ni reejecuta
+  ninguna corrida, y ningún resultado abre VALIDATION.
+  `profitable_strategy_demonstrated=false` y `next_authorized_scope=NONE_B7_CLOSED`.
+  VALIDATION/TEST/OOS permanecen intactos y sellados; testnet, live, órdenes
+  reales y dinero real siguen bloqueados. Un PASS TRAIN tampoco habría demostrado
+  rentabilidad. Cierre machine-readable:
+  [`../gates/b7/evidence/B7_CAMPAIGN_CLOSEOUT_2026-07-22.json`](../gates/b7/evidence/B7_CAMPAIGN_CLOSEOUT_2026-07-22.json);
+  dictamen:
+  [`../gates/b7/decisions/B7_CAMPAIGN_CLOSEOUT_2026-07-22.md`](../gates/b7/decisions/B7_CAMPAIGN_CLOSEOUT_2026-07-22.md).
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 
@@ -509,10 +551,10 @@ señal sintética de prueba), sin afirmación de rentabilidad y sin consumir
 VALIDATION/TEST/OOS. `B6_PAPER_LOCAL_COMPLETE` no implica `B6_TESTNET`: testnet,
 shadow conectado, live, órdenes reales y dinero real siguen bloqueados y exigen
 un acto USER nuevo y separado.
-B7 queda con C01 `CONSUMED_TRAIN_SCREEN_FAIL` y presupuesto 1/3. La corrida
-exact-once no se repite ni se retunea; C02 y C03 conservan sus configs congelados
-y estado `NOT_EXECUTED`. El siguiente alcance documental es `B7_C02_ONLY`; C02
-no se implementó ni ejecutó en este incremento y C03 sigue condicionado a C02.
+B7 quedó **`CLOSED_NO_PASS` con presupuesto 3/3 y 0 PASS**: C01, C02 y C03 se
+consumieron exactamente una vez y clasificaron `TRAIN_SCREEN_FAIL`. Ninguna
+corrida exact-once se repite ni se retunea; los tres configs congelados quedan
+`CONSUMED_TRAIN_SCREEN_FAIL`. El siguiente alcance documental es `NONE_B7_CLOSED`.
 No existe C04 ni ampliación de presupuesto, y ningún resultado abre VALIDATION.
 No hay gate Track A autorizado: G5 cerró INCONCLUSIVE sin rerun y G6 no tiene
 resultado válido ni autorización. Testnet, shadow, live, trading y dinero real
