@@ -447,5 +447,76 @@ class ExactOnceTests(unittest.TestCase):
                 c02._read_armed_runtime(output)
 
 
+class ResultEvidenceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        evidence = ROOT / "docs/gates/b7/evidence"
+        cls.result_path = evidence / "B7_C02_TRAIN_RESULT_2026-07-22.json"
+        cls.freeze_path = evidence / "B7_C02_EXECUTION_FREEZE_2026-07-22.json"
+        cls.ledger_path = evidence / "B7_C02_EXACT_ONCE_LEDGER_2026-07-22.json"
+        cls.manifest_path = evidence / "B7_C02_CANDIDATE_MANIFEST_2026-07-22.json"
+        cls.result = json.loads(cls.result_path.read_text(encoding="utf-8"))
+        cls.ledger = json.loads(cls.ledger_path.read_text(encoding="utf-8"))
+        cls.manifest = json.loads(cls.manifest_path.read_text(encoding="utf-8"))
+
+    def test_50_result_validates_against_fail_closed_schema(self) -> None:
+        schema = json.loads((ROOT / c02.RESULT_SCHEMA_RELATIVE).read_text(encoding="utf-8"))
+        self.assertEqual(b2art.validate_json_schema(self.result, schema), [])
+
+    def test_51_exact_once_hash_chain_is_complete(self) -> None:
+        self.assertEqual(self.ledger["state"], "CONSUMED")
+        self.assertEqual(self.ledger["attempts_started"], 1)
+        self.assertFalse(self.ledger["rerun_allowed"])
+        self.assertEqual(self.ledger["execution_freeze_sha256"],
+                         hashlib.sha256(self.freeze_path.read_bytes()).hexdigest())
+        self.assertEqual(self.ledger["result_sha256"],
+                         hashlib.sha256(self.result_path.read_bytes()).hexdigest())
+        self.assertEqual(self.ledger["candidate_manifest_sha256"],
+                         hashlib.sha256(self.manifest_path.read_bytes()).hexdigest())
+
+    def test_52_result_is_the_single_failed_train_screen(self) -> None:
+        self.assertEqual(self.result["final_state"], "TRAIN_SCREEN_FAIL")
+        self.assertEqual(self.result["slot"], "2/3")
+        self.assertEqual(self.result["budget_consumed"], 2)
+        self.assertEqual(self.result["next_authorized_scope"], "B7_C03_ONLY")
+        self.assertEqual(self.result["execution_commit_sha"],
+                         "5d14b212ecae02d109a561baab9258b374b1cab7")
+        self.assertTrue(self.result["threshold_evaluations"]["gross_return_gt_0"])
+        self.assertFalse(self.result["threshold_evaluations"]["base_net_return_gt_0"])
+        self.assertFalse(self.result["threshold_evaluations"]["adverse_net_return_gt_0"])
+        self.assertEqual(self.result["reason_codes"],
+                         ["BASE_NET_RETURN_GT_0", "ADVERSE_NET_RETURN_GT_0"])
+
+    def test_53_btc_decides_and_eth_cannot_rescue_or_reject(self) -> None:
+        self.assertEqual(self.result["decisive_symbol"], "BTCUSDT")
+        self.assertEqual(self.result["replication_symbol"], "ETHUSDT")
+        self.assertFalse(self.result["replication_decides"])
+        self.assertEqual(self.result["metrics"]["BTCUSDT"]["entries"], 42)
+        self.assertEqual(self.result["metrics"]["ETHUSDT"]["entries"], 43)
+        self.assertEqual(self.result["metrics"]["BTCUSDT"]["maximum_holding_bars"], 2)
+
+    def test_54_reserved_and_external_scopes_remain_unconsumed(self) -> None:
+        for key in ("validation_consumed", "test_consumed", "oos_consumed",
+                    "testnet_used", "live_used", "real_orders_sent",
+                    "real_money_used"):
+            self.assertFalse(self.result[key])
+        self.assertFalse(self.result["rerun_allowed"])
+        self.assertFalse(self.result["overwrite_allowed"])
+
+    def test_55_campaign_moves_only_to_c03_documentary_scope(self) -> None:
+        campaign = json.loads((ROOT / c02.CAMPAIGN_RELATIVE).read_text(encoding="utf-8"))
+        campaign_schema = json.loads(
+            (ROOT / c02.CAMPAIGN_SCHEMA_RELATIVE).read_text(encoding="utf-8"))
+        self.assertEqual(b2art.validate_json_schema(campaign, campaign_schema), [])
+        self.assertEqual(campaign["state"], "C02_CONSUMED_C03_ONLY")
+        self.assertEqual(campaign["budget_consumed"], 2)
+        self.assertEqual([item["execution_state"] for item in campaign["candidates"]],
+                         ["CONSUMED_TRAIN_SCREEN_FAIL", "CONSUMED_TRAIN_SCREEN_FAIL",
+                          "NOT_EXECUTED"])
+        self.assertEqual(campaign["next_increment"]["next_authorized_scope"],
+                         "B7_C03_ONLY")
+        self.assertEqual(self.manifest["train_screen_state"], "TRAIN_SCREEN_FAIL")
+
+
 if __name__ == "__main__":
     unittest.main()

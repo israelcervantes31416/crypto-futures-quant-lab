@@ -1,0 +1,78 @@
+{
+  "armed_at_utc": "2026-07-22T21:32:31.300224Z",
+  "campaign_config_canonical_sha256": "4eed77054f1d9c315457168deafeacbf67f17e2b8d339e9838b310985e58f219",
+  "campaign_config_file_sha256": "a70cdb470681f34830b34ad20e98210a95266a17870e14e2d3e471be10a11bb9",
+  "campaign_id": "B7-ALPHA-RESEARCH-2026-01",
+  "candidate_config_canonical_sha256": "1ba73cd8bec44f1c7acb9b0045b18700ad674b713c11ea249850f6ff82716eac",
+  "candidate_config_file_sha256": "bcaea326bf0289f9725c58e56ee2474b92b9e349bf453a7d37bb4ef99f8a31ac",
+  "candidate_id": "B7-C02",
+  "candidate_name": "LIQUIDITY_SHOCK_REJECTION_REVERSAL_15M",
+  "costs": {
+    "contract": "docs/specs/INTRADAY_B5_C06_CONTRACT.md#b5-c06-req-006--costos-y-escenarios",
+    "fee_taker_per_side": "0.0005",
+    "funding_separate": true,
+    "slippage_bps_per_side": {
+      "ADVERSE": {
+        "BTCUSDT": 3,
+        "ETHUSDT": 5
+      },
+      "BASE": {
+        "BTCUSDT": 1,
+        "ETHUSDT": 2
+      },
+      "STRESS": {
+        "BTCUSDT": 8,
+        "ETHUSDT": 12
+      }
+    }
+  },
+  "dataset_artifact_hashes_from_manifest": {
+    "BTCUSDT": "cbf91c00ede897434bd37f708f232ee1af2653b131dba67838ded81e924f8d50",
+    "ETHUSDT": "d54ad17b99daf0f1b4e7fc64ac68f194346db29114f962049e274a4fdfe2955e"
+  },
+  "dataset_artifact_sizes": {
+    "BTCUSDT": 4601440,
+    "ETHUSDT": 4576160
+  },
+  "dataset_id": "b34_analytic_d2c50179e5ff5fcf61fa",
+  "dataset_manifest_sha256": "2d4d2f4fe12557b24e829bbc333a70042e04cd14adcf5ed0baa9d44c8b51d52c",
+  "decisive_symbol": "BTCUSDT",
+  "economic_split": "TRAIN",
+  "execution_commit_sha": "5d14b212ecae02d109a561baab9258b374b1cab7",
+  "oos_allowed": false,
+  "overwrite_allowed": false,
+  "replication_decides": false,
+  "replication_symbol": "ETHUSDT",
+  "rerun_allowed": false,
+  "schema": "track-b-b7-c02-execution-freeze-v1",
+  "slot": "2/3",
+  "state": "ARMED_NOT_EXECUTED",
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT"
+  ],
+  "test_allowed": false,
+  "thresholds": {
+    "adverse_net_return_strictly_greater_than": "0",
+    "base_max_drawdown_strictly_less_than": "0.06",
+    "base_net_return_strictly_greater_than": "0",
+    "gross_return_strictly_greater_than": "0",
+    "maximum_entries": 80,
+    "maximum_turnover": "160",
+    "minimum_active_utc_days": 20,
+    "minimum_entries": 20,
+    "precedence": [
+      "TECHNICALLY_INVALID",
+      "TRAIN_INSUFFICIENT_ACTIVITY",
+      "TRAIN_SCREEN_PASS",
+      "TRAIN_SCREEN_FAIL"
+    ],
+    "required_overnight_positions": 0,
+    "required_rule_violations": 0,
+    "stress_part_of_pass": false
+  },
+  "train_bars_per_symbol": 16128,
+  "train_end_ms_exclusive": 1783296000000,
+  "train_start_ms": 1768780800000,
+  "validation_allowed": false
+}
