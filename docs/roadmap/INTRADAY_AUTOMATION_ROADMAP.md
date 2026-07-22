@@ -21,8 +21,8 @@ C01/C02/C03/C04/C06 `TRAIN_SCREEN_FAIL` y C05
 `TRAIN_INSUFFICIENT_ACTIVITY` (C06 `B5-C06-FLOW15-MICRO` consumió slot 6/6 y
 `MICROSTRUCTURE_FLOW` 1/1) · **B5.1 `CLOSED_NO_PASS` 3/3:** C01 FAIL, C02
 `TRAIN_INSUFFICIENT_ACTIVITY`, C03 `TRAIN_SCREEN_FAIL` · **9 candidatos
-consumidos, 0 PASS; VALIDATION/TEST/OOS intactos** · **B6 PAPER LOCAL es la
-siguiente frontera autorizada, NO IMPLEMENTADA; B7–B10 BLOQUEADOS**. Este es el **único roadmap operativo
+consumidos, 0 PASS; VALIDATION/TEST/OOS intactos** · **B6 PAPER LOCAL v1 COMPLETE**
+(infraestructura, no rentabilidad; 10/10 escenarios PASS) **; B6 TESTNET y B7–B10 BLOQUEADOS**. Este es el **único roadmap operativo
 principal**; `docs/core/ROADMAP.md` (gates G0–G10) es **histórico de Track A**,
 no operativo.
 
@@ -217,16 +217,24 @@ no operativo.
   queda cerrada 3/3, el freeze conjunto permanece inmutable, no se crea C04 y no
   se abre VALIDATION/TEST/OOS.
 
-## B6 — Paper local — **SIGUIENTE FRONTERA AUTORIZADA; IMPLEMENTACIÓN PENDIENTE/NO IMPLEMENTADA**
-- **Alcance autorizado para un incremento posterior:** infraestructura paper
-  local con datos públicos y órdenes simuladas; estrategia FLAT o sintética solo
+## B6 — Paper local — **v1 COMPLETE (infraestructura, no rentabilidad); TESTNET BLOQUEADO**
+- **Alcance implementado:** infraestructura paper local con datos públicos locales
+  y órdenes/fills simulados; estrategia FLAT y señal sintética determinista solo
   para probar mecánica, sin afirmación de rentabilidad.
-- **Entrada:** cierre B5/B5.1 `CLOSED_NO_PASS`. **Salida futura:** reconciliación
-  local reproducible de decisiones y órdenes simuladas. **Riesgo:** confundir una
-  prueba de infraestructura con evidencia económica.
-- **Estado:** `B6_PAPER_LOCAL_ONLY`; este PR no implementa ni ejecuta B6.
-- **Bloqueado:** nuevas estrategias, backtests económicos, VALIDATION/TEST/OOS,
-  testnet, shadow, live, órdenes reales y dinero real.
+- **Incrementos COMPLETE:** B6.1 foundation (eventos, replay, reloj, estrategia,
+  broker, portfolio, journal con cadena de hash, artefactos); B6.2 riesgo, kill
+  switch, checkpoint, reconciliación fail-closed y recuperación por journal; B6.3
+  replay end-to-end con los **diez escenarios obligatorios en PASS**.
+- **Entrada:** cierre B5/B5.1 `CLOSED_NO_PASS`. **Salida:** reconciliación local
+  reproducible y determinista de decisiones y órdenes simuladas. **Riesgo:**
+  confundir una prueba de infraestructura con evidencia económica.
+- **Estado:** `B6_PAPER_LOCAL_COMPLETE`. Config congelado SHA-256
+  `2327463141349ac8f0e3538858a9e7d4d15b8f02f6621bb07486b9988e36b3c8`; evidencia en
+  `../gates/b6/evidence/B6_PAPER_LOCAL_V1_RESULT_2026-07-22.json`.
+- **Distinción:** `B6_PAPER_LOCAL_COMPLETE` no implica `B6_TESTNET`.
+- **Bloqueado (exige acto USER nuevo):** nuevas estrategias económicas, backtests
+  de selección, VALIDATION/TEST/OOS, testnet, shadow conectado, live, órdenes
+  reales y dinero real.
 
 ## B7 — Shadow live — **PENDIENTE/BLOQUEADO**
 - **Objetivo:** decisiones en vivo sin órdenes, comparadas con mercado real.
