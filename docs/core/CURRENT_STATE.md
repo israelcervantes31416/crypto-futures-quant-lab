@@ -129,6 +129,23 @@
   técnicas y consumo OOS. Con C06 se **agota la campaña B5 (6/6)**: no hay C07 ni
   otra corrida de estrategia; C01–C05, VALIDATION/TEST y toda autorización
   posterior permanecen intactos y sellados.
+- **B5.1 ABIERTA — campaña rápida `B5.1-RAPID-2026-01` (0/3; slot 1/3 CONGELADO,
+  corrida PENDIENTE, 2026-07-22).** Separada de B5 y con presupuesto de 3
+  candidatos, formulada **después de observar B5** (`independent_train_evidence=
+  false`). Su primer candidato `B51-C01-FLOW-EXHAUSTION`
+  (`MICROSTRUCTURE_FLOW_EXHAUSTION_REVERSION_15M`) queda congelado
+  (`AUTHORIZED_ONCE`): reversión por agotamiento de flujo **contraria** al flujo
+  taker extremo (LONG si `flow_z<=-2.0`, `volume_z>=1.0`, `ret4<0`; SHORT
+  simétrico), reutilizando **sin cambios** las features causales y la política de
+  cobertura 30m de C06, con holding máximo 2 barras, cooldown de 16 barras tras el
+  cierre y máximo una entrada por símbolo y día UTC. Fuentes duales B34
+  `b34_analytic_d2c50179e5ff5fcf61fa` + aggTrades `b2_aggtrades_180d_edc849c445b1de26`,
+  solo TRAIN. El fallo de C06 no demuestra que invertirlo sea rentable; un PASS
+  TRAIN no sería evidencia independiente y exigiría VALIDATION OOS estricta bajo
+  acto humano nuevo. Contrato [`../specs/INTRADAY_B5_1_C01_CONTRACT.md`](../specs/INTRADAY_B5_1_C01_CONTRACT.md);
+  evidencia [`../gates/b5/evidence/B5_1_C01_TRAIN_RESULT_2026-07-22.md`](../gates/b5/evidence/B5_1_C01_TRAIN_RESULT_2026-07-22.md).
+  VALIDATION/TEST/OOS, testnet, shadow, live, trading y dinero real siguen
+  bloqueados.
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 
