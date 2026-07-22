@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0",
- "last_reviewed": "2026-07-18",
+ "last_reviewed": "2026-07-22",
  "documents": [
   {
    "path": "AGENTS.md",
@@ -131,7 +131,7 @@
    "title": "Current state",
    "canonical_for": "current global operational state (Track B primary; Track A paused) and historical Track A gate snapshot",
    "status": "ACTIVE_CANONICAL",
-   "authority": "USER intraday realignment 2026-07-17 and B2 opening 2026-07-18 for current state; G2 G3 G4 status JSON and USER gate records for the historical Track A snapshot",
+   "authority": "USER intraday acts through B6 final audit and release 2026-07-22 for current state; G2 G3 G4 status JSON and USER gate records for the historical Track A snapshot",
    "required_for_tasks": [
     "state",
     "gate"
@@ -140,7 +140,7 @@
     "transient state summaries",
     "handoffs"
    ],
-   "last_reviewed": "2026-07-18",
+   "last_reviewed": "2026-07-22",
    "gate": "GLOBAL",
    "validation_ids": [
     "DOC-STATE-001"
@@ -783,6 +783,66 @@
    "last_reviewed": "2026-07-22",
    "gate": "B6",
    "validation_ids": ["B6-PAPER-TEST-003"]
+  },
+  {
+   "path": "docs/audits/B6_FINAL_INDEPENDENT_AUDIT_2026-07-22.json",
+   "title": "Track B B6 final independent audit machine record",
+   "canonical_for": "machine-readable final independent audit and approval boundary for v0.1.0 paper local",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER final B6 audit and release act 2026-07-22",
+   "required_for_tasks": ["track-b", "b6", "paper-local", "release", "audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-22",
+   "gate": "B6",
+   "validation_ids": ["B6-FINAL-AUDIT-001"]
+  },
+  {
+   "path": "docs/audits/B6_FINAL_INDEPENDENT_AUDIT_2026-07-22.md",
+   "title": "Track B B6 final independent audit ruling",
+   "canonical_for": "human-readable adversarial audit findings corrections and paper-only verdict",
+   "status": "ACTIVE_AUDIT_RECORD",
+   "authority": "B6 final audit JSON and USER final B6 audit act 2026-07-22",
+   "required_for_tasks": ["track-b", "b6", "paper-local", "release", "audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-22",
+   "gate": "B6",
+   "validation_ids": ["B6-FINAL-AUDIT-002"]
+  },
+  {
+   "path": "docs/releases/V0_1_0_PAPER_LOCAL_RELEASE_NOTES.md",
+   "title": "v0.1.0 paper-local release notes",
+   "canonical_for": "included infrastructure exclusions and capital authorization boundary of the paper-local release candidate",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B6 final independent audit and B5/B5.1 closeout",
+   "required_for_tasks": ["track-b", "b6", "paper-local", "release"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-22",
+   "gate": "B6",
+   "validation_ids": ["B6-PAPER-RELEASE-001"]
+  },
+  {
+   "path": "schemas/b6_final_independent_audit.schema.json",
+   "title": "B6 final independent audit schema",
+   "canonical_for": "fail-closed machine schema for the B6 final audit record",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B6 final audit JSON and USER final B6 audit act 2026-07-22",
+   "required_for_tasks": ["track-b", "b6", "paper-local", "validation", "audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-22",
+   "gate": "B6",
+   "validation_ids": ["B6-FINAL-AUDIT-SCHEMA-001"]
+  },
+  {
+   "path": "tests/test_b6_final_independent_audit.py",
+   "title": "B6 final independent audit focal guard",
+   "canonical_for": "focal offline validation of the final audit release boundary immutable PR history and B6 isolation",
+   "status": "ACTIVE_RULES",
+   "authority": "B6 final audit schema record and release notes",
+   "required_for_tasks": ["track-b", "b6", "paper-local", "validation", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-22",
+   "gate": "B6",
+   "validation_ids": ["B6-FINAL-AUDIT-TEST-001"]
   },
   {
    "path": "docs/gates/g2/README.md",
@@ -2568,10 +2628,10 @@
    "title": "Intraday automation roadmap",
    "canonical_for": "primary operative roadmap (Track B): gate sequence B0-B10 of the intraday track",
    "status": "ACTIVE_CANONICAL",
-   "authority": "USER intraday realignment and B1 ratification 2026-07-17 plus B2 opening 2026-07-18",
+   "authority": "USER intraday acts through B6 final audit and release 2026-07-22",
    "required_for_tasks": ["track-b", "roadmap"],
    "supersedes": [],
-   "last_reviewed": "2026-07-18",
+   "last_reviewed": "2026-07-22",
    "gate": "TRACK_B",
    "validation_ids": ["DOC-ROADMAP-B-001"]
   },

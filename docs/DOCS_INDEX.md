@@ -19,7 +19,7 @@
 | `core/LOCAL_DATA_AND_ARTIFACT_POLICY.md` | qué se versiona vs local, secretos, restauración | realineación + .gitignore | datos/artefactos | secretos | ninguno | ACTIVE_CANONICAL | 2026-07-17 |
 | `tracks/TRACK_A_TSMOM_STATUS.md` | estado y utilidad de TSMOM 4h (PAUSADO) | realineación + gate JSON | Track A | duplicar hashes | ninguno | ACTIVE_CANONICAL | 2026-07-17 |
 | `tracks/TRACK_B_INTRADAY_CHARTER.md` | carta del track intradía (principal) | USER 2026-07-17 | Track B | parámetros congelados | ninguno | ACTIVE_CANONICAL | 2026-07-17 |
-| `roadmap/INTRADAY_AUTOMATION_ROADMAP.md` | **roadmap operativo principal**: gates B0–B10 intradía | USER 2026-07-17/18 | roadmap operativo actual (Track B) | implementación | ninguno | ACTIVE_CANONICAL | 2026-07-18 |
+| `roadmap/INTRADAY_AUTOMATION_ROADMAP.md` | **roadmap operativo principal**: gates B0–B10 intradía | USER hasta auditoría/release B6 2026-07-22 | roadmap operativo actual (Track B) | implementación | ninguno | ACTIVE_CANONICAL | 2026-07-22 |
 | `theory/INTRADAY_THEORY_REUSE_MAP.md` | reutilización teoría/módulos para intradía | realineación 2026-07-17 | planear Track B | bibliografía nueva | ninguno | ACTIVE_CANONICAL | 2026-07-17 |
 | `DOCS_INDEX.md` | router completo | manifest | elegir lectura | contenido temático | handoffs/mapas | ACTIVE_CANONICAL | 2026-07-14 |
 | `AGENTS.md` | reglas bajo docs | reglas repo | editar docs | teoría | reglas dispersas | ACTIVE | 2026-07-14 |
@@ -30,7 +30,7 @@
 | Documento | Propósito | Autoridad | Cuándo leer | No contiene | Sustituye | Estado | Revisión |
 |---|---|---|---|---|---|---|---|
 | `core/PROJECT_CHARTER.md` | propósito/alcance | D-01…D-20 | alcance/éxito | estado fino | resumen ejecutivo | ACTIVE_CANONICAL | 2026-07-14 |
-| `core/CURRENT_STATE.md` | estado operativo único | USER + estados históricos Track A | gate/acción actual | teoría | estados/handoffs | ACTIVE_CANONICAL | 2026-07-18 |
+| `core/CURRENT_STATE.md` | estado operativo único | USER + estados históricos Track A | gate/acción actual | teoría | estados/handoffs | ACTIVE_CANONICAL | 2026-07-22 |
 | `core/DECISIONS.md` | ADR D-01…D-40 históricas + B1-ADR-01…05 | actos USER Track A/B | cambio normativo | O-xx completas | 02_DECISIONS | ACTIVE_CANONICAL | 2026-07-17 |
 | `core/OPEN_DECISIONS.md` | B1-EXT resuelto, pendientes B2-DEF + O-xx históricos | usuario | bloqueos/autoridad | propuestas completas | 04_OPEN_DECISIONS | ACTIVE_CANONICAL | 2026-07-18 |
 | `core/ROADMAP.md` | gates G0–G10 — **histórico Track A** (no operativo) | ADR/usuario (histórico) | linaje/secuencia histórica Track A | calendario comprometido | roadmap v1.2 | ACTIVE_CANONICAL·HISTÓRICO | 2026-07-17 |
@@ -142,6 +142,11 @@
 | `../tests/test_b6_foundation.py` | guard offline focal B6.1 (replay, reloj, broker, portfolio, journal, artefactos) | contrato/config/schema B6 | cambio B6.1 | red/economía | ninguno | ACTIVE_RULES | 2026-07-22 |
 | `../tests/test_b6_risk_reconciliation.py` | guard offline focal B6.2 (riesgo, kill switch, checkpoint, reconciliación, recuperación) | contrato/config/schema B6 | cambio B6.2 | red/economía | ninguno | ACTIVE_RULES | 2026-07-22 |
 | `../tests/test_b6_replay_e2e.py` | guard offline focal B6.3 (10 escenarios y evidencia) | contrato B6 + evidencia | cambio B6.3 | red/economía | ninguno | ACTIVE_RULES | 2026-07-22 |
+| `audits/B6_FINAL_INDEPENDENT_AUDIT_2026-07-22.json` | dictamen machine-readable final B6 y release candidate paper local | auditoría independiente final + mandato USER 2026-07-22 | aprobar/revisar release B6 | rentabilidad/testnet/live | ninguno | ACTIVE_CANONICAL | 2026-07-22 |
+| `audits/B6_FINAL_INDEPENDENT_AUDIT_2026-07-22.md` | revisión adversarial, hallazgos corregidos y frontera de seguridad B6 | audit JSON + evidencia/tests | revisar cierre final B6 | autorización de capital | ninguno | ACTIVE_AUDIT_RECORD | 2026-07-22 |
+| `releases/V0_1_0_PAPER_LOCAL_RELEASE_NOTES.md` | alcance y exclusiones de v0.1.0-paper-local | auditoría final B6 + cierre B5/B5.1 | revisar release candidate | tag/merge/autorización posterior | ninguno | ACTIVE_CANONICAL | 2026-07-22 |
+| `../schemas/b6_final_independent_audit.schema.json` | schema fail-closed del dictamen final B6 | audit JSON + mandato USER | validar auditoría final | extensiones implícitas | ninguno | ACTIVE_CANONICAL | 2026-07-22 |
+| `../tests/test_b6_final_independent_audit.py` | guards focales de auditoría, aislamiento, OID históricos y coherencia de release | auditoría/schema/release/contrato B6 | cambio del cierre final B6 | red/economía/OOS | ninguno | ACTIVE_RULES | 2026-07-22 |
 | `gates/g2/README.md` | proceso G2 | state machine | cualquier tarea G2 | freeze/autorización G3 | prereg README | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_READINESS.md` | preparación/límites | evidencia+ledger+D-23…30+actos G2/G3 | trabajo G3 | resultados/G4 | readiness brief | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_DECISION_PACKET.md` | alternativas y protocolo O-06…14 | usuario | auditar ratificación G2 | freeze | paquete anterior | ACTIVE_CANONICAL | 2026-07-14 |
