@@ -1,0 +1,444 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "track_b_b7_postmortem_freeze.schema.json",
+  "title": "Track B B7 postmortem and campaign exact freeze schema",
+  "const": {
+    "schema": "track-b-b7-postmortem-freeze-v1",
+    "schema_path": "schemas/track_b_b7_postmortem_freeze.schema.json",
+    "state": "FROZEN_NOT_EXECUTED",
+    "campaign_id": "B7-ALPHA-RESEARCH-2026-01",
+    "version_target": "v0.2.0-alpha-research",
+    "previous_candidates": 9,
+    "previous_train_pass": 0,
+    "budget_total": 3,
+    "budget_consumed": 0,
+    "execution_performed": false,
+    "economic_recomputation_performed": false,
+    "validation_consumed": false,
+    "test_consumed": false,
+    "oos_consumed": false,
+    "testnet_used": false,
+    "live_used": false,
+    "real_orders_sent": false,
+    "real_money_used": false,
+    "source_closeout": "docs/gates/b5/evidence/B5_B51_SCIENTIFIC_CLOSEOUT_2026-07-22.json",
+    "previous_candidate_diagnostics": [
+      {
+        "candidate_id": "B5-C01-MOM15-DONCHIAN4",
+        "final_state": "TRAIN_SCREEN_FAIL",
+        "entries_btc": 72,
+        "active_days_btc": 18,
+        "turnover_btc": "144",
+        "gross_return_btc": null,
+        "base_net_return_btc": "-0.0759326508290264920895715442",
+        "adverse_net_return_btc": "-0.1021912038012477454357938648",
+        "base_max_drawdown_btc": "0.09500505396781135209312145324",
+        "failure_categories": [
+          "EXCESS_RISK"
+        ],
+        "gross_diagnosis": "NOT_RECORDED_NO_INFERENCE",
+        "evidence_path": "docs/gates/b5/evidence/B5_C01_TRAIN_RESULT_2026-07-18.md"
+      },
+      {
+        "candidate_id": "B5-C02-MR15-BASISZ32",
+        "final_state": "TRAIN_SCREEN_FAIL",
+        "entries_btc": 72,
+        "active_days_btc": 18,
+        "turnover_btc": "144",
+        "gross_return_btc": null,
+        "base_net_return_btc": "-0.0868177796547292427696768804",
+        "adverse_net_return_btc": "-0.1127622508692472333286950541",
+        "base_max_drawdown_btc": "0.0868479875742836219403832768",
+        "failure_categories": [
+          "EXCESS_RISK"
+        ],
+        "gross_diagnosis": "NOT_RECORDED_NO_INFERENCE",
+        "evidence_path": "docs/gates/b5/evidence/B5_C02_TRAIN_RESULT_2026-07-18.md"
+      },
+      {
+        "candidate_id": "B5-C03-BRK15-PREVUTC",
+        "final_state": "TRAIN_SCREEN_FAIL",
+        "entries_btc": 14,
+        "active_days_btc": 14,
+        "turnover_btc": "28",
+        "gross_return_btc": "-0.0003227363094723414056413073",
+        "base_net_return_btc": "-0.0174562921533223473872216158",
+        "adverse_net_return_btc": "-0.0229530073139350120141895935",
+        "base_max_drawdown_btc": "0.05684630704518149978029470114",
+        "failure_categories": [
+          "NO_GROSS_EDGE"
+        ],
+        "gross_diagnosis": "NEGATIVE_RECORDED",
+        "evidence_path": "docs/gates/b5/evidence/B5_C03_TRAIN_RESULT_2026-07-19.md"
+      },
+      {
+        "candidate_id": "B5-C04-MR15-CUMVWAP20",
+        "final_state": "TRAIN_SCREEN_FAIL",
+        "entries_btc": 167,
+        "active_days_btc": 167,
+        "turnover_btc": "334",
+        "gross_return_btc": "0.0297262869369821148676011934",
+        "base_net_return_btc": "-0.1600038255123226795143009872",
+        "adverse_net_return_btc": "-0.2143144114215600029581403202",
+        "base_max_drawdown_btc": "0.1830379021103134930480376398",
+        "failure_categories": [
+          "GROSS_EDGE_INSUFFICIENT_AFTER_COSTS",
+          "EXCESS_ACTIVITY",
+          "EXCESS_RISK"
+        ],
+        "gross_diagnosis": "POSITIVE_BUT_BASE_AND_ADVERSE_NOT_POSITIVE",
+        "evidence_path": "docs/gates/b5/evidence/B5_C04_TRAIN_RESULT_2026-07-20.md"
+      },
+      {
+        "candidate_id": "B5-C05-LOG15-WF4H-COST20",
+        "final_state": "TRAIN_INSUFFICIENT_ACTIVITY",
+        "entries_btc": 12,
+        "active_days_btc": 12,
+        "turnover_btc": "24",
+        "gross_return_btc": "0.0010675812854682641309684541",
+        "base_net_return_btc": "-0.0148024431832075441503977494",
+        "adverse_net_return_btc": "-0.0195292778392714818664140988",
+        "base_max_drawdown_btc": "0.05538428763579018815182836168",
+        "failure_categories": [
+          "GROSS_EDGE_INSUFFICIENT_AFTER_COSTS",
+          "INSUFFICIENT_ACTIVITY",
+          "CROSS_ASSET_INSTABILITY"
+        ],
+        "gross_diagnosis": "POSITIVE_BUT_BASE_AND_ADVERSE_NOT_POSITIVE",
+        "evidence_path": "docs/gates/b5/evidence/B5_C05_TRAIN_RESULT_2026-07-20.md"
+      },
+      {
+        "candidate_id": "B5-C06-FLOW15-MICRO",
+        "final_state": "TRAIN_SCREEN_FAIL",
+        "entries_btc": 438,
+        "active_days_btc": 159,
+        "turnover_btc": "876",
+        "gross_return_btc": "-0.3109798359294506877451662515",
+        "base_net_return_btc": "-0.5699329796549540583029742341",
+        "adverse_net_return_btc": "-0.6391000880443883074491572397",
+        "base_max_drawdown_btc": "0.5768563880031378211618527377",
+        "failure_categories": [
+          "NO_GROSS_EDGE",
+          "EXCESS_ACTIVITY",
+          "EXCESS_RISK"
+        ],
+        "gross_diagnosis": "NEGATIVE_RECORDED",
+        "evidence_path": "docs/gates/b5/evidence/B5_C06_TRAIN_RESULT_2026-07-22.md"
+      },
+      {
+        "candidate_id": "B51-C01-FLOW-EXHAUSTION",
+        "final_state": "TRAIN_SCREEN_FAIL",
+        "entries_btc": 66,
+        "active_days_btc": 66,
+        "turnover_btc": "132",
+        "gross_return_btc": "0.029228480277123147291035222",
+        "base_net_return_btc": "-0.0491284366521496366969957825",
+        "adverse_net_return_btc": "-0.0739185563881040711133134829",
+        "base_max_drawdown_btc": "0.0654933792473412943574480671",
+        "failure_categories": [
+          "GROSS_EDGE_INSUFFICIENT_AFTER_COSTS",
+          "EXCESS_RISK"
+        ],
+        "gross_diagnosis": "POSITIVE_BUT_BASE_AND_ADVERSE_NOT_POSITIVE",
+        "evidence_path": "docs/gates/b5/evidence/B5_1_C01_TRAIN_RESULT_2026-07-22.md"
+      },
+      {
+        "candidate_id": "B51-C02-FLOW-ABSORPTION",
+        "final_state": "TRAIN_INSUFFICIENT_ACTIVITY",
+        "entries_btc": 2,
+        "active_days_btc": 2,
+        "turnover_btc": "4",
+        "gross_return_btc": "0.0058639205013327930298220432",
+        "base_net_return_btc": "0.003459775873869628321786135",
+        "adverse_net_return_btc": "0.002657266489398358682139119",
+        "base_max_drawdown_btc": "0.001916086783446115291141158041",
+        "failure_categories": [
+          "INSUFFICIENT_ACTIVITY",
+          "CROSS_ASSET_INSTABILITY"
+        ],
+        "gross_diagnosis": "POSITIVE_BUT_ACTIVITY_PRECEDENCE",
+        "evidence_path": "docs/gates/b5/evidence/B5_1_C02_TRAIN_RESULT_2026-07-22.md"
+      },
+      {
+        "candidate_id": "B51-C03-OPENING-RANGE-FLOW",
+        "final_state": "TRAIN_SCREEN_FAIL",
+        "entries_btc": 110,
+        "active_days_btc": 110,
+        "turnover_btc": "220",
+        "gross_return_btc": "-0.0225202557049617924829054846",
+        "base_net_return_btc": "-0.1466723348171280421792525415",
+        "adverse_net_return_btc": "-0.1834239880418001077437674922",
+        "base_max_drawdown_btc": "0.1766962592146029979468761891",
+        "failure_categories": [
+          "NO_GROSS_EDGE",
+          "EXCESS_ACTIVITY",
+          "EXCESS_RISK",
+          "CROSS_ASSET_INSTABILITY"
+        ],
+        "gross_diagnosis": "NEGATIVE_RECORDED",
+        "evidence_path": "docs/gates/b5/evidence/B5_1_C03_TRAIN_RESULT_2026-07-22.md"
+      }
+    ],
+    "failure_category_counts": {
+      "NO_GROSS_EDGE": 3,
+      "GROSS_EDGE_INSUFFICIENT_AFTER_COSTS": 3,
+      "INSUFFICIENT_ACTIVITY": 2,
+      "EXCESS_ACTIVITY": 3,
+      "EXCESS_RISK": 6,
+      "CROSS_ASSET_INSTABILITY": 3,
+      "GROSS_METRIC_NOT_RECORDED": 2
+    },
+    "design_rules": [
+      "PRIORITIZE_GROSS_EDGE_BEFORE_COST_OPTIMIZATION",
+      "REDUCE_TURNOVER_STRUCTURALLY",
+      "AVOID_NEAR_ZERO_ACTIVITY_SIGNALS",
+      "AVOID_EXCESS_ENTRIES",
+      "LIMIT_COMPLEXITY_AND_DEGREES_OF_FREEDOM",
+      "DO_NOT_CREATE_COSMETIC_VARIANTS_OF_FAILED_CANDIDATES",
+      "ONE_EXACT_ONCE_EVALUATION_PER_CANDIDATE",
+      "NEVER_RESCUE_OR_RETUNE_AFTER_OBSERVING_A_RESULT"
+    ],
+    "selection_assessment": [
+      {
+        "candidate_id": "B7-C01",
+        "differentiation": "HIGH",
+        "gross_edge_plausibility": "MEDIUM",
+        "expected_cost_sensitivity": "MEDIUM",
+        "expected_turnover": "MODERATE",
+        "expected_activity": "MODERATE",
+        "overfitting_risk": "LOW_TO_MEDIUM",
+        "implementability_with_existing_data": "HIGH",
+        "backtester_compatibility": "DIRECT_TARGET_VECTOR",
+        "new_data_or_infrastructure_required": false,
+        "inclusion_reason": "A stateful trend-pullback sequence is economically and structurally distinct from simple breakouts while retaining few frozen degrees of freedom."
+      },
+      {
+        "candidate_id": "B7-C02",
+        "differentiation": "HIGH",
+        "gross_edge_plausibility": "MEDIUM",
+        "expected_cost_sensitivity": "MEDIUM_TO_HIGH",
+        "expected_turnover": "MODERATE",
+        "expected_activity": "MODERATE",
+        "overfitting_risk": "MEDIUM",
+        "implementability_with_existing_data": "HIGH",
+        "backtester_compatibility": "DIRECT_TARGET_VECTOR",
+        "new_data_or_infrastructure_required": false,
+        "inclusion_reason": "It isolates failed price shocks using one coherent candle-state mechanism and avoids every prior flow and anchor-reversion family."
+      },
+      {
+        "candidate_id": "B7-C03",
+        "differentiation": "HIGH",
+        "gross_edge_plausibility": "MEDIUM",
+        "expected_cost_sensitivity": "MEDIUM",
+        "expected_turnover": "LOW_TO_MODERATE",
+        "expected_activity": "MODERATE",
+        "overfitting_risk": "MEDIUM",
+        "implementability_with_existing_data": "HIGH",
+        "backtester_compatibility": "DIRECT_TARGET_VECTOR",
+        "new_data_or_infrastructure_required": false,
+        "inclusion_reason": "Funding-event conditioning adds a distinct perpetual-specific economic clock without requiring estimates, new feeds or a basis z-score."
+      }
+    ],
+    "discarded_approaches": [
+      {
+        "approach": "VOLATILITY_COMPRESSION_CHANNEL_BREAKOUT",
+        "reason": "Too close to another Donchian-style breakout and adds a volatility filter without a sufficiently distinct mechanism."
+      },
+      {
+        "approach": "PURE_TIME_OF_DAY_SEASONALITY",
+        "reason": "Weak direct local evidence and a large implicit multiple-testing surface across sessions and weekdays."
+      },
+      {
+        "approach": "CROSS_ASSET_LEAD_LAG_OR_PAIRS",
+        "reason": "Would couple BTC and ETH signals and require a new multi-asset execution interface beyond locked per-symbol replication."
+      },
+      {
+        "approach": "ML_ENSEMBLE_OR_FIXED_LOGISTIC_VARIANT",
+        "reason": "Repeats the complexity class of B5-C05 and adds degrees of freedom after nine observed TRAIN outcomes."
+      },
+      {
+        "approach": "ADDITIONAL_FLOW_CONTINUATION_EXHAUSTION_ABSORPTION_OR_OPENING_RANGE",
+        "reason": "Explicitly excluded and materially too close to B5-C06 or B5.1-C01/C02/C03."
+      },
+      {
+        "approach": "VOLATILITY_MANAGED_POSITION_SIZING",
+        "reason": "The current backtester exposes only normalized {-1,0,1} targets; variable sizing would require infrastructure and a separate risk contract."
+      }
+    ],
+    "candidates": [
+      {
+        "candidate_id": "B7-C01",
+        "name": "SLOW_TREND_PULLBACK_RESUMPTION_15M",
+        "family": "TREND_PULLBACK_RESUMPTION",
+        "economic_hypothesis": "A slow directional move resumes after a short countertrend inventory rebalance.",
+        "mechanism": "Slow return plus completed pullback plus one-bar resumption confirmation.",
+        "required_inputs": [
+          "mark_high",
+          "mark_low",
+          "mark_close",
+          "bar_open_ms",
+          "decision_time_ms",
+          "funding_events",
+          "split_label"
+        ],
+        "information_timing": "All features are known at close t; rolling values exclude the future; fill occurs at open t+1.",
+        "signal_definition": "LONG: ret32>=2%, prior ret4<=-0.5%, close_t>prior mark high; SHORT symmetric.",
+        "entry_rule": "Enter only while flat, after cooldown, at most once per UTC day, with one-bar execution lag.",
+        "exit_rule": "Exit when ret32 loses entry direction or after eight executed bars.",
+        "maximum_holding": "8x15m",
+        "forced_flat": "23:45 UTC bar-open under b34.backtester",
+        "exposure_set": [
+          "LONG",
+          "SHORT",
+          "FLAT"
+        ],
+        "expected_activity_class": "MODERATE_20_TO_80_EXPECTED_NOT_MEASURED",
+        "turnover_control": "One entry/day, 32-bar post-exit cooldown, no flip/pyramid/add-on.",
+        "cost_model_reference": "docs/specs/INTRADAY_B5_C06_CONTRACT.md#b5-c06-req-006--costos-y-escenarios",
+        "decisive_symbol": "BTCUSDT",
+        "replication_symbol": "ETHUSDT",
+        "frozen_parameters": {
+          "ret32": "0.020",
+          "prior_ret4": "0.005",
+          "cooldown_bars": 32,
+          "max_hold_bars": 8
+        },
+        "dissimilarity_from_previous_candidates": "Stateful trend-pullback-resumption, not a simple channel/session breakout or flow/anchor/model variant.",
+        "overfitting_controls": "Single fixed rule, no search, no retuning, one economic sequence.",
+        "implementation_files_planned": [
+          "b5/b7_c01_trend_pullback.py",
+          "tests/test_b7_c01_trend_pullback.py"
+        ],
+        "config_path": "configs/track_b/b7_c01_v1.0.json",
+        "execution_state": "NOT_EXECUTED"
+      },
+      {
+        "candidate_id": "B7-C02",
+        "name": "LIQUIDITY_SHOCK_REJECTION_REVERSAL_15M",
+        "family": "PRICE_SHOCK_REJECTION",
+        "economic_hypothesis": "A large recent-extreme sweep that is rejected inside the same completed candle partially reverses.",
+        "mechanism": "2.5x range shock plus four-bar sweep plus dominant rejection wick, close location and median-volume confirmation.",
+        "required_inputs": [
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume",
+          "bar_open_ms",
+          "decision_time_ms",
+          "funding_events",
+          "split_label"
+        ],
+        "information_timing": "Baselines and extremes exclude t; candle t is complete at decision; fill occurs at open t+1.",
+        "signal_definition": "LONG after downside sweep with >=60% lower wick and close location>=75%; SHORT symmetric; current range>=2.5x prior-32 median and volume>=prior-32 median.",
+        "entry_rule": "Enter only while flat, after cooldown, at most once per UTC day, with one-bar execution lag.",
+        "exit_rule": "Time exit after two executed bars; opposite shocks while open are ignored.",
+        "maximum_holding": "2x15m",
+        "forced_flat": "23:45 UTC bar-open under b34.backtester",
+        "exposure_set": [
+          "LONG",
+          "SHORT",
+          "FLAT"
+        ],
+        "expected_activity_class": "MODERATE_20_TO_80_EXPECTED_NOT_MEASURED",
+        "turnover_control": "One entry/day, 16-bar post-exit cooldown, no flip/pyramid/add-on.",
+        "cost_model_reference": "docs/specs/INTRADAY_B5_C06_CONTRACT.md#b5-c06-req-006--costos-y-escenarios",
+        "decisive_symbol": "BTCUSDT",
+        "replication_symbol": "ETHUSDT",
+        "frozen_parameters": {
+          "baseline_bars": 32,
+          "range_multiple": "2.5",
+          "sweep_bars": 4,
+          "wick_ratio": "0.60",
+          "cooldown_bars": 16,
+          "max_hold_bars": 2
+        },
+        "dissimilarity_from_previous_candidates": "Price-shock failed-auction reversal with no flow, VWAP, basis z-score, session range or fitted model.",
+        "overfitting_controls": "Single coherent event definition, no search, no retuning.",
+        "implementation_files_planned": [
+          "b5/b7_c02_shock_rejection.py",
+          "tests/test_b7_c02_shock_rejection.py"
+        ],
+        "config_path": "configs/track_b/b7_c02_v1.0.json",
+        "execution_state": "NOT_EXECUTED"
+      },
+      {
+        "candidate_id": "B7-C03",
+        "name": "POST_FUNDING_CROWDING_UNWIND_15M",
+        "family": "POST_FUNDING_CROWDING_UNWIND",
+        "economic_hypothesis": "Crowded same-sign funding and premium can unwind after an unusually large observed settlement.",
+        "mechanism": "Contrarian entry after a single settled funding event exceeds the rolling 90th-percentile absolute tail and basis has the same sign.",
+        "required_inputs": [
+          "basis_close",
+          "funding_rate_applied",
+          "funding_event_count",
+          "funding_events",
+          "bar_open_ms",
+          "decision_time_ms",
+          "split_label"
+        ],
+        "information_timing": "Only the already settled event inside t is used after it is observable; the prior 32-event tail excludes current; fill occurs at open t+1.",
+        "signal_definition": "SHORT positive tail funding with positive basis; LONG negative tail funding with negative basis; strict tail exceedance.",
+        "entry_rule": "Enter only after settlement, while flat, after cooldown, at most once per UTC day; the signal event is never captured as P&L funding.",
+        "exit_rule": "Exit on basis zero/sign change or after four executed bars.",
+        "maximum_holding": "4x15m",
+        "forced_flat": "23:45 UTC bar-open under b34.backtester",
+        "exposure_set": [
+          "LONG",
+          "SHORT",
+          "FLAT"
+        ],
+        "expected_activity_class": "MODERATE_20_TO_80_EXPECTED_NOT_MEASURED",
+        "turnover_control": "One entry/day, 32-bar post-exit cooldown, no flip/pyramid/add-on.",
+        "cost_model_reference": "docs/specs/INTRADAY_B5_C06_CONTRACT.md#b5-c06-req-006--costos-y-escenarios",
+        "decisive_symbol": "BTCUSDT",
+        "replication_symbol": "ETHUSDT",
+        "frozen_parameters": {
+          "prior_events": 32,
+          "tail_quantile": "0.90",
+          "quantile_method": "NEAREST_RANK_CEIL",
+          "cooldown_bars": 32,
+          "max_hold_bars": 4
+        },
+        "dissimilarity_from_previous_candidates": "Funding-event clock and raw basis sign confirmation, not generic basis z-score reversion or any flow family.",
+        "overfitting_controls": "Single rolling-tail rule, no future estimate, no search, no retuning.",
+        "implementation_files_planned": [
+          "b5/b7_c03_post_funding_unwind.py",
+          "tests/test_b7_c03_post_funding_unwind.py"
+        ],
+        "config_path": "configs/track_b/b7_c03_v1.0.json",
+        "execution_state": "NOT_EXECUTED"
+      }
+    ],
+    "thresholds": {
+      "source_contract": "docs/specs/INTRADAY_B5_C06_CONTRACT.md#b5-c06-req-007--pantalla-train",
+      "gross_return_strictly_greater_than": "0",
+      "base_net_return_strictly_greater_than": "0",
+      "adverse_net_return_strictly_greater_than": "0",
+      "minimum_entries": 20,
+      "maximum_entries": 80,
+      "minimum_active_utc_days": 20,
+      "maximum_turnover": "160",
+      "base_max_drawdown_strictly_less_than": "0.06",
+      "required_overnight_positions": 0,
+      "required_rule_violations": 0,
+      "precedence": [
+        "TECHNICALLY_INVALID",
+        "TRAIN_INSUFFICIENT_ACTIVITY",
+        "TRAIN_SCREEN_PASS",
+        "TRAIN_SCREEN_FAIL"
+      ],
+      "relaxed_from_source": false,
+      "gross_positive_added_as_stricter_requirement": true
+    },
+    "candidate_order": [
+      "B7-C01",
+      "B7-C02",
+      "B7-C03"
+    ],
+    "next_increment_only": "IMPLEMENT_AND_EXECUTE_EXACTLY_ONCE_B7-C01_ON_TRAIN",
+    "c02_before_c01_consumed_allowed": false,
+    "c03_before_c02_consumed_allowed": false,
+    "candidate_c04_allowed": false
+  }
+}

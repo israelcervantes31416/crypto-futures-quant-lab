@@ -128,6 +128,8 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_b6_replay_e2e.py",
     # Auditoría independiente final y release candidate v0.1.0 paper local.
     "tests/test_b6_final_independent_audit.py",
+    # Freeze documental B7 alpha research; no runner ni señal económica.
+    "tests/test_b7_alpha_research_freeze.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
@@ -2629,6 +2631,143 @@ def check_b6_final_release(results: Results, tracked: set[str]) -> None:
         "B6 release notes capital boundary missing")
 
 
+def check_b7_alpha_research_freeze(results: Results, tracked: set[str]) -> None:
+    campaign_rel = "configs/track_b/b7_alpha_research_campaign_v1.0.json"
+    candidate_rels = (
+        "configs/track_b/b7_c01_v1.0.json",
+        "configs/track_b/b7_c02_v1.0.json",
+        "configs/track_b/b7_c03_v1.0.json",
+    )
+    postmortem_rel = (
+        "docs/gates/b7/evidence/"
+        "B7_POSTMORTEM_AND_CAMPAIGN_FREEZE_2026-07-22.json"
+    )
+    decision_rel = "docs/gates/b7/decisions/B7_ALPHA_RESEARCH_FREEZE_2026-07-22.md"
+    campaign_schema_rel = "schemas/track_b_b7_alpha_research_campaign.schema.json"
+    candidate_schema_rel = "schemas/track_b_b7_candidate.schema.json"
+    postmortem_schema_rel = "schemas/track_b_b7_postmortem_freeze.schema.json"
+    test_rel = "tests/test_b7_alpha_research_freeze.py"
+    rels = (
+        campaign_rel, *candidate_rels, postmortem_rel, decision_rel,
+        campaign_schema_rel, candidate_schema_rel, postmortem_schema_rel, test_rel,
+    )
+    for rel in rels:
+        results.check(rel in tracked and (ROOT / rel).is_file(),
+                      f"B7 freeze artifact missing or untracked: {rel}")
+    if not all((ROOT / rel).is_file() for rel in rels):
+        return
+    try:
+        campaign = json.loads(read_text(ROOT / campaign_rel))
+        candidates = [json.loads(read_text(ROOT / rel)) for rel in candidate_rels]
+        postmortem = json.loads(read_text(ROOT / postmortem_rel))
+        campaign_schema = json.loads(read_text(ROOT / campaign_schema_rel))
+        candidate_schema = json.loads(read_text(ROOT / candidate_schema_rel))
+        postmortem_schema = json.loads(read_text(ROOT / postmortem_schema_rel))
+        prior_screen = json.loads(read_text(
+            ROOT / "configs/track_b/b5_c06_v1.0.json"))["train_screen"]
+    except (OSError, KeyError, json.JSONDecodeError, UnicodeError) as exc:
+        results.failures.append(f"B7 freeze JSON invalid: {exc}")
+        return
+    results.check(campaign_schema.get("const") == campaign,
+                  "B7 campaign must equal its exact fail-closed schema")
+    results.check(postmortem_schema.get("const") == postmortem,
+                  "B7 postmortem must equal its exact fail-closed schema")
+    results.check(candidate_schema.get("enum") == candidates,
+                  "B7 candidate schema must enumerate exactly C01/C02/C03 configs")
+    expected_ids = ["B7-C01", "B7-C02", "B7-C03"]
+    results.check(
+        campaign.get("campaign_id") == "B7-ALPHA-RESEARCH-2026-01"
+        and campaign.get("version_target") == "v0.2.0-alpha-research"
+        and campaign.get("state") == "FROZEN_NOT_EXECUTED"
+        and campaign.get("candidate_order") == expected_ids
+        and campaign.get("budget_total") == 3
+        and campaign.get("budget_consumed") == 0,
+        "B7 campaign identity budget order or state mismatch")
+    results.check([item.get("candidate_id") for item in candidates] == expected_ids
+                  and all(item.get("execution_state") == "NOT_EXECUTED"
+                          for item in candidates),
+                  "B7 candidate identity or execution state mismatch")
+    pinned = {item.get("candidate_id"): item for item in campaign.get("candidates", [])}
+    for rel, candidate in zip(candidate_rels, candidates):
+        digest = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+        item = pinned.get(candidate.get("candidate_id"), {})
+        results.check(item.get("config_path") == rel
+                      and item.get("config_sha256") == digest
+                      and item.get("execution_state") == "NOT_EXECUTED",
+                      f"B7 candidate hash/path/state mismatch: {rel}")
+    results.check(
+        postmortem.get("schema") == "track-b-b7-postmortem-freeze-v1"
+        and postmortem.get("state") == "FROZEN_NOT_EXECUTED"
+        and postmortem.get("previous_candidates") == 9
+        and postmortem.get("previous_train_pass") == 0
+        and postmortem.get("budget_total") == 3
+        and postmortem.get("budget_consumed") == 0
+        and len(postmortem.get("previous_candidate_diagnostics", [])) == 9
+        and len(postmortem.get("candidates", [])) == 3,
+        "B7 postmortem identity counts or budget mismatch")
+    false_postmortem = (
+        "execution_performed", "economic_recomputation_performed",
+        "validation_consumed", "test_consumed", "oos_consumed",
+        "testnet_used", "live_used", "real_orders_sent", "real_money_used",
+    )
+    results.check(all(postmortem.get(key) is False for key in false_postmortem),
+                  "B7 postmortem safety boundary mismatch")
+    locks = campaign.get("scope_locks", {})
+    results.check(all(locks.get(key) is False for key in false_postmortem)
+                  and locks.get("backtest_runner_created") is False
+                  and locks.get("train_result_created") is False,
+                  "B7 campaign execution/OOS safety lock mismatch")
+    screen = campaign.get("train_screen", {})
+    inherited = (
+        "precedence", "minimum_entries", "maximum_entries",
+        "minimum_active_utc_days", "maximum_turnover",
+        "base_net_return_strictly_greater_than",
+        "adverse_net_return_strictly_greater_than",
+        "base_max_drawdown_strictly_less_than",
+        "required_overnight_positions", "required_rule_violations",
+    )
+    results.check(all(screen.get(key) == prior_screen.get(key) for key in inherited)
+                  and screen.get("gross_return_strictly_greater_than") == "0",
+                  "B7 TRAIN screen was relaxed or gross-positive guard is missing")
+    symbols = campaign.get("symbol_policy", {})
+    results.check(symbols.get("decisive_symbol") == "BTCUSDT"
+                  and symbols.get("replication_symbol") == "ETHUSDT"
+                  and symbols.get("replication_decides") is False,
+                  "B7 BTC/ETH decision policy mismatch")
+    next_increment = campaign.get("next_increment", {})
+    results.check(next_increment.get("only_candidate") == "B7-C01"
+                  and next_increment.get("scope")
+                  == "IMPLEMENT_AND_EXECUTE_EXACTLY_ONCE_ON_TRAIN"
+                  and next_increment.get("c02_before_c01_consumed_allowed") is False
+                  and campaign.get("execution_policy", {}).get("candidate_c04_allowed") is False,
+                  "B7 next increment must be C01 only with no C04")
+    actual_candidate_files = sorted(
+        path.relative_to(ROOT).as_posix()
+        for path in (ROOT / "configs/track_b").glob("b7_c*.json")
+    )
+    results.check(actual_candidate_files == list(candidate_rels),
+                  f"B7 must contain exactly three candidate configs: {actual_candidate_files}")
+    results.check(not list((ROOT / "b5").glob("b7_*.py")),
+                  "B7 freeze must not contain signal or runner modules")
+    state = read_text(ROOT / "docs/core/CURRENT_STATE.md")
+    roadmap = read_text(ROOT / "docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md")
+    decision = read_text(ROOT / decision_rel)
+    for rel, text in (("CURRENT_STATE", state), ("roadmap", roadmap),
+                      ("B7 decision", decision)):
+        results.check("B7-ALPHA-RESEARCH-2026-01" in text
+                      and "FROZEN_NOT_EXECUTED" in text
+                      and "0/3" in text
+                      and "B7-C01" in text
+                      and "VALIDATION/TEST/OOS" in text,
+                      f"B7 canonical marker missing from {rel}")
+    release_digest = hashlib.sha256((
+        ROOT / "docs/releases/V0_1_0_PAPER_LOCAL_RELEASE_NOTES.md"
+    ).read_bytes()).hexdigest()
+    results.check(release_digest
+                  == "45fceb29e0126f7ddf8bb92bf4c8eec642e2eb6707bc759c34f82528f7f6fcae",
+                  "v0.1.0-paper-local release notes changed during B7 freeze")
+
+
 def check_security_and_tracked_files(results: Results, tracked: set[str]) -> None:
     private = sorted(
         rel for rel in tracked
@@ -2874,6 +3013,7 @@ def main() -> int:
     check_g5_v2_candidate(results, tracked)
     check_g5_v2_1(results, tracked)
     check_b6_final_release(results, tracked)
+    check_b7_alpha_research_freeze(results, tracked)
     check_security_and_tracked_files(results, tracked)
     if args.mode == "local-full":
         check_local_full(results, downloads)

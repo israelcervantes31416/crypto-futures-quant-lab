@@ -2,12 +2,12 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** estado global operativo actual (Track B principal; Track A pausado) y snapshot histórico de gates de Track A
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1, cierre científico B5/B5.1, B6 paper local y auditoría/release final B6 2026-07-22 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1, cierre científico B5/B5.1, B6 paper local, auditoría/release final B6 y apertura/freeze B7 alpha research 2026-07-22 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
 **Última revisión:** 2026-07-22
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B5/B5.1 `CLOSED_NO_PASS`; 9 candidatos consumidos; B6 PAPER LOCAL v1 `FINAL_AUDIT_PASS`; release candidate paper local; testnet bloqueado, 2026-07-22)
+## Estado actual y siguiente frontera (B5/B5.1 `CLOSED_NO_PASS`; B6 PAPER LOCAL v1 `FINAL_AUDIT_PASS`; `v0.1.0-paper-local` RELEASED; B7 `FROZEN_NOT_EXECUTED` 0/3; testnet bloqueado, 2026-07-22)
 
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
 - **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
@@ -235,6 +235,24 @@
   [`../audits/B6_FINAL_INDEPENDENT_AUDIT_2026-07-22.md`](../audits/B6_FINAL_INDEPENDENT_AUDIT_2026-07-22.md);
   release:
   [`../releases/V0_1_0_PAPER_LOCAL_RELEASE_NOTES.md`](../releases/V0_1_0_PAPER_LOCAL_RELEASE_NOTES.md).
+- **Release `v0.1.0-paper-local`: `RELEASED` e inmutable.** Tag y release
+  publicados apuntan al merge de `main`
+  `56459806cd2b23b4b84845134c31bc27fbbb24b2`; no se modifica el contenido de
+  la release ni se amplía su alcance paper local.
+- **B7 alpha research ABIERTO Y CONGELADO: `FROZEN_NOT_EXECUTED`.** La campaña
+  `B7-ALPHA-RESEARCH-2026-01`, objetivo `v0.2.0-alpha-research`, congela
+  exactamente `B7-C01`, `B7-C02` y `B7-C03` en ese orden, con presupuesto
+  **0/3 consumido**. No se ejecutó candidato ni backtest, no se produjo resultado
+  TRAIN y no se declara `v0.2.0` completa ni estrategia rentable. Evidencia y
+  freeze:
+  [`../gates/b7/evidence/B7_POSTMORTEM_AND_CAMPAIGN_FREEZE_2026-07-22.json`](../gates/b7/evidence/B7_POSTMORTEM_AND_CAMPAIGN_FREEZE_2026-07-22.json);
+  decisión:
+  [`../gates/b7/decisions/B7_ALPHA_RESEARCH_FREEZE_2026-07-22.md`](../gates/b7/decisions/B7_ALPHA_RESEARCH_FREEZE_2026-07-22.md).
+  BTCUSDT decide y ETHUSDT es réplica locked no decisora. VALIDATION/TEST/OOS
+  siguen intactos; testnet, shadow conectado, live, órdenes reales y dinero real
+  permanecen bloqueados. El único incremento siguiente permitido es implementar
+  y ejecutar exactamente una vez `B7-C01` sobre TRAIN; C02 no se abre antes de
+  consumir C01 sin PASS y no existe C04.
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 
@@ -477,14 +495,21 @@ se retunea ni reejecuta y ninguno abre VALIDATION. B2.3b/B2.4 continúan
 diferidos; B2 global no se declara cerrado. VALIDATION/TEST no se consumieron y
 siguen sellados.
 B5 y B5.1 están `CLOSED_NO_PASS`: 9 candidatos consumidos, 7 FAIL, 2 con
-actividad insuficiente y 0 PASS. No se crea otro candidato ni campaña y no se
-abre VALIDATION; VALIDATION/TEST/OOS siguen sellados. El incremento
+actividad insuficiente y 0 PASS. Ese cierre no abrió por sí solo otro candidato,
+campaña ni VALIDATION; el acto USER posterior de B7 autorizó únicamente el nuevo
+freeze 0/3 descrito abajo. VALIDATION/TEST/OOS siguen sellados. El incremento
 `B6_PAPER_LOCAL_ONLY` quedó **implementado y COMPLETE** como infraestructura
 paper local (replay determinista, órdenes/fills simulados, estrategia FLAT y
 señal sintética de prueba), sin afirmación de rentabilidad y sin consumir
 VALIDATION/TEST/OOS. `B6_PAPER_LOCAL_COMPLETE` no implica `B6_TESTNET`: testnet,
 shadow conectado, live, órdenes reales y dinero real siguen bloqueados y exigen
 un acto USER nuevo y separado.
+B7 queda `FROZEN_NOT_EXECUTED` con la campaña
+`B7-ALPHA-RESEARCH-2026-01` y presupuesto 0/3. Sus tres configs están
+congelados sin implementación ni ejecución. La única continuación autorizada
+es implementar y ejecutar exact-once `B7-C01` sobre TRAIN; un resultado PASS
+detendría la campaña y aun así no abriría VALIDATION sin otro acto USER. C02 y
+C03 conservan su orden condicionado; no existe C04 ni ampliación de presupuesto.
 No hay gate Track A autorizado: G5 cerró INCONCLUSIVE sin rerun y G6 no tiene
 resultado válido ni autorización. Testnet, shadow, live, trading y dinero real
 permanecen bloqueados. Presupuestos G6 `validation` 1/1 y `test_opening` 1/1
