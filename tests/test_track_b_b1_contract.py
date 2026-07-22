@@ -256,8 +256,13 @@ class B1CanonicalState(unittest.TestCase):
         track_a = read(TRACK_A_ROADMAP)
         b7_campaign = json.loads(read(
             ROOT / "configs/track_b/b7_alpha_research_campaign_v1.0.json"))
-        b7_result = json.loads(read(
-            ROOT / "docs/gates/b7/evidence/B7_C01_TRAIN_RESULT_2026-07-22.json"))
+        b7_results = [
+            json.loads(read(
+                ROOT / f"docs/gates/b7/evidence/{candidate}_TRAIN_RESULT_2026-07-22.json"))
+            for candidate in ("B7_C01", "B7_C02", "B7_C03")
+        ]
+        b7_closeout = json.loads(read(
+            ROOT / "docs/gates/b7/evidence/B7_CAMPAIGN_CLOSEOUT_2026-07-22.json"))
         self.assertRegex(state, r"(?i)Track A[^\n]*PAUSADO")
         self.assertRegex(state, r"(?i)B1[^\n]*(FORMALIZADO|COMPLETADO)")
         self.assertRegex(state, r"(?i)B2[^\n]*(AUTORIZADO[^\n]*ACTUAL|ACTUAL[^\n]*AUTORIZADO)")
@@ -267,31 +272,56 @@ class B1CanonicalState(unittest.TestCase):
         self.assertRegex(roadmap, r"B0\.1[^\n]*COMPLETADO")
         self.assertRegex(roadmap, r"B1[^\n]*COMPLETADO")
         self.assertRegex(roadmap, r"B2[^\n]*(ACTUAL[^\n]*AUTORIZADO|AUTORIZADO[^\n]*ACTUAL)")
-        # B6 avanzó a paper local COMPLETE y B7 consumió C01 exact-once.
+        # B6 avanzó a paper local COMPLETE y B7 cerró 3/3 sin PASS.
         for gate in (3, 4, 5, 8, 9, 10):
             self.assertRegex(roadmap, rf"B{gate}[^\n]*PENDIENTE")
         self.assertRegex(roadmap, r"B6[^\n]*COMPLETE")
-        self.assertEqual(b7_campaign["state"], "C01_CONSUMED_C02_ONLY")
+        self.assertEqual(b7_campaign["state"], "CLOSED_NO_PASS")
         self.assertEqual((b7_campaign["budget_consumed"],
-                          b7_campaign["budget_total"]), (1, 3))
+                          b7_campaign["budget_total"]), (3, 3))
         self.assertEqual(
             [item["execution_state"] for item in b7_campaign["candidates"]],
-            ["CONSUMED_TRAIN_SCREEN_FAIL", "NOT_EXECUTED", "NOT_EXECUTED"])
+            ["CONSUMED_TRAIN_SCREEN_FAIL"] * 3)
         self.assertEqual(
             b7_campaign["next_increment"]["next_authorized_scope"],
-            "B7_C02_ONLY")
+            "NONE_B7_CLOSED")
         for key in ("validation_consumed", "test_consumed", "oos_consumed"):
             self.assertFalse(b7_campaign["scope_locks"][key])
-        self.assertEqual(b7_result["final_state"], "TRAIN_SCREEN_FAIL")
-        self.assertEqual(b7_result["budget_consumed"], 1)
-        self.assertEqual(b7_result["next_authorized_scope"], "B7_C02_ONLY")
-        for key in ("validation_consumed", "test_consumed", "oos_consumed"):
-            self.assertFalse(b7_result[key])
+        self.assertEqual(b7_closeout["state"], "CLOSED_NO_PASS")
+        self.assertEqual((b7_closeout["budget_consumed"],
+                          b7_closeout["budget_total"]), (3, 3))
+        self.assertEqual((b7_closeout["train_screen_pass"],
+                          b7_closeout["train_screen_fail"]), (0, 3))
+        self.assertEqual(
+            [item["candidate_id"] for item in b7_closeout["candidates"]],
+            ["B7-C01", "B7-C02", "B7-C03"])
+        self.assertEqual(
+            [item["final_state"] for item in b7_closeout["candidates"]],
+            ["TRAIN_SCREEN_FAIL"] * 3)
+        self.assertEqual(
+            [item["exact_once_state"] for item in b7_closeout["candidates"]],
+            ["CONSUMED"] * 3)
+        self.assertEqual(
+            b7_closeout["next_authorized_scope"], "NONE_B7_CLOSED")
+        for result, budget, next_scope in zip(
+                b7_results, (1, 2, 3),
+                ("B7_C02_ONLY", "B7_C03_ONLY", "NONE_B7_CLOSED")):
+            self.assertEqual(result["final_state"], "TRAIN_SCREEN_FAIL")
+            self.assertEqual(result["budget_consumed"], budget)
+            self.assertEqual(result["next_authorized_scope"], next_scope)
+            for key in ("validation_consumed", "test_consumed", "oos_consumed"):
+                self.assertFalse(result[key])
+        for key in (
+                "validation_consumed", "test_consumed", "oos_consumed",
+                "testnet_used", "live_used", "real_orders_sent",
+                "real_money_used"):
+            self.assertFalse(b7_closeout[key])
         for canonical_text in (state, roadmap):
             self.assertIn("B7-ALPHA-RESEARCH-2026-01", canonical_text)
+            self.assertIn("CLOSED_NO_PASS", canonical_text)
             self.assertIn("TRAIN_SCREEN_FAIL", canonical_text)
-            self.assertIn("1/3", canonical_text)
-            self.assertIn("B7_C02_ONLY", canonical_text)
+            self.assertIn("3/3", canonical_text)
+            self.assertIn("NONE_B7_CLOSED", canonical_text)
             self.assertIn("VALIDATION/TEST/OOS", canonical_text)
         b7_section = re.search(r"(?ms)^## B7\b.*?(?=^## B8\b)", roadmap)
         self.assertIsNotNone(b7_section)

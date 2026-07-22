@@ -128,11 +128,15 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_b6_replay_e2e.py",
     # Auditoría independiente final y release candidate v0.1.0 paper local.
     "tests/test_b6_final_independent_audit.py",
-    # Freeze B7 y único incremento autorizado B7-C01: runner TRAIN exact-once,
-    # sin VALIDATION/TEST/OOS, red, testnet, live ni órdenes reales.
+    # Campaña B7 (actos USER 2026-07-22): tres runners TRAIN exact-once congelados
+    # C01/C02/C03, sin VALIDATION/TEST/OOS, red, testnet, live ni órdenes reales.
     "b5/b7_c01_trend_pullback.py",
+    "b5/b7_c02_shock_rejection.py",
+    "b5/b7_c03_post_funding_unwind.py",
     "tests/test_b7_alpha_research_freeze.py",
     "tests/test_b7_c01_trend_pullback.py",
+    "tests/test_b7_c02_shock_rejection.py",
+    "tests/test_b7_c03_post_funding_unwind.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
@@ -2650,20 +2654,67 @@ def check_b7_alpha_research_freeze(results: Results, tracked: set[str]) -> None:
     candidate_schema_rel = "schemas/track_b_b7_candidate.schema.json"
     postmortem_schema_rel = "schemas/track_b_b7_postmortem_freeze.schema.json"
     test_rel = "tests/test_b7_alpha_research_freeze.py"
-    runner_rel = "b5/b7_c01_trend_pullback.py"
-    implementation_test_rel = "tests/test_b7_c01_trend_pullback.py"
-    result_schema_rel = "schemas/track_b_b7_c01_result.schema.json"
-    result_rel = "docs/gates/b7/evidence/B7_C01_TRAIN_RESULT_2026-07-22.json"
-    result_md_rel = "docs/gates/b7/evidence/B7_C01_TRAIN_RESULT_2026-07-22.md"
-    freeze_rel = "docs/gates/b7/evidence/B7_C01_EXECUTION_FREEZE_2026-07-22.json"
-    ledger_rel = "docs/gates/b7/evidence/B7_C01_EXACT_ONCE_LEDGER_2026-07-22.json"
-    manifest_rel = "docs/gates/b7/evidence/B7_C01_CANDIDATE_MANIFEST_2026-07-22.json"
-    rels = (
+    closeout_rel = "docs/gates/b7/evidence/B7_CAMPAIGN_CLOSEOUT_2026-07-22.json"
+    closeout_schema_rel = "schemas/track_b_b7_campaign_closeout.schema.json"
+    closeout_decision_rel = "docs/gates/b7/decisions/B7_CAMPAIGN_CLOSEOUT_2026-07-22.md"
+    # Every B7 candidate was consumed exactly once with TRAIN_SCREEN_FAIL; the
+    # campaign is closed with no pass.  Each candidate keeps a full exact-once
+    # evidence chain (runner, test, result schema, result, freeze, ledger,
+    # manifest) that is verified below in candidate order.
+    candidate_specs = [
+        {
+            "id": "B7-C01",
+            "runner": "b5/b7_c01_trend_pullback.py",
+            "test": "tests/test_b7_c01_trend_pullback.py",
+            "result_schema": "schemas/track_b_b7_c01_result.schema.json",
+            "result": "docs/gates/b7/evidence/B7_C01_TRAIN_RESULT_2026-07-22.json",
+            "result_md": "docs/gates/b7/evidence/B7_C01_TRAIN_RESULT_2026-07-22.md",
+            "freeze": "docs/gates/b7/evidence/B7_C01_EXECUTION_FREEZE_2026-07-22.json",
+            "ledger": "docs/gates/b7/evidence/B7_C01_EXACT_ONCE_LEDGER_2026-07-22.json",
+            "manifest": "docs/gates/b7/evidence/B7_C01_CANDIDATE_MANIFEST_2026-07-22.json",
+            "execution_commit": "989610b8ba69025103922702b8e060f09ab3d095",
+            "budget_consumed": 1,
+            "next_scope": "B7_C02_ONLY",
+        },
+        {
+            "id": "B7-C02",
+            "runner": "b5/b7_c02_shock_rejection.py",
+            "test": "tests/test_b7_c02_shock_rejection.py",
+            "result_schema": "schemas/track_b_b7_c02_result.schema.json",
+            "result": "docs/gates/b7/evidence/B7_C02_TRAIN_RESULT_2026-07-22.json",
+            "result_md": "docs/gates/b7/evidence/B7_C02_TRAIN_RESULT_2026-07-22.md",
+            "freeze": "docs/gates/b7/evidence/B7_C02_EXECUTION_FREEZE_2026-07-22.json",
+            "ledger": "docs/gates/b7/evidence/B7_C02_EXACT_ONCE_LEDGER_2026-07-22.json",
+            "manifest": "docs/gates/b7/evidence/B7_C02_CANDIDATE_MANIFEST_2026-07-22.json",
+            "execution_commit": "5d14b212ecae02d109a561baab9258b374b1cab7",
+            "budget_consumed": 2,
+            "next_scope": "B7_C03_ONLY",
+        },
+        {
+            "id": "B7-C03",
+            "runner": "b5/b7_c03_post_funding_unwind.py",
+            "test": "tests/test_b7_c03_post_funding_unwind.py",
+            "result_schema": "schemas/track_b_b7_c03_result.schema.json",
+            "result": "docs/gates/b7/evidence/B7_C03_TRAIN_RESULT_2026-07-22.json",
+            "result_md": "docs/gates/b7/evidence/B7_C03_TRAIN_RESULT_2026-07-22.md",
+            "freeze": "docs/gates/b7/evidence/B7_C03_EXECUTION_FREEZE_2026-07-22.json",
+            "ledger": "docs/gates/b7/evidence/B7_C03_EXACT_ONCE_LEDGER_2026-07-22.json",
+            "manifest": "docs/gates/b7/evidence/B7_C03_CANDIDATE_MANIFEST_2026-07-22.json",
+            "execution_commit": "5a6f3133c308fd61bc50739ee0d7666827345a62",
+            "budget_consumed": 3,
+            "next_scope": "NONE_B7_CLOSED",
+        },
+    ]
+    expected_runners = sorted([spec["runner"] for spec in candidate_specs])
+    rels = [
         campaign_rel, *candidate_rels, postmortem_rel, decision_rel,
         campaign_schema_rel, candidate_schema_rel, postmortem_schema_rel, test_rel,
-        runner_rel, implementation_test_rel, result_schema_rel,
-        result_rel, result_md_rel, freeze_rel, ledger_rel, manifest_rel,
-    )
+        closeout_rel, closeout_schema_rel, closeout_decision_rel,
+    ]
+    for spec in candidate_specs:
+        rels.extend([spec["runner"], spec["test"], spec["result_schema"],
+                     spec["result"], spec["result_md"], spec["freeze"],
+                     spec["ledger"], spec["manifest"]])
     for rel in rels:
         results.check(rel in tracked and (ROOT / rel).is_file(),
                       f"B7 freeze artifact missing or untracked: {rel}")
@@ -2676,10 +2727,7 @@ def check_b7_alpha_research_freeze(results: Results, tracked: set[str]) -> None:
         campaign_schema = json.loads(read_text(ROOT / campaign_schema_rel))
         candidate_schema = json.loads(read_text(ROOT / candidate_schema_rel))
         postmortem_schema = json.loads(read_text(ROOT / postmortem_schema_rel))
-        result = json.loads(read_text(ROOT / result_rel))
-        execution_freeze = json.loads(read_text(ROOT / freeze_rel))
-        exact_once_ledger = json.loads(read_text(ROOT / ledger_rel))
-        candidate_manifest = json.loads(read_text(ROOT / manifest_rel))
+        closeout = json.loads(read_text(ROOT / closeout_rel))
         prior_screen = json.loads(read_text(
             ROOT / "configs/track_b/b5_c06_v1.0.json"))["train_screen"]
     except (OSError, KeyError, json.JSONDecodeError, UnicodeError) as exc:
@@ -2695,28 +2743,22 @@ def check_b7_alpha_research_freeze(results: Results, tracked: set[str]) -> None:
     results.check(
         campaign.get("campaign_id") == "B7-ALPHA-RESEARCH-2026-01"
         and campaign.get("version_target") == "v0.2.0-alpha-research"
-        and campaign.get("state") == "C01_CONSUMED_C02_ONLY"
+        and campaign.get("state") == "CLOSED_NO_PASS"
         and campaign.get("candidate_order") == expected_ids
         and campaign.get("budget_total") == 3
-        and campaign.get("budget_consumed") == 1,
+        and campaign.get("budget_consumed") == 3,
         "B7 campaign identity budget order or state mismatch")
     results.check([item.get("candidate_id") for item in candidates] == expected_ids
                   and all(item.get("execution_state") == "NOT_EXECUTED"
                           for item in candidates),
                   "B7 candidate identity or execution state mismatch")
     pinned = {item.get("candidate_id"): item for item in campaign.get("candidates", [])}
-    expected_campaign_states = {
-        "B7-C01": "CONSUMED_TRAIN_SCREEN_FAIL",
-        "B7-C02": "NOT_EXECUTED",
-        "B7-C03": "NOT_EXECUTED",
-    }
     for rel, candidate in zip(candidate_rels, candidates):
         digest = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
         item = pinned.get(candidate.get("candidate_id"), {})
         results.check(item.get("config_path") == rel
                       and item.get("config_sha256") == digest
-                      and item.get("execution_state")
-                      == expected_campaign_states[candidate.get("candidate_id")],
+                      and item.get("execution_state") == "CONSUMED_TRAIN_SCREEN_FAIL",
                       f"B7 candidate hash/path/state mismatch: {rel}")
     results.check(
         postmortem.get("schema") == "track-b-b7-postmortem-freeze-v1"
@@ -2728,18 +2770,18 @@ def check_b7_alpha_research_freeze(results: Results, tracked: set[str]) -> None:
         and len(postmortem.get("previous_candidate_diagnostics", [])) == 9
         and len(postmortem.get("candidates", [])) == 3,
         "B7 postmortem identity counts or budget mismatch")
-    false_postmortem = (
+    false_flags = (
         "execution_performed", "economic_recomputation_performed",
         "validation_consumed", "test_consumed", "oos_consumed",
         "testnet_used", "live_used", "real_orders_sent", "real_money_used",
     )
-    results.check(all(postmortem.get(key) is False for key in false_postmortem),
+    results.check(all(postmortem.get(key) is False for key in false_flags),
                   "B7 postmortem safety boundary mismatch")
     locks = campaign.get("scope_locks", {})
     results.check(locks.get("execution_performed") is True
                   and locks.get("backtest_runner_created") is True
                   and locks.get("train_result_created") is True
-                  and all(locks.get(key) is False for key in false_postmortem
+                  and all(locks.get(key) is False for key in false_flags
                           if key != "execution_performed"),
                   "B7 campaign execution/OOS safety lock mismatch")
     screen = campaign.get("train_screen", {})
@@ -2760,13 +2802,11 @@ def check_b7_alpha_research_freeze(results: Results, tracked: set[str]) -> None:
                   and symbols.get("replication_decides") is False,
                   "B7 BTC/ETH decision policy mismatch")
     next_increment = campaign.get("next_increment", {})
-    results.check(next_increment.get("only_candidate") == "B7-C02"
-                  and next_increment.get("scope")
-                  == "IMPLEMENT_AND_EXECUTE_EXACTLY_ONCE_B7_C02_ON_TRAIN"
-                  and next_increment.get("next_authorized_scope") == "B7_C02_ONLY"
-                  and next_increment.get("c02_before_c01_consumed_allowed") is False
+    results.check(next_increment.get("only_candidate") == "NONE"
+                  and next_increment.get("scope") == "CAMPAIGN_CLOSED_NO_PASS"
+                  and next_increment.get("next_authorized_scope") == "NONE_B7_CLOSED"
                   and campaign.get("execution_policy", {}).get("candidate_c04_allowed") is False,
-                  "B7 next increment must be C01 only with no C04")
+                  "B7 next increment must be closed with no C04")
     actual_candidate_files = sorted(
         path.relative_to(ROOT).as_posix()
         for path in (ROOT / "configs/track_b").glob("b7_c*.json")
@@ -2775,44 +2815,77 @@ def check_b7_alpha_research_freeze(results: Results, tracked: set[str]) -> None:
                   f"B7 must contain exactly three candidate configs: {actual_candidate_files}")
     actual_runners = sorted(
         path.relative_to(ROOT).as_posix() for path in (ROOT / "b5").glob("b7_*.py"))
-    results.check(actual_runners == [runner_rel],
-                  f"B7 must implement only the authorized C01 runner: {actual_runners}")
+    results.check(actual_runners == expected_runners,
+                  f"B7 must implement exactly the three authorized runners: {actual_runners}")
+    for spec in candidate_specs:
+        try:
+            result = json.loads(read_text(ROOT / spec["result"]))
+            execution_freeze = json.loads(read_text(ROOT / spec["freeze"]))
+            exact_once_ledger = json.loads(read_text(ROOT / spec["ledger"]))
+            candidate_manifest = json.loads(read_text(ROOT / spec["manifest"]))
+        except (OSError, json.JSONDecodeError, UnicodeError) as exc:
+            results.failures.append(f"B7 {spec['id']} evidence invalid: {exc}")
+            continue
+        results.check(
+            result.get("candidate_id") == spec["id"]
+            and result.get("final_state") == "TRAIN_SCREEN_FAIL"
+            and result.get("budget_consumed") == spec["budget_consumed"]
+            and result.get("execution_commit_sha") == spec["execution_commit"]
+            and result.get("next_authorized_scope") == spec["next_scope"]
+            and result.get("validation_consumed") is False
+            and result.get("test_consumed") is False
+            and result.get("oos_consumed") is False
+            and result.get("rerun_allowed") is False,
+            f"B7 {spec['id']} result identity state or safety boundary mismatch")
+        results.check(
+            execution_freeze.get("state") == "ARMED_NOT_EXECUTED"
+            and exact_once_ledger.get("state") == "CONSUMED"
+            and exact_once_ledger.get("attempts_started") == 1
+            and exact_once_ledger.get("execution_freeze_sha256")
+            == hashlib.sha256((ROOT / spec["freeze"]).read_bytes()).hexdigest()
+            and exact_once_ledger.get("result_sha256")
+            == hashlib.sha256((ROOT / spec["result"]).read_bytes()).hexdigest()
+            and exact_once_ledger.get("candidate_manifest_sha256")
+            == hashlib.sha256((ROOT / spec["manifest"]).read_bytes()).hexdigest()
+            and candidate_manifest.get("state") == "COMPLETE"
+            and candidate_manifest.get("train_screen_state") == "TRAIN_SCREEN_FAIL",
+            f"B7 {spec['id']} exact-once freeze ledger or manifest hash chain mismatch")
     results.check(
-        result.get("final_state") == "TRAIN_SCREEN_FAIL"
-        and result.get("budget_consumed") == 1
-        and result.get("execution_commit_sha")
-        == "989610b8ba69025103922702b8e060f09ab3d095"
-        and result.get("next_authorized_scope") == "B7_C02_ONLY"
-        and result.get("validation_consumed") is False
-        and result.get("test_consumed") is False
-        and result.get("oos_consumed") is False
-        and result.get("rerun_allowed") is False,
-        "B7-C01 result identity state or safety boundary mismatch")
-    results.check(
-        execution_freeze.get("state") == "ARMED_NOT_EXECUTED"
-        and exact_once_ledger.get("state") == "CONSUMED"
-        and exact_once_ledger.get("attempts_started") == 1
-        and exact_once_ledger.get("execution_freeze_sha256")
-        == hashlib.sha256((ROOT / freeze_rel).read_bytes()).hexdigest()
-        and exact_once_ledger.get("result_sha256")
-        == hashlib.sha256((ROOT / result_rel).read_bytes()).hexdigest()
-        and exact_once_ledger.get("candidate_manifest_sha256")
-        == hashlib.sha256((ROOT / manifest_rel).read_bytes()).hexdigest()
-        and candidate_manifest.get("state") == "COMPLETE"
-        and candidate_manifest.get("train_screen_state") == "TRAIN_SCREEN_FAIL",
-        "B7-C01 exact-once freeze ledger or manifest hash chain mismatch")
+        closeout.get("schema") == "track-b-b7-campaign-closeout-v1"
+        and closeout.get("state") == "CLOSED_NO_PASS"
+        and closeout.get("budget_consumed") == 3
+        and closeout.get("train_screen_pass") == 0
+        and closeout.get("train_screen_fail") == 3
+        and closeout.get("train_insufficient_activity") == 0
+        and closeout.get("technically_invalid") == 0
+        and closeout.get("profitable_strategy_demonstrated") is False
+        and closeout.get("train_candidate_passed") is False
+        and closeout.get("real_money_authorized") is False
+        and closeout.get("candidate_c04_allowed") is False
+        and closeout.get("budget_extension_allowed") is False
+        and closeout.get("next_authorized_scope") == "NONE_B7_CLOSED"
+        and len(closeout.get("candidates", [])) == 3
+        and all(closeout.get(key) is False for key in (
+            "validation_consumed", "test_consumed", "oos_consumed",
+            "testnet_used", "live_used", "real_orders_sent", "real_money_used")),
+        "B7 closeout safety boundary or no-pass tally mismatch")
     state = read_text(ROOT / "docs/core/CURRENT_STATE.md")
     roadmap = read_text(ROOT / "docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md")
     decision = read_text(ROOT / decision_rel)
+    closeout_decision = read_text(ROOT / closeout_decision_rel)
     for rel, text in (("CURRENT_STATE", state), ("roadmap", roadmap)):
         results.check("B7-ALPHA-RESEARCH-2026-01" in text
+                      and "CLOSED_NO_PASS" in text
+                      and "3/3" in text
                       and "TRAIN_SCREEN_FAIL" in text
-                      and "1/3" in text
-                      and "B7-C01" in text
+                      and "B7-C03" in text
                       and "VALIDATION/TEST/OOS" in text,
-                      f"B7 result marker missing from {rel}")
+                      f"B7 closeout marker missing from {rel}")
     results.check("FROZEN_NOT_EXECUTED" in decision and "0/3" in decision,
                   "B7 original human freeze decision was rewritten")
+    results.check("CLOSED_NO_PASS" in closeout_decision
+                  and "NONE_B7_CLOSED" in closeout_decision,
+                  "B7 closeout decision missing terminal markers")
     release_digest = hashlib.sha256((
         ROOT / "docs/releases/V0_1_0_PAPER_LOCAL_RELEASE_NOTES.md"
     ).read_bytes()).hexdigest()
