@@ -7,7 +7,7 @@
     "schema_path": "schemas/track_b_b7_alpha_research_campaign.schema.json",
     "campaign_id": "B7-ALPHA-RESEARCH-2026-01",
     "version_target": "v0.2.0-alpha-research",
-    "state": "FROZEN_NOT_EXECUTED",
+    "state": "C01_CONSUMED_C02_ONLY",
     "release_baseline": {
       "tag": "v0.1.0-paper-local",
       "main_merge_commit": "56459806cd2b23b4b84845134c31bc27fbbb24b2",
@@ -16,7 +16,7 @@
       "profitable_strategy_demonstrated": false
     },
     "budget_total": 3,
-    "budget_consumed": 0,
+    "budget_consumed": 1,
     "candidate_order": [
       "B7-C01",
       "B7-C02",
@@ -27,7 +27,7 @@
         "candidate_id": "B7-C01",
         "config_path": "configs/track_b/b7_c01_v1.0.json",
         "config_sha256": "f9a98a49fddfbbdb63149771a02c5a88b3d821351cb2ce0020e60df6cea87bf6",
-        "execution_state": "NOT_EXECUTED"
+        "execution_state": "CONSUMED_TRAIN_SCREEN_FAIL"
       },
       {
         "candidate_id": "B7-C02",
@@ -110,7 +110,7 @@
       "replication_decides": false
     },
     "scope_locks": {
-      "execution_performed": false,
+      "execution_performed": true,
       "economic_recomputation_performed": false,
       "validation_consumed": false,
       "test_consumed": false,
@@ -121,12 +121,13 @@
       "real_money_used": false,
       "new_data_allowed": false,
       "internet_research_allowed": false,
-      "backtest_runner_created": false,
-      "train_result_created": false
+      "backtest_runner_created": true,
+      "train_result_created": true
     },
     "next_increment": {
-      "only_candidate": "B7-C01",
-      "scope": "IMPLEMENT_AND_EXECUTE_EXACTLY_ONCE_ON_TRAIN",
+      "only_candidate": "B7-C02",
+      "scope": "IMPLEMENT_AND_EXECUTE_EXACTLY_ONCE_B7_C02_ON_TRAIN",
+      "next_authorized_scope": "B7_C02_ONLY",
       "c02_before_c01_consumed_allowed": false,
       "c03_before_c02_consumed_allowed": false,
       "validation_allowed": false,

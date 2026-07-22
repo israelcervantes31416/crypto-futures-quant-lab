@@ -131,7 +131,7 @@
    "title": "Current state",
    "canonical_for": "current global operational state (Track B primary; Track A paused) and historical Track A gate snapshot",
    "status": "ACTIVE_CANONICAL",
-   "authority": "USER intraday acts through B7 alpha-research opening and freeze 2026-07-22 for current state; G2 G3 G4 status JSON and USER gate records for the historical Track A snapshot",
+   "authority": "USER intraday acts through B7 alpha-research opening freeze and C01 exact-once TRAIN result 2026-07-22 for current state; G2 G3 G4 status JSON and USER gate records for the historical Track A snapshot",
    "required_for_tasks": [
     "state",
     "gate"
@@ -2636,6 +2636,54 @@
    "validation_ids": ["B7-FRZ-001", "B7-FRZ-002", "B7-FRZ-008"]
   },
   {
+   "path": "docs/gates/b7/evidence/B7_C01_EXECUTION_FREEZE_2026-07-22.json",
+   "title": "Track B B7-C01 execution freeze",
+   "canonical_for": "pre-run exact pins for B7-C01 config campaign dataset execution commit TRAIN symbols thresholds costs and sealed scopes",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER B7-C01 exact-once TRAIN mandate and frozen B7 configs 2026-07-22",
+   "required_for_tasks": ["track-b", "b7", "candidate", "exact-once", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-22",
+   "gate": "B7",
+   "validation_ids": ["B7-C01-EXACT-001"]
+  },
+  {
+   "path": "docs/gates/b7/evidence/B7_C01_EXACT_ONCE_LEDGER_2026-07-22.json",
+   "title": "Track B B7-C01 exact-once ledger",
+   "canonical_for": "final CONSUMED control with one started attempt no-rerun flags and freeze result and manifest hash chain",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B7-C01 exact-once runtime and USER execution mandate 2026-07-22",
+   "required_for_tasks": ["track-b", "b7", "candidate", "exact-once", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-22",
+   "gate": "B7",
+   "validation_ids": ["B7-C01-EXACT-002"]
+  },
+  {
+   "path": "docs/gates/b7/evidence/B7_C01_CANDIDATE_MANIFEST_2026-07-22.json",
+   "title": "Track B B7-C01 candidate manifest",
+   "canonical_for": "non-self-referential inventory hashes and sizes for the local exact-once C01 candidate package",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B7-C01 runner and exact-once ledger 2026-07-22",
+   "required_for_tasks": ["track-b", "b7", "candidate", "validation", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-22",
+   "gate": "B7",
+   "validation_ids": ["B7-C01-ART-001"]
+  },
+  {
+   "path": "docs/gates/b7/evidence/B7_C01_TRAIN_RESULT_2026-07-22.json",
+   "title": "Track B B7-C01 exact-once TRAIN result",
+   "canonical_for": "machine-readable C01 TRAIN_SCREEN_FAIL metrics threshold evaluations reason codes lineage and sealed OOS and execution scopes",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B7-C01 exact-once runner manifest ledger and USER TRAIN mandate 2026-07-22",
+   "required_for_tasks": ["track-b", "b7", "candidate", "gate-status", "validation", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-22",
+   "gate": "B7",
+   "validation_ids": ["B7-C01-RES-001", "B7-C01-RES-002"]
+  },
+  {
    "path": "docs/gates/b7/decisions/B7_ALPHA_RESEARCH_FREEZE_2026-07-22.md",
    "title": "Track B B7 alpha research freeze decision",
    "canonical_for": "human authority scope sequencing and boundaries of the B7 alpha-research campaign freeze",
@@ -2650,9 +2698,9 @@
   {
    "path": "configs/track_b/b7_alpha_research_campaign_v1.0.json",
    "title": "Track B B7 alpha research campaign config",
-   "canonical_for": "exact machine-readable B7 budget order candidate hashes screen costs execution policy and next-increment locks",
+   "canonical_for": "exact machine-readable B7 state after C01 consumption budget 1 of 3 candidate hashes screen costs execution policy and C02-only next scope",
    "status": "ACTIVE_CANONICAL",
-   "authority": "USER B7 freeze decision and B7 postmortem 2026-07-22",
+   "authority": "USER B7 freeze decision postmortem and exact-once C01 result 2026-07-22",
    "required_for_tasks": ["track-b", "b7", "candidate", "validation"],
    "supersedes": [],
    "last_reviewed": "2026-07-22",
@@ -2662,7 +2710,7 @@
   {
    "path": "configs/track_b/b7_c01_v1.0.json",
    "title": "Track B B7 C01 frozen candidate config",
-   "canonical_for": "single frozen slow-trend pullback-resumption hypothesis for future exact-once TRAIN evaluation",
+   "canonical_for": "single frozen slow-trend pullback-resumption hypothesis consumed by the exact-once TRAIN evaluation",
    "status": "ACTIVE_CANONICAL",
    "authority": "USER B7 freeze decision 2026-07-22",
    "required_for_tasks": ["track-b", "b7", "candidate", "validation"],
@@ -2698,7 +2746,7 @@
   {
    "path": "schemas/track_b_b7_alpha_research_campaign.schema.json",
    "title": "Track B B7 alpha research campaign schema",
-   "canonical_for": "fail-closed exact validation of the frozen B7 campaign config",
+   "canonical_for": "fail-closed exact validation of the current B7 campaign state after C01 consumption",
    "status": "ACTIVE_CANONICAL",
    "authority": "B7 campaign config and USER freeze act 2026-07-22",
    "required_for_tasks": ["track-b", "b7", "validation"],
@@ -2732,9 +2780,21 @@
    "validation_ids": ["B7-FRZ-SCHEMA-003"]
   },
   {
+   "path": "schemas/track_b_b7_c01_result.schema.json",
+   "title": "Track B B7-C01 result schema",
+   "canonical_for": "fail-closed validation of B7-C01 exact-once TRAIN result identity metrics threshold flags hashes and safety boundaries",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B7-C01 frozen config and exact-once result 2026-07-22",
+   "required_for_tasks": ["track-b", "b7", "candidate", "validation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-22",
+   "gate": "B7",
+   "validation_ids": ["B7-C01-SCHEMA-001"]
+  },
+  {
    "path": "tests/test_b7_alpha_research_freeze.py",
    "title": "Track B B7 alpha research freeze tests",
-   "canonical_for": "offline guards for B7 exact schemas budget hashes prior evidence differentiation causality costs scopes sequencing and canonical coherence",
+   "canonical_for": "offline guards for B7 exact schemas budget hashes prior evidence differentiation scopes C01 consumption and canonical coherence",
    "status": "ACTIVE_RULES",
    "authority": "B7 decision configs schemas and postmortem 2026-07-22",
    "required_for_tasks": ["track-b", "b7", "candidate", "validation", "code-review"],
@@ -2744,11 +2804,23 @@
    "validation_ids": ["B7-FRZ-TEST-001"]
   },
   {
+   "path": "tests/test_b7_c01_trend_pullback.py",
+   "title": "Track B B7-C01 trend pullback tests",
+   "canonical_for": "focused guards for literal causal signal t-plus-one fill cooldown holding forced-flat costs screen precedence exact-once and result hash coherence",
+   "status": "ACTIVE_RULES",
+   "authority": "B7-C01 config runner result freeze ledger and manifest 2026-07-22",
+   "required_for_tasks": ["track-b", "b7", "candidate", "validation", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-22",
+   "gate": "B7",
+   "validation_ids": ["B7-C01-TEST-001"]
+  },
+  {
    "path": "docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md",
    "title": "Intraday automation roadmap",
    "canonical_for": "primary operative roadmap (Track B): gate sequence B0-B10 of the intraday track",
    "status": "ACTIVE_CANONICAL",
-   "authority": "USER intraday acts through B7 alpha-research opening and freeze 2026-07-22",
+   "authority": "USER intraday acts through B7 alpha-research opening freeze and C01 exact-once TRAIN result 2026-07-22",
    "required_for_tasks": ["track-b", "roadmap"],
    "supersedes": [],
    "last_reviewed": "2026-07-22",
