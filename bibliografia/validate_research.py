@@ -83,8 +83,10 @@ EXPECTED_PYTHON_FILES = {
     "b5/c06_microstructure_flow.py",
     # B5.1-C01 (acto USER 2026-07-22): campaña rápida B5.1, reversión por agotamiento de flujo, solo TRAIN.
     "b5/b51_c01_flow_exhaustion.py",
-    # B5.1-C02 (acto USER 2026-07-22): absorción flujo/precio; C03 queda solo congelado.
+    # B5.1-C02 (acto USER 2026-07-22): absorción flujo/precio.
     "b5/b51_c02_flow_absorption.py",
+    # B5.1-C03 (acto USER 2026-07-22): ruptura de rango inicial con flujo; solo TRAIN.
+    "b5/b51_c03_opening_range_flow.py",
     "b5/cli.py",
     "tests/test_b5_c01_breakout.py",
     "tests/test_b5_c02_basis_mean_reversion.py",
@@ -94,6 +96,7 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_b5_c06_microstructure_flow.py",
     "tests/test_b51_c01_flow_exhaustion.py",
     "tests/test_b51_c02_flow_absorption.py",
+    "tests/test_b51_c03_opening_range_flow.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",

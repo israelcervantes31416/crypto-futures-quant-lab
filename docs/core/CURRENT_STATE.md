@@ -2,12 +2,12 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** estado global operativo actual (Track B principal; Track A pausado) y snapshot histórico de gates de Track A
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22 y freeze/corrida B5.1-C02 con C03 congelado 2026-07-22 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, freeze/corrida B5.1-C02 y acto de implementación/corrida única B5.1-C03 2026-07-22 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
 **Última revisión:** 2026-07-22
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B5 6/6 CERRADA; B5.1-C02 `TRAIN_INSUFFICIENT_ACTIVITY`, B5.1 2/3, C03 congelado/no ejecutado, 2026-07-22)
+## Estado actual y siguiente frontera (B5 6/6 CERRADA; B5.1 3/3 CERRADA, C03 `TRAIN_SCREEN_FAIL`, 2026-07-22)
 
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
 - **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
@@ -129,7 +129,7 @@
   técnicas y consumo OOS. Con C06 se **agota la campaña B5 (6/6)**: no hay C07 ni
   otra corrida de estrategia; C01–C05, VALIDATION/TEST y toda autorización
   posterior permanecen intactos y sellados.
-- **B5.1 ABIERTA y C01 COMPLETO: `TRAIN_SCREEN_FAIL`; campaña `B5.1-RAPID-2026-01`
+- **B5.1-C01 COMPLETO: `TRAIN_SCREEN_FAIL`; campaña `B5.1-RAPID-2026-01`
   1/3 (2026-07-22).** Campaña rápida separada de B5, presupuesto 3 candidatos,
   formulada **después de observar B5** (`independent_train_evidence=false`). La
   corrida real única de `B51-C01-FLOW-EXHAUSTION`
@@ -162,8 +162,8 @@
   evidencia [`../gates/b5/evidence/B5_1_C01_TRAIN_RESULT_2026-07-22.md`](../gates/b5/evidence/B5_1_C01_TRAIN_RESULT_2026-07-22.md).
   VALIDATION/TEST/OOS, testnet, shadow, live, trading y dinero real siguen
   bloqueados.
-- **B5.1-C02 COMPLETO: `TRAIN_INSUFFICIENT_ACTIVITY`; B5.1 2/3; C03 congelado/no
-  ejecutado.** El freeze conjunto previo C02/C03 conserva SHA-256 canónico
+- **B5.1-C02 COMPLETO: `TRAIN_INSUFFICIENT_ACTIVITY`; B5.1 2/3.** El freeze
+  conjunto previo C02/C03 conserva SHA-256 canónico
   `3178caf12e87576e0e43f4faa3e854f3143e85d128848134034c13d9b9c5827e`. La
   corrida real única de `B51-C02-FLOW-ABSORPTION` publicó manifest `COMPLETE`,
   consumió el slot 2/3 y la familia `MICROSTRUCTURE_FLOW_ABSORPTION` 1/1, con
@@ -179,9 +179,27 @@
   `-0.0146218884109012339821804213 / -0.0163959962511757465926425971 /
   -0.0205252321779048926903261914`; ETH no decide. Bloqueos BTC
   coverage/daily/cooldown 1/0/0; ETH 0/0/0; cero `DATA_QUALITY_EXIT`, overnight,
-  infracciones y consumo OOS. C03 `B51-C03-OPENING-RANGE-FLOW` permanece
-  congelado como slot 3/3, **no implementado y no ejecutado**; no se activa
-  automáticamente. VALIDATION/TEST/OOS siguen sellados.
+  infracciones y consumo OOS.
+- **B5.1-C03 COMPLETO: `TRAIN_SCREEN_FAIL`; B5.1 CERRADA 3/3.** La corrida real
+  única de `B51-C03-OPENING-RANGE-FLOW` publicó manifest `COMPLETE`, consumió el
+  slot 3/3 y la familia `OPENING_RANGE_FLOW_BREAKOUT` 1/1, y dejó el runner
+  `CONSUMED`. Execution commit `468b9e549584d898bf83c87faae1968d80f12419`;
+  fingerprint `8b81f77a9d321859c5a5e4da167d05dbcbeb593cd6f98aff41ae47ab99a559eb`;
+  manifest SHA-256 `9ffdf2f4850911058ddb11beebfaf8d13ab09f0d6fd344a46018b19d6d2bbbf3`.
+  BTC discovery produjo 182 señales (96 LONG/86 SHORT), 110 entradas (58/52) en
+  110 días, turnover 220 y holding medio/máximo
+  `7.936363636363636363636363636/8`. Sus netos BASE/ADVERSE/STRESS fueron
+  `-0.1466723348171280421792525415 / -0.1834239880418001077437674922 /
+  -0.2685547017934078298680192859`, con MaxDD BASE
+  `0.1766962592146029979468761891`; excedió entradas/turnover y falló netos/MaxDD.
+  ETH locked produjo 175 señales, 102 entradas/102 días, turnover 204 y netos
+  `0.100595080236763991472843186 / 0.035223579626215883743583946 /
+  -0.1026707989184485635663948588`; ETH no decide. Ambos tuvieron 168/0 días de
+  rango válido/inválido; bloqueos horario/rango/coverage/daily BTC 39/0/0/50 y
+  ETH 41/0/0/49; dos `DATA_QUALITY_EXIT` por símbolo. Cero overnight,
+  infracciones y consumo OOS. El freeze conjunto conserva exactamente su hash y
+  sus campos históricos C03 en `false`. B5.1 queda cerrada 3/3; no se crea C04 y
+  VALIDATION/TEST/OOS siguen sellados.
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 
@@ -423,6 +441,9 @@ Con C06 la campaña B5 quedó **cerrada (6/6)**: no se crea C07, ningún candida
 se retunea ni reejecuta y ninguno abre VALIDATION. B2.3b/B2.4 continúan
 diferidos; B2 global no se declara cerrado. VALIDATION/TEST no se consumieron y
 siguen sellados.
+B5.1 quedó **cerrada (3/3)** tras C03 `TRAIN_SCREEN_FAIL`; C01/C02/C03 están
+consumidos y no se retunean ni reejecutan. No se crea C04. Ningún candidato B5.1
+abrió VALIDATION; cualquier acción OOS exige un acto USER separado que no existe.
 No hay gate Track A autorizado: G5 cerró INCONCLUSIVE sin rerun y G6 no tiene
 resultado válido ni autorización. Testnet, shadow, live, trading y dinero real
 permanecen bloqueados. Presupuestos G6 `validation` 1/1 y `test_opening` 1/1
