@@ -2,7 +2,7 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** único roadmap operativo principal (Track B): secuencia de gates B0–B10 del track intradía
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06, auditoría/release final B6 y apertura/freeze B7 alpha research 2026-07-21/2026-07-22 (USER)
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06, auditoría/release final B6, apertura/freeze B7 y corrida TRAIN exact-once B7-C01 2026-07-21/2026-07-22 (USER)
 **Última revisión:** 2026-07-22
 **Sustituye:** ninguno
 **No contiene:** implementación, parámetros congelados ni autorización de gates posteriores
@@ -24,8 +24,8 @@ C01/C02/C03/C04/C06 `TRAIN_SCREEN_FAIL` y C05
 consumidos, 0 PASS; VALIDATION/TEST/OOS intactos** · **B6 PAPER LOCAL v1 COMPLETE**
 (infraestructura, no rentabilidad; 10/10 escenarios PASS), **`FINAL_AUDIT_PASS`,
 `RELEASE_CANDIDATE_v0.1.0-paper-local` y release `v0.1.0-paper-local` publicada** ·
-**B7 `FROZEN_NOT_EXECUTED`, campaña `B7-ALPHA-RESEARCH-2026-01`, presupuesto
-0/3**; **B6 TESTNET, shadow conectado, live y B8–B10 BLOQUEADOS**. Este es el **único roadmap operativo
+**B7-C01 `TRAIN_SCREEN_FAIL`, campaña `B7-ALPHA-RESEARCH-2026-01`, presupuesto
+1/3; siguiente alcance `B7_C02_ONLY`**; **B6 TESTNET, shadow conectado, live y B8–B10 BLOQUEADOS**. Este es el **único roadmap operativo
 principal**; `docs/core/ROADMAP.md` (gates G0–G10) es **histórico de Track A**,
 no operativo.
 
@@ -242,9 +242,9 @@ no operativo.
 - **Distinción:** `B6_PAPER_LOCAL_COMPLETE` no implica `B6_TESTNET`.
 - **Bloqueado:** VALIDATION/TEST/OOS, testnet, shadow conectado, live, órdenes
   reales y dinero real. La única estrategia económica autorizada después fue el
-  freeze B7 0/3; no se ejecutó en este incremento.
+  freeze B7; C01 se ejecutó después en su propio incremento exact-once.
 
-## B7 — Alpha research v0.2.0 — **`FROZEN_NOT_EXECUTED`; 0/3**
+## B7 — Alpha research v0.2.0 — **C01 `TRAIN_SCREEN_FAIL`; 1/3**
 - **Objetivo:** campaña económica postmortem-driven compacta, con máximo tres
   hipótesis materialmente distintas y evaluación futura exact-once sobre TRAIN.
 - **Campaña:** `B7-ALPHA-RESEARCH-2026-01`; objetivo de versión
@@ -252,20 +252,23 @@ no operativo.
 - **Candidatos:** trend-pullback-resumption; liquidity-shock rejection; post-
   funding crowding unwind. BTCUSDT decide; ETHUSDT replica fórmula y parámetros
   locked sin decidir.
-- **Estado:** configs/schemas/postmortem/decisión congelados; ningún candidato,
-  señal, runner o backtest ejecutado; budget 0/3; `execution_performed=false`.
+- **Estado:** C01 consumido exact-once con `TRAIN_SCREEN_FAIL`; C02/C03 siguen
+  `NOT_EXECUTED`; budget 1/3; sin retuning ni rerun.
 - **Pantalla:** bruto, BASE y ADVERSE >0; 20–80 entradas; ≥20 días; turnover
   ≤160; MaxDD BASE <0.06; integridad/overnight; precedencia determinista. Costos
   BASE/ADVERSE/STRESS y fee se heredan sin relajación de B5-C06.
-- **Secuencia:** una corrida futura por candidato; stop inmediato en el primer
+- **Secuencia:** una sola corrida por candidato; stop inmediato en el primer
   TRAIN PASS; cero reemplazo, C04, retuning, sweep o ampliación. VALIDATION solo
   por autorización humana posterior.
-- **Evidencia:**
-  `../gates/b7/evidence/B7_POSTMORTEM_AND_CAMPAIGN_FREEZE_2026-07-22.json`;
+- **Evidencia:** freeze
+  `../gates/b7/evidence/B7_POSTMORTEM_AND_CAMPAIGN_FREEZE_2026-07-22.json` y
+  resultado C01 `../gates/b7/evidence/B7_C01_TRAIN_RESULT_2026-07-22.json`;
   **decisión humana:**
   `../gates/b7/decisions/B7_ALPHA_RESEARCH_FREEZE_2026-07-22.md`.
-- **Siguiente incremento único:** implementar y ejecutar exact-once `B7-C01`
-  sobre TRAIN. C02 no se abre antes de consumir C01 sin PASS; no existe C04.
+- **Resultado C01:** BTC 30 entradas/30 días, bruto y BASE positivos, ADVERSE
+  negativo; falló exclusivamente `adverse_net_return_gt_0`. ETH locked no decide.
+- **Siguiente alcance:** `B7_C02_ONLY`; C02 no se implementa ni ejecuta en este
+  incremento, C03 permanece condicionado y no existe C04.
 - **Prohibido:** VALIDATION/TEST/OOS, testnet, shadow conectado, live, órdenes
   reales, dinero real y declarar `v0.2.0` completa o estrategia rentable.
 
