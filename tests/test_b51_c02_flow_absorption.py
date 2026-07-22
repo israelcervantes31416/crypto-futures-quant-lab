@@ -384,6 +384,9 @@ class EngineAndIdentityTests(unittest.TestCase):
 
 
 class SealedSplitFreezeAndOutputTests(unittest.TestCase):
+    def test_runner_is_consumed_after_complete_manifest(self):
+        self.assertEqual(c02.CANDIDATE_RUN_STATE, "CONSUMED")
+
     def test_non_train_rows_are_rejected_and_source_reference_seals_oos(self):
         config, agg, _, _, source_rows = absorption_fixture(115, 100, buy=False)
         for row in source_rows:
