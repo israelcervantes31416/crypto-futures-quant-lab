@@ -201,8 +201,10 @@ class B7AlphaResearchFreezeTests(unittest.TestCase):
                         "real_money_allowed"):
                 self.assertFalse(auth[key])
 
-    def test_no_runner_or_result_was_created(self) -> None:
-        for candidate in self.candidates:
+    def test_only_c01_runner_is_implemented_and_no_result_exists(self) -> None:
+        self.assertTrue((ROOT / self.candidates[0]["implementation_files_planned"][0]).is_file())
+        self.assertTrue((ROOT / self.candidates[0]["implementation_files_planned"][1]).is_file())
+        for candidate in self.candidates[1:]:
             for relative in candidate["implementation_files_planned"]:
                 self.assertFalse((ROOT / relative).exists())
         b7_evidence = ROOT / "docs/gates/b7/evidence"

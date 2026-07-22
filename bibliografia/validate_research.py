@@ -128,8 +128,11 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_b6_replay_e2e.py",
     # Auditoría independiente final y release candidate v0.1.0 paper local.
     "tests/test_b6_final_independent_audit.py",
-    # Freeze documental B7 alpha research; no runner ni señal económica.
+    # Freeze B7 y único incremento autorizado B7-C01: runner TRAIN exact-once,
+    # sin VALIDATION/TEST/OOS, red, testnet, live ni órdenes reales.
+    "b5/b7_c01_trend_pullback.py",
     "tests/test_b7_alpha_research_freeze.py",
+    "tests/test_b7_c01_trend_pullback.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
@@ -2647,9 +2650,13 @@ def check_b7_alpha_research_freeze(results: Results, tracked: set[str]) -> None:
     candidate_schema_rel = "schemas/track_b_b7_candidate.schema.json"
     postmortem_schema_rel = "schemas/track_b_b7_postmortem_freeze.schema.json"
     test_rel = "tests/test_b7_alpha_research_freeze.py"
+    runner_rel = "b5/b7_c01_trend_pullback.py"
+    implementation_test_rel = "tests/test_b7_c01_trend_pullback.py"
+    result_schema_rel = "schemas/track_b_b7_c01_result.schema.json"
     rels = (
         campaign_rel, *candidate_rels, postmortem_rel, decision_rel,
         campaign_schema_rel, candidate_schema_rel, postmortem_schema_rel, test_rel,
+        runner_rel, implementation_test_rel, result_schema_rel,
     )
     for rel in rels:
         results.check(rel in tracked and (ROOT / rel).is_file(),
@@ -2747,8 +2754,10 @@ def check_b7_alpha_research_freeze(results: Results, tracked: set[str]) -> None:
     )
     results.check(actual_candidate_files == list(candidate_rels),
                   f"B7 must contain exactly three candidate configs: {actual_candidate_files}")
-    results.check(not list((ROOT / "b5").glob("b7_*.py")),
-                  "B7 freeze must not contain signal or runner modules")
+    actual_runners = sorted(
+        path.relative_to(ROOT).as_posix() for path in (ROOT / "b5").glob("b7_*.py"))
+    results.check(actual_runners == [runner_rel],
+                  f"B7 must implement only the authorized C01 runner: {actual_runners}")
     state = read_text(ROOT / "docs/core/CURRENT_STATE.md")
     roadmap = read_text(ROOT / "docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md")
     decision = read_text(ROOT / decision_rel)
