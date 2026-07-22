@@ -10,6 +10,9 @@
 *.pfx
 *.crt
 secrets/
+!secrets/
+secrets/*
+!secrets/binance-demo.env.example
 credentials/
 *credential*
 *apikey*
