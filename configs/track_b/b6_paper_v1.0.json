@@ -1,0 +1,283 @@
+{
+  "artifacts": {
+    "atomic_writes_required": true,
+    "gitignored_runs": true,
+    "manifest_after_complete_only": true,
+    "overwrite_allowed": false,
+    "relative_paths_required": true,
+    "required_run_files": [
+      "config.snapshot.json",
+      "input_reference.json",
+      "events.jsonl",
+      "orders.csv",
+      "fills.csv",
+      "positions.csv",
+      "run_summary.json",
+      "run_manifest.json"
+    ],
+    "root_env": "B6_PAPER_DATA_ROOT",
+    "root_relative_default": "data/track_b/b6paper",
+    "runs_subdir": "runs",
+    "sha256_required": true
+  },
+  "authorizations": {
+    "backtest_selection_allowed": false,
+    "deterministic_replay_allowed": true,
+    "economic_evaluation_allowed": false,
+    "economic_strategy_allowed": false,
+    "flat_strategy_allowed": true,
+    "live_allowed": false,
+    "oos_consumption_allowed": false,
+    "paper_local_implementation_allowed": true,
+    "public_local_data_allowed": true,
+    "real_money_allowed": false,
+    "real_orders_allowed": false,
+    "shadow_connected_allowed": false,
+    "simulated_orders_and_fills_allowed": true,
+    "strategy_search_allowed": false,
+    "synthetic_test_signal_allowed": true,
+    "test_consumption_allowed": false,
+    "testnet_allowed": false,
+    "validation_consumption_allowed": false
+  },
+  "broker": {
+    "client_order_id_deterministic": true,
+    "decision_at_close_of_t": true,
+    "double_fill_allowed": false,
+    "execution_lag_bars": 1,
+    "fee_per_side_fraction": "0.0005",
+    "fill_at_open_of_t_plus_1": true,
+    "limit_orders_allowed": false,
+    "order_type": "MARKET",
+    "overwrite_allowed": false,
+    "partial_fills_allowed": false,
+    "real_exchange_ids_used": false,
+    "same_bar_execution_allowed": false,
+    "slippage_bps_per_side": {
+      "BTCUSDT": 1,
+      "ETHUSDT": 2
+    }
+  },
+  "checkpoint": {
+    "atomic_writes_required": true,
+    "fields": [
+      "run_id",
+      "last_sequence_number",
+      "last_event_hash",
+      "last_bar_open_ms_by_symbol",
+      "open_orders",
+      "known_fills",
+      "positions",
+      "daily_realized_pnl",
+      "equity",
+      "high_water_mark",
+      "kill_switch_state",
+      "daily_counters"
+    ]
+  },
+  "event_model": {
+    "entities": [
+      "MarketBar",
+      "StrategyDecision",
+      "OrderIntent",
+      "PaperOrder",
+      "PaperFill",
+      "PositionState",
+      "RiskDecision",
+      "EngineEvent",
+      "CheckpointState",
+      "ReconciliationResult"
+    ],
+    "event_schema_version": "1.0",
+    "event_types": [
+      "BAR_RECEIVED",
+      "BAR_ACCEPTED",
+      "BAR_DUPLICATE",
+      "BAR_REJECTED",
+      "SIGNAL_CREATED",
+      "ORDER_INTENT_CREATED",
+      "ORDER_ACCEPTED",
+      "ORDER_REJECTED",
+      "FILL_CREATED",
+      "POSITION_CHANGED",
+      "RISK_BLOCK",
+      "FORCED_FLAT",
+      "KILL_SWITCH_ACTIVATED",
+      "CHECKPOINT_WRITTEN",
+      "RECOVERY_COMPLETED",
+      "RECONCILIATION_PASS",
+      "RECONCILIATION_FAIL",
+      "RUN_COMPLETED",
+      "RUN_HALTED"
+    ]
+  },
+  "forced_flat": {
+    "bar_open_offset_ms": 85500000,
+    "close_order_idempotent": true,
+    "day_ms": 86400000,
+    "no_exposure_crosses_utc_day": true,
+    "no_new_entries_on_forced_flat_bar": true,
+    "required_forced_flat_utc": "23:45",
+    "required_overnight_positions": 0
+  },
+  "gate": "B6",
+  "increments": {
+    "b61_foundation": true,
+    "b62_risk_reconciliation": true,
+    "b63_replay_e2e": true
+  },
+  "journal": {
+    "append_only": true,
+    "canonical_json": true,
+    "durable_writes": true,
+    "event_hash_required": true,
+    "format": "JSONL",
+    "hash_algorithm": "SHA-256",
+    "hash_chain_verifiable": true,
+    "mutate_previous_lines_allowed": false,
+    "previous_event_hash_required": true,
+    "sequence_number_increasing": true
+  },
+  "kill_switch": {
+    "allows_risk_reduction": true,
+    "auto_on_checkpoint_corruption": true,
+    "auto_on_daily_loss": true,
+    "auto_on_drawdown": true,
+    "auto_on_journal_corruption": true,
+    "auto_on_reconciliation_fail": true,
+    "blocks_entries": true,
+    "manual_file_relative": "kill_switch.flag",
+    "persistent": true,
+    "silent_auto_reactivation_allowed": false
+  },
+  "market": {
+    "bars_per_utc_day": 96,
+    "decision_interval": "15m",
+    "decision_time_offset_ms": 900000,
+    "interval_ms": 900000,
+    "symbols": [
+      "BTCUSDT",
+      "ETHUSDT"
+    ],
+    "timestamps_utc_only": true,
+    "utc_day_definition": "BAR_OPEN_UTC_DAY"
+  },
+  "paper_system": {
+    "authenticated_endpoints_allowed": false,
+    "economic_evaluation_allowed": false,
+    "economic_strategy_allowed": false,
+    "exchange_adapters_allowed": false,
+    "live_allowed": false,
+    "mode": "PAPER_LOCAL",
+    "network_allowed": false,
+    "oos_consumption_allowed": false,
+    "paper_system_id": "B6-PAPER-LOCAL-V1",
+    "profitability_claim_allowed": false,
+    "real_money_allowed": false,
+    "real_orders_allowed": false,
+    "test_consumption_allowed": false,
+    "testnet_allowed": false,
+    "validation_consumption_allowed": false
+  },
+  "portfolio": {
+    "allowed_exposures": [
+      -1,
+      0,
+      1
+    ],
+    "direct_reversal_allowed": false,
+    "initial_equity": "1",
+    "max_positions_per_symbol": 1,
+    "profitability_claim_allowed": false,
+    "pyramiding_allowed": false,
+    "sign_change_requires_flat": true
+  },
+  "reconciliation": {
+    "compare_accepted_orders_vs_fills": true,
+    "compare_daily_counters": true,
+    "compare_forced_flat": true,
+    "compare_journal_vs_checkpoint": true,
+    "compare_pnl_and_equity": true,
+    "compare_position_from_fills_vs_stored": true,
+    "compare_unique_ids": true,
+    "on_mismatch_activate_kill_switch": true,
+    "on_mismatch_halt_fail_closed": true
+  },
+  "recovery": {
+    "config_hash_mismatch_blocks_resume": true,
+    "continue_from_next_bar": true,
+    "load_checkpoint": true,
+    "load_config_and_verify_hash": true,
+    "no_duplicate_fills": true,
+    "no_duplicate_orders": true,
+    "reconcile_after_recovery": true,
+    "replay_events_after_checkpoint": true,
+    "verify_hash_chain": true,
+    "verify_journal_complete": true
+  },
+  "replay_source": {
+    "allows_small_synthetic_fixtures": true,
+    "kind": "LOCAL_REPLAY_ONLY",
+    "network_reads_allowed": false,
+    "reads_test_split_allowed": false,
+    "reads_validation_split_allowed": false,
+    "reject_duplicates": true,
+    "reject_out_of_order": true,
+    "require_finite_positive_ohlc": true,
+    "require_interval_alignment": true,
+    "strict_timestamp_order_required": true
+  },
+  "risk": {
+    "forced_flat_bar_open_offset_ms": 85500000,
+    "gap_tolerance_intervals": 0,
+    "max_abs_position_per_symbol": 1,
+    "max_daily_realized_loss_fraction": "0.02",
+    "max_drawdown_fraction": "0.05",
+    "max_gross_exposure": 2,
+    "max_open_symbols": 2,
+    "max_orders_per_symbol_per_day": 8,
+    "max_total_orders_per_day": 12,
+    "reject_duplicate_events": true,
+    "reject_nonfinite_values": true,
+    "reject_out_of_order_events": true,
+    "required_forced_flat_utc": "23:45",
+    "stale_after_intervals": 2,
+    "thresholds_are_operational_controls_not_economic_parameters": true
+  },
+  "scenarios": [
+    "SCENARIO_FLAT_PUBLIC_REPLAY",
+    "SCENARIO_SYNTHETIC_LIFECYCLE",
+    "SCENARIO_DUPLICATE_EVENT",
+    "SCENARIO_GAP_AND_OUT_OF_ORDER",
+    "SCENARIO_CRASH_AFTER_ORDER_ACCEPTED",
+    "SCENARIO_CRASH_AFTER_FILL",
+    "SCENARIO_KILL_SWITCH",
+    "SCENARIO_FORCED_FLAT",
+    "SCENARIO_RECONCILIATION_FAILURE",
+    "SCENARIO_DETERMINISM"
+  ],
+  "schema_path": "schemas/track_b_b6_paper.schema.json",
+  "schema_version": "1.0",
+  "strategies": {
+    "allowed": [
+      "FLAT",
+      "SYNTHETIC_PULSE"
+    ],
+    "default": "FLAT",
+    "flat": {
+      "economic_strategy": false,
+      "emits_entries": false,
+      "target_exposure": 0
+    },
+    "reject_unknown_names": true,
+    "synthetic_pulse": {
+      "economic_strategy": false,
+      "infrastructure_test_only": true,
+      "requires_flag": "--allow-synthetic-test-signal",
+      "targets_are_preprogrammed_by_index": true,
+      "usable_for_profitability_evaluation": false,
+      "uses_prices_for_alpha": false
+    }
+  },
+  "track": "B"
+}
