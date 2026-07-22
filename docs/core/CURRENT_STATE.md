@@ -7,7 +7,7 @@
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B5-C06 COMPLETO; B5 6/6 — campaña CERRADA, 2026-07-22)
+## Estado actual y siguiente frontera (B5 6/6 CERRADA; B5.1-C01 `TRAIN_SCREEN_FAIL`, B5.1 1/3, 2026-07-22)
 
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
 - **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
@@ -129,6 +129,39 @@
   técnicas y consumo OOS. Con C06 se **agota la campaña B5 (6/6)**: no hay C07 ni
   otra corrida de estrategia; C01–C05, VALIDATION/TEST y toda autorización
   posterior permanecen intactos y sellados.
+- **B5.1 ABIERTA y C01 COMPLETO: `TRAIN_SCREEN_FAIL`; campaña `B5.1-RAPID-2026-01`
+  1/3 (2026-07-22).** Campaña rápida separada de B5, presupuesto 3 candidatos,
+  formulada **después de observar B5** (`independent_train_evidence=false`). La
+  corrida real única de `B51-C01-FLOW-EXHAUSTION`
+  (`MICROSTRUCTURE_FLOW_EXHAUSTION_REVERSION_15M`) publicó paquete `COMPLETE` y
+  consumió el slot 1/3 y la familia `MICROSTRUCTURE_FLOW_EXHAUSTION` 1/1. Reversión
+  **contraria** al flujo taker extremo (LONG si `flow_z<=-2.0`, `volume_z>=1.0`,
+  `ret4<0`; SHORT simétrico), reutilizando **sin cambios** las features causales y
+  la política de cobertura 30m de C06, con holding máximo 2 barras, cooldown de 16
+  barras y máximo una entrada por símbolo y día UTC. Fuentes duales B34
+  `b34_analytic_d2c50179e5ff5fcf61fa` + aggTrades `b2_aggtrades_180d_edc849c445b1de26`,
+  solo TRAIN. Execution commit `f88596e218238a14c71e2df8e808a1d39d45fc1e`;
+  fingerprint `732e5cd00fa057e11ea9d6dffc51d8195dcba24fea1e409755a19d910e26772d`;
+  manifest SHA-256 `2dcfb1981dad08da98b57c4351f83dea5521f99f7cdd291a12f4fa420a56d216`.
+  BTC discovery tuvo 66 entradas (de 91 señales)/66 días UTC, turnover 132, holding
+  medio/máximo 2/2, con **bruto BASE positivo** 0.029228480277123147291035222 pero
+  netos BASE/ADVERSE/STRESS -0.0491284366521496366969957825 /
+  -0.0739185563881040711133134829 / -0.1331230821913735212257676335 y MaxDD BASE
+  0.0654933792473412943574480671 (neto BASE ≤ 0 y MaxDD ≥ 0.06 → FAIL). ETH
+  `LOCKED_PARAMETERS_FROM_BTC` tuvo 74 entradas/74 días, turnover 148 y netos
+  -0.145197637512110049751566896 / -0.1823607208395217374422353285 /
+  -0.2629505989858239167644019325; ETH no decide. Bloqueos de entrada BTC: cobertura
+  0, límite diario 23, cooldown 0. Cobertura BTC 16,040 limpias/88 bloqueadas
+  (0 `DATA_QUALITY_EXIT`, peor base_gap 0.0984614464049306), ETH 16,059/69. Cero
+  overnight, infracciones técnicas y consumo OOS. El bruto positivo (a diferencia
+  del bruto fuertemente negativo de C06) **no demuestra rentabilidad**: los costos
+  lo vuelven neto negativo y, por formularse tras observar B5, un PASS futuro
+  requeriría VALIDATION OOS estricta y no sería evidencia independiente. FAIL deja
+  B5.1 en 1/3 **sin ejecutar automáticamente el candidato 2** y **sin abrir
+  VALIDATION**. Contrato [`../specs/INTRADAY_B5_1_C01_CONTRACT.md`](../specs/INTRADAY_B5_1_C01_CONTRACT.md);
+  evidencia [`../gates/b5/evidence/B5_1_C01_TRAIN_RESULT_2026-07-22.md`](../gates/b5/evidence/B5_1_C01_TRAIN_RESULT_2026-07-22.md).
+  VALIDATION/TEST/OOS, testnet, shadow, live, trading y dinero real siguen
+  bloqueados.
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 
