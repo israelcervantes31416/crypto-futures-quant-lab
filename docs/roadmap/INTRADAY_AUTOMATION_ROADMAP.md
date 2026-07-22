@@ -16,12 +16,13 @@ dataset 15m, motor mínimo y benchmarks de ingeniería TRAIN descritos en B3/B4.
 **B1 COMPLETADO** · **B2 ACTUAL / AUTORIZADO** para datos públicos, con
 **B2.1/B2.2/B2.3a COMPLETADOS; B2.3b aggTrades 180d COMPLETE (v3-A); B2.4 DIFERIDO** ·
 **B2/B34 180d COMPLETE CON SOLO TRAIN EXTENDIDO; OOS PRESERVADO** ·
-**B3-bar-data y B4-minimal-backtester INTEGRADOS** · **B5 CAMPAÑA CERRADA 6/6,
-NINGÚN PASS:** C01/C02/C03/C04/C06 `TRAIN_SCREEN_FAIL` y C05
+**B3-bar-data y B4-minimal-backtester INTEGRADOS** · **B5 `CLOSED_NO_PASS` 6/6:**
+C01/C02/C03/C04/C06 `TRAIN_SCREEN_FAIL` y C05
 `TRAIN_INSUFFICIENT_ACTIVITY` (C06 `B5-C06-FLOW15-MICRO` consumió slot 6/6 y
-`MICROSTRUCTURE_FLOW` 1/1) · **B5.1 CERRADA 3/3: C01 FAIL, C02
-`TRAIN_INSUFFICIENT_ACTIVITY`, C03 `TRAIN_SCREEN_FAIL`** · VALIDATION no abierta y **C07/B6–B10
-PENDIENTES/BLOQUEADOS**. Este es el **único roadmap operativo
+`MICROSTRUCTURE_FLOW` 1/1) · **B5.1 `CLOSED_NO_PASS` 3/3:** C01 FAIL, C02
+`TRAIN_INSUFFICIENT_ACTIVITY`, C03 `TRAIN_SCREEN_FAIL` · **9 candidatos
+consumidos, 0 PASS; VALIDATION/TEST/OOS intactos** · **B6 PAPER LOCAL es la
+siguiente frontera autorizada, NO IMPLEMENTADA; B7–B10 BLOQUEADOS**. Este es el **único roadmap operativo
 principal**; `docs/core/ROADMAP.md` (gates G0–G10) es **histórico de Track A**,
 no operativo.
 
@@ -216,17 +217,21 @@ no operativo.
   queda cerrada 3/3, el freeze conjunto permanece inmutable, no se crea C04 y no
   se abre VALIDATION/TEST/OOS.
 
-## B6 — Testnet automatizado — **PENDIENTE**
-- **Objetivo:** ejecución automatizada en testnet, reconciliación.
-- **Entregables:** adapter testnet, catálogo de divergencias, sin secretos en Git.
-- **Entrada:** B5 PASS. **Salida:** reconciliación estable. **Riesgo:** drift
-  backtest/testnet. **Evidencia:** logs reconciliados. **Decisión humana:**
-  habilitar testnet. **Prohibido:** dinero real.
+## B6 — Paper local — **SIGUIENTE FRONTERA AUTORIZADA; IMPLEMENTACIÓN PENDIENTE/NO IMPLEMENTADA**
+- **Alcance autorizado para un incremento posterior:** infraestructura paper
+  local con datos públicos y órdenes simuladas; estrategia FLAT o sintética solo
+  para probar mecánica, sin afirmación de rentabilidad.
+- **Entrada:** cierre B5/B5.1 `CLOSED_NO_PASS`. **Salida futura:** reconciliación
+  local reproducible de decisiones y órdenes simuladas. **Riesgo:** confundir una
+  prueba de infraestructura con evidencia económica.
+- **Estado:** `B6_PAPER_LOCAL_ONLY`; este PR no implementa ni ejecuta B6.
+- **Bloqueado:** nuevas estrategias, backtests económicos, VALIDATION/TEST/OOS,
+  testnet, shadow, live, órdenes reales y dinero real.
 
-## B7 — Shadow live — **PENDIENTE**
+## B7 — Shadow live — **PENDIENTE/BLOQUEADO**
 - **Objetivo:** decisiones en vivo sin órdenes, comparadas con mercado real.
 - **Entregables:** track record shadow con costos imputados.
-- **Entrada:** B6. **Salida:** desempeño shadow documentado. **Riesgo:**
+- **Entrada:** acto USER futuro separado; B6 paper local no lo autoriza. **Salida:** desempeño shadow documentado. **Riesgo:**
   latencia/quotes. **Evidencia:** calendario preinscrito. **Decisión humana:**
   iniciar shadow. **Prohibido:** enviar órdenes.
 

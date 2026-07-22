@@ -97,6 +97,8 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_b51_c01_flow_exhaustion.py",
     "tests/test_b51_c02_flow_absorption.py",
     "tests/test_b51_c03_opening_range_flow.py",
+    # Cierre científico consolidado B5/B5.1 (acto USER 2026-07-22), sin recomputación económica.
+    "tests/test_b5_b51_scientific_closeout.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
