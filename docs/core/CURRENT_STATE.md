@@ -2,12 +2,12 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** estado global operativo actual (Track B principal; Track A pausado) y snapshot histórico de gates de Track A
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, freeze/corrida B5.1-C02 y acto de implementación/corrida única B5.1-C03 2026-07-22 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1 y cierre científico B5/B5.1 con autorización posterior limitada a B6 paper local 2026-07-22 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
 **Última revisión:** 2026-07-22
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B5 6/6 CERRADA; B5.1 3/3 CERRADA, C03 `TRAIN_SCREEN_FAIL`, 2026-07-22)
+## Estado actual y siguiente frontera (B5/B5.1 `CLOSED_NO_PASS`; 9 candidatos consumidos; B6 paper local autorizado pero no implementado, 2026-07-22)
 
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
 - **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
@@ -200,6 +200,18 @@
   infracciones y consumo OOS. El freeze conjunto conserva exactamente su hash y
   sus campos históricos C03 en `false`. B5.1 queda cerrada 3/3; no se crea C04 y
   VALIDATION/TEST/OOS siguen sellados.
+- **CIERRE CIENTÍFICO CONSOLIDADO: B5 y B5.1 `CLOSED_NO_PASS`.** Los 9 candidatos
+  están consumidos: 7 `TRAIN_SCREEN_FAIL`, 2 `TRAIN_INSUFFICIENT_ACTIVITY`, 0
+  PASS y 0 técnicamente inválidos. Ninguno habilita VALIDATION. La búsqueda
+  económica queda pausada: no hay candidato siguiente, nueva campaña, retuning
+  ni reejecución autorizados. VALIDATION/TEST/OOS permanecen intactos. Fuente
+  machine-readable: [`../gates/b5/evidence/B5_B51_SCIENTIFIC_CLOSEOUT_2026-07-22.json`](../gates/b5/evidence/B5_B51_SCIENTIFIC_CLOSEOUT_2026-07-22.json);
+  dictamen: [`../gates/b5/decisions/B5_B51_SCIENTIFIC_CLOSEOUT_2026-07-22.md`](../gates/b5/decisions/B5_B51_SCIENTIFIC_CLOSEOUT_2026-07-22.md).
+- **SIGUIENTE FRONTERA AUTORIZADA: `B6_PAPER_LOCAL_ONLY`, NO IMPLEMENTADA.** Un
+  incremento posterior puede implementar infraestructura paper local con datos
+  públicos, órdenes simuladas y estrategia FLAT o sintética solo para pruebas de
+  ingeniería, sin afirmación de rentabilidad. Testnet, shadow, live, órdenes
+  reales y dinero real siguen bloqueados.
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 
@@ -441,9 +453,11 @@ Con C06 la campaña B5 quedó **cerrada (6/6)**: no se crea C07, ningún candida
 se retunea ni reejecuta y ninguno abre VALIDATION. B2.3b/B2.4 continúan
 diferidos; B2 global no se declara cerrado. VALIDATION/TEST no se consumieron y
 siguen sellados.
-B5.1 quedó **cerrada (3/3)** tras C03 `TRAIN_SCREEN_FAIL`; C01/C02/C03 están
-consumidos y no se retunean ni reejecutan. No se crea C04. Ningún candidato B5.1
-abrió VALIDATION; cualquier acción OOS exige un acto USER separado que no existe.
+B5 y B5.1 están `CLOSED_NO_PASS`: 9 candidatos consumidos, 7 FAIL, 2 con
+actividad insuficiente y 0 PASS. No se crea otro candidato ni campaña y no se
+abre VALIDATION; VALIDATION/TEST/OOS siguen sellados. La única siguiente acción
+autorizada es un incremento separado `B6_PAPER_LOCAL_ONLY`, todavía no
+implementado, con datos públicos y órdenes simuladas para infraestructura.
 No hay gate Track A autorizado: G5 cerró INCONCLUSIVE sin rerun y G6 no tiene
 resultado válido ni autorización. Testnet, shadow, live, trading y dinero real
 permanecen bloqueados. Presupuestos G6 `validation` 1/1 y `test_opening` 1/1

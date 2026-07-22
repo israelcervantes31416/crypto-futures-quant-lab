@@ -2420,6 +2420,54 @@
    "validation_ids": ["B5-1-C03-TEST-001"]
   },
   {
+   "path": "docs/gates/b5/evidence/B5_B51_SCIENTIFIC_CLOSEOUT_2026-07-22.json",
+   "title": "Track B B5 and B5.1 scientific closeout",
+   "canonical_for": "machine-readable evidence-only consolidation of all nine consumed B5/B5.1 candidates, frozen-screen rejection reasons, sealed OOS state and B6 paper-local next scope",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER B5/B5.1 scientific closeout and later B6 paper-local-only authorization 2026-07-22",
+   "required_for_tasks": ["track-b", "b5", "b5.1", "gate-status", "code-review"],
+   "supersedes": ["dispersed campaign status as consolidated closeout authority"],
+   "last_reviewed": "2026-07-22",
+   "gate": "B5/B5.1",
+   "validation_ids": ["B5-B51-CLOSEOUT-001"]
+  },
+  {
+   "path": "schemas/track_b_b5_b51_scientific_closeout.schema.json",
+   "title": "Track B B5 and B5.1 scientific closeout schema",
+   "canonical_for": "fail-closed exact validation of the complete B5/B5.1 closeout record",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B5/B5.1 closeout record and USER closeout act 2026-07-22",
+   "required_for_tasks": ["track-b", "b5", "b5.1", "validation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-22",
+   "gate": "B5/B5.1",
+   "validation_ids": ["B5-B51-CLOSEOUT-SCHEMA-001"]
+  },
+  {
+   "path": "docs/gates/b5/decisions/B5_B51_SCIENTIFIC_CLOSEOUT_2026-07-22.md",
+   "title": "Track B B5 and B5.1 scientific closeout decision",
+   "canonical_for": "human decision that closes B5 and B5.1 without PASS, preserves OOS, pauses economic search and limits the next scope to unimplemented B6 paper local",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER B5/B5.1 scientific closeout and later B6 paper-local-only authorization 2026-07-22",
+   "required_for_tasks": ["track-b", "b5", "b5.1", "gate-status", "roadmap"],
+   "supersedes": ["dispersed campaign status as human closeout authority"],
+   "last_reviewed": "2026-07-22",
+   "gate": "B5/B5.1",
+   "validation_ids": ["B5-B51-CLOSEOUT-DECISION-001"]
+  },
+  {
+   "path": "tests/test_b5_b51_scientific_closeout.py",
+   "title": "Track B B5 and B5.1 scientific closeout tests",
+   "canonical_for": "focused offline guards for closeout schema, candidate counts, budgets, evidence paths, hashes, rejection enums, sealed OOS and B6 paper-local narrative coherence",
+   "status": "ACTIVE_RULES",
+   "authority": "B5/B5.1 closeout JSON, decision and USER closeout act 2026-07-22",
+   "required_for_tasks": ["track-b", "b5", "b5.1", "validation", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-22",
+   "gate": "B5/B5.1",
+   "validation_ids": ["B5-B51-CLOSEOUT-TEST-001"]
+  },
+  {
    "path": "docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md",
    "title": "Intraday automation roadmap",
    "canonical_for": "primary operative roadmap (Track B): gate sequence B0-B10 of the intraday track",
