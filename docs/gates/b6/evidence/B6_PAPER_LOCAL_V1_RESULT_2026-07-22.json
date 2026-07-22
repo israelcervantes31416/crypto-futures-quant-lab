@@ -1,0 +1,255 @@
+{
+  "all_scenarios_pass": true,
+  "b61_foundation_complete": true,
+  "b62_risk_reconciliation_complete": true,
+  "b63_replay_e2e_complete": true,
+  "economic_evaluation_performed": false,
+  "economic_strategy_used": false,
+  "live_used": false,
+  "mandatory_scenarios": [
+    "SCENARIO_FLAT_PUBLIC_REPLAY",
+    "SCENARIO_SYNTHETIC_LIFECYCLE",
+    "SCENARIO_DUPLICATE_EVENT",
+    "SCENARIO_GAP_AND_OUT_OF_ORDER",
+    "SCENARIO_CRASH_AFTER_ORDER_ACCEPTED",
+    "SCENARIO_CRASH_AFTER_FILL",
+    "SCENARIO_KILL_SWITCH",
+    "SCENARIO_FORCED_FLAT",
+    "SCENARIO_RECONCILIATION_FAILURE",
+    "SCENARIO_DETERMINISM"
+  ],
+  "mode": "PAPER_LOCAL",
+  "network_used": false,
+  "oos_consumed": false,
+  "real_money_used": false,
+  "real_orders_sent": false,
+  "result_id": "B6-PAPER-LOCAL-V1-RESULT-2026-07-22",
+  "scenarios": [
+    {
+      "artifact_manifest_sha256": "c2f4622b2d80f61ca5003d79c318e69f112d849cd4a645a2ce890b2f492f9ad2",
+      "deterministic_content_sha256": "2321fb8e736ed6b82867f97797cfaf091ba073ba81c778a0ba5c6b1c6b4bd065",
+      "duplicate_count": 0,
+      "event_count": 50,
+      "failures": [],
+      "fill_count": 0,
+      "final_positions": {
+        "BTCUSDT": 0,
+        "ETHUSDT": 0
+      },
+      "input_content_sha256": "647515db413fe64b1a7f1d43b3b3ef04a39f8f51847bda1e438dfe477a507731",
+      "kill_switch_state": {
+        "active": false,
+        "reason": null
+      },
+      "order_count": 0,
+      "overnight_positions": 0,
+      "reconciliation_state": "RECONCILIATION_PASS",
+      "scenario": "SCENARIO_FLAT_PUBLIC_REPLAY",
+      "state": "PASS"
+    },
+    {
+      "artifact_manifest_sha256": "b12897f384f17f15b550c7eb1a92173fd159e58dfd5504d664e14dc19102e6b9",
+      "deterministic_content_sha256": "2baa4e6888cfed204b5f87e9cb61fb8ad5be9f25c603b7dfb8039b880593c250",
+      "duplicate_count": 0,
+      "event_count": 114,
+      "failures": [],
+      "fill_count": 8,
+      "final_positions": {
+        "BTCUSDT": 0,
+        "ETHUSDT": 0
+      },
+      "input_content_sha256": "da0a5ccc318f50f062dc056dbc6fc82e37f53483c66e62f03d07049fa712d0e9",
+      "kill_switch_state": {
+        "active": false,
+        "reason": null
+      },
+      "order_count": 8,
+      "overnight_positions": 0,
+      "reconciliation_state": "RECONCILIATION_PASS",
+      "scenario": "SCENARIO_SYNTHETIC_LIFECYCLE",
+      "state": "PASS"
+    },
+    {
+      "artifact_manifest_sha256": "89eea4e069fd35f62b065aa13afdfd86c9fe4e19573f055823e964084b2ff12f",
+      "deterministic_content_sha256": "672ae30628f1b682ac952b4fd4f28b10b6f953441cdf6c328a9625679ae75434",
+      "duplicate_count": 1,
+      "event_count": 59,
+      "failures": [],
+      "fill_count": 4,
+      "final_positions": {
+        "BTCUSDT": 0,
+        "ETHUSDT": 0
+      },
+      "input_content_sha256": "cb88924ccfc133ccc21309766073deafabe3338c030e3312622c5eca70b5ed30",
+      "kill_switch_state": {
+        "active": false,
+        "reason": null
+      },
+      "order_count": 4,
+      "overnight_positions": 0,
+      "reconciliation_state": "RECONCILIATION_PASS",
+      "scenario": "SCENARIO_DUPLICATE_EVENT",
+      "state": "PASS"
+    },
+    {
+      "artifact_manifest_sha256": "72588cae7bc4e5ed91388a2fa272da0f753d5c7dc5c073e3d3d600b7369313b2",
+      "deterministic_content_sha256": "630352cfedf33f674a49f4b719b2c4e9db4c8847dc385408da061a87ed7a8046",
+      "duplicate_count": 0,
+      "event_count": 14,
+      "failures": [],
+      "fill_count": 0,
+      "final_positions": {
+        "BTCUSDT": 0,
+        "ETHUSDT": 0
+      },
+      "input_content_sha256": "83fa428ca24c534fcfc5c2b9ab293808d7b2f2c032895f307cf048896e13d1c2",
+      "kill_switch_state": {
+        "active": false,
+        "reason": null
+      },
+      "order_count": 0,
+      "overnight_positions": 0,
+      "reconciliation_state": null,
+      "scenario": "SCENARIO_GAP_AND_OUT_OF_ORDER",
+      "state": "PASS"
+    },
+    {
+      "artifact_manifest_sha256": "1071d1033a48f3b754c328dd0296388fde72e21f9e9be4d943801064ca4dbca7",
+      "deterministic_content_sha256": "7b5fa42358afaa2a9358f4b686c681d770e089923e593b34a9c1c0a7ed837b1d",
+      "duplicate_count": 0,
+      "event_count": 58,
+      "failures": [],
+      "fill_count": 4,
+      "final_positions": {
+        "BTCUSDT": 0,
+        "ETHUSDT": 0
+      },
+      "input_content_sha256": "5989b4f0d8cd36a135e4dcfd116ad59fff20d873a7d1a71c9ad7b23c7bf06297",
+      "kill_switch_state": {
+        "active": false,
+        "reason": null
+      },
+      "order_count": 4,
+      "overnight_positions": 0,
+      "reconciliation_state": "RECONCILIATION_PASS",
+      "scenario": "SCENARIO_CRASH_AFTER_ORDER_ACCEPTED",
+      "state": "PASS"
+    },
+    {
+      "artifact_manifest_sha256": "f6dae44ff923ee8f20f2dcce270171ff5517302cb6b990ac7b126794e076f087",
+      "deterministic_content_sha256": "53b03e74466a0ea6098245dc6f9bea47afed37184c830cde3ebb809372c44887",
+      "duplicate_count": 0,
+      "event_count": 57,
+      "failures": [],
+      "fill_count": 4,
+      "final_positions": {
+        "BTCUSDT": 0,
+        "ETHUSDT": 0
+      },
+      "input_content_sha256": "5989b4f0d8cd36a135e4dcfd116ad59fff20d873a7d1a71c9ad7b23c7bf06297",
+      "kill_switch_state": {
+        "active": false,
+        "reason": null
+      },
+      "order_count": 4,
+      "overnight_positions": 0,
+      "reconciliation_state": "RECONCILIATION_PASS",
+      "scenario": "SCENARIO_CRASH_AFTER_FILL",
+      "state": "PASS"
+    },
+    {
+      "artifact_manifest_sha256": "a6daf1cc3add7af7e9bd4ab12bffda0eaf1f34b0c1ab1ac6f043c9569271d8a3",
+      "deterministic_content_sha256": "404cec32901af8a507d24a1aeb24f80706d2227e43f65b82b55b37caff8c7f95",
+      "duplicate_count": 0,
+      "event_count": 34,
+      "failures": [],
+      "fill_count": 2,
+      "final_positions": {
+        "BTCUSDT": 0,
+        "ETHUSDT": 0
+      },
+      "input_content_sha256": "47ba0dee0f0dd6561fbdb5be8c1b13d11978d00622d576f4438890f77061e1d2",
+      "kill_switch_state": {
+        "active": true,
+        "reason": "DAILY_LOSS_LIMIT"
+      },
+      "order_count": 2,
+      "overnight_positions": 0,
+      "reconciliation_state": "RECONCILIATION_PASS",
+      "scenario": "SCENARIO_KILL_SWITCH",
+      "state": "PASS"
+    },
+    {
+      "artifact_manifest_sha256": "4267e00ebfdad7139ca0bf36c644b86d5e310cacba1eb787cf803608e6b938a0",
+      "deterministic_content_sha256": "a130c9b0caff3679e58a6c2cba5bb5c7d3c266df358e583a4eb66fd0c00877f5",
+      "duplicate_count": 0,
+      "event_count": 28,
+      "failures": [],
+      "fill_count": 2,
+      "final_positions": {
+        "BTCUSDT": 0,
+        "ETHUSDT": 0
+      },
+      "input_content_sha256": "4acfee798a763cb289e3600429e86d3aa7cedb3f0749f45018013cd91495c55a",
+      "kill_switch_state": {
+        "active": false,
+        "reason": null
+      },
+      "order_count": 2,
+      "overnight_positions": 0,
+      "reconciliation_state": "RECONCILIATION_PASS",
+      "scenario": "SCENARIO_FORCED_FLAT",
+      "state": "PASS"
+    },
+    {
+      "artifact_manifest_sha256": "2ff4fbc8c24e3198b16328b9490aebcc7cc42e477ccd77e3e5cd8b50622b466e",
+      "deterministic_content_sha256": "de4d7242c8aba76bc46c5e187b486e7b626faa0ad3c8113abce554c6c5646dd4",
+      "duplicate_count": 0,
+      "event_count": 58,
+      "failures": [],
+      "fill_count": 4,
+      "final_positions": {
+        "BTCUSDT": 0,
+        "ETHUSDT": 0
+      },
+      "input_content_sha256": "5989b4f0d8cd36a135e4dcfd116ad59fff20d873a7d1a71c9ad7b23c7bf06297",
+      "kill_switch_state": {
+        "active": true,
+        "reason": "RECONCILIATION_FAIL"
+      },
+      "order_count": 4,
+      "overnight_positions": 0,
+      "reconciliation_state": "RECONCILIATION_FAIL",
+      "scenario": "SCENARIO_RECONCILIATION_FAILURE",
+      "state": "PASS"
+    },
+    {
+      "artifact_manifest_sha256": "6cf1e7cbd21e3f04d2b4494395c780adf1970a57b44dcf443bfe03c2f2f24015",
+      "deterministic_content_sha256": "74b322024eee2efcf422fe25a5356aa748b10593b7ef2730d198d7cecd4c55ec",
+      "duplicate_count": 0,
+      "event_count": 114,
+      "failures": [],
+      "fill_count": 8,
+      "final_positions": {
+        "BTCUSDT": 0,
+        "ETHUSDT": 0
+      },
+      "input_content_sha256": "da0a5ccc318f50f062dc056dbc6fc82e37f53483c66e62f03d07049fa712d0e9",
+      "kill_switch_state": {
+        "active": false,
+        "reason": null
+      },
+      "order_count": 8,
+      "overnight_positions": 0,
+      "reconciliation_state": "RECONCILIATION_PASS",
+      "scenario": "SCENARIO_DETERMINISM",
+      "state": "PASS"
+    }
+  ],
+  "schema": "track-b-b6-paper-local-v1-result",
+  "state": "COMPLETE",
+  "system_id": "B6-PAPER-LOCAL-V1",
+  "test_consumed": false,
+  "testnet_used": false,
+  "validation_consumed": false
+}

@@ -121,9 +121,12 @@ class CanonicalNarrativeCoherenceTests(unittest.TestCase):
         for text in (current, roadmap):
             self.assertIn("CLOSED_NO_PASS", text)
             self.assertIn("9 candidatos", text)
-            self.assertIn("B6_PAPER_LOCAL_ONLY", text)
             self.assertIn("VALIDATION/TEST/OOS", text)
-        self.assertIn("NO IMPLEMENTADA", roadmap.upper())
+            # B6 paper local quedó implementado y COMPLETE tras el cierre B5/B5.1;
+            # testnet permanece explícitamente bloqueado y no implica rentabilidad.
+            self.assertIn("B6 PAPER LOCAL v1 COMPLETE", text)
+        self.assertIn("TESTNET", roadmap.upper())
+        self.assertIn("testnet", current.lower())
 
     def test_active_closeout_documents_do_not_open_forbidden_scopes(self):
         texts = [path.read_text(encoding="utf-8") for path in
