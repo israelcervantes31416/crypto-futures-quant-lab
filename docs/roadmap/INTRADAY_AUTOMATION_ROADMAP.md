@@ -180,17 +180,22 @@ no operativo.
   ocurrió. La extensión 180d no consumió slot; los actos C01–C06 dejaron B5 en
   6/6 y agotaron las familias de candidatos. B6 y toda ejecución posterior
   permanecen bloqueados.
-- **Campaña B5.1 `B5.1-RAPID-2026-01` ABIERTA (0/3; slot 1/3 congelado, corrida
-  pendiente, acto USER 2026-07-22):** campaña rápida separada de B5, con
-  presupuesto de 3 candidatos, formulada **después de observar B5**
-  (`independent_train_evidence=false`). Slot 1/3: `B51-C01-FLOW-EXHAUSTION`,
-  reversión por agotamiento de flujo **contraria** al flujo taker extremo, que
-  reutiliza sin cambios las features causales y la política de cobertura 30m de
-  C06 y añade holding máximo 2 barras, cooldown de 16 barras y máximo una entrada
-  por símbolo y día UTC. Una corrida `COMPLETE` consume el slot 1/3 ante PASS,
-  FAIL o actividad insuficiente; un PASS TRAIN no es evidencia independiente y
-  exigiría VALIDATION OOS estricta. No abre VALIDATION/TEST; B6 y toda ejecución
-  posterior siguen bloqueados. Contrato y evidencia:
+- **Campaña B5.1 `B5.1-RAPID-2026-01` ABIERTA; C01 COMPLETO `TRAIN_SCREEN_FAIL`
+  (1/3, acto USER 2026-07-22):** campaña rápida separada de B5, presupuesto de 3
+  candidatos, formulada **después de observar B5** (`independent_train_evidence=
+  false`). El slot 1/3 `B51-C01-FLOW-EXHAUSTION` (reversión por agotamiento de
+  flujo **contraria** al flujo taker extremo, features y cobertura 30m
+  reutilizadas de C06, holding 2, cooldown 16, máximo una entrada por símbolo y día
+  UTC) publicó `COMPLETE` y clasificó `TRAIN_SCREEN_FAIL`. BTC discovery tuvo 66
+  entradas/66 días, turnover 132, **bruto BASE positivo** 0.0292 pero netos
+  BASE/ADVERSE/STRESS -0.0491/-0.0739/-0.1331 y MaxDD BASE 0.0655 (neto BASE ≤ 0 y
+  MaxDD ≥ 0.06 → FAIL). ETH locked tuvo 74 entradas/74 días, turnover 148 y netos
+  -0.1452/-0.1824/-0.2630; ETH no decide. Cero overnight, infracciones y consumo
+  OOS; runner `CONSUMED`. El bruto positivo no demuestra rentabilidad (los costos
+  lo vuelven negativo) y, por formularse tras observar B5, un PASS habría exigido
+  VALIDATION OOS estricta sin ser evidencia independiente. FAIL deja B5.1 en 1/3
+  **sin ejecutar automáticamente el candidato 2** y **sin abrir VALIDATION**; B6 y
+  toda ejecución posterior siguen bloqueados. Contrato y evidencia:
   `../specs/INTRADAY_B5_1_C01_CONTRACT.md`,
   `../gates/b5/evidence/B5_1_C01_TRAIN_RESULT_2026-07-22.md`.
 
