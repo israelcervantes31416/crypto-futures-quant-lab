@@ -123,8 +123,11 @@ EXPECTED_PYTHON_FILES = {
     "b6paper/reconcile.py",
     "tests/test_b6_risk_reconciliation.py",
     # B6.3: runner determinista de los diez escenarios de infraestructura y evidencia.
+    "b6paper/public_train.py",
     "b6paper/scenarios.py",
     "tests/test_b6_replay_e2e.py",
+    # Auditoría independiente final y release candidate v0.1.0 paper local.
+    "tests/test_b6_final_independent_audit.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
@@ -2555,6 +2558,77 @@ def check_g5_v2_1(results: Results, tracked: set[str]) -> None:
                       "G5 v2.1 frozen state must not contain results")
 
 
+def check_b6_final_release(results: Results, tracked: set[str]) -> None:
+    rels = (
+        "docs/audits/B6_FINAL_INDEPENDENT_AUDIT_2026-07-22.json",
+        "docs/audits/B6_FINAL_INDEPENDENT_AUDIT_2026-07-22.md",
+        "docs/releases/V0_1_0_PAPER_LOCAL_RELEASE_NOTES.md",
+        "schemas/b6_final_independent_audit.schema.json",
+        "tests/test_b6_final_independent_audit.py",
+    )
+    for rel in rels:
+        results.check(rel in tracked and (ROOT / rel).is_file(),
+                      f"B6 final release artifact missing or untracked: {rel}")
+    if not all((ROOT / rel).is_file() for rel in rels):
+        return
+    try:
+        audit = json.loads(read_text(ROOT / rels[0]))
+        schema = json.loads(read_text(ROOT / rels[3]))
+    except (OSError, json.JSONDecodeError, UnicodeError) as exc:
+        results.failures.append(f"B6 final release JSON invalid: {exc}")
+        return
+    results.check(
+        audit.get("schema") == "b6-final-independent-audit-v1"
+        and audit.get("audit_id") == "B6-FINAL-INDEPENDENT-AUDIT-2026-07-22"
+        and audit.get("audited_head") == "96f26a6da3c9d3df6cab3d1eaeea2853074cbbb0"
+        and audit.get("release_candidate") == "v0.1.0-paper-local",
+        "B6 final audit identity mismatch")
+    results.check(
+        audit.get("final_verdict") in {"PASS", "PASS_WITH_MINOR_FINDINGS"}
+        and audit.get("blocking_findings") == 0
+        and audit.get("major_findings") == 0
+        and audit.get("findings_open") == 0
+        and audit.get("full_suite_failures") == 0
+        and audit.get("full_suite_errors") == 0,
+        "B6 final release approval counts mismatch")
+    true_controls = (
+        "validator_pass", "deterministic_replay_pass", "forced_flat_pass",
+        "recovery_pass", "reconciliation_pass", "journal_integrity_pass",
+        "public_train_replay_pass", "no_network_path_pass",
+        "release_safe_for_paper_local_only",
+    )
+    false_controls = (
+        "validation_consumed", "test_consumed", "oos_consumed",
+        "testnet_used", "live_used", "real_orders_sent", "real_money_used",
+        "profitable_strategy_demonstrated", "testnet_authorized", "live_authorized",
+    )
+    results.check(all(audit.get(key) is True for key in true_controls),
+                  "B6 final mandatory pass control mismatch")
+    results.check(all(audit.get(key) is False for key in false_controls),
+                  "B6 final safety boundary mismatch")
+    history = audit.get("historical_integrity", {})
+    results.check(
+        history.get("pr6_head_oid") == "f5a416ab2757825814972b1e2962691c107c10d4"
+        and history.get("pr7_head_oid") == "f3954d44857eb376a325885f28567b9d8ce63f34"
+        and history.get("remote_ref_dependency") is False,
+        "B6 final historical OID identity mismatch")
+    results.check(
+        schema.get("properties", {}).get("schema", {}).get("const")
+        == "b6-final-independent-audit-v1",
+        "B6 final audit schema marker mismatch")
+    state = read_text(ROOT / "docs/core/CURRENT_STATE.md")
+    roadmap = read_text(ROOT / "docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md")
+    release = read_text(ROOT / rels[2])
+    for rel, text in (("CURRENT_STATE", state), ("roadmap", roadmap)):
+        results.check("FINAL_AUDIT_PASS" in text
+                      and "RELEASE_CANDIDATE_v0.1.0-paper-local" in text,
+                      f"B6 final release marker missing from {rel}")
+    results.check(
+        "Esta versión está cerrada exclusivamente para investigación e infraestructura "
+        "paper local. No autoriza operar capital." in release,
+        "B6 release notes capital boundary missing")
+
+
 def check_security_and_tracked_files(results: Results, tracked: set[str]) -> None:
     private = sorted(
         rel for rel in tracked
@@ -2799,6 +2873,7 @@ def main() -> int:
     check_g5_gate(results, tracked)
     check_g5_v2_candidate(results, tracked)
     check_g5_v2_1(results, tracked)
+    check_b6_final_release(results, tracked)
     check_security_and_tracked_files(results, tracked)
     if args.mode == "local-full":
         check_local_full(results, downloads)

@@ -2,12 +2,12 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** estado global operativo actual (Track B principal; Track A pausado) y snapshot histórico de gates de Track A
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1 y cierre científico B5/B5.1 con autorización posterior limitada a B6 paper local 2026-07-22 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1, cierre científico B5/B5.1, B6 paper local y auditoría/release final B6 2026-07-22 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
 **Última revisión:** 2026-07-22
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B5/B5.1 `CLOSED_NO_PASS`; 9 candidatos consumidos; B6 PAPER LOCAL v1 COMPLETE —infraestructura, no rentabilidad—; testnet bloqueado, 2026-07-22)
+## Estado actual y siguiente frontera (B5/B5.1 `CLOSED_NO_PASS`; 9 candidatos consumidos; B6 PAPER LOCAL v1 `FINAL_AUDIT_PASS`; release candidate paper local; testnet bloqueado, 2026-07-22)
 
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
 - **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
@@ -225,6 +225,16 @@
   autorizado ni iniciado. El resultado **no demuestra rentabilidad** ni readiness
   para dinero real, testnet o producción. Shadow conectado, testnet, live, órdenes
   reales y dinero real siguen bloqueados y no se autorizan automáticamente.
+- **Auditoría final B6: `FINAL_AUDIT_PASS`; release candidate
+  `RELEASE_CANDIDATE_v0.1.0-paper-local`.** La revisión independiente corrigió
+  cinco hallazgos MAJOR de control y dejó cero BLOCKING/MAJOR abiertos. La
+  aprobación es exclusivamente paper local: la estrategia rentable sigue no
+  demostrada, `VALIDATION/TEST/OOS` permanecen intactos y testnet, live, órdenes
+  reales y dinero real continúan bloqueados. No se autoriza automáticamente
+  ningún siguiente paso. Dictamen:
+  [`../audits/B6_FINAL_INDEPENDENT_AUDIT_2026-07-22.md`](../audits/B6_FINAL_INDEPENDENT_AUDIT_2026-07-22.md);
+  release:
+  [`../releases/V0_1_0_PAPER_LOCAL_RELEASE_NOTES.md`](../releases/V0_1_0_PAPER_LOCAL_RELEASE_NOTES.md).
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 

@@ -1,0 +1,74 @@
+{
+  "audit_id": "B6-FINAL-INDEPENDENT-AUDIT-2026-07-22",
+  "audited_head": "96f26a6da3c9d3df6cab3d1eaeea2853074cbbb0",
+  "blocking_findings": 0,
+  "deterministic_replay_pass": true,
+  "final_verdict": "PASS",
+  "findings_open": 0,
+  "findings_resolved": 5,
+  "forced_flat_pass": true,
+  "full_suite_errors": 0,
+  "full_suite_failures": 0,
+  "full_suite_skips": 4,
+  "full_suite_tests": 1476,
+  "historical_integrity": {
+    "g5_closure_merge_oid": "a37d4b7310d09b6e1348c0cb8a8528f47f985786",
+    "pr6_head_oid": "f5a416ab2757825814972b1e2962691c107c10d4",
+    "pr7_head_oid": "f3954d44857eb376a325885f28567b9d8ce63f34",
+    "remote_ref_dependency": false
+  },
+  "informational_findings": 0,
+  "journal_integrity_pass": true,
+  "live_authorized": false,
+  "live_used": false,
+  "major_findings": 0,
+  "minor_findings": 0,
+  "no_network_path_pass": true,
+  "oos_consumed": false,
+  "profitable_strategy_demonstrated": false,
+  "public_train_replay_pass": true,
+  "real_money_used": false,
+  "real_orders_sent": false,
+  "reconciliation_pass": true,
+  "recovery_pass": true,
+  "release_candidate": "v0.1.0-paper-local",
+  "release_safe_for_paper_local_only": true,
+  "resolved_findings": [
+    {
+      "id": "B6-AUD-M01",
+      "original_severity": "MAJOR",
+      "resolution": "Explicit OOS labels and forbidden split path components are rejected before CSV access.",
+      "title": "Generic replay did not reject every OOS surface"
+    },
+    {
+      "id": "B6-AUD-M02",
+      "original_severity": "MAJOR",
+      "resolution": "A pending risk-increasing paper order is rejected before fill when the kill switch is active; reductions remain fillable.",
+      "title": "Pending entry could increase exposure after kill-switch activation"
+    },
+    {
+      "id": "B6-AUD-M03",
+      "original_severity": "MAJOR",
+      "resolution": "Recovery now verifies persisted config, full input identity, checkpoint run/config/sequence/hash, and fails closed on undecodable journal or checkpoint state.",
+      "title": "Recovery identity and corruption checks were incomplete"
+    },
+    {
+      "id": "B6-AUD-M04",
+      "original_severity": "MAJOR",
+      "resolution": "Reconciliation now covers run identity, realized P&L, accepted/filled/rejected/open order conservation, and live versus checkpoint open orders.",
+      "title": "Reconciliation omitted contractual state comparisons"
+    },
+    {
+      "id": "B6-AUD-M05",
+      "original_severity": "MAJOR",
+      "resolution": "The reconciliation-failure scenario now injects controlled checkpoint divergence and observes the engine halt and arm its kill switch; committed evidence was regenerated mechanically.",
+      "title": "Reconciliation scenario reported a synthetic kill-switch state"
+    }
+  ],
+  "schema": "b6-final-independent-audit-v1",
+  "test_consumed": false,
+  "testnet_authorized": false,
+  "testnet_used": false,
+  "validation_consumed": false,
+  "validator_pass": true
+}

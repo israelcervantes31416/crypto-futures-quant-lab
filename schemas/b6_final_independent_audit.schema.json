@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "b6-final-independent-audit.schema.json",
+  "title": "B6 final independent audit",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "audit_id",
+    "audited_head",
+    "release_candidate",
+    "final_verdict",
+    "blocking_findings",
+    "major_findings",
+    "minor_findings",
+    "informational_findings",
+    "findings_resolved",
+    "findings_open",
+    "full_suite_tests",
+    "full_suite_failures",
+    "full_suite_errors",
+    "full_suite_skips",
+    "validator_pass",
+    "deterministic_replay_pass",
+    "forced_flat_pass",
+    "recovery_pass",
+    "reconciliation_pass",
+    "journal_integrity_pass",
+    "public_train_replay_pass",
+    "no_network_path_pass",
+    "validation_consumed",
+    "test_consumed",
+    "oos_consumed",
+    "testnet_used",
+    "live_used",
+    "real_orders_sent",
+    "real_money_used",
+    "profitable_strategy_demonstrated",
+    "release_safe_for_paper_local_only",
+    "testnet_authorized",
+    "live_authorized",
+    "resolved_findings",
+    "historical_integrity"
+  ],
+  "properties": {
+    "schema": {"const": "b6-final-independent-audit-v1"},
+    "audit_id": {"const": "B6-FINAL-INDEPENDENT-AUDIT-2026-07-22"},
+    "audited_head": {"type": "string", "minLength": 40, "maxLength": 40},
+    "release_candidate": {"const": "v0.1.0-paper-local"},
+    "final_verdict": {
+      "enum": ["PASS", "PASS_WITH_MINOR_FINDINGS", "FAIL_BLOCKING_FINDINGS"]
+    },
+    "blocking_findings": {"type": "integer", "minimum": 0},
+    "major_findings": {"type": "integer", "minimum": 0},
+    "minor_findings": {"type": "integer", "minimum": 0},
+    "informational_findings": {"type": "integer", "minimum": 0},
+    "findings_resolved": {"type": "integer", "minimum": 0},
+    "findings_open": {"type": "integer", "minimum": 0},
+    "full_suite_tests": {"type": "integer", "minimum": 0},
+    "full_suite_failures": {"type": "integer", "minimum": 0},
+    "full_suite_errors": {"type": "integer", "minimum": 0},
+    "full_suite_skips": {"type": "integer", "minimum": 0},
+    "validator_pass": {"type": "boolean"},
+    "deterministic_replay_pass": {"type": "boolean"},
+    "forced_flat_pass": {"type": "boolean"},
+    "recovery_pass": {"type": "boolean"},
+    "reconciliation_pass": {"type": "boolean"},
+    "journal_integrity_pass": {"type": "boolean"},
+    "public_train_replay_pass": {"type": "boolean"},
+    "no_network_path_pass": {"type": "boolean"},
+    "validation_consumed": {"const": false},
+    "test_consumed": {"const": false},
+    "oos_consumed": {"const": false},
+    "testnet_used": {"const": false},
+    "live_used": {"const": false},
+    "real_orders_sent": {"const": false},
+    "real_money_used": {"const": false},
+    "profitable_strategy_demonstrated": {"const": false},
+    "release_safe_for_paper_local_only": {"type": "boolean"},
+    "testnet_authorized": {"const": false},
+    "live_authorized": {"const": false},
+    "resolved_findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "original_severity", "title", "resolution"],
+        "properties": {
+          "id": {
+            "enum": ["B6-AUD-M01", "B6-AUD-M02", "B6-AUD-M03", "B6-AUD-M04", "B6-AUD-M05"]
+          },
+          "original_severity": {"const": "MAJOR"},
+          "title": {"type": "string", "minLength": 1},
+          "resolution": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "historical_integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pr6_head_oid", "pr7_head_oid", "g5_closure_merge_oid", "remote_ref_dependency"],
+      "properties": {
+        "pr6_head_oid": {"const": "f5a416ab2757825814972b1e2962691c107c10d4"},
+        "pr7_head_oid": {"const": "f3954d44857eb376a325885f28567b9d8ce63f34"},
+        "g5_closure_merge_oid": {"const": "a37d4b7310d09b6e1348c0cb8a8528f47f985786"},
+        "remote_ref_dependency": {"const": false}
+      }
+    }
+  }
+}
