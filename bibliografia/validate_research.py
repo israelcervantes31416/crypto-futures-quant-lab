@@ -61,6 +61,9 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_b2_historical_continuity.py",
     "tests/test_b2_public_feeds.py",
     "tests/test_b2_public_rest_foundation.py",
+    # B2.3b (acto USER 2026-07-20): archivo público aggTrades 180d (Data Vision).
+    "b2data/aggtrades_archive.py",
+    "tests/test_b2_aggtrades_archive.py",
     # B3/B4 mínimo (acto USER 2026-07-18): analítica causal y benchmarks TRAIN.
     "b34/__init__.py",
     "b34/analytic.py",

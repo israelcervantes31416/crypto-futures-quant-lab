@@ -617,6 +617,78 @@
    "validation_ids": ["B2-PUBLIC-FEEDS-TEST-001"]
   },
   {
+   "path": "docs/specs/INTRADAY_B2_AGGTRADES_180D_CONTRACT.md",
+   "title": "Track B B2.3b public aggTrades 180d archive contract",
+   "canonical_for": "narrative authority for the Track B B2.3b public aggTrades Data Vision archive, one-minute aggregation and B2/B34 reconciliation",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER B2.3b act 2026-07-20, INTRADAY_B2_DATA_CONTRACT.md and verified official sources",
+   "required_for_tasks": ["track-b", "b2", "aggtrades", "data-contract"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-20",
+   "gate": "B2",
+   "validation_ids": ["B2-AGGTRADES-CONTRACT-001"]
+  },
+  {
+   "path": "docs/gates/b2/decisions/B2_AGGTRADES_RECONCILIATION_ADR_2026-07-20.md",
+   "title": "Track B B2.3b aggTrades reconciliation ADR (v3-A reinforced)",
+   "canonical_for": "architecture decision on how the B2.3b public aggTrades dataset reconciles against klines and raw trades and gates COMPLETE (v3-A: internal-identity gate, kline cross-check diagnostic-only)",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER act 2026-07-20 on empirical boundary evidence and INTRADAY_B2_AGGTRADES_180D_CONTRACT.md",
+   "required_for_tasks": ["track-b", "b2", "aggtrades", "decision"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-20",
+   "gate": "B2",
+   "validation_ids": ["B2-AGGTRADES-ADR-001"]
+  },
+  {
+   "path": "configs/track_b/b2_aggtrades_180d_v1.0.json",
+   "title": "Track B B2.3b aggTrades 180d machine-readable config",
+   "canonical_for": "machine-readable B2.3b public aggTrades archive contract: Data Vision source, window, inventory, reconciliation and blocked authorizations",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "INTRADAY_B2_AGGTRADES_180D_CONTRACT.md and USER B2.3b act 2026-07-20",
+   "required_for_tasks": ["track-b", "b2", "aggtrades", "data-acquisition", "validation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-20",
+   "gate": "B2",
+   "validation_ids": ["B2-AGGTRADES-CONFIG-001"]
+  },
+  {
+   "path": "schemas/track_b_b2_aggtrades_180d.schema.json",
+   "title": "Track B B2.3b aggTrades 180d JSON schema",
+   "canonical_for": "closed fail-closed schema for the fixed B2.3b public aggTrades archive contract",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "INTRADAY_B2_AGGTRADES_180D_CONTRACT.md and b2_aggtrades_180d_v1.0.json",
+   "required_for_tasks": ["track-b", "b2", "aggtrades", "validation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-20",
+   "gate": "B2",
+   "validation_ids": ["B2-AGGTRADES-SCHEMA-001"]
+  },
+  {
+   "path": "docs/gates/b2/evidence/B2_AGGTRADES_180D_2026-07-20.md",
+   "title": "Track B B2.3b aggTrades 180d freeze and result evidence",
+   "canonical_for": "freeze record and acquisition result of the Track B B2.3b public aggTrades 180d dataset",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER B2.3b act 2026-07-20 and versioned config, schema and tests",
+   "required_for_tasks": ["track-b", "b2", "aggtrades", "evidence"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-20",
+   "gate": "B2",
+   "validation_ids": ["B2-AGGTRADES-EVIDENCE-001"]
+  },
+  {
+   "path": "tests/test_b2_aggtrades_archive.py",
+   "title": "Track B B2.3b aggTrades 180d focal offline guard",
+   "canonical_for": "focal offline validation of B2.3b download resume, ZIP safety, seven-column schema, one-minute aggregation, reconciliation and the read-only verifier",
+   "status": "ACTIVE_RULES",
+   "authority": "INTRADAY_B2_AGGTRADES_180D_CONTRACT.md config schema and official sources",
+   "required_for_tasks": ["track-b", "b2", "aggtrades", "validation", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-20",
+   "gate": "B2",
+   "validation_ids": ["B2-AGGTRADES-TEST-001"]
+  },
+  {
    "path": "docs/gates/g2/README.md",
    "title": "G2 process",
    "canonical_for": "G2 artifacts and transition separation",
