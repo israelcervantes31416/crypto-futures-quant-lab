@@ -294,8 +294,8 @@ class EngineFreezeAndOutputTests(unittest.TestCase):
         self.assertEqual(summary["maximum_holding_bars"], 8)
         self.assertEqual(summary["violations"], 0)
 
-    def test_runner_is_authorized_once_before_execution(self):
-        self.assertEqual(c03.CANDIDATE_RUN_STATE, "AUTHORIZED_ONCE")
+    def test_runner_is_consumed_after_complete_manifest(self):
+        self.assertEqual(c03.CANDIDATE_RUN_STATE, "CONSUMED")
 
     def test_non_train_rejected_and_oos_remains_sealed(self):
         config, agg, _, _, source = breakout_fixture(112, long=True)
