@@ -157,6 +157,34 @@ class ForcedFlatTests(unittest.TestCase):
 
 
 class KillSwitchIntegrationTests(unittest.TestCase):
+    def test_pending_entry_is_cancelled_when_manual_kill_switch_appears(self):
+        class ArmFlagThenEnter(SyntheticPulseStrategy):
+            def __init__(self, flag_path):
+                super().__init__(program={})
+                self.flag_path = flag_path
+
+            def target_exposure(self, symbol, symbol_bar_index, market_bar):
+                if symbol_bar_index == 1:
+                    self.flag_path.write_text("manual\n", encoding="ascii")
+                    return 1
+                return 0
+
+        records = [bar("BTCUSDT", DAY0 + i * INTERVAL) for i in range(3)]
+        with tempfile.TemporaryDirectory() as tmp:
+            run_id = "ks-pending"
+            flag = Path(tmp) / run_id / "kill_switch.flag"
+            result = run(
+                records, run_id=run_id, strategy=ArmFlagThenEnter(flag), tmp=tmp)
+            events = [e["event"] for e in Journal.read_all(
+                result.run_dir / "events.jsonl")]
+        self.assertTrue(result.kill_switch_active)
+        self.assertEqual(result.summary["fill_count"], 0)
+        self.assertEqual(result.summary["final_positions"]["BTCUSDT"], 0)
+        cancelled = [e for e in events if e["event_type"] == "ORDER_REJECTED"
+                     and e["reason_code"] == "KILL_SWITCH_ACTIVE"
+                     and "client_order_id" in e["payload"]]
+        self.assertEqual(len(cancelled), 1)
+
     def test_loss_drop_activates_kill_switch_and_flattens(self):
         records = [bar("BTCUSDT", DAY0 + i * INTERVAL) for i in range(6)]
         records[2] = bar("BTCUSDT", DAY0 + 2 * INTERVAL, open_=100, close=80)  # -20% con long
@@ -196,7 +224,9 @@ class ReconciliationTests(unittest.TestCase):
         corrupt = copy.deepcopy(checkpoint)
         corrupt["positions"]["BTCUSDT"] = 1  # inconsistente con los fills
         result = reconcile(entries=entries, checkpoint=corrupt, live_positions=checkpoint["positions"],
-                           live_equity=checkpoint["equity"], overnight_positions=0,
+                           live_equity=checkpoint["equity"],
+                           live_realized_pnl=checkpoint["daily_realized_pnl"],
+                           live_open_order_ids=set(), overnight_positions=0,
                            daily_counters=checkpoint["daily_counters"], symbols=SYMBOLS, run_id="rc")
         self.assertEqual(result.state, "RECONCILIATION_FAIL")
 
@@ -206,7 +236,9 @@ class ReconciliationTests(unittest.TestCase):
         corrupt = copy.deepcopy(checkpoint)
         corrupt["last_sequence_number"] = checkpoint["last_sequence_number"] - 1
         result = reconcile(entries=entries, checkpoint=corrupt, live_positions=checkpoint["positions"],
-                           live_equity=checkpoint["equity"], overnight_positions=0,
+                           live_equity=checkpoint["equity"],
+                           live_realized_pnl=checkpoint["daily_realized_pnl"],
+                           live_open_order_ids=set(), overnight_positions=0,
                            daily_counters=checkpoint["daily_counters"], symbols=SYMBOLS, run_id="rc")
         self.assertEqual(result.state, "RECONCILIATION_FAIL")
 
@@ -216,10 +248,46 @@ class ReconciliationTests(unittest.TestCase):
         fill_entry = next(e for e in entries if e["event"]["event_type"] == "FILL_CREATED")
         tampered = entries + [copy.deepcopy(fill_entry)]
         result = reconcile(entries=tampered, checkpoint=checkpoint, live_positions=checkpoint["positions"],
-                           live_equity=checkpoint["equity"], overnight_positions=0,
+                           live_equity=checkpoint["equity"],
+                           live_realized_pnl=checkpoint["daily_realized_pnl"],
+                           live_open_order_ids=set(), overnight_positions=0,
                            daily_counters=checkpoint["daily_counters"], symbols=SYMBOLS, run_id="rc")
         self.assertEqual(result.state, "RECONCILIATION_FAIL")
         self.assertTrue(any("filled more than once" in m or "duplicate fill" in m for m in result.mismatches))
+
+    def test_run_id_and_realized_pnl_mismatches_fail(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, entries, checkpoint = self._run_and_load(tmp)
+        for field, value in (("run_id", "wrong-run"),
+                             ("daily_realized_pnl", "999")):
+            with self.subTest(field=field):
+                corrupt = copy.deepcopy(checkpoint)
+                corrupt[field] = value
+                result = reconcile(
+                    entries=entries, checkpoint=corrupt,
+                    live_positions=checkpoint["positions"],
+                    live_equity=checkpoint["equity"],
+                    live_realized_pnl=checkpoint["daily_realized_pnl"],
+                    live_open_order_ids=set(), overnight_positions=0,
+                    daily_counters=checkpoint["daily_counters"],
+                    symbols=SYMBOLS, run_id="rc")
+                self.assertEqual(result.state, "RECONCILIATION_FAIL")
+
+    def test_malformed_checkpoint_state_fails_without_exception(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, entries, checkpoint = self._run_and_load(tmp)
+        corrupt = copy.deepcopy(checkpoint)
+        corrupt["positions"] = "invalid"
+        corrupt["overnight_positions"] = "invalid"
+        result = reconcile(
+            entries=entries, checkpoint=corrupt,
+            live_positions=checkpoint["positions"],
+            live_equity=checkpoint["equity"],
+            live_realized_pnl=checkpoint["daily_realized_pnl"],
+            live_open_order_ids=set(), overnight_positions=0,
+            daily_counters=checkpoint["daily_counters"],
+            symbols=SYMBOLS, run_id="rc")
+        self.assertEqual(result.state, "RECONCILIATION_FAIL")
 
 
 class RecoveryTests(unittest.TestCase):
@@ -309,24 +377,60 @@ class RecoveryTests(unittest.TestCase):
             self.assertTrue((Path(base) / "corr" / "kill_switch.flag").exists())
 
     def test_config_hash_mismatch_blocks_resume(self):
-        records = [bar("BTCUSDT", DAY0 + i * INTERVAL) for i in range(4)]
+        records = self._records()
         with tempfile.TemporaryDirectory() as base:
             engine = PaperEngine(config=load_config(), run_id="cfg", runs_root=Path(base),
                                  strategy=SyntheticPulseStrategy(program=self._program()),
-                                 crash_after=("ORDER_ACCEPTED", 1))
+                                 crash_after=("ORDER_ACCEPTED", 2))
             with self.assertRaises(CrashInjected):
                 engine.run(source_of(records), input_reference=input_ref(records))
             ckpt_path = Path(base) / "cfg" / "checkpoint.json"
-            if ckpt_path.exists():
-                doc = json.loads(ckpt_path.read_text(encoding="utf-8"))
-            else:
-                doc = {"schema": "track-b-b6-paper-checkpoint-v1"}
+            doc = json.loads(ckpt_path.read_text(encoding="utf-8"))
             doc["config_sha256"] = "0" * 64
             ckpt_path.write_text(json.dumps(doc, sort_keys=True, indent=2) + "\n", encoding="utf-8")
             resumed = PaperEngine(config=load_config(), run_id="cfg", runs_root=Path(base),
                                   strategy=SyntheticPulseStrategy(program=self._program()), allow_overwrite=True)
             with self.assertRaises(RecoveryError):
                 resumed.resume(source_of(records), input_reference=input_ref(records))
+            self.assertTrue((Path(base) / "cfg" / "kill_switch.flag").exists())
+
+    def test_checkpoint_decode_failure_blocks_resume_and_arms_kill_switch(self):
+        records = self._records()
+        with tempfile.TemporaryDirectory() as base:
+            engine = PaperEngine(
+                config=load_config(), run_id="bad-checkpoint", runs_root=Path(base),
+                strategy=SyntheticPulseStrategy(program=self._program()),
+                crash_after=("ORDER_ACCEPTED", 2))
+            with self.assertRaises(CrashInjected):
+                engine.run(source_of(records), input_reference=input_ref(records))
+            checkpoint_path = Path(base) / "bad-checkpoint" / "checkpoint.json"
+            checkpoint_path.write_text("{not-json", encoding="ascii")
+            resumed = PaperEngine(
+                config=load_config(), run_id="bad-checkpoint", runs_root=Path(base),
+                strategy=SyntheticPulseStrategy(program=self._program()),
+                allow_overwrite=True)
+            with self.assertRaises(RecoveryError):
+                resumed.resume(source_of(records), input_reference=input_ref(records))
+            self.assertTrue(
+                (Path(base) / "bad-checkpoint" / "kill_switch.flag").exists())
+
+    def test_input_identity_mismatch_blocks_resume(self):
+        records = self._records()
+        with tempfile.TemporaryDirectory() as base:
+            engine = PaperEngine(
+                config=load_config(), run_id="input-id", runs_root=Path(base),
+                strategy=SyntheticPulseStrategy(program=self._program()),
+                crash_after=("ORDER_ACCEPTED", 1))
+            with self.assertRaises(CrashInjected):
+                engine.run(source_of(records), input_reference=input_ref(records))
+            altered = copy.deepcopy(records)
+            altered[-1]["close"] = "101"
+            resumed = PaperEngine(
+                config=load_config(), run_id="input-id", runs_root=Path(base),
+                strategy=SyntheticPulseStrategy(program=self._program()),
+                allow_overwrite=True)
+            with self.assertRaises(RecoveryError):
+                resumed.resume(source_of(altered), input_reference=input_ref(altered))
 
 
 if __name__ == "__main__":

@@ -73,3 +73,10 @@ class PaperBroker:
         self.known_fill_ids.add(fill_id)
         del self.open_orders[order.client_order_id]
         return fill
+
+    def cancel_order(self, order: PaperOrder) -> None:
+        """Cancela una orden paper abierta sin crear fill ni mutar posición."""
+        if order.client_order_id not in self.open_orders:
+            raise BrokerError(
+                f"order is not open or already resolved: {order.client_order_id}")
+        del self.open_orders[order.client_order_id]

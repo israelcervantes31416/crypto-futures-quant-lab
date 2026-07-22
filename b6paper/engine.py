@@ -14,6 +14,7 @@ estado tras un reinicio.
 """
 from __future__ import annotations
 
+import json
 from collections import Counter
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -22,7 +23,7 @@ from typing import Optional
 
 from .artifacts import RunWriter
 from .broker import PaperBroker
-from .checkpoint import CheckpointStore, build_checkpoint
+from .checkpoint import CheckpointError, CheckpointStore, build_checkpoint
 from .clock import DeterministicClock
 from .config import canonical_config_sha256, is_forced_flat_bar, utc_day
 from .events import (EVENT_SCHEMA_VERSION, EngineEvent, OrderIntent, PaperOrder,
@@ -126,6 +127,7 @@ class PaperEngine:
 
     # -- ciclo principal (corrida fresca) --------------------------------------
     def run(self, source: ReplayBarSource, *, input_reference: dict) -> EngineResult:
+        self._validate_input_reference(source, input_reference)
         self.writer.prepare()
         self.journal = Journal(self.writer.journal_path)
         self.writer.write_json("config.snapshot.json", self.config)
@@ -158,10 +160,29 @@ class PaperEngine:
             self.kill_switch.activate("JOURNAL_CORRUPTION")
             raise RecoveryError(f"journal corrupt; recovery refused: {exc}") from None
 
-        checkpoint = self.checkpoint_store.read()
-        if checkpoint is not None and checkpoint.get("config_sha256") != self.config_sha256:
+        snapshot = self._read_recovery_json(
+            self.writer.path("config.snapshot.json"), "config snapshot")
+        if canonical_config_sha256(snapshot) != self.config_sha256:
+            raise RecoveryError("config snapshot hash mismatch; resume blocked")
+        stored_reference = self._read_recovery_json(
+            self.writer.path("input_reference.json"), "input reference")
+        try:
+            self._validate_input_reference(source, stored_reference)
+        except EngineError as exc:
+            raise RecoveryError(f"input identity invalid; resume blocked: {exc}") from None
+        if input_reference is not None and input_reference != stored_reference:
+            raise RecoveryError("input reference differs from the persisted run identity")
+
+        try:
+            checkpoint = self.checkpoint_store.read()
+        except CheckpointError as exc:
             self.kill_switch.activate("CHECKPOINT_CORRUPTION")
-            raise RecoveryError("config hash mismatch; resume blocked")
+            raise RecoveryError(f"checkpoint corrupt; recovery refused: {exc}") from None
+        try:
+            self._validate_checkpoint_identity(checkpoint, entries)
+        except RecoveryError:
+            self.kill_switch.activate("CHECKPOINT_CORRUPTION")
+            raise
 
         self.journal = Journal(self.writer.journal_path)
         self._replay_journal(entries)
@@ -194,6 +215,44 @@ class PaperEngine:
         if state == "COMPLETE":
             state = self._reconcile_and_close()
         return self._finalize(state)
+
+    @staticmethod
+    def _read_recovery_json(path: Path, label: str) -> dict:
+        try:
+            document = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, ValueError) as exc:
+            raise RecoveryError(f"invalid {label}; resume blocked: {exc}") from None
+        if not isinstance(document, dict):
+            raise RecoveryError(f"invalid {label}; expected object")
+        return document
+
+    def _validate_input_reference(self, source: ReplayBarSource,
+                                  reference: dict) -> None:
+        if not isinstance(reference, dict):
+            raise EngineError("input reference must be an object")
+        if reference.get("schema") != "track-b-b6-paper-input-reference-v1":
+            raise EngineError("input reference schema mismatch")
+        if reference.get("symbols") != self.symbols:
+            raise EngineError("input reference symbols differ from frozen config")
+        observed = source.content_sha256()
+        if reference.get("input_content_sha256") != observed:
+            raise EngineError("input content SHA-256 differs from input reference")
+
+    def _validate_checkpoint_identity(self, checkpoint: dict | None,
+                                      entries: list[dict]) -> None:
+        if checkpoint is None:
+            return
+        if checkpoint.get("run_id") != self.run_id:
+            raise RecoveryError("checkpoint run_id mismatch; resume blocked")
+        if checkpoint.get("config_sha256") != self.config_sha256:
+            raise RecoveryError("checkpoint config hash mismatch; resume blocked")
+        sequence = checkpoint.get("last_sequence_number")
+        if (isinstance(sequence, bool) or not isinstance(sequence, int)
+                or sequence < 0 or sequence > len(entries)):
+            raise RecoveryError("checkpoint sequence is outside the journal")
+        expected_hash = GENESIS_HASH if sequence == 0 else entries[sequence - 1]["event_hash"]
+        if checkpoint.get("last_event_hash") != expected_hash:
+            raise RecoveryError("checkpoint hash does not match its journal sequence")
 
     def _assert_consumed_match(self, classified, expected: tuple[str, str, int]) -> None:
         kind, symbol, bar_open = expected
@@ -242,6 +301,13 @@ class PaperEngine:
         fee_cost = Decimal("0")
         slippage_cost = Decimal("0")
         pending = self._pending_order[symbol]
+        if (pending is not None and self.kill_switch.active
+                and self.risk.is_entry(pending.from_exposure, pending.to_exposure)):
+            self.broker.cancel_order(pending)
+            self._pending_order[symbol] = None
+            self._emit("ORDER_REJECTED", t, symbol=symbol,
+                       reason_code="KILL_SWITCH_ACTIVE", payload=pending.to_payload())
+            pending = None
         previous_exposure = self.portfolio.positions[symbol]
         executed_exposure = previous_exposure
         did_fill = False
@@ -415,6 +481,10 @@ class PaperEngine:
                 self._pending_order[order.symbol] = order
                 self.risk.record_accepted(order.symbol, order.from_exposure, order.to_exposure)
                 self._orders.append({column: payload[column] for column in ORDER_COLUMNS})
+            elif etype == "ORDER_REJECTED" and "client_order_id" in payload:
+                order_id = payload["client_order_id"]
+                self.broker.open_orders.pop(order_id, None)
+                self._pending_order[event["symbol"]] = None
             elif etype == "KILL_SWITCH_ACTIVATED":
                 self.kill_switch.restore(active=True, reason=event["reason_code"])
             self.journal._sequence = entry["sequence_number"]
@@ -426,7 +496,10 @@ class PaperEngine:
         checkpoint = self.checkpoint_store.read()
         result = reconcile(
             entries=entries, checkpoint=checkpoint, live_positions=self.portfolio.positions,
-            live_equity=self.portfolio.snapshot()["equity"], overnight_positions=self._overnight_positions,
+            live_equity=self.portfolio.snapshot()["equity"],
+            live_realized_pnl=self.portfolio.snapshot()["realized_pnl"],
+            live_open_order_ids=set(self.broker.open_orders),
+            overnight_positions=self._overnight_positions,
             daily_counters=self.risk.counters(), symbols=self.symbols, run_id=self.run_id)
         self._reconciliation_state = result.state
         self._emit(result.state, self.clock.now_ms or 0,
