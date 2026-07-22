@@ -240,10 +240,10 @@
       "state": "PASS"
     },
     {
-      "artifact_manifest_sha256": "2ff4fbc8c24e3198b16328b9490aebcc7cc42e477ccd77e3e5cd8b50622b466e",
-      "deterministic_content_sha256": "de4d7242c8aba76bc46c5e187b486e7b626faa0ad3c8113abce554c6c5646dd4",
+      "artifact_manifest_sha256": "06d360e0b902631ba3ccaf9a285630a5e81b146716ecdbc55fba1b983b3c131b",
+      "deterministic_content_sha256": "44a06ae89d5e069abd3a9945e04aaa64585a2070a4d4a82f87d1fbdf7f91cda2",
       "duplicate_count": 0,
-      "event_count": 58,
+      "event_count": 60,
       "failures": [],
       "fill_count": 4,
       "final_positions": {

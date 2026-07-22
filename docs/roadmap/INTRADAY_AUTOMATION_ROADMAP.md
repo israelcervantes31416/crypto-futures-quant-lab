@@ -2,7 +2,7 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** único roadmap operativo principal (Track B): secuencia de gates B0–B10 del track intradía
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20 y B5-C06 2026-07-21/2026-07-22 (USER)
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 y auditoría/release final B6 2026-07-21/2026-07-22 (USER)
 **Última revisión:** 2026-07-22
 **Sustituye:** ninguno
 **No contiene:** implementación, parámetros congelados ni autorización de gates posteriores
@@ -22,7 +22,8 @@ C01/C02/C03/C04/C06 `TRAIN_SCREEN_FAIL` y C05
 `MICROSTRUCTURE_FLOW` 1/1) · **B5.1 `CLOSED_NO_PASS` 3/3:** C01 FAIL, C02
 `TRAIN_INSUFFICIENT_ACTIVITY`, C03 `TRAIN_SCREEN_FAIL` · **9 candidatos
 consumidos, 0 PASS; VALIDATION/TEST/OOS intactos** · **B6 PAPER LOCAL v1 COMPLETE**
-(infraestructura, no rentabilidad; 10/10 escenarios PASS) **; B6 TESTNET y B7–B10 BLOQUEADOS**. Este es el **único roadmap operativo
+(infraestructura, no rentabilidad; 10/10 escenarios PASS), **`FINAL_AUDIT_PASS` y
+`RELEASE_CANDIDATE_v0.1.0-paper-local`**; **B6 TESTNET y B7–B10 BLOQUEADOS**. Este es el **único roadmap operativo
 principal**; `docs/core/ROADMAP.md` (gates G0–G10) es **histórico de Track A**,
 no operativo.
 
@@ -231,6 +232,10 @@ no operativo.
 - **Estado:** `B6_PAPER_LOCAL_COMPLETE`. Config congelado SHA-256
   `2327463141349ac8f0e3538858a9e7d4d15b8f02f6621bb07486b9988e36b3c8`; evidencia en
   `../gates/b6/evidence/B6_PAPER_LOCAL_V1_RESULT_2026-07-22.json`.
+- **Auditoría final/release:** `FINAL_AUDIT_PASS`, cero BLOCKING/MAJOR abiertos
+  y `RELEASE_CANDIDATE_v0.1.0-paper-local`. Sólo autoriza la infraestructura
+  paper local; no demuestra rentabilidad, no consume VALIDATION/TEST/OOS y no
+  autoriza automáticamente testnet, B7 ni ningún paso posterior.
 - **Distinción:** `B6_PAPER_LOCAL_COMPLETE` no implica `B6_TESTNET`.
 - **Bloqueado (exige acto USER nuevo):** nuevas estrategias económicas, backtests
   de selección, VALIDATION/TEST/OOS, testnet, shadow conectado, live, órdenes

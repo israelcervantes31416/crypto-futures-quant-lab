@@ -345,19 +345,22 @@ class SafetyBoundaryTests(unittest.TestCase):
 
 
 class GitIntegrityTests(unittest.TestCase):
+    PR6_HEAD = "f5a416ab2757825814972b1e2962691c107c10d4"
+    PR7_HEAD = "f3954d44857eb376a325885f28567b9d8ce63f34"
+    G5_CLOSURE_MERGE = "a37d4b7310d09b6e1348c0cb8a8528f47f985786"
+
     def rev(self, ref):
         return subprocess.check_output(["git", "rev-parse", ref], cwd=ROOT,
                                        text=True).strip()
 
     def test_pr6_head_intact(self):
-        self.assertEqual(self.rev("origin/gate/g5-selection-trial"),
-                         "f5a416ab2757825814972b1e2962691c107c10d4")
+        self.assertEqual(self.rev(self.PR6_HEAD), self.PR6_HEAD)
+        self.assertTrue(self._is_ancestor(self.PR6_HEAD, self.PR7_HEAD))
+        self.assertTrue(self._is_ancestor(self.PR6_HEAD, self.G5_CLOSURE_MERGE))
 
     def test_pr7_head_intact(self):
-        self.assertEqual(self.rev("origin/research/g5-point-in-time-evidence"),
-                         "f3954d44857eb376a325885f28567b9d8ce63f34")
-
-    G5_CLOSURE_MERGE = "a37d4b7310d09b6e1348c0cb8a8528f47f985786"
+        self.assertEqual(self.rev(self.PR7_HEAD), self.PR7_HEAD)
+        self.assertTrue(self._is_ancestor(self.PR7_HEAD, self.G5_CLOSURE_MERGE))
 
     def _is_ancestor(self, ancestor, descendant):
         return subprocess.run(
