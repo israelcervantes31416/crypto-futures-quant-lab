@@ -1,0 +1,131 @@
+{
+  "analytic_dataset_id": "b34_analytic_d2c50179e5ff5fcf61fa",
+  "analytic_manifest_sha256": "2d4d2f4fe12557b24e829bbc333a70042e04cd14adcf5ed0baa9d44c8b51d52c",
+  "artifacts": [
+    {
+      "byte_size": 7805,
+      "relative_path": "candidate_config.snapshot.json",
+      "sha256": "1ba73cd8bec44f1c7acb9b0045b18700ad674b713c11ea249850f6ff82716eac"
+    },
+    {
+      "byte_size": 2668,
+      "relative_path": "execution_freeze.snapshot.json",
+      "sha256": "ae0efb13b5797dfefcafb22f4f7b26e779288364a7e96bf68b978840e53a343f"
+    },
+    {
+      "byte_size": 1563420,
+      "relative_path": "ledgers/ADVERSE/BTCUSDT.csv",
+      "sha256": "634b342aaf8348749978743e94e04196c033e55f323d724719832940191d35e1"
+    },
+    {
+      "byte_size": 1561318,
+      "relative_path": "ledgers/ADVERSE/ETHUSDT.csv",
+      "sha256": "5f10676ea25fd3e57f4e410c3f21098057aa7e721103692faabcd4c95b0415b9"
+    },
+    {
+      "byte_size": 1560759,
+      "relative_path": "ledgers/BASE/BTCUSDT.csv",
+      "sha256": "77b23a58a7323402984b8f3261fd2f5d5df4b604b7903f21347703384fa64261"
+    },
+    {
+      "byte_size": 1562108,
+      "relative_path": "ledgers/BASE/ETHUSDT.csv",
+      "sha256": "c5526747d1d0a82df3e802913fea38dd9ddddbaf2cee971e7f5869da60dfbf66"
+    },
+    {
+      "byte_size": 1565491,
+      "relative_path": "ledgers/STRESS/BTCUSDT.csv",
+      "sha256": "83b44300de08488f642377e34d3f9febd7c1499ca171225b4674a0322b6fefd2"
+    },
+    {
+      "byte_size": 1561251,
+      "relative_path": "ledgers/STRESS/ETHUSDT.csv",
+      "sha256": "57cd203a1bcfd995aa010e87711090383fac93d023a8fc532dd8596adf1da5cc"
+    },
+    {
+      "byte_size": 5201,
+      "relative_path": "result.json",
+      "sha256": "5a132cc11cf621d620e1d7c7f85f736ccbcf1f4b533d087b9e37093cc9eab66f"
+    },
+    {
+      "byte_size": 1482,
+      "relative_path": "result.md",
+      "sha256": "eddfba352e37f98dc1146fc7575296625b980cb27577f29a5216c30e68e2bd2d"
+    },
+    {
+      "byte_size": 5221461,
+      "relative_path": "signals/BTCUSDT.csv",
+      "sha256": "90f744db4ff9570413b8e3b49fffa63ce0d3b5f118041f10ab1cb18a3210eb89"
+    },
+    {
+      "byte_size": 5272387,
+      "relative_path": "signals/ETHUSDT.csv",
+      "sha256": "f6598d48cf904d75e292efdcc4eb9b7f805dbe2e9987ce3f3d0b123e330c3c78"
+    },
+    {
+      "byte_size": 530,
+      "relative_path": "source_manifest_reference.json",
+      "sha256": "8fef9c0d1517b0bfe905e62872a1efc2d85105a23258de100e8d847a8dcf182a"
+    },
+    {
+      "byte_size": 894,
+      "relative_path": "summaries/ADVERSE/BTCUSDT.json",
+      "sha256": "57eb39eb297a36c7343f19bd2e4f2038587c7e98bec7ab156542ed270c2c0cef"
+    },
+    {
+      "byte_size": 864,
+      "relative_path": "summaries/ADVERSE/ETHUSDT.json",
+      "sha256": "0c06546c77424926e46172547a3fa58d6470194aad8e92bfec809fd8b5386ce9"
+    },
+    {
+      "byte_size": 889,
+      "relative_path": "summaries/BASE/BTCUSDT.json",
+      "sha256": "c92abbdc25a0ce5e4b86019993be545156772e9554b220f345a2f88845af6678"
+    },
+    {
+      "byte_size": 863,
+      "relative_path": "summaries/BASE/ETHUSDT.json",
+      "sha256": "8df4bdf8f6a6a726daeb8129130d2f6adc6022a2e043f22103313b121a6bb338"
+    },
+    {
+      "byte_size": 893,
+      "relative_path": "summaries/STRESS/BTCUSDT.json",
+      "sha256": "ad525b310d380689ed0fea073ef56e57bbbf4c4db4374d70a09570b19c75a6b9"
+    },
+    {
+      "byte_size": 864,
+      "relative_path": "summaries/STRESS/ETHUSDT.json",
+      "sha256": "cd0581c7684f0ef8c7ffe73db4923b725ba574c771ff6441512eea90a19ed900"
+    },
+    {
+      "byte_size": 1076,
+      "relative_path": "train_screen.json",
+      "sha256": "02e0cfe0180395cdb4ea121c2b847a358fae2aa314d2a3ac345f9e9ce9dbad6e"
+    }
+  ],
+  "campaign_config_file_sha256_at_execution": "a70cdb470681f34830b34ad20e98210a95266a17870e14e2d3e471be10a11bb9",
+  "campaign_id": "B7-ALPHA-RESEARCH-2026-01",
+  "candidate_config_file_sha256": "bcaea326bf0289f9725c58e56ee2474b92b9e349bf453a7d37bb4ef99f8a31ac",
+  "candidate_fingerprint": "1f79cc4f4bec119a758ab5a9d6f40f0c37bc7fdf19c06196d9dfbc75e44b9405",
+  "candidate_id": "B7-C02",
+  "economic_split_consumed": "TRAIN",
+  "execution_commit_sha": "5d14b212ecae02d109a561baab9258b374b1cab7",
+  "execution_order": [
+    "BTCUSDT",
+    "ETHUSDT"
+  ],
+  "oos_consumed": false,
+  "rerun_allowed": false,
+  "scenarios": [
+    "BASE",
+    "ADVERSE",
+    "STRESS"
+  ],
+  "schema": "track-b-b7-c02-candidate-manifest-v1",
+  "slot": "2/3",
+  "slot_consumed": true,
+  "state": "COMPLETE",
+  "test_consumed": false,
+  "train_screen_state": "TRAIN_SCREEN_FAIL",
+  "validation_consumed": false
+}
