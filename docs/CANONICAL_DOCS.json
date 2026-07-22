@@ -689,6 +689,42 @@
    "validation_ids": ["B2-AGGTRADES-TEST-001"]
   },
   {
+   "path": "docs/specs/INTRADAY_B6_PAPER_CONTRACT.md",
+   "title": "Track B B6 paper-local v1 contract",
+   "canonical_for": "narrative authority for the Track B B6 paper-local v1 infrastructure contract (no profitability)",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER B6 paper-local authorization 2026-07-22 and B5/B5.1 scientific closeout",
+   "required_for_tasks": ["track-b", "b6", "paper-local"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-22",
+   "gate": "B6",
+   "validation_ids": ["B6-PAPER-CONTRACT-001"]
+  },
+  {
+   "path": "configs/track_b/b6_paper_v1.0.json",
+   "title": "Track B B6 paper-local v1 machine-readable frozen config",
+   "canonical_for": "machine-readable frozen B6 paper-local v1 identity, broker, risk, kill-switch and scenario contract",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "INTRADAY_B6_PAPER_CONTRACT.md and USER B6 paper-local act 2026-07-22",
+   "required_for_tasks": ["track-b", "b6", "paper-local", "validation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-22",
+   "gate": "B6",
+   "validation_ids": ["B6-PAPER-CONFIG-001"]
+  },
+  {
+   "path": "schemas/track_b_b6_paper.schema.json",
+   "title": "Track B B6 paper-local v1 JSON schema",
+   "canonical_for": "closed fail-closed schema for the frozen B6 paper-local v1 config",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "INTRADAY_B6_PAPER_CONTRACT.md and b6_paper_v1.0.json",
+   "required_for_tasks": ["track-b", "b6", "paper-local", "validation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-22",
+   "gate": "B6",
+   "validation_ids": ["B6-PAPER-SCHEMA-001"]
+  },
+  {
    "path": "docs/gates/g2/README.md",
    "title": "G2 process",
    "canonical_for": "G2 artifacts and transition separation",
