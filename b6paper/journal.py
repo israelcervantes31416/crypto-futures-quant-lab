@@ -47,6 +47,11 @@ class Journal:
     def last_hash(self) -> str:
         return self._last_hash
 
+    def attach(self, sequence: int, last_hash: str) -> None:
+        """Reanuda la cadena tras recuperación: los nuevos appends continúan aquí."""
+        self._sequence = int(sequence)
+        self._last_hash = last_hash
+
     def _line_bytes(self, sequence_number: int, previous_event_hash: str,
                     event: dict, event_hash: str) -> bytes:
         record = {
