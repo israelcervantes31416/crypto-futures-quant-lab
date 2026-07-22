@@ -16,7 +16,7 @@ from pathlib import Path
 from . import config as cfg
 from . import scenarios
 from .engine import PaperEngine
-from .replay import ReplayBarSource
+from .replay import ReplayBarSource, ReplayError
 from .strategy import ALLOWED_STRATEGIES, FLAT, StrategyError, build_strategy
 
 from b2data import artifacts as art
@@ -40,7 +40,9 @@ def build_parser() -> argparse.ArgumentParser:
     e2e.add_argument("--output-root", required=True, help="raíz gitignored para runs de escenarios")
     e2e.add_argument("--evidence-out", default=None, help="ruta donde escribir la evidencia JSON")
     e2e.add_argument("--result-id", default="B6-PAPER-LOCAL-V1-RESULT-2026-07-22")
-    e2e.add_argument("--public-fixture", default=None)
+    e2e.add_argument(
+        "--b34-output-root", default=None,
+        help="raíz local B34; default data/track_b/b34 del repositorio")
     return parser
 
 
@@ -84,9 +86,10 @@ def cmd_run(args: argparse.Namespace) -> dict:
 
 
 def cmd_e2e(args: argparse.Namespace) -> dict:
-    fixture = Path(args.public_fixture) if args.public_fixture else None
     output = scenarios.run_all_scenarios(
-        runs_root=Path(args.output_root), public_fixture_path=fixture, root=cfg.repo_root())
+        runs_root=Path(args.output_root),
+        b34_output_root=Path(args.b34_output_root) if args.b34_output_root else None,
+        root=cfg.repo_root())
     evidence = scenarios.build_evidence(output, result_id=args.result_id)
     if args.evidence_out:
         art.atomic_write_bytes(Path(args.evidence_out), art.canonical_json_bytes(evidence))
@@ -109,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
             payload = cmd_e2e(args)
         else:  # pragma: no cover - argparse ensures a valid subcommand
             raise CLIError(f"unknown command: {args.command}")
-    except (cfg.ConfigError, StrategyError, CLIError, OSError) as exc:
+    except (cfg.ConfigError, StrategyError, ReplayError, CLIError, OSError) as exc:
         print(f"B6 PAPER FAIL: {exc}", file=sys.stderr)
         return 2
     print(json.dumps(payload, ensure_ascii=True, sort_keys=True, separators=(",", ":")))

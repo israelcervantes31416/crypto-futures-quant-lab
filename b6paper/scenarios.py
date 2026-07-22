@@ -1,7 +1,8 @@
 """Runner determinista de escenarios de infraestructura B6.3 (no de alpha).
 
-Ejecuta los diez escenarios obligatorios sobre replay local determinista y
-fixtures sintéticos, y produce la estructura de evidencia por escenario. No hay
+Ejecuta los diez escenarios obligatorios sobre replay local determinista,
+barras públicas TRAIN y fixtures sintéticos, y produce la estructura de
+evidencia por escenario. No hay
 evaluación económica ni afirmación de rentabilidad; los escenarios prueban la
 mecánica operativa (ingestión, órdenes/fills simulados, riesgo, journal,
 checkpoint, kill switch, reconciliación, forced-flat y recuperación).
@@ -17,6 +18,7 @@ from . import config as cfg
 from .checkpoint import CheckpointStore
 from .engine import CrashInjected, PaperEngine
 from .journal import Journal
+from .public_train import load_public_train_window
 from .reconcile import reconcile
 from .replay import ReplayBarSource
 from .strategy import SyntheticPulseStrategy, build_strategy, FLAT
@@ -55,14 +57,13 @@ def _contiguous(symbols, count, start=DAY0):
     return records
 
 
-def public_window() -> list[dict]:
-    """Ventana pública-esquema fija y determinista (8 barras 15m por símbolo).
+def synthetic_public_schema_window() -> list[dict]:
+    """Fixture sintético interno con esquema público (8 barras por símbolo).
 
     Fixture de infraestructura con el esquema de barras públicas TRAIN (OHLC finito
     y positivo, timestamps UTC alineados a 15m, sin gaps). No es data de mercado en
-    vivo ni evidencia económica; solo ejercita la ingestión replay + estrategia FLAT.
-    El operador puede sustituirla por un CSV local de barras públicas reales vía
-    ``--public-fixture``/``--bars`` sin afectar el cierre de infraestructura.
+    vivo ni evidencia económica. No es la fuente de
+    ``SCENARIO_FLAT_PUBLIC_REPLAY``.
     """
     base_price = {"BTCUSDT": 40000, "ETHUSDT": 2500}
     step = {"BTCUSDT": 10, "ETHUSDT": 3}
@@ -93,9 +94,9 @@ def _engine(config, run_id, runs_root, strategy, *, crash_after=None, allow_over
                        strategy=strategy, crash_after=crash_after, allow_overwrite=allow_overwrite)
 
 
-def _result(scenario, engine_result, input_sha, failures):
+def _result(scenario, engine_result, input_sha, failures, *, input_reference=None):
     manifest_path = engine_result.run_dir / "run_manifest.json"
-    return {
+    output = {
         "scenario": scenario,
         "state": "PASS" if not failures else "FAIL",
         "input_content_sha256": input_sha,
@@ -111,22 +112,20 @@ def _result(scenario, engine_result, input_sha, failures):
         "deterministic_content_sha256": engine_result.manifest["deterministic_content_sha256"],
         "failures": failures,
     }
+    if input_reference is not None:
+        output["input_reference"] = copy.deepcopy(input_reference)
+    return output
 
 
 # --------------------------------------------------------------------------- #
 # Escenarios
 # --------------------------------------------------------------------------- #
-def _flat_public_replay(config, runs_root, public_fixture_path):
-    if public_fixture_path is not None:
-        source = ReplayBarSource.from_csv(public_fixture_path, symbols=list(SYMBOLS), interval_ms=INTERVAL)
-        source_relative = Path(public_fixture_path).name
-    else:
-        source = _source(public_window())
-        source_relative = "builtin_public_window"
+def _flat_public_replay(config, runs_root, root, b34_output_root):
+    window = load_public_train_window(
+        root=Path(root), b34_output_root=b34_output_root)
+    source = window.source
+    ref = window.input_reference
     engine = _engine(config, "b63-flat-public", runs_root, build_strategy(FLAT))
-    ref = {"schema": "track-b-b6-paper-input-reference-v1", "source_kind": "PUBLIC_REPLAY_FIXTURE",
-           "source_relative": source_relative, "symbols": list(SYMBOLS),
-           "input_content_sha256": source.content_sha256()}
     result = engine.run(source, input_reference=ref)
     failures = []
     if result.state != "COMPLETE":
@@ -139,7 +138,9 @@ def _flat_public_replay(config, runs_root, public_fixture_path):
         failures.append("overnight positions detected")
     if result.reconciliation_state != "RECONCILIATION_PASS":
         failures.append("reconciliation did not pass")
-    return _result("SCENARIO_FLAT_PUBLIC_REPLAY", result, ref["input_content_sha256"], failures)
+    return _result(
+        "SCENARIO_FLAT_PUBLIC_REPLAY", result, ref["input_content_sha256"],
+        failures, input_reference=ref)
 
 
 def _synthetic_lifecycle(config, runs_root):
@@ -323,13 +324,13 @@ def _determinism(config, runs_root):
     return _result("SCENARIO_DETERMINISM", first, ref["input_content_sha256"], failures)
 
 
-def run_all_scenarios(*, runs_root: Path, public_fixture_path: Path | None = None,
+def run_all_scenarios(*, runs_root: Path, b34_output_root: Path | None = None,
                       root: Path | None = None) -> dict:
     config = cfg.load_config(root)
-    fixture = Path(public_fixture_path) if public_fixture_path else None
+    base = Path(root) if root is not None else cfg.repo_root()
     runs_root = Path(runs_root)
     results = [
-        _flat_public_replay(config, runs_root, fixture),
+        _flat_public_replay(config, runs_root, base, b34_output_root),
         _synthetic_lifecycle(config, runs_root),
         _duplicate_event(config, runs_root),
         _gap_and_out_of_order(config, runs_root),
@@ -351,6 +352,13 @@ def build_evidence(run_output: dict, *, result_id: str) -> dict:
     if covered != set(SCENARIOS):
         raise ValueError(f"scenario coverage incomplete: missing {set(SCENARIOS) - covered}")
     all_pass = run_output["all_pass"]
+    flat = next(item for item in scenarios
+                if item["scenario"] == "SCENARIO_FLAT_PUBLIC_REPLAY")
+    public_reference = flat.get("input_reference", {})
+    public_real_bars_used = public_reference.get("public_real_bars_used") is True
+    builtin_fixture_used = public_reference.get("builtin_fixture_used") is not False
+    if not public_real_bars_used or builtin_fixture_used:
+        all_pass = False
     return {
         "schema": "track-b-b6-paper-local-v1-result",
         "state": "COMPLETE" if all_pass else "INCOMPLETE",
@@ -362,6 +370,8 @@ def build_evidence(run_output: dict, *, result_id: str) -> dict:
         "b63_replay_e2e_complete": bool(all_pass),
         "economic_strategy_used": False,
         "economic_evaluation_performed": False,
+        "public_real_bars_used": public_real_bars_used,
+        "builtin_fixture_used": builtin_fixture_used,
         "validation_consumed": False,
         "test_consumed": False,
         "oos_consumed": False,
