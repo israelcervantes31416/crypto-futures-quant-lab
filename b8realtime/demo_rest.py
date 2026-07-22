@@ -1,0 +1,167 @@
+"""REST USDⓈ-M firmado, fijado de forma irreversible al host Binance Demo."""
+from __future__ import annotations
+
+import json
+import time
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+from . import config as cfg
+from .demo_auth import DemoCredentials, canonical_query, sign_query
+
+
+class DemoRestError(RuntimeError):
+    pass
+
+
+class UnknownExecutionState(DemoRestError):
+    """El exchange pudo aceptar la orden; está prohibido reenviarla."""
+
+
+DEMO_REST_PATHS = frozenset({
+    "/fapi/v1/time", "/fapi/v1/exchangeInfo", "/fapi/v1/premiumIndex",
+    "/fapi/v3/account", "/fapi/v1/positionSide/dual",
+    "/fapi/v1/openOrders", "/fapi/v3/positionRisk", "/fapi/v1/order",
+    "/fapi/v1/allOpenOrders", "/fapi/v1/leverage", "/fapi/v1/marginType",
+    "/fapi/v1/listenKey",
+})
+
+
+class BinanceDemoRest:
+    base_url = cfg.DEMO_REST
+
+    def __init__(self, credentials: DemoCredentials, *, recv_window_ms: int = 5000,
+                 timeout_seconds: float = 10.0, transport=None,
+                 timestamp_provider=None) -> None:
+        if self.base_url != "https://demo-fapi.binance.com":
+            raise DemoRestError("Demo host freeze violated")
+        self.credentials = credentials
+        self.recv_window_ms = int(recv_window_ms)
+        if not 1 <= self.recv_window_ms <= 5000:
+            raise DemoRestError("Demo recvWindow outside frozen bound")
+        self.timeout_seconds = float(timeout_seconds)
+        self.transport = transport
+        self.timestamp_provider = timestamp_provider or (lambda: time.time_ns() // 1_000_000)
+
+    def set_timestamp_provider(self, provider) -> None:
+        self.timestamp_provider = provider
+
+    def _request(self, method: str, path: str, params: dict | None = None, *,
+                 signed: bool = False, api_key_only: bool = False,
+                 unknown_on_transport: bool = False):
+        if path not in DEMO_REST_PATHS:
+            raise DemoRestError("Demo REST path is not allowlisted")
+        values = dict(params or {})
+        if signed:
+            values["recvWindow"] = self.recv_window_ms
+            values["timestamp"] = int(self.timestamp_provider())
+        query = canonical_query(values)
+        if signed:
+            signature = sign_query(query, self.credentials.api_secret)
+            query = query + "&signature=" + signature
+        url = self.base_url + path + ("?" + query if query else "")
+        authenticated = signed or api_key_only
+        cfg.assert_endpoint(url, authenticated=authenticated)
+        headers = {"User-Agent": "b8-demo/1.0"}
+        if authenticated:
+            headers["X-MBX-APIKEY"] = self.credentials.api_key
+        try:
+            if self.transport is not None:
+                response = self.transport(method, url, headers, None, self.timeout_seconds)
+                if isinstance(response, tuple):
+                    status, response = response
+                    if int(status) == 503 and unknown_on_transport:
+                        raise UnknownExecutionState("Demo order execution status unknown")
+                    if int(status) >= 400:
+                        raise DemoRestError(f"Demo REST rejected request with HTTP {int(status)}")
+                return response
+            request = Request(url, method=method, headers=headers, data=None)
+            with urlopen(request, timeout=self.timeout_seconds) as stream:
+                return json.loads(stream.read().decode("utf-8"))
+        except UnknownExecutionState:
+            raise
+        except HTTPError as exc:
+            if exc.code == 503 and unknown_on_transport:
+                raise UnknownExecutionState("Demo order execution status unknown") from None
+            raise DemoRestError(f"Demo REST rejected request with HTTP {exc.code}") from None
+        except (URLError, TimeoutError, OSError) as exc:
+            if unknown_on_transport:
+                raise UnknownExecutionState("Demo order transport status unknown") from None
+            raise DemoRestError(f"Demo REST transport failure: {type(exc).__name__}") from None
+        except (UnicodeError, ValueError, TypeError):
+            raise DemoRestError("Demo REST returned an invalid response") from None
+
+    def server_time(self) -> int:
+        return int(self._request("GET", "/fapi/v1/time")["serverTime"])
+
+    def exchange_info(self) -> dict:
+        return self._request("GET", "/fapi/v1/exchangeInfo")
+
+    def mark_price(self, symbol: str) -> dict:
+        return self._request("GET", "/fapi/v1/premiumIndex", {"symbol": symbol})
+
+    def account_state(self) -> dict:
+        return self._request("GET", "/fapi/v3/account", signed=True)
+
+    def position_mode(self) -> dict:
+        return self._request("GET", "/fapi/v1/positionSide/dual", signed=True)
+
+    def open_orders(self, symbol: str | None = None) -> list[dict]:
+        params = {"symbol": symbol} if symbol else {}
+        return self._request("GET", "/fapi/v1/openOrders", params, signed=True)
+
+    def positions(self, symbol: str | None = None) -> list[dict]:
+        params = {"symbol": symbol} if symbol else {}
+        return self._request("GET", "/fapi/v3/positionRisk", params, signed=True)
+
+    def query_order(self, symbol: str, client_order_id: str) -> dict:
+        return self._request("GET", "/fapi/v1/order", {
+            "symbol": symbol, "origClientOrderId": client_order_id,
+        }, signed=True)
+
+    def place_market_order(self, *, symbol: str, side: str, quantity: str,
+                           client_order_id: str, reduce_only: bool) -> dict:
+        if symbol not in {"BTCUSDT", "ETHUSDT"} or side not in {"BUY", "SELL"}:
+            raise DemoRestError("unapproved Demo order parameters")
+        if not client_order_id or len(client_order_id) > 36:
+            raise DemoRestError("invalid Demo client order id")
+        return self._request("POST", "/fapi/v1/order", {
+            "symbol": symbol, "side": side, "type": "MARKET",
+            "quantity": quantity, "newClientOrderId": client_order_id,
+            "reduceOnly": reduce_only,
+        }, signed=True, unknown_on_transport=True)
+
+    def cancel_order(self, symbol: str, client_order_id: str) -> dict:
+        return self._request("DELETE", "/fapi/v1/order", {
+            "symbol": symbol, "origClientOrderId": client_order_id,
+        }, signed=True)
+
+    def cancel_all(self, symbol: str) -> dict:
+        return self._request("DELETE", "/fapi/v1/allOpenOrders", {"symbol": symbol}, signed=True)
+
+    def set_leverage_one(self, symbol: str, leverage: int = 1) -> dict:
+        if leverage != 1:
+            raise DemoRestError("B8 prohibits leverage above one")
+        return self._request("POST", "/fapi/v1/leverage", {
+            "symbol": symbol, "leverage": 1,
+        }, signed=True)
+
+    def set_isolated(self, symbol: str, margin_type: str = "ISOLATED") -> dict:
+        if margin_type != "ISOLATED":
+            raise DemoRestError("B8 only permits isolated Demo margin")
+        return self._request("POST", "/fapi/v1/marginType", {
+            "symbol": symbol, "marginType": "ISOLATED",
+        }, signed=True)
+
+    def start_listen_key(self) -> str:
+        response = self._request("POST", "/fapi/v1/listenKey", api_key_only=True)
+        value = response.get("listenKey")
+        if not isinstance(value, str) or not value:
+            raise DemoRestError("Demo listen key response invalid")
+        return value
+
+    def keepalive_listen_key(self) -> None:
+        self._request("PUT", "/fapi/v1/listenKey", api_key_only=True)
+
+    def close_listen_key(self) -> None:
+        self._request("DELETE", "/fapi/v1/listenKey", api_key_only=True)
