@@ -214,11 +214,18 @@ class ReplayValidationTests(unittest.TestCase):
         self.assertEqual(result.state, "HALTED")
         self.assertIn(result.halt_reason, {"MISALIGNED_TIMESTAMP", "MISALIGNED_STEP"})
 
-    def test_validation_test_splits_inaccessible(self) -> None:
-        for split in ("VALIDATION", "TEST"):
+    def test_validation_test_oos_splits_inaccessible(self) -> None:
+        for split in ("VALIDATION", "TEST", "OOS"):
             with self.assertRaises(ReplayError):
                 ReplayBarSource([bar("BTCUSDT", DAY0, split=split)], symbols=SYMBOLS,
                                 interval_ms=INTERVAL)
+
+    def test_forbidden_partition_path_is_rejected_before_csv_access(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            forbidden = Path(tmp) / "OOS" / "missing.csv"
+            with self.assertRaises(ReplayError):
+                ReplayBarSource.from_csv(
+                    forbidden, symbols=SYMBOLS, interval_ms=INTERVAL)
 
     def test_timestamps_are_utc_bar_derived(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

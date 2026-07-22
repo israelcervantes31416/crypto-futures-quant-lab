@@ -15,7 +15,7 @@ from pathlib import Path
 
 from . import config as cfg
 from . import scenarios
-from .engine import PaperEngine
+from .engine import EngineError, PaperEngine
 from .replay import ReplayBarSource, ReplayError
 from .strategy import ALLOWED_STRATEGIES, FLAT, StrategyError, build_strategy
 
@@ -112,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
             payload = cmd_e2e(args)
         else:  # pragma: no cover - argparse ensures a valid subcommand
             raise CLIError(f"unknown command: {args.command}")
-    except (cfg.ConfigError, StrategyError, ReplayError, CLIError, OSError) as exc:
+    except (cfg.ConfigError, StrategyError, ReplayError, EngineError, CLIError, OSError) as exc:
         print(f"B6 PAPER FAIL: {exc}", file=sys.stderr)
         return 2
     print(json.dumps(payload, ensure_ascii=True, sort_keys=True, separators=(",", ":")))

@@ -85,8 +85,11 @@ class Journal:
 
     @staticmethod
     def read_all(path: Path) -> list[dict]:
-        lines = Path(path).read_text(encoding="utf-8").splitlines()
-        return [json.loads(line) for line in lines if line]
+        try:
+            lines = Path(path).read_text(encoding="utf-8").splitlines()
+            return [json.loads(line) for line in lines if line]
+        except (OSError, UnicodeError, ValueError) as exc:
+            raise JournalError(f"journal cannot be decoded: {exc}") from None
 
     @staticmethod
     def verify_chain(path: Path) -> list[dict]:

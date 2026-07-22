@@ -2,7 +2,9 @@
 
 - Exposiciones permitidas {-1, 0, 1}; una posición por símbolo.
 - Sin piramidación, sin reversal directo: el cambio de signo exige pasar por flat.
-- P&L realizado/no-realizado paper, equity inicial normalizada 1.
+- Contabilidad mark-to-market normalizada por barra, con equity inicial 1. El
+  campo histórico ``realized_pnl`` acumula retornos netos operativos marcados al
+  cierre; no representa un ledger de P&L realizado/no-realizado de exchange.
 - Contabilidad por barra idéntica en forma al backtester B34 (gross por barra,
   fee y slippage por turnover en el fill), usada SOLO como control operativo de
   riesgo, no como evidencia de rentabilidad.

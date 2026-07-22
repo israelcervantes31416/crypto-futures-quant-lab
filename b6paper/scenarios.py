@@ -19,7 +19,6 @@ from .checkpoint import CheckpointStore
 from .engine import CrashInjected, PaperEngine
 from .journal import Journal
 from .public_train import load_public_train_window
-from .reconcile import reconcile
 from .replay import ReplayBarSource
 from .strategy import SyntheticPulseStrategy, build_strategy, FLAT
 
@@ -289,22 +288,36 @@ def _forced_flat(config, runs_root):
 def _reconciliation_failure(config, runs_root):
     records = _contiguous(["BTCUSDT"], 12)
     ref = _input_reference(records, "SYNTHETIC_FIXTURE")
-    result = _engine(config, "b63-recon", runs_root,
-                     SyntheticPulseStrategy(program=copy.deepcopy(LIFECYCLE_PROGRAM))).run(
-        _source(records), input_reference=ref)
-    entries = Journal.read_all(result.run_dir / "events.jsonl")
-    checkpoint = CheckpointStore(result.run_dir / "checkpoint.json").read()
+    crashed = False
+    try:
+        _engine(
+            config, "b63-recon", runs_root,
+            SyntheticPulseStrategy(program=copy.deepcopy(LIFECYCLE_PROGRAM)),
+            crash_after=("CHECKPOINT_WRITTEN", len(records)),
+        ).run(_source(records), input_reference=ref)
+    except CrashInjected:
+        crashed = True
+    checkpoint_store = CheckpointStore(
+        Path(runs_root) / "b63-recon" / "checkpoint.json")
+    checkpoint = checkpoint_store.read()
     corrupt = copy.deepcopy(checkpoint)
-    corrupt["positions"]["BTCUSDT"] = 1 if checkpoint["positions"]["BTCUSDT"] == 0 else 0  # inconsistente
-    detected = reconcile(entries=entries, checkpoint=corrupt, live_positions=checkpoint["positions"],
-                         live_equity=checkpoint["equity"], overnight_positions=0,
-                         daily_counters=checkpoint["daily_counters"], symbols=list(SYMBOLS), run_id="b63-recon")
+    corrupt["positions"]["BTCUSDT"] = (
+        1 if checkpoint["positions"]["BTCUSDT"] == 0 else 0)
+    checkpoint_store.write(corrupt)
+    result = _engine(
+        config, "b63-recon", runs_root,
+        SyntheticPulseStrategy(program=copy.deepcopy(LIFECYCLE_PROGRAM)),
+        allow_overwrite=True,
+    ).resume(_source(records), input_reference=ref)
     failures = []
-    if detected.state != "RECONCILIATION_FAIL":
-        failures.append("controlled corruption not detected")
+    if not crashed:
+        failures.append("pre-reconciliation crash was not injected")
+    if result.state != "HALTED" or result.reconciliation_state != "RECONCILIATION_FAIL":
+        failures.append("controlled reconciliation corruption did not halt fail-closed")
+    if (not result.kill_switch_active
+            or result.summary["kill_switch"]["reason"] != "RECONCILIATION_FAIL"):
+        failures.append("reconciliation failure did not activate the kill switch")
     out = _result("SCENARIO_RECONCILIATION_FAILURE", result, ref["input_content_sha256"], failures)
-    out["reconciliation_state"] = detected.state
-    out["kill_switch_state"] = {"active": True, "reason": "RECONCILIATION_FAIL"}
     return out
 
 

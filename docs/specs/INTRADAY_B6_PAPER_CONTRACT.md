@@ -68,7 +68,9 @@ sin overwrite de artefactos.
 `reject_duplicate_events=true`, `reject_out_of_order_events=true`. Ante breach:
 bloquear nuevas entradas, registrar `reason_code`, activar kill switch cuando
 corresponda, preservar la capacidad de cerrar exposición y nunca aumentar riesgo
-durante kill switch.
+durante kill switch. Una entrada paper ya aceptada pero aún pendiente se rechaza
+antes del fill si el kill switch está activo; una orden que reduce exposición
+permanece permitida.
 
 ## Forced-flat, kill switch, checkpoint, reconciliación y recuperación
 
@@ -82,10 +84,13 @@ durante kill switch.
   por símbolo, órdenes abiertas, fills conocidos, posiciones, P&L diario, equity,
   high-water mark, estado del kill switch y contadores diarios.
 - **Reconciliación:** compara posición derivada de fills vs almacenada, órdenes
-  aceptadas vs fills, unicidad de IDs, journal vs checkpoint, P&L/equity, forced-flat y
+  aceptadas vs fills/rechazos/abiertas, unicidad de IDs, identidad de corrida,
+  journal vs checkpoint, P&L/equity, forced-flat y
   contadores; ante mismatch: `RECONCILIATION_FAIL`, halt fail-closed y kill switch.
-- **Recuperación:** carga y verifica hash del config, verifica journal y cadena de
-  hash, carga checkpoint, reproduce eventos posteriores, reconstruye estado, reconcilia
+- **Recuperación:** carga y verifica el snapshot/hash del config y la identidad
+  completa del input, verifica journal y cadena de hash, valida que el checkpoint
+  pertenezca a la corrida y a una secuencia/hash del journal, reproduce eventos
+  posteriores, reconstruye estado, reconcilia
   y continúa desde el siguiente bar sin repetir orden ni fill. Un hash de config
   distinto impide reanudar.
 
