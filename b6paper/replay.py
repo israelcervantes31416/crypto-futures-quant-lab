@@ -15,6 +15,7 @@ decide continuar (duplicado) o detenerse fail-closed (rechazo).
 from __future__ import annotations
 
 import csv
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterator, Optional
@@ -27,7 +28,8 @@ ACCEPTED = "ACCEPTED"
 DUPLICATE = "DUPLICATE"
 REJECTED = "REJECTED"
 
-FORBIDDEN_SPLITS = {"VALIDATION", "TEST"}
+FORBIDDEN_SPLITS = {"VALIDATION", "TEST", "OOS"}
+FORBIDDEN_PATH_TOKENS = {"validation", "test", "oos"}
 CSV_COLUMNS = ("symbol", "bar_open_ms", "open", "high", "low", "close")
 
 
@@ -59,8 +61,18 @@ class ReplayBarSource:
     @classmethod
     def from_csv(cls, path: Path, *, symbols: list[str], interval_ms: int,
                  gap_tolerance_intervals: int = 0) -> "ReplayBarSource":
+        source_path = Path(path).resolve()
+        path_tokens = {
+            token
+            for part in source_path.parts
+            for token in re.split(r"[^a-z0-9]+", Path(part).stem.casefold())
+            if token
+        }
+        if path_tokens & FORBIDDEN_PATH_TOKENS:
+            raise ReplayError(
+                "replay path contains a forbidden VALIDATION/TEST/OOS component")
         rows: list[dict] = []
-        with Path(path).open(encoding="utf-8", newline="") as stream:
+        with source_path.open(encoding="utf-8", newline="") as stream:
             reader = csv.DictReader(stream)
             for row in reader:
                 rows.append({
