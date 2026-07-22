@@ -725,6 +725,66 @@
    "validation_ids": ["B6-PAPER-SCHEMA-001"]
   },
   {
+   "path": "docs/gates/b6/evidence/B6_PAPER_LOCAL_V1_RESULT_2026-07-22.json",
+   "title": "Track B B6 paper-local v1 end-to-end result evidence",
+   "canonical_for": "machine-readable B6 paper-local v1 ten-scenario end-to-end result (infrastructure, no profitability)",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B6.3 deterministic scenario runner and USER B6 paper-local act 2026-07-22",
+   "required_for_tasks": ["track-b", "b6", "paper-local", "evidence"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-22",
+   "gate": "B6",
+   "validation_ids": ["B6-PAPER-RESULT-001"]
+  },
+  {
+   "path": "docs/gates/b6/decisions/B6_PAPER_LOCAL_V1_CLOSEOUT_2026-07-22.md",
+   "title": "Track B B6 paper-local v1 closeout",
+   "canonical_for": "closeout ruling declaring B6 paper-local v1 COMPLETE while keeping testnet blocked and asserting no profitability",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER B6 paper-local act 2026-07-22 and B6.3 evidence",
+   "required_for_tasks": ["track-b", "b6", "paper-local", "closeout"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-22",
+   "gate": "B6",
+   "validation_ids": ["B6-PAPER-CLOSEOUT-001"]
+  },
+  {
+   "path": "tests/test_b6_foundation.py",
+   "title": "Track B B6.1 focal offline guard",
+   "canonical_for": "focal offline validation of B6.1 foundation: replay, clock, strategy, broker, portfolio, journal and artifacts",
+   "status": "ACTIVE_RULES",
+   "authority": "INTRADAY_B6_PAPER_CONTRACT.md config schema and the frozen b6paper package",
+   "required_for_tasks": ["track-b", "b6", "paper-local", "validation", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-22",
+   "gate": "B6",
+   "validation_ids": ["B6-PAPER-TEST-001"]
+  },
+  {
+   "path": "tests/test_b6_risk_reconciliation.py",
+   "title": "Track B B6.2 focal offline guard",
+   "canonical_for": "focal offline validation of B6.2 risk, kill switch, checkpoint, reconciliation and journal-based recovery",
+   "status": "ACTIVE_RULES",
+   "authority": "INTRADAY_B6_PAPER_CONTRACT.md config schema and the frozen b6paper package",
+   "required_for_tasks": ["track-b", "b6", "paper-local", "validation", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-22",
+   "gate": "B6",
+   "validation_ids": ["B6-PAPER-TEST-002"]
+  },
+  {
+   "path": "tests/test_b6_replay_e2e.py",
+   "title": "Track B B6.3 focal offline guard",
+   "canonical_for": "focal offline validation of B6.3 ten-scenario replay end-to-end and the committed result evidence",
+   "status": "ACTIVE_RULES",
+   "authority": "INTRADAY_B6_PAPER_CONTRACT.md and the B6 result evidence",
+   "required_for_tasks": ["track-b", "b6", "paper-local", "validation", "code-review"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-22",
+   "gate": "B6",
+   "validation_ids": ["B6-PAPER-TEST-003"]
+  },
+  {
    "path": "docs/gates/g2/README.md",
    "title": "G2 process",
    "canonical_for": "G2 artifacts and transition separation",

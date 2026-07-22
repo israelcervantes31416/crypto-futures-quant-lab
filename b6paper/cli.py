@@ -14,9 +14,12 @@ import sys
 from pathlib import Path
 
 from . import config as cfg
+from . import scenarios
 from .engine import PaperEngine
 from .replay import ReplayBarSource
 from .strategy import ALLOWED_STRATEGIES, FLAT, StrategyError, build_strategy
+
+from b2data import artifacts as art
 
 
 class CLIError(RuntimeError):
@@ -33,6 +36,11 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--allow-synthetic-test-signal", action="store_true")
     run.add_argument("--output-root", default=None)
     run.add_argument("--source-kind", default="PUBLIC_REPLAY_FIXTURE")
+    e2e = subparsers.add_parser("e2e")
+    e2e.add_argument("--output-root", required=True, help="raíz gitignored para runs de escenarios")
+    e2e.add_argument("--evidence-out", default=None, help="ruta donde escribir la evidencia JSON")
+    e2e.add_argument("--result-id", default="B6-PAPER-LOCAL-V1-RESULT-2026-07-22")
+    e2e.add_argument("--public-fixture", default=None)
     return parser
 
 
@@ -75,12 +83,30 @@ def cmd_run(args: argparse.Namespace) -> dict:
     }
 
 
+def cmd_e2e(args: argparse.Namespace) -> dict:
+    fixture = Path(args.public_fixture) if args.public_fixture else None
+    output = scenarios.run_all_scenarios(
+        runs_root=Path(args.output_root), public_fixture_path=fixture, root=cfg.repo_root())
+    evidence = scenarios.build_evidence(output, result_id=args.result_id)
+    if args.evidence_out:
+        art.atomic_write_bytes(Path(args.evidence_out), art.canonical_json_bytes(evidence))
+    return {
+        "state": evidence["state"],
+        "all_scenarios_pass": evidence["all_scenarios_pass"],
+        "scenario_states": {s["scenario"]: s["state"] for s in evidence["scenarios"]},
+        "economic_strategy_used": evidence["economic_strategy_used"],
+        "economic_evaluation_performed": evidence["economic_evaluation_performed"],
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
         if args.command == "run":
             payload = cmd_run(args)
+        elif args.command == "e2e":
+            payload = cmd_e2e(args)
         else:  # pragma: no cover - argparse ensures a valid subcommand
             raise CLIError(f"unknown command: {args.command}")
     except (cfg.ConfigError, StrategyError, CLIError, OSError) as exc:

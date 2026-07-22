@@ -7,7 +7,7 @@
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B5/B5.1 `CLOSED_NO_PASS`; 9 candidatos consumidos; B6 paper local autorizado pero no implementado, 2026-07-22)
+## Estado actual y siguiente frontera (B5/B5.1 `CLOSED_NO_PASS`; 9 candidatos consumidos; B6 PAPER LOCAL v1 COMPLETE —infraestructura, no rentabilidad—; testnet bloqueado, 2026-07-22)
 
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
 - **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
@@ -207,11 +207,24 @@
   ni reejecución autorizados. VALIDATION/TEST/OOS permanecen intactos. Fuente
   machine-readable: [`../gates/b5/evidence/B5_B51_SCIENTIFIC_CLOSEOUT_2026-07-22.json`](../gates/b5/evidence/B5_B51_SCIENTIFIC_CLOSEOUT_2026-07-22.json);
   dictamen: [`../gates/b5/decisions/B5_B51_SCIENTIFIC_CLOSEOUT_2026-07-22.md`](../gates/b5/decisions/B5_B51_SCIENTIFIC_CLOSEOUT_2026-07-22.md).
-- **SIGUIENTE FRONTERA AUTORIZADA: `B6_PAPER_LOCAL_ONLY`, NO IMPLEMENTADA.** Un
-  incremento posterior puede implementar infraestructura paper local con datos
-  públicos, órdenes simuladas y estrategia FLAT o sintética solo para pruebas de
-  ingeniería, sin afirmación de rentabilidad. Testnet, shadow, live, órdenes
-  reales y dinero real siguen bloqueados.
+- **B6 PAPER LOCAL v1 COMPLETE (infraestructura, no rentabilidad).** Los tres
+  incrementos están implementados y verificados sobre replay determinista local y
+  fixtures sintéticos: B6.1 foundation (eventos, replay, reloj, estrategia
+  FLAT/SYNTHETIC_PULSE, broker simulado, portfolio, journal con cadena de hash,
+  artefactos), B6.2 riesgo/kill switch/checkpoint/reconciliación/recuperación por
+  journal y B6.3 replay end-to-end con los **diez escenarios obligatorios en PASS**
+  (`all_scenarios_pass=true`, `state=COMPLETE`). Config congelado SHA-256
+  `2327463141349ac8f0e3538858a9e7d4d15b8f02f6621bb07486b9988e36b3c8`;
+  `economic_strategy_used=false`, `economic_evaluation_performed=false`,
+  `validation_consumed/test_consumed/oos_consumed=false`,
+  `network/testnet/live/real_orders/real_money=false`. Evidencia:
+  [`../gates/b6/evidence/B6_PAPER_LOCAL_V1_RESULT_2026-07-22.json`](../gates/b6/evidence/B6_PAPER_LOCAL_V1_RESULT_2026-07-22.json);
+  contrato [`../specs/INTRADAY_B6_PAPER_CONTRACT.md`](../specs/INTRADAY_B6_PAPER_CONTRACT.md);
+  cierre [`../gates/b6/decisions/B6_PAPER_LOCAL_V1_CLOSEOUT_2026-07-22.md`](../gates/b6/decisions/B6_PAPER_LOCAL_V1_CLOSEOUT_2026-07-22.md).
+  **`B6_PAPER_LOCAL_COMPLETE` es distinto de `B6_TESTNET_BLOCKED`:** testnet no está
+  autorizado ni iniciado. El resultado **no demuestra rentabilidad** ni readiness
+  para dinero real, testnet o producción. Shadow conectado, testnet, live, órdenes
+  reales y dinero real siguen bloqueados y no se autorizan automáticamente.
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 
@@ -455,9 +468,13 @@ diferidos; B2 global no se declara cerrado. VALIDATION/TEST no se consumieron y
 siguen sellados.
 B5 y B5.1 están `CLOSED_NO_PASS`: 9 candidatos consumidos, 7 FAIL, 2 con
 actividad insuficiente y 0 PASS. No se crea otro candidato ni campaña y no se
-abre VALIDATION; VALIDATION/TEST/OOS siguen sellados. La única siguiente acción
-autorizada es un incremento separado `B6_PAPER_LOCAL_ONLY`, todavía no
-implementado, con datos públicos y órdenes simuladas para infraestructura.
+abre VALIDATION; VALIDATION/TEST/OOS siguen sellados. El incremento
+`B6_PAPER_LOCAL_ONLY` quedó **implementado y COMPLETE** como infraestructura
+paper local (replay determinista, órdenes/fills simulados, estrategia FLAT y
+señal sintética de prueba), sin afirmación de rentabilidad y sin consumir
+VALIDATION/TEST/OOS. `B6_PAPER_LOCAL_COMPLETE` no implica `B6_TESTNET`: testnet,
+shadow conectado, live, órdenes reales y dinero real siguen bloqueados y exigen
+un acto USER nuevo y separado.
 No hay gate Track A autorizado: G5 cerró INCONCLUSIVE sin rerun y G6 no tiene
 resultado válido ni autorización. Testnet, shadow, live, trading y dinero real
 permanecen bloqueados. Presupuestos G6 `validation` 1/1 y `test_opening` 1/1

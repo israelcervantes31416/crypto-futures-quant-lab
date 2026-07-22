@@ -122,6 +122,9 @@ EXPECTED_PYTHON_FILES = {
     "b6paper/checkpoint.py",
     "b6paper/reconcile.py",
     "tests/test_b6_risk_reconciliation.py",
+    # B6.3: runner determinista de los diez escenarios de infraestructura y evidencia.
+    "b6paper/scenarios.py",
+    "tests/test_b6_replay_e2e.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
