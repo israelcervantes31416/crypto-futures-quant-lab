@@ -2,8 +2,8 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** único roadmap operativo principal (Track B): secuencia de gates B0–B10 del track intradía
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03 y extensión pública B2/B34 180d 2026-07-19 (USER)
-**Última revisión:** 2026-07-19
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20 y B5-C06 2026-07-21/2026-07-22 (USER)
+**Última revisión:** 2026-07-22
 **Sustituye:** ninguno
 **No contiene:** implementación, parámetros congelados ni autorización de gates posteriores
 
@@ -12,15 +12,15 @@ decisión humana · prohibido. B1 sigue siendo una formalización documental. La
 apertura B2 autorizó datos públicos; actos USER posteriores autorizan solo el
 dataset 15m, motor mínimo y benchmarks de ingeniería TRAIN descritos en B3/B4.
 
-**Estado de gates (B2, 2026-07-19):** **B0 COMPLETADO** · **B0.1 COMPLETADO** ·
+**Estado de gates (B2, 2026-07-22):** **B0 COMPLETADO** · **B0.1 COMPLETADO** ·
 **B1 COMPLETADO** · **B2 ACTUAL / AUTORIZADO** para datos públicos, con
 **B2.1/B2.2/B2.3a COMPLETADOS; B2.3b aggTrades 180d COMPLETE (v3-A); B2.4 DIFERIDO** ·
 **B2/B34 180d COMPLETE CON SOLO TRAIN EXTENDIDO; OOS PRESERVADO** ·
-**B3-bar-data y B4-minimal-backtester INTEGRADOS** · **B5-C01 COMPLETO:
-TRAIN_SCREEN_FAIL; C01 1/6 Y MOMENTUM 1/2 CONSUMIDOS** · **B5-C02 COMPLETO:
-TRAIN_SCREEN_FAIL; C02 2/6 Y BASIS MEAN REVERSION 1/2 CONSUMIDOS** · VALIDATION y
-**B5-C03 COMPLETO: TRAIN_SCREEN_FAIL; C03 3/6 Y SESSION_BREAKOUT 1/2 CONSUMIDOS** · VALIDATION y
-**B6–B10 PENDIENTES/BLOQUEADOS**. Este es el **único roadmap operativo
+**B3-bar-data y B4-minimal-backtester INTEGRADOS** · **B5 CAMPAÑA CERRADA 6/6,
+NINGÚN PASS:** C01/C02/C03/C04/C06 `TRAIN_SCREEN_FAIL` y C05
+`TRAIN_INSUFFICIENT_ACTIVITY` (C06 `B5-C06-FLOW15-MICRO` consumió slot 6/6 y
+`MICROSTRUCTURE_FLOW` 1/1) · VALIDATION no abierta y **C07/B6–B10
+PENDIENTES/BLOQUEADOS**. Este es el **único roadmap operativo
 principal**; `docs/core/ROADMAP.md` (gates G0–G10) es **histórico de Track A**,
 no operativo.
 
@@ -98,12 +98,14 @@ no operativo.
   máximo una entrada diaria. C04 cumulative VWAP reversion cerró consumido
   como slot 4/6 y `VWAP_MEAN_REVERSION` 1/2 sobre el TRAIN 180d. C05 logístico
   walk-forward cost-aware cerró consumido como slot 5/6 y `FIXED_LOGISTIC` 1/1.
-  Todos usaron BTC discovery y ETH locked replication.
+  C06 microstructure flow continuation cerró consumido como slot 6/6 y
+  `MICROSTRUCTURE_FLOW` 1/1, agotando la campaña B5 (6/6). Todos usaron BTC
+  discovery y ETH locked replication.
 - **Riesgo:** p-hacking. **Evidencia:** contrato/config/test B34 y clausura real.
 - **Prohibido:** TSMOM, búsqueda, selección, ML, optimización, evaluación
   económica o uso de VALIDATION/TEST.
 
-## B5 — Selección y validación fuera de muestra — **C01–C05 SIN PASS; VALIDATION PENDIENTE/BLOQUEADA**
+## B5 — Selección y validación fuera de muestra — **CAMPAÑA CERRADA 6/6; C01–C06 SIN PASS; VALIDATION PENDIENTE/BLOQUEADA**
 - **Objetivo:** evaluar en development, validar OOS, test bloqueado.
 - **Incremento completado:** C01 se ejecutó una vez sobre TRAIN con pantalla
   predefinida: `TRAIN_SCREEN_FAIL`; C01 1/6 y momentum 1/2 consumidos. BTC tuvo
@@ -152,16 +154,32 @@ no operativo.
   0.138062176024414209780800645 / 0.113734001947509674361630101 /
   0.058944812754231269648980056; ETH no decide. Cero infracciones, overnight y
   consumo OOS; runner `CONSUMED`.
+- **Incremento completado (cierre de campaña):** C06 `B5-C06-FLOW15-MICRO`
+  (continuación de flujo de microestructura 15m, fuentes duales B34 + aggTrades
+  180d v3-A, features causales flow_z/volume_z de 96 barras previas que excluyen
+  la actual y ret4, política causal de cobertura 30m con recuperación de 2
+  barras) publicó `COMPLETE` y clasificó `TRAIN_SCREEN_FAIL`; consumió C06 6/6 y
+  `MICROSTRUCTURE_FLOW` 1/1. BTC discovery tuvo 438 entradas/159 días (>80 y
+  turnover 876 → FAIL), netos BASE/ADVERSE/STRESS -0.5699329796549540583029742341 /
+  -0.6391000880443883074491572397 / -0.7672194685932944225299367139 y MaxDD BASE
+  0.5768563880031378211618527377. ETH locked tuvo 458 entradas/160 días,
+  turnover 916 y netos -0.5685839783342979922588068064 /
+  -0.6723245127353835728654469557 / -0.8275821139894112690375055941. Cobertura
+  BTC 16,040 limpias/88 bloqueadas (9 `DATA_QUALITY_EXIT`), ETH 16,059/69. Cero
+  infracciones, overnight y consumo OOS; runner `CONSUMED`. Con C06 la campaña
+  B5 queda agotada (6/6).
 - **Entregables:** protocolo de partición/validación intradía, clasificación.
 - **Entrada:** B4. **Salida:** clasificación reproducible y auditada.
 - **Riesgo:** fuga de test. **Evidencia:** auditoría independiente.
 - **Decisión humana:** apertura del test. **Prohibido:** repetir por resultado.
-- **Siguiente acción posible:** solo C06
-  requiere un acto humano nuevo y slot separado.
-  C01/C02/C03 no se retunean ni reejecutan; C04 ni C05 tampoco.
-  VALIDATION no se abre tras FAIL o actividad insuficiente. La extensión 180d
-  no consumió slot; los actos C04 y C05 dejaron B5 en 5/6 y agotaron la familia
-  FIXED_LOGISTIC 1/1. B6 y toda ejecución posterior permanecen bloqueados.
+- **Siguiente acción posible:** la campaña B5 está **cerrada (6/6)**; no se crea
+  C07 ni se autoriza otra corrida de estrategia.
+  C01/C02/C03 no se retunean ni reejecutan; C04, C05 ni C06 tampoco.
+  VALIDATION no se abre tras FAIL o actividad insuficiente y
+  requiere un acto humano nuevo que solo podría proponerse ante un PASS, que no
+  ocurrió. La extensión 180d no consumió slot; los actos C01–C06 dejaron B5 en
+  6/6 y agotaron las familias de candidatos. B6 y toda ejecución posterior
+  permanecen bloqueados.
 
 ## B6 — Testnet automatizado — **PENDIENTE**
 - **Objetivo:** ejecución automatizada en testnet, reconciliación.
