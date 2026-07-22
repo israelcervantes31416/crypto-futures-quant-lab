@@ -254,6 +254,10 @@ class B1CanonicalState(unittest.TestCase):
         decisions = read(OPEN_DECISIONS)
         roadmap = read(ROADMAP)
         track_a = read(TRACK_A_ROADMAP)
+        b7_campaign = json.loads(read(
+            ROOT / "configs/track_b/b7_alpha_research_campaign_v1.0.json"))
+        b7_result = json.loads(read(
+            ROOT / "docs/gates/b7/evidence/B7_C01_TRAIN_RESULT_2026-07-22.json"))
         self.assertRegex(state, r"(?i)Track A[^\n]*PAUSADO")
         self.assertRegex(state, r"(?i)B1[^\n]*(FORMALIZADO|COMPLETADO)")
         self.assertRegex(state, r"(?i)B2[^\n]*(AUTORIZADO[^\n]*ACTUAL|ACTUAL[^\n]*AUTORIZADO)")
@@ -263,10 +267,35 @@ class B1CanonicalState(unittest.TestCase):
         self.assertRegex(roadmap, r"B0\.1[^\n]*COMPLETADO")
         self.assertRegex(roadmap, r"B1[^\n]*COMPLETADO")
         self.assertRegex(roadmap, r"B2[^\n]*(ACTUAL[^\n]*AUTORIZADO|AUTORIZADO[^\n]*ACTUAL)")
-        # B6 avanzó a paper local COMPLETE (acto USER 2026-07-22); el resto sigue pendiente.
-        for gate in (3, 4, 5, 7, 8, 9, 10):
+        # B6 avanzó a paper local COMPLETE y B7 consumió C01 exact-once.
+        for gate in (3, 4, 5, 8, 9, 10):
             self.assertRegex(roadmap, rf"B{gate}[^\n]*PENDIENTE")
         self.assertRegex(roadmap, r"B6[^\n]*COMPLETE")
+        self.assertEqual(b7_campaign["state"], "C01_CONSUMED_C02_ONLY")
+        self.assertEqual((b7_campaign["budget_consumed"],
+                          b7_campaign["budget_total"]), (1, 3))
+        self.assertEqual(
+            [item["execution_state"] for item in b7_campaign["candidates"]],
+            ["CONSUMED_TRAIN_SCREEN_FAIL", "NOT_EXECUTED", "NOT_EXECUTED"])
+        self.assertEqual(
+            b7_campaign["next_increment"]["next_authorized_scope"],
+            "B7_C02_ONLY")
+        for key in ("validation_consumed", "test_consumed", "oos_consumed"):
+            self.assertFalse(b7_campaign["scope_locks"][key])
+        self.assertEqual(b7_result["final_state"], "TRAIN_SCREEN_FAIL")
+        self.assertEqual(b7_result["budget_consumed"], 1)
+        self.assertEqual(b7_result["next_authorized_scope"], "B7_C02_ONLY")
+        for key in ("validation_consumed", "test_consumed", "oos_consumed"):
+            self.assertFalse(b7_result[key])
+        for canonical_text in (state, roadmap):
+            self.assertIn("B7-ALPHA-RESEARCH-2026-01", canonical_text)
+            self.assertIn("TRAIN_SCREEN_FAIL", canonical_text)
+            self.assertIn("1/3", canonical_text)
+            self.assertIn("B7_C02_ONLY", canonical_text)
+            self.assertIn("VALIDATION/TEST/OOS", canonical_text)
+        b7_section = re.search(r"(?ms)^## B7\b.*?(?=^## B8\b)", roadmap)
+        self.assertIsNotNone(b7_section)
+        self.assertNotRegex(b7_section.group(0), r"(?m)^## B7[^\n]*PENDIENTE")
         self.assertRegex(decisions, r"B1-EXT-01\s*\|\s*RESOLVED")
         self.assertIn("B2_OPENING_2026-07-18.md", decisions)
         for decision in ("B2-DEF-01", "B2-DEF-02", "B2-DEF-03"):

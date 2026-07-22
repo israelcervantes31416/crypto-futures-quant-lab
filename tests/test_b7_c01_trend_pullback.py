@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import tempfile
 import unittest
@@ -12,6 +13,40 @@ from b5 import b7_c01_trend_pullback as c01
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def frozen_candidate_config() -> dict:
+    config = json.loads((ROOT / c01.CONFIG_RELATIVE).read_text(encoding="utf-8"))
+    schema = json.loads((ROOT / c01.SCHEMA_RELATIVE).read_text(encoding="utf-8"))
+    if b2art.validate_json_schema(config, schema):
+        raise AssertionError("frozen B7-C01 config no longer validates")
+    return config
+
+
+def recorded_metadata() -> dict:
+    config = frozen_candidate_config()
+    campaign = json.loads((ROOT / c01.CAMPAIGN_RELATIVE).read_text(encoding="utf-8"))
+    result = json.loads((ROOT / "docs/gates/b7/evidence/B7_C01_TRAIN_RESULT_2026-07-22.json").read_text(encoding="utf-8"))
+    freeze = json.loads((ROOT / "docs/gates/b7/evidence/B7_C01_EXECUTION_FREEZE_2026-07-22.json").read_text(encoding="utf-8"))
+    artifacts = {f"bars/{symbol}_15m.csv": {
+        "relative_path": f"bars/{symbol}_15m.csv",
+        "byte_size": freeze["dataset_artifact_sizes"][symbol],
+        "sha256": freeze["dataset_artifact_hashes_from_manifest"][symbol],
+    } for symbol in c01.EXECUTION_ORDER}
+    return {
+        "config": config,
+        "campaign": campaign,
+        "config_file_sha256": result["candidate_config_file_sha256"],
+        "config_canonical_sha256": result["candidate_config_canonical_sha256"],
+        "campaign_file_sha256": result["campaign_config_file_sha256_at_execution"],
+        "campaign_canonical_sha256": result["campaign_config_canonical_sha256_at_execution"],
+        "dataset_id": result["dataset_id"],
+        "analytic_manifest_sha256": result["dataset_manifest_sha256"],
+        "artifact_inventory": artifacts,
+        "train_start_ms": result["train_start_ms"],
+        "train_end_ms_exclusive": result["train_end_ms_exclusive"],
+        "train_bars_per_symbol": result["train_bars_per_symbol"],
+    }
 
 
 def synthetic_rows(*, symbol: str = "BTCUSDT", side: str = "LONG",
@@ -125,31 +160,25 @@ def screen_summaries(*, entries: int = 20, days: int = 20,
 class FrozenInputTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.frozen = c01.load_frozen_inputs(ROOT)
-        cls.config = cls.frozen["config"]
+        cls.config = frozen_candidate_config()
+        cls.campaign = json.loads(
+            (ROOT / c01.CAMPAIGN_RELATIVE).read_text(encoding="utf-8"))
 
     def test_01_config_validates_and_file_hash_matches_campaign(self) -> None:
-        self.assertEqual(
-            self.frozen["config_file_sha256"], c01.EXPECTED_CONFIG_FILE_SHA256)
-        self.assertEqual(
-            self.frozen["campaign"]["candidates"][0]["config_sha256"],
-            self.frozen["config_file_sha256"])
-        self.assertEqual(len(self.frozen["config_canonical_sha256"]), 64)
+        digest = hashlib.sha256((ROOT / c01.CONFIG_RELATIVE).read_bytes()).hexdigest()
+        self.assertEqual(digest, c01.EXPECTED_CONFIG_FILE_SHA256)
+        self.assertEqual(self.campaign["candidates"][0]["config_sha256"], digest)
+        self.assertEqual(len(c01._canonical_sha256(self.config)), 64)
 
-    def test_02_metadata_preflight_does_not_open_reserved_market_rows(self) -> None:
-        metadata = c01.verify_dataset_metadata(root=ROOT)
-        self.assertEqual(metadata["dataset_id"],
-                         "b34_analytic_d2c50179e5ff5fcf61fa")
-        self.assertEqual(metadata["analytic_manifest_sha256"],
-                         c01.EXPECTED_ANALYTIC_MANIFEST_SHA256)
-        self.assertTrue(metadata["reserved_split_metadata_verified"])
-        self.assertFalse(metadata["reserved_market_rows_opened"])
+    def test_02_consumed_campaign_rejects_preflight_and_rearm(self) -> None:
+        with self.assertRaises(c01.ConfigError):
+            c01.verify_dataset_metadata(root=ROOT)
 
     def test_03_parameter_mutation_fails_closed(self) -> None:
         altered = copy.deepcopy(self.config)
         altered["frozen_parameters"]["slow_return_absolute_threshold"] = "0.019"
         with self.assertRaises(c01.ConfigError):
-            c01._assert_frozen_contract(altered, self.frozen["campaign"])
+            c01._assert_frozen_contract(altered, self.campaign)
 
     def test_04_all_unsafe_authorizations_remain_false(self) -> None:
         auth = self.config["authorizations"]
@@ -162,7 +191,7 @@ class FrozenInputTests(unittest.TestCase):
 class SignalTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.config = c01.load_frozen_inputs(ROOT)["config"]
+        cls.config = frozen_candidate_config()
 
     def test_10_first_32_periods_remain_flat(self) -> None:
         result = c01.generate_targets(
@@ -276,7 +305,7 @@ class SignalTests(unittest.TestCase):
 class CostAndScreenTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.config = c01.load_frozen_inputs(ROOT)["config"]
+        cls.config = frozen_candidate_config()
         cls.b34_config = c01.b34ext.load_config_and_schema(ROOT)[0]
 
     def test_30_frozen_cost_scenarios_preserve_targets(self) -> None:
@@ -340,7 +369,7 @@ class CostAndScreenTests(unittest.TestCase):
 class ExactOnceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.metadata = c01.verify_dataset_metadata(root=ROOT)
+        cls.metadata = recorded_metadata()
 
     def test_40_freeze_records_all_required_pins(self) -> None:
         freeze = c01.build_execution_freeze(
@@ -372,6 +401,72 @@ class ExactOnceTests(unittest.TestCase):
             b2art.atomic_replace_json(value["control_path"], control)
             with self.assertRaises(c01.ExactOnceError):
                 c01._read_armed_runtime(output)
+
+
+class ResultEvidenceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        evidence = ROOT / "docs/gates/b7/evidence"
+        cls.result_path = evidence / "B7_C01_TRAIN_RESULT_2026-07-22.json"
+        cls.freeze_path = evidence / "B7_C01_EXECUTION_FREEZE_2026-07-22.json"
+        cls.ledger_path = evidence / "B7_C01_EXACT_ONCE_LEDGER_2026-07-22.json"
+        cls.manifest_path = evidence / "B7_C01_CANDIDATE_MANIFEST_2026-07-22.json"
+        cls.result = json.loads(cls.result_path.read_text(encoding="utf-8"))
+        cls.freeze = json.loads(cls.freeze_path.read_text(encoding="utf-8"))
+        cls.ledger = json.loads(cls.ledger_path.read_text(encoding="utf-8"))
+        cls.manifest = json.loads(cls.manifest_path.read_text(encoding="utf-8"))
+
+    def test_50_result_validates_against_fail_closed_schema(self) -> None:
+        schema = json.loads((ROOT / c01.RESULT_SCHEMA_RELATIVE).read_text(encoding="utf-8"))
+        self.assertEqual(b2art.validate_json_schema(self.result, schema), [])
+
+    def test_51_exact_once_hash_chain_is_complete(self) -> None:
+        self.assertEqual(self.ledger["state"], "CONSUMED")
+        self.assertEqual(self.ledger["attempts_started"], 1)
+        self.assertFalse(self.ledger["rerun_allowed"])
+        self.assertEqual(self.ledger["execution_freeze_sha256"],
+                         hashlib.sha256(self.freeze_path.read_bytes()).hexdigest())
+        self.assertEqual(self.ledger["result_sha256"],
+                         hashlib.sha256(self.result_path.read_bytes()).hexdigest())
+        self.assertEqual(self.ledger["candidate_manifest_sha256"],
+                         hashlib.sha256(self.manifest_path.read_bytes()).hexdigest())
+
+    def test_52_result_is_the_single_failed_train_screen(self) -> None:
+        self.assertEqual(self.result["final_state"], "TRAIN_SCREEN_FAIL")
+        self.assertEqual(self.result["budget_consumed"], 1)
+        self.assertEqual(self.result["next_authorized_scope"], "B7_C02_ONLY")
+        self.assertTrue(self.result["threshold_evaluations"]["gross_return_gt_0"])
+        self.assertTrue(self.result["threshold_evaluations"]["base_net_return_gt_0"])
+        self.assertFalse(self.result["threshold_evaluations"]["adverse_net_return_gt_0"])
+        self.assertEqual(self.result["reason_codes"], ["ADVERSE_NET_RETURN_GT_0"])
+
+    def test_53_btc_decides_and_eth_cannot_rescue_or_reject(self) -> None:
+        self.assertEqual(self.result["decisive_symbol"], "BTCUSDT")
+        self.assertEqual(self.result["replication_symbol"], "ETHUSDT")
+        self.assertFalse(self.result["replication_decides"])
+        self.assertEqual(self.result["metrics"]["BTCUSDT"]["entries"], 30)
+        self.assertEqual(self.result["metrics"]["ETHUSDT"]["entries"], 55)
+
+    def test_54_reserved_and_external_scopes_remain_unconsumed(self) -> None:
+        for key in ("validation_consumed", "test_consumed", "oos_consumed",
+                    "testnet_used", "live_used", "real_orders_sent",
+                    "real_money_used"):
+            self.assertFalse(self.result[key])
+        self.assertFalse(self.result["rerun_allowed"])
+        self.assertFalse(self.result["overwrite_allowed"])
+
+    def test_55_campaign_moves_only_to_c02_documentary_scope(self) -> None:
+        campaign = json.loads((ROOT / c01.CAMPAIGN_RELATIVE).read_text(encoding="utf-8"))
+        campaign_schema = json.loads((ROOT / c01.CAMPAIGN_SCHEMA_RELATIVE).read_text(encoding="utf-8"))
+        self.assertEqual(b2art.validate_json_schema(campaign, campaign_schema), [])
+        self.assertEqual(campaign["state"], "C01_CONSUMED_C02_ONLY")
+        self.assertEqual(campaign["budget_consumed"], 1)
+        self.assertEqual([item["execution_state"] for item in campaign["candidates"]],
+                         ["CONSUMED_TRAIN_SCREEN_FAIL", "NOT_EXECUTED", "NOT_EXECUTED"])
+        self.assertEqual(campaign["next_increment"]["next_authorized_scope"],
+                         "B7_C02_ONLY")
+        self.assertFalse((ROOT / "b5/b7_c02_shock_rejection.py").exists())
+        self.assertFalse((ROOT / "b5/b7_c03_post_funding_unwind.py").exists())
 
 
 if __name__ == "__main__":

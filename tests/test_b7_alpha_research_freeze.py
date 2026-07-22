@@ -63,14 +63,14 @@ class B7AlphaResearchFreezeTests(unittest.TestCase):
 
     def test_exact_budget_order_and_execution_state(self) -> None:
         self.assertEqual(self.campaign["campaign_id"], "B7-ALPHA-RESEARCH-2026-01")
-        self.assertEqual(self.campaign["state"], "FROZEN_NOT_EXECUTED")
-        self.assertEqual((self.campaign["budget_consumed"], self.campaign["budget_total"]), (0, 3))
+        self.assertEqual(self.campaign["state"], "C01_CONSUMED_C02_ONLY")
+        self.assertEqual((self.campaign["budget_consumed"], self.campaign["budget_total"]), (1, 3))
         expected = ["B7-C01", "B7-C02", "B7-C03"]
         self.assertEqual(self.campaign["candidate_order"], expected)
         self.assertEqual([item["candidate_id"] for item in self.candidates], expected)
         self.assertTrue(all(item["execution_state"] == "NOT_EXECUTED" for item in self.candidates))
-        self.assertTrue(all(item["execution_state"] == "NOT_EXECUTED"
-                            for item in self.campaign["candidates"]))
+        self.assertEqual([item["execution_state"] for item in self.campaign["candidates"]],
+                         ["CONSUMED_TRAIN_SCREEN_FAIL", "NOT_EXECUTED", "NOT_EXECUTED"])
 
     def test_campaign_pins_candidate_bytes(self) -> None:
         by_id = {item["candidate_id"]: item for item in self.campaign["candidates"]}
@@ -181,12 +181,13 @@ class B7AlphaResearchFreezeTests(unittest.TestCase):
         self.assertFalse(c03["information_timing"]["retroactive_settlement_feature_allowed"])
         self.assertIn("never captures", c03["entry_rule"]["fill"])
 
-    def test_forbidden_scopes_and_execution_remain_false(self) -> None:
+    def test_execution_is_recorded_but_forbidden_scopes_remain_false(self) -> None:
         locks = self.campaign["scope_locks"]
-        for key in ("execution_performed", "economic_recomputation_performed",
-                    "validation_consumed", "test_consumed", "oos_consumed",
-                    "testnet_used", "live_used", "real_orders_sent", "real_money_used",
-                    "backtest_runner_created", "train_result_created"):
+        for key in ("execution_performed", "backtest_runner_created", "train_result_created"):
+            self.assertTrue(locks[key])
+        for key in ("economic_recomputation_performed", "validation_consumed",
+                    "test_consumed", "oos_consumed", "testnet_used", "live_used",
+                    "real_orders_sent", "real_money_used"):
             self.assertFalse(locks[key])
         for key in ("execution_performed", "economic_recomputation_performed",
                     "validation_consumed", "test_consumed", "oos_consumed",
@@ -201,7 +202,7 @@ class B7AlphaResearchFreezeTests(unittest.TestCase):
                         "real_money_allowed"):
                 self.assertFalse(auth[key])
 
-    def test_only_c01_runner_is_implemented_and_no_result_exists(self) -> None:
+    def test_only_c01_runner_and_exact_result_exist(self) -> None:
         self.assertTrue((ROOT / self.candidates[0]["implementation_files_planned"][0]).is_file())
         self.assertTrue((ROOT / self.candidates[0]["implementation_files_planned"][1]).is_file())
         for candidate in self.candidates[1:]:
@@ -209,12 +210,20 @@ class B7AlphaResearchFreezeTests(unittest.TestCase):
                 self.assertFalse((ROOT / relative).exists())
         b7_evidence = ROOT / "docs/gates/b7/evidence"
         self.assertEqual(sorted(path.name for path in b7_evidence.iterdir()),
-                         [POSTMORTEM_PATH.name])
+                         sorted([
+                             POSTMORTEM_PATH.name,
+                             "B7_C01_CANDIDATE_MANIFEST_2026-07-22.json",
+                             "B7_C01_EXECUTION_FREEZE_2026-07-22.json",
+                             "B7_C01_EXACT_ONCE_LEDGER_2026-07-22.json",
+                             "B7_C01_TRAIN_RESULT_2026-07-22.json",
+                             "B7_C01_TRAIN_RESULT_2026-07-22.md",
+                         ]))
 
-    def test_next_increment_is_c01_only(self) -> None:
+    def test_next_increment_is_c02_only_after_c01_fail(self) -> None:
         nxt = self.campaign["next_increment"]
-        self.assertEqual(nxt["only_candidate"], "B7-C01")
-        self.assertEqual(nxt["scope"], "IMPLEMENT_AND_EXECUTE_EXACTLY_ONCE_ON_TRAIN")
+        self.assertEqual(nxt["only_candidate"], "B7-C02")
+        self.assertEqual(nxt["scope"], "IMPLEMENT_AND_EXECUTE_EXACTLY_ONCE_B7_C02_ON_TRAIN")
+        self.assertEqual(nxt["next_authorized_scope"], "B7_C02_ONLY")
         self.assertFalse(nxt["c02_before_c01_consumed_allowed"])
         self.assertFalse(nxt["c03_before_c02_consumed_allowed"])
         self.assertFalse(self.campaign["execution_policy"]["candidate_c04_allowed"])
@@ -226,15 +235,18 @@ class B7AlphaResearchFreezeTests(unittest.TestCase):
         self.assertFalse(self.candidates[2]["authorizations"]["next_increment_single_train_run_allowed"])
 
     def test_current_state_roadmap_and_decision_are_coherent(self) -> None:
-        texts = [path.read_text(encoding="utf-8") for path in
-                 (CURRENT_STATE_PATH, ROADMAP_PATH, DECISION_PATH)]
-        for text in texts:
+        current = CURRENT_STATE_PATH.read_text(encoding="utf-8")
+        roadmap = ROADMAP_PATH.read_text(encoding="utf-8")
+        decision = DECISION_PATH.read_text(encoding="utf-8")
+        for text in (current, roadmap):
             self.assertIn("B7-ALPHA-RESEARCH-2026-01", text)
-            self.assertIn("FROZEN_NOT_EXECUTED", text)
-            self.assertIn("0/3", text)
+            self.assertIn("TRAIN_SCREEN_FAIL", text)
+            self.assertIn("1/3", text)
             self.assertIn("B7-C01", text)
             self.assertIn("VALIDATION/TEST/OOS", text)
-        joined = "\n".join(texts).lower()
+        self.assertIn("FROZEN_NOT_EXECUTED", decision)
+        self.assertIn("0/3", decision)
+        joined = "\n".join((current, roadmap, decision)).lower()
         for forbidden in ("estrategia rentable demostrada", "validation abierta",
                           "testnet autorizado", "live autorizado", "candidato c04"):
             self.assertNotIn(forbidden, joined)

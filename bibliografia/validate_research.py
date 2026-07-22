@@ -2653,10 +2653,16 @@ def check_b7_alpha_research_freeze(results: Results, tracked: set[str]) -> None:
     runner_rel = "b5/b7_c01_trend_pullback.py"
     implementation_test_rel = "tests/test_b7_c01_trend_pullback.py"
     result_schema_rel = "schemas/track_b_b7_c01_result.schema.json"
+    result_rel = "docs/gates/b7/evidence/B7_C01_TRAIN_RESULT_2026-07-22.json"
+    result_md_rel = "docs/gates/b7/evidence/B7_C01_TRAIN_RESULT_2026-07-22.md"
+    freeze_rel = "docs/gates/b7/evidence/B7_C01_EXECUTION_FREEZE_2026-07-22.json"
+    ledger_rel = "docs/gates/b7/evidence/B7_C01_EXACT_ONCE_LEDGER_2026-07-22.json"
+    manifest_rel = "docs/gates/b7/evidence/B7_C01_CANDIDATE_MANIFEST_2026-07-22.json"
     rels = (
         campaign_rel, *candidate_rels, postmortem_rel, decision_rel,
         campaign_schema_rel, candidate_schema_rel, postmortem_schema_rel, test_rel,
         runner_rel, implementation_test_rel, result_schema_rel,
+        result_rel, result_md_rel, freeze_rel, ledger_rel, manifest_rel,
     )
     for rel in rels:
         results.check(rel in tracked and (ROOT / rel).is_file(),
@@ -2670,6 +2676,10 @@ def check_b7_alpha_research_freeze(results: Results, tracked: set[str]) -> None:
         campaign_schema = json.loads(read_text(ROOT / campaign_schema_rel))
         candidate_schema = json.loads(read_text(ROOT / candidate_schema_rel))
         postmortem_schema = json.loads(read_text(ROOT / postmortem_schema_rel))
+        result = json.loads(read_text(ROOT / result_rel))
+        execution_freeze = json.loads(read_text(ROOT / freeze_rel))
+        exact_once_ledger = json.loads(read_text(ROOT / ledger_rel))
+        candidate_manifest = json.loads(read_text(ROOT / manifest_rel))
         prior_screen = json.loads(read_text(
             ROOT / "configs/track_b/b5_c06_v1.0.json"))["train_screen"]
     except (OSError, KeyError, json.JSONDecodeError, UnicodeError) as exc:
@@ -2685,22 +2695,28 @@ def check_b7_alpha_research_freeze(results: Results, tracked: set[str]) -> None:
     results.check(
         campaign.get("campaign_id") == "B7-ALPHA-RESEARCH-2026-01"
         and campaign.get("version_target") == "v0.2.0-alpha-research"
-        and campaign.get("state") == "FROZEN_NOT_EXECUTED"
+        and campaign.get("state") == "C01_CONSUMED_C02_ONLY"
         and campaign.get("candidate_order") == expected_ids
         and campaign.get("budget_total") == 3
-        and campaign.get("budget_consumed") == 0,
+        and campaign.get("budget_consumed") == 1,
         "B7 campaign identity budget order or state mismatch")
     results.check([item.get("candidate_id") for item in candidates] == expected_ids
                   and all(item.get("execution_state") == "NOT_EXECUTED"
                           for item in candidates),
                   "B7 candidate identity or execution state mismatch")
     pinned = {item.get("candidate_id"): item for item in campaign.get("candidates", [])}
+    expected_campaign_states = {
+        "B7-C01": "CONSUMED_TRAIN_SCREEN_FAIL",
+        "B7-C02": "NOT_EXECUTED",
+        "B7-C03": "NOT_EXECUTED",
+    }
     for rel, candidate in zip(candidate_rels, candidates):
         digest = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
         item = pinned.get(candidate.get("candidate_id"), {})
         results.check(item.get("config_path") == rel
                       and item.get("config_sha256") == digest
-                      and item.get("execution_state") == "NOT_EXECUTED",
+                      and item.get("execution_state")
+                      == expected_campaign_states[candidate.get("candidate_id")],
                       f"B7 candidate hash/path/state mismatch: {rel}")
     results.check(
         postmortem.get("schema") == "track-b-b7-postmortem-freeze-v1"
@@ -2720,9 +2736,11 @@ def check_b7_alpha_research_freeze(results: Results, tracked: set[str]) -> None:
     results.check(all(postmortem.get(key) is False for key in false_postmortem),
                   "B7 postmortem safety boundary mismatch")
     locks = campaign.get("scope_locks", {})
-    results.check(all(locks.get(key) is False for key in false_postmortem)
-                  and locks.get("backtest_runner_created") is False
-                  and locks.get("train_result_created") is False,
+    results.check(locks.get("execution_performed") is True
+                  and locks.get("backtest_runner_created") is True
+                  and locks.get("train_result_created") is True
+                  and all(locks.get(key) is False for key in false_postmortem
+                          if key != "execution_performed"),
                   "B7 campaign execution/OOS safety lock mismatch")
     screen = campaign.get("train_screen", {})
     inherited = (
@@ -2742,9 +2760,10 @@ def check_b7_alpha_research_freeze(results: Results, tracked: set[str]) -> None:
                   and symbols.get("replication_decides") is False,
                   "B7 BTC/ETH decision policy mismatch")
     next_increment = campaign.get("next_increment", {})
-    results.check(next_increment.get("only_candidate") == "B7-C01"
+    results.check(next_increment.get("only_candidate") == "B7-C02"
                   and next_increment.get("scope")
-                  == "IMPLEMENT_AND_EXECUTE_EXACTLY_ONCE_ON_TRAIN"
+                  == "IMPLEMENT_AND_EXECUTE_EXACTLY_ONCE_B7_C02_ON_TRAIN"
+                  and next_increment.get("next_authorized_scope") == "B7_C02_ONLY"
                   and next_increment.get("c02_before_c01_consumed_allowed") is False
                   and campaign.get("execution_policy", {}).get("candidate_c04_allowed") is False,
                   "B7 next increment must be C01 only with no C04")
@@ -2758,17 +2777,42 @@ def check_b7_alpha_research_freeze(results: Results, tracked: set[str]) -> None:
         path.relative_to(ROOT).as_posix() for path in (ROOT / "b5").glob("b7_*.py"))
     results.check(actual_runners == [runner_rel],
                   f"B7 must implement only the authorized C01 runner: {actual_runners}")
+    results.check(
+        result.get("final_state") == "TRAIN_SCREEN_FAIL"
+        and result.get("budget_consumed") == 1
+        and result.get("execution_commit_sha")
+        == "989610b8ba69025103922702b8e060f09ab3d095"
+        and result.get("next_authorized_scope") == "B7_C02_ONLY"
+        and result.get("validation_consumed") is False
+        and result.get("test_consumed") is False
+        and result.get("oos_consumed") is False
+        and result.get("rerun_allowed") is False,
+        "B7-C01 result identity state or safety boundary mismatch")
+    results.check(
+        execution_freeze.get("state") == "ARMED_NOT_EXECUTED"
+        and exact_once_ledger.get("state") == "CONSUMED"
+        and exact_once_ledger.get("attempts_started") == 1
+        and exact_once_ledger.get("execution_freeze_sha256")
+        == hashlib.sha256((ROOT / freeze_rel).read_bytes()).hexdigest()
+        and exact_once_ledger.get("result_sha256")
+        == hashlib.sha256((ROOT / result_rel).read_bytes()).hexdigest()
+        and exact_once_ledger.get("candidate_manifest_sha256")
+        == hashlib.sha256((ROOT / manifest_rel).read_bytes()).hexdigest()
+        and candidate_manifest.get("state") == "COMPLETE"
+        and candidate_manifest.get("train_screen_state") == "TRAIN_SCREEN_FAIL",
+        "B7-C01 exact-once freeze ledger or manifest hash chain mismatch")
     state = read_text(ROOT / "docs/core/CURRENT_STATE.md")
     roadmap = read_text(ROOT / "docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md")
     decision = read_text(ROOT / decision_rel)
-    for rel, text in (("CURRENT_STATE", state), ("roadmap", roadmap),
-                      ("B7 decision", decision)):
+    for rel, text in (("CURRENT_STATE", state), ("roadmap", roadmap)):
         results.check("B7-ALPHA-RESEARCH-2026-01" in text
-                      and "FROZEN_NOT_EXECUTED" in text
-                      and "0/3" in text
+                      and "TRAIN_SCREEN_FAIL" in text
+                      and "1/3" in text
                       and "B7-C01" in text
                       and "VALIDATION/TEST/OOS" in text,
-                      f"B7 canonical marker missing from {rel}")
+                      f"B7 result marker missing from {rel}")
+    results.check("FROZEN_NOT_EXECUTED" in decision and "0/3" in decision,
+                  "B7 original human freeze decision was rewritten")
     release_digest = hashlib.sha256((
         ROOT / "docs/releases/V0_1_0_PAPER_LOCAL_RELEASE_NOTES.md"
     ).read_bytes()).hexdigest()
