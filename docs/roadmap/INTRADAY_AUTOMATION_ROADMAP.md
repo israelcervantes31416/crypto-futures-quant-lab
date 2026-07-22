@@ -20,7 +20,7 @@ dataset 15m, motor mínimo y benchmarks de ingeniería TRAIN descritos en B3/B4.
 NINGÚN PASS:** C01/C02/C03/C04/C06 `TRAIN_SCREEN_FAIL` y C05
 `TRAIN_INSUFFICIENT_ACTIVITY` (C06 `B5-C06-FLOW15-MICRO` consumió slot 6/6 y
 `MICROSTRUCTURE_FLOW` 1/1) · **B5.1 2/3: C01 FAIL, C02
-`TRAIN_INSUFFICIENT_ACTIVITY`; C03 congelado/no implementado/no ejecutado** · VALIDATION no abierta y **C07/B6–B10
+`TRAIN_INSUFFICIENT_ACTIVITY`; C03 implementado/`AUTHORIZED_ONCE`, pendiente de su corrida única TRAIN** · VALIDATION no abierta y **C07/B6–B10
 PENDIENTES/BLOQUEADOS**. Este es el **único roadmap operativo
 principal**; `docs/core/ROADMAP.md` (gates G0–G10) es **histórico de Track A**,
 no operativo.
@@ -207,8 +207,12 @@ no operativo.
   <20 días) dicta `TRAIN_INSUFFICIENT_ACTIVITY`. ETH locked tuvo 3 entradas/3
   días, turnover 6 y netos -0.0146219/-0.0163960/-0.0205252; no decide. Cero
   infracciones, overnight y consumo OOS. C02 queda consumido y B5.1 en 2/3.
-  C03 `B51-C03-OPENING-RANGE-FLOW` permanece congelado, no implementado y no
-  ejecutado; no se activa automáticamente ni abre VALIDATION/TEST/OOS.
+  El acto USER posterior implementa y autoriza exactamente una corrida TRAIN de
+  C03 `B51-C03-OPENING-RANGE-FLOW` como slot 3/3 y familia 1/1. El runner queda
+  `AUTHORIZED_ONCE`; todavía no se ha ejecutado. El freeze conjunto permanece
+  inmutable con sus campos históricos C03 en `false`. Tras la corrida B5.1 cierra
+  3/3 cualquiera que sea la pantalla; no se crea C04 ni se abre
+  VALIDATION/TEST/OOS automáticamente.
 
 ## B6 — Testnet automatizado — **PENDIENTE**
 - **Objetivo:** ejecución automatizada en testnet, reconciliación.
