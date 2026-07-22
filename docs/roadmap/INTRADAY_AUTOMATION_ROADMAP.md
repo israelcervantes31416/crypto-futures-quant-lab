@@ -2,7 +2,7 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** único roadmap operativo principal (Track B): secuencia de gates B0–B10 del track intradía
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 y auditoría/release final B6 2026-07-21/2026-07-22 (USER)
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06, auditoría/release final B6 y apertura/freeze B7 alpha research 2026-07-21/2026-07-22 (USER)
 **Última revisión:** 2026-07-22
 **Sustituye:** ninguno
 **No contiene:** implementación, parámetros congelados ni autorización de gates posteriores
@@ -22,8 +22,10 @@ C01/C02/C03/C04/C06 `TRAIN_SCREEN_FAIL` y C05
 `MICROSTRUCTURE_FLOW` 1/1) · **B5.1 `CLOSED_NO_PASS` 3/3:** C01 FAIL, C02
 `TRAIN_INSUFFICIENT_ACTIVITY`, C03 `TRAIN_SCREEN_FAIL` · **9 candidatos
 consumidos, 0 PASS; VALIDATION/TEST/OOS intactos** · **B6 PAPER LOCAL v1 COMPLETE**
-(infraestructura, no rentabilidad; 10/10 escenarios PASS), **`FINAL_AUDIT_PASS` y
-`RELEASE_CANDIDATE_v0.1.0-paper-local`**; **B6 TESTNET y B7–B10 BLOQUEADOS**. Este es el **único roadmap operativo
+(infraestructura, no rentabilidad; 10/10 escenarios PASS), **`FINAL_AUDIT_PASS`,
+`RELEASE_CANDIDATE_v0.1.0-paper-local` y release `v0.1.0-paper-local` publicada** ·
+**B7 `FROZEN_NOT_EXECUTED`, campaña `B7-ALPHA-RESEARCH-2026-01`, presupuesto
+0/3**; **B6 TESTNET, shadow conectado, live y B8–B10 BLOQUEADOS**. Este es el **único roadmap operativo
 principal**; `docs/core/ROADMAP.md` (gates G0–G10) es **histórico de Track A**,
 no operativo.
 
@@ -235,23 +237,44 @@ no operativo.
 - **Auditoría final/release:** `FINAL_AUDIT_PASS`, cero BLOCKING/MAJOR abiertos
   y `RELEASE_CANDIDATE_v0.1.0-paper-local`. Sólo autoriza la infraestructura
   paper local; no demuestra rentabilidad, no consume VALIDATION/TEST/OOS y no
-  autoriza automáticamente testnet, B7 ni ningún paso posterior.
+  autorizó automáticamente testnet ni B7. El acto USER posterior y separado
+  abrió exclusivamente el freeze B7 descrito abajo.
 - **Distinción:** `B6_PAPER_LOCAL_COMPLETE` no implica `B6_TESTNET`.
-- **Bloqueado (exige acto USER nuevo):** nuevas estrategias económicas, backtests
-  de selección, VALIDATION/TEST/OOS, testnet, shadow conectado, live, órdenes
-  reales y dinero real.
+- **Bloqueado:** VALIDATION/TEST/OOS, testnet, shadow conectado, live, órdenes
+  reales y dinero real. La única estrategia económica autorizada después fue el
+  freeze B7 0/3; no se ejecutó en este incremento.
 
-## B7 — Shadow live — **PENDIENTE/BLOQUEADO**
-- **Objetivo:** decisiones en vivo sin órdenes, comparadas con mercado real.
-- **Entregables:** track record shadow con costos imputados.
-- **Entrada:** acto USER futuro separado; B6 paper local no lo autoriza. **Salida:** desempeño shadow documentado. **Riesgo:**
-  latencia/quotes. **Evidencia:** calendario preinscrito. **Decisión humana:**
-  iniciar shadow. **Prohibido:** enviar órdenes.
+## B7 — Alpha research v0.2.0 — **`FROZEN_NOT_EXECUTED`; 0/3**
+- **Objetivo:** campaña económica postmortem-driven compacta, con máximo tres
+  hipótesis materialmente distintas y evaluación futura exact-once sobre TRAIN.
+- **Campaña:** `B7-ALPHA-RESEARCH-2026-01`; objetivo de versión
+  `v0.2.0-alpha-research`; orden congelado `B7-C01 → B7-C02 → B7-C03`.
+- **Candidatos:** trend-pullback-resumption; liquidity-shock rejection; post-
+  funding crowding unwind. BTCUSDT decide; ETHUSDT replica fórmula y parámetros
+  locked sin decidir.
+- **Estado:** configs/schemas/postmortem/decisión congelados; ningún candidato,
+  señal, runner o backtest ejecutado; budget 0/3; `execution_performed=false`.
+- **Pantalla:** bruto, BASE y ADVERSE >0; 20–80 entradas; ≥20 días; turnover
+  ≤160; MaxDD BASE <0.06; integridad/overnight; precedencia determinista. Costos
+  BASE/ADVERSE/STRESS y fee se heredan sin relajación de B5-C06.
+- **Secuencia:** una corrida futura por candidato; stop inmediato en el primer
+  TRAIN PASS; cero reemplazo, C04, retuning, sweep o ampliación. VALIDATION solo
+  por autorización humana posterior.
+- **Evidencia:**
+  `../gates/b7/evidence/B7_POSTMORTEM_AND_CAMPAIGN_FREEZE_2026-07-22.json`;
+  **decisión humana:**
+  `../gates/b7/decisions/B7_ALPHA_RESEARCH_FREEZE_2026-07-22.md`.
+- **Siguiente incremento único:** implementar y ejecutar exact-once `B7-C01`
+  sobre TRAIN. C02 no se abre antes de consumir C01 sin PASS; no existe C04.
+- **Prohibido:** VALIDATION/TEST/OOS, testnet, shadow conectado, live, órdenes
+  reales, dinero real y declarar `v0.2.0` completa o estrategia rentable.
 
 ## B8 — Capital real mínimo supervisado — **PENDIENTE**
 - **Objetivo:** operar capital muy pequeño con kill switch.
 - **Entregables:** controles de riesgo en vivo, límites duros, bitácora.
-- **Entrada:** B7 positivo. **Salida:** desempeño neto con capital mínimo.
+- **Entrada:** no basta un PASS TRAIN B7; requiere VALIDATION/OOS posterior,
+  una fase shadow/testnet separada y actos humanos explícitos hoy inexistentes.
+  **Salida:** desempeño neto con capital mínimo.
 - **Riesgo:** pérdida real. **Evidencia:** P&L neto auditable. **Decisión
   humana:** autorizar capital + monto. **Prohibido:** escalar sin evidencia.
 

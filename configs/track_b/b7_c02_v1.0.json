@@ -1,0 +1,167 @@
+{
+  "schema": "track-b-b7-candidate-v1",
+  "schema_path": "schemas/track_b_b7_candidate.schema.json",
+  "campaign_id": "B7-ALPHA-RESEARCH-2026-01",
+  "version_target": "v0.2.0-alpha-research",
+  "candidate_id": "B7-C02",
+  "candidate_order": 2,
+  "name": "LIQUIDITY_SHOCK_REJECTION_REVERSAL_15M",
+  "family": "PRICE_SHOCK_REJECTION",
+  "economic_hypothesis": "An unusually large price-range shock that sweeps a recent extreme but closes back through most of its range reflects transient liquidity demand and can partially reverse over the next two bars.",
+  "mechanism": "A range expansion and four-bar extreme sweep identify a discrete price shock; a dominant rejection wick and opposite-side close identify failed continuation; median volume prevents treating quiet malformed candles as shocks.",
+  "evidence_basis": [
+    {
+      "citation_key": "scaillet2020jumps",
+      "use": "Bitcoin jump clustering and microstructure linkage support treating large intraday discontinuities as a distinct state worth falsifying.",
+      "limitation": "Coverage is PARTIAL and does not establish wick-based reversal, its thresholds, perpetual execution or net profitability."
+    },
+    {
+      "citation_key": "dyhrberg2018investible",
+      "use": "Historical intraday BTC liquidity and transaction-cost evidence justifies explicit frictions and rejection of tiny expected moves.",
+      "limitation": "Spot evidence does not calibrate Binance perpetual slippage or prove a reversal signal."
+    }
+  ],
+  "required_inputs": [
+    "bar_open_ms",
+    "decision_time_ms",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "funding_events",
+    "funding_event_count",
+    "split_label"
+  ],
+  "data_contract": {
+    "analytic_dataset_id": "b34_analytic_d2c50179e5ff5fcf61fa",
+    "analytic_manifest_sha256": "2d4d2f4fe12557b24e829bbc333a70042e04cd14adcf5ed0baa9d44c8b51d52c",
+    "economic_split": "TRAIN",
+    "decision_interval": "15m",
+    "expected_train_bars_per_symbol": 16128,
+    "validation_consumption_allowed": false,
+    "test_consumption_allowed": false,
+    "oos_consumption_allowed": false
+  },
+  "information_timing": {
+    "decision_time": "BAR_CLOSE_T",
+    "feature_cutoff": "The 32-bar medians and four-bar extremes exclude t; candle t is complete at decision_time_t; no t+1 field is read.",
+    "execution_time": "OPEN_T_PLUS_1",
+    "lookahead_allowed": false,
+    "prefix_invariance_required": true
+  },
+  "signal_definition": {
+    "range_fraction": "(high_t - low_t) / open_t",
+    "prior_range_baseline": "median of range_fraction over bars t-32 through t-1",
+    "lower_wick_ratio": "(min(open_t, close_t) - low_t) / (high_t - low_t)",
+    "upper_wick_ratio": "(high_t - max(open_t, close_t)) / (high_t - low_t)",
+    "close_location": "(close_t - low_t) / (high_t - low_t)",
+    "long_setup": "range_fraction >= 2.5 * prior_range_baseline and low_t < min(low_t_minus_4_to_t_minus_1) and lower_wick_ratio >= 0.60 and close_location >= 0.75 and volume_t >= median(volume_t_minus_32_to_t_minus_1)",
+    "short_setup": "range_fraction >= 2.5 * prior_range_baseline and high_t > max(high_t_minus_4_to_t_minus_1) and upper_wick_ratio >= 0.60 and close_location <= 0.25 and volume_t >= median(volume_t_minus_32_to_t_minus_1)",
+    "neutral": "FLAT when range is zero, a rolling window is incomplete, neither setup is true or an entry guard blocks the setup"
+  },
+  "entry_rule": {
+    "long": "Request LONG at decision_time_t after a downside sweep with lower-wick rejection when flat and all activity guards pass.",
+    "short": "Request SHORT at decision_time_t after an upside sweep with upper-wick rejection when flat and all activity guards pass.",
+    "fill": "The request executes at open t+1 through b34.backtester; same-bar fills are forbidden."
+  },
+  "exit_rule": {
+    "ordinary": "Request FLAT after two executed holding bars.",
+    "reversal": "Direct reversal is forbidden and opposite shocks while open are ignored.",
+    "stop_loss": "NONE",
+    "take_profit": "NONE"
+  },
+  "maximum_holding": {
+    "bars": 2,
+    "minutes": 30
+  },
+  "forced_flat": {
+    "utc_bar_open": "23:45",
+    "authority": "b34.backtester",
+    "overnight_allowed": false
+  },
+  "exposure_set": [-1, 0, 1],
+  "expected_activity_class": {
+    "class": "MODERATE_20_TO_80_EXPECTED_NOT_MEASURED",
+    "basis": "A 2.5x range shock, recent-extreme sweep, wick rejection, volume condition, daily cap and 16-bar cooldown jointly select discrete episodes without using observed campaign counts.",
+    "data_checked": false
+  },
+  "turnover_control": {
+    "maximum_entries_per_symbol_per_utc_day": 1,
+    "post_exit_cooldown_bars": 16,
+    "pyramiding_allowed": false,
+    "addons_allowed": false,
+    "direct_reversal_allowed": false,
+    "maximum_campaign_screen_turnover": "160"
+  },
+  "cost_model_reference": {
+    "contract": "docs/specs/INTRADAY_B5_C06_CONTRACT.md#b5-c06-req-006--costos-y-escenarios",
+    "fee_taker_per_side": "0.0005",
+    "slippage_bps_per_side": {
+      "BASE": {"BTCUSDT": 1, "ETHUSDT": 2},
+      "ADVERSE": {"BTCUSDT": 3, "ETHUSDT": 5},
+      "STRESS": {"BTCUSDT": 8, "ETHUSDT": 12}
+    },
+    "funding_separate": true
+  },
+  "decisive_symbol": "BTCUSDT",
+  "replication_symbol": "ETHUSDT",
+  "replication_mode": "LOCKED_FORMULA_AND_PARAMETERS_FROM_BTC",
+  "replication_decides": false,
+  "frozen_parameters": {
+    "range_baseline_bars": 32,
+    "range_expansion_multiple": "2.5",
+    "extreme_sweep_lookback_bars": 4,
+    "minimum_rejection_wick_ratio": "0.60",
+    "long_minimum_close_location": "0.75",
+    "short_maximum_close_location": "0.25",
+    "volume_baseline_bars": 32,
+    "volume_minimum_multiple_of_median": "1.0",
+    "maximum_entries_per_utc_day": 1,
+    "post_exit_cooldown_bars": 16,
+    "maximum_holding_bars": 2,
+    "execution_lag_bars": 1,
+    "parameter_overrides_allowed": false
+  },
+  "dissimilarity_from_previous_candidates": "Price-only failed-auction reversal after a discrete range shock; it does not use flow, absorption ratios, flow exhaustion, VWAP, basis z-scores, session ranges, Donchian channels or fitted probabilities.",
+  "overfitting_controls": {
+    "single_configuration": true,
+    "grid_search_allowed": false,
+    "parameter_sweep_allowed": false,
+    "retuning_allowed": false,
+    "retrospective_selection_allowed": false,
+    "indicator_combination_justification": "Range, sweep, wick, close location and volume are inseparable measurements of one failed price-shock episode, not independent indicator votes."
+  },
+  "implementation_files_planned": [
+    "b5/b7_c02_shock_rejection.py",
+    "tests/test_b7_c02_shock_rejection.py"
+  ],
+  "train_screen": {
+    "precedence": ["TECHNICALLY_INVALID", "TRAIN_INSUFFICIENT_ACTIVITY", "TRAIN_SCREEN_PASS", "TRAIN_SCREEN_FAIL"],
+    "gross_return_strictly_greater_than": "0",
+    "base_net_return_strictly_greater_than": "0",
+    "adverse_net_return_strictly_greater_than": "0",
+    "minimum_entries": 20,
+    "maximum_entries": 80,
+    "minimum_active_utc_days": 20,
+    "maximum_turnover": "160",
+    "base_max_drawdown_strictly_less_than": "0.06",
+    "required_overnight_positions": 0,
+    "required_rule_violations": 0,
+    "stress_part_of_pass": false
+  },
+  "execution_state": "NOT_EXECUTED",
+  "authorizations": {
+    "implementation_in_current_increment_allowed": false,
+    "execution_in_current_increment_allowed": false,
+    "next_increment_implementation_allowed": false,
+    "next_increment_single_train_run_allowed": false,
+    "validation_allowed": false,
+    "test_allowed": false,
+    "oos_allowed": false,
+    "testnet_allowed": false,
+    "live_allowed": false,
+    "real_orders_allowed": false,
+    "real_money_allowed": false
+  }
+}
