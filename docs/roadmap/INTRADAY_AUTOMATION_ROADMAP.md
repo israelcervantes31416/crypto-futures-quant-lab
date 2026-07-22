@@ -19,8 +19,8 @@ dataset 15m, motor mínimo y benchmarks de ingeniería TRAIN descritos en B3/B4.
 **B3-bar-data y B4-minimal-backtester INTEGRADOS** · **B5 CAMPAÑA CERRADA 6/6,
 NINGÚN PASS:** C01/C02/C03/C04/C06 `TRAIN_SCREEN_FAIL` y C05
 `TRAIN_INSUFFICIENT_ACTIVITY` (C06 `B5-C06-FLOW15-MICRO` consumió slot 6/6 y
-`MICROSTRUCTURE_FLOW` 1/1) · **B5.1 1/3: C01 FAIL; C02/C03 congelados
-conjuntamente y C02 PENDING; C03 no implementado/no ejecutado** · VALIDATION no abierta y **C07/B6–B10
+`MICROSTRUCTURE_FLOW` 1/1) · **B5.1 2/3: C01 FAIL, C02
+`TRAIN_INSUFFICIENT_ACTIVITY`; C03 congelado/no implementado/no ejecutado** · VALIDATION no abierta y **C07/B6–B10
 PENDIENTES/BLOQUEADOS**. Este es el **único roadmap operativo
 principal**; `docs/core/ROADMAP.md` (gates G0–G10) es **histórico de Track A**,
 no operativo.
@@ -199,14 +199,16 @@ no operativo.
   toda ejecución posterior siguen bloqueados. Contrato y evidencia:
   `../specs/INTRADAY_B5_1_C01_CONTRACT.md`,
   `../gates/b5/evidence/B5_1_C01_TRAIN_RESULT_2026-07-22.md`.
-- **Freeze previo B5.1-C02/C03 (acto USER 2026-07-22):** los slots restantes
-  quedaron fijados conjuntamente, SHA-256 canónico
-  `3178caf12e87576e0e43f4faa3e854f3143e85d128848134034c13d9b9c5827e`.
-  C02 `B51-C02-FLOW-ABSORPTION` está implementado y `PENDING_PRE_RUN`, sin consumo
-  todavía; C03 `B51-C03-OPENING-RANGE-FLOW` permanece congelado, no implementado
-  y no ejecutable en este incremento. La campaña sigue 1/3 hasta que C02 publique
-  manifest `COMPLETE`. Ningún dictamen C02 activa C03 automáticamente ni abre
-  VALIDATION/TEST/OOS.
+- **B5.1-C02 completo `TRAIN_INSUFFICIENT_ACTIVITY` (acto USER 2026-07-22):**
+  el freeze conjunto C02/C03 (`3178caf12e87576e0e43f4faa3e854f3143e85d128848134034c13d9b9c5827e`)
+  precedió a la corrida única C02. BTC tuvo 3 señales (0 LONG/3 SHORT), 2
+  entradas/2 días, turnover 4, holding 4/4 y netos BASE/ADVERSE/STRESS
+  0.0034598/0.0026573/0.0006531; la precedencia de actividad (<20 entradas y
+  <20 días) dicta `TRAIN_INSUFFICIENT_ACTIVITY`. ETH locked tuvo 3 entradas/3
+  días, turnover 6 y netos -0.0146219/-0.0163960/-0.0205252; no decide. Cero
+  infracciones, overnight y consumo OOS. C02 queda consumido y B5.1 en 2/3.
+  C03 `B51-C03-OPENING-RANGE-FLOW` permanece congelado, no implementado y no
+  ejecutado; no se activa automáticamente ni abre VALIDATION/TEST/OOS.
 
 ## B6 — Testnet automatizado — **PENDIENTE**
 - **Objetivo:** ejecución automatizada en testnet, reconciliación.
