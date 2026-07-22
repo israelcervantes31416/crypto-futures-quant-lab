@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "track_b_b5_1_c02.schema.json",
+  "title": "Track B B5.1-C02 flow-price absorption frozen config fail-closed schema",
+  "const": {
+    "schema_version": "1.0",
+    "schema_path": "schemas/track_b_b5_1_c02.schema.json",
+    "track": "B",
+    "gate": "B5.1",
+    "joint_freeze": {
+      "freeze_id": "B5.1-C02-C03-JOINT-FREEZE-2026-07-22",
+      "config_path": "configs/track_b/b5_1_remaining_candidates_v1.0.json",
+      "schema_path": "schemas/track_b_b5_1_remaining_candidates.schema.json",
+      "canonical_sha256": "3178caf12e87576e0e43f4faa3e854f3143e85d128848134034c13d9b9c5827e"
+    },
+    "campaign": {
+      "campaign_id": "B5.1-RAPID-2026-01",
+      "campaign_slot": 2,
+      "campaign_slots_total": 3,
+      "formulated_after_observing": [
+        "B5",
+        "B51-C01-FLOW-EXHAUSTION"
+      ],
+      "independent_train_evidence": false
+    },
+    "candidate": {
+      "candidate_id": "B51-C02-FLOW-ABSORPTION",
+      "name": "MICROSTRUCTURE_FLOW_PRICE_ABSORPTION_15M",
+      "candidate_slot": 2,
+      "candidate_slots_total": 3,
+      "family": "MICROSTRUCTURE_FLOW_ABSORPTION",
+      "family_slot": 1,
+      "family_slots_total": 1,
+      "discovery_symbol": "BTCUSDT",
+      "replication_symbol": "ETHUSDT",
+      "replication_mode": "LOCKED_PARAMETERS_FROM_BTC",
+      "retuning_allowed": false,
+      "optimization_allowed": false,
+      "economic_runs_authorized": 1
+    },
+    "data": {
+      "analytic_dataset_id": "b34_analytic_d2c50179e5ff5fcf61fa",
+      "analytic_manifest_sha256": "2d4d2f4fe12557b24e829bbc333a70042e04cd14adcf5ed0baa9d44c8b51d52c",
+      "aggtrades_dataset_id": "b2_aggtrades_180d_edc849c445b1de26",
+      "aggtrades_manifest_sha256": "c9ca8c02ba7a5679cb4d774e6e7d41927fe33fdb70c7353a383d1a529b3db7bc",
+      "aggtrades_root_env": "AGGTRADES_DATA_ROOT",
+      "decision_interval": "15m",
+      "interval_ms": 900000,
+      "source_interval_ms": 60000,
+      "source_bars_per_decision_bar": 15,
+      "bars_per_utc_day": 96,
+      "utc_day_definition": "BAR_OPEN_UTC_DAY",
+      "economic_split": "TRAIN",
+      "train_start_utc": "2026-01-19T00:00:00Z",
+      "train_end_utc_exclusive": "2026-07-06T00:00:00Z",
+      "train_start_ms": 1768780800000,
+      "train_end_ms_exclusive": 1783296000000,
+      "expected_train_bars_per_symbol": 16128,
+      "expected_train_utc_days": 168,
+      "expected_train_source_minutes_per_symbol": 241920,
+      "analytic_required_columns": [
+        "bar_open_ms",
+        "decision_time_ms",
+        "mark_open",
+        "mark_high",
+        "mark_low",
+        "mark_close",
+        "volume",
+        "quote_volume",
+        "trade_count",
+        "funding_rate_applied",
+        "split_label"
+      ],
+      "aggtrades_required_columns": [
+        "symbol",
+        "minute_open_ms",
+        "total_base_qty",
+        "total_quote_qty",
+        "taker_buy_base_qty",
+        "taker_sell_base_qty",
+        "close"
+      ],
+      "validation_consumption_allowed": false,
+      "test_consumption_allowed": false
+    },
+    "features": {
+      "dtype": "float64",
+      "epsilon": "1e-12",
+      "flow_z_window_bars": 96,
+      "volume_z_window_bars": 96,
+      "rolling_excludes_current_bar": true,
+      "std_floor": "1e-12",
+      "flow_volume_reused_from": "B5-C06-FLOW15-MICRO",
+      "price_source": "B34_MARK_15M",
+      "ret1_formula": "mark_close_t/mark_close_t_minus_1-1",
+      "close_location_formula": "(2*mark_close_t-mark_high_t-mark_low_t)/max(mark_high_t-mark_low_t,1e-12)",
+      "zero_range_uses_epsilon": true,
+      "ret4_allowed": false,
+      "alternative_indicators_allowed": false,
+      "parameter_search_allowed": false
+    },
+    "entry": {
+      "direction": "REVERSAL_OF_EXTREME_FLOW_WITH_PRICE_DIVERGENCE",
+      "flow_z_long_max_inclusive": "-2.0",
+      "flow_z_short_min_inclusive": "2.0",
+      "volume_z_min_inclusive": "1.0",
+      "ret1_long_min_inclusive": "0",
+      "ret1_short_max_inclusive": "0",
+      "close_location_long_min_inclusive": "0",
+      "close_location_short_max_inclusive": "0",
+      "require_coverage_clean": true,
+      "require_no_open_position": true,
+      "require_cooldown_elapsed": true,
+      "require_daily_entry_available": true
+    },
+    "coverage_policy": {
+      "reused_from": "B5-C06-FLOW15-MICRO",
+      "window_bars": 2,
+      "window_minutes": 30,
+      "base_gap_max": "0.005",
+      "quote_gap_max": "0.005",
+      "require_positive_finite_denominators": true,
+      "recovery_consecutive_clean_bars": 2,
+      "open_position_unclean_action": "DATA_QUALITY_EXIT",
+      "impute_allowed": false,
+      "fill_with_klines_allowed": false,
+      "reassign_trades_allowed": false,
+      "drop_days_by_future_info_allowed": false,
+      "threshold_frozen": true
+    },
+    "strategy": {
+      "execution_lag_bars": 1,
+      "same_bar_execution_allowed": false,
+      "allowed_exposures": [
+        -1,
+        0,
+        1
+      ],
+      "normalized_position_size": 1,
+      "pyramiding_allowed": false,
+      "addons_allowed": false,
+      "reversal_allowed": false,
+      "reentry_while_open_allowed": false,
+      "stop_loss_allowed": false,
+      "take_profit_allowed": false,
+      "trailing_stop_allowed": false,
+      "max_hold_bars": 4,
+      "cooldown_bars": 16,
+      "first_eligible_bar_after_close": 17,
+      "max_daily_entries_per_symbol": 1,
+      "daily_limit_consumed_on_executed_entry": true,
+      "forced_flat_utc": "23:45",
+      "max_positions_per_symbol": 1,
+      "overnight_allowed": false
+    },
+    "costs": {
+      "fee_taker_per_side": "0.0005",
+      "fee_basis": "TURNOVER_TIMES_NORMALIZED_NOTIONAL",
+      "maker_assumed": false,
+      "rebate_assumed": false,
+      "bnb_discount_assumed": false,
+      "vip_tier_assumed": false,
+      "fees_and_slippage_separate": true,
+      "funding_separate": true,
+      "scenarios": {
+        "BASE": {
+          "BTCUSDT": 1,
+          "ETHUSDT": 2
+        },
+        "ADVERSE": {
+          "BTCUSDT": 3,
+          "ETHUSDT": 5
+        },
+        "STRESS": {
+          "BTCUSDT": 8,
+          "ETHUSDT": 12
+        }
+      }
+    },
+    "train_screen": {
+      "discovery_symbol": "BTCUSDT",
+      "allowed_states": [
+        "TRAIN_SCREEN_PASS",
+        "TRAIN_SCREEN_FAIL",
+        "TRAIN_INSUFFICIENT_ACTIVITY",
+        "TECHNICALLY_INVALID"
+      ],
+      "precedence": [
+        "TECHNICALLY_INVALID",
+        "TRAIN_INSUFFICIENT_ACTIVITY",
+        "TRAIN_SCREEN_PASS",
+        "TRAIN_SCREEN_FAIL"
+      ],
+      "minimum_entries": 20,
+      "maximum_entries": 80,
+      "minimum_active_utc_days": 20,
+      "maximum_turnover": "160",
+      "base_net_return_strictly_greater_than": "0",
+      "adverse_net_return_strictly_greater_than": "0",
+      "base_max_drawdown_strictly_less_than": "0.06",
+      "required_overnight_positions": 0,
+      "required_rule_violations": 0,
+      "stress_part_of_pass": false,
+      "replication_role": "LOCKED_PARAMETER_REPLICATION",
+      "classification_is_out_of_sample": false
+    },
+    "output": {
+      "root_env": "B5_DATA_ROOT",
+      "root_relative_default": "data/track_b/b5",
+      "format": "CSV_JSON",
+      "artifact_count_excluding_manifest": 19,
+      "overwrite_allowed": false,
+      "deterministic": true,
+      "sha256_required": true,
+      "atomic_writes_required": true,
+      "relative_paths_required": true,
+      "manifest_after_complete_only": true
+    },
+    "authorizations": {
+      "candidate_implementation_allowed": true,
+      "train_economic_run_allowed": true,
+      "validation_consumption_allowed": false,
+      "test_consumption_allowed": false,
+      "strategy_search_allowed": false,
+      "optimization_allowed": false,
+      "retuning_allowed": false,
+      "testnet_allowed": false,
+      "shadow_allowed": false,
+      "live_allowed": false,
+      "trading_allowed": false,
+      "real_money_allowed": false,
+      "b51_c03_implementation_allowed": false,
+      "b51_c03_train_run_allowed": false
+    }
+  }
+}
