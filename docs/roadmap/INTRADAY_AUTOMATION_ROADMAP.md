@@ -2,7 +2,7 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** único roadmap operativo principal (Track B): secuencia de gates B0–B10 del track intradía
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06, auditoría/release final B6, apertura/freeze B7 y corrida TRAIN exact-once B7-C01 2026-07-21/2026-07-22 (USER)
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06, auditoría/release final B6, apertura/freeze B7, corridas TRAIN exact-once B7-C01/C02/C03 y cierre B7 `CLOSED_NO_PASS` 2026-07-21/2026-07-22 (USER)
 **Última revisión:** 2026-07-22
 **Sustituye:** ninguno
 **No contiene:** implementación, parámetros congelados ni autorización de gates posteriores
@@ -24,8 +24,8 @@ C01/C02/C03/C04/C06 `TRAIN_SCREEN_FAIL` y C05
 consumidos, 0 PASS; VALIDATION/TEST/OOS intactos** · **B6 PAPER LOCAL v1 COMPLETE**
 (infraestructura, no rentabilidad; 10/10 escenarios PASS), **`FINAL_AUDIT_PASS`,
 `RELEASE_CANDIDATE_v0.1.0-paper-local` y release `v0.1.0-paper-local` publicada** ·
-**B7-C01 `TRAIN_SCREEN_FAIL`, campaña `B7-ALPHA-RESEARCH-2026-01`, presupuesto
-1/3; siguiente alcance `B7_C02_ONLY`**; **B6 TESTNET, shadow conectado, live y B8–B10 BLOQUEADOS**. Este es el **único roadmap operativo
+**B7 `CLOSED_NO_PASS` 3/3, campaña `B7-ALPHA-RESEARCH-2026-01`: C01/C02/C03
+`TRAIN_SCREEN_FAIL`, 0 PASS; siguiente alcance `NONE_B7_CLOSED`**; **B6 TESTNET, shadow conectado, live y B8–B10 BLOQUEADOS**. Este es el **único roadmap operativo
 principal**; `docs/core/ROADMAP.md` (gates G0–G10) es **histórico de Track A**,
 no operativo.
 
@@ -244,7 +244,7 @@ no operativo.
   reales y dinero real. La única estrategia económica autorizada después fue el
   freeze B7; C01 se ejecutó después en su propio incremento exact-once.
 
-## B7 — Alpha research v0.2.0 — **C01 `TRAIN_SCREEN_FAIL`; 1/3**
+## B7 — Alpha research v0.2.0 — **`CLOSED_NO_PASS` 3/3; C01/C02/C03 `TRAIN_SCREEN_FAIL`**
 - **Objetivo:** campaña económica postmortem-driven compacta, con máximo tres
   hipótesis materialmente distintas y evaluación futura exact-once sobre TRAIN.
 - **Campaña:** `B7-ALPHA-RESEARCH-2026-01`; objetivo de versión
@@ -252,8 +252,8 @@ no operativo.
 - **Candidatos:** trend-pullback-resumption; liquidity-shock rejection; post-
   funding crowding unwind. BTCUSDT decide; ETHUSDT replica fórmula y parámetros
   locked sin decidir.
-- **Estado:** C01 consumido exact-once con `TRAIN_SCREEN_FAIL`; C02/C03 siguen
-  `NOT_EXECUTED`; budget 1/3; sin retuning ni rerun.
+- **Estado:** `CLOSED_NO_PASS`; C01/C02/C03 consumidos exact-once con
+  `TRAIN_SCREEN_FAIL` (budget 3/3, 0 PASS); sin retuning ni rerun.
 - **Pantalla:** bruto, BASE y ADVERSE >0; 20–80 entradas; ≥20 días; turnover
   ≤160; MaxDD BASE <0.06; integridad/overnight; precedencia determinista. Costos
   BASE/ADVERSE/STRESS y fee se heredan sin relajación de B5-C06.
@@ -267,8 +267,18 @@ no operativo.
   `../gates/b7/decisions/B7_ALPHA_RESEARCH_FREEZE_2026-07-22.md`.
 - **Resultado C01:** BTC 30 entradas/30 días, bruto y BASE positivos, ADVERSE
   negativo; falló exclusivamente `adverse_net_return_gt_0`. ETH locked no decide.
-- **Siguiente alcance:** `B7_C02_ONLY`; C02 no se implementa ni ejecuta en este
-  incremento, C03 permanece condicionado y no existe C04.
+- **Resultado C02:** `LIQUIDITY_SHOCK_REJECTION_REVERSAL_15M`; BTC 42 entradas/42
+  días, bruto positivo pero netos BASE/ADVERSE negativos; el borde no sobrevive
+  costos. Execution commit `5d14b212ecae02d109a561baab9258b374b1cab7`. Evidencia
+  `../gates/b7/evidence/B7_C02_TRAIN_RESULT_2026-07-22.json`.
+- **Resultado C03:** `POST_FUNDING_CROWDING_UNWIND_15M`; BTC 24 entradas/24 días,
+  bruto negativo (sin borde bruto); falló bruto y netos. Execution commit
+  `5a6f3133c308fd61bc50739ee0d7666827345a62`. Evidencia
+  `../gates/b7/evidence/B7_C03_TRAIN_RESULT_2026-07-22.json`.
+- **Cierre:** `CLOSED_NO_PASS`, 3/3, 0 PASS; siguiente alcance `NONE_B7_CLOSED`.
+  No existe C04 ni ampliación de presupuesto; ningún resultado abre VALIDATION.
+  Cierre `../gates/b7/evidence/B7_CAMPAIGN_CLOSEOUT_2026-07-22.json`; dictamen
+  `../gates/b7/decisions/B7_CAMPAIGN_CLOSEOUT_2026-07-22.md`.
 - **Prohibido:** VALIDATION/TEST/OOS, testnet, shadow conectado, live, órdenes
   reales, dinero real y declarar `v0.2.0` completa o estrategia rentable.
 
