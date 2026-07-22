@@ -3,7 +3,7 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** taxonomía, cobertura y criterios de aceptación de ingeniería
 **Autoridad:** requisitos `SA-*`, `DATA-*`, `BT-*`, `CF-*`, `RP-*`, `RM-*`, `TS-*`, ecuaciones `EQ-DOM-*` y gates
-**Última revisión:** 2026-07-15
+**Última revisión:** 2026-07-22
 **Sustituye:** pruebas futuras dispersas en blueprint, costos, riesgo, playbook y roadmap
 **No contiene:** implementación de pruebas, datos reales ni criterios científicos O-xx
 
@@ -44,6 +44,7 @@ MUST incluir: retorno cero con costos; lineal long/short/partial-close/flip; fun
 | `g5_evaluation` | G5-001, G5-002, G5-003, G5-004, G5-005, G5-006, G5-007, G5-008, G5-009, G5-010, G5-011, G5-012, G5-013, G5-014, G5-015 | oracle/property/gate/parity sintética | frozen v2.1 + oráculos manuales (`tests/test_g5_v21_*`; mapa `configs/g5/v2.1/g5_v2_1_requirement_test_map.json`) |
 | `g5_v2_frozen` | V2-C01…V2-C56 (mapa cerrado) | oracle/property/schema/hash/gate/Git | fixtures sintéticos; mapa `configs/g5/v2/g5_v2_requirement_test_map.json` |
 | `b234_180d_extension` | B234-180D-001…012 | config/schema/lineage/hash/boundary/gate | ventana exacta, prefijo-only, raw overlap byte-identical, OOS sellado y ausencia de candidatos/métricas (`tests/test_b234_180d_extension.py`) |
+| `b7_alpha_freeze` | B7-FRZ-001…009 | config/schema/hash/causalidad/gate/canon | closeout B5/B5.1 inmutable, tres candidatos exactos, budget 0/3, screen/costos sin relajar, funding causal, scopes sellados y siguiente paso C01 (`tests/test_b7_alpha_research_freeze.py`) |
 
 ## Pruebas de causalidad y timestamps
 
@@ -126,3 +127,14 @@ estados con edges únicos/appends transaccionales, bundles content-addressed
 con inventario exacto y hashes deterministas, y pines de costos idénticos a
 v2.1. La trazabilidad vive en `../gates/g6/G6_REQUIREMENT_TEST_MAP.json`; el
 conteo no consume presupuestos G6 ni reutiliza el N=1 de G5.
+
+## Freeze B7 alpha research
+
+`tests/test_b7_alpha_research_freeze.py` cubre `B7-FRZ-001…009` sin leer datos
+de mercado ni ejecutar el backtester. Los oráculos son el closeout canónico de
+nueve candidatos, los schemas exactos, hashes de configs, el screen/costos
+B5-C06 y los locks del acto USER B7. La prueba muta parámetros para comprobar
+que el schema exacto falla cerrado; exige `NOT_EXECUTED`, 0/3, BTC decisor, ETH
+réplica no decisora, settlement observable sin retroacción, ausencia de runners
+y resultados, y bloquea C02/C03/C04, VALIDATION/TEST/OOS, testnet, live, órdenes
+y dinero real. Esta suite valida el freeze; no aporta evidencia económica.

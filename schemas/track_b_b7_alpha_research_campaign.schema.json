@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "track_b_b7_alpha_research_campaign.schema.json",
+  "title": "Track B B7 alpha research campaign exact freeze schema",
+  "const": {
+    "schema": "track-b-b7-alpha-research-campaign-v1",
+    "schema_path": "schemas/track_b_b7_alpha_research_campaign.schema.json",
+    "campaign_id": "B7-ALPHA-RESEARCH-2026-01",
+    "version_target": "v0.2.0-alpha-research",
+    "state": "FROZEN_NOT_EXECUTED",
+    "release_baseline": {
+      "tag": "v0.1.0-paper-local",
+      "main_merge_commit": "56459806cd2b23b4b84845134c31bc27fbbb24b2",
+      "state": "RELEASED",
+      "immutable": true,
+      "profitable_strategy_demonstrated": false
+    },
+    "budget_total": 3,
+    "budget_consumed": 0,
+    "candidate_order": [
+      "B7-C01",
+      "B7-C02",
+      "B7-C03"
+    ],
+    "candidates": [
+      {
+        "candidate_id": "B7-C01",
+        "config_path": "configs/track_b/b7_c01_v1.0.json",
+        "config_sha256": "f9a98a49fddfbbdb63149771a02c5a88b3d821351cb2ce0020e60df6cea87bf6",
+        "execution_state": "NOT_EXECUTED"
+      },
+      {
+        "candidate_id": "B7-C02",
+        "config_path": "configs/track_b/b7_c02_v1.0.json",
+        "config_sha256": "bcaea326bf0289f9725c58e56ee2474b92b9e349bf453a7d37bb4ef99f8a31ac",
+        "execution_state": "NOT_EXECUTED"
+      },
+      {
+        "candidate_id": "B7-C03",
+        "config_path": "configs/track_b/b7_c03_v1.0.json",
+        "config_sha256": "55e0c09d80e81f6f7945ef65fd17699eee67239e0ed20a96bbaf16383bc9de93",
+        "execution_state": "NOT_EXECUTED"
+      }
+    ],
+    "execution_policy": {
+      "future_execution_order_is_mandatory": true,
+      "maximum_executions_per_candidate": 1,
+      "executed_candidate_is_never_replaced": true,
+      "candidate_c04_allowed": false,
+      "retuning_allowed": false,
+      "grid_search_allowed": false,
+      "parameter_sweeps_allowed": false,
+      "threshold_changes_after_first_result_allowed": false,
+      "stop_immediately_on_first_train_pass": true,
+      "open_validation_automatically": false,
+      "validation_requires_later_human_authorization": true,
+      "close_without_budget_extension_if_no_pass": true,
+      "pre_execution_implementation_defect_consumes_candidate": false,
+      "completed_economic_execution_consumes_candidate_regardless_of_classification": true
+    },
+    "train_screen": {
+      "source_contract": "docs/specs/INTRADAY_B5_C06_CONTRACT.md#b5-c06-req-007--pantalla-train",
+      "precedence": [
+        "TECHNICALLY_INVALID",
+        "TRAIN_INSUFFICIENT_ACTIVITY",
+        "TRAIN_SCREEN_PASS",
+        "TRAIN_SCREEN_FAIL"
+      ],
+      "gross_return_strictly_greater_than": "0",
+      "base_net_return_strictly_greater_than": "0",
+      "adverse_net_return_strictly_greater_than": "0",
+      "minimum_entries": 20,
+      "maximum_entries": 80,
+      "minimum_active_utc_days": 20,
+      "maximum_turnover": "160",
+      "base_max_drawdown_strictly_less_than": "0.06",
+      "required_overnight_positions": 0,
+      "required_rule_violations": 0,
+      "validation_consumed_must_be": false,
+      "test_consumed_must_be": false,
+      "stress_part_of_pass": false,
+      "classification_is_out_of_sample": false
+    },
+    "cost_model": {
+      "source_contract": "docs/specs/INTRADAY_B5_C06_CONTRACT.md#b5-c06-req-006--costos-y-escenarios",
+      "fee_taker_per_side": "0.0005",
+      "fee_basis": "TURNOVER_TIMES_NORMALIZED_NOTIONAL",
+      "slippage_bps_per_side": {
+        "BASE": {
+          "BTCUSDT": 1,
+          "ETHUSDT": 2
+        },
+        "ADVERSE": {
+          "BTCUSDT": 3,
+          "ETHUSDT": 5
+        },
+        "STRESS": {
+          "BTCUSDT": 8,
+          "ETHUSDT": 12
+        }
+      },
+      "funding_separate": true,
+      "maker_assumed": false,
+      "rebate_assumed": false
+    },
+    "symbol_policy": {
+      "decisive_symbol": "BTCUSDT",
+      "replication_symbol": "ETHUSDT",
+      "replication_mode": "LOCKED_FORMULA_AND_PARAMETERS_FROM_BTC",
+      "replication_decides": false
+    },
+    "scope_locks": {
+      "execution_performed": false,
+      "economic_recomputation_performed": false,
+      "validation_consumed": false,
+      "test_consumed": false,
+      "oos_consumed": false,
+      "testnet_used": false,
+      "live_used": false,
+      "real_orders_sent": false,
+      "real_money_used": false,
+      "new_data_allowed": false,
+      "internet_research_allowed": false,
+      "backtest_runner_created": false,
+      "train_result_created": false
+    },
+    "next_increment": {
+      "only_candidate": "B7-C01",
+      "scope": "IMPLEMENT_AND_EXECUTE_EXACTLY_ONCE_ON_TRAIN",
+      "c02_before_c01_consumed_allowed": false,
+      "c03_before_c02_consumed_allowed": false,
+      "validation_allowed": false,
+      "test_allowed": false,
+      "oos_allowed": false,
+      "testnet_allowed": false,
+      "live_allowed": false,
+      "real_orders_allowed": false,
+      "real_money_allowed": false
+    }
+  }
+}
