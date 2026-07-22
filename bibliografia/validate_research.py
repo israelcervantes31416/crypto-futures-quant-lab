@@ -115,6 +115,13 @@ EXPECTED_PYTHON_FILES = {
     "b6paper/engine.py",
     "b6paper/cli.py",
     "tests/test_b6_foundation.py",
+    # B6.2: riesgo, kill switch, checkpoint atómico, reconciliación fail-closed y
+    # recuperación determinista basada en el journal.
+    "b6paper/risk.py",
+    "b6paper/killswitch.py",
+    "b6paper/checkpoint.py",
+    "b6paper/reconcile.py",
+    "tests/test_b6_risk_reconciliation.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",

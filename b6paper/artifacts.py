@@ -18,6 +18,9 @@ REQUIRED_RUN_FILES = (
     "run_manifest.json",
 )
 MANIFEST_NAME = "run_manifest.json"
+# Estado operativo de runtime (no artefactos publicados): se excluyen del manifest
+# y del hash de determinismo canónico. El journal append-only es la fuente de verdad.
+RUNTIME_FILES = frozenset({"checkpoint.json", "kill_switch.flag"})
 
 
 class RunArtifactError(RuntimeError):
@@ -87,6 +90,8 @@ class RunWriter:
             if not path.is_file() or path == manifest_path:
                 continue
             relative = path.relative_to(self.run_dir).as_posix()
+            if relative in RUNTIME_FILES:
+                continue
             digest = art.sha256_file(path)
             entries.append({
                 "relative_path": relative,
