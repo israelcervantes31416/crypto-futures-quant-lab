@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.2-aggtrades-180d",
+  "track": "B",
+  "gate": "B2",
+  "slice": "B2.3B_AGGTRADES_180D",
+  "venue": "BINANCE_USDM",
+  "public_only": true,
+  "authentication_allowed": false,
+  "aggregator_version": "1.0",
+  "symbols": ["BTCUSDT", "ETHUSDT"],
+  "source": {
+    "provider": "BINANCE_DATA_VISION",
+    "base_url": "https://data.binance.vision/data/futures/um/",
+    "monthly_path_template": "monthly/aggTrades/{symbol}/{symbol}-aggTrades-{period}.zip",
+    "daily_path_template": "daily/aggTrades/{symbol}/{symbol}-aggTrades-{period}.zip",
+    "checksum_suffix": ".CHECKSUM",
+    "rest_aggtrades_used_for_history": false
+  },
+  "window": {
+    "start_utc": "2026-01-19T00:00:00Z",
+    "end_utc_exclusive": "2026-07-18T00:00:00Z",
+    "start_ms": 1768780800000,
+    "end_ms_exclusive": 1784332800000,
+    "minute_ms": 60000,
+    "expected_minutes_per_symbol": 259200
+  },
+  "monthly_periods": ["2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06"],
+  "daily_periods": [
+    "2026-07-01", "2026-07-02", "2026-07-03", "2026-07-04", "2026-07-05",
+    "2026-07-06", "2026-07-07", "2026-07-08", "2026-07-09", "2026-07-10",
+    "2026-07-11", "2026-07-12", "2026-07-13", "2026-07-14", "2026-07-15",
+    "2026-07-16", "2026-07-17"
+  ],
+  "expected_archives_per_symbol": 23,
+  "expected_archives_total": 46,
+  "aggtrades_schema": {
+    "columns": [
+      "agg_trade_id", "price", "quantity", "first_trade_id",
+      "last_trade_id", "transact_time", "is_buyer_maker"
+    ],
+    "is_buyer_maker_false_is_taker_buy": true,
+    "is_buyer_maker_true_is_taker_sell": true
+  },
+  "reconciliation": {
+    "mode": "internal_gate_kline_diagnostic",
+    "history_dataset_id": "b2_history_3906454b27a12bbacec8",
+    "internal_identity_relative_tolerance": "1e-8",
+    "kline_cross_check_blocks_complete": false,
+    "coverage_status_tolerance": "1e-5",
+    "coverage_status_values": ["EXACT_OR_NEAR", "COVERAGE_GAP"],
+    "trade_count_is_diagnostic": true,
+    "c06_requires_coverage_gap_policy": true,
+    "market_coverage_is_complete": false
+  },
+  "disk_precheck": {
+    "compressed_multiplier": "2.2",
+    "free_margin_gib": 5
+  },
+  "download": {
+    "max_concurrency": 2,
+    "max_retries": 5,
+    "timeout_seconds": 120,
+    "backoff_base_seconds": 2,
+    "backoff_cap_seconds": 60,
+    "user_agent": "crypto-futures-quant-lab-b2-aggtrades/1.0 (public read-only data.binance.vision)"
+  },
+  "output_root_default": "data/track_b/b2/aggtrades",
+  "authorizations": {
+    "data_acquisition_authorized": true,
+    "backtests_authorized": false,
+    "signals_authorized": false,
+    "economic_metrics_authorized": false,
+    "candidate_run_allowed": false,
+    "out_of_sample_consumption_allowed": false,
+    "c06_authorized": false,
+    "validation_authorized": false,
+    "test_authorized": false,
+    "trading_authorized": false,
+    "testnet_authorized": false,
+    "shadow_authorized": false,
+    "live_authorized": false,
+    "real_money_authorized": false
+  }
+}
