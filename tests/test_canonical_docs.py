@@ -369,6 +369,41 @@ class PythonAllowlistIntegrityTests(unittest.TestCase):
             routed = path.removeprefix("docs/") if path.startswith("docs/") else f"../{path}"
             self.assertIn(f"`{routed}`", index)
 
+    def test_b6_paper_files_are_exactly_allowlisted(self) -> None:
+        expected = {
+            "b6paper/__init__.py", "b6paper/events.py", "b6paper/config.py",
+            "b6paper/clock.py", "b6paper/replay.py", "b6paper/strategy.py",
+            "b6paper/portfolio.py", "b6paper/journal.py", "b6paper/artifacts.py",
+            "b6paper/broker.py", "b6paper/engine.py", "b6paper/cli.py",
+            "b6paper/risk.py", "b6paper/killswitch.py", "b6paper/checkpoint.py",
+            "b6paper/reconcile.py", "b6paper/scenarios.py",
+            "tests/test_b6_foundation.py", "tests/test_b6_risk_reconciliation.py",
+            "tests/test_b6_replay_e2e.py",
+        }
+        self.assertTrue(expected <= validator.EXPECTED_PYTHON_FILES,
+                        sorted(expected - validator.EXPECTED_PYTHON_FILES))
+        self.assertNotIn("b6paper/**", validator.EXPECTED_PYTHON_FILES)
+
+    def test_b6_paper_canonical_artifacts_are_registered_once(self) -> None:
+        expected = {
+            "configs/track_b/b6_paper_v1.0.json",
+            "schemas/track_b_b6_paper.schema.json",
+            "docs/specs/INTRADAY_B6_PAPER_CONTRACT.md",
+            "docs/gates/b6/evidence/B6_PAPER_LOCAL_V1_RESULT_2026-07-22.json",
+            "docs/gates/b6/decisions/B6_PAPER_LOCAL_V1_CLOSEOUT_2026-07-22.md",
+            "tests/test_b6_foundation.py",
+            "tests/test_b6_risk_reconciliation.py",
+            "tests/test_b6_replay_e2e.py",
+        }
+        manifest = json.loads(
+            (ROOT / "docs" / "CANONICAL_DOCS.json").read_text(encoding="utf-8"))
+        paths = [item["path"] for item in manifest["documents"]]
+        index = (ROOT / "docs" / "DOCS_INDEX.md").read_text(encoding="utf-8")
+        for path in expected:
+            self.assertEqual(paths.count(path), 1, path)
+            routed = path.removeprefix("docs/") if path.startswith("docs/") else f"../{path}"
+            self.assertIn(f"`{routed}`", index)
+
 
 class CanonicalManifestTests(unittest.TestCase):
     def setUp(self) -> None:

@@ -99,6 +99,32 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_b51_c03_opening_range_flow.py",
     # Cierre científico consolidado B5/B5.1 (acto USER 2026-07-22), sin recomputación económica.
     "tests/test_b5_b51_scientific_closeout.py",
+    # B6 paper local v1 (acto USER 2026-07-22): infraestructura paper local,
+    # replay determinista y órdenes/fills SIMULADOS; sin red, testnet, live,
+    # órdenes reales, dinero real ni estrategia económica. B6.1 foundation.
+    "b6paper/__init__.py",
+    "b6paper/events.py",
+    "b6paper/config.py",
+    "b6paper/clock.py",
+    "b6paper/replay.py",
+    "b6paper/strategy.py",
+    "b6paper/portfolio.py",
+    "b6paper/journal.py",
+    "b6paper/artifacts.py",
+    "b6paper/broker.py",
+    "b6paper/engine.py",
+    "b6paper/cli.py",
+    "tests/test_b6_foundation.py",
+    # B6.2: riesgo, kill switch, checkpoint atómico, reconciliación fail-closed y
+    # recuperación determinista basada en el journal.
+    "b6paper/risk.py",
+    "b6paper/killswitch.py",
+    "b6paper/checkpoint.py",
+    "b6paper/reconcile.py",
+    "tests/test_b6_risk_reconciliation.py",
+    # B6.3: runner determinista de los diez escenarios de infraestructura y evidencia.
+    "b6paper/scenarios.py",
+    "tests/test_b6_replay_e2e.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",

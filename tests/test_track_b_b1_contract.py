@@ -263,8 +263,10 @@ class B1CanonicalState(unittest.TestCase):
         self.assertRegex(roadmap, r"B0\.1[^\n]*COMPLETADO")
         self.assertRegex(roadmap, r"B1[^\n]*COMPLETADO")
         self.assertRegex(roadmap, r"B2[^\n]*(ACTUAL[^\n]*AUTORIZADO|AUTORIZADO[^\n]*ACTUAL)")
-        for gate in range(3, 11):
+        # B6 avanzó a paper local COMPLETE (acto USER 2026-07-22); el resto sigue pendiente.
+        for gate in (3, 4, 5, 7, 8, 9, 10):
             self.assertRegex(roadmap, rf"B{gate}[^\n]*PENDIENTE")
+        self.assertRegex(roadmap, r"B6[^\n]*COMPLETE")
         self.assertRegex(decisions, r"B1-EXT-01\s*\|\s*RESOLVED")
         self.assertIn("B2_OPENING_2026-07-18.md", decisions)
         for decision in ("B2-DEF-01", "B2-DEF-02", "B2-DEF-03"):

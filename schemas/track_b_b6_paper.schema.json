@@ -1,0 +1,354 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "track_b_b6_paper.schema.json",
+  "title": "Track B B6 paper-local v1 frozen config schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "schema_path", "track", "gate", "paper_system",
+               "increments", "market", "event_model", "replay_source", "strategies",
+               "broker", "portfolio", "risk", "forced_flat", "kill_switch",
+               "checkpoint", "reconciliation", "recovery", "journal", "artifacts",
+               "scenarios", "authorizations"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "schema_path": {"const": "schemas/track_b_b6_paper.schema.json"},
+    "track": {"const": "B"},
+    "gate": {"const": "B6"},
+    "paper_system": {
+      "type": "object", "additionalProperties": false,
+      "required": ["paper_system_id", "mode", "network_allowed", "testnet_allowed",
+                   "live_allowed", "real_orders_allowed", "real_money_allowed",
+                   "economic_strategy_allowed", "economic_evaluation_allowed",
+                   "validation_consumption_allowed", "test_consumption_allowed",
+                   "oos_consumption_allowed", "profitability_claim_allowed",
+                   "exchange_adapters_allowed", "authenticated_endpoints_allowed"],
+      "properties": {
+        "paper_system_id": {"const": "B6-PAPER-LOCAL-V1"},
+        "mode": {"const": "PAPER_LOCAL"},
+        "network_allowed": {"const": false},
+        "testnet_allowed": {"const": false},
+        "live_allowed": {"const": false},
+        "real_orders_allowed": {"const": false},
+        "real_money_allowed": {"const": false},
+        "economic_strategy_allowed": {"const": false},
+        "economic_evaluation_allowed": {"const": false},
+        "validation_consumption_allowed": {"const": false},
+        "test_consumption_allowed": {"const": false},
+        "oos_consumption_allowed": {"const": false},
+        "profitability_claim_allowed": {"const": false},
+        "exchange_adapters_allowed": {"const": false},
+        "authenticated_endpoints_allowed": {"const": false}
+      }
+    },
+    "increments": {
+      "type": "object", "additionalProperties": false,
+      "required": ["b61_foundation", "b62_risk_reconciliation", "b63_replay_e2e"],
+      "properties": {
+        "b61_foundation": {"const": true},
+        "b62_risk_reconciliation": {"const": true},
+        "b63_replay_e2e": {"const": true}
+      }
+    },
+    "market": {
+      "type": "object", "additionalProperties": false,
+      "required": ["symbols", "decision_interval", "interval_ms", "bars_per_utc_day",
+                   "utc_day_definition", "timestamps_utc_only", "decision_time_offset_ms"],
+      "properties": {
+        "symbols": {"type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true,
+                    "items": {"type": "string", "enum": ["BTCUSDT", "ETHUSDT"]}},
+        "decision_interval": {"const": "15m"},
+        "interval_ms": {"const": 900000},
+        "bars_per_utc_day": {"const": 96},
+        "utc_day_definition": {"const": "BAR_OPEN_UTC_DAY"},
+        "timestamps_utc_only": {"const": true},
+        "decision_time_offset_ms": {"const": 900000}
+      }
+    },
+    "event_model": {
+      "type": "object", "additionalProperties": false,
+      "required": ["event_schema_version", "entities", "event_types"],
+      "properties": {
+        "event_schema_version": {"const": "1.0"},
+        "entities": {"type": "array", "minItems": 10, "maxItems": 10, "uniqueItems": true,
+                     "items": {"type": "string", "minLength": 3, "maxLength": 40}},
+        "event_types": {"type": "array", "minItems": 19, "maxItems": 19, "uniqueItems": true,
+                        "items": {"type": "string", "minLength": 3, "maxLength": 40}}
+      }
+    },
+    "replay_source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "network_reads_allowed", "reads_validation_split_allowed",
+                   "reads_test_split_allowed", "strict_timestamp_order_required",
+                   "reject_out_of_order", "reject_duplicates", "require_finite_positive_ohlc",
+                   "require_interval_alignment", "allows_small_synthetic_fixtures"],
+      "properties": {
+        "kind": {"const": "LOCAL_REPLAY_ONLY"},
+        "network_reads_allowed": {"const": false},
+        "reads_validation_split_allowed": {"const": false},
+        "reads_test_split_allowed": {"const": false},
+        "strict_timestamp_order_required": {"const": true},
+        "reject_out_of_order": {"const": true},
+        "reject_duplicates": {"const": true},
+        "require_finite_positive_ohlc": {"const": true},
+        "require_interval_alignment": {"const": true},
+        "allows_small_synthetic_fixtures": {"const": true}
+      }
+    },
+    "strategies": {
+      "type": "object", "additionalProperties": false,
+      "required": ["default", "allowed", "reject_unknown_names", "flat", "synthetic_pulse"],
+      "properties": {
+        "default": {"const": "FLAT"},
+        "allowed": {"type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true,
+                    "items": {"type": "string", "enum": ["FLAT", "SYNTHETIC_PULSE"]}},
+        "reject_unknown_names": {"const": true},
+        "flat": {
+          "type": "object", "additionalProperties": false,
+          "required": ["target_exposure", "emits_entries", "economic_strategy"],
+          "properties": {
+            "target_exposure": {"const": 0},
+            "emits_entries": {"const": false},
+            "economic_strategy": {"const": false}
+          }
+        },
+        "synthetic_pulse": {
+          "type": "object", "additionalProperties": false,
+          "required": ["economic_strategy", "infrastructure_test_only", "requires_flag",
+                       "uses_prices_for_alpha", "targets_are_preprogrammed_by_index",
+                       "usable_for_profitability_evaluation"],
+          "properties": {
+            "economic_strategy": {"const": false},
+            "infrastructure_test_only": {"const": true},
+            "requires_flag": {"const": "--allow-synthetic-test-signal"},
+            "uses_prices_for_alpha": {"const": false},
+            "targets_are_preprogrammed_by_index": {"const": true},
+            "usable_for_profitability_evaluation": {"const": false}
+          }
+        }
+      }
+    },
+    "broker": {
+      "type": "object", "additionalProperties": false,
+      "required": ["order_type", "limit_orders_allowed", "partial_fills_allowed",
+                   "real_exchange_ids_used", "client_order_id_deterministic",
+                   "decision_at_close_of_t", "fill_at_open_of_t_plus_1",
+                   "same_bar_execution_allowed", "execution_lag_bars", "double_fill_allowed",
+                   "overwrite_allowed", "fee_per_side_fraction", "slippage_bps_per_side"],
+      "properties": {
+        "order_type": {"const": "MARKET"},
+        "limit_orders_allowed": {"const": false},
+        "partial_fills_allowed": {"const": false},
+        "real_exchange_ids_used": {"const": false},
+        "client_order_id_deterministic": {"const": true},
+        "decision_at_close_of_t": {"const": true},
+        "fill_at_open_of_t_plus_1": {"const": true},
+        "same_bar_execution_allowed": {"const": false},
+        "execution_lag_bars": {"const": 1},
+        "double_fill_allowed": {"const": false},
+        "overwrite_allowed": {"const": false},
+        "fee_per_side_fraction": {"const": "0.0005"},
+        "slippage_bps_per_side": {
+          "type": "object", "additionalProperties": false,
+          "required": ["BTCUSDT", "ETHUSDT"],
+          "properties": {"BTCUSDT": {"const": 1}, "ETHUSDT": {"const": 2}}
+        }
+      }
+    },
+    "portfolio": {
+      "type": "object", "additionalProperties": false,
+      "required": ["allowed_exposures", "max_positions_per_symbol", "pyramiding_allowed",
+                   "direct_reversal_allowed", "sign_change_requires_flat", "initial_equity",
+                   "profitability_claim_allowed"],
+      "properties": {
+        "allowed_exposures": {"type": "array", "minItems": 3, "maxItems": 3, "uniqueItems": true,
+                              "items": {"type": "integer", "minimum": -1, "maximum": 1}},
+        "max_positions_per_symbol": {"const": 1},
+        "pyramiding_allowed": {"const": false},
+        "direct_reversal_allowed": {"const": false},
+        "sign_change_requires_flat": {"const": true},
+        "initial_equity": {"const": "1"},
+        "profitability_claim_allowed": {"const": false}
+      }
+    },
+    "risk": {
+      "type": "object", "additionalProperties": false,
+      "required": ["max_abs_position_per_symbol", "max_open_symbols", "max_gross_exposure",
+                   "max_orders_per_symbol_per_day", "max_total_orders_per_day",
+                   "max_daily_realized_loss_fraction", "max_drawdown_fraction",
+                   "required_forced_flat_utc", "forced_flat_bar_open_offset_ms",
+                   "stale_after_intervals", "gap_tolerance_intervals",
+                   "reject_nonfinite_values", "reject_duplicate_events",
+                   "reject_out_of_order_events",
+                   "thresholds_are_operational_controls_not_economic_parameters"],
+      "properties": {
+        "max_abs_position_per_symbol": {"const": 1},
+        "max_open_symbols": {"const": 2},
+        "max_gross_exposure": {"const": 2},
+        "max_orders_per_symbol_per_day": {"const": 8},
+        "max_total_orders_per_day": {"const": 12},
+        "max_daily_realized_loss_fraction": {"const": "0.02"},
+        "max_drawdown_fraction": {"const": "0.05"},
+        "required_forced_flat_utc": {"const": "23:45"},
+        "forced_flat_bar_open_offset_ms": {"const": 85500000},
+        "stale_after_intervals": {"const": 2},
+        "gap_tolerance_intervals": {"const": 0},
+        "reject_nonfinite_values": {"const": true},
+        "reject_duplicate_events": {"const": true},
+        "reject_out_of_order_events": {"const": true},
+        "thresholds_are_operational_controls_not_economic_parameters": {"const": true}
+      }
+    },
+    "forced_flat": {
+      "type": "object", "additionalProperties": false,
+      "required": ["required_forced_flat_utc", "bar_open_offset_ms", "day_ms",
+                   "no_exposure_crosses_utc_day", "no_new_entries_on_forced_flat_bar",
+                   "close_order_idempotent", "required_overnight_positions"],
+      "properties": {
+        "required_forced_flat_utc": {"const": "23:45"},
+        "bar_open_offset_ms": {"const": 85500000},
+        "day_ms": {"const": 86400000},
+        "no_exposure_crosses_utc_day": {"const": true},
+        "no_new_entries_on_forced_flat_bar": {"const": true},
+        "close_order_idempotent": {"const": true},
+        "required_overnight_positions": {"const": 0}
+      }
+    },
+    "kill_switch": {
+      "type": "object", "additionalProperties": false,
+      "required": ["manual_file_relative", "auto_on_daily_loss", "auto_on_drawdown",
+                   "auto_on_reconciliation_fail", "auto_on_journal_corruption",
+                   "auto_on_checkpoint_corruption", "blocks_entries", "allows_risk_reduction",
+                   "persistent", "silent_auto_reactivation_allowed"],
+      "properties": {
+        "manual_file_relative": {"const": "kill_switch.flag"},
+        "auto_on_daily_loss": {"const": true},
+        "auto_on_drawdown": {"const": true},
+        "auto_on_reconciliation_fail": {"const": true},
+        "auto_on_journal_corruption": {"const": true},
+        "auto_on_checkpoint_corruption": {"const": true},
+        "blocks_entries": {"const": true},
+        "allows_risk_reduction": {"const": true},
+        "persistent": {"const": true},
+        "silent_auto_reactivation_allowed": {"const": false}
+      }
+    },
+    "checkpoint": {
+      "type": "object", "additionalProperties": false,
+      "required": ["atomic_writes_required", "fields"],
+      "properties": {
+        "atomic_writes_required": {"const": true},
+        "fields": {"type": "array", "minItems": 12, "maxItems": 12, "uniqueItems": true,
+                   "items": {"type": "string", "minLength": 3, "maxLength": 40}}
+      }
+    },
+    "reconciliation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["compare_position_from_fills_vs_stored", "compare_accepted_orders_vs_fills",
+                   "compare_unique_ids", "compare_journal_vs_checkpoint",
+                   "compare_pnl_and_equity", "compare_forced_flat", "compare_daily_counters",
+                   "on_mismatch_halt_fail_closed", "on_mismatch_activate_kill_switch"],
+      "properties": {
+        "compare_position_from_fills_vs_stored": {"const": true},
+        "compare_accepted_orders_vs_fills": {"const": true},
+        "compare_unique_ids": {"const": true},
+        "compare_journal_vs_checkpoint": {"const": true},
+        "compare_pnl_and_equity": {"const": true},
+        "compare_forced_flat": {"const": true},
+        "compare_daily_counters": {"const": true},
+        "on_mismatch_halt_fail_closed": {"const": true},
+        "on_mismatch_activate_kill_switch": {"const": true}
+      }
+    },
+    "recovery": {
+      "type": "object", "additionalProperties": false,
+      "required": ["load_config_and_verify_hash", "verify_journal_complete", "verify_hash_chain",
+                   "load_checkpoint", "replay_events_after_checkpoint", "reconcile_after_recovery",
+                   "continue_from_next_bar", "no_duplicate_orders", "no_duplicate_fills",
+                   "config_hash_mismatch_blocks_resume"],
+      "properties": {
+        "load_config_and_verify_hash": {"const": true},
+        "verify_journal_complete": {"const": true},
+        "verify_hash_chain": {"const": true},
+        "load_checkpoint": {"const": true},
+        "replay_events_after_checkpoint": {"const": true},
+        "reconcile_after_recovery": {"const": true},
+        "continue_from_next_bar": {"const": true},
+        "no_duplicate_orders": {"const": true},
+        "no_duplicate_fills": {"const": true},
+        "config_hash_mismatch_blocks_resume": {"const": true}
+      }
+    },
+    "journal": {
+      "type": "object", "additionalProperties": false,
+      "required": ["format", "append_only", "sequence_number_increasing",
+                   "previous_event_hash_required", "event_hash_required", "canonical_json",
+                   "hash_chain_verifiable", "durable_writes", "mutate_previous_lines_allowed",
+                   "hash_algorithm"],
+      "properties": {
+        "format": {"const": "JSONL"},
+        "append_only": {"const": true},
+        "sequence_number_increasing": {"const": true},
+        "previous_event_hash_required": {"const": true},
+        "event_hash_required": {"const": true},
+        "canonical_json": {"const": true},
+        "hash_chain_verifiable": {"const": true},
+        "durable_writes": {"const": true},
+        "mutate_previous_lines_allowed": {"const": false},
+        "hash_algorithm": {"const": "SHA-256"}
+      }
+    },
+    "artifacts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["root_env", "root_relative_default", "runs_subdir", "gitignored_runs",
+                   "overwrite_allowed", "atomic_writes_required", "sha256_required",
+                   "relative_paths_required", "manifest_after_complete_only",
+                   "required_run_files"],
+      "properties": {
+        "root_env": {"const": "B6_PAPER_DATA_ROOT"},
+        "root_relative_default": {"const": "data/track_b/b6paper"},
+        "runs_subdir": {"const": "runs"},
+        "gitignored_runs": {"const": true},
+        "overwrite_allowed": {"const": false},
+        "atomic_writes_required": {"const": true},
+        "sha256_required": {"const": true},
+        "relative_paths_required": {"const": true},
+        "manifest_after_complete_only": {"const": true},
+        "required_run_files": {"type": "array", "minItems": 8, "maxItems": 8, "uniqueItems": true,
+                               "items": {"type": "string", "minLength": 3, "maxLength": 40}}
+      }
+    },
+    "scenarios": {"type": "array", "minItems": 10, "maxItems": 10, "uniqueItems": true,
+                  "items": {"type": "string", "minLength": 3, "maxLength": 48}},
+    "authorizations": {
+      "type": "object", "additionalProperties": false,
+      "required": ["paper_local_implementation_allowed", "public_local_data_allowed",
+                   "deterministic_replay_allowed", "simulated_orders_and_fills_allowed",
+                   "flat_strategy_allowed", "synthetic_test_signal_allowed",
+                   "economic_strategy_allowed", "economic_evaluation_allowed",
+                   "strategy_search_allowed", "backtest_selection_allowed",
+                   "validation_consumption_allowed", "test_consumption_allowed",
+                   "oos_consumption_allowed", "testnet_allowed", "shadow_connected_allowed",
+                   "live_allowed", "real_orders_allowed", "real_money_allowed"],
+      "properties": {
+        "paper_local_implementation_allowed": {"const": true},
+        "public_local_data_allowed": {"const": true},
+        "deterministic_replay_allowed": {"const": true},
+        "simulated_orders_and_fills_allowed": {"const": true},
+        "flat_strategy_allowed": {"const": true},
+        "synthetic_test_signal_allowed": {"const": true},
+        "economic_strategy_allowed": {"const": false},
+        "economic_evaluation_allowed": {"const": false},
+        "strategy_search_allowed": {"const": false},
+        "backtest_selection_allowed": {"const": false},
+        "validation_consumption_allowed": {"const": false},
+        "test_consumption_allowed": {"const": false},
+        "oos_consumption_allowed": {"const": false},
+        "testnet_allowed": {"const": false},
+        "shadow_connected_allowed": {"const": false},
+        "live_allowed": {"const": false},
+        "real_orders_allowed": {"const": false},
+        "real_money_allowed": {"const": false}
+      }
+    }
+  }
+}
