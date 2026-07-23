@@ -186,6 +186,7 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_b9_predictive_engine.py",
     "tests/test_b10_systematic_multiasset_engine.py",
     "tests/test_b10_systematic_multiasset_freeze.py",
+    "tests/test_b11_cost_aware_reversal_freeze.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",

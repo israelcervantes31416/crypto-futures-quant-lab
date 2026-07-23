@@ -34,10 +34,20 @@ para operar en producción con dinero real.
   causal D-35 auditados, motor verificado sintéticamente, **sin resultado
   económico válido ni autorización**. Ver [Track A](docs/tracks/TRACK_A_TSMOM_STATUS.md)
   (registro de pausa en `docs/archive/TRACK_A_PAUSE_2026-07-17.md`).
-- **Track B — Intradía automatizado: track principal (aún sin implementar).**
-  Ver [Track B](docs/tracks/TRACK_B_INTRADAY_CHARTER.md) y el
-  [roadmap B0–B10](docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md).
-- **Próximo paso: B1** (especificación de mercado, horizonte y riesgo).
+- **Track B — Intradía automatizado: track principal (implementado hasta B10).**
+  Datos públicos, backtester causal, paper local, realtime shadow y cinco
+  campañas económicas ejecutadas. **B5 (6/6), B5.1 (3/3), B7 (3/3), B9 (17
+  trials) y B10 (14 trials) cerraron `CLOSED_NO_PASS`**: ningún candidato
+  superó su gate neto de costos; `profitable_strategy_demonstrated=false`.
+  B8 cerró con Demo readonly PASS y canary exact-once
+  `B8_DEMO_CANARY_CONSUMED_RECOVERED` (entrada FILLED, recuperación manual
+  verificada, rerun prohibido). VALIDATION/TEST/OOS permanecen sellados; live,
+  mainnet y dinero real bloqueados. Ver [Track B](docs/tracks/TRACK_B_INTRADAY_CHARTER.md)
+  y el [roadmap B0–B10](docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md).
+- **Fase propuesta (no ejecutada): B11** — reversal intradía cost-aware 2h–8h
+  sobre el dataset B10, motivada por el rank IC positivo del reversal
+  cross-sectional que los costos taker destruyeron en B10; sólo existe como
+  freeze de investigación y requiere acto USER para ejecutarse.
 - Gates G0–G4 heredados: G1 CERRADO Y RATIFICADO; **G2_CLOSED_G3_AUTHORIZED**
   (G2 congelado v1.0); **G3 CERRADO** y autorizado en su día; G4 cerrado.
 

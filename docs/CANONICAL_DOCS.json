@@ -131,7 +131,7 @@
       "title": "Current state",
       "canonical_for": "current global operational state (Track B primary; Track A paused) and historical Track A gate snapshot",
       "status": "ACTIVE_CANONICAL",
-      "authority": "USER intraday acts through B7 closeout and B8 realtime shadow Demo-ready closeout 2026-07-22 for current state; G2 G3 G4 status JSON and USER gate records for the historical Track A snapshot",
+      "authority": "USER intraday acts through B8 Demo canary CONSUMED_RECOVERED, B9 predictive closeout and B10 multiasset closeout 2026-07-23 for current state; G2 G3 G4 status JSON and USER gate records for the historical Track A snapshot",
       "required_for_tasks": [
         "state",
         "gate"
@@ -140,7 +140,7 @@
         "transient state summaries",
         "handoffs"
       ],
-      "last_reviewed": "2026-07-22",
+      "last_reviewed": "2026-07-23",
       "gate": "GLOBAL",
       "validation_ids": [
         "DOC-STATE-001"
@@ -4520,13 +4520,13 @@
       "title": "Intraday automation roadmap",
       "canonical_for": "primary operative roadmap (Track B): gate sequence B0-B10 of the intraday track",
       "status": "ACTIVE_CANONICAL",
-      "authority": "USER intraday acts through B7 closeout and B8 realtime shadow Demo-ready closeout 2026-07-22",
+      "authority": "USER intraday acts through B8 Demo canary CONSUMED_RECOVERED, B9 predictive closeout and B10 multiasset closeout 2026-07-23",
       "required_for_tasks": [
         "track-b",
         "roadmap"
       ],
       "supersedes": [],
-      "last_reviewed": "2026-07-22",
+      "last_reviewed": "2026-07-23",
       "gate": "TRACK_B",
       "validation_ids": [
         "DOC-ROADMAP-B-001"
@@ -4593,6 +4593,78 @@
       "supersedes": [],
       "last_reviewed": "2026-07-23",
       "gate": "B10",
+      "validation_ids": []
+    },
+    {
+      "path": "docs/gates/b10/evidence/B10_SYSTEMATIC_MULTIASSET_RESULT_2026-07-23.json",
+      "title": "B10 multiasset TRAIN result",
+      "canonical_for": "b10 multiasset train campaign machine-readable result",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "B10 TRAIN campaign + USER B10 mandate 2026-07-23",
+      "required_for_tasks": [
+        "b10",
+        "evidence"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B10",
+      "validation_ids": []
+    },
+    {
+      "path": "docs/gates/b10/decisions/B10_SYSTEMATIC_MULTIASSET_CLOSEOUT_2026-07-23.md",
+      "title": "B10 multiasset closeout",
+      "canonical_for": "b10 multiasset scientific closeout verdict",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "B10 evidence + frozen B10 config",
+      "required_for_tasks": [
+        "b10",
+        "closeout"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B10",
+      "validation_ids": []
+    },
+    {
+      "path": "docs/specs/INTRADAY_B11_COST_AWARE_REVERSAL_CONTRACT.md",
+      "title": "B11 cost-aware reversal contract",
+      "canonical_for": "b11 cost-aware intraday reversal two-stage gate contract",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "USER B11 mandate 2026-07-23",
+      "required_for_tasks": [
+        "b11"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B11",
+      "validation_ids": []
+    },
+    {
+      "path": "docs/gates/b11/decisions/B11_RESEARCH_FREEZE.md",
+      "title": "B11 research freeze act",
+      "canonical_for": "b11 pre-results research freeze act",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "USER B11 mandate 2026-07-23",
+      "required_for_tasks": [
+        "b11"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B11",
+      "validation_ids": []
+    },
+    {
+      "path": "docs/gates/b11/decisions/B11_EXECUTION_DATA_REQUIREMENTS.md",
+      "title": "B11 passive execution data requirements",
+      "canonical_for": "b11 passive execution data availability requirements",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "USER B11 mandate 2026-07-23 + B11 contract",
+      "required_for_tasks": [
+        "b11"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B11",
       "validation_ids": []
     }
   ]
