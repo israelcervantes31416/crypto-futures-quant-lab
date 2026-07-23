@@ -61,7 +61,7 @@
     "confirmation_variable": "DEMO_ORDER_CONFIRMATION",
     "confirmation_value": "TESTNET_ONLY_NO_REAL_MONEY",
     "canary_arm_flag": "--arm-demo-canary",
-    "symbol": "BTCUSDT",
+    "symbol": "ETHUSDT",
     "position_mode": "ONE_WAY",
     "leverage": 1,
     "margin_type": "ISOLATED",

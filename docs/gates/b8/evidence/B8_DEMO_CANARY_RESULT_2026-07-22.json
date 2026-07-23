@@ -1,0 +1,131 @@
+{
+  "schema": "track-b-b8-demo-canary-result-v1",
+  "system_id": "B8-REALTIME-SHADOW-DEMO-V1",
+  "gate": "B8",
+  "increment": "B8.4",
+  "date": "2026-07-22",
+  "demo_host": "https://demo-fapi.binance.com",
+  "official_docs_verified": true,
+  "readonly": {
+    "executed": true,
+    "result": "PASS",
+    "run_id": "b8-readonly-20260722",
+    "host_confirmed": "https://demo-fapi.binance.com",
+    "user_stream_healthy": true,
+    "connection_generations": 1,
+    "clock_synced_within_1s": true,
+    "position_mode": "ONE_WAY",
+    "initial_reconciliation": "PASS",
+    "final_reconciliation": "PASS",
+    "positions_flat": true,
+    "positions": {"BTCUSDT": "0", "ETHUSDT": "0"},
+    "open_orders_count": 0,
+    "orders_submitted": 0,
+    "listen_key_closed": true
+  },
+  "canary": {
+    "executed": true,
+    "state": "CONSUMED_RECOVERED",
+    "not_executed_reason": "EXECUTED",
+    "attempts_started": 1,
+    "rerun_allowed": false,
+    "exact_once_slot_consumed": true,
+    "canary_consumed": true,
+    "entry_executed": true,
+    "automated_exit_completed": false,
+    "manual_recovery_required": true,
+    "manual_recovery_completed": true,
+    "final_flat": true,
+    "symbol": "ETHUSDT",
+    "execution_halt": {
+      "date": "2026-07-23",
+      "run_id": "b8-shadow-20260723T070506Z",
+      "exception": "DemoUserStreamError",
+      "cause": "La apertura BUY MARKET 0.011 ETHUSDT fue enviada y quedo FILLED en el exchange Demo, pero el user stream fallo antes de entregar evento alguno (0 eventos journaled). wait_for_order propago DemoUserStreamError (demo_user_stream.py:85 via :116) desde la espera de la apertura en run_canary; el fallback REST _resolve_unknown solo cubria el camino None-timeout, no el camino de excepcion. El runtime detuvo sin consultar la orden por clientOrderId, sin reconciliar, sin activar kill switch y sin crear la orden de cierre reduceOnly, dejando exposicion residual de 0.011 ETH que requirio cierre manual del usuario.",
+      "code_ref": "b8realtime/demo_user_stream.py:85 via wait_for_order:116; call-site demo_orders.py run_canary opening wait",
+      "opening_client_order_id": "b8-op-fb180bb4b0087c4c29d8",
+      "entry_fill_qty": "0.011",
+      "entry_price_journaled": false,
+      "user_stream_events_journaled": 0,
+      "close_order_created": false,
+      "close_order_sent": false,
+      "residual_position_run_id": "b8-shadow-20260723T070911Z",
+      "orders_submitted": 1,
+      "kill_switch_activated_by_defect": false
+    },
+    "recovery_verification": {
+      "manual_close_by_user": true,
+      "verified_flat_run_id": "b8-readonly-b85-flat-verify-20260723",
+      "date": "2026-07-23",
+      "positions": {"BTCUSDT": "0", "ETHUSDT": "0"},
+      "open_orders_count": 0,
+      "reconciliation": "PASS",
+      "user_stream_healthy": true,
+      "mainnet_authenticated": false,
+      "real_money_used": false
+    },
+    "preflight_halts": [
+      {
+        "date": "2026-07-23",
+        "run_id": "b8-shadow-20260723T061650Z",
+        "exception": "RiskError",
+        "reason_code": "MINIMUM_NOTIONAL_EXCEEDS_HARD_CAP",
+        "cause": "BTCUSDT en el venue Demo tiene MIN_NOTIONAL=50 USDT, superior al hard cap congelado de 25 USDT: ninguna cantidad satisface 50<=notional<=25 a ningun precio (calculo observado: markPrice 65685, minQty 0.0001, stepSize 0.0001 -> qty minima 0.0008, notional 52.55 USDT). El guard fail-closed detuvo el preflight ANTES de risk.authorize, de generar clientOrderId y de submit; 0 ordenes, journals vacios, kill switch nunca activado, posiciones/open orders 0 verificados por readonly posterior. Slot exact-once NO consumido.",
+        "code_ref": "b8realtime/risk.py:61 via demo_orders.py minimum_quantity",
+        "orders_submitted": 0,
+        "client_order_ids_generated": 0,
+        "slot_consumed": false
+      }
+    ],
+    "planned_side_open": "BUY",
+    "planned_side_close": "SELL",
+    "planned_reduce_only_close": true,
+    "leverage": 1,
+    "margin_type": "ISOLATED",
+    "max_notional_usdt": "25",
+    "preconditions_met": {
+      "readonly_pass": true,
+      "one_way_mode": true,
+      "btc_flat": true,
+      "eth_flat": true,
+      "open_orders_zero": true,
+      "user_stream_healthy": true,
+      "server_time_synced": true,
+      "reconciliation_pass": true,
+      "demo_host_exact": true,
+      "redirects_blocked": true
+    },
+    "user_run_command": "python -m b8realtime.cli --mode demo-canary --arm-demo-canary",
+    "entry_final_state": "FILLED",
+    "exit_final_state": "MANUAL_EXCHANGE_CLOSE",
+    "partial_states": [],
+    "unknown_states": []
+  },
+  "safety_invariants": {
+    "real_money_used": false,
+    "mainnet_authenticated_requests": false,
+    "mainnet_orders": false,
+    "validation_consumed": false,
+    "test_consumed": false,
+    "oos_consumed": false,
+    "economic_strategy_used": false,
+    "position_final_flat": true
+  },
+  "corrections": [
+    {
+      "id": "B8.4-CRED-CONFIRMATION-FILE",
+      "summary": "El parser de credenciales Demo (b8realtime/demo_auth.py) rechazaba el archivo dedicado documentado porque, ademas de las dos claves, incluia DEMO_ORDER_CONFIRMATION. Ahora el parser acepta ese token, exige exactamente el literal fijo testnet-only (fail-closed ante cualquier otro valor) y lo puentea al entorno del canary via export_confirmation(); cli.py lo invoca solo en modo demo-canary. No se modifico el host-pinning demo-fapi.binance.com, la allowlist de endpoints, el rechazo de mainnet autenticado ni el bloqueo fail-closed de redirects. La confirmacion NO arma por si sola el canary: sigue exigiendo el flag explicito --arm-demo-canary.",
+      "files": ["b8realtime/demo_auth.py", "b8realtime/cli.py"]
+    },
+    {
+      "id": "B8.4-SYMBOL-ETHUSDT",
+      "summary": "Cambio autorizado por decision humana 2026-07-23 tras el halt RiskError(MINIMUM_NOTIONAL_EXCEEDS_HARD_CAP): el simbolo del canary pasa de BTCUSDT (inviable: MIN_NOTIONAL 50 USDT > hard cap 25) a ETHUSDT (minNotional 20 -> qty minima 0.011 ETH ~= 21.15 USDT <= 25, verificado con datos publicos del venue Demo). demo.symbol se parametriza en run_canary y fluye desde el config congelado (refreeze SHA-256 2e98846d01f92d8a563ea04df65b8f90dad06e69c3a9631d21092c043e57d357). NO se aumento el hard cap de 25, NO se cambio leverage 1 ni margin ISOLATED, NO se relajo ningun guard fail-closed; los mocks previos con minNotional=5 ocultaban la inviabilidad y ahora hay tests con los filtros reales.",
+      "files": ["configs/track_b/b8_realtime_shadow_demo_v1.0.json", "schemas/track_b_b8_realtime_shadow_demo.schema.json", "b8realtime/config.py", "b8realtime/demo_orders.py", "b8realtime/demo_runtime.py"]
+    },
+    {
+      "id": "B8.5-STREAM-LOSS-RECOVERY",
+      "summary": "Defecto objetivo: wait_for_order propagaba DemoUserStreamError sin fallback REST (el fallback _resolve_unknown solo cubria el retorno None), dejando exposicion residual sin kill switch ni cierre reduceOnly tras una apertura confirmada. Correccion: _await_terminal envuelve todas las esperas de orden; ante perdida del stream (1) nunca reenvia la apertura, (2) consulta la orden por clientOrderId via REST, (3) reconcilia position risk, (4) detecta exposicion residual, (5) activa kill switch USER_STREAM_LOST_WITH_EXPOSURE, (6) el unico paso posterior es el cierre reduceOnly del mismo intento. Ademas se anade marca persistente exact-once (demo_canary.consumed.json, escrita al primer submit y retroactivamente para el intento consumido b8-shadow-20260723T070506Z): run_canary rechaza cualquier segundo canary con el slot consumido. No se ejecuto ningun flujo contra Demo durante la correccion; todo verificado con mocks.",
+      "files": ["b8realtime/demo_orders.py", "b8realtime/demo_runtime.py", "tests/test_b8_demo_canary.py"]
+    }
+  ]
+}

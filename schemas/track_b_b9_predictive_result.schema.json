@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "track_b_b9_predictive_result.schema.json",
+  "title": "Track B B9 predictive TRAIN campaign result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "system_id", "gate", "date", "state", "data", "feature_families", "feature_count", "trial_budget", "pbo", "trials", "gate_thresholds", "selected_candidate", "safety"],
+  "properties": {
+    "schema": {"const": "track-b-b9-predictive-train-result-v1"},
+    "system_id": {"const": "B9-SYSTEMATIC-PREDICTIVE-SHADOW-V1"},
+    "gate": {"const": "B9"},
+    "date": {"const": "2026-07-22"},
+    "state": {"enum": ["B9_CLOSED_NO_PASS", "B9_TRAIN_PASS_SHADOW_ONLY"]},
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["analytic_dataset_id", "analytic_manifest_sha256", "aggtrades_dataset_id", "aggtrades_manifest_sha256", "derived_dataset_id", "economic_split", "train_bars_per_symbol"],
+      "properties": {
+        "analytic_dataset_id": {"const": "b34_analytic_d2c50179e5ff5fcf61fa"},
+        "analytic_manifest_sha256": {"const": "2d4d2f4fe12557b24e829bbc333a70042e04cd14adcf5ed0baa9d44c8b51d52c"},
+        "aggtrades_dataset_id": {"const": "b2_aggtrades_180d_edc849c445b1de26"},
+        "aggtrades_manifest_sha256": {"const": "c9ca8c02ba7a5679cb4d774e6e7d41927fe33fdb70c7353a383d1a529b3db7bc"},
+        "derived_dataset_id": {"type": "string", "minLength": 8, "maxLength": 64},
+        "economic_split": {"const": "TRAIN"},
+        "train_bars_per_symbol": {"const": 16128}
+      }
+    },
+    "feature_families": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["A_price_trend", "B_volatility", "C_volume_flow", "D_funding_basis", "E_classic", "F_structure"],
+      "properties": {
+        "A_price_trend": {"type": "integer", "minimum": 1},
+        "B_volatility": {"type": "integer", "minimum": 1},
+        "C_volume_flow": {"type": "integer", "minimum": 1},
+        "D_funding_basis": {"type": "integer", "minimum": 1},
+        "E_classic": {"type": "integer", "minimum": 1},
+        "F_structure": {"type": "integer", "minimum": 1}
+      }
+    },
+    "feature_count": {"type": "integer", "minimum": 1, "maximum": 512},
+    "trial_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total_max", "used", "by_family"],
+      "properties": {
+        "total_max": {"const": 48},
+        "used": {"type": "integer", "minimum": 0, "maximum": 48},
+        "by_family": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["M1", "M2", "CRG-CAE"],
+          "properties": {
+            "M1": {"type": "integer", "minimum": 0, "maximum": 8},
+            "M2": {"type": "integer", "minimum": 0, "maximum": 24},
+            "CRG-CAE": {"type": "integer", "minimum": 0, "maximum": 16}
+          }
+        }
+      }
+    },
+    "pbo": {"type": "number", "minimum": 0, "maximum": 1},
+    "trials": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 48,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["trial_id", "family", "seed", "drop_groups", "uncertainty_max", "net_base", "net_adverse", "net_stress", "maxdd_base", "entries", "active_days", "fold_fraction_net_positive", "dsr_probability", "sharpe_base", "gate_passes", "result"],
+        "properties": {
+          "trial_id": {"type": "string", "minLength": 3, "maxLength": 64},
+          "family": {"enum": ["M1", "M2", "CRG-CAE"]},
+          "seed": {"type": "integer", "minimum": 0, "maximum": 999999},
+          "drop_groups": {"type": "array", "maxItems": 6, "items": {"type": "string"}},
+          "uncertainty_max": {"type": "string"},
+          "net_base": {"type": "number"},
+          "net_adverse": {"type": "number"},
+          "net_stress": {"type": "number"},
+          "maxdd_base": {"type": "number", "minimum": 0},
+          "entries": {"type": "integer", "minimum": 0},
+          "active_days": {"type": "integer", "minimum": 0},
+          "fold_fraction_net_positive": {"type": "number", "minimum": 0, "maximum": 1},
+          "dsr_probability": {"type": "number", "minimum": 0, "maximum": 1},
+          "sharpe_base": {"type": "number"},
+          "gate_passes": {"type": "boolean"},
+          "result": {"enum": ["COMPLETE", "ERROR"]}
+        }
+      }
+    },
+    "gate_thresholds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dsr_probability_min", "pbo_max", "min_fold_fraction_net_positive", "min_active_utc_days", "max_drawdown_base", "cost_fraction_of_gross_max"],
+      "properties": {
+        "dsr_probability_min": {"const": "0.95"},
+        "pbo_max": {"const": "0.20"},
+        "min_fold_fraction_net_positive": {"const": "0.70"},
+        "min_active_utc_days": {"const": 60},
+        "max_drawdown_base": {"const": "0.06"},
+        "cost_fraction_of_gross_max": {"const": "0.50"}
+      }
+    },
+    "selected_candidate": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["trial_id", "family", "net_base", "net_adverse", "dsr_probability"],
+      "properties": {
+        "trial_id": {"type": "string"},
+        "family": {"enum": ["M1", "M2", "CRG-CAE"]},
+        "net_base": {"type": "number"},
+        "net_adverse": {"type": "number"},
+        "dsr_probability": {"type": "number"}
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["real_money_used", "mainnet_authenticated", "exchange_orders", "validation_consumed", "test_consumed", "oos_consumed", "profitable_strategy_demonstrated", "paper_orders_from_model"],
+      "properties": {
+        "real_money_used": {"const": false},
+        "mainnet_authenticated": {"const": false},
+        "exchange_orders": {"const": 0},
+        "validation_consumed": {"const": false},
+        "test_consumed": {"const": false},
+        "oos_consumed": {"const": false},
+        "profitable_strategy_demonstrated": {"const": false},
+        "paper_orders_from_model": {"type": "integer", "minimum": 0}
+      }
+    },
+    "notes": {"type": "string"}
+  }
+}

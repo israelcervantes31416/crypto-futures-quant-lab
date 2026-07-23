@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "track_b_b8_demo_canary_result.schema.json",
+  "title": "Track B B8.4 Demo readonly + canary result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "system_id", "gate", "increment", "date", "demo_host", "official_docs_verified", "readonly", "canary", "safety_invariants", "corrections"],
+  "properties": {
+    "schema": {"const": "track-b-b8-demo-canary-result-v1"},
+    "system_id": {"const": "B8-REALTIME-SHADOW-DEMO-V1"},
+    "gate": {"const": "B8"},
+    "increment": {"const": "B8.4"},
+    "date": {"const": "2026-07-22"},
+    "demo_host": {"const": "https://demo-fapi.binance.com"},
+    "official_docs_verified": {"const": true},
+    "readonly": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["executed", "result", "run_id", "host_confirmed", "user_stream_healthy", "connection_generations", "clock_synced_within_1s", "position_mode", "initial_reconciliation", "final_reconciliation", "positions_flat", "positions", "open_orders_count", "orders_submitted", "listen_key_closed"],
+      "properties": {
+        "executed": {"const": true},
+        "result": {"const": "PASS"},
+        "run_id": {"type": "string", "minLength": 1, "maxLength": 128},
+        "host_confirmed": {"const": "https://demo-fapi.binance.com"},
+        "user_stream_healthy": {"const": true},
+        "connection_generations": {"type": "integer", "minimum": 1},
+        "clock_synced_within_1s": {"const": true},
+        "position_mode": {"const": "ONE_WAY"},
+        "initial_reconciliation": {"const": "PASS"},
+        "final_reconciliation": {"const": "PASS"},
+        "positions_flat": {"const": true},
+        "positions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["BTCUSDT", "ETHUSDT"],
+          "properties": {
+            "BTCUSDT": {"const": "0"},
+            "ETHUSDT": {"const": "0"}
+          }
+        },
+        "open_orders_count": {"const": 0},
+        "orders_submitted": {"const": 0},
+        "listen_key_closed": {"const": true}
+      }
+    },
+    "canary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["executed", "state", "not_executed_reason", "attempts_started", "rerun_allowed", "exact_once_slot_consumed", "canary_consumed", "entry_executed", "automated_exit_completed", "manual_recovery_required", "manual_recovery_completed", "final_flat", "symbol", "planned_side_open", "planned_side_close", "planned_reduce_only_close", "leverage", "margin_type", "max_notional_usdt", "preconditions_met", "preflight_halts", "execution_halt", "recovery_verification", "user_run_command", "entry_final_state", "exit_final_state", "partial_states", "unknown_states"],
+      "properties": {
+        "executed": {"type": "boolean"},
+        "state": {"enum": ["ARMED_PRECONDITIONS_MET_NOT_EXECUTED", "COMPLETE", "HALTED", "CONSUMED_RECOVERED"]},
+        "not_executed_reason": {"enum": ["DEFERRED_TO_USER_ASSISTANT_TRADE_EXECUTION_POLICY", "EXECUTED"]},
+        "attempts_started": {"type": "integer", "minimum": 0, "maximum": 1},
+        "rerun_allowed": {"type": "boolean"},
+        "exact_once_slot_consumed": {"type": "boolean"},
+        "canary_consumed": {"type": "boolean"},
+        "entry_executed": {"type": "boolean"},
+        "automated_exit_completed": {"type": "boolean"},
+        "manual_recovery_required": {"type": "boolean"},
+        "manual_recovery_completed": {"type": "boolean"},
+        "final_flat": {"type": "boolean"},
+        "symbol": {"const": "ETHUSDT"},
+        "execution_halt": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["date", "run_id", "exception", "cause", "code_ref", "opening_client_order_id", "entry_fill_qty", "entry_price_journaled", "user_stream_events_journaled", "close_order_created", "close_order_sent", "residual_position_run_id", "orders_submitted", "kill_switch_activated_by_defect"],
+          "properties": {
+            "date": {"type": "string", "minLength": 10, "maxLength": 10},
+            "run_id": {"type": "string", "minLength": 1, "maxLength": 128},
+            "exception": {"const": "DemoUserStreamError"},
+            "cause": {"type": "string", "minLength": 1, "maxLength": 1024},
+            "code_ref": {"type": "string", "minLength": 1, "maxLength": 256},
+            "opening_client_order_id": {"type": "string", "minLength": 1, "maxLength": 36},
+            "entry_fill_qty": {"const": "0.011"},
+            "entry_price_journaled": {"const": false},
+            "user_stream_events_journaled": {"const": 0},
+            "close_order_created": {"const": false},
+            "close_order_sent": {"const": false},
+            "residual_position_run_id": {"type": "string", "minLength": 1, "maxLength": 128},
+            "orders_submitted": {"const": 1},
+            "kill_switch_activated_by_defect": {"const": false}
+          }
+        },
+        "recovery_verification": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["manual_close_by_user", "verified_flat_run_id", "date", "positions", "open_orders_count", "reconciliation", "user_stream_healthy", "mainnet_authenticated", "real_money_used"],
+          "properties": {
+            "manual_close_by_user": {"const": true},
+            "verified_flat_run_id": {"type": "string", "minLength": 1, "maxLength": 128},
+            "date": {"type": "string", "minLength": 10, "maxLength": 10},
+            "positions": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["BTCUSDT", "ETHUSDT"],
+              "properties": {
+                "BTCUSDT": {"const": "0"},
+                "ETHUSDT": {"const": "0"}
+              }
+            },
+            "open_orders_count": {"const": 0},
+            "reconciliation": {"const": "PASS"},
+            "user_stream_healthy": {"const": true},
+            "mainnet_authenticated": {"const": false},
+            "real_money_used": {"const": false}
+          }
+        },
+        "preflight_halts": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["date", "run_id", "exception", "reason_code", "cause", "code_ref", "orders_submitted", "client_order_ids_generated", "slot_consumed"],
+            "properties": {
+              "date": {"type": "string", "minLength": 10, "maxLength": 10},
+              "run_id": {"type": "string", "minLength": 1, "maxLength": 128},
+              "exception": {"const": "RiskError"},
+              "reason_code": {"const": "MINIMUM_NOTIONAL_EXCEEDS_HARD_CAP"},
+              "cause": {"type": "string", "minLength": 1, "maxLength": 1024},
+              "code_ref": {"type": "string", "minLength": 1, "maxLength": 128},
+              "orders_submitted": {"const": 0},
+              "client_order_ids_generated": {"const": 0},
+              "slot_consumed": {"const": false}
+            }
+          }
+        },
+        "planned_side_open": {"const": "BUY"},
+        "planned_side_close": {"const": "SELL"},
+        "planned_reduce_only_close": {"const": true},
+        "leverage": {"const": 1},
+        "margin_type": {"const": "ISOLATED"},
+        "max_notional_usdt": {"const": "25"},
+        "preconditions_met": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["readonly_pass", "one_way_mode", "btc_flat", "eth_flat", "open_orders_zero", "user_stream_healthy", "server_time_synced", "reconciliation_pass", "demo_host_exact", "redirects_blocked"],
+          "properties": {
+            "readonly_pass": {"const": true},
+            "one_way_mode": {"const": true},
+            "btc_flat": {"const": true},
+            "eth_flat": {"const": true},
+            "open_orders_zero": {"const": true},
+            "user_stream_healthy": {"const": true},
+            "server_time_synced": {"const": true},
+            "reconciliation_pass": {"const": true},
+            "demo_host_exact": {"const": true},
+            "redirects_blocked": {"const": true}
+          }
+        },
+        "user_run_command": {"type": "string", "minLength": 1, "maxLength": 256},
+        "entry_final_state": {"enum": ["FILLED", "CLOSED", "UNKNOWN", "REJECTED", "PARTIALLY_FILLED", "NOT_EXECUTED"]},
+        "exit_final_state": {"enum": ["FILLED", "CLOSED", "UNKNOWN", "REJECTED", "PARTIALLY_FILLED", "NOT_EXECUTED", "MANUAL_EXCHANGE_CLOSE"]},
+        "partial_states": {"type": "array", "items": {"type": "string"}, "maxItems": 16},
+        "unknown_states": {"type": "array", "items": {"type": "string"}, "maxItems": 16}
+      }
+    },
+    "safety_invariants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["real_money_used", "mainnet_authenticated_requests", "mainnet_orders", "validation_consumed", "test_consumed", "oos_consumed", "economic_strategy_used", "position_final_flat"],
+      "properties": {
+        "real_money_used": {"const": false},
+        "mainnet_authenticated_requests": {"const": false},
+        "mainnet_orders": {"const": false},
+        "validation_consumed": {"const": false},
+        "test_consumed": {"const": false},
+        "oos_consumed": {"const": false},
+        "economic_strategy_used": {"const": false},
+        "position_final_flat": {"const": true}
+      }
+    },
+    "corrections": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "summary", "files"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1, "maxLength": 64},
+          "summary": {"type": "string", "minLength": 1, "maxLength": 1024},
+          "files": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 16}
+        }
+      }
+    }
+  }
+}
