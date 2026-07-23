@@ -200,3 +200,70 @@ def build_trial_specs(config: dict) -> list[dict]:
             specs.append({"family": "CRG-CAE", "seed": seed, "uncertainty_max": u, "drop_groups": []})
     specs.append({"family": "CRG-CAE", "seed": 1, "uncertainty_max": "0.6", "drop_groups": ["E_classic"]})
     return specs
+
+
+def run_campaign(bundle: dict, feats: dict, targets: dict, regimes: dict, *,
+                 run_date: str, log=print) -> dict:
+    """Execute the bounded TRAIN campaign and evaluate the B9 gate. No forcing."""
+    import time
+    config = bundle["config"]
+    specs = build_trial_specs(config)
+    registry = TrialRegistry(config, run_date)
+    trial_returns: dict[str, np.ndarray] = {}
+    for spec in specs:
+        t = time.time()
+        errors = None
+        try:
+            m = val.evaluate_trial(
+                bundle, feats, targets, regimes, family=spec["family"],
+                seed=spec["seed"], drop_groups=spec["drop_groups"],
+                uncertainty_max=float(spec["uncertainty_max"]))
+        except Exception as exc:  # a failed trial is registered, never hidden
+            rec = registry.register(spec, {"fold_nets": [], "sharpe_base": 0.0}, time.time() - t,
+                                    errors=[f"{type(exc).__name__}: {exc}"])
+            log(f"{rec['trial_id']}: ERROR {exc}")
+            continue
+        rec = registry.register(spec, m, time.time() - t, errors=errors)
+        trial_returns[rec["trial_id"]] = m["r_base"]
+        log(f"{rec['trial_id']}: net_base={m['net_base']:+.5f} net_adv={m['net_adverse']:+.5f} "
+            f"maxdd={m['maxdd_base']:.4f} entries={m['entries']} days={m['active_days']} "
+            f"folds+={sum(x > 0 for x in m['fold_nets'])}/{len(m['fold_nets'])} sharpe={m['sharpe_base']:.2f}")
+
+    ok = [t for t in registry.trials if t["result"] == "COMPLETE"]
+    fold_matrix = np.array([t["metrics"]["fold_nets"] for t in ok]) if ok else np.empty((0, 0))
+    pbo = pbo_cscv(fold_matrix) if fold_matrix.size and fold_matrix.shape[0] >= 2 else float("nan")
+    trial_sharpes = [t["metrics"]["sharpe_base"] for t in ok]
+
+    evaluated = []
+    for t in ok:
+        r = trial_returns.get(t["trial_id"])
+        dsr = deflated_sharpe_probability(r, len(specs), trial_sharpes) if r is not None else {"dsr_probability": 0.0}
+        gate = evaluate_gate(t["metrics"], pbo, dsr["dsr_probability"], config)
+        evaluated.append({"trial_id": t["trial_id"], "family": t["family"],
+                          "metrics": t["metrics"], "dsr": dsr, "gate": gate})
+
+    passers = [e for e in evaluated if e["gate"]["passes"]]
+    selected = None
+    if passers:
+        # at most one; prefer the most cost-robust (highest ADVERSE net)
+        selected = max(passers, key=lambda e: e["metrics"]["net_adverse"])
+    state = "B9_TRAIN_PASS_SHADOW_ONLY" if selected else "B9_CLOSED_NO_PASS"
+    return {
+        "state": state,
+        "run_date": run_date,
+        "n_trials": len(registry.trials),
+        "n_trials_by_family": {f: sum(1 for t in registry.trials if t["family"] == f)
+                               for f in ("M1", "M2", "CRG-CAE")},
+        "pbo": pbo,
+        "trials": registry.trials,
+        "evaluated": [{"trial_id": e["trial_id"], "family": e["family"],
+                       "dsr_probability": e["dsr"]["dsr_probability"],
+                       "gate_passes": e["gate"]["passes"],
+                       "gate_checks": e["gate"]["checks"],
+                       "fold_fraction_net_positive": e["gate"]["fold_fraction_net_positive"]}
+                      for e in evaluated],
+        "selected_candidate": None if not selected else {
+            "trial_id": selected["trial_id"], "family": selected["family"],
+            "metrics": selected["metrics"], "dsr_probability": selected["dsr"]["dsr_probability"],
+        },
+    }
