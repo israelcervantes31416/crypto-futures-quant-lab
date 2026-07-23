@@ -211,9 +211,13 @@ class B10RegistryAndGateTests(unittest.TestCase):
             tid = reg.register(spec, "2026-07-23")
             planned = [r for r in reg.records if r["phase"] == "PLANNED"]
             self.assertEqual(len(planned), 1)      # registrado ANTES de ejecutar
+            # PLANNED interrumpido: reanudar devuelve el MISMO id (no un slot nuevo)
+            self.assertEqual(reg.register(spec, "2026-07-23"), tid)
+            self.assertEqual(sum(1 for r in reg.records if r["phase"] == "PLANNED"), 1)
+            reg.complete(tid, {"net": 0.0}, 1.0)
+            # COMPLETADO: re-ejecutar el trial idéntico queda prohibido
             with self.assertRaisesRegex(RuntimeError, "idéntico|identico"):
                 reg.register(spec, "2026-07-23")
-            reg.complete(tid, {"net": 0.0}, 1.0)
             lines = (Path(temp) / "reg.jsonl").read_text(encoding="utf-8").splitlines()
             self.assertEqual(len(lines), 2)        # append-only
 

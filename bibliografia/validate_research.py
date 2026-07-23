@@ -386,6 +386,9 @@ def is_readonly_live_endpoint_allowed(relative_path: str) -> bool:
         or relative_path.startswith(B2_READONLY_ALLOWED_PREFIXES)
         or relative_path in B2_ENDPOINT_ENFORCEMENT_FILES
         or is_b8_network_path(relative_path)
+        # B10: descargador de datos públicos (GET sin credenciales, allowlist
+        # interna de paths fapi públicos; misma clase read-only que b2data)
+        or relative_path == "b10alpha/download.py"
     )
 
 

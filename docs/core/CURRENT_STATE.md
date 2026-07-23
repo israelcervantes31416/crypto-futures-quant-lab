@@ -7,7 +7,7 @@
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, artefactos íntegros de resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B5/B5.1/B7/B9 `CLOSED_NO_PASS`; B6 paper local `FINAL_AUDIT_PASS`; B8 `SHADOW_COMPLETE_DEMO_READY` + Demo readonly PASS; Demo canary deferido a USER; live/dinero real bloqueados, 2026-07-22)
+## Estado actual y siguiente frontera (B5/B5.1/B7/B9/B10 `CLOSED_NO_PASS`; B6 paper local `FINAL_AUDIT_PASS`; B8 `B8_DEMO_CANARY_CONSUMED_RECOVERED`; live/dinero real bloqueados, 2026-07-23)
 
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
 - **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
@@ -351,6 +351,27 @@
   [`../specs/INTRADAY_B9_PREDICTIVE_CONTRACT.md`](../specs/INTRADAY_B9_PREDICTIVE_CONTRACT.md);
   evidencia [`../gates/b9/evidence/B9_PREDICTIVE_TRAIN_RESULT_2026-07-22.json`](../gates/b9/evidence/B9_PREDICTIVE_TRAIN_RESULT_2026-07-22.json);
   dictamen [`../gates/b9/decisions/B9_PREDICTIVE_CLOSEOUT_2026-07-22.md`](../gates/b9/decisions/B9_PREDICTIVE_CLOSEOUT_2026-07-22.md).
+- **B10 SYSTEMATIC MULTI-ASSET `CLOSED_NO_PASS` (shadow-only, 2026-07-23).**
+  Motor cross-sectional beta-neutral cost-aware sobre perpetuos USDⓈ-M con
+  datos exclusivamente públicos y simulación local (PR #49 fusionado antes por
+  verificación objetiva). Freeze pre-resultados (ventana económica
+  `[2025-01-01, 2026-07-23)` = 568 días; splits 60/20/20 con VALIDATION/TEST
+  **físicamente sellados** y jamás abiertos; universo mensual point-in-time
+  top-12 por mediana trailing 30 d de quote volume diario,
+  `survivorship_bias_fully_eliminated=false` declarado; costos
+  TAKER_BASE/TAKER_ADVERSE; presupuesto 36 trials con registro previo; gate de
+  23 criterios). Dataset `b10_multiasset_6d0133d5494d6aa2a3a0`: 35 símbolos ×
+  57 504 barras 15m, 8 782 páginas públicas verificadas por SHA-256. Campaña
+  TRAIN **14/36 trials (M1 4, M2 4, M3 4, M4 2), 0 passers**: todos neto
+  negativo BASE/ADVERSE (mejor BASE `-0.4154`), PBO 0.0, Sharpe negativo 14/14;
+  M2 reversal mostró **rank IC positivo** (+0.007..+0.030) que no sobrevive los
+  costos taker al turnover requerido; benchmarks netos también negativos
+  (market factor `-0.611`, random ranks `-0.517`). Sin VALIDATION, sin shadow
+  económico (exige PASS), `profitable_strategy_demonstrated=false`. Contrato
+  [`../specs/INTRADAY_B10_SYSTEMATIC_MULTI_ASSET_CONTRACT.md`](../specs/INTRADAY_B10_SYSTEMATIC_MULTI_ASSET_CONTRACT.md);
+  freeze [`../gates/b10/decisions/B10_RESEARCH_FREEZE.md`](../gates/b10/decisions/B10_RESEARCH_FREEZE.md);
+  evidencia [`../gates/b10/evidence/B10_SYSTEMATIC_MULTIASSET_RESULT_2026-07-23.json`](../gates/b10/evidence/B10_SYSTEMATIC_MULTIASSET_RESULT_2026-07-23.json);
+  dictamen [`../gates/b10/decisions/B10_SYSTEMATIC_MULTIASSET_CLOSEOUT_2026-07-23.md`](../gates/b10/decisions/B10_SYSTEMATIC_MULTIASSET_CLOSEOUT_2026-07-23.md).
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 
