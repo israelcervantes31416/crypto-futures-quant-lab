@@ -187,6 +187,16 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_b10_systematic_multiasset_engine.py",
     "tests/test_b10_systematic_multiasset_freeze.py",
     "tests/test_b11_cost_aware_reversal_freeze.py",
+    # B11-A (mandato USER 2026-07-23): campaña TRAIN-only del reversal 2h-8h
+    # sobre el dataset B10 existente; sin descargas, sin sellados, sin maker,
+    # sin red ni órdenes; motor B10 reutilizado sin modificación.
+    "b11alpha/__init__.py",
+    "b11alpha/campaign.py",
+    "b11alpha/cli.py",
+    "b11alpha/config.py",
+    "b11alpha/schedule.py",
+    "b11alpha/signal.py",
+    "tests/test_b11_a_campaign.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",

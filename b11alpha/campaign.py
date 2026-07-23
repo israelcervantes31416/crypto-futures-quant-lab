@@ -85,7 +85,7 @@ class B11TrialRegistry:
 
     def _append(self, record: dict) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        with open(self.path, "a", encoding="utf-8") as handle:
+        with open(self.path, "a", encoding="utf-8", newline="\n") as handle:
             handle.write(json.dumps(record, sort_keys=True, default=str) + "\n")
         self.records.append(record)
 

@@ -43,11 +43,13 @@ para operar en producción con dinero real.
   `B8_DEMO_CANARY_CONSUMED_RECOVERED` (entrada FILLED, recuperación manual
   verificada, rerun prohibido). VALIDATION/TEST/OOS permanecen sellados; live,
   mainnet y dinero real bloqueados. Ver [Track B](docs/tracks/TRACK_B_INTRADAY_CHARTER.md)
-  y el [roadmap B0–B10](docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md).
-- **Fase propuesta (no ejecutada): B11** — reversal intradía cost-aware 2h–8h
-  sobre el dataset B10, motivada por el rank IC positivo del reversal
-  cross-sectional que los costos taker destruyeron en B10; sólo existe como
-  freeze de investigación y requiere acto USER para ejecutarse.
+  y el [roadmap B0–B11](docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md).
+- **B11-A `B11_A_CLOSED_NO_EXECUTION_CASE` (2026-07-23)** — el reversal
+  intradía cost-aware 2h–8h se ejecutó por mandato USER sólo sobre TRAIN del
+  dataset B10: 9/18 trials y cierre anticipado por stop condition congelada;
+  los 9 brutos negativos y el mejor candidato pierde −0.094 incluso sin costos.
+  El IC del reversal decae de +0.029 (2h) a +0.005 (8h): no hay caso económico
+  para investigar ejecución pasiva. **B11-B sigue `NOT_AUTHORIZED`.**
 - Gates G0–G4 heredados: G1 CERRADO Y RATIFICADO; **G2_CLOSED_G3_AUTHORIZED**
   (G2 congelado v1.0); **G3 CERRADO** y autorizado en su día; G4 cerrado.
 
