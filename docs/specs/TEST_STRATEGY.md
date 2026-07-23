@@ -45,6 +45,7 @@ MUST incluir: retorno cero con costos; lineal long/short/partial-close/flip; fun
 | `g5_v2_frozen` | V2-C01…V2-C56 (mapa cerrado) | oracle/property/schema/hash/gate/Git | fixtures sintéticos; mapa `configs/g5/v2/g5_v2_requirement_test_map.json` |
 | `b234_180d_extension` | B234-180D-001…012 | config/schema/lineage/hash/boundary/gate | ventana exacta, prefijo-only, raw overlap byte-identical, OOS sellado y ausencia de candidatos/métricas (`tests/test_b234_180d_extension.py`) |
 | `b7_alpha_freeze` | B7-FRZ-001…009 | config/schema/hash/causalidad/gate/canon | closeout B5/B5.1 inmutable, tres candidatos exactos, budget 0/3, screen/costos sin relajar, funding causal, scopes sellados y siguiente paso C01 (`tests/test_b7_alpha_research_freeze.py`) |
+| `b8_demo_redirect_security` | B8-DM-004 | fault/security/integración HTTP local | opener sin redirect, allowlist exacta, 301/302/303/307/308, `Location` absoluto/relativo, downgrade simulado, endpoint firmado, sink cero y HALT persistente (`tests/test_b8_realtime_shadow_demo.py`) |
 
 ## Pruebas de causalidad y timestamps
 

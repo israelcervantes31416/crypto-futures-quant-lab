@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "schema_path": "schemas/track_b_b8_realtime_shadow_demo.schema.json",
+  "track": "B",
+  "gate": "B8",
+  "system_id": "B8-REALTIME-SHADOW-DEMO-V1",
+  "allowed_modes": [
+    "REPLAY",
+    "SHADOW_PUBLIC_REALTIME",
+    "DEMO_READONLY",
+    "DEMO_CANARY"
+  ],
+  "default_mode": "SHADOW_PUBLIC_REALTIME",
+  "authorizations": {
+    "mainnet_public_market_data_allowed": true,
+    "mainnet_authenticated_requests_allowed": false,
+    "mainnet_orders_allowed": false,
+    "demo_authenticated_requests_allowed": true,
+    "demo_orders_allowed": true,
+    "real_money_allowed": false,
+    "economic_strategy_allowed": false,
+    "validation_consumption_allowed": false,
+    "test_consumption_allowed": false,
+    "oos_consumption_allowed": false
+  },
+  "endpoints": {
+    "mainnet_public_rest": "https://fapi.binance.com",
+    "mainnet_market_websocket": "wss://fstream.binance.com/market/stream",
+    "demo_rest": "https://demo-fapi.binance.com",
+    "demo_websocket_base": "wss://demo-fstream.binance.com",
+    "host_override_allowed": false,
+    "mainnet_authenticated_host_allowlisted": false
+  },
+  "market": {
+    "symbols": ["BTCUSDT", "ETHUSDT"],
+    "source_interval": "1m",
+    "decision_interval": "15m",
+    "closed_klines_only": true,
+    "max_event_age_ms": 180000,
+    "stale_after_ms": 180000,
+    "bootstrap_consecutive_1m_bars": 15
+  },
+  "resilience": {
+    "connection_rotation_seconds": 85800,
+    "backoff_initial_seconds": 1,
+    "backoff_max_seconds": 30,
+    "backoff_jitter_fraction": "0.20",
+    "rest_backfill_limit": 1000,
+    "unrecoverable_gap_halts": true,
+    "clock_max_abs_offset_ms": 3000
+  },
+  "strategies": {
+    "allowed": ["FLAT", "SYNTHETIC_CANARY"],
+    "default": "FLAT",
+    "synthetic_requires_flag": "--allow-synthetic-test-signal",
+    "economic_strategy": false
+  },
+  "demo": {
+    "credential_names": ["BINANCE_DEMO_API_KEY", "BINANCE_DEMO_API_SECRET"],
+    "ambiguous_credential_names_forbidden": ["BINANCE_API_KEY", "BINANCE_API_SECRET"],
+    "confirmation_variable": "DEMO_ORDER_CONFIRMATION",
+    "confirmation_value": "TESTNET_ONLY_NO_REAL_MONEY",
+    "canary_arm_flag": "--arm-demo-canary",
+    "symbol": "BTCUSDT",
+    "position_mode": "ONE_WAY",
+    "leverage": 1,
+    "margin_type": "ISOLATED",
+    "max_notional_usdt": "25",
+    "recv_window_ms": 5000,
+    "one_opening_per_run": true,
+    "forced_flat_required": true
+  },
+  "artifacts": {
+    "root_relative": "data/track_b/b8realtime/runs",
+    "gitignored": true,
+    "overwrite_allowed": false,
+    "required_files": [
+      "config.snapshot.json",
+      "endpoint_allowlist.json",
+      "input_reference.json",
+      "health.jsonl",
+      "market_events.jsonl",
+      "bars_1m.csv",
+      "bars_15m.csv",
+      "decisions.csv",
+      "orders.csv",
+      "fills.csv",
+      "positions.csv",
+      "account_snapshots.jsonl",
+      "reconciliation.jsonl",
+      "run_summary.json",
+      "run_manifest.json"
+    ]
+  }
+}

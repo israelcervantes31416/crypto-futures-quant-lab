@@ -2,7 +2,7 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** único roadmap operativo principal (Track B): secuencia de gates B0–B10 del track intradía
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06, auditoría/release final B6, apertura/freeze B7, corridas TRAIN exact-once B7-C01/C02/C03 y cierre B7 `CLOSED_NO_PASS` 2026-07-21/2026-07-22 (USER)
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, campañas B5/B5.1, auditoría/release B6, cierre B7 `CLOSED_NO_PASS` y mandato/cierre B8 realtime shadow + Demo ready 2026-07-22 (USER)
 **Última revisión:** 2026-07-22
 **Sustituye:** ninguno
 **No contiene:** implementación, parámetros congelados ni autorización de gates posteriores
@@ -25,7 +25,9 @@ consumidos, 0 PASS; VALIDATION/TEST/OOS intactos** · **B6 PAPER LOCAL v1 COMPLE
 (infraestructura, no rentabilidad; 10/10 escenarios PASS), **`FINAL_AUDIT_PASS`,
 `RELEASE_CANDIDATE_v0.1.0-paper-local` y release `v0.1.0-paper-local` publicada** ·
 **B7 `CLOSED_NO_PASS` 3/3, campaña `B7-ALPHA-RESEARCH-2026-01`: C01/C02/C03
-`TRAIN_SCREEN_FAIL`, 0 PASS; siguiente alcance `NONE_B7_CLOSED`**; **B6 TESTNET, shadow conectado, live y B8–B10 BLOQUEADOS**. Este es el **único roadmap operativo
+`TRAIN_SCREEN_FAIL`, 0 PASS; siguiente alcance `NONE_B7_CLOSED`** · **B8
+`SHADOW_COMPLETE_DEMO_READY`: shadow público PASS; Demo autenticado
+`NOT_EXECUTED`; live/dinero real bloqueados**. Este es el **único roadmap operativo
 principal**; `docs/core/ROADMAP.md` (gates G0–G10) es **histórico de Track A**,
 no operativo.
 
@@ -282,19 +284,27 @@ no operativo.
 - **Prohibido:** VALIDATION/TEST/OOS, testnet, shadow conectado, live, órdenes
   reales, dinero real y declarar `v0.2.0` completa o estrategia rentable.
 
-## B8 — Capital real mínimo supervisado — **PENDIENTE**
-- **Objetivo:** operar capital muy pequeño con kill switch.
-- **Entregables:** controles de riesgo en vivo, límites duros, bitácora.
-- **Entrada:** no basta un PASS TRAIN B7; requiere VALIDATION/OOS posterior,
-  una fase shadow/testnet separada y actos humanos explícitos hoy inexistentes.
-  **Salida:** desempeño neto con capital mínimo.
-- **Riesgo:** pérdida real. **Evidencia:** P&L neto auditable. **Decisión
-  humana:** autorizar capital + monto. **Prohibido:** escalar sin evidencia.
+## B8 — Realtime shadow y Binance Demo v1 — **`SHADOW_COMPLETE_DEMO_READY`**
+- **Objetivo:** conectar datos públicos reales a B6 paper y preparar un adaptador
+  Binance Futures Demo técnicamente incapaz de autenticar mainnet.
+- **Entregables:** `b8realtime/`, config/schema/contrato congelados, modos replay,
+  shadow, Demo readonly y Demo canary, supervisor, runbooks y evidencia.
+- **Shadow:** PASS durante 930.478 s con FLAT, BTCUSDT/ETHUSDT, 2 generaciones,
+  reconnect/resubscribe, dedup y checkpoint recovery; 62 barras 1m, 2 barras
+  15m, cero gaps finales, órdenes/fills/open orders, posiciones flat y
+  reconciliación final PASS.
+- **Demo:** adaptador y mocks PASS; credenciales locales ausentes, por lo que
+  readonly/canary quedan `NOT_EXECUTED` y el estado máximo es
+  `SHADOW_COMPLETE_DEMO_READY`.
+- **Evidencia:** `../gates/b8/evidence/B8_REALTIME_SHADOW_DEMO_RESULT_2026-07-22.json`.
+- **Prohibido:** mainnet autenticado, modo live, dinero real, estrategia
+  económica, VALIDATION/TEST/OOS o interpretar B8 como rentabilidad.
 
-## B9 — Producción autónoma limitada — **PENDIENTE**
+## B9 — Producción autónoma limitada — **BLOQUEADO**
 - **Objetivo:** operación autónoma con límites y supervisión de riesgo.
 - **Entregables:** despliegue con monitoreo, alertas y kill switch.
-- **Entrada:** B8 estable. **Salida:** operación limitada estable. **Riesgo:**
+- **Entrada:** B8 operativo no basta; requiere evidencia económica/OOS y acto
+  USER nuevo hoy inexistentes. **Salida:** operación limitada estable. **Riesgo:**
   fallo operativo. **Evidencia:** uptime/PnL/drawdown. **Decisión humana:**
   autorizar producción limitada. **Prohibido:** sobreapalancar.
 
