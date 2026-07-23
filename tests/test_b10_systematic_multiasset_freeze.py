@@ -105,5 +105,32 @@ class B10FreezeTests(unittest.TestCase):
                       contract.read_text(encoding="utf-8"))
 
 
+class B10ResultEvidenceTests(unittest.TestCase):
+    EVIDENCE = REPO / "docs/gates/b10/evidence/B10_SYSTEMATIC_MULTIASSET_RESULT_2026-07-23.json"
+
+    @unittest.skipUnless((REPO / "docs/gates/b10/evidence/B10_SYSTEMATIC_MULTIASSET_RESULT_2026-07-23.json").is_file(),
+                         "evidencia B10 no presente")
+    def test_evidence_validates_and_preserves_invariants(self):
+        evidence = json.loads(self.EVIDENCE.read_text(encoding="utf-8"))
+        schema = json.loads((REPO / "schemas/track_b_b10_result.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(art.validate_json_schema(evidence, schema), [])
+        s = evidence["safety"]
+        self.assertEqual(s["exchange_orders"], 0)
+        self.assertEqual(s["authenticated_requests"], 0)
+        for k in ("real_money_used", "demo_signals_used", "validation_consumed",
+                  "test_consumed", "oos_consumed"):
+            self.assertFalse(s[k], k)
+        self.assertLessEqual(evidence["trial_budget"]["used"], 36)
+        self.assertTrue(evidence["trial_budget"]["registered_before_execution"])
+        self.assertFalse(evidence["dataset"]["survivorship_bias_fully_eliminated"])
+        passers = [t for t in evidence["trials"] if t["gate_passes"]]
+        if evidence["state"] == "B10_CLOSED_NO_PASS":
+            self.assertEqual(passers, [])
+            self.assertIsNone(evidence["selected_candidate"])
+            self.assertFalse(s["profitable_strategy_demonstrated"])
+        else:
+            self.assertIsNotNone(evidence["selected_candidate"])
+
+
 if __name__ == "__main__":
     unittest.main()
