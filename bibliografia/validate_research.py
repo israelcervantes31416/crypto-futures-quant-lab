@@ -197,6 +197,10 @@ EXPECTED_PYTHON_FILES = {
     "b11alpha/schedule.py",
     "b11alpha/signal.py",
     "tests/test_b11_a_campaign.py",
+    # Diagnóstico de atribución B11 (mandato USER 2026-07-23): replay
+    # determinista de trials registrados; cero trials nuevos, cero tuning.
+    "b11alpha/attribution.py",
+    "tests/test_b11_reversal_attribution.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
