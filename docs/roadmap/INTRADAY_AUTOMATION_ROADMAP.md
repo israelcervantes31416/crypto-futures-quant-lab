@@ -379,6 +379,15 @@ no operativo.
   `../gates/b11/decisions/B11_A_ECONOMIC_VIABILITY_CLOSEOUT_2026-07-23.md`;
   mandato `../gates/b11/decisions/B11_A_EXECUTION_MANDATE.md`; freeze
   `../gates/b11/decisions/B11_RESEARCH_FREEZE.md`.
+- **Diagnóstico de atribución (2026-07-23):**
+  `PORTFOLIO_CONSTRUCTION_DESTROYS_GROSS_EDGE` — spread de cola +0.00021/fila
+  (2h, 7/8 folds) y captura cruda +0.0433 destruidos por la construcción
+  congelada (forced-flat −0.025; grid/histéresis/sizing según cadencia); la
+  pierna LONG destruye y sólo la SHORT paga; edge crudo 0.054 bps por unidad
+  de turnover ≈ 100× bajo la barrera taker. Cero trials nuevos; replay
+  verificado por hash. No reabre B11 ni autoriza B11-B/B12. Evidencia
+  `../gates/b11/evidence/B11_REVERSAL_ATTRIBUTION_RESULT_2026-07-23.json`;
+  dictamen `../gates/b11/decisions/B11_REVERSAL_ATTRIBUTION_CLOSEOUT_2026-07-23.md`.
 - **Prohibido:** implementar/autorizar B11-B sin acto USER nuevo, relajar el
   gate congelado, ejecutar trials 10–18 o un trial 19, maker para producir
   PASS, abrir VALIDATION/TEST/OOS, shadow, Demo, mainnet, dinero real.
