@@ -1,0 +1,158 @@
+{
+ "schema": "track-b-b13-forward-candidate-v1",
+ "system_id": "B13-ENS-DAYMOM-VCB-V1",
+ "version": "1.0",
+ "classification": "FORWARD_CANDIDATE_FROZEN",
+ "frozen_utc": "2026-07-23T00:00:00Z",
+ "immutable_during_shadow": true,
+ "strategy": {
+  "kind": "ensemble",
+  "legs": [
+   {"leg_id": "DAYMOM",
+    "scale": 0.5,
+    "family": "DAY_TSMOM",
+    "params": {"hour": 16, "side_mode": "sym", "z_entry": 1.25, "weight": 0.125},
+    "entry_rule": "al cierre de la barra 15m que cierra a las 16:00 UTC: z = day_so_far / sigma_d; LONG si z >= 1.25, SHORT si z <= -1.25; fuerza = |z|",
+    "exit_rule": "tenencia hasta el cierre forzoso diario"},
+   {"leg_id": "VCB",
+    "scale": 0.5,
+    "family": "VOL_COMPRESSION_BREAKOUT",
+    "params": {"side_mode": "sym", "compression_factor": 0.6, "weight": 0.125,
+               "hours": [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]},
+    "entry_rule": "al cierre de barra 15m en hora UTC 4..20: si rv24 < 0.6 * rv_mean_30d y close > max(high, 96 barras que terminan en t-1) -> LONG; si close < min(low, 96) -> SHORT; fuerza = exceso relativo / rv24",
+    "exit_rule": "tenencia hasta el cierre forzoso diario"}
+  ],
+  "assembly": {
+   "max_per_side_per_leg": 4,
+   "max_gross_per_leg": 1.0,
+   "leg_scales_sum": 1.0,
+   "effective_position_weight": 0.0625,
+   "max_symbol_weight_effective": 0.125,
+   "one_entry_per_symbol_per_day_per_leg": true,
+   "priority": "por fuerza descendente, desempate por indice de simbolo",
+   "entry_execution": "NEXT_BAR_OPEN",
+   "forced_flat_daily": true,
+   "flat_rule": "decided=0 en la barra t cuando t+1 es la ultima barra del dia UTC; el cierre ejecuta en el open de la ultima barra (23:45)",
+   "overnight_allowed": false,
+   "abstention_default": true
+  }
+ },
+ "features": {
+  "bar_interval": "15m",
+  "warmup_bars_min": 3168,
+  "definitions": {
+   "r15": "log(close_t / close_{t-1})",
+   "rv24": "std trailing de r15 sobre 96 barras (media de cuadrados menos cuadrado de media; NaN si cobertura < 80%)",
+   "sigma_d": "rv24 * sqrt(96)",
+   "prev_day_close_anchor": "close de la ultima barra del dia UTC anterior",
+   "day_so_far": "close_t / anchor - 1",
+   "hi96_lo96": "max(high) y min(low) sobre las 96 barras que TERMINAN en t-1 (desplazadas una barra)",
+   "rv_mean_30d": "media trailing de rv24 sobre 2880 barras (NaN si cobertura < 80%)",
+   "hour": "hora UTC en la que CIERRA la barra; on_hour cuando (open+900000) % 3600000 == 0"
+  },
+  "causality": "toda feature usa exclusivamente informacion disponible al cierre de la barra t; sin informacion futura"
+ },
+ "universe": {
+  "pool": ["1000BONKUSDT", "1000PEPEUSDT", "AAVEUSDT", "ADAUSDT", "AUCTIONUSDT",
+           "AVAXUSDT", "BNBUSDT", "BTCUSDT", "DOGEUSDT", "ENAUSDT", "ETHUSDT",
+           "FARTCOINUSDT", "HBARUSDT", "HYPEUSDT", "LABUSDT", "LINKUSDT",
+           "LTCUSDT", "MOODENGUSDT", "NEARUSDT", "PAXGUSDT", "PENGUUSDT",
+           "PIPPINUSDT", "PNUTUSDT", "RAVEUSDT", "RIVERUSDT", "SIRENUSDT",
+           "SOLUSDT", "SUIUSDT", "TAOUSDT", "TRUMPUSDT", "UNIUSDT", "WIFUSDT",
+           "WLDUSDT", "XRPUSDT", "ZECUSDT"],
+  "initial_active": ["ADAUSDT", "BNBUSDT", "BTCUSDT", "DOGEUSDT", "ETHUSDT",
+                     "HYPEUSDT", "LABUSDT", "NEARUSDT", "SOLUSDT", "WLDUSDT",
+                     "XRPUSDT", "ZECUSDT"],
+  "initial_active_source": "universo mensual point-in-time 2026-07 del manifest B10 b10_multiasset_6d0133d5494d6aa2a3a0",
+  "refresh_rule": {
+   "frequency": "MONTHLY_UTC_DAY1",
+   "ranking_metric": "TRAILING_MEDIAN_DAILY_QUOTE_VOLUME",
+   "ranking_trailing_days": 30,
+   "max_active_symbols": 12,
+   "min_active_symbols": 8,
+   "min_days_since_listing": 90,
+   "data_source": "REST publica klines 1d",
+   "journaled": true,
+   "rule_frozen_list_dynamic": "la REGLA esta congelada; la lista se recomputa deterministicamente el dia 1 de cada mes UTC y cada refresh se journalea"
+  }
+ },
+ "market": {
+  "exchange": "BINANCE_USDS_M_PERPETUAL",
+  "data_access": "PUBLIC_ONLY",
+  "ws_base": "wss://fstream.binance.com",
+  "rest_base": "https://fapi.binance.com",
+  "orders_allowed": false,
+  "mainnet_orders_blocked": true
+ },
+ "sizing": {
+  "exposure_multiple_shadow": 1.0,
+  "leverage_shadow": 1.0,
+  "equity_notional_usdt_reference": "100000",
+  "recommended_max_exposure_analysis": "ver B13_FORWARD_CANDIDATE_FREEZE.md; Demo comenzaria con la exposicion minima compatible con filtros del exchange"
+ },
+ "costs_simulated": {
+  "model": "B10 v1: taker_fee 5 bps/side + spread(adv) clip(0.5 + 8/sqrt(adv_usd_millones), 0.5, 4.0) bps/side + impacto 15*sqrt(participacion) bps; participacion max 1% del quote de la barra; funding aplicado sobre posiciones",
+  "scenarios": {
+   "TAKER_BASE": {"spread_mult": 1.0, "slippage_mult": 1.0},
+   "TAKER_ADVERSE": {"spread_mult": 2.0, "slippage_mult": 2.5}
+  },
+  "maker_assumed": false,
+  "perfect_fills_assumed": false
+ },
+ "risk_limits": {
+  "max_gross_exposure": 1.0,
+  "max_symbol_weight": 0.125,
+  "daily_loss_kill_fraction": 0.03,
+  "shadow_drawdown_kill_fraction": 0.10,
+  "max_turnover_per_day": 4.0,
+  "stale_data_kill_seconds": 1800,
+  "consecutive_losing_days_alert": 8,
+  "min_bar_coverage_for_signal": 0.8,
+  "kill_switch_final_state": "FLAT"
+ },
+ "shadow_gate": {
+  "purpose": "criterios precongelados para pasar de shadow a solicitud de autorizacion Demo; no se debilitan durante shadow",
+  "min_calendar_days": 28,
+  "min_entry_decisions_evaluated": 60,
+  "min_simulated_trades": 30,
+  "net_taker_base_gt": 0.0,
+  "net_taker_adverse_gt": 0.0,
+  "maxdd_taker_base_max": 0.08,
+  "gross_per_unit_turnover_gt_bps": 10.0,
+  "min_weeks_net_positive_fraction": 0.5,
+  "max_single_week_loss_fraction": 0.04,
+  "max_single_symbol_pnl_fraction": 0.35,
+  "offline_realtime_signal_parity_min": 0.995,
+  "max_unrecovered_gaps": 0,
+  "max_duplicates_applied": 0,
+  "max_overnight_positions": 0,
+  "recovery_drill_required": true,
+  "daily_reconciliation_required": true,
+  "min_bar_availability_fraction": 0.97,
+  "max_unhandled_critical_errors": 0,
+  "classifications": ["FORWARD_SHADOW_RUNNING", "FORWARD_SHADOW_PASS",
+                      "FORWARD_SHADOW_FAIL", "FORWARD_SHADOW_INVALID_TECHNICAL"],
+  "duration_only_pass_forbidden": true
+ },
+ "development_evidence": {
+  "registry": "docs/gates/b13/decisions/B13_DEVELOPMENT_REGISTRY.md",
+  "runs": "docs/gates/b13/evidence/B13_DEVELOPMENT_RUNS.jsonl",
+  "selection": "docs/gates/b13/decisions/B13_CANDIDATE_SELECTION_2026-07-23.md",
+  "canonical_slot": "DEV-06",
+  "canonical_slot_definition_sha256": "cdabbcb191151bd5e7640889dd4de77db8a1db9d200dbaef3747d613812b32c7",
+  "pnl_base_sha256": "7f8302a948551554a41228d91d6e47b07c80fc495b26a87f4d2da543476a1303",
+  "label": "KNOWN_HISTORICAL_DEVELOPMENT",
+  "oos_claim": false
+ },
+ "prohibitions": {
+  "parameter_changes_during_shadow": false,
+  "signal_changes_during_shadow": false,
+  "negative_period_exclusion": false,
+  "retrospective_hour_selection": false,
+  "counter_restart_on_bad_start": false,
+  "real_orders": false,
+  "real_money": false,
+  "mainnet_authenticated": false
+ },
+ "safety": {"profitable_strategy_demonstrated": false}
+}
