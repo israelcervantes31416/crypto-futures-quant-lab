@@ -4624,6 +4624,48 @@
       "last_reviewed": "2026-07-23",
       "gate": "B10",
       "validation_ids": []
+    },
+    {
+      "path": "docs/specs/INTRADAY_B11_COST_AWARE_REVERSAL_CONTRACT.md",
+      "title": "B11 cost-aware reversal contract",
+      "canonical_for": "b11 cost-aware intraday reversal two-stage gate contract",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "USER B11 mandate 2026-07-23",
+      "required_for_tasks": [
+        "b11"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B11",
+      "validation_ids": []
+    },
+    {
+      "path": "docs/gates/b11/decisions/B11_RESEARCH_FREEZE.md",
+      "title": "B11 research freeze act",
+      "canonical_for": "b11 pre-results research freeze act",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "USER B11 mandate 2026-07-23",
+      "required_for_tasks": [
+        "b11"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B11",
+      "validation_ids": []
+    },
+    {
+      "path": "docs/gates/b11/decisions/B11_EXECUTION_DATA_REQUIREMENTS.md",
+      "title": "B11 passive execution data requirements",
+      "canonical_for": "b11 passive execution data availability requirements",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "USER B11 mandate 2026-07-23 + B11 contract",
+      "required_for_tasks": [
+        "b11"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B11",
+      "validation_ids": []
     }
   ]
 }
