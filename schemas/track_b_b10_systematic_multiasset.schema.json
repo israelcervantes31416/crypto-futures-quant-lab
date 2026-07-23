@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "track_b_b10_systematic_multiasset.schema.json",
+  "title": "Track B B10 systematic multi-asset alpha v1 frozen config",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "schema_path", "track", "gate", "system_id", "window", "splits", "universe", "data", "features", "strategies", "portfolio", "costs", "walkforward", "benchmarks", "trial_budget", "gate", "seeds", "authorizations"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "schema_path": {"const": "schemas/track_b_b10_systematic_multiasset.schema.json"},
+    "track": {"const": "B"},
+    "gate": {"const": "B10"},
+    "system_id": {"const": "B10-SYSTEMATIC-MULTIASSET-ALPHA-V1"},
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data_buffer_start_ms", "economic_start_ms", "economic_end_ms_exclusive", "economic_days", "note"],
+      "properties": {
+        "data_buffer_start_ms": {"const": 1727740800000},
+        "economic_start_ms": {"const": 1735689600000},
+        "economic_end_ms_exclusive": {"const": 1784764800000},
+        "economic_days": {"const": 568},
+        "note": {"type": "string"}
+      }
+    },
+    "splits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["train", "validation", "test", "proportions", "only_train_openable_in_b10"],
+      "properties": {
+        "train": {
+          "type": "object", "additionalProperties": false,
+          "required": ["start_ms", "end_ms_exclusive", "days"],
+          "properties": {
+            "start_ms": {"const": 1735689600000},
+            "end_ms_exclusive": {"const": 1765152000000},
+            "days": {"const": 341}
+          }
+        },
+        "validation": {
+          "type": "object", "additionalProperties": false,
+          "required": ["start_ms", "end_ms_exclusive", "days", "sealed"],
+          "properties": {
+            "start_ms": {"const": 1765152000000},
+            "end_ms_exclusive": {"const": 1775001600000},
+            "days": {"const": 114},
+            "sealed": {"const": true}
+          }
+        },
+        "test": {
+          "type": "object", "additionalProperties": false,
+          "required": ["start_ms", "end_ms_exclusive", "days", "sealed"],
+          "properties": {
+            "start_ms": {"const": 1775001600000},
+            "end_ms_exclusive": {"const": 1784764800000},
+            "days": {"const": 113},
+            "sealed": {"const": true}
+          }
+        },
+        "proportions": {"const": "60/20/20"},
+        "only_train_openable_in_b10": {"const": true}
+      }
+    },
+    "universe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["market", "margin_asset", "contract_type", "selection_frequency", "max_active_symbols", "min_active_symbols", "ranking_metric", "ranking_trailing_days", "min_days_since_listing", "min_trailing_coverage_days", "stablecoin_bases_excluded", "leveraged_tokens_excluded", "delivery_contracts_excluded", "selection_applied_from_next_period", "survivorship_bias_fully_eliminated", "survivorship_note"],
+      "properties": {
+        "market": {"const": "BINANCE_USDS_M_PERPETUAL"},
+        "margin_asset": {"const": "USDT"},
+        "contract_type": {"const": "PERPETUAL"},
+        "selection_frequency": {"const": "MONTHLY"},
+        "max_active_symbols": {"const": 12},
+        "min_active_symbols": {"const": 8},
+        "ranking_metric": {"const": "TRAILING_MEDIAN_DAILY_QUOTE_VOLUME"},
+        "ranking_trailing_days": {"const": 30},
+        "min_days_since_listing": {"const": 90},
+        "min_trailing_coverage_days": {"const": 30},
+        "stablecoin_bases_excluded": {"type": "array", "minItems": 5, "items": {"type": "string"}},
+        "leveraged_tokens_excluded": {"const": true},
+        "delivery_contracts_excluded": {"const": true},
+        "selection_applied_from_next_period": {"const": true},
+        "survivorship_bias_fully_eliminated": {"const": false},
+        "survivorship_note": {"type": "string", "minLength": 10}
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary_interval", "primary_interval_ms", "derived_intervals", "series", "daily_universe_series", "aggtrades_first_campaign", "public_endpoints_only", "authenticated_requests_allowed", "data_root"],
+      "properties": {
+        "primary_interval": {"const": "15m"},
+        "primary_interval_ms": {"const": 900000},
+        "derived_intervals": {"const": ["1h", "4h", "1d"]},
+        "series": {"const": ["klines", "markPriceKlines", "indexPriceKlines", "premiumIndexKlines", "fundingRate"]},
+        "daily_universe_series": {"const": "klines_1d_all_candidates"},
+        "aggtrades_first_campaign": {"const": false},
+        "public_endpoints_only": {"const": true},
+        "authenticated_requests_allowed": {"const": false},
+        "data_root": {"type": "string", "minLength": 8}
+      }
+    },
+    "features": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["families", "warmup_bars_15m", "winsor_sigma", "cross_sectional_normalization", "beta_trailing_bars_1h", "market_factor"],
+      "properties": {
+        "families": {"const": ["A_momentum", "B_reversal", "C_residual_neutral", "D_funding_basis", "E_vol_liquidity", "F_regime"]},
+        "warmup_bars_15m": {"const": 672},
+        "winsor_sigma": {"const": 5},
+        "cross_sectional_normalization": {"const": "SAME_TIMESTAMP_ONLY"},
+        "beta_trailing_bars_1h": {"const": 168},
+        "market_factor": {"const": "EQUAL_WEIGHT_ELIGIBLE_UNIVERSE_CAUSAL"}
+      }
+    },
+    "strategies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["families", "m4_combination_source", "rebalance_grid", "forced_flat_daily_utc", "overnight_allowed"],
+      "properties": {
+        "families": {"const": ["M1_XS_MOMENTUM", "M2_XS_REVERSAL", "M3_FUNDING_BASIS_CARRY", "M4_REGIME_GATED_ENSEMBLE"]},
+        "m4_combination_source": {"const": "FROZEN_RULES_PLUS_PRIOR_WALKFORWARD_UTILITY_ONLY"},
+        "rebalance_grid": {"const": ["1h", "4h"]},
+        "forced_flat_daily_utc": {"const": true},
+        "overnight_allowed": {"const": false}
+      }
+    },
+    "portfolio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["long_short", "beta_neutral", "max_gross_exposure", "max_abs_net_exposure", "max_simulated_leverage", "max_weight_per_asset", "max_long_positions", "max_short_positions", "min_long_positions", "min_short_positions", "sizing", "no_trade_band_weight", "max_turnover_per_rebalance", "single_consolidated_portfolio", "martingale_or_addon_allowed"],
+      "properties": {
+        "long_short": {"const": true},
+        "beta_neutral": {"const": true},
+        "max_gross_exposure": {"const": "1.0"},
+        "max_abs_net_exposure": {"const": "0.05"},
+        "max_simulated_leverage": {"const": 1},
+        "max_weight_per_asset": {"const": "0.15"},
+        "max_long_positions": {"const": 4},
+        "max_short_positions": {"const": 4},
+        "min_long_positions": {"const": 2},
+        "min_short_positions": {"const": 2},
+        "sizing": {"const": "INVERSE_VOL"},
+        "no_trade_band_weight": {"const": "0.02"},
+        "max_turnover_per_rebalance": {"const": "0.5"},
+        "single_consolidated_portfolio": {"const": true},
+        "martingale_or_addon_allowed": {"const": false}
+      }
+    },
+    "costs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["equity_notional_usdt", "taker_fee_per_side", "spread_bps_per_side_formula", "slippage_bps_per_side_formula", "impact_coeff_base_bps", "max_participation_of_bar_quote_volume", "scenarios", "maker_diagnostic_only", "funding_applied_on_held_positions", "perfect_fills_assumed"],
+      "properties": {
+        "equity_notional_usdt": {"const": "100000"},
+        "taker_fee_per_side": {"const": "0.0005"},
+        "spread_bps_per_side_formula": {"type": "string", "minLength": 8},
+        "slippage_bps_per_side_formula": {"type": "string", "minLength": 8},
+        "impact_coeff_base_bps": {"const": "15"},
+        "max_participation_of_bar_quote_volume": {"const": "0.01"},
+        "scenarios": {
+          "type": "object", "additionalProperties": false,
+          "required": ["TAKER_BASE", "TAKER_ADVERSE"],
+          "properties": {
+            "TAKER_BASE": {"type": "object", "additionalProperties": false, "required": ["spread_mult", "slippage_mult"], "properties": {"spread_mult": {"const": "1.0"}, "slippage_mult": {"const": "1.0"}}},
+            "TAKER_ADVERSE": {"type": "object", "additionalProperties": false, "required": ["spread_mult", "slippage_mult"], "properties": {"spread_mult": {"const": "2.0"}, "slippage_mult": {"const": "2.5"}}}
+          }
+        },
+        "maker_diagnostic_only": {"const": true},
+        "funding_applied_on_held_positions": {"const": true},
+        "perfect_fills_assumed": {"const": false}
+      }
+    },
+    "walkforward": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scheme", "n_folds", "embargo_bars_15m", "purge_bars_15m", "min_train_days", "fold_local_universe_and_preprocessing"],
+      "properties": {
+        "scheme": {"const": "EXPANDING_PURGED"},
+        "n_folds": {"const": 8},
+        "embargo_bars_15m": {"const": 96},
+        "purge_bars_15m": {"const": 96},
+        "min_train_days": {"const": 60},
+        "fold_local_universe_and_preprocessing": {"const": true}
+      }
+    },
+    "benchmarks": {"const": ["FLAT", "EQUAL_WEIGHT_LONG", "MARKET_FACTOR", "LONG_TOP_LIQUIDITY", "RANDOM_RANKS_SEEDED", "SIGNAL_PERMUTATION", "MOMENTUM_NON_NEUTRAL", "NO_TRADE_BAND_OFF", "NO_COST_DIAGNOSTIC_ONLY"]},
+    "trial_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total_max", "m1_max", "m2_max", "m3_max", "m4_max", "register_before_execution"],
+      "properties": {
+        "total_max": {"const": 36},
+        "m1_max": {"const": 8},
+        "m2_max": {"const": 8},
+        "m3_max": {"const": 8},
+        "m4_max": {"const": 12},
+        "register_before_execution": {"const": true}
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gross_return_gt", "net_taker_base_gt", "net_taker_adverse_gt", "sharpe_net_taker_base_min", "dsr_probability_min", "pbo_max", "min_fold_fraction_net_positive", "rank_ic_mean_gt", "rank_ic_positive_fold_fraction_min", "maxdd_taker_base_lt", "maxdd_taker_adverse_lt", "cost_fraction_of_gross_max", "max_abs_portfolio_beta", "max_avg_abs_net_exposure", "max_single_day_pnl_fraction", "max_single_month_pnl_fraction", "max_single_asset_pnl_fraction", "min_active_days_train", "min_contributing_symbols", "zero_overnight", "zero_leakage", "zero_rule_violations", "zero_validation_test_oos_access", "max_selected_candidates", "no_cost_benchmark_can_justify_pass", "maker_hypothesis_can_justify_pass"],
+      "properties": {
+        "gross_return_gt": {"const": "0"},
+        "net_taker_base_gt": {"const": "0"},
+        "net_taker_adverse_gt": {"const": "0"},
+        "sharpe_net_taker_base_min": {"const": "1.0"},
+        "dsr_probability_min": {"const": "0.95"},
+        "pbo_max": {"const": "0.20"},
+        "min_fold_fraction_net_positive": {"const": "0.70"},
+        "rank_ic_mean_gt": {"const": "0"},
+        "rank_ic_positive_fold_fraction_min": {"const": "0.60"},
+        "maxdd_taker_base_lt": {"const": "0.06"},
+        "maxdd_taker_adverse_lt": {"const": "0.09"},
+        "cost_fraction_of_gross_max": {"const": "0.50"},
+        "max_abs_portfolio_beta": {"const": "0.10"},
+        "max_avg_abs_net_exposure": {"const": "0.05"},
+        "max_single_day_pnl_fraction": {"const": "0.15"},
+        "max_single_month_pnl_fraction": {"const": "0.35"},
+        "max_single_asset_pnl_fraction": {"const": "0.30"},
+        "min_active_days_train": {"const": 120},
+        "min_contributing_symbols": {"const": 8},
+        "zero_overnight": {"const": true},
+        "zero_leakage": {"const": true},
+        "zero_rule_violations": {"const": true},
+        "zero_validation_test_oos_access": {"const": true},
+        "max_selected_candidates": {"const": 1},
+        "no_cost_benchmark_can_justify_pass": {"const": false},
+        "maker_hypothesis_can_justify_pass": {"const": false}
+      }
+    },
+    "seeds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["master_seed", "random_rank_seeds"],
+      "properties": {
+        "master_seed": {"const": 20260723},
+        "random_rank_seeds": {"const": [11, 22, 33, 44, 55]}
+      }
+    },
+    "authorizations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["public_market_data_allowed", "authenticated_requests_allowed", "demo_signals_allowed", "mainnet_orders_allowed", "real_money_allowed", "validation_consumption_allowed", "test_consumption_allowed", "oos_consumption_allowed", "shadow_requires_train_pass"],
+      "properties": {
+        "public_market_data_allowed": {"const": true},
+        "authenticated_requests_allowed": {"const": false},
+        "demo_signals_allowed": {"const": false},
+        "mainnet_orders_allowed": {"const": false},
+        "real_money_allowed": {"const": false},
+        "validation_consumption_allowed": {"const": false},
+        "test_consumption_allowed": {"const": false},
+        "oos_consumption_allowed": {"const": false},
+        "shadow_requires_train_pass": {"const": true}
+      }
+    }
+  }
+}
