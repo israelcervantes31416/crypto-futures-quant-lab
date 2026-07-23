@@ -54,6 +54,7 @@ class EnvFileCredentialProvider:
     """Lee solo el archivo dedicado Demo fuera del repo/OneDrive."""
     def __init__(self, path: Path = DEFAULT_DEMO_ENV_PATH) -> None:
         self.path = Path(path)
+        self.confirmation_present = False
 
     def available(self) -> bool:
         return self.path.is_file()
@@ -76,6 +77,7 @@ class EnvFileCredentialProvider:
         except (OSError, UnicodeError):
             raise DemoCredentialError("Demo credential file cannot be read") from None
         parsed = {}
+        confirmation_seen = False
         for raw in lines:
             line = raw.strip()
             if not line or line.startswith("#"):
@@ -85,6 +87,16 @@ class EnvFileCredentialProvider:
             name, value = (part.strip() for part in line.split("=", 1))
             if name in AMBIGUOUS_NAMES:
                 raise DemoCredentialError("ambiguous credential name is prohibited")
+            if name == CONFIRMATION_NAME:
+                # El token de confirmación no es un secreto (literal fijo). Se acepta
+                # en el archivo dedicado y se exige exactamente el valor testnet-only;
+                # cualquier otro valor es fail-closed.
+                if value != CONFIRMATION_VALUE:
+                    raise DemoCredentialError("Demo confirmation token has an unexpected value")
+                if confirmation_seen:
+                    raise DemoCredentialError("missing or duplicate Demo credential value")
+                confirmation_seen = True
+                continue
             if name not in {DEMO_KEY_NAME, DEMO_SECRET_NAME}:
                 raise DemoCredentialError("unexpected variable in Demo credential file")
             if name in parsed or not value:
@@ -92,7 +104,21 @@ class EnvFileCredentialProvider:
             parsed[name] = value
         if set(parsed) != {DEMO_KEY_NAME, DEMO_SECRET_NAME}:
             raise DemoCredentialError("both explicit Demo credentials are required")
+        self.confirmation_present = confirmation_seen
         return DemoCredentials(parsed[DEMO_KEY_NAME], parsed[DEMO_SECRET_NAME])
+
+    def export_confirmation(self) -> bool:
+        """Puente del token de confirmación del archivo al entorno del canary.
+
+        La comprobación del canary (`canary_confirmation_present`) lee `os.environ`.
+        Cuando el archivo Demo declara el token testnet-only lo exponemos al proceso
+        para que la confirmación viva junto a las credenciales dedicadas. No arma por
+        sí solo el canary: éste exige además el flag explícito ``--arm-demo-canary``.
+        """
+        if self.confirmation_present:
+            os.environ[CONFIRMATION_NAME] = CONFIRMATION_VALUE
+            return True
+        return False
 
 
 def canary_confirmation_present() -> bool:
