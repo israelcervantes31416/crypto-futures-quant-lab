@@ -3,11 +3,11 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** estado global operativo actual (Track B principal; Track A pausado) y snapshot histórico de gates de Track A
 **Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1, cierre científico B5/B5.1, B6 paper local, auditoría/release final B6, apertura/freeze/cierre B7 y mandato/cierre B8 realtime shadow + Demo ready 2026-07-22 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
-**Última revisión:** 2026-07-22
+**Última revisión:** 2026-07-23
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, artefactos íntegros de resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B5/B5.1/B7 `CLOSED_NO_PASS`; B6 paper local `FINAL_AUDIT_PASS`; B8 `SHADOW_COMPLETE_DEMO_READY`; Demo autenticado no ejecutado; live/dinero real bloqueados, 2026-07-22)
+## Estado actual y siguiente frontera (B5/B5.1/B7/B9 `CLOSED_NO_PASS`; B6 paper local `FINAL_AUDIT_PASS`; B8 `SHADOW_COMPLETE_DEMO_READY` + Demo readonly PASS; Demo canary deferido a USER; live/dinero real bloqueados, 2026-07-22)
 
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
 - **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
@@ -311,6 +311,46 @@
   mainnet autenticado, dinero real, estrategia económica ni consumo
   VALIDATION/TEST/OOS. Evidencia:
   [`../gates/b8/evidence/B8_REALTIME_SHADOW_DEMO_RESULT_2026-07-22.json`](../gates/b8/evidence/B8_REALTIME_SHADOW_DEMO_RESULT_2026-07-22.json).
+- **B8.4/B8.5 DEMO: readonly PASS; canary CONSUMIDO exact-once y RECUPERADO —
+  `B8_DEMO_CANARY_CONSUMED_RECOVERED` (2026-07-23).** El readonly autenticado
+  pasó contra `demo-fapi.binance.com` (one-way, flat, 0 órdenes,
+  `real_money=false`). El primer intento manual del canary quedó bloqueado
+  fail-closed en preflight (`RiskError MINIMUM_NOTIONAL_EXCEEDS_HARD_CAP`:
+  BTCUSDT exige MIN_NOTIONAL 50 USDT > hard cap 25; intento NO consumido) y por
+  decisión humana el símbolo pasó a ETHUSDT (refreeze
+  `2e98846d…57d357`, cap/leverage/guards sin cambios). El segundo intento
+  (run `b8-shadow-20260723T070506Z`) **consumió el slot**: apertura BUY MARKET
+  0.011 ETHUSDT **FILLED** (clientOrderId `b8-op-fb180bb4b0087c4c29d8`), pero el
+  user stream falló sin entregar eventos y `wait_for_order` propagó
+  `DemoUserStreamError` sin fallback REST: el runtime detuvo sin kill switch y
+  **sin crear el cierre reduceOnly**, dejando 0.011 ETH residual (documentado
+  por readonly `…070911Z`). El USER cerró manualmente; readonly de verificación
+  `b8-readonly-b85-flat-verify-20260723` confirmó BTC/ETH=0, 0 open orders,
+  reconciliación PASS. Registro: `attempts_started=1`, `rerun_allowed=false`,
+  `entry_executed=true`, `automated_exit_completed=false`,
+  `manual_recovery_completed=true`, `final_flat=true`. **No es PASS técnico
+  completo.** Corrección `B8.5-STREAM-LOSS-RECOVERY`: fallback REST fail-closed
+  ante pérdida de stream (no-resend, query por clientOrderId, reconciliación,
+  kill switch, sólo cierre reduceOnly) + marca persistente exact-once que
+  rechaza cualquier segundo canary; verificada solo con mocks. Evidencia:
+  [`../gates/b8/evidence/B8_DEMO_CANARY_RESULT_2026-07-22.json`](../gates/b8/evidence/B8_DEMO_CANARY_RESULT_2026-07-22.json).
+- **B9 SYSTEMATIC PREDICTIVE `CLOSED_NO_PASS` (shadow-only).** Motor predictivo
+  causal, cost-aware y ajustado por riesgo (LONG/SHORT/FLAT con abstención) sobre
+  fuentes verificadas B34 analytic `b34_analytic_d2c50179e5ff5fcf61fa` + aggTrades
+  `b2_aggtrades_180d_edc849c445b1de26`, **solo TRAIN** (16 128 barras/símbolo). 65
+  features causales en 6 grupos; target cost-aware a 15/30/60 min con entrada
+  t+1; tres familias (M1 logístico, M2 gradient-boosted trees numpy, M3 CRG-CAE);
+  walk-forward purgado, PBO y Deflated Sharpe. Campaña TRAIN de **17/48 trials
+  (M1 4, M2 8, CRG-CAE 5), 0 passers**: todos neto negativo tras barrera de costos
+  (~15/17 bps), mejor neto BASE `-0.0416`, ADVERSE `-0.0817`, PBO 0.25. No se
+  forzó PASS, no se abrió VALIDATION, `profitable_strategy_demonstrated=false`.
+  Sólo forecasts diagnósticos conectados al shadow realtime (paper orders del
+  modelo bloqueadas; cero órdenes de exchange/mainnet/dinero real). El smoke
+  realtime diagnóstico corrió 3 600.4 s (10 barras 15m, 10 forecasts, 10
+  abstenciones, 0 paper orders del modelo, reconciliación final PASS). Contrato
+  [`../specs/INTRADAY_B9_PREDICTIVE_CONTRACT.md`](../specs/INTRADAY_B9_PREDICTIVE_CONTRACT.md);
+  evidencia [`../gates/b9/evidence/B9_PREDICTIVE_TRAIN_RESULT_2026-07-22.json`](../gates/b9/evidence/B9_PREDICTIVE_TRAIN_RESULT_2026-07-22.json);
+  dictamen [`../gates/b9/decisions/B9_PREDICTIVE_CLOSEOUT_2026-07-22.md`](../gates/b9/decisions/B9_PREDICTIVE_CLOSEOUT_2026-07-22.md).
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 

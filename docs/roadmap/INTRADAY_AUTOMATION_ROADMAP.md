@@ -2,7 +2,7 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** único roadmap operativo principal (Track B): secuencia de gates B0–B10 del track intradía
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, campañas B5/B5.1, auditoría/release B6, cierre B7 `CLOSED_NO_PASS` y mandato/cierre B8 realtime shadow + Demo ready 2026-07-22 (USER)
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, campañas B5/B5.1, auditoría/release B6, cierre B7 `CLOSED_NO_PASS`, mandato/cierre B8 realtime shadow + Demo ready, B8.4 Demo readonly PASS y cierre B9 systematic predictive shadow `CLOSED_NO_PASS` 2026-07-22 (USER)
 **Última revisión:** 2026-07-22
 **Sustituye:** ninguno
 **No contiene:** implementación, parámetros congelados ni autorización de gates posteriores
@@ -293,20 +293,46 @@ no operativo.
   reconnect/resubscribe, dedup y checkpoint recovery; 62 barras 1m, 2 barras
   15m, cero gaps finales, órdenes/fills/open orders, posiciones flat y
   reconciliación final PASS.
-- **Demo:** adaptador y mocks PASS; credenciales locales ausentes, por lo que
-  readonly/canary quedan `NOT_EXECUTED` y el estado máximo es
-  `SHADOW_COMPLETE_DEMO_READY`.
-- **Evidencia:** `../gates/b8/evidence/B8_REALTIME_SHADOW_DEMO_RESULT_2026-07-22.json`.
+- **Demo:** adaptador y mocks PASS.
+- **B8.4 (2026-07-22/23):** **DEMO_READONLY PASS** contra `demo-fapi.binance.com`.
+  Primer intento de canary bloqueado fail-closed en preflight (`RiskError`:
+  MIN_NOTIONAL BTCUSDT 50 USDT > hard cap 25; intento NO consumido); por
+  decisión humana el símbolo pasó a **ETHUSDT** (refreeze, cap/guards sin
+  cambios).
+- **B8.5 (2026-07-23): canary CONSUMIDO y RECUPERADO —
+  `B8_DEMO_CANARY_CONSUMED_RECOVERED`.** Apertura BUY 0.011 ETHUSDT **FILLED**;
+  el user stream murió sin eventos y el runtime detuvo sin crear el cierre
+  reduceOnly (defecto `wait_for_order` sin fallback REST) → 0.011 ETH residual,
+  cierre manual del USER, planitud verificada por readonly
+  (`b8-readonly-b85-flat-verify-20260723`). `attempts_started=1`,
+  `rerun_allowed=false`; **no** es PASS técnico completo. Corrección
+  `B8.5-STREAM-LOSS-RECOVERY` (fallback REST + kill switch + sólo reduceOnly +
+  marca persistente exact-once), verificada con mocks.
+- **Evidencia:** `../gates/b8/evidence/B8_REALTIME_SHADOW_DEMO_RESULT_2026-07-22.json`,
+  `../gates/b8/evidence/B8_DEMO_CANARY_RESULT_2026-07-22.json`.
 - **Prohibido:** mainnet autenticado, modo live, dinero real, estrategia
   económica, VALIDATION/TEST/OOS o interpretar B8 como rentabilidad.
 
-## B9 — Producción autónoma limitada — **BLOQUEADO**
-- **Objetivo:** operación autónoma con límites y supervisión de riesgo.
-- **Entregables:** despliegue con monitoreo, alertas y kill switch.
-- **Entrada:** B8 operativo no basta; requiere evidencia económica/OOS y acto
-  USER nuevo hoy inexistentes. **Salida:** operación limitada estable. **Riesgo:**
-  fallo operativo. **Evidencia:** uptime/PnL/drawdown. **Decisión humana:**
-  autorizar producción limitada. **Prohibido:** sobreapalancar.
+## B9 — Systematic predictive alpha engine (shadow-only) — **`CLOSED_NO_PASS`**
+- **Objetivo:** motor causal probabilístico cost-aware (LONG/SHORT/FLAT con
+  abstención) que busque ventaja neta de costos; shadow-only, sin dinero real.
+- **Entregables:** `b9alpha/` (dataset, features, target, models, validation,
+  campaign, shadow), contrato/schemas/evidencia, runbook y tests focales.
+- **Resultado (2026-07-22):** campaña TRAIN **17/48 trials** (M1 4, M2 8,
+  CRG-CAE 5), **0 passers**; todos neto negativo tras barrera de costos
+  (~15/17 bps), mejor neto BASE `-0.0416`/ADVERSE `-0.0817`, PBO 0.25 →
+  `B9_CLOSED_NO_PASS`. Sólo forecasts diagnósticos al shadow; cero paper orders
+  del modelo, cero exchange/mainnet/dinero real. No se abrió VALIDATION;
+  `profitable_strategy_demonstrated=false`.
+- **Evidencia:** `../gates/b9/evidence/B9_PREDICTIVE_TRAIN_RESULT_2026-07-22.json`;
+  dictamen `../gates/b9/decisions/B9_PREDICTIVE_CLOSEOUT_2026-07-22.md`.
+- **Prohibido:** forzar PASS, sobreajuste, abrir VALIDATION/TEST/OOS, paper
+  orders del modelo sin TRAIN_PASS, mainnet/live/dinero real.
+
+## Producción autónoma limitada (futuro) — **BLOQUEADO**
+- **Objetivo:** operación autónoma con límites, monitoreo, alertas y kill switch.
+- **Entrada:** requiere evidencia económica/OOS válida (hoy inexistente) y acto
+  USER nuevo. **Prohibido:** sobreapalancar.
 
 ## B10 — Escalamiento y retiros controlados — **PENDIENTE**
 - **Objetivo:** escalar capital de forma reversible y retirar ganancias.

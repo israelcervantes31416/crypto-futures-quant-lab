@@ -72,10 +72,12 @@ def run_demo_canary(*, rest_client, writer, config: dict, armed: bool,
     kill_switch = KillSwitch(writer.path("kill_switch.flag"))
     risk = RiskEngine(kill_switch, max_notional=Decimal(config["demo"]["max_notional_usdt"]))
     execution = BinanceDemoExecution(
-        rest_client, stream, reconciler, risk, kill_switch, writer=writer)
+        rest_client, stream, reconciler, risk, kill_switch, writer=writer,
+        consumed_marker=writer.runs_root / "demo_canary.consumed.json")
     try:
         stream.connect()
-        result = execution.run_canary(run_id=writer.run_id, armed=armed)
+        result = execution.run_canary(
+            run_id=writer.run_id, armed=armed, symbol=config["demo"]["symbol"])
         for symbol, amount in result["final_reconciliation"]["positions"].items():
             writer.append_csv("positions.csv", {
                 "symbol": symbol, "exposure": amount,

@@ -77,6 +77,10 @@ def main(argv: list[str] | None = None) -> int:
         except DemoCredentialError:
             print("B8_DEMO_CREDENTIALS_REJECTED")
             return 4
+        if mode == "DEMO_CANARY":
+            # El token de confirmación puede vivir en el archivo Demo dedicado; el
+            # canary sigue exigiendo además el flag explícito --arm-demo-canary.
+            provider.export_confirmation()
         writer.prepare(
             config=document,
             endpoint_allowlist={
