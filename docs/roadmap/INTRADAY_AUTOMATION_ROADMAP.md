@@ -413,6 +413,17 @@ no operativo.
 - **Prohibido:** ejecutar los 8 experimentos restantes o un experimento 31,
   debilitar el gate, abrir VALIDATION/TEST/OOS sin acto USER nuevo, maker,
   shadow, Demo, mainnet, dinero real, o usar apalancamiento como fuente de edge.
+- **Validación E14 (acto USER posterior, 2026-07-23):
+  `B12_E14_VALIDATION_PASS` — VALIDATION consumida exact-once.** Protocolo y
+  gate de 16 criterios congelados antes de abrir; corrida única sobre 114 días
+  [2025-12-08, 2026-03-28): neto BASE +0.4022, ADVERSE +0.3851, Sharpe 4.15,
+  DD 0.059, 68 bps/u, 116 trades, 7/8 bloques y 3/4 meses positivos,
+  conciliación exacta, cero overnight. Limitaciones: un régimen, enero 57 %
+  del |P&L| mensual, costos modelados. **TEST y OOS siguen sellados; el PASS
+  no autoriza nada posterior ni demuestra rentabilidad.** Contrato
+  `../specs/INTRADAY_B12_E14_VALIDATION_CONTRACT.md`; evidencia
+  `../gates/b12/evidence/B12_E14_VALIDATION_RESULT_2026-07-23.json`; dictamen
+  `../gates/b12/decisions/B12_E14_VALIDATION_CLOSEOUT_2026-07-23.md`.
 
 ## Escalamiento y retiros controlados (futuro) — **PENDIENTE**
 - **Objetivo:** escalar capital de forma reversible y retirar ganancias.
