@@ -71,10 +71,28 @@ class TrialRegistry:
             handle.write(json.dumps(record, sort_keys=True, default=str) + "\n")
         self.records.append(record)
 
+    def status_of(self, spec: dict) -> tuple[str | None, dict | None]:
+        """(estado, registro) para un spec: COMPLETE / PLANNED interrumpido / None."""
+        digest = hashlib.sha256(b2art.canonical_json_bytes(spec)).hexdigest()
+        planned = next((r for r in self.records
+                        if r.get("phase") == "PLANNED" and r.get("spec_sha256") == digest), None)
+        if planned is None:
+            return None, None
+        done = next((r for r in self.records
+                     if r.get("phase") == "COMPLETE" and r.get("trial_id") == planned["trial_id"]
+                     and r.get("result") == "COMPLETE"), None)
+        if done is not None:
+            return "COMPLETE", {"planned": planned, "complete": done}
+        return "PLANNED", {"planned": planned}
+
     def register(self, spec: dict, run_date: str) -> str:
         digest = hashlib.sha256(b2art.canonical_json_bytes(spec)).hexdigest()
-        if digest in self._hashes:
+        state, existing = self.status_of(spec)
+        if state == "COMPLETE":
             raise RuntimeError("trial idéntico ya registrado; repetición prohibida")
+        if state == "PLANNED":
+            # interrumpido antes de COMPLETE: reanudar con el MISMO trial_id
+            return existing["planned"]["trial_id"]
         if self._count() >= self.total_cap:
             raise RuntimeError("presupuesto total de 36 trials agotado; no hay trial 37")
         if self._count(spec["family"]) >= self.caps[spec["family"]]:
@@ -274,6 +292,22 @@ def run_campaign(bundle, mats, active, F, config, *, registry_path: Path,
     trial_pnls: dict[str, np.ndarray] = {}
     completed: list[dict] = []
     for spec in specs:
+        state, existing = registry.status_of(spec)
+        if state == "COMPLETE":
+            # reanudación: reutilizar métricas registradas; replay determinista
+            # SOLO para recuperar la serie pnl si el npy no fue persistido
+            trial_id = existing["planned"]["trial_id"]
+            metrics = existing["complete"]["metrics"]
+            pnl_path = registry_path.parent / f"{trial_id}_pnl.npy"
+            if pnl_path.is_file():
+                pnl = np.load(pnl_path)
+            else:
+                _, pnl = evaluate_trial(bundle, mats, active, F, spec, config, log=log)
+                np.save(pnl_path, pnl)
+            trial_pnls[trial_id] = pnl
+            completed.append({"trial_id": trial_id, **metrics})
+            log(f"{trial_id}: REUSADO del registry (reanudación)", flush=True)
+            continue
         trial_id = registry.register(spec, run_date)      # registro ANTES de ejecutar
         t0 = time.time()
         try:
@@ -283,6 +317,7 @@ def run_campaign(bundle, mats, active, F, config, *, registry_path: Path,
             log(f"{trial_id}: ERROR {exc}", flush=True)
             continue
         registry.complete(trial_id, metrics, time.time() - t0)
+        np.save(registry_path.parent / f"{trial_id}_pnl.npy", pnl)
         trial_pnls[trial_id] = pnl
         completed.append({"trial_id": trial_id, **metrics})
         log(f"{trial_id}: net_base={metrics['net_taker_base']:+.4f} "
