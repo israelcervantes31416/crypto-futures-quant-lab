@@ -21,6 +21,7 @@ import numpy as np
 
 from b8realtime import config as b8cfg
 from b8realtime.artifacts import B8RunWriter
+from b8realtime.journal import JsonlJournal
 from b8realtime.market_stream import PublicMainnetMarketData
 from b8realtime.rest_client import PublicRestClient
 from b8realtime.shadow_runner import ShadowRunner
@@ -164,7 +165,7 @@ class B9ShadowRunner(ShadowRunner):
             self.b9_counts["long"] += 1
         else:
             self.b9_counts["short"] += 1
-        self.writer.append_jsonl("b9_forecasts.jsonl", rec)
+        JsonlJournal(self.writer.path("b9_forecasts.jsonl")).append(rec)
 
 
 def _warm_from_rest(rest: PublicRestClient, symbols, minutes: int) -> dict:
@@ -251,7 +252,7 @@ def main(argv=None) -> int:
         strategy_name="FLAT", b9_forecaster=forecaster, b9_mode=args.strategy,
         model_paper_allowed=False)
     summary = runner.run()
-    writer.append_jsonl("b9_summary.jsonl", {
+    JsonlJournal(writer.path("b9_summary.jsonl")).append({
         "schema": "track-b-b9-shadow-summary-v1", "run_id": run_id,
         "b9_strategy": args.strategy, "b9_counts": runner.b9_counts,
         "exchange_orders": 0, "mainnet_authenticated": False, "real_money_used": False,
