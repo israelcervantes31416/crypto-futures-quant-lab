@@ -263,7 +263,7 @@ def main(argv=None) -> int:
         if symbol not in known:
             raise SystemExit(f"simbolo fuera de candidatos: {symbol}")
     # paralelismo por símbolo (I/O bound); pacing agregado seguro bajo el rate limit
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=12) as pool:
         futures = [pool.submit(download_panel_symbol, root, journal, s, config) for s in symbols]
         for f in futures:
             f.result()
