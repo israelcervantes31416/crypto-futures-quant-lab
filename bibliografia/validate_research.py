@@ -171,9 +171,21 @@ EXPECTED_PYTHON_FILES = {
     "b9alpha/shadow.py",
     "b9alpha/target.py",
     "b9alpha/validation.py",
+    "b10alpha/__init__.py",
+    "b10alpha/backtest.py",
+    "b10alpha/campaign.py",
+    "b10alpha/cli.py",
+    "b10alpha/dataset.py",
+    "b10alpha/download.py",
+    "b10alpha/features.py",
+    "b10alpha/portfolio.py",
+    "b10alpha/strategies.py",
+    "b10alpha/universe.py",
     "tests/test_b8_demo_canary.py",
     "tests/test_b8_realtime_shadow_demo.py",
     "tests/test_b9_predictive_engine.py",
+    "tests/test_b10_systematic_multiasset_engine.py",
+    "tests/test_b10_systematic_multiasset_freeze.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
@@ -374,6 +386,9 @@ def is_readonly_live_endpoint_allowed(relative_path: str) -> bool:
         or relative_path.startswith(B2_READONLY_ALLOWED_PREFIXES)
         or relative_path in B2_ENDPOINT_ENFORCEMENT_FILES
         or is_b8_network_path(relative_path)
+        # B10: descargador de datos públicos (GET sin credenciales, allowlist
+        # interna de paths fapi públicos; misma clase read-only que b2data)
+        or relative_path == "b10alpha/download.py"
     )
 
 
