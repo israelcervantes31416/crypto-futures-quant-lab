@@ -4666,6 +4666,65 @@
       "last_reviewed": "2026-07-23",
       "gate": "B11",
       "validation_ids": []
+    },
+    {
+      "path": "docs/gates/b11/decisions/B11_A_EXECUTION_MANDATE.md",
+      "title": "B11-A execution mandate",
+      "canonical_for": "b11-a user act authorizing the train-only campaign",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "USER B11-A mandate 2026-07-23",
+      "required_for_tasks": [
+        "b11"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B11",
+      "validation_ids": []
+    },
+    {
+      "path": "docs/gates/b11/evidence/B11_A_TRIAL_REGISTRY.jsonl",
+      "title": "B11-A immutable trial registry",
+      "canonical_for": "b11-a pre-registered trial registry (planned/complete/early-stop, append-only)",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "B11-A campaign + USER B11-A mandate 2026-07-23",
+      "required_for_tasks": [
+        "b11",
+        "evidence"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B11",
+      "validation_ids": []
+    },
+    {
+      "path": "docs/gates/b11/evidence/B11_A_ECONOMIC_VIABILITY_RESULT_2026-07-23.json",
+      "title": "B11-A economic viability result",
+      "canonical_for": "b11-a train campaign machine-readable result",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "B11-A TRAIN campaign + USER B11-A mandate 2026-07-23",
+      "required_for_tasks": [
+        "b11",
+        "evidence"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B11",
+      "validation_ids": []
+    },
+    {
+      "path": "docs/gates/b11/decisions/B11_A_ECONOMIC_VIABILITY_CLOSEOUT_2026-07-23.md",
+      "title": "B11-A economic viability closeout",
+      "canonical_for": "b11-a scientific closeout verdict",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "B11-A evidence + frozen B11 config",
+      "required_for_tasks": [
+        "b11",
+        "closeout"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B11",
+      "validation_ids": []
     }
   ]
 }

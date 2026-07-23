@@ -2,12 +2,12 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** estado global operativo actual (Track B principal; Track A pausado) y snapshot histórico de gates de Track A
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1, cierre científico B5/B5.1, B6 paper local, auditoría/release final B6, apertura/freeze/cierre B7 y mandato/cierre B8 realtime shadow + Demo ready 2026-07-22 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1, cierre científico B5/B5.1, B6 paper local, auditoría/release final B6, apertura/freeze/cierre B7, mandato/cierre B8 realtime shadow + Demo ready 2026-07-22 (USER), cierres B9/B10 y freeze B11 + mandato/cierre B11-A 2026-07-23 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
 **Última revisión:** 2026-07-23
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, artefactos íntegros de resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B5/B5.1/B7/B9/B10 `CLOSED_NO_PASS`; B6 paper local `FINAL_AUDIT_PASS`; B8 `B8_DEMO_CANARY_CONSUMED_RECOVERED`; live/dinero real bloqueados, 2026-07-23)
+## Estado actual y siguiente frontera (B5/B5.1/B7/B9/B10 `CLOSED_NO_PASS`; B11-A `B11_A_CLOSED_NO_EXECUTION_CASE`; B6 paper local `FINAL_AUDIT_PASS`; B8 `B8_DEMO_CANARY_CONSUMED_RECOVERED`; live/dinero real bloqueados, 2026-07-23)
 
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
 - **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
@@ -372,6 +372,26 @@
   freeze [`../gates/b10/decisions/B10_RESEARCH_FREEZE.md`](../gates/b10/decisions/B10_RESEARCH_FREEZE.md);
   evidencia [`../gates/b10/evidence/B10_SYSTEMATIC_MULTIASSET_RESULT_2026-07-23.json`](../gates/b10/evidence/B10_SYSTEMATIC_MULTIASSET_RESULT_2026-07-23.json);
   dictamen [`../gates/b10/decisions/B10_SYSTEMATIC_MULTIASSET_CLOSEOUT_2026-07-23.md`](../gates/b10/decisions/B10_SYSTEMATIC_MULTIASSET_CLOSEOUT_2026-07-23.md).
+- **B11-A COST-AWARE REVERSAL 2h–8h `B11_A_CLOSED_NO_EXECUTION_CASE`
+  (2026-07-23).** El freeze en dos etapas B11 (PR #51) congeló pre-resultados
+  la señal M2 reversal de B10 con rotación estructuralmente menor (horizontes/
+  rebalanceos 2h/4h/8h, band 0.05, histéresis 1.0/0.25, filtros de liquidez y
+  régimen, forced-flat diario, TAKER obligatorio, máximo 18 trials con registro
+  previo inmutable) y el gate cuantitativo de autorización de B11-B. El mandato
+  USER posterior autorizó ejecutar B11-A **solo TRAIN** sobre el dataset B10
+  existente (sin descargas; sellados intactos). Se ejecutaron **9/18 trials**
+  (brazo lookback 1h; 3 por horizonte) y la **stop condition congelada** cerró
+  anticipadamente: **los 9 brutos fueron negativos** (mejor −0.0309), neto
+  TAKER_BASE mejor −0.2544, IC +0.0294/+0.0220/+0.0050 a 2h/4h/8h (decaimiento
+  del alpha), turnover mínimo 310 (−70 % vs M2 B10, bajo el cap 420) y
+  **diagnóstico sin costos −0.094**: no hay edge bruto que una ejecución pasiva
+  pueda rescatar. Cero candidatos elegibles → **B11-B no se investiga y sigue
+  `NOT_AUTHORIZED`**. Trials 10–18 quedan PLANNED sin ejecutar (sin trial 19).
+  Cero overnight, cero maker, cero acceso a sellados,
+  `profitable_strategy_demonstrated=false`. Mandato
+  [`../gates/b11/decisions/B11_A_EXECUTION_MANDATE.md`](../gates/b11/decisions/B11_A_EXECUTION_MANDATE.md);
+  evidencia [`../gates/b11/evidence/B11_A_ECONOMIC_VIABILITY_RESULT_2026-07-23.json`](../gates/b11/evidence/B11_A_ECONOMIC_VIABILITY_RESULT_2026-07-23.json);
+  dictamen [`../gates/b11/decisions/B11_A_ECONOMIC_VIABILITY_CLOSEOUT_2026-07-23.md`](../gates/b11/decisions/B11_A_ECONOMIC_VIABILITY_CLOSEOUT_2026-07-23.md).
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 

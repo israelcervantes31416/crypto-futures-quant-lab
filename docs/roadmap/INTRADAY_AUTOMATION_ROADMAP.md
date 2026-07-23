@@ -1,8 +1,8 @@
 # Roadmap de automatización intradía (Track B)
 
 **Estado:** ACTIVE_CANONICAL
-**Canónico para:** único roadmap operativo principal (Track B): secuencia de gates B0–B10 del track intradía
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, campañas B5/B5.1, auditoría/release B6, cierre B7 `CLOSED_NO_PASS`, mandato/cierre B8 realtime shadow + Demo ready, B8.4/B8.5 Demo canary `CONSUMED_RECOVERED`, cierre B9 systematic predictive shadow `CLOSED_NO_PASS` y mandato/cierre B10 systematic multi-asset `CLOSED_NO_PASS` 2026-07-23 (USER)
+**Canónico para:** único roadmap operativo principal (Track B): secuencia de gates B0–B11 del track intradía
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, campañas B5/B5.1, auditoría/release B6, cierre B7 `CLOSED_NO_PASS`, mandato/cierre B8 realtime shadow + Demo ready, B8.4/B8.5 Demo canary `CONSUMED_RECOVERED`, cierre B9 systematic predictive shadow `CLOSED_NO_PASS`, mandato/cierre B10 systematic multi-asset `CLOSED_NO_PASS` y freeze B11 + mandato/cierre B11-A `B11_A_CLOSED_NO_EXECUTION_CASE` 2026-07-23 (USER)
 **Última revisión:** 2026-07-23
 **Sustituye:** ninguno
 **No contiene:** implementación, parámetros congelados ni autorización de gates posteriores
@@ -354,6 +354,34 @@ no operativo.
   freeze `../gates/b10/decisions/B10_RESEARCH_FREEZE.md`.
 - **Prohibido:** forzar PASS, relajar gates, abrir VALIDATION/TEST/OOS, Demo
   para señales, mainnet, dinero real.
+
+## B11 — Cost-aware intraday reversal 2h–8h — **B11-A `B11_A_CLOSED_NO_EXECUTION_CASE`; B11-B `NOT_AUTHORIZED`**
+- **Objetivo:** atacar la brecha exacta de B10 (M2 reversal con IC positivo
+  destruido por costos taker) con la misma señal a rotación estructuralmente
+  menor (etapa A) y, solo con caso económico probado, investigar ejecución
+  pasiva (etapa B).
+- **Entregables:** freeze en dos etapas (config/schema v1.0, contrato,
+  requisitos de datos de ejecución), `b11alpha/` (señal M2+filtros, histéresis,
+  retención por horizonte, campaña, registry inmutable), mandato USER de
+  ejecución, evidencia y closeout.
+- **Resultado B11-A (2026-07-23):** dataset B10 reutilizado (sin descargas;
+  sellados intactos; `b10_artifacts_unmodified=true`), solo TRAIN. **9/18
+  trials** ejecutados (brazo lookback 1h) y **stop condition congelada**: tras
+  9 trials ningún candidato con bruto>0 e IC>0 → cierre anticipado. Los 9
+  brutos negativos (mejor −0.0309); neto BASE mejor −0.2544; IC decae
+  +0.0294→+0.0050 de 2h a 8h; turnover mínimo 310 (−70 % vs M2 B10, cumple el
+  cap 420); **diagnóstico sin costos −0.094** → la premisa de B11-B (ahorro
+  pasivo 40–60 % de costos podría volver el neto positivo) queda refutada:
+  no hay edge bruto que rescatar. **Cero candidatos elegibles; B11-B no se
+  investiga.** Trials 10–18 PLANNED sin ejecutar; sin trial 19.
+- **Evidencia:** `../gates/b11/evidence/B11_A_ECONOMIC_VIABILITY_RESULT_2026-07-23.json`;
+  registry `../gates/b11/evidence/B11_A_TRIAL_REGISTRY.jsonl`; dictamen
+  `../gates/b11/decisions/B11_A_ECONOMIC_VIABILITY_CLOSEOUT_2026-07-23.md`;
+  mandato `../gates/b11/decisions/B11_A_EXECUTION_MANDATE.md`; freeze
+  `../gates/b11/decisions/B11_RESEARCH_FREEZE.md`.
+- **Prohibido:** implementar/autorizar B11-B sin acto USER nuevo, relajar el
+  gate congelado, ejecutar trials 10–18 o un trial 19, maker para producir
+  PASS, abrir VALIDATION/TEST/OOS, shadow, Demo, mainnet, dinero real.
 
 ## Escalamiento y retiros controlados (futuro) — **PENDIENTE**
 - **Objetivo:** escalar capital de forma reversible y retirar ganancias.
