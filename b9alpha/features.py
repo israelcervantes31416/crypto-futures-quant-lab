@@ -267,6 +267,41 @@ def _shift1_n(a: np.ndarray, k: int) -> np.ndarray:
     return out
 
 
+GROUP_ORDER = ("A_price_trend", "B_volatility", "C_volume_flow",
+               "D_funding_basis", "E_classic", "F_structure")
+
+
+def _assemble(feat: dict, groups: dict, warmup: int, clip: float, n: int) -> dict:
+    names = [name for g in GROUP_ORDER for name in groups[g]]
+    matrix = np.clip(np.column_stack([feat[name] for name in names]).astype(np.float64), -1e6, 1e6)
+    valid = np.all(np.isfinite(matrix), axis=1)
+    valid[:warmup] = False
+    group_index = {}
+    offset = 0
+    for g in GROUP_ORDER:
+        k = len(groups[g])
+        group_index[g] = list(range(offset, offset + k))
+        offset += k
+    return {"X": matrix, "names": names, "groups": group_index,
+            "valid": valid, "warmup": warmup, "clip_sigma": clip}
+
+
+# Feature families derivable from public OHLCV+volume klines alone (realtime parity).
+# Microstructure (C) and funding/basis (D) and cross-symbol lead/lag are NOT available
+# from the public realtime feed and are excluded rather than imputed.
+REALTIME_AVAILABLE_GROUPS = ("A_price_trend", "B_volatility", "E_classic")
+REALTIME_STRUCTURE_FEATURES = ("autocorr1_32", "sign_entropy32", "skew32", "kurt32",
+                               "changepoint", "kalman_resid", "regime_persist16", "hurst64")
+
+
+def single_symbol_features(sd, config: dict) -> dict:
+    """Feature matrix for one symbol (no cross-symbol lead/lag). Same formulas as batch."""
+    warmup = int(config["features"]["warmup_bars"])
+    clip = float(config["features"]["clip_sigma"])
+    feat, groups = _single_symbol(sd)
+    return _assemble(feat, groups, warmup, clip, sd.n)
+
+
 def build_features(bundle: dict) -> dict:
     """Return per-symbol feature matrices, names, group index map, valid mask."""
     config = bundle["config"]

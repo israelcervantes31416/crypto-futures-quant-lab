@@ -316,5 +316,73 @@ class B9CampaignTests(unittest.TestCase):
         self.assertFalse(camp.evaluate_gate(worse, 0.0, 1.0, CONFIG)["passes"])
 
 
+class B9ShadowForecastTests(unittest.TestCase):
+    def setUp(self):
+        from b9alpha import shadow as sh
+        self.sh = sh
+        self.fc = sh.B9DiagnosticForecaster(CONFIG)
+        self.sd = _synthetic_symbol("BTCUSDT", 220, 9)
+
+    def test_realtime_feature_parity_single_vs_batch(self):
+        b = _synthetic_bundle(n=300)
+        ss = ft.single_symbol_features(b["data"]["BTCUSDT"], CONFIG)
+        bf = ft.build_features(b)["BTCUSDT"]
+        si = {n: i for i, n in enumerate(ss["names"])}
+        bi = {n: i for i, n in enumerate(bf["names"])}
+        shared = [n for n in ss["names"] if n in bf["names"]]
+        self.assertGreater(len(shared), 40)
+        for n in shared:
+            np.testing.assert_allclose(ss["X"][:, si[n]], bf["X"][:, bi[n]], equal_nan=True,
+                                       err_msg=f"parity broken for {n}")
+
+    def test_forecaster_abstains_without_history(self):
+        rec = self.fc.forecast("BTCUSDT", int(self.sd.opens[0]))
+        self.assertEqual(rec["decision"], "FLAT")
+        self.assertEqual(rec["feature_availability"], "INSUFFICIENT_HISTORY")
+        self.assertFalse(rec["paper_order"])
+
+    def test_forecaster_valid_and_never_emits_paper_order(self):
+        for i in range(self.sd.n):
+            self.fc.observe("BTCUSDT", int(self.sd.opens[i]), self.sd.t_open[i],
+                            self.sd.t_high[i], self.sd.t_low[i], self.sd.t_close[i], self.sd.volume[i])
+            rec = self.fc.forecast("BTCUSDT", int(self.sd.opens[i]))
+            self.assertFalse(rec["paper_order"])
+            self.assertFalse(rec["paper_fill"])
+            self.assertAlmostEqual(rec["p_long"] + rec["p_short"] + rec["p_flat"], 1.0, places=6)
+            self.assertIn(rec["decision"], ("LONG", "SHORT", "FLAT"))
+            self.assertGreaterEqual(rec["cost_barrier"], 0.0)
+
+    def test_shadow_runner_defaults_block_model_paper_orders(self):
+        # The subclass must not permit model paper orders in diagnostic mode.
+        self.assertIn(self.sh.DIAGNOSTIC, ("B9_DIAGNOSTIC_FORECAST",))
+        # a fresh forecaster reports no model paper orders in its counters contract
+        self.assertEqual(self.fc.forecast("BTCUSDT", 0)["paper_order"], False)
+
+
+class B9ResultEvidenceTests(unittest.TestCase):
+    RESULT = REPO / "docs" / "gates" / "b9" / "evidence" / "B9_PREDICTIVE_TRAIN_RESULT_2026-07-22.json"
+    RESULT_SCHEMA = REPO / "schemas" / "track_b_b9_predictive_result.schema.json"
+
+    @unittest.skipUnless((REPO / "docs/gates/b9/evidence/B9_PREDICTIVE_TRAIN_RESULT_2026-07-22.json").is_file(),
+                         "B9 TRAIN result evidence not present")
+    def test_evidence_validates_and_is_safe(self):
+        from b2data import artifacts as art
+        evidence = json.loads(self.RESULT.read_text(encoding="utf-8"))
+        schema = json.loads(self.RESULT_SCHEMA.read_text(encoding="utf-8"))
+        self.assertEqual(art.validate_json_schema(evidence, schema), [])
+        s = evidence["safety"]
+        for k in ("real_money_used", "mainnet_authenticated", "validation_consumed",
+                  "test_consumed", "oos_consumed", "profitable_strategy_demonstrated"):
+            self.assertFalse(s[k], k)
+        self.assertEqual(s["exchange_orders"], 0)
+        self.assertLessEqual(evidence["trial_budget"]["used"], 48)
+        passers = [t for t in evidence["trials"] if t["gate_passes"]]
+        if evidence["state"] == "B9_CLOSED_NO_PASS":
+            self.assertEqual(passers, [])
+            self.assertIsNone(evidence["selected_candidate"])
+        else:
+            self.assertIsNotNone(evidence["selected_candidate"])
+
+
 if __name__ == "__main__":
     unittest.main()
