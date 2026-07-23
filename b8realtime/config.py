@@ -46,6 +46,20 @@ class EndpointViolation(ConfigError):
     pass
 
 
+def _has_exact_authority(parsed, *, scheme: str, hostname: str) -> bool:
+    if parsed.scheme != scheme or parsed.hostname != hostname:
+        return False
+    if parsed.username is not None or parsed.password is not None:
+        return False
+    try:
+        port = parsed.port
+    except ValueError:
+        return False
+    if port not in {None, 443}:
+        return False
+    return parsed.netloc in {hostname, f"{hostname}:443"}
+
+
 def repo_root() -> Path:
     return Path(__file__).resolve().parent.parent
 
@@ -111,19 +125,23 @@ def normalize_mode(value: str) -> str:
 
 def assert_endpoint(url: str, *, authenticated: bool, websocket: bool = False) -> None:
     parsed = urlsplit(url)
-    base = f"{parsed.scheme}://{parsed.netloc}"
+    if parsed.fragment:
+        raise EndpointViolation("endpoint fragments are prohibited")
     if websocket:
         if url == MAINNET_MARKET_WS and not authenticated:
             return
-        if base == DEMO_WS_BASE:
+        if _has_exact_authority(
+                parsed, scheme="wss", hostname="demo-fstream.binance.com"):
             return
         raise EndpointViolation("websocket endpoint is not allowlisted")
-    if base == MAINNET_PUBLIC_REST:
+    if _has_exact_authority(
+            parsed, scheme="https", hostname="fapi.binance.com"):
         if authenticated:
             raise EndpointViolation("authenticated mainnet requests are prohibited")
         if parsed.path not in PUBLIC_MAINNET_PATHS:
             raise EndpointViolation("mainnet path is not public-allowlisted")
         return
-    if base == DEMO_REST:
+    if _has_exact_authority(
+            parsed, scheme="https", hostname="demo-fapi.binance.com"):
         return
     raise EndpointViolation("REST endpoint is not allowlisted")

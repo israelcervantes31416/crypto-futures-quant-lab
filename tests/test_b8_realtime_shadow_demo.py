@@ -5,12 +5,15 @@ import os
 from decimal import Decimal
 import base64
 import hashlib
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import socket
 import tempfile
 import threading
 import unittest
 from unittest.mock import patch
+from urllib.parse import urlsplit
+from urllib.request import Request
 
 from b2data import artifacts as b2_artifacts
 from b8realtime import config as cfg
@@ -23,7 +26,9 @@ from b8realtime.demo_auth import (DemoCredentials, EnvFileCredentialProvider,
 from b8realtime.demo_orders import (BinanceDemoExecution, DemoOrderRecord,
                                     deterministic_client_order_id)
 from b8realtime.demo_reconcile import DemoPositionReconciler, ReconciliationResult
-from b8realtime.demo_rest import BinanceDemoRest, DemoRestError, UnknownExecutionState
+from b8realtime.demo_rest import (BinanceDemoRest, DemoClientHalted,
+                                  DemoRedirectBlocked, DemoRestError,
+                                  UnknownExecutionState, _RejectRedirectHandler)
 from b8realtime.demo_user_stream import DemoUserDataStream
 from b8realtime.events import EventRejected, EventSequenceGuard, ONE_MINUTE_MS, parse_kline_message
 from b8realtime.gap_recovery import GapRecovery, event_from_rest_kline
@@ -62,6 +67,76 @@ def rest_row(open_ms: int) -> list:
             "0", 1, "0", "0", "0"]
 
 
+class RedirectServerHarness:
+    """Dos servidores HTTP reales; sólo conserva metadatos no sensibles."""
+
+    def __init__(self) -> None:
+        self.origin_requests: list[dict] = []
+        self.sink_requests: list[dict] = []
+        sink_records = self.sink_requests
+
+        class SinkHandler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                length = int(self.headers.get("Content-Length", "0"))
+                if length:
+                    self.rfile.read(length)
+                parsed = urlsplit(self.path)
+                sink_records.append({
+                    "api_key_present": "X-MBX-APIKEY" in self.headers,
+                    "signature_present": "signature" in parsed.query,
+                    "timestamp_present": "timestamp" in parsed.query,
+                    "recv_window_present": "recvWindow" in parsed.query,
+                    "body_present": length > 0,
+                })
+                self.send_response(204)
+                self.end_headers()
+
+            def log_message(self, _format, *_args):
+                pass
+
+        self.sink = ThreadingHTTPServer(("127.0.0.1", 0), SinkHandler)
+        sink_url = f"http://127.0.0.1:{self.sink.server_port}/sink"
+        origin_records = self.origin_requests
+
+        class OriginHandler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                parsed = urlsplit(self.path)
+                origin_records.append({"path": parsed.path})
+                if parsed.path == "/relative-target":
+                    self.send_response(204)
+                    self.end_headers()
+                    return
+                _, location_kind, status_text = parsed.path.split("/", 2)
+                location = sink_url if location_kind == "absolute" else "/relative-target"
+                self.send_response(int(status_text))
+                self.send_header("Location", location)
+                self.end_headers()
+
+            def log_message(self, _format, *_args):
+                pass
+
+        self.origin = ThreadingHTTPServer(("127.0.0.1", 0), OriginHandler)
+        self.origin_url = f"http://127.0.0.1:{self.origin.server_port}"
+        self.sink_url = sink_url
+        self.threads = [
+            threading.Thread(target=self.sink.serve_forever, daemon=True),
+            threading.Thread(target=self.origin.serve_forever, daemon=True),
+        ]
+
+    def __enter__(self):
+        for thread in self.threads:
+            thread.start()
+        return self
+
+    def __exit__(self, _type, _value, _traceback):
+        self.origin.shutdown()
+        self.sink.shutdown()
+        self.origin.server_close()
+        self.sink.server_close()
+        for thread in self.threads:
+            thread.join(timeout=3)
+
+
 class FakeConnection:
     def __init__(self, payloads=()):
         self.payloads = list(payloads)
@@ -92,6 +167,20 @@ class B8ConfigSafetyTests(unittest.TestCase):
             cfg.assert_endpoint("https://example.invalid/fapi/v1/time", authenticated=False)
         with self.assertRaises(cfg.EndpointViolation):
             cfg.assert_endpoint("wss://fstream.binance.com/ws", authenticated=False, websocket=True)
+
+    def test_demo_allowlist_requires_exact_https_authority(self):
+        cfg.assert_endpoint(
+            "https://demo-fapi.binance.com:443/fapi/v1/time", authenticated=False)
+        for url in (
+            "http://demo-fapi.binance.com/fapi/v1/time",
+            "https://demo-fapi.binance.com:444/fapi/v1/time",
+            "https://user@demo-fapi.binance.com/fapi/v1/time",
+            "https://demo-fapi.binance.com.example/fapi/v1/time",
+            "https://DEMO-FAPI.BINANCE.COM/fapi/v1/time",
+            "https://fapi.binance.com/fapi/v1/time",
+        ):
+            with self.subTest(url=url), self.assertRaises(cfg.EndpointViolation):
+                cfg.assert_endpoint(url, authenticated=True)
 
     def test_only_explicit_modes_normalize(self):
         self.assertEqual(cfg.normalize_mode("shadow-public"), "SHADOW_PUBLIC_REALTIME")
@@ -354,6 +443,83 @@ class B8DemoAuthenticationTests(unittest.TestCase):
         times = iter((1_000, 1_010))
         with self.assertRaises(ClockSyncError):
             ClockSynchronizer(Rest(), wall_clock=lambda: next(times)).sync()
+
+
+class B8DemoRedirectSecurityTests(unittest.TestCase):
+    SYNTHETIC_HEADER_VALUE = "synthetic-demo-key"
+    SYNTHETIC_SIGNING_VALUE = "synthetic-demo-secret"
+    SIGNED_QUERY = "signature=synthetic-signature&timestamp=123456789&recvWindow=5000"
+
+    def signed_request(self, url: str) -> Request:
+        separator = "&" if "?" in url else "?"
+        return Request(
+            url + separator + self.SIGNED_QUERY,
+            headers={"X-MBX-APIKEY": self.SYNTHETIC_HEADER_VALUE}, method="GET")
+
+    def assert_blocked_once(self, harness: RedirectServerHarness, url: str,
+                            expected_status: int) -> None:
+        rest = BinanceDemoRest(DemoCredentials(
+            self.SYNTHETIC_HEADER_VALUE, self.SYNTHETIC_SIGNING_VALUE))
+        before = len(harness.origin_requests)
+        with self.assertRaises(DemoRedirectBlocked) as raised:
+            rest._open_json(self.signed_request(url))
+        self.assertEqual(len(harness.origin_requests), before + 1)
+        self.assertTrue(rest.halted)
+        self.assertEqual(rest.halt_reason, "DEMO_HTTP_REDIRECT_BLOCKED")
+        self.assertEqual(raised.exception.metadata, {
+            "event": "DEMO_HTTP_REDIRECT_BLOCKED",
+            "status_code": expected_status,
+            "location_present": True,
+            "halted": True,
+        })
+        serialized = json.dumps({
+            "message": str(raised.exception),
+            "events": rest.security_events,
+        })
+        for forbidden in (
+                self.SYNTHETIC_HEADER_VALUE, self.SYNTHETIC_SIGNING_VALUE,
+                "synthetic-signature",
+                "timestamp=", "recvWindow=", url):
+            self.assertNotIn(forbidden, serialized)
+        with self.assertRaises(DemoClientHalted):
+            rest._open_json(self.signed_request(url))
+        self.assertEqual(len(harness.origin_requests), before + 1)
+
+    def test_real_http_redirects_never_reach_sink_and_client_halts(self):
+        with RedirectServerHarness() as harness:
+            for status in (301, 302, 303, 307, 308, 399):
+                with self.subTest(status=status):
+                    self.assert_blocked_once(
+                        harness, f"{harness.origin_url}/absolute/{status}", status)
+            self.assertEqual(harness.sink_requests, [])
+            self.assertFalse(any(
+                record[field]
+                for record in harness.sink_requests
+                for field in (
+                    "api_key_present", "signature_present", "timestamp_present",
+                    "recv_window_present", "body_present")))
+
+    def test_real_http_relative_redirect_is_not_followed(self):
+        with RedirectServerHarness() as harness:
+            self.assert_blocked_once(
+                harness, f"{harness.origin_url}/relative/302", 302)
+            self.assertEqual(
+                [record["path"] for record in harness.origin_requests],
+                ["/relative/302"])
+            self.assertEqual(harness.sink_requests, [])
+
+    def test_https_to_http_downgrade_is_rejected_by_handler_contract(self):
+        rest = BinanceDemoRest(DemoCredentials(
+            self.SYNTHETIC_HEADER_VALUE, self.SYNTHETIC_SIGNING_VALUE))
+        handler = _RejectRedirectHandler(rest._halt_redirect)
+        with self.assertRaises(DemoRedirectBlocked) as raised:
+            handler.redirect_request(
+                self.signed_request(
+                    "https://demo-fapi.binance.com/fapi/v3/account"),
+                None, 302, "Found", {"Location": "http://127.0.0.1/sink"},
+                "http://127.0.0.1/sink")
+        self.assertEqual(raised.exception.metadata["status_code"], 302)
+        self.assertTrue(rest.halted)
 
 
 class FakeKillSwitch:

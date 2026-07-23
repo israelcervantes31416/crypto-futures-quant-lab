@@ -43,6 +43,12 @@ Referencias: [General Info](https://developers.binance.com/en/docs/products/deri
   adaptador de órdenes mainnet ni modo live.
 - Demo autenticado usa únicamente `BINANCE_DEMO_API_KEY` y
   `BINANCE_DEMO_API_SECRET`, HMAC-SHA256, reloj sincronizado y host fijo.
+- El cliente Demo usa un opener explícito sin redirects. Todo HTTP 3xx se
+  rechaza antes de construir una segunda request, aunque `Location` sea
+  relativo, conserve host o cambie host/esquema/puerto/ruta. El evento deja el
+  cliente `HALTED`; la evidencia de seguridad conserva solo código HTTP,
+  presencia de `Location` y estado, nunca URL/query autenticada, API key,
+  firma ni listenKey.
 - Solo klines 1m cerradas, válidas y consecutivas alimentan decisiones; 15m se
   agrega internamente. Duplicados, regresiones, eventos stale y gaps no
   reconciliados bloquean entradas y arman el kill switch.
@@ -66,6 +72,7 @@ Referencias: [General Info](https://developers.binance.com/en/docs/products/deri
 | B8-DM-001 — credenciales Demo y HMAC | General Info | `demo_auth/demo_rest` | signing/redaction tests |
 | B8-DM-002 — idempotencia y UNKNOWN | HTTP 503 contract | `demo_orders/demo_reconcile` | no-blind-retry tests |
 | B8-DM-003 — canary mínimo forced-flat | mandato | `demo_orders/risk` | canary mock tests |
+| B8-DM-004 — redirects bloqueados sin fuga y HALT persistente | mandato de remediación USER 2026-07-22 | `demo_rest/config` | dos servidores HTTP reales, sink cero, 3xx/downgrade/allowlist |
 | B8-GT-001 — OOS y economía sellados | cierre B7 + mandato | config/CLI/validator | gate tests |
 
 ## Resultado permitido
