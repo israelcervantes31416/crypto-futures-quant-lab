@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0",
+  "schema_path": "schemas/track_b_b9_systematic_predictive.schema.json",
+  "track": "B",
+  "gate": "B9",
+  "system_id": "B9-SYSTEMATIC-PREDICTIVE-SHADOW-V1",
+  "data": {
+    "analytic_dataset_id": "b34_analytic_d2c50179e5ff5fcf61fa",
+    "analytic_manifest_sha256": "2d4d2f4fe12557b24e829bbc333a70042e04cd14adcf5ed0baa9d44c8b51d52c",
+    "aggtrades_dataset_id": "b2_aggtrades_180d_edc849c445b1de26",
+    "aggtrades_manifest_sha256": "c9ca8c02ba7a5679cb4d774e6e7d41927fe33fdb70c7353a383d1a529b3db7bc",
+    "symbols": ["BTCUSDT", "ETHUSDT"],
+    "decision_interval": "15m",
+    "interval_ms": 900000,
+    "source_interval_ms": 60000,
+    "source_bars_per_decision_bar": 15,
+    "economic_split": "TRAIN",
+    "train_start_ms": 1768780800000,
+    "train_end_ms_exclusive": 1783296000000,
+    "expected_train_bars_per_symbol": 16128,
+    "bars_per_utc_day": 96
+  },
+  "features": {
+    "warmup_bars": 96,
+    "epsilon": "1e-12",
+    "std_floor": "1e-9",
+    "clip_sigma": 8,
+    "groups": ["A_price_trend", "B_volatility", "C_volume_flow", "D_funding_basis", "E_classic", "F_structure"]
+  },
+  "target": {
+    "primary_horizon_bars": 4,
+    "horizons_bars": [1, 2, 4],
+    "horizon_minutes": [15, 30, 60],
+    "entry_lag_bars": 1,
+    "quantile_levels": ["0.10", "0.50", "0.90"],
+    "uncertainty_margin_bps": "2.0",
+    "cost_barrier_components": ["fees", "spread_proxy", "slippage", "funding", "uncertainty_margin"],
+    "spread_proxy_bps": "0.5"
+  },
+  "costs": {
+    "fee_taker_per_side": "0.0005",
+    "scenarios": {
+      "BASE": {"BTCUSDT": 1, "ETHUSDT": 2},
+      "ADVERSE": {"BTCUSDT": 3, "ETHUSDT": 5},
+      "STRESS": {"BTCUSDT": 8, "ETHUSDT": 12}
+    }
+  },
+  "walkforward": {
+    "scheme": "EXPANDING_PURGED",
+    "n_folds": 6,
+    "embargo_bars": 4,
+    "min_train_bars": 3840,
+    "purge_bars": 4
+  },
+  "models": {
+    "m1_logistic": {
+      "type": "MULTINOMIAL_LOGISTIC_RIDGE_IRLS",
+      "l2_lambda": "1.0",
+      "max_iterations": 50,
+      "convergence_tolerance": "1e-9"
+    },
+    "m2_gbt": {
+      "type": "NUMPY_GRADIENT_BOOSTED_TREES",
+      "note": "self-contained numpy implementation; sklearn/xgboost/lightgbm not installed in the lean stack",
+      "max_trees": 120,
+      "max_depth": 3,
+      "learning_rate": "0.05",
+      "histogram_bins": 32,
+      "min_leaf": 64,
+      "subsample": "0.8"
+    },
+    "m3_crg_cae": {
+      "type": "CAUSAL_REGIME_GATED_COST_AWARE_ENSEMBLE",
+      "regimes": ["TREND", "MEAN_REVERSION", "HIGH_VOLATILITY", "LOW_LIQUIDITY", "NEUTRAL"],
+      "weight_source": "PRIOR_WALKFORWARD_UTILITY_ONLY",
+      "uncertainty_abstains": true
+    }
+  },
+  "trial_budget": {"total_max": 48, "m1_max": 8, "m2_max": 24, "crg_cae_max": 16},
+  "gate": {
+    "gross_return_strictly_greater_than": "0",
+    "net_base_strictly_greater_than": "0",
+    "net_adverse_strictly_greater_than": "0",
+    "dsr_probability_min": "0.95",
+    "pbo_max": "0.20",
+    "min_fold_fraction_net_positive": "0.70",
+    "min_active_utc_days": 60,
+    "max_drawdown_base_strictly_less_than": "0.06",
+    "cost_fraction_of_gross_max": "0.50",
+    "max_single_day_pnl_fraction": "0.20",
+    "max_single_month_pnl_fraction": "0.40",
+    "stress_can_rescue": false,
+    "max_selected_candidates": 1
+  },
+  "seeds": {"master_seed": 20260722},
+  "authorizations": {
+    "economic_strategy_allowed": true,
+    "train_consumption_allowed": true,
+    "validation_consumption_allowed": false,
+    "test_consumption_allowed": false,
+    "oos_consumption_allowed": false,
+    "paper_orders_require_train_pass": true,
+    "real_orders_allowed": false,
+    "real_money_allowed": false,
+    "mainnet_authenticated_requests_allowed": false,
+    "mainnet_orders_allowed": false
+  }
+}
