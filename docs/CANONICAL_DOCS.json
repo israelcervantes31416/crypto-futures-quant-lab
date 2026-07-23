@@ -4892,6 +4892,69 @@
       "last_reviewed": "2026-07-23",
       "gate": "B12",
       "validation_ids": []
+    },
+    {
+      "path": "docs/specs/INTRADAY_B12_E14_FINAL_TEST_CONTRACT.md",
+      "title": "B12 E14 final test contract",
+      "canonical_for": "b12 e14 exact-once final test protocol and frozen gate",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "USER integral mandate 2026-07-23",
+      "required_for_tasks": [
+        "b12",
+        "test"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B12",
+      "validation_ids": []
+    },
+    {
+      "path": "docs/gates/b12/evidence/B12_E14_FINAL_TEST_CONSUMPTION.jsonl",
+      "title": "B12 E14 final test exact-once marker",
+      "canonical_for": "b12 e14 test consumption state (opened/completed, append-only)",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "USER integral mandate 2026-07-23 + frozen protocol",
+      "required_for_tasks": [
+        "b12",
+        "test",
+        "evidence"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B12",
+      "validation_ids": []
+    },
+    {
+      "path": "docs/gates/b12/evidence/B12_E14_FINAL_TEST_RESULT_2026-07-23.json",
+      "title": "B12 E14 final test result",
+      "canonical_for": "b12 e14 single final-test machine-readable result (fail)",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "single TEST run + USER integral mandate 2026-07-23",
+      "required_for_tasks": [
+        "b12",
+        "test",
+        "evidence"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B12",
+      "validation_ids": []
+    },
+    {
+      "path": "docs/gates/b12/decisions/B12_E14_FINAL_TEST_CLOSEOUT_2026-07-23.md",
+      "title": "B12 E14 final test closeout",
+      "canonical_for": "b12 e14 definitive rejection verdict after final test",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "B12 E14 test evidence + frozen gate",
+      "required_for_tasks": [
+        "b12",
+        "test",
+        "closeout"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B12",
+      "validation_ids": []
     }
   ]
 }
