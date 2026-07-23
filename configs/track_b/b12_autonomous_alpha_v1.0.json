@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.0",
+  "schema_path": "schemas/track_b_b12_autonomous_alpha.schema.json",
+  "track": "B",
+  "gate": "B12",
+  "system_id": "B12-AUTONOMOUS-ALPHA-DISCOVERY-V1",
+  "stage": "FROZEN_CAMPAIGN_AUTHORIZED_TRAIN_ONLY",
+  "data": {
+    "reuses_dataset": true,
+    "dataset_id": "b10_multiasset_6d0133d5494d6aa2a3a0",
+    "manifest_sha256": "e43076bc35b9af4b540602fde0548dcd2a06b929218700e1a6efe2d352c658ca",
+    "base_interval": "15m",
+    "economic_split": "TRAIN",
+    "new_downloads_allowed": false,
+    "validation_test_oos_access_allowed": false
+  },
+  "principles": {
+    "objective": "edge economico neto reproducible que sobreviva costos reales",
+    "binding_metric": "gross_edge_per_unit_turnover",
+    "reversal_as_principal_family_prohibited": true,
+    "leverage_is_sizing_not_edge": true,
+    "maker_fills_prohibited_in_gates": true,
+    "overnight_allowed": false,
+    "forced_flat_daily_utc": true
+  },
+  "hypothesis_families": [
+    "DAY_TSMOM",
+    "RESIDUAL_DAY_TSMOM",
+    "BREAKOUT_RANGE",
+    "VOL_COMPRESSION_BREAKOUT",
+    "FUNDING_EVENT_CARRY",
+    "REVERSAL_OFFSPRING_SHORT_ONLY"
+  ],
+  "portfolio": {
+    "max_positions_per_side": 4,
+    "weight_per_position": "0.25",
+    "max_gross_exposure": "1.0",
+    "max_simulated_leverage_stage_a": 1,
+    "single_consolidated_portfolio": true
+  },
+  "costs": {
+    "inherits_b10_cost_model": true,
+    "scenarios_required": ["TAKER_BASE", "TAKER_ADVERSE"],
+    "maker_can_produce_pass": false,
+    "no_cost_benchmark_can_justify_pass": false
+  },
+  "walkforward": {
+    "scheme": "EXPANDING_PURGED",
+    "n_folds": 8,
+    "embargo_bars_15m": 96,
+    "purge_bars_15m": 96
+  },
+  "seeds": {"master_seed": 20260725, "benchmark_seeds": [11, 22, 33, 44, 55]},
+  "experiment_budget": {
+    "total_max": 30,
+    "stage1_falsification_max": 18,
+    "stage2_deepening_max": 12,
+    "register_before_execution": true,
+    "stage1_promotion_rule": "avanza solo si gross>0 Y gross/turnover>=0.0003 Y max_asset_share<=0.60 Y >=4/8 folds bruto positivos",
+    "stop_condition": "si tras la etapa 1 ninguna familia cumple la regla de promocion, cerrar B12_CLOSED_NO_ROBUST_ALPHA sin etapa 2",
+    "no_experiment_31": true
+  },
+  "benchmarks": ["FLAT", "RANDOM_ENTRY_DAYS_SEEDED", "B10_BEST_GROSS_M3", "B11_RAW_TAIL_CAPTURE"],
+  "b10_b11_frozen_references": {
+    "taker_cost_barrier_bps_per_turnover_unit_base_min": "5.5",
+    "b7_c01_gross_per_turnover_bps": "7.3",
+    "b11_raw_capture_gross": "0.0433",
+    "b11_raw_capture_turnover": "7975",
+    "b10_best_gross": "0.095455"
+  },
+  "finalist_gate": {
+    "note": "congelado antes de ejecutar; un candidato finalista debe cumplir TODO sobre TRAIN",
+    "gross_return_gt": "0",
+    "net_taker_base_min": "0.02",
+    "net_taker_adverse_rule": "net_adverse>0 O (net_adverse>-0.01 Y gross>=1.5x costos_adverse)",
+    "net_taker_adverse_floor": "-0.01",
+    "adverse_fallback_gross_over_costs_adverse_min": "1.5",
+    "sharpe_net_base_min": "1.0",
+    "maxdd_taker_base_lt": "0.15",
+    "maxdd_taker_adverse_lt": "0.20",
+    "min_fold_fraction_net_positive": "0.625",
+    "min_month_fraction_net_positive": "0.58",
+    "min_contributing_symbols": 5,
+    "max_single_asset_pnl_fraction": "0.40",
+    "max_single_month_pnl_fraction": "0.35",
+    "max_single_day_pnl_fraction": "0.20",
+    "gross_per_unit_turnover_min": "0.0006",
+    "dsr_probability_min": "0.90",
+    "pbo_max": "0.25",
+    "zero_leakage_required": true,
+    "zero_overnight_required": true,
+    "zero_sealed_access_required": true,
+    "no_selection_by_cumulative_return_alone": true
+  },
+  "closure_states": ["B12_CANDIDATE_FOUND", "B12_CLOSED_NO_ROBUST_ALPHA", "B12_INCONCLUSIVE_TECHNICAL"],
+  "authorizations": {
+    "train_campaign_authorized": true,
+    "validation_consumption_allowed": false,
+    "test_consumption_allowed": false,
+    "oos_consumption_allowed": false,
+    "shadow_allowed": false,
+    "demo_allowed": false,
+    "mainnet_orders_allowed": false,
+    "real_money_allowed": false,
+    "candidate_found_authorizes_nothing_further": true
+  }
+}

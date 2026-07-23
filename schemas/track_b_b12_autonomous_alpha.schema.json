@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "track_b_b12_autonomous_alpha.schema.json",
+  "title": "Track B B12 autonomous alpha discovery frozen config",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "schema_path", "track", "gate", "system_id", "stage", "data", "principles", "hypothesis_families", "portfolio", "costs", "walkforward", "seeds", "experiment_budget", "benchmarks", "b10_b11_frozen_references", "finalist_gate", "closure_states", "authorizations"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "schema_path": {"const": "schemas/track_b_b12_autonomous_alpha.schema.json"},
+    "track": {"const": "B"},
+    "gate": {"const": "B12"},
+    "system_id": {"const": "B12-AUTONOMOUS-ALPHA-DISCOVERY-V1"},
+    "stage": {"const": "FROZEN_CAMPAIGN_AUTHORIZED_TRAIN_ONLY"},
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reuses_dataset", "dataset_id", "manifest_sha256", "base_interval", "economic_split", "new_downloads_allowed", "validation_test_oos_access_allowed"],
+      "properties": {
+        "reuses_dataset": {"const": true},
+        "dataset_id": {"const": "b10_multiasset_6d0133d5494d6aa2a3a0"},
+        "manifest_sha256": {"const": "e43076bc35b9af4b540602fde0548dcd2a06b929218700e1a6efe2d352c658ca"},
+        "base_interval": {"const": "15m"},
+        "economic_split": {"const": "TRAIN"},
+        "new_downloads_allowed": {"const": false},
+        "validation_test_oos_access_allowed": {"const": false}
+      }
+    },
+    "principles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["objective", "binding_metric", "reversal_as_principal_family_prohibited", "leverage_is_sizing_not_edge", "maker_fills_prohibited_in_gates", "overnight_allowed", "forced_flat_daily_utc"],
+      "properties": {
+        "objective": {"type": "string", "minLength": 10},
+        "binding_metric": {"const": "gross_edge_per_unit_turnover"},
+        "reversal_as_principal_family_prohibited": {"const": true},
+        "leverage_is_sizing_not_edge": {"const": true},
+        "maker_fills_prohibited_in_gates": {"const": true},
+        "overnight_allowed": {"const": false},
+        "forced_flat_daily_utc": {"const": true}
+      }
+    },
+    "hypothesis_families": {"const": ["DAY_TSMOM", "RESIDUAL_DAY_TSMOM", "BREAKOUT_RANGE", "VOL_COMPRESSION_BREAKOUT", "FUNDING_EVENT_CARRY", "REVERSAL_OFFSPRING_SHORT_ONLY"]},
+    "portfolio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_positions_per_side", "weight_per_position", "max_gross_exposure", "max_simulated_leverage_stage_a", "single_consolidated_portfolio"],
+      "properties": {
+        "max_positions_per_side": {"const": 4},
+        "weight_per_position": {"const": "0.25"},
+        "max_gross_exposure": {"const": "1.0"},
+        "max_simulated_leverage_stage_a": {"const": 1},
+        "single_consolidated_portfolio": {"const": true}
+      }
+    },
+    "costs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inherits_b10_cost_model", "scenarios_required", "maker_can_produce_pass", "no_cost_benchmark_can_justify_pass"],
+      "properties": {
+        "inherits_b10_cost_model": {"const": true},
+        "scenarios_required": {"const": ["TAKER_BASE", "TAKER_ADVERSE"]},
+        "maker_can_produce_pass": {"const": false},
+        "no_cost_benchmark_can_justify_pass": {"const": false}
+      }
+    },
+    "walkforward": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scheme", "n_folds", "embargo_bars_15m", "purge_bars_15m"],
+      "properties": {
+        "scheme": {"const": "EXPANDING_PURGED"},
+        "n_folds": {"const": 8},
+        "embargo_bars_15m": {"const": 96},
+        "purge_bars_15m": {"const": 96}
+      }
+    },
+    "seeds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["master_seed", "benchmark_seeds"],
+      "properties": {
+        "master_seed": {"const": 20260725},
+        "benchmark_seeds": {"const": [11, 22, 33, 44, 55]}
+      }
+    },
+    "experiment_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total_max", "stage1_falsification_max", "stage2_deepening_max", "register_before_execution", "stage1_promotion_rule", "stop_condition", "no_experiment_31"],
+      "properties": {
+        "total_max": {"const": 30},
+        "stage1_falsification_max": {"const": 18},
+        "stage2_deepening_max": {"const": 12},
+        "register_before_execution": {"const": true},
+        "stage1_promotion_rule": {"type": "string", "minLength": 20},
+        "stop_condition": {"type": "string", "minLength": 20},
+        "no_experiment_31": {"const": true}
+      }
+    },
+    "benchmarks": {"const": ["FLAT", "RANDOM_ENTRY_DAYS_SEEDED", "B10_BEST_GROSS_M3", "B11_RAW_TAIL_CAPTURE"]},
+    "b10_b11_frozen_references": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["taker_cost_barrier_bps_per_turnover_unit_base_min", "b7_c01_gross_per_turnover_bps", "b11_raw_capture_gross", "b11_raw_capture_turnover", "b10_best_gross"],
+      "properties": {
+        "taker_cost_barrier_bps_per_turnover_unit_base_min": {"const": "5.5"},
+        "b7_c01_gross_per_turnover_bps": {"const": "7.3"},
+        "b11_raw_capture_gross": {"const": "0.0433"},
+        "b11_raw_capture_turnover": {"const": "7975"},
+        "b10_best_gross": {"const": "0.095455"}
+      }
+    },
+    "finalist_gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["note", "gross_return_gt", "net_taker_base_min", "net_taker_adverse_rule", "net_taker_adverse_floor", "adverse_fallback_gross_over_costs_adverse_min", "sharpe_net_base_min", "maxdd_taker_base_lt", "maxdd_taker_adverse_lt", "min_fold_fraction_net_positive", "min_month_fraction_net_positive", "min_contributing_symbols", "max_single_asset_pnl_fraction", "max_single_month_pnl_fraction", "max_single_day_pnl_fraction", "gross_per_unit_turnover_min", "dsr_probability_min", "pbo_max", "zero_leakage_required", "zero_overnight_required", "zero_sealed_access_required", "no_selection_by_cumulative_return_alone"],
+      "properties": {
+        "note": {"type": "string", "minLength": 20},
+        "gross_return_gt": {"const": "0"},
+        "net_taker_base_min": {"const": "0.02"},
+        "net_taker_adverse_rule": {"type": "string", "minLength": 20},
+        "net_taker_adverse_floor": {"const": "-0.01"},
+        "adverse_fallback_gross_over_costs_adverse_min": {"const": "1.5"},
+        "sharpe_net_base_min": {"const": "1.0"},
+        "maxdd_taker_base_lt": {"const": "0.15"},
+        "maxdd_taker_adverse_lt": {"const": "0.20"},
+        "min_fold_fraction_net_positive": {"const": "0.625"},
+        "min_month_fraction_net_positive": {"const": "0.58"},
+        "min_contributing_symbols": {"const": 5},
+        "max_single_asset_pnl_fraction": {"const": "0.40"},
+        "max_single_month_pnl_fraction": {"const": "0.35"},
+        "max_single_day_pnl_fraction": {"const": "0.20"},
+        "gross_per_unit_turnover_min": {"const": "0.0006"},
+        "dsr_probability_min": {"const": "0.90"},
+        "pbo_max": {"const": "0.25"},
+        "zero_leakage_required": {"const": true},
+        "zero_overnight_required": {"const": true},
+        "zero_sealed_access_required": {"const": true},
+        "no_selection_by_cumulative_return_alone": {"const": true}
+      }
+    },
+    "closure_states": {"const": ["B12_CANDIDATE_FOUND", "B12_CLOSED_NO_ROBUST_ALPHA", "B12_INCONCLUSIVE_TECHNICAL"]},
+    "authorizations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["train_campaign_authorized", "validation_consumption_allowed", "test_consumption_allowed", "oos_consumption_allowed", "shadow_allowed", "demo_allowed", "mainnet_orders_allowed", "real_money_allowed", "candidate_found_authorizes_nothing_further"],
+      "properties": {
+        "train_campaign_authorized": {"const": true},
+        "validation_consumption_allowed": {"const": false},
+        "test_consumption_allowed": {"const": false},
+        "oos_consumption_allowed": {"const": false},
+        "shadow_allowed": {"const": false},
+        "demo_allowed": {"const": false},
+        "mainnet_orders_allowed": {"const": false},
+        "real_money_allowed": {"const": false},
+        "candidate_found_authorizes_nothing_further": {"const": true}
+      }
+    }
+  }
+}
