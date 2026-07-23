@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "track_b_b11_cost_aware_intraday_reversal.schema.json",
+  "title": "Track B B11 cost-aware intraday reversal 2h-8h frozen config",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "schema_path", "track", "gate", "system_id", "stage", "data", "signal", "filters", "costs", "universe", "benchmarks", "walkforward", "seeds", "trial_budget", "b10_comparable_baselines", "b11_b_authorization_gate", "authorizations"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "schema_path": {"const": "schemas/track_b_b11_cost_aware_intraday_reversal.schema.json"},
+    "track": {"const": "B"},
+    "gate": {"const": "B11"},
+    "system_id": {"const": "B11-COST-AWARE-INTRADAY-REVERSAL-2H-8H"},
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["a_economic_viability", "b_passive_execution"],
+      "properties": {
+        "a_economic_viability": {"const": "FROZEN_NOT_EXECUTED"},
+        "b_passive_execution": {"const": "NOT_AUTHORIZED"}
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reuses_dataset", "dataset_id", "manifest_sha256", "base_interval", "base_interval_ms", "economic_split", "new_downloads_allowed", "validation_test_oos_access_allowed"],
+      "properties": {
+        "reuses_dataset": {"const": true},
+        "dataset_id": {"const": "b10_multiasset_6d0133d5494d6aa2a3a0"},
+        "manifest_sha256": {"const": "e43076bc35b9af4b540602fde0548dcd2a06b929218700e1a6efe2d352c658ca"},
+        "base_interval": {"const": "15m"},
+        "base_interval_ms": {"const": 900000},
+        "economic_split": {"const": "TRAIN"},
+        "new_downloads_allowed": {"const": false},
+        "validation_test_oos_access_allowed": {"const": false}
+      }
+    },
+    "signal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["computation_frequency", "family", "horizons", "principal_horizon", "principal_horizon_gate_privilege", "rebalance_grid", "forced_flat_daily_utc", "overnight_allowed"],
+      "properties": {
+        "computation_frequency": {"const": "1h"},
+        "family": {"const": "CROSS_SECTIONAL_REVERSAL"},
+        "horizons": {"const": ["2h", "4h", "8h"]},
+        "principal_horizon": {"const": "4h"},
+        "principal_horizon_gate_privilege": {"const": false},
+        "rebalance_grid": {"const": ["2h", "4h", "8h"]},
+        "forced_flat_daily_utc": {"const": true},
+        "overnight_allowed": {"const": false}
+      }
+    },
+    "filters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["no_trade_band_weight", "hysteresis_entry_z", "hysteresis_exit_z", "min_rel_quote_volume", "min_adv_usd_millions", "regime_skip_mkt_vol_trailing_pctile", "beta_neutral", "max_weight_per_asset", "max_long_positions", "max_short_positions", "min_long_positions", "min_short_positions", "max_gross_exposure", "max_abs_net_exposure"],
+      "properties": {
+        "no_trade_band_weight": {"const": "0.05"},
+        "hysteresis_entry_z": {"const": "1.0"},
+        "hysteresis_exit_z": {"const": "0.25"},
+        "min_rel_quote_volume": {"const": "0.5"},
+        "min_adv_usd_millions": {"const": "50"},
+        "regime_skip_mkt_vol_trailing_pctile": {"const": "0.95"},
+        "beta_neutral": {"const": true},
+        "max_weight_per_asset": {"const": "0.15"},
+        "max_long_positions": {"const": 4},
+        "max_short_positions": {"const": 4},
+        "min_long_positions": {"const": 2},
+        "min_short_positions": {"const": 2},
+        "max_gross_exposure": {"const": "1.0"},
+        "max_abs_net_exposure": {"const": "0.05"}
+      }
+    },
+    "costs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scenarios_required", "inherits_b10_cost_model", "maker_can_produce_pass", "no_cost_benchmark_can_justify_pass"],
+      "properties": {
+        "scenarios_required": {"const": ["TAKER_BASE", "TAKER_ADVERSE"]},
+        "inherits_b10_cost_model": {"const": true},
+        "maker_can_produce_pass": {"const": false},
+        "no_cost_benchmark_can_justify_pass": {"const": false}
+      }
+    },
+    "universe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reuses_b10_monthly_point_in_time", "survivorship_bias_fully_eliminated"],
+      "properties": {
+        "reuses_b10_monthly_point_in_time": {"const": true},
+        "survivorship_bias_fully_eliminated": {"const": false}
+      }
+    },
+    "benchmarks": {"const": ["FLAT", "B10_M2_COMPARABLE", "RANDOM_RANKS_SEEDED", "SIGNAL_PERMUTATION", "NO_COST_DIAGNOSTIC_ONLY"]},
+    "walkforward": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scheme", "n_folds", "embargo_bars_15m", "purge_bars_15m", "fold_local_preprocessing"],
+      "properties": {
+        "scheme": {"const": "EXPANDING_PURGED"},
+        "n_folds": {"const": 8},
+        "embargo_bars_15m": {"const": 96},
+        "purge_bars_15m": {"const": 96},
+        "fold_local_preprocessing": {"const": true}
+      }
+    },
+    "seeds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["master_seed", "random_rank_seeds"],
+      "properties": {
+        "master_seed": {"const": 20260724},
+        "random_rank_seeds": {"const": [11, 22, 33, 44, 55]}
+      }
+    },
+    "trial_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total_max", "per_horizon_max", "register_before_execution", "early_stop_rule"],
+      "properties": {
+        "total_max": {"const": 18},
+        "per_horizon_max": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["2h", "4h", "8h"],
+          "properties": {
+            "2h": {"const": 6},
+            "4h": {"const": 6},
+            "8h": {"const": 6}
+          }
+        },
+        "register_before_execution": {"const": true},
+        "early_stop_rule": {"type": "string", "minLength": 20}
+      }
+    },
+    "b10_comparable_baselines": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["note", "m2_best_turnover_total", "m2_best_net_taker_base", "m2_ic_range"],
+      "properties": {
+        "note": {"type": "string", "minLength": 10},
+        "m2_best_turnover_total": {"const": "1049.0"},
+        "m2_best_net_taker_base": {"const": "-0.4783"},
+        "m2_ic_range": {"const": "+0.0074..+0.0299"}
+      }
+    },
+    "b11_b_authorization_gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["note", "gross_return_gt", "rank_ic_mean_gt", "min_fold_fraction_ic_positive", "turnover_reduction_vs_b10_m2_min", "turnover_total_max", "net_taker_base_substantially_better_min", "substantially_smaller_definition", "cost_edge_ratio_max", "sufficiently_close_definition", "min_month_fraction_ic_positive", "max_single_asset_pnl_fraction", "min_contributing_symbols", "minimum_stability_definition", "zero_leakage_required", "zero_validation_test_oos_access_required", "closure_if_none"],
+      "properties": {
+        "note": {"type": "string", "minLength": 20},
+        "gross_return_gt": {"const": "0"},
+        "rank_ic_mean_gt": {"const": "0"},
+        "min_fold_fraction_ic_positive": {"const": "0.60"},
+        "turnover_reduction_vs_b10_m2_min": {"const": "0.60"},
+        "turnover_total_max": {"const": "420.0"},
+        "net_taker_base_substantially_better_min": {"const": "-0.10"},
+        "substantially_smaller_definition": {"type": "string", "minLength": 20},
+        "cost_edge_ratio_max": {"const": "1.25"},
+        "sufficiently_close_definition": {"type": "string", "minLength": 20},
+        "min_month_fraction_ic_positive": {"const": "0.60"},
+        "max_single_asset_pnl_fraction": {"const": "0.40"},
+        "min_contributing_symbols": {"const": 8},
+        "minimum_stability_definition": {"type": "string", "minLength": 20},
+        "zero_leakage_required": {"const": true},
+        "zero_validation_test_oos_access_required": {"const": true},
+        "closure_if_none": {"const": "B11_A_CLOSED_NO_EXECUTION_CASE"}
+      }
+    },
+    "authorizations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["b11_a_execution_authorized", "b11_b_authorized", "campaigns_allowed_this_freeze", "backtests_allowed_this_freeze", "downloads_allowed_this_freeze", "demo_signals_allowed", "mainnet_orders_allowed", "real_money_allowed", "validation_consumption_allowed", "test_consumption_allowed", "oos_consumption_allowed"],
+      "properties": {
+        "b11_a_execution_authorized": {"const": false},
+        "b11_b_authorized": {"const": false},
+        "campaigns_allowed_this_freeze": {"const": false},
+        "backtests_allowed_this_freeze": {"const": false},
+        "downloads_allowed_this_freeze": {"const": false},
+        "demo_signals_allowed": {"const": false},
+        "mainnet_orders_allowed": {"const": false},
+        "real_money_allowed": {"const": false},
+        "validation_consumption_allowed": {"const": false},
+        "test_consumption_allowed": {"const": false},
+        "oos_consumption_allowed": {"const": false}
+      }
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0",
+  "schema_path": "schemas/track_b_b11_cost_aware_intraday_reversal.schema.json",
+  "track": "B",
+  "gate": "B11",
+  "system_id": "B11-COST-AWARE-INTRADAY-REVERSAL-2H-8H",
+  "stage": {
+    "a_economic_viability": "FROZEN_NOT_EXECUTED",
+    "b_passive_execution": "NOT_AUTHORIZED"
+  },
+  "data": {
+    "reuses_dataset": true,
+    "dataset_id": "b10_multiasset_6d0133d5494d6aa2a3a0",
+    "manifest_sha256": "e43076bc35b9af4b540602fde0548dcd2a06b929218700e1a6efe2d352c658ca",
+    "base_interval": "15m",
+    "base_interval_ms": 900000,
+    "economic_split": "TRAIN",
+    "new_downloads_allowed": false,
+    "validation_test_oos_access_allowed": false
+  },
+  "signal": {
+    "computation_frequency": "1h",
+    "family": "CROSS_SECTIONAL_REVERSAL",
+    "horizons": ["2h", "4h", "8h"],
+    "principal_horizon": "4h",
+    "principal_horizon_gate_privilege": false,
+    "rebalance_grid": ["2h", "4h", "8h"],
+    "forced_flat_daily_utc": true,
+    "overnight_allowed": false
+  },
+  "filters": {
+    "no_trade_band_weight": "0.05",
+    "hysteresis_entry_z": "1.0",
+    "hysteresis_exit_z": "0.25",
+    "min_rel_quote_volume": "0.5",
+    "min_adv_usd_millions": "50",
+    "regime_skip_mkt_vol_trailing_pctile": "0.95",
+    "beta_neutral": true,
+    "max_weight_per_asset": "0.15",
+    "max_long_positions": 4,
+    "max_short_positions": 4,
+    "min_long_positions": 2,
+    "min_short_positions": 2,
+    "max_gross_exposure": "1.0",
+    "max_abs_net_exposure": "0.05"
+  },
+  "costs": {
+    "scenarios_required": ["TAKER_BASE", "TAKER_ADVERSE"],
+    "inherits_b10_cost_model": true,
+    "maker_can_produce_pass": false,
+    "no_cost_benchmark_can_justify_pass": false
+  },
+  "universe": {
+    "reuses_b10_monthly_point_in_time": true,
+    "survivorship_bias_fully_eliminated": false
+  },
+  "benchmarks": ["FLAT", "B10_M2_COMPARABLE", "RANDOM_RANKS_SEEDED", "SIGNAL_PERMUTATION", "NO_COST_DIAGNOSTIC_ONLY"],
+  "walkforward": {
+    "scheme": "EXPANDING_PURGED",
+    "n_folds": 8,
+    "embargo_bars_15m": 96,
+    "purge_bars_15m": 96,
+    "fold_local_preprocessing": true
+  },
+  "seeds": {"master_seed": 20260724, "random_rank_seeds": [11, 22, 33, 44, 55]},
+  "trial_budget": {
+    "total_max": 18,
+    "per_horizon_max": {"2h": 6, "4h": 6, "8h": 6},
+    "register_before_execution": true,
+    "early_stop_rule": "si tras 9 trials ningun candidato tiene gross>0 e IC medio>0, cerrar B11_A_CLOSED_NO_EXECUTION_CASE sin consumir el resto"
+  },
+  "b10_comparable_baselines": {
+    "note": "valores congelados desde la evidencia B10 (TRAIN 341d) para las comparaciones cuantitativas",
+    "m2_best_turnover_total": "1049.0",
+    "m2_best_net_taker_base": "-0.4783",
+    "m2_ic_range": "+0.0074..+0.0299"
+  },
+  "b11_b_authorization_gate": {
+    "note": "B11-B (ejecucion pasiva) solo puede autorizarse si >=1 candidato B11-A cumple TODO simultaneamente; criterios cuantitativos congelados aqui, sin lenguaje discrecional posterior",
+    "gross_return_gt": "0",
+    "rank_ic_mean_gt": "0",
+    "min_fold_fraction_ic_positive": "0.60",
+    "turnover_reduction_vs_b10_m2_min": "0.60",
+    "turnover_total_max": "420.0",
+    "net_taker_base_substantially_better_min": "-0.10",
+    "substantially_smaller_definition": "net TAKER_BASE > -0.10 (reduccion >=79% de la perdida frente al mejor M2 B10 comparable, -0.4783)",
+    "cost_edge_ratio_max": "1.25",
+    "sufficiently_close_definition": "costos_totales <= 1.25 x retorno bruto (con bruto>0): un ahorro pasivo plausible de 40-60% de los costos taker podria volver el neto positivo",
+    "min_month_fraction_ic_positive": "0.60",
+    "max_single_asset_pnl_fraction": "0.40",
+    "min_contributing_symbols": 8,
+    "minimum_stability_definition": ">=60% de meses TRAIN con IC positivo Y ningun activo aporta >40% del |P&L| bruto Y >=8 simbolos contribuyen",
+    "zero_leakage_required": true,
+    "zero_validation_test_oos_access_required": true,
+    "closure_if_none": "B11_A_CLOSED_NO_EXECUTION_CASE"
+  },
+  "authorizations": {
+    "b11_a_execution_authorized": false,
+    "b11_b_authorized": false,
+    "campaigns_allowed_this_freeze": false,
+    "backtests_allowed_this_freeze": false,
+    "downloads_allowed_this_freeze": false,
+    "demo_signals_allowed": false,
+    "mainnet_orders_allowed": false,
+    "real_money_allowed": false,
+    "validation_consumption_allowed": false,
+    "test_consumption_allowed": false,
+    "oos_consumption_allowed": false
+  }
+}
