@@ -1,0 +1,578 @@
+{
+ "schema": "track-b-b12-e14-validation-preopen-snapshot-v1",
+ "dataset_id": "b10_multiasset_6d0133d5494d6aa2a3a0",
+ "manifest_sha256": "e43076bc35b9af4b540602fde0548dcd2a06b929218700e1a6efe2d352c658ca",
+ "state": "COMPLETE",
+ "sealed_splits": [
+  "VALIDATION",
+  "TEST"
+ ],
+ "validation_files": 35,
+ "test_files": 35,
+ "all_sizes_match": true,
+ "artifacts": [
+  {
+   "relative_path": "dataset/sealed/TEST_1000BONKUSDT.npz",
+   "split": "test",
+   "declared_sha256": "11924e9602d8006f72c68139b241ff04e96ae48450cba5079010b72d1249ceeb",
+   "declared_bytes": 687479,
+   "physical_bytes": 687479,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_1000PEPEUSDT.npz",
+   "split": "test",
+   "declared_sha256": "1f1e2a451d1fe1ac71d4816daed45b9d20d34f45b07f48bdf914567956f0c385",
+   "declared_bytes": 819011,
+   "physical_bytes": 819011,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_AAVEUSDT.npz",
+   "split": "test",
+   "declared_sha256": "759aabf09561ce970d80649a8ce52479c25cc770f1a910c2addc62011501bca1",
+   "declared_bytes": 564825,
+   "physical_bytes": 564825,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_ADAUSDT.npz",
+   "split": "test",
+   "declared_sha256": "de9cd3b78987ce7f8514fba9a53541d6e4c2c952591eb36732ab095ac4369093",
+   "declared_bytes": 573340,
+   "physical_bytes": 573340,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_AUCTIONUSDT.npz",
+   "split": "test",
+   "declared_sha256": "981d07a6209de67af0ca3ce10ab01ce29b0c162fe34db73d2f6350b9f2be00d4",
+   "declared_bytes": 497742,
+   "physical_bytes": 497742,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_AVAXUSDT.npz",
+   "split": "test",
+   "declared_sha256": "7ccf7dcc2fd064bffcbfc958006bd86866737fbde7eac86d9f1ba634eb7ff481",
+   "declared_bytes": 556780,
+   "physical_bytes": 556780,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_BNBUSDT.npz",
+   "split": "test",
+   "declared_sha256": "0a6e0fda4e363cc8e09cb086d11485e61360e97ef416390e7a9401fb01636aec",
+   "declared_bytes": 605707,
+   "physical_bytes": 605707,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_BTCUSDT.npz",
+   "split": "test",
+   "declared_sha256": "ed8ba18993d455f9954ff7f0b174c618fb4376ac07edaadaf33e54f15adbad0b",
+   "declared_bytes": 624515,
+   "physical_bytes": 624515,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_DOGEUSDT.npz",
+   "split": "test",
+   "declared_sha256": "a0f54669e65920a1fb0437cb16e167e60ba1e80aa7867ea11c14b25892d10ce2",
+   "declared_bytes": 665450,
+   "physical_bytes": 665450,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_ENAUSDT.npz",
+   "split": "test",
+   "declared_sha256": "bc355f1c4953bb3822fec581bbf5acf0fd0b8150774c191dc4f702c18b872a5d",
+   "declared_bytes": 664619,
+   "physical_bytes": 664619,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_ETHUSDT.npz",
+   "split": "test",
+   "declared_sha256": "4866cd1dd063783eb57986c634569a8e8b4c9ca2045bc5dd8a50357080995b0b",
+   "declared_bytes": 640321,
+   "physical_bytes": 640321,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_FARTCOINUSDT.npz",
+   "split": "test",
+   "declared_sha256": "e962dc217268fdf0a2d24dda2050a17e897492fbb31005b6f722d19c631e4725",
+   "declared_bytes": 582632,
+   "physical_bytes": 582632,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_HBARUSDT.npz",
+   "split": "test",
+   "declared_sha256": "daa369cbd28f4aad97a933962f386541e130149d0bf3d212dfe43e7354d9eccd",
+   "declared_bytes": 641107,
+   "physical_bytes": 641107,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_HYPEUSDT.npz",
+   "split": "test",
+   "declared_sha256": "053a0d3622b3ac68e72f8187c795b56efb9b729986344bf3c529740a3ceb6fdf",
+   "declared_bytes": 629078,
+   "physical_bytes": 629078,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_LABUSDT.npz",
+   "split": "test",
+   "declared_sha256": "835b9b5b12254830283dd5ac52df5e0411a7f1e4e9ab07a88b4835734bbf9843",
+   "declared_bytes": 685027,
+   "physical_bytes": 685027,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_LINKUSDT.npz",
+   "split": "test",
+   "declared_sha256": "eed588310bc44d35550b8f4c8af6adce0ffcf42fed395cda9a1d266f1442fddc",
+   "declared_bytes": 617250,
+   "physical_bytes": 617250,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_LTCUSDT.npz",
+   "split": "test",
+   "declared_sha256": "7433a1c7ab7a7ca0f07dfb826dcfb0b34024324c19c38185044564ac1ebff2d6",
+   "declared_bytes": 553194,
+   "physical_bytes": 553194,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_MOODENGUSDT.npz",
+   "split": "test",
+   "declared_sha256": "7e8670af85cc9f6228a07e406520cf653cc6613faf002e1ed930bbeb1ce6dfe1",
+   "declared_bytes": 594454,
+   "physical_bytes": 594454,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_NEARUSDT.npz",
+   "split": "test",
+   "declared_sha256": "d8d1f384bcc2ac3b97b7541ee4237e3eeb458c2b988c888b41a06806afba5c36",
+   "declared_bytes": 539711,
+   "physical_bytes": 539711,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_PAXGUSDT.npz",
+   "split": "test",
+   "declared_sha256": "9c32347bf65ccbf771c4c359451fecda44740b9397114ca87fbcf39fb62d3900",
+   "declared_bytes": 631730,
+   "physical_bytes": 631730,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_PENGUUSDT.npz",
+   "split": "test",
+   "declared_sha256": "29dd5b57e0701156125db12f362ff8bb33619474c6b39c289d86306bd5df88ca",
+   "declared_bytes": 729327,
+   "physical_bytes": 729327,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_PIPPINUSDT.npz",
+   "split": "test",
+   "declared_sha256": "474568afa51cccfc43fb142922c6b59fa523009b349cc7447abcb8447c136a33",
+   "declared_bytes": 629897,
+   "physical_bytes": 629897,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_PNUTUSDT.npz",
+   "split": "test",
+   "declared_sha256": "4e542acb0038cfe20d9c1dc8e4ffe55f9bbf94444178c701f8cf87fa134cfb5c",
+   "declared_bytes": 600363,
+   "physical_bytes": 600363,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_RAVEUSDT.npz",
+   "split": "test",
+   "declared_sha256": "a9b4403e40947506cbe8b0fcb7d7ce7b11d3f4cd42d059f5a98f93feaf5f9ff2",
+   "declared_bytes": 637475,
+   "physical_bytes": 637475,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_RIVERUSDT.npz",
+   "split": "test",
+   "declared_sha256": "3c5fbf8ba972f215afe1c7735a65b06cbc47a4a246c413a802167522cb1525b0",
+   "declared_bytes": 578438,
+   "physical_bytes": 578438,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_SIRENUSDT.npz",
+   "split": "test",
+   "declared_sha256": "14cc701f6109875652d4164e94d4259871b0925b8ba27f2c0b27fe1fbaee6827",
+   "declared_bytes": 663746,
+   "physical_bytes": 663746,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_SOLUSDT.npz",
+   "split": "test",
+   "declared_sha256": "18e3eec67344c59370b070e83f4e7a11ce47ca48149e40a6c9adfdd13f3920a2",
+   "declared_bytes": 606878,
+   "physical_bytes": 606878,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_SUIUSDT.npz",
+   "split": "test",
+   "declared_sha256": "f40e4d9260edf266451252e46e6812ed8d2593cf02fffb2289e3664b3653f41a",
+   "declared_bytes": 631620,
+   "physical_bytes": 631620,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_TAOUSDT.npz",
+   "split": "test",
+   "declared_sha256": "89f0f442ae4d4e3842725360fabf2386ee0575c7bbf0f9709b03d3d6ca47d3f3",
+   "declared_bytes": 635934,
+   "physical_bytes": 635934,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_TRUMPUSDT.npz",
+   "split": "test",
+   "declared_sha256": "c1abda7bd32e568549ea1a81495086daf2d349a1ddf0afe43952303e8653b663",
+   "declared_bytes": 597186,
+   "physical_bytes": 597186,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_UNIUSDT.npz",
+   "split": "test",
+   "declared_sha256": "6bcb23d0b7b682f02fa5796425e066b7255e7a934eda523a214cb396dcf816ed",
+   "declared_bytes": 540233,
+   "physical_bytes": 540233,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_WIFUSDT.npz",
+   "split": "test",
+   "declared_sha256": "1d51420973d5fc46b710dded23d825a91da51e5a58efa302cce16cadc970aa47",
+   "declared_bytes": 559860,
+   "physical_bytes": 559860,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_WLDUSDT.npz",
+   "split": "test",
+   "declared_sha256": "0dc8d04fc13aa554137564db88242449a1860b5bb6c892d68995e51dd69a2ec0",
+   "declared_bytes": 603259,
+   "physical_bytes": 603259,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_XRPUSDT.npz",
+   "split": "test",
+   "declared_sha256": "406b0a200b8a65b43aa5f676d364c0c6390e03d24923e3a64207c46173800111",
+   "declared_bytes": 631677,
+   "physical_bytes": 631677,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/TEST_ZECUSDT.npz",
+   "split": "test",
+   "declared_sha256": "5840c510212976bafa496d8a149992a83b8cb6d3332852674f498ffcbd94b415",
+   "declared_bytes": 656121,
+   "physical_bytes": 656121,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_1000BONKUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "654a909b72f975d13554bcd0789ebc3d2cc2209deb81f5d93e00a498bec3486b",
+   "declared_bytes": 716316,
+   "physical_bytes": 716316,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_1000PEPEUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "7b418b558d1acedae55d922ec6674d494a5533a1210e2cc453245113ff5ad354",
+   "declared_bytes": 851588,
+   "physical_bytes": 851588,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_AAVEUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "f3f3692b457aedfcd77792ec428cef5b78efde4b63b9fc358d9b68a4589076f7",
+   "declared_bytes": 575523,
+   "physical_bytes": 575523,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_ADAUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "58bf41b030920f4db178ee51be317faae60b7a3cceb0b1a781f56ad47241ee6b",
+   "declared_bytes": 594258,
+   "physical_bytes": 594258,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_AUCTIONUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "32074cbdb14a022d610e054ad347189e744d394533c1c81eb9bbc384df65175c",
+   "declared_bytes": 580343,
+   "physical_bytes": 580343,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_AVAXUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "015f11dc3e320eef0160a66e3c1e1ea90080a1a318f7e21504301d1495122245",
+   "declared_bytes": 578521,
+   "physical_bytes": 578521,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_BNBUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "ba6bf4817f438e673477f5b7bb92dbd6108e31c49535251a4aeab08238702d95",
+   "declared_bytes": 617092,
+   "physical_bytes": 617092,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_BTCUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "d9493b7c55c2a3b3200b4c21fcf98bb5b1c2df436acd53835473c3c347249196",
+   "declared_bytes": 634995,
+   "physical_bytes": 634995,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_DOGEUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "1b591367aecebfd1504fbee12ead5ae00e34210bcdb3a358ceb146feb6635966",
+   "declared_bytes": 679888,
+   "physical_bytes": 679888,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_ENAUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "8bfbfd93ebcfc8723cc4d0a6743b715de4e709e4fd327f730eeff3123f005628",
+   "declared_bytes": 583344,
+   "physical_bytes": 583344,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_ETHUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "dbe229e32ef4ae50544f6b4230e1b1f21dc8b5ab59e6f9948670f511f04ace02",
+   "declared_bytes": 654665,
+   "physical_bytes": 654665,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_FARTCOINUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "8a393af7b64840f4743ccd9a835c9a626474ca7b8d05e979f0fd5058ceac51fb",
+   "declared_bytes": 617341,
+   "physical_bytes": 617341,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_HBARUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "3593afae4fa1b41c5aaf84be232e03cdf5b2d42c34488f85c960cb2767a9e6e4",
+   "declared_bytes": 670074,
+   "physical_bytes": 670074,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_HYPEUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "d001e9f10e0356b68edea19d500f48c6354c30c4ea009771013f315552fd34e9",
+   "declared_bytes": 621054,
+   "physical_bytes": 621054,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_LABUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "41809743c13f6a8295696f479d994c88879fa78e7894e0d49b688956dcb8d47c",
+   "declared_bytes": 621750,
+   "physical_bytes": 621750,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_LINKUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "d4907646b1e45be1f6a8bc414d573cab8aad06f6e0d0be179140f0aab820354a",
+   "declared_bytes": 629962,
+   "physical_bytes": 629962,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_LTCUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "2711f2b422c0d18bc4d8011ff3ea6ef82e4fed1d8f9722cae2bf97d31765f08b",
+   "declared_bytes": 574249,
+   "physical_bytes": 574249,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_MOODENGUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "4de917f9c58c2d89c0ec3ef9574f2e5ff5cebf091495427a5e98f45336d84d18",
+   "declared_bytes": 652527,
+   "physical_bytes": 652527,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_NEARUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "ba57283af106d688cad283336a46f0282b809f63f54b4249dbcc81da81f71f65",
+   "declared_bytes": 533376,
+   "physical_bytes": 533376,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_PAXGUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "004f2ffc1af5627a9e278a8bed2d7f2cf787dfcc994ef9707004db3744bdacf3",
+   "declared_bytes": 647674,
+   "physical_bytes": 647674,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_PENGUUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "21d3076803e5f00a03a3a7db65c95c4b967554d1fb08d39a8d89a898666e383e",
+   "declared_bytes": 737656,
+   "physical_bytes": 737656,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_PIPPINUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "2676510e5808ad2ab2f2fb0dad8a128e0f36ce1b4f44df4b961994f51f72d15b",
+   "declared_bytes": 736741,
+   "physical_bytes": 736741,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_PNUTUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "e1176e988d055b0c0ad40a3c7f8269b3f45e3ea260d47b2425f312f76ca75df7",
+   "declared_bytes": 633144,
+   "physical_bytes": 633144,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_RAVEUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "ce877a098a4b1fe67e6642d237fd9d27c9ad16acd11c95a2dc27fe63fd265e21",
+   "declared_bytes": 644130,
+   "physical_bytes": 644130,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_RIVERUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "a150f31e5a0a8e57fd177cc65c9d42b31c029dd9c64526587617a5904dbc8ce0",
+   "declared_bytes": 655838,
+   "physical_bytes": 655838,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_SIRENUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "6e3bf510c311da4b7601cc5a6dc3b99033bf82d95b325fbb57d88719eba60229",
+   "declared_bytes": 666519,
+   "physical_bytes": 666519,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_SOLUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "632e7e887d9b0e50996be376f15bbedd660961e2cc626af83c81171ce2c1f0c1",
+   "declared_bytes": 625766,
+   "physical_bytes": 625766,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_SUIUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "7802e0d6af59f7d450ab1ba1cbcde9f512bc4b36320e8f43360e06a04a6f03bf",
+   "declared_bytes": 645713,
+   "physical_bytes": 645713,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_TAOUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "dd587620f34eeaf0340834124b89cf2208aa2669a079539958bb30be8bd25c60",
+   "declared_bytes": 650034,
+   "physical_bytes": 650034,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_TRUMPUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "c7e80f7dd88e6558791fa738699b5e7784c7e4bd94b59e2ebaf8da56c31e105d",
+   "declared_bytes": 619094,
+   "physical_bytes": 619094,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_UNIUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "5739b1a2b3ddee3632a2dc9cc498a11ab7fa246d5917637558e9b7e37ac286ed",
+   "declared_bytes": 557547,
+   "physical_bytes": 557547,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_WIFUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "1de1176f559f38428745ac6b6faf7715f41901d6a0ee011efd5fd951e16a287a",
+   "declared_bytes": 617983,
+   "physical_bytes": 617983,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_WLDUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "98b162c85acee8ddc52d849f8726a62de74a7c043fd529a8f85778ec497401f3",
+   "declared_bytes": 596048,
+   "physical_bytes": 596048,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_XRPUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "eb0468d3e86a54a1edd6b91b6a0ddec211e6fb2c56477dc300912fcee9ab9bbd",
+   "declared_bytes": 659887,
+   "physical_bytes": 659887,
+   "size_matches": true
+  },
+  {
+   "relative_path": "dataset/sealed/VALIDATION_ZECUSDT.npz",
+   "split": "validation",
+   "declared_sha256": "72701fa59b2210df6d69fe14c29a31ddfd98fe4ffb682b636029d170050add56",
+   "declared_bytes": 658026,
+   "physical_bytes": 658026,
+   "size_matches": true
+  }
+ ],
+ "git_commit": "cf5081a9ef5f6302e845dafcdbc77c7b0de2a8c4",
+ "snapshot_utc": "2026-07-23T20:24:25+00:00",
+ "validation_bars_read_during_snapshot": false
+}

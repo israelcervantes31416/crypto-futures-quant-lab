@@ -424,6 +424,25 @@
   [`../specs/INTRADAY_B12_AUTONOMOUS_ALPHA_CONTRACT.md`](../specs/INTRADAY_B12_AUTONOMOUS_ALPHA_CONTRACT.md);
   evidencia [`../gates/b12/evidence/B12_DISCOVERY_RESULT_2026-07-23.json`](../gates/b12/evidence/B12_DISCOVERY_RESULT_2026-07-23.json);
   dictamen [`../gates/b12/decisions/B12_DISCOVERY_CLOSEOUT_2026-07-23.md`](../gates/b12/decisions/B12_DISCOVERY_CLOSEOUT_2026-07-23.md).
+- **B12-E14 VALIDATION `B12_E14_VALIDATION_PASS` (2026-07-23) — VALIDATION
+  consumida exact-once; TEST/OOS siguen sellados.** Mandato USER autorizó
+  abrir VALIDATION exclusivamente para el near-miss E14 con protocolo y gate
+  de 16 criterios congelados antes de la apertura (marker append-only con
+  OPENED previo al primer byte sellado, `attempts_started=1`,
+  `rerun_allowed=false`). La corrida única sobre [2025-12-08, 2026-03-28)
+  (114 d, warmup TRAIN causal, cero tuning, cero variantes, 1×, TAKER only)
+  **pasó 16/16**: bruto +0.3952, neto BASE +0.4022, ADVERSE +0.3851, Sharpe
+  4.15, MaxDD 0.059, turnover 58, 68 bps/u, 116 trades (hit 0.560), L +0.257 /
+  S +0.138, 7/8 bloques y 3/4 meses positivos, 13 símbolos positivos,
+  concentración 0.231, conciliación exacta, cero overnight. **Limitaciones:**
+  un solo régimen de 114 d (enero concentra 57 % del |P&L| mensual), costos
+  modelados, PBO 0.429 de la búsqueda origen solo mitigado.
+  **`profitable_strategy_demonstrated=false` se mantiene; el PASS no autoriza
+  TEST/OOS/shadow/Demo/mainnet/dinero real** — cualquier paso posterior exige
+  acto USER nuevo. Contrato
+  [`../specs/INTRADAY_B12_E14_VALIDATION_CONTRACT.md`](../specs/INTRADAY_B12_E14_VALIDATION_CONTRACT.md);
+  evidencia [`../gates/b12/evidence/B12_E14_VALIDATION_RESULT_2026-07-23.json`](../gates/b12/evidence/B12_E14_VALIDATION_RESULT_2026-07-23.json);
+  dictamen [`../gates/b12/decisions/B12_E14_VALIDATION_CLOSEOUT_2026-07-23.md`](../gates/b12/decisions/B12_E14_VALIDATION_CLOSEOUT_2026-07-23.md).
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 
