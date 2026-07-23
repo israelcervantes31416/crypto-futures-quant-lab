@@ -3,6 +3,8 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** contrato técnico y científico del motor predictivo B9 (Track B).
 **Autoridad:** mandato USER B9 2026-07-22.
+**Última revisión:** 2026-07-22
+**Sustituye:** ninguno (nuevo incremento B9).
 **Identidad:** `B9-SYSTEMATIC-PREDICTIVE-SHADOW-V1`.
 **No contiene:** resultados numéricos (ver evidencia), VALIDATION/TEST/OOS ni
 autorización de ejecución con dinero real.

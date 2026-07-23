@@ -7,7 +7,7 @@
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, artefactos íntegros de resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B5/B5.1/B7 `CLOSED_NO_PASS`; B6 paper local `FINAL_AUDIT_PASS`; B8 `SHADOW_COMPLETE_DEMO_READY`; Demo autenticado no ejecutado; live/dinero real bloqueados, 2026-07-22)
+## Estado actual y siguiente frontera (B5/B5.1/B7/B9 `CLOSED_NO_PASS`; B6 paper local `FINAL_AUDIT_PASS`; B8 `SHADOW_COMPLETE_DEMO_READY` + Demo readonly PASS; Demo canary deferido a USER; live/dinero real bloqueados, 2026-07-22)
 
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
 - **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
@@ -311,6 +311,33 @@
   mainnet autenticado, dinero real, estrategia económica ni consumo
   VALIDATION/TEST/OOS. Evidencia:
   [`../gates/b8/evidence/B8_REALTIME_SHADOW_DEMO_RESULT_2026-07-22.json`](../gates/b8/evidence/B8_REALTIME_SHADOW_DEMO_RESULT_2026-07-22.json).
+- **B8.4 DEMO READONLY PASS; canary deferido a USER.** El chequeo readonly
+  autenticado se ejecutó contra el host Demo oficial `demo-fapi.binance.com`
+  (one-way mode, BTC/ETH flat, 0 open orders, stream healthy, listenKey cerrado,
+  0 órdenes, `real_money=false`). El canary (compra/venta autenticada real en
+  Demo) **no lo ejecuta el asistente**; queda listo exact-once (attempts_started=0)
+  para que lo corra el USER con `python -m b8realtime.cli --mode demo-canary
+  --arm-demo-canary`. Corrección mínima del parser de credenciales para aceptar el
+  archivo dedicado documentado (token de confirmación), sin tocar host-pinning,
+  allowlist ni bloqueo de redirects. Evidencia:
+  [`../gates/b8/evidence/B8_DEMO_CANARY_RESULT_2026-07-22.json`](../gates/b8/evidence/B8_DEMO_CANARY_RESULT_2026-07-22.json).
+- **B9 SYSTEMATIC PREDICTIVE `CLOSED_NO_PASS` (shadow-only).** Motor predictivo
+  causal, cost-aware y ajustado por riesgo (LONG/SHORT/FLAT con abstención) sobre
+  fuentes verificadas B34 analytic `b34_analytic_d2c50179e5ff5fcf61fa` + aggTrades
+  `b2_aggtrades_180d_edc849c445b1de26`, **solo TRAIN** (16 128 barras/símbolo). 65
+  features causales en 6 grupos; target cost-aware a 15/30/60 min con entrada
+  t+1; tres familias (M1 logístico, M2 gradient-boosted trees numpy, M3 CRG-CAE);
+  walk-forward purgado, PBO y Deflated Sharpe. Campaña TRAIN de **17/48 trials
+  (M1 4, M2 8, CRG-CAE 5), 0 passers**: todos neto negativo tras barrera de costos
+  (~15/17 bps), mejor neto BASE `-0.0416`, ADVERSE `-0.0817`, PBO 0.25. No se
+  forzó PASS, no se abrió VALIDATION, `profitable_strategy_demonstrated=false`.
+  Sólo forecasts diagnósticos conectados al shadow realtime (paper orders del
+  modelo bloqueadas; cero órdenes de exchange/mainnet/dinero real). El smoke
+  realtime diagnóstico corrió 3 600.4 s (10 barras 15m, 10 forecasts, 10
+  abstenciones, 0 paper orders del modelo, reconciliación final PASS). Contrato
+  [`../specs/INTRADAY_B9_PREDICTIVE_CONTRACT.md`](../specs/INTRADAY_B9_PREDICTIVE_CONTRACT.md);
+  evidencia [`../gates/b9/evidence/B9_PREDICTIVE_TRAIN_RESULT_2026-07-22.json`](../gates/b9/evidence/B9_PREDICTIVE_TRAIN_RESULT_2026-07-22.json);
+  dictamen [`../gates/b9/decisions/B9_PREDICTIVE_CLOSEOUT_2026-07-22.md`](../gates/b9/decisions/B9_PREDICTIVE_CLOSEOUT_2026-07-22.md).
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 

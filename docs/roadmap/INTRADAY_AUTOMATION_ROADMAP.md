@@ -2,7 +2,7 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** único roadmap operativo principal (Track B): secuencia de gates B0–B10 del track intradía
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, campañas B5/B5.1, auditoría/release B6, cierre B7 `CLOSED_NO_PASS` y mandato/cierre B8 realtime shadow + Demo ready 2026-07-22 (USER)
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, campañas B5/B5.1, auditoría/release B6, cierre B7 `CLOSED_NO_PASS`, mandato/cierre B8 realtime shadow + Demo ready, B8.4 Demo readonly PASS y cierre B9 systematic predictive shadow `CLOSED_NO_PASS` 2026-07-22 (USER)
 **Última revisión:** 2026-07-22
 **Sustituye:** ninguno
 **No contiene:** implementación, parámetros congelados ni autorización de gates posteriores
@@ -293,20 +293,38 @@ no operativo.
   reconnect/resubscribe, dedup y checkpoint recovery; 62 barras 1m, 2 barras
   15m, cero gaps finales, órdenes/fills/open orders, posiciones flat y
   reconciliación final PASS.
-- **Demo:** adaptador y mocks PASS; credenciales locales ausentes, por lo que
-  readonly/canary quedan `NOT_EXECUTED` y el estado máximo es
-  `SHADOW_COMPLETE_DEMO_READY`.
-- **Evidencia:** `../gates/b8/evidence/B8_REALTIME_SHADOW_DEMO_RESULT_2026-07-22.json`.
+- **Demo:** adaptador y mocks PASS.
+- **B8.4 (2026-07-22):** con credenciales Demo presentes, **DEMO_READONLY PASS**
+  contra `demo-fapi.binance.com` (one-way, BTC/ETH flat, 0 open orders, stream
+  healthy, 0 órdenes, `real_money=false`). El **canary** (orden autenticada real
+  en Demo) **lo ejecuta el USER**, no el asistente; queda listo exact-once
+  (`attempts_started=0`): `python -m b8realtime.cli --mode demo-canary
+  --arm-demo-canary`.
+- **Evidencia:** `../gates/b8/evidence/B8_REALTIME_SHADOW_DEMO_RESULT_2026-07-22.json`,
+  `../gates/b8/evidence/B8_DEMO_CANARY_RESULT_2026-07-22.json`.
 - **Prohibido:** mainnet autenticado, modo live, dinero real, estrategia
   económica, VALIDATION/TEST/OOS o interpretar B8 como rentabilidad.
 
-## B9 — Producción autónoma limitada — **BLOQUEADO**
-- **Objetivo:** operación autónoma con límites y supervisión de riesgo.
-- **Entregables:** despliegue con monitoreo, alertas y kill switch.
-- **Entrada:** B8 operativo no basta; requiere evidencia económica/OOS y acto
-  USER nuevo hoy inexistentes. **Salida:** operación limitada estable. **Riesgo:**
-  fallo operativo. **Evidencia:** uptime/PnL/drawdown. **Decisión humana:**
-  autorizar producción limitada. **Prohibido:** sobreapalancar.
+## B9 — Systematic predictive alpha engine (shadow-only) — **`CLOSED_NO_PASS`**
+- **Objetivo:** motor causal probabilístico cost-aware (LONG/SHORT/FLAT con
+  abstención) que busque ventaja neta de costos; shadow-only, sin dinero real.
+- **Entregables:** `b9alpha/` (dataset, features, target, models, validation,
+  campaign, shadow), contrato/schemas/evidencia, runbook y tests focales.
+- **Resultado (2026-07-22):** campaña TRAIN **17/48 trials** (M1 4, M2 8,
+  CRG-CAE 5), **0 passers**; todos neto negativo tras barrera de costos
+  (~15/17 bps), mejor neto BASE `-0.0416`/ADVERSE `-0.0817`, PBO 0.25 →
+  `B9_CLOSED_NO_PASS`. Sólo forecasts diagnósticos al shadow; cero paper orders
+  del modelo, cero exchange/mainnet/dinero real. No se abrió VALIDATION;
+  `profitable_strategy_demonstrated=false`.
+- **Evidencia:** `../gates/b9/evidence/B9_PREDICTIVE_TRAIN_RESULT_2026-07-22.json`;
+  dictamen `../gates/b9/decisions/B9_PREDICTIVE_CLOSEOUT_2026-07-22.md`.
+- **Prohibido:** forzar PASS, sobreajuste, abrir VALIDATION/TEST/OOS, paper
+  orders del modelo sin TRAIN_PASS, mainnet/live/dinero real.
+
+## Producción autónoma limitada (futuro) — **BLOQUEADO**
+- **Objetivo:** operación autónoma con límites, monitoreo, alertas y kill switch.
+- **Entrada:** requiere evidencia económica/OOS válida (hoy inexistente) y acto
+  USER nuevo. **Prohibido:** sobreapalancar.
 
 ## B10 — Escalamiento y retiros controlados — **PENDIENTE**
 - **Objetivo:** escalar capital de forma reversible y retirar ganancias.
