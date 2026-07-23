@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "track_b_b12_e14_validation.schema.json",
+  "title": "Track B B12 E14 single-validation frozen config",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "schema_path", "track", "gate", "system_id", "stage", "authority", "candidate", "data", "execution", "validation_gate", "closure_states", "authorizations"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "schema_path": {"const": "schemas/track_b_b12_e14_validation.schema.json"},
+    "track": {"const": "B"},
+    "gate": {"const": "B12"},
+    "system_id": {"const": "B12-E14-VALIDATION-V1"},
+    "stage": {"const": "FROZEN_SINGLE_VALIDATION_AUTHORIZED"},
+    "authority": {"type": "string", "minLength": 20},
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["experiment_id", "spec_sha256", "family", "params", "weight_per_position", "max_positions_per_side", "max_gross_exposure", "exposure", "immutable_after_freeze", "variants_prohibited", "train_reference"],
+      "properties": {
+        "experiment_id": {"const": "B12-E14-DAY_TSMOM-SYM-H16-Z125"},
+        "spec_sha256": {"const": "adfc4d9e1d1ac5cfae98f6bd685230c479caefbf1ea1fab19f343daf6fd9585c"},
+        "family": {"const": "DAY_TSMOM"},
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["hour", "side_mode", "z_entry"],
+          "properties": {
+            "hour": {"const": 16},
+            "side_mode": {"const": "sym"},
+            "z_entry": {"const": 1.25}
+          }
+        },
+        "weight_per_position": {"const": "0.25"},
+        "max_positions_per_side": {"const": 4},
+        "max_gross_exposure": {"const": "1.0"},
+        "exposure": {"const": "BASE_1X_ONLY"},
+        "immutable_after_freeze": {"const": true},
+        "variants_prohibited": {"const": true},
+        "train_reference": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["gross_return", "net_taker_base", "net_taker_adverse", "sharpe_net_base", "maxdd_taker_base", "turnover_total", "n_trades", "pnl_series_sha256"],
+          "properties": {
+            "gross_return": {"const": "0.5562759290201061"},
+            "net_taker_base": {"const": "0.5258070965144839"},
+            "net_taker_adverse": {"const": "0.48116206042141996"},
+            "sharpe_net_base": {"const": "2.003298275016623"},
+            "maxdd_taker_base": {"const": "0.11858649706295343"},
+            "turnover_total": {"const": "163.0"},
+            "n_trades": {"const": 326},
+            "pnl_series_sha256": {"const": "5c126b5d06e4382a486e8f8a9866bec418568775e2c1add9a3ad15c55ed3729b"}
+          }
+        }
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dataset_id", "manifest_sha256", "economic_split", "validation_start_ms", "validation_end_ms_exclusive", "validation_days", "train_bars_used_as_causal_warmup_only", "test_access_allowed", "oos_access_allowed", "new_downloads_allowed"],
+      "properties": {
+        "dataset_id": {"const": "b10_multiasset_6d0133d5494d6aa2a3a0"},
+        "manifest_sha256": {"const": "e43076bc35b9af4b540602fde0548dcd2a06b929218700e1a6efe2d352c658ca"},
+        "economic_split": {"const": "VALIDATION"},
+        "validation_start_ms": {"const": 1765152000000},
+        "validation_end_ms_exclusive": {"const": 1775001600000},
+        "validation_days": {"const": 114},
+        "train_bars_used_as_causal_warmup_only": {"const": true},
+        "test_access_allowed": {"const": false},
+        "oos_access_allowed": {"const": false},
+        "new_downloads_allowed": {"const": false}
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["single_economic_run", "attempts_max", "rerun_allowed", "resume_from_journal_allowed_same_config_only", "costs_scenarios", "maker_prohibited", "leverage_prohibited_in_gate", "forced_flat_daily_utc", "overnight_allowed", "temporal_blocks", "tuning_prohibited", "adaptive_benchmarks_prohibited"],
+      "properties": {
+        "single_economic_run": {"const": true},
+        "attempts_max": {"const": 1},
+        "rerun_allowed": {"const": false},
+        "resume_from_journal_allowed_same_config_only": {"const": true},
+        "costs_scenarios": {"const": ["TAKER_BASE", "TAKER_ADVERSE"]},
+        "maker_prohibited": {"const": true},
+        "leverage_prohibited_in_gate": {"const": true},
+        "forced_flat_daily_utc": {"const": true},
+        "overnight_allowed": {"const": false},
+        "temporal_blocks": {"const": 8},
+        "tuning_prohibited": {"const": true},
+        "adaptive_benchmarks_prohibited": {"const": true}
+      }
+    },
+    "validation_gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["note", "gross_return_gt", "net_taker_base_gt", "net_taker_adverse_gt", "sharpe_net_base_min", "maxdd_taker_base_max", "min_month_fraction_net_positive", "min_block_fraction_net_positive", "min_symbols_positive_contribution", "max_single_asset_pnl_fraction", "gross_per_unit_turnover_gt", "min_trades", "zero_leakage_required", "zero_overnight_required", "reconciliation_exact_required", "config_identity_required", "zero_test_oos_access_required", "not_required", "mandatory_records"],
+      "properties": {
+        "note": {"type": "string", "minLength": 20},
+        "gross_return_gt": {"const": "0"},
+        "net_taker_base_gt": {"const": "0"},
+        "net_taker_adverse_gt": {"const": "0"},
+        "sharpe_net_base_min": {"const": "0.75"},
+        "maxdd_taker_base_max": {"const": "0.25"},
+        "min_month_fraction_net_positive": {"const": "0.55"},
+        "min_block_fraction_net_positive": {"const": "0.55"},
+        "min_symbols_positive_contribution": {"const": 12},
+        "max_single_asset_pnl_fraction": {"const": "0.35"},
+        "gross_per_unit_turnover_gt": {"const": "0.00055"},
+        "min_trades": {"const": 60},
+        "zero_leakage_required": {"const": true},
+        "zero_overnight_required": {"const": true},
+        "reconciliation_exact_required": {"const": true},
+        "config_identity_required": {"const": true},
+        "zero_test_oos_access_required": {"const": true},
+        "not_required": {"type": "array", "minItems": 3},
+        "mandatory_records": {"type": "array", "minItems": 6}
+      }
+    },
+    "closure_states": {"const": ["B12_E14_VALIDATION_PASS", "B12_E14_VALIDATION_FAIL", "B12_E14_VALIDATION_INVALID_TECHNICAL"]},
+    "authorizations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["validation_consumption_authorized", "single_candidate_only", "test_consumption_allowed", "oos_consumption_allowed", "shadow_allowed", "demo_allowed", "mainnet_orders_allowed", "real_money_allowed", "pass_does_not_authorize_test", "pass_does_not_demonstrate_profitability"],
+      "properties": {
+        "validation_consumption_authorized": {"const": true},
+        "single_candidate_only": {"const": true},
+        "test_consumption_allowed": {"const": false},
+        "oos_consumption_allowed": {"const": false},
+        "shadow_allowed": {"const": false},
+        "demo_allowed": {"const": false},
+        "mainnet_orders_allowed": {"const": false},
+        "real_money_allowed": {"const": false},
+        "pass_does_not_authorize_test": {"const": true},
+        "pass_does_not_demonstrate_profitability": {"const": true}
+      }
+    }
+  }
+}

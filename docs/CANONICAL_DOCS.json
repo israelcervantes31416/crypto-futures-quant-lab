@@ -4814,6 +4814,84 @@
       "last_reviewed": "2026-07-23",
       "gate": "B12",
       "validation_ids": []
+    },
+    {
+      "path": "docs/specs/INTRADAY_B12_E14_VALIDATION_CONTRACT.md",
+      "title": "B12 E14 validation contract",
+      "canonical_for": "b12 e14 exact-once validation protocol and frozen gate",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "USER validation mandate 2026-07-23",
+      "required_for_tasks": [
+        "b12",
+        "validation"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B12",
+      "validation_ids": []
+    },
+    {
+      "path": "docs/gates/b12/decisions/B12_E14_VALIDATION_FREEZE.md",
+      "title": "B12 E14 validation freeze act",
+      "canonical_for": "b12 e14 pre-open validation freeze act",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "USER validation mandate 2026-07-23",
+      "required_for_tasks": [
+        "b12",
+        "validation"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B12",
+      "validation_ids": []
+    },
+    {
+      "path": "docs/gates/b12/evidence/B12_E14_VALIDATION_CONSUMPTION.jsonl",
+      "title": "B12 E14 validation exact-once marker",
+      "canonical_for": "b12 e14 validation consumption state (opened/completed, append-only)",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "USER validation mandate 2026-07-23 + frozen protocol",
+      "required_for_tasks": [
+        "b12",
+        "validation",
+        "evidence"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B12",
+      "validation_ids": []
+    },
+    {
+      "path": "docs/gates/b12/evidence/B12_E14_VALIDATION_RESULT_2026-07-23.json",
+      "title": "B12 E14 validation result",
+      "canonical_for": "b12 e14 single-validation machine-readable result (pass)",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "single VALIDATION run + USER validation mandate 2026-07-23",
+      "required_for_tasks": [
+        "b12",
+        "validation",
+        "evidence"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B12",
+      "validation_ids": []
+    },
+    {
+      "path": "docs/gates/b12/decisions/B12_E14_VALIDATION_CLOSEOUT_2026-07-23.md",
+      "title": "B12 E14 validation closeout",
+      "canonical_for": "b12 e14 validation verdict (pass; test/oos sealed; no profitability claim)",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "B12 E14 validation evidence + frozen gate",
+      "required_for_tasks": [
+        "b12",
+        "validation",
+        "closeout"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B12",
+      "validation_ids": []
     }
   ]
 }
