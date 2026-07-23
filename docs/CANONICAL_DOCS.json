@@ -4814,6 +4814,36 @@
       "last_reviewed": "2026-07-23",
       "gate": "B12",
       "validation_ids": []
+    },
+    {
+      "path": "docs/specs/INTRADAY_B12_E14_VALIDATION_CONTRACT.md",
+      "title": "B12 E14 validation contract",
+      "canonical_for": "b12 e14 exact-once validation protocol and frozen gate",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "USER validation mandate 2026-07-23",
+      "required_for_tasks": [
+        "b12",
+        "validation"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B12",
+      "validation_ids": []
+    },
+    {
+      "path": "docs/gates/b12/decisions/B12_E14_VALIDATION_FREEZE.md",
+      "title": "B12 E14 validation freeze act",
+      "canonical_for": "b12 e14 pre-open validation freeze act",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "USER validation mandate 2026-07-23",
+      "required_for_tasks": [
+        "b12",
+        "validation"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B12",
+      "validation_ids": []
     }
   ]
 }

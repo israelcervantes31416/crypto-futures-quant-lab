@@ -211,6 +211,10 @@ EXPECTED_PYTHON_FILES = {
     "b12alpha/signals.py",
     "b12alpha/strategies.py",
     "tests/test_b12_autonomous_alpha.py",
+    # Validación única E14 (mandato USER 2026-07-23): apertura exact-once de
+    # VALIDATION solo para E14; TEST/OOS sellados; sin red ni órdenes.
+    "b12alpha/validation.py",
+    "tests/test_b12_e14_validation_freeze.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
