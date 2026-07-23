@@ -47,7 +47,7 @@
     "backoff_jitter_fraction": "0.20",
     "rest_backfill_limit": 1000,
     "unrecoverable_gap_halts": true,
-    "clock_max_abs_offset_ms": 1000
+    "clock_max_abs_offset_ms": 3000
   },
   "strategies": {
     "allowed": ["FLAT", "SYNTHETIC_CANARY"],

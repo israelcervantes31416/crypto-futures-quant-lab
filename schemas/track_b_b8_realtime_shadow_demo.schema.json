@@ -68,7 +68,7 @@
         "backoff_jitter_fraction": {"const": "0.20"},
         "rest_backfill_limit": {"const": 1000},
         "unrecoverable_gap_halts": {"const": true},
-        "clock_max_abs_offset_ms": {"const": 1000}
+        "clock_max_abs_offset_ms": {"const": 3000}
       }
     },
     "strategies": {

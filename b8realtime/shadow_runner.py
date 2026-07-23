@@ -116,6 +116,7 @@ class ShadowRunner:
         self._duplicate_injected = False
         self._reconnect_injected = False
         self._recovery_injected = False
+        self.final_reconciliation = None
 
     def _record_health(self, reason: str) -> None:
         self.health.reason = reason
@@ -222,6 +223,24 @@ class ShadowRunner:
             self.recover_checkpoint()
             self._recovery_injected = True
 
+    def _reconcile_final(self) -> dict:
+        flat = all(value == 0 for value in self.paper.exposure.values())
+        no_pending = not self.paper.pending and not self.paper.broker.open_orders
+        passed = flat and no_pending and self.health.gaps_open == 0
+        record = {
+            "phase": "FINAL", "status": "PASS" if passed else "FAIL",
+            "positions": dict(self.paper.exposure),
+            "open_orders": len(self.paper.broker.open_orders),
+            "gaps_open": self.health.gaps_open,
+            "reason": "SHADOW_FLAT_RECONCILED" if passed else "SHADOW_STATE_MISMATCH",
+        }
+        self.writer.append_jsonl("reconciliation.jsonl", record)
+        self.final_reconciliation = record
+        if not passed:
+            self.kill_switch.activate("FINAL_RECONCILIATION_FAIL")
+            raise RuntimeError("final shadow reconciliation failed")
+        return record
+
     def run(self) -> dict:
         started = self.monotonic()
         state = "HALTED"
@@ -268,6 +287,7 @@ class ShadowRunner:
                         self._record_health("RESUBSCRIBED")
                         continue
                     raise
+            self._reconcile_final()
             state = "COMPLETE" if not self.supervisor.stop_requested else "STOPPED"
             self.health.state = RuntimeState.STOPPED
             self.supervisor.transition(RuntimeState.STOPPED, "DURATION_COMPLETE")
@@ -293,6 +313,11 @@ class ShadowRunner:
                 "checkpoint_recovery": self._recovery_injected,
             },
             "final_health": self.health.to_record(), "error": error,
+            "final_reconciliation": self.final_reconciliation,
+            "order_count": len(self.paper.broker.known_order_ids),
+            "fill_count": len(self.paper.broker.known_fill_ids),
+            "final_positions": dict(self.paper.exposure),
+            "kill_switch_active": self.kill_switch.active,
         }
         self.writer.publish(summary)
         if state == "HALTED":

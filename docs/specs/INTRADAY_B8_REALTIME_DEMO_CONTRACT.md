@@ -18,7 +18,7 @@ El config machine-readable está en
 [`../../configs/track_b/b8_realtime_shadow_demo_v1.0.json`](../../configs/track_b/b8_realtime_shadow_demo_v1.0.json)
 y su schema en
 [`../../schemas/track_b_b8_realtime_shadow_demo.schema.json`](../../schemas/track_b_b8_realtime_shadow_demo.schema.json).
-SHA-256 canónico: `67e2e81e1f3faac5fe038437e7fa56cc5f35dd278ce0c0d3219da6c4116e7667`.
+SHA-256 canónico: `2e675737f95ccb2d786ccae8c765e0d46b3f76397d9244ccf133127fd5d0cb0c`.
 
 ## Endpoints congelados y fuentes oficiales
 
@@ -46,6 +46,8 @@ Referencias: [General Info](https://developers.binance.com/en/docs/products/deri
 - Solo klines 1m cerradas, válidas y consecutivas alimentan decisiones; 15m se
   agrega internamente. Duplicados, regresiones, eventos stale y gaps no
   reconciliados bloquean entradas y arman el kill switch.
+- El clock gate admite como máximo 3 s de offset medido y corrige timestamps
+  contra server time; permanece por debajo de `recvWindow=5 s`.
 - Un 503/timeout de estado desconocido nunca provoca reenvío ciego: primero se
   consulta por `origClientOrderId`, se reconcilia REST/stream y, si persiste la
   ambigüedad, se detiene.

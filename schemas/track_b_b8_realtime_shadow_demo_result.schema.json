@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "track_b_b8_realtime_shadow_demo_result.schema.json",
+  "title": "Track B B8 realtime shadow and Demo v1 result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "result_id", "state", "system_id", "config_sha256",
+               "execution_base_commit", "execution_worktree_pinned", "endpoints",
+               "modes_implemented", "public_shadow", "demo", "security"],
+  "properties": {
+    "schema": {"const": "track-b-b8-realtime-shadow-demo-result-v1"},
+    "result_id": {"const": "B8-REALTIME-SHADOW-DEMO-RESULT-2026-07-22"},
+    "state": {"const": "SHADOW_COMPLETE_DEMO_READY"},
+    "system_id": {"const": "B8-REALTIME-SHADOW-DEMO-V1"},
+    "config_sha256": {"const": "2e675737f95ccb2d786ccae8c765e0d46b3f76397d9244ccf133127fd5d0cb0c"},
+    "execution_base_commit": {"type": "string", "minLength": 40, "maxLength": 40},
+    "execution_worktree_pinned": {"const": true},
+    "endpoints": {
+      "type": "object", "additionalProperties": false,
+      "required": ["mainnet_public_rest", "mainnet_market_websocket", "demo_rest", "demo_websocket_base"],
+      "properties": {
+        "mainnet_public_rest": {"const": "https://fapi.binance.com"},
+        "mainnet_market_websocket": {"const": "wss://fstream.binance.com/market/stream"},
+        "demo_rest": {"const": "https://demo-fapi.binance.com"},
+        "demo_websocket_base": {"const": "wss://demo-fstream.binance.com"}
+      }
+    },
+    "modes_implemented": {
+      "const": ["REPLAY", "SHADOW_PUBLIC_REALTIME", "DEMO_READONLY", "DEMO_CANARY"]
+    },
+    "public_shadow": {
+      "type": "object", "additionalProperties": false,
+      "required": ["state", "run_id", "duration_seconds", "symbols", "strategy",
+                   "healthy_observed", "clock_synchronized", "connection_generations",
+                   "reconnects", "resubscriptions", "bars_1m", "bars_15m",
+                   "duplicates_rejected", "checkpoint_recoveries", "gaps_detected",
+                   "gaps_recovered", "final_gaps", "orders", "fills", "open_orders",
+                   "final_positions", "reconciliation",
+                   "kill_switch_activated", "required_artifact_count", "manifest_hash_failures",
+                   "manifest_content_sha256", "credentials_used", "signed_requests"],
+      "properties": {
+        "state": {"const": "PASS"},
+        "run_id": {"const": "b8-shadow-public-proof2-20260722"},
+        "duration_seconds": {"type": "number", "minimum": 900},
+        "symbols": {"const": ["BTCUSDT", "ETHUSDT"]},
+        "strategy": {"const": "FLAT"},
+        "healthy_observed": {"const": true},
+        "clock_synchronized": {"const": true},
+        "connection_generations": {"type": "integer", "minimum": 2},
+        "reconnects": {"type": "integer", "minimum": 1},
+        "resubscriptions": {"type": "integer", "minimum": 1},
+        "bars_1m": {"type": "integer", "minimum": 30},
+        "bars_15m": {"type": "integer", "minimum": 2},
+        "duplicates_rejected": {"type": "integer", "minimum": 1},
+        "checkpoint_recoveries": {"type": "integer", "minimum": 1},
+        "gaps_detected": {"type": "integer", "minimum": 0},
+        "gaps_recovered": {"type": "integer", "minimum": 0},
+        "final_gaps": {"const": 0},
+        "orders": {"const": 0},
+        "fills": {"const": 0},
+        "open_orders": {"const": 0},
+        "final_positions": {
+          "const": {"BTCUSDT": "0", "ETHUSDT": "0"}
+        },
+        "kill_switch_activated": {"const": false},
+        "reconciliation": {"const": "PASS"},
+        "required_artifact_count": {"const": 15},
+        "manifest_hash_failures": {"const": 0},
+        "manifest_content_sha256": {"type": "string", "minLength": 64, "maxLength": 64},
+        "credentials_used": {"const": false},
+        "signed_requests": {"const": 0}
+      }
+    },
+    "demo": {
+      "type": "object", "additionalProperties": false,
+      "required": ["credentials_present", "adapter_implemented", "mock_tests",
+                   "readonly_stage", "canary_stage", "ready_for_credentials",
+                   "orders", "fills", "final_position", "open_orders", "reconciliation"],
+      "properties": {
+        "credentials_present": {"const": false},
+        "adapter_implemented": {"const": true},
+        "mock_tests": {"const": "PASS"},
+        "readonly_stage": {"const": "NOT_EXECUTED"},
+        "canary_stage": {"const": "NOT_EXECUTED"},
+        "ready_for_credentials": {"const": true},
+        "orders": {"const": 0},
+        "fills": {"const": 0},
+        "final_position": {"const": "NOT_OBSERVED_NO_AUTHENTICATED_RUN"},
+        "open_orders": {"const": "NOT_OBSERVED_NO_AUTHENTICATED_RUN"},
+        "reconciliation": {"const": "NOT_EXECUTED"}
+      }
+    },
+    "security": {
+      "type": "object", "additionalProperties": false,
+      "required": ["real_money_used", "mainnet_authenticated_requests",
+                   "mainnet_orders", "validation_consumed", "test_consumed",
+                   "oos_consumed", "economic_strategy_used",
+                   "profitable_strategy_demonstrated", "live_mode_exists"],
+      "properties": {
+        "real_money_used": {"const": false},
+        "mainnet_authenticated_requests": {"const": false},
+        "mainnet_orders": {"const": false},
+        "validation_consumed": {"const": false},
+        "test_consumed": {"const": false},
+        "oos_consumed": {"const": false},
+        "economic_strategy_used": {"const": false},
+        "profitable_strategy_demonstrated": {"const": false},
+        "live_mode_exists": {"const": false}
+      }
+    }
+  }
+}

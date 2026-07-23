@@ -85,7 +85,7 @@ def main(argv: list[str] | None = None) -> int:
             },
             input_reference={
                 "schema": "track-b-b8-input-reference-v1",
-                "source": "BINANCE_FUTURES_DEMO", "credentials": "EXTERNAL_DEMO_ONLY",
+                "source": "BINANCE_FUTURES_DEMO", "source_scope": "EXTERNAL_DEMO_ONLY",
             },
         )
         rest = BinanceDemoRest(

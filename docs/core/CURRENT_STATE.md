@@ -2,12 +2,12 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** estado global operativo actual (Track B principal; Track A pausado) y snapshot histórico de gates de Track A
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1, cierre científico B5/B5.1, B6 paper local, auditoría/release final B6, apertura/freeze B7, corridas TRAIN exact-once B7-C01/C02/C03 y cierre B7 `CLOSED_NO_PASS` 2026-07-22 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1, cierre científico B5/B5.1, B6 paper local, auditoría/release final B6, apertura/freeze/cierre B7 y mandato/cierre B8 realtime shadow + Demo ready 2026-07-22 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
 **Última revisión:** 2026-07-22
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, artefactos íntegros de resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B5/B5.1 `CLOSED_NO_PASS`; B6 PAPER LOCAL v1 `FINAL_AUDIT_PASS`; `v0.1.0-paper-local` RELEASED; B7 `CLOSED_NO_PASS` 3/3, C01/C02/C03 `TRAIN_SCREEN_FAIL`; testnet bloqueado, 2026-07-22)
+## Estado actual y siguiente frontera (B5/B5.1/B7 `CLOSED_NO_PASS`; B6 paper local `FINAL_AUDIT_PASS`; B8 `SHADOW_COMPLETE_DEMO_READY`; Demo autenticado no ejecutado; live/dinero real bloqueados, 2026-07-22)
 
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
 - **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
@@ -300,6 +300,17 @@
   [`../gates/b7/evidence/B7_CAMPAIGN_CLOSEOUT_2026-07-22.json`](../gates/b7/evidence/B7_CAMPAIGN_CLOSEOUT_2026-07-22.json);
   dictamen:
   [`../gates/b7/decisions/B7_CAMPAIGN_CLOSEOUT_2026-07-22.md`](../gates/b7/decisions/B7_CAMPAIGN_CLOSEOUT_2026-07-22.md).
+- **B8 REALTIME SHADOW + DEMO v1: `SHADOW_COMPLETE_DEMO_READY`.** El shadow
+  público mainnet sin credenciales pasó 930.478 s con BTCUSDT/ETHUSDT y `FLAT`:
+  2 generaciones, 1 reconnect/resuscripción, 62 barras 1m, 2 barras 15m,
+  deduplicación y checkpoint recovery inyectados, cero gaps finales, cero
+  órdenes/fills/open orders, posiciones flat y reconciliación final PASS. Los 15
+  artefactos y hashes del manifest verificaron. El adaptador Demo está
+  implementado y probado con mocks, pero no
+  había credenciales Demo locales: readonly/canary están `NOT_EXECUTED`. No hubo
+  mainnet autenticado, dinero real, estrategia económica ni consumo
+  VALIDATION/TEST/OOS. Evidencia:
+  [`../gates/b8/evidence/B8_REALTIME_SHADOW_DEMO_RESULT_2026-07-22.json`](../gates/b8/evidence/B8_REALTIME_SHADOW_DEMO_RESULT_2026-07-22.json).
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 
@@ -556,7 +567,9 @@ consumieron exactamente una vez y clasificaron `TRAIN_SCREEN_FAIL`. Ninguna
 corrida exact-once se repite ni se retunea; los tres configs congelados quedan
 `CONSUMED_TRAIN_SCREEN_FAIL`. El siguiente alcance documental es `NONE_B7_CLOSED`.
 No existe C04 ni ampliación de presupuesto, y ningún resultado abre VALIDATION.
-No hay gate Track A autorizado: G5 cerró INCONCLUSIVE sin rerun y G6 no tiene
-resultado válido ni autorización. Testnet, shadow, live, trading y dinero real
-permanecen bloqueados. Presupuestos G6 `validation` 1/1 y `test_opening` 1/1
+El acto USER posterior de B8 autorizó y cerró únicamente realtime shadow público
+y la implementación Demo sin credenciales. Demo autenticado sigue `NOT_EXECUTED`;
+live, trading mainnet y dinero real permanecen bloqueados. No hay gate Track A
+autorizado: G5 cerró INCONCLUSIVE sin rerun y G6 no tiene resultado válido ni
+autorización. Presupuestos G6 `validation` 1/1 y `test_opening` 1/1
 siguen **sin reservar**; frozen y resultados históricos permanecen intactos.

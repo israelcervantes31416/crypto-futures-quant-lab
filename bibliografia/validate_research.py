@@ -137,6 +137,32 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_b7_c01_trend_pullback.py",
     "tests/test_b7_c02_shock_rejection.py",
     "tests/test_b7_c03_post_funding_unwind.py",
+    # B8 (acto USER 2026-07-22): realtime shadow público y Binance Demo v1,
+    # sin mainnet autenticado, live, dinero real ni consumo OOS.
+    "b8realtime/__init__.py",
+    "b8realtime/artifacts.py",
+    "b8realtime/bar_builder.py",
+    "b8realtime/checkpoint.py",
+    "b8realtime/cli.py",
+    "b8realtime/clock_sync.py",
+    "b8realtime/config.py",
+    "b8realtime/demo_auth.py",
+    "b8realtime/demo_orders.py",
+    "b8realtime/demo_reconcile.py",
+    "b8realtime/demo_rest.py",
+    "b8realtime/demo_runtime.py",
+    "b8realtime/demo_user_stream.py",
+    "b8realtime/events.py",
+    "b8realtime/gap_recovery.py",
+    "b8realtime/interfaces.py",
+    "b8realtime/journal.py",
+    "b8realtime/market_stream.py",
+    "b8realtime/rest_client.py",
+    "b8realtime/risk.py",
+    "b8realtime/shadow_runner.py",
+    "b8realtime/state.py",
+    "b8realtime/supervisor.py",
+    "tests/test_b8_realtime_shadow_demo.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
@@ -318,6 +344,16 @@ B2_ENDPOINT_ENFORCEMENT_FILES = {
     "tests/test_b2_historical_continuity.py",
     "tests/test_b2_public_rest_foundation.py",
 }
+B8_NETWORK_ALLOWED_PREFIXES = (
+    "b8realtime/", "configs/track_b/b8_realtime_shadow_demo_",
+    "schemas/track_b_b8_realtime_shadow_demo",
+    "docs/gates/b8/evidence/B8_REALTIME_SHADOW_DEMO_RESULT_",
+    "tests/test_b8_realtime_shadow_demo.py",
+)
+
+
+def is_b8_network_path(relative_path: str) -> bool:
+    return relative_path.startswith(B8_NETWORK_ALLOWED_PREFIXES)
 
 
 def is_readonly_live_endpoint_allowed(relative_path: str) -> bool:
@@ -326,6 +362,7 @@ def is_readonly_live_endpoint_allowed(relative_path: str) -> bool:
         or relative_path in G3_ENDPOINT_ENFORCEMENT_FILES
         or relative_path.startswith(B2_READONLY_ALLOWED_PREFIXES)
         or relative_path in B2_ENDPOINT_ENFORCEMENT_FILES
+        or is_b8_network_path(relative_path)
     )
 
 
@@ -2894,6 +2931,129 @@ def check_b7_alpha_research_freeze(results: Results, tracked: set[str]) -> None:
                   "v0.1.0-paper-local release notes changed during B7 freeze")
 
 
+def check_b8_realtime_demo(results: Results, tracked: set[str]) -> None:
+    required = {
+        "configs/track_b/b8_realtime_shadow_demo_v1.0.json",
+        "schemas/track_b_b8_realtime_shadow_demo.schema.json",
+        "schemas/track_b_b8_realtime_shadow_demo_result.schema.json",
+        "docs/specs/INTRADAY_B8_REALTIME_DEMO_CONTRACT.md",
+        "docs/gates/b8/evidence/B8_REALTIME_SHADOW_DEMO_RESULT_2026-07-22.json",
+        "docs/gates/b8/decisions/B8_REALTIME_SHADOW_DEMO_CLOSEOUT_2026-07-22.md",
+        "docs/runbooks/BINANCE_FUTURES_DEMO_SETUP.md",
+        "docs/runbooks/B8_REALTIME_OPERATIONS.md",
+        "tests/test_b8_realtime_shadow_demo.py",
+        "secrets/binance-demo.env.example",
+        "requirements-b8.txt",
+    }
+    for rel in sorted(required):
+        results.check(rel in tracked and (ROOT / rel).is_file(),
+                      f"B8 required artifact missing or untracked: {rel}")
+    if not required <= tracked:
+        return
+    try:
+        config = json.loads((ROOT / "configs/track_b/b8_realtime_shadow_demo_v1.0.json").read_text(encoding="utf-8"))
+        config_schema = json.loads((ROOT / "schemas/track_b_b8_realtime_shadow_demo.schema.json").read_text(encoding="utf-8"))
+        evidence = json.loads((ROOT / "docs/gates/b8/evidence/B8_REALTIME_SHADOW_DEMO_RESULT_2026-07-22.json").read_text(encoding="utf-8"))
+        result_schema = json.loads((ROOT / "schemas/track_b_b8_realtime_shadow_demo_result.schema.json").read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, ValueError) as exc:
+        results.failures.append(f"B8 config/evidence JSON invalid: {type(exc).__name__}")
+        return
+    inserted_root = str(ROOT) not in sys.path
+    if inserted_root:
+        sys.path.insert(0, str(ROOT))
+    try:
+        from b2data import artifacts as b2_artifacts
+    finally:
+        if inserted_root:
+            sys.path.pop(0)
+    results.check(not b2_artifacts.validate_json_schema(config, config_schema),
+                  "B8 config does not match its frozen schema")
+    results.check(not b2_artifacts.validate_json_schema(evidence, result_schema),
+                  "B8 evidence does not match its fail-closed schema")
+    canonical = (json.dumps(config, sort_keys=True, indent=2, ensure_ascii=True) + "\n").encode("ascii")
+    config_hash = hashlib.sha256(canonical).hexdigest()
+    results.check(config_hash == "2e675737f95ccb2d786ccae8c765e0d46b3f76397d9244ccf133127fd5d0cb0c",
+                  "B8 frozen config hash drift")
+    auth = config.get("authorizations", {})
+    results.check(
+        auth.get("mainnet_public_market_data_allowed") is True
+        and all(auth.get(field) is False for field in (
+            "mainnet_authenticated_requests_allowed", "mainnet_orders_allowed",
+            "real_money_allowed", "economic_strategy_allowed",
+            "validation_consumption_allowed", "test_consumption_allowed",
+            "oos_consumption_allowed")),
+        "B8 authorization boundary drift")
+    results.check(config.get("allowed_modes") == [
+        "REPLAY", "SHADOW_PUBLIC_REALTIME", "DEMO_READONLY", "DEMO_CANARY"],
+        "B8 allowed mode set/order drift")
+    results.check(config.get("endpoints") == {
+        "mainnet_public_rest": "https://fapi.binance.com",
+        "mainnet_market_websocket": "wss://fstream.binance.com/market/stream",
+        "demo_rest": "https://demo-fapi.binance.com",
+        "demo_websocket_base": "wss://demo-fstream.binance.com",
+        "host_override_allowed": False,
+        "mainnet_authenticated_host_allowlisted": False,
+    }, "B8 endpoint allowlist drift")
+    demo_rest = read_text(ROOT / "b8realtime/demo_rest.py")
+    results.check("https://fapi.binance.com" not in demo_rest
+                  and "MAINNET_PUBLIC_REST" not in demo_rest,
+                  "B8 Demo adapter references mainnet REST")
+    module_names = {Path(rel).name for rel in tracked if rel.startswith("b8realtime/")}
+    results.check(not ({"mainnet_orders.py", "live_execution.py", "production_execution.py"} & module_names),
+                  "B8 contains a prohibited mainnet/live execution module")
+    cli = read_text(ROOT / "b8realtime/cli.py")
+    results.check(all(token in cli for token in (
+        "--real-money", "--production-orders", "--mainnet-api-key",
+        "live", "mainnet-trading")), "B8 CLI prohibition tokens missing")
+    example = read_text(ROOT / "secrets/binance-demo.env.example").splitlines()
+    results.check("BINANCE_DEMO_API_KEY=" in example
+                  and "BINANCE_DEMO_API_SECRET=" in example
+                  and not any(line.startswith("BINANCE_API_") for line in example),
+                  "B8 Demo credential example is ambiguous or non-empty")
+    results.check(evidence.get("state") == "SHADOW_COMPLETE_DEMO_READY"
+                  and evidence.get("config_sha256") == config_hash
+                  and evidence.get("execution_worktree_pinned") is True,
+                  "B8 result identity or execution pin mismatch")
+    shadow = evidence.get("public_shadow", {})
+    results.check(shadow.get("state") == "PASS"
+                  and shadow.get("duration_seconds", 0) >= 900
+                  and shadow.get("connection_generations", 0) >= 2
+                  and shadow.get("reconnects", 0) >= 1
+                  and shadow.get("checkpoint_recoveries", 0) >= 1
+                  and shadow.get("duplicates_rejected", 0) >= 1
+                  and shadow.get("final_gaps") == 0
+                  and shadow.get("orders") == 0
+                  and shadow.get("fills") == 0
+                  and shadow.get("open_orders") == 0
+                  and shadow.get("reconciliation") == "PASS"
+                  and shadow.get("final_positions") == {"BTCUSDT": "0", "ETHUSDT": "0"},
+                  "B8 public shadow evidence does not prove the required operational smoke")
+    demo = evidence.get("demo", {})
+    results.check(demo.get("credentials_present") is False
+                  and demo.get("adapter_implemented") is True
+                  and demo.get("mock_tests") == "PASS"
+                  and demo.get("readonly_stage") == "NOT_EXECUTED"
+                  and demo.get("canary_stage") == "NOT_EXECUTED"
+                  and demo.get("ready_for_credentials") is True,
+                  "B8 Demo stage overclaims execution or readiness")
+    security = evidence.get("security", {})
+    results.check(all(security.get(field) is False for field in (
+        "real_money_used", "mainnet_authenticated_requests", "mainnet_orders",
+        "validation_consumed", "test_consumed", "oos_consumed",
+        "economic_strategy_used", "profitable_strategy_demonstrated",
+        "live_mode_exists")), "B8 security/OOS boundary mismatch")
+    state = read_text(ROOT / "docs/core/CURRENT_STATE.md")
+    roadmap = read_text(ROOT / "docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md")
+    closeout = read_text(ROOT / "docs/gates/b8/decisions/B8_REALTIME_SHADOW_DEMO_CLOSEOUT_2026-07-22.md")
+    for label, text in (("CURRENT_STATE", state), ("roadmap", roadmap), ("closeout", closeout)):
+        results.check("SHADOW_COMPLETE_DEMO_READY" in text
+                      and "NOT_EXECUTED" in text
+                      and "VALIDATION/TEST/OOS" in text,
+                      f"B8 closure boundary missing from {label}")
+    results.check("12 candidatos" in closeout and "0 PASS" in closeout,
+                  "B8 closeout changed the preserved twelve-candidate no-pass tally")
+
+
 def check_security_and_tracked_files(results: Results, tracked: set[str]) -> None:
     private = sorted(
         rel for rel in tracked
@@ -2920,7 +3080,15 @@ def check_security_and_tracked_files(results: Results, tracked: set[str]) -> Non
                 results.failures.append(f"possible secret pattern in {path.relative_to(ROOT)} (redacted)")
                 break
 
-    env_files = [rel for rel in tracked if Path(rel).name.startswith(".env") and Path(rel).name != ".env.example"]
+    allowed_env_example = "secrets/binance-demo.env.example"
+    env_files = [
+        rel for rel in tracked
+        if ((Path(rel).name.startswith(".env")
+             or Path(rel).name.endswith(".env")
+             or ".env." in Path(rel).name)
+            and rel != allowed_env_example
+            and Path(rel).name != ".env.example")
+    ]
     results.check(not env_files, f"tracked environment files: {env_files}")
 
     config_suffixes = {".py", ".json", ".yml", ".yaml", ".toml", ".ini", ".cfg"}
@@ -2938,7 +3106,8 @@ def check_security_and_tracked_files(results: Results, tracked: set[str]) -> Non
         # la blocklist citan los tokens para rechazarlos.
         if (FORBIDDEN_TRADING_ENDPOINT.search(text)
                 and rel not in G3_ENDPOINT_ENFORCEMENT_FILES
-                and rel not in B2_ENDPOINT_ENFORCEMENT_FILES):
+                and rel not in B2_ENDPOINT_ENFORCEMENT_FILES
+                and not is_b8_network_path(rel)):
             results.failures.append(f"forbidden trading/private endpoint token in {rel}")
         if any(pattern.search(text) for pattern in live_endpoint_patterns):
             # Hosts públicos read-only permitidos únicamente dentro de los paquetes
@@ -3140,6 +3309,7 @@ def main() -> int:
     check_g5_v2_1(results, tracked)
     check_b6_final_release(results, tracked)
     check_b7_alpha_research_freeze(results, tracked)
+    check_b8_realtime_demo(results, tracked)
     check_security_and_tracked_files(results, tracked)
     if args.mode == "local-full":
         check_local_full(results, downloads)
