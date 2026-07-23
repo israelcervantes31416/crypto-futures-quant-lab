@@ -201,6 +201,16 @@ EXPECTED_PYTHON_FILES = {
     # determinista de trials registrados; cero trials nuevos, cero tuning.
     "b11alpha/attribution.py",
     "tests/test_b11_reversal_attribution.py",
+    # B12 (mandato USER 2026-07-23): descubrimiento autónomo de alpha,
+    # TRAIN-only, 30 experimentos máx con registro previo; sin red ni órdenes.
+    "b12alpha/__init__.py",
+    "b12alpha/campaign.py",
+    "b12alpha/cli.py",
+    "b12alpha/config.py",
+    "b12alpha/closeout.py",
+    "b12alpha/signals.py",
+    "b12alpha/strategies.py",
+    "tests/test_b12_autonomous_alpha.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",

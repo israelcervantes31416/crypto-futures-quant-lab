@@ -404,6 +404,26 @@
   estrategia. Cero trials nuevos; replay verificado por hash. Evidencia
   [`../gates/b11/evidence/B11_REVERSAL_ATTRIBUTION_RESULT_2026-07-23.json`](../gates/b11/evidence/B11_REVERSAL_ATTRIBUTION_RESULT_2026-07-23.json);
   dictamen [`../gates/b11/decisions/B11_REVERSAL_ATTRIBUTION_CLOSEOUT_2026-07-23.md`](../gates/b11/decisions/B11_REVERSAL_ATTRIBUTION_CLOSEOUT_2026-07-23.md).
+- **B12 AUTONOMOUS ALPHA DISCOVERY `B12_CLOSED_NO_ROBUST_ALPHA` (2026-07-23).**
+  Campaña TRAIN-only autorizada por mandato USER sobre el dataset B10, con
+  freeze pre-resultados (6 familias nuevas, presupuesto 30 experimentos con
+  registro previo, gate finalista de 17 criterios congelado). Se ejecutaron
+  **22/30 experimentos** (12 falsificación + 10 profundización). **Hallazgo
+  principal: primera superación de la barrera de costos taker del proyecto** —
+  la continuación intradía tardía (`DAY_TSMOM` 16:00 UTC, tenencia al cierre)
+  y la ruptura tras compresión de vol produjeron netos positivos BASE y
+  ADVERSE; el mejor, `B12-E14` (z≥1.25): bruto +0.556, neto BASE +0.526,
+  ADVERSE +0.481, Sharpe 2.00, DD 0.119, 34 bps/u, DSR 0.928, ambas piernas y
+  24 símbolos — **falla únicamente PBO (0.429 > 0.25)** de la búsqueda global
+  → cero finalistas y cierre sin alpha robusto, sin debilitar el gate. E14
+  queda documentado como near-miss (sobrevive stress spread×3/slip×4 y
+  exclusión del símbolo dominante); la vía canónica sería VALIDATION sellada
+  bajo acto USER nuevo, no autorizada aquí. Bug de unidades DSR del cierre
+  corregido y testeado. `profitable_strategy_demonstrated=false`; sellados
+  intactos; sin maker/shadow/Demo/órdenes/dinero real. Contrato
+  [`../specs/INTRADAY_B12_AUTONOMOUS_ALPHA_CONTRACT.md`](../specs/INTRADAY_B12_AUTONOMOUS_ALPHA_CONTRACT.md);
+  evidencia [`../gates/b12/evidence/B12_DISCOVERY_RESULT_2026-07-23.json`](../gates/b12/evidence/B12_DISCOVERY_RESULT_2026-07-23.json);
+  dictamen [`../gates/b12/decisions/B12_DISCOVERY_CLOSEOUT_2026-07-23.md`](../gates/b12/decisions/B12_DISCOVERY_CLOSEOUT_2026-07-23.md).
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 
