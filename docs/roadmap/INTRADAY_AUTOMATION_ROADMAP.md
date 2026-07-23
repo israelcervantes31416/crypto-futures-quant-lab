@@ -1,8 +1,8 @@
 # Roadmap de automatización intradía (Track B)
 
 **Estado:** ACTIVE_CANONICAL
-**Canónico para:** único roadmap operativo principal (Track B): secuencia de gates B0–B11 del track intradía
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, campañas B5/B5.1, auditoría/release B6, cierre B7 `CLOSED_NO_PASS`, mandato/cierre B8 realtime shadow + Demo ready, B8.4/B8.5 Demo canary `CONSUMED_RECOVERED`, cierre B9 systematic predictive shadow `CLOSED_NO_PASS`, mandato/cierre B10 systematic multi-asset `CLOSED_NO_PASS` y freeze B11 + mandato/cierre B11-A `B11_A_CLOSED_NO_EXECUTION_CASE` 2026-07-23 (USER)
+**Canónico para:** único roadmap operativo principal (Track B): secuencia de gates B0–B12 del track intradía
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, campañas B5/B5.1, auditoría/release B6, cierre B7 `CLOSED_NO_PASS`, mandato/cierre B8 realtime shadow + Demo ready, B8.4/B8.5 Demo canary `CONSUMED_RECOVERED`, cierre B9 systematic predictive shadow `CLOSED_NO_PASS`, mandato/cierre B10 systematic multi-asset `CLOSED_NO_PASS`, freeze B11 + mandato/cierre B11-A + diagnóstico de atribución, y mandato/cierre B12 autonomous alpha `B12_CLOSED_NO_ROBUST_ALPHA` 2026-07-23 (USER)
 **Última revisión:** 2026-07-23
 **Sustituye:** ninguno
 **No contiene:** implementación, parámetros congelados ni autorización de gates posteriores
@@ -391,6 +391,28 @@ no operativo.
 - **Prohibido:** implementar/autorizar B11-B sin acto USER nuevo, relajar el
   gate congelado, ejecutar trials 10–18 o un trial 19, maker para producir
   PASS, abrir VALIDATION/TEST/OOS, shadow, Demo, mainnet, dinero real.
+
+## B12 — Autonomous alpha discovery — **`B12_CLOSED_NO_ROBUST_ALPHA`; near-miss E14 documentado**
+- **Objetivo:** descubrir de forma autónoma una estrategia intradía con
+  rentabilidad neta que sobreviva costos reales, con libertad de hipótesis y
+  cero libertad para leakage/manipulación/gates móviles.
+- **Diseño:** freeze pre-resultados (config/schema/contrato v1.0); 6 familias;
+  presupuesto 30 experimentos (etapa 1 ≤18, etapa 2 ≤12) con registro previo
+  inmutable; gate finalista de 17 criterios congelado; dataset B10 TRAIN-only.
+- **Resultado (2026-07-23):** 22/30 ejecutados; **primeros netos positivos
+  BASE+ADVERSE del proyecto** (DAY_TSMOM tardío 16:00–18:00 y ruptura tras
+  compresión); mejor `B12-E14` (H16, z≥1.25): neto BASE +0.526 / ADVERSE
+  +0.481, Sharpe 2.00, DD 0.119, 34 bps/u, DSR 0.928 — **falla solo PBO
+  (0.429>0.25)** → **cero finalistas**, cierre sin alpha robusto. Familias
+  eliminadas en falsificación: momentum matinal, residual, breakout sin
+  compresión, carry de funding. Benchmark aleatorio −0.19.
+- **Evidencia:** `../gates/b12/evidence/B12_DISCOVERY_RESULT_2026-07-23.json`;
+  registry `../gates/b12/evidence/B12_EXPERIMENT_REGISTRY.jsonl`; dictamen
+  `../gates/b12/decisions/B12_DISCOVERY_CLOSEOUT_2026-07-23.md`; contrato
+  `../specs/INTRADAY_B12_AUTONOMOUS_ALPHA_CONTRACT.md`.
+- **Prohibido:** ejecutar los 8 experimentos restantes o un experimento 31,
+  debilitar el gate, abrir VALIDATION/TEST/OOS sin acto USER nuevo, maker,
+  shadow, Demo, mainnet, dinero real, o usar apalancamiento como fuente de edge.
 
 ## Escalamiento y retiros controlados (futuro) — **PENDIENTE**
 - **Objetivo:** escalar capital de forma reversible y retirar ganancias.

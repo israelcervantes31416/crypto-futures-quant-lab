@@ -207,6 +207,7 @@ EXPECTED_PYTHON_FILES = {
     "b12alpha/campaign.py",
     "b12alpha/cli.py",
     "b12alpha/config.py",
+    "b12alpha/closeout.py",
     "b12alpha/signals.py",
     "b12alpha/strategies.py",
     "tests/test_b12_autonomous_alpha.py",
