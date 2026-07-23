@@ -4725,6 +4725,36 @@
       "last_reviewed": "2026-07-23",
       "gate": "B11",
       "validation_ids": []
+    },
+    {
+      "path": "docs/gates/b11/evidence/B11_REVERSAL_ATTRIBUTION_RESULT_2026-07-23.json",
+      "title": "B11 reversal attribution result",
+      "canonical_for": "b11 ic-vs-gross-pnl attribution machine-readable diagnostic",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "USER attribution mandate 2026-07-23 + frozen B11-A evidence",
+      "required_for_tasks": [
+        "b11",
+        "evidence"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B11",
+      "validation_ids": []
+    },
+    {
+      "path": "docs/gates/b11/decisions/B11_REVERSAL_ATTRIBUTION_CLOSEOUT_2026-07-23.md",
+      "title": "B11 reversal attribution closeout",
+      "canonical_for": "b11 economic attribution verdict (portfolio construction destroys gross edge)",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "B11 attribution evidence + pre-declared classification rules",
+      "required_for_tasks": [
+        "b11",
+        "closeout"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B11",
+      "validation_ids": []
     }
   ]
 }
