@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import time
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from . import config as cfg
 from .demo_auth import DemoCredentials, canonical_query, sign_query
@@ -12,6 +12,28 @@ from .demo_auth import DemoCredentials, canonical_query, sign_query
 
 class DemoRestError(RuntimeError):
     pass
+
+
+class DemoSecurityError(DemoRestError):
+    """Fallo de seguridad que deja el cliente Demo cerrado a nuevas requests."""
+
+
+class DemoRedirectBlocked(DemoSecurityError):
+    """Redirect HTTP rechazado antes de contactar el destino."""
+
+    def __init__(self, status_code: int, *, location_present: bool) -> None:
+        self.metadata = {
+            "event": "DEMO_HTTP_REDIRECT_BLOCKED",
+            "status_code": int(status_code),
+            "location_present": bool(location_present),
+            "halted": True,
+        }
+        super().__init__(
+            f"Demo HTTP redirect blocked (HTTP {int(status_code)}); client HALTED")
+
+
+class DemoClientHalted(DemoSecurityError):
+    """El cliente ya fue detenido por una infracción de seguridad anterior."""
 
 
 class UnknownExecutionState(DemoRestError):
@@ -25,6 +47,29 @@ DEMO_REST_PATHS = frozenset({
     "/fapi/v1/allOpenOrders", "/fapi/v1/leverage", "/fapi/v1/marginType",
     "/fapi/v1/listenKey",
 })
+
+
+class _RejectRedirectHandler(HTTPRedirectHandler):
+    """Handler explícito que nunca construye una request redirigida."""
+
+    def __init__(self, on_redirect) -> None:
+        super().__init__()
+        self._on_redirect = on_redirect
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        self._on_redirect(code, headers.get("Location") is not None)
+
+    def _block(self, req, fp, code, msg, headers):
+        try:
+            fp.close()
+        finally:
+            self._on_redirect(code, headers.get("Location") is not None)
+
+    http_error_301 = _block
+    http_error_302 = _block
+    http_error_303 = _block
+    http_error_307 = _block
+    http_error_308 = _block
 
 
 class BinanceDemoRest:
@@ -42,6 +87,37 @@ class BinanceDemoRest:
         self.timeout_seconds = float(timeout_seconds)
         self.transport = transport
         self.timestamp_provider = timestamp_provider or (lambda: time.time_ns() // 1_000_000)
+        self.halted = False
+        self.halt_reason: str | None = None
+        self.security_events: list[dict] = []
+        self._opener = build_opener(_RejectRedirectHandler(self._halt_redirect))
+
+    def _halt_redirect(self, status_code: int, location_present: bool) -> None:
+        error = DemoRedirectBlocked(
+            status_code, location_present=location_present)
+        self.halted = True
+        self.halt_reason = error.metadata["event"]
+        self.security_events.append(dict(error.metadata))
+        raise error
+
+    def _assert_not_halted(self) -> None:
+        if self.halted:
+            raise DemoClientHalted("Demo REST client is HALTED by security policy")
+
+    def _open_json(self, request: Request):
+        """Ejecuta una request con redirects deshabilitados y estado fail-closed."""
+        self._assert_not_halted()
+        try:
+            with self._opener.open(request, timeout=self.timeout_seconds) as stream:
+                return json.loads(stream.read().decode("utf-8"))
+        except DemoSecurityError:
+            raise
+        except HTTPError as exc:
+            if 300 <= int(exc.code) < 400:
+                location_present = exc.headers.get("Location") is not None
+                exc.close()
+                self._halt_redirect(exc.code, location_present)
+            raise
 
     def set_timestamp_provider(self, provider) -> None:
         self.timestamp_provider = provider
@@ -49,6 +125,7 @@ class BinanceDemoRest:
     def _request(self, method: str, path: str, params: dict | None = None, *,
                  signed: bool = False, api_key_only: bool = False,
                  unknown_on_transport: bool = False):
+        self._assert_not_halted()
         if path not in DEMO_REST_PATHS:
             raise DemoRestError("Demo REST path is not allowlisted")
         values = dict(params or {})
@@ -70,14 +147,17 @@ class BinanceDemoRest:
                 response = self.transport(method, url, headers, None, self.timeout_seconds)
                 if isinstance(response, tuple):
                     status, response = response
+                    if 300 <= int(status) < 400:
+                        self._halt_redirect(status, False)
                     if int(status) == 503 and unknown_on_transport:
                         raise UnknownExecutionState("Demo order execution status unknown")
                     if int(status) >= 400:
                         raise DemoRestError(f"Demo REST rejected request with HTTP {int(status)}")
                 return response
             request = Request(url, method=method, headers=headers, data=None)
-            with urlopen(request, timeout=self.timeout_seconds) as stream:
-                return json.loads(stream.read().decode("utf-8"))
+            return self._open_json(request)
+        except DemoSecurityError:
+            raise
         except UnknownExecutionState:
             raise
         except HTTPError as exc:
