@@ -5,6 +5,7 @@
 **Autoridad:** mandato USER 2026-07-23; registro `B13_DEVELOPMENT_REGISTRY.md`;
 evidencia `evidence/B13_DEVELOPMENT_RUNS.jsonl` (10/12 slots consumidos, 2 sin usar).
 **Última revisión:** 2026-07-23
+**Sustituye:** ninguno.
 **No contiene:** afirmación de rentabilidad ni evidencia OOS.
 
 ## Candidato seleccionado (DECISIÓN)

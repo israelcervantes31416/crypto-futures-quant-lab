@@ -219,6 +219,26 @@ EXPECTED_PYTHON_FILES = {
     # exact-once tras conciliacion contable exacta; OOS adicional bloqueado.
     "b12alpha/final_test.py",
     "tests/test_b12_e14_final_test_freeze.py",
+    # B13 (mandato USER 2026-07-23, bot forward): evaluaciones de desarrollo
+    # KNOWN_HISTORICAL_DEVELOPMENT (12 max), candidato congelado y bot shadow
+    # con datos publicos reales; cero ordenes, cero mainnet autenticado.
+    "b13bot/__init__.py",
+    "b13bot/development.py",
+    "b13bot/engine.py",
+    "b13bot/events15.py",
+    "b13bot/stream15.py",
+    "b13bot/restpub.py",
+    "b13bot/paper.py",
+    "b13bot/journal13.py",
+    "b13bot/risk13.py",
+    "b13bot/universe13.py",
+    "b13bot/runner13.py",
+    "b13bot/report13.py",
+    "b13bot/replay13.py",
+    "b13bot/demo_dryrun.py",
+    "b13bot/cli.py",
+    "tests/test_b13_bot.py",
+    "tests/test_b13_engine_parity.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
@@ -412,6 +432,23 @@ def is_b8_network_path(relative_path: str) -> bool:
     return relative_path.startswith(B8_NETWORK_ALLOWED_PREFIXES)
 
 
+# B13 (mandato USER 2026-07-23): bot shadow con datos públicos reales.
+# b13bot reutiliza la allowlist B8 (assert_endpoint) para todo acceso de red;
+# demo_dryrun.py cita el token de orden mainnet EXCLUSIVAMENTE para verificar
+# que la blocklist lo rechaza (misma clase que los enforcement files).
+B13_NETWORK_ALLOWED_PREFIXES = (
+    "b13bot/", "configs/track_b/b13_forward_candidate_",
+    "tests/test_b13_",
+)
+B13_ENDPOINT_ENFORCEMENT_FILES = {
+    "b13bot/demo_dryrun.py", "tests/test_b13_bot.py",
+}
+
+
+def is_b13_network_path(relative_path: str) -> bool:
+    return relative_path.startswith(B13_NETWORK_ALLOWED_PREFIXES)
+
+
 def is_readonly_live_endpoint_allowed(relative_path: str) -> bool:
     return (
         relative_path.startswith(G3_READONLY_ALLOWED_PREFIXES)
@@ -419,6 +456,7 @@ def is_readonly_live_endpoint_allowed(relative_path: str) -> bool:
         or relative_path.startswith(B2_READONLY_ALLOWED_PREFIXES)
         or relative_path in B2_ENDPOINT_ENFORCEMENT_FILES
         or is_b8_network_path(relative_path)
+        or is_b13_network_path(relative_path)
         # B10: descargador de datos públicos (GET sin credenciales, allowlist
         # interna de paths fapi públicos; misma clase read-only que b2data)
         or relative_path == "b10alpha/download.py"
@@ -3171,6 +3209,7 @@ def check_security_and_tracked_files(results: Results, tracked: set[str]) -> Non
         if (FORBIDDEN_TRADING_ENDPOINT.search(text)
                 and rel not in G3_ENDPOINT_ENFORCEMENT_FILES
                 and rel not in B2_ENDPOINT_ENFORCEMENT_FILES
+                and rel not in B13_ENDPOINT_ENFORCEMENT_FILES
                 and not is_b8_network_path(rel)):
             results.failures.append(f"forbidden trading/private endpoint token in {rel}")
         if any(pattern.search(text) for pattern in live_endpoint_patterns):

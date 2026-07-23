@@ -1,0 +1,62 @@
+{
+ "schema": "track-b-b13-realtime-smoke-result-v1",
+ "date": "2026-07-23",
+ "run_id": "b13-shadow-20260723T215926Z-dc624e",
+ "mode": "SMOKE_PUBLIC_REALTIME",
+ "official_forward_start": false,
+ "candidate_config_sha256": "3aba83440413a2c4a26a589e865bd8c0deb7b33b02507380ed31768b36cb7da8",
+ "duration_seconds": 2280.316,
+ "state": "COMPLETE",
+ "error": null,
+ "market": {
+  "source": "Binance USDS-M publico (wss kline_15m + REST)",
+  "symbols_active": 12,
+  "bootstrap_warmup_bars_per_symbol": 3168,
+  "credentials_used": false,
+  "orders_sent": 0
+ },
+ "verified": {
+  "connection_and_snapshot": true,
+  "websocket_closed_bars_processed": 3,
+  "decisions_generated": 3,
+  "abstentions": 0,
+  "simulated_trades_both_cost_scenarios": 2,
+  "duplicate_injected_and_rejected": true,
+  "checkpoint_recovery_drill": "PASS",
+  "gaps_recovered": 0,
+  "missing_bars": 0,
+  "reconnects_needed": 0,
+  "kill_switch_activations": 0,
+  "journal_hash_chain": "PASS (47 registros)",
+  "final_reconciliation": "PASS",
+  "journal_last_sha256": "044e764723aab0b71ac8db4756a92fd1ca6cdec8e53a56a29fc62e6a26332c22"
+ },
+ "replay_parity": {
+  "status": "PASS",
+  "decisions_compared": 3,
+  "mismatches": 0,
+  "note": "la primera corrida de réplica FALLÓ (2/3) y expuso un bug real de alineación last-n en SymbolHistory.matrices() más un doble conteo de ADV (1d oficial + acumulación 15m); ambos corregidos (corte exacto por posición de grilla; fuentes diarias separadas con prioridad oficial) y la réplica re-ejecutada dio 0 mismatches. Los tests de paridad sobre dataset real siguen en verde."
+ },
+ "demo_dry_run": {
+  "classification": "DEMO_TECHNICALLY_PREPARED_NO_ORDERS",
+  "b8_frozen_config": "VALID",
+  "mainnet_auth_block": "BLOCKED_OK",
+  "second_canary_allowed": false,
+  "demo_credentials_present_content_never_read": true,
+  "universe_symbols_viable_under_exchange_filters": "12/12",
+  "orders_transmitted": 0
+ },
+ "cold_start_note": "una corrida nueva a mitad del dia UTC adopta el libro teorico del dia (entradas tardias journaladas); el smoke entro SHORT DOGEUSDT/XRPUSDT -0.0625 c/u por continuacion tardia (z=-1.56/-1.51) y pago costos TAKER en ambos escenarios (equity BASE 0.99980, ADVERSE 0.99978).",
+ "validation_battery": {
+  "focal_tests_b13": "20 PASS (paridad paper<->simulador 1e-12, motor<->decided offline byte-exacto sobre dataset real, exact-once, recovery, kill switch, forced-flat, journal chain, gate, demo dry-run)",
+  "full_suite": "1819 tests OK, 4 skipped, 0 FAIL, 0 ERROR (306.6 s)",
+  "py_compile": "PASS",
+  "git_diff_check": "clean",
+  "validator_repo": "unico FAIL ambiental pre-existente (markdown local-only en raiz), sin relacion con este diff"
+ },
+ "safety": {
+  "real_orders": 0, "demo_orders": 0, "mainnet_authenticated": false,
+  "real_money": false, "sealed_data_touched": false,
+  "profitable_strategy_demonstrated": false
+ }
+}

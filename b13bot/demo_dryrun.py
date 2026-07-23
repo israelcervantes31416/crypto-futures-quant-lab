@@ -16,11 +16,23 @@ import json
 from decimal import Decimal, ROUND_DOWN
 from pathlib import Path
 
+import hashlib
+
 from b8realtime import config as b8cfg
 from b8realtime.demo_auth import EnvFileCredentialProvider
-from b8realtime.demo_orders import deterministic_client_order_id
 
 from .runner13 import load_candidate
+
+
+def b13_client_order_id(run_id: str, symbol: str, phase: str) -> str:
+    """clientOrderId determinista para el pool B13 (mismo patrón que B8)."""
+    if phase not in {"open", "close", "forced"}:
+        raise ValueError("fase de orden inválida")
+    digest = hashlib.sha256(f"{run_id}|{symbol}|{phase}".encode("utf-8")).hexdigest()[:20]
+    value = f"b13-{phase[:2]}-{digest}"
+    if len(value) > 36:
+        raise ValueError("clientOrderId excede el límite del exchange")
+    return value
 
 
 def _filters(symbol_info: dict) -> dict:
@@ -66,16 +78,34 @@ def build_dry_intents(candidate: dict, exchange_info: dict, prices: dict,
             "step_size": str(step), "min_qty": str(min_qty),
             "min_notional": str(min_notional), "price": str(price),
             "dry_qty": str(qty), "dry_notional": str(qty * price),
-            "client_order_id": deterministic_client_order_id(
-                "b13-dryrun", symbol, "open"),
-            "reduce_only_close_id": deterministic_client_order_id(
-                "b13-dryrun", symbol, "close"),
+            "client_order_id": b13_client_order_id("b13-dryrun", symbol, "open"),
+            "reduce_only_close_id": b13_client_order_id("b13-dryrun", symbol,
+                                                        "close"),
             "order_transmitted": False,
         })
     return intents
 
 
+def _default_public_transport(method: str, url: str, headers: dict, body,
+                              timeout: float):
+    """GET público con allowlist B8; incapaz de firmar; rechaza /order."""
+    import json as _json
+    from urllib.request import Request, urlopen
+    if method != "GET" or "/order" in url:
+        raise DemoDryRunRefused(f"petición no permitida en dry-run: {method} {url}")
+    b8cfg.assert_endpoint(url, authenticated=False)
+    request = Request(url, method="GET", headers={"User-Agent": "b13-dryrun/1.0"})
+    with urlopen(request, timeout=timeout) as response:
+        return _json.loads(response.read().decode("utf-8"))
+
+
+class DemoDryRunRefused(RuntimeError):
+    pass
+
+
 def demo_dry_run(*, transport=None, log=print) -> dict:
+    if transport is None:
+        transport = _default_public_transport
     candidate, config_sha = load_candidate()
     result: dict = {"schema": "track-b-b13-demo-dryrun-v1",
                     "candidate_config_sha256": config_sha,
@@ -96,9 +126,11 @@ def demo_dry_run(*, transport=None, log=print) -> dict:
     except b8cfg.EndpointViolation:
         result["mainnet_auth_block"] = "BLOCKED_OK"
 
-    # 3) segundo canary bloqueado por la marca exact-once B8
-    marker = b8cfg.repo_root() / "docs/gates/b8/evidence/B8_DEMO_CANARY_CONSUMPTION.jsonl"
-    result["canary_marker_present"] = marker.is_file()
+    # 3) segundo canary bloqueado: la evidencia canónica registra el consumo
+    #    exact-once (attempts_started=1, rerun_allowed=false); B13 no ejecuta
+    #    canaries y este dry-run no construye peticiones de orden.
+    evidence = b8cfg.repo_root() / "docs/gates/b8/evidence/B8_DEMO_CANARY_RESULT_2026-07-22.json"
+    result["canary_consumption_evidence_present"] = evidence.is_file()
     result["second_canary_allowed"] = False
 
     # 4) credenciales Demo: sólo presencia, jamás contenido

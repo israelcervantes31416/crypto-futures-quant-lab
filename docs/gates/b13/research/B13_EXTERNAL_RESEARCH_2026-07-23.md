@@ -4,6 +4,7 @@
 **Canónico para:** fuentes externas revisadas para el diseño del candidato forward B13 y decisiones de diseño derivadas.
 **Autoridad:** mandato USER 2026-07-23 (bot autónomo para forward shadow).
 **Última revisión:** 2026-07-23
+**Sustituye:** ninguno.
 **No contiene:** resultados de evaluación, freeze del candidato ni afirmación de rentabilidad.
 
 ## Alcance

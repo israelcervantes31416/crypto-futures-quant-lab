@@ -42,6 +42,8 @@ def replay_run(run_dir: Path, *, rest: B13PublicRest | None = None,
     grid_end = slots[-1] + M15_MS
     history = SymbolHistory(warmup + len(slots) + 8)
     history.grid_start = grid_start
+    import time as _time
+    today = (int(_time.time() * 1000) // DAY_MS) * DAY_MS
     for symbol in symbols:
         history.ensure_symbol(symbol)
         drows = rest.klines_range(symbol, interval="1d",
@@ -49,6 +51,8 @@ def replay_run(run_dir: Path, *, rest: B13PublicRest | None = None,
                                   end_time=grid_end)
         for r in drows:
             day = (int(r[0]) // DAY_MS) * DAY_MS
+            if day >= today:
+                continue  # vela diaria en curso incompleta
             history.daily_quote[symbol][day] = float(r[7])
         rows = rest.klines_range(symbol, interval="15m",
                                  start_time=grid_start, end_time=grid_end)

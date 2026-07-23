@@ -343,6 +343,7 @@ class TestDemoDryRun(unittest.TestCase):
         self.assertEqual(result["mainnet_auth_block"], "BLOCKED_OK")
         self.assertEqual(result["orders_transmitted"], 0)
         self.assertFalse(result["second_canary_allowed"])
+        self.assertTrue(result["canary_consumption_evidence_present"])
         for url in calls:
             self.assertNotIn("/order", url)
             self.assertTrue(url.startswith("https://demo-fapi.binance.com"))
