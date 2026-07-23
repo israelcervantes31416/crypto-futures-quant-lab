@@ -102,9 +102,18 @@ class B11FreezeTests(unittest.TestCase):
                       "Level 3", "maker optimista nunca"):
             self.assertIn(token, req_text, token)
 
-    def test_no_campaign_module_exists_for_b11(self):
-        self.assertFalse((REPO / "b11alpha").exists())
-        self.assertEqual(list((REPO / "docs/gates/b11").rglob("*evidence*")), [])
+    def test_campaign_module_requires_user_mandate(self):
+        # El freeze prohibía ejecutar sin acto USER; el mandato 2026-07-23
+        # autorizó B11-A (TRAIN-only). El módulo de campaña solo puede existir
+        # junto con ese mandato canónico, y el freeze v1.0 permanece intacto.
+        mandate = REPO / "docs/gates/b11/decisions/B11_A_EXECUTION_MANDATE.md"
+        if (REPO / "b11alpha").exists():
+            text = mandate.read_text(encoding="utf-8")
+            self.assertIn("**Estado:** ACTIVE_CANONICAL", text)
+            self.assertIn("exclusivamente sobre TRAIN", text)
+            self.assertIn("B11-B no se implementa ni autoriza", text)
+        else:
+            self.assertFalse(mandate.exists())
 
 
 if __name__ == "__main__":
