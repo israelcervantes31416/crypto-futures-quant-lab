@@ -443,6 +443,26 @@
   [`../specs/INTRADAY_B12_E14_VALIDATION_CONTRACT.md`](../specs/INTRADAY_B12_E14_VALIDATION_CONTRACT.md);
   evidencia [`../gates/b12/evidence/B12_E14_VALIDATION_RESULT_2026-07-23.json`](../gates/b12/evidence/B12_E14_VALIDATION_RESULT_2026-07-23.json);
   dictamen [`../gates/b12/decisions/B12_E14_VALIDATION_CLOSEOUT_2026-07-23.md`](../gates/b12/decisions/B12_E14_VALIDATION_CLOSEOUT_2026-07-23.md).
+- **B12-E14 TEST FINAL `E14_REJECTED_AFTER_FINAL_TEST` (2026-07-23) — TEST
+  consumido exact-once; ya no existe ningún split sellado.** Tras conciliación
+  contable exacta de VALIDATION (identidades aritmética y de compounding
+  verificadas desde artefactos, 2.2e-7 / 8.9e-16), el mandato USER de control
+  integral autorizó el TEST final del E14 original inmutable con gate de 17
+  criterios congelado antes de abrir. Resultado sobre [2026-03-28,
+  2026-07-19), 113 d: bruto +0.1367, **netos aún positivos** (BASE +0.0636,
+  ADVERSE +0.0495, 22.2 bps/u ≈ 4× barrera), pero **FAIL en 4 criterios de
+  estabilidad**: Sharpe 0.702<0.75, bloques 3/8, símbolos positivos 6<12,
+  concentración SIRENUSDT 0.358>0.35; la pierna SHORT casi nula (+0.026) y
+  BTC/ETH negativos. Degradación monótona del edge (68→22 bps/u):
+  efecto régimen-dependiente que VALIDATION sobreestimó y el gate corrigió.
+  **E14 cerrado sin tuning; cero variantes; TEST jamás se reutiliza como
+  espacio de búsqueda; la única evidencia fuera de muestra futura es forward
+  (post 2026-07-19 / tiempo real) bajo un freeze nuevo y acto USER nuevo.**
+  `profitable_strategy_demonstrated=false`; sin bot, shadow, Demo, mainnet ni
+  dinero real. Contrato
+  [`../specs/INTRADAY_B12_E14_FINAL_TEST_CONTRACT.md`](../specs/INTRADAY_B12_E14_FINAL_TEST_CONTRACT.md);
+  evidencia [`../gates/b12/evidence/B12_E14_FINAL_TEST_RESULT_2026-07-23.json`](../gates/b12/evidence/B12_E14_FINAL_TEST_RESULT_2026-07-23.json);
+  dictamen [`../gates/b12/decisions/B12_E14_FINAL_TEST_CLOSEOUT_2026-07-23.md`](../gates/b12/decisions/B12_E14_FINAL_TEST_CLOSEOUT_2026-07-23.md).
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 
