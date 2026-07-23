@@ -46,15 +46,66 @@
     "canary": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["executed", "state", "not_executed_reason", "attempts_started", "rerun_allowed", "exact_once_slot_consumed", "symbol", "planned_side_open", "planned_side_close", "planned_reduce_only_close", "leverage", "margin_type", "max_notional_usdt", "preconditions_met", "preflight_halts", "user_run_command", "entry_final_state", "exit_final_state", "partial_states", "unknown_states"],
+      "required": ["executed", "state", "not_executed_reason", "attempts_started", "rerun_allowed", "exact_once_slot_consumed", "canary_consumed", "entry_executed", "automated_exit_completed", "manual_recovery_required", "manual_recovery_completed", "final_flat", "symbol", "planned_side_open", "planned_side_close", "planned_reduce_only_close", "leverage", "margin_type", "max_notional_usdt", "preconditions_met", "preflight_halts", "execution_halt", "recovery_verification", "user_run_command", "entry_final_state", "exit_final_state", "partial_states", "unknown_states"],
       "properties": {
         "executed": {"type": "boolean"},
-        "state": {"enum": ["ARMED_PRECONDITIONS_MET_NOT_EXECUTED", "COMPLETE", "HALTED"]},
+        "state": {"enum": ["ARMED_PRECONDITIONS_MET_NOT_EXECUTED", "COMPLETE", "HALTED", "CONSUMED_RECOVERED"]},
         "not_executed_reason": {"enum": ["DEFERRED_TO_USER_ASSISTANT_TRADE_EXECUTION_POLICY", "EXECUTED"]},
         "attempts_started": {"type": "integer", "minimum": 0, "maximum": 1},
         "rerun_allowed": {"type": "boolean"},
         "exact_once_slot_consumed": {"type": "boolean"},
+        "canary_consumed": {"type": "boolean"},
+        "entry_executed": {"type": "boolean"},
+        "automated_exit_completed": {"type": "boolean"},
+        "manual_recovery_required": {"type": "boolean"},
+        "manual_recovery_completed": {"type": "boolean"},
+        "final_flat": {"type": "boolean"},
         "symbol": {"const": "ETHUSDT"},
+        "execution_halt": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["date", "run_id", "exception", "cause", "code_ref", "opening_client_order_id", "entry_fill_qty", "entry_price_journaled", "user_stream_events_journaled", "close_order_created", "close_order_sent", "residual_position_run_id", "orders_submitted", "kill_switch_activated_by_defect"],
+          "properties": {
+            "date": {"type": "string", "minLength": 10, "maxLength": 10},
+            "run_id": {"type": "string", "minLength": 1, "maxLength": 128},
+            "exception": {"const": "DemoUserStreamError"},
+            "cause": {"type": "string", "minLength": 1, "maxLength": 1024},
+            "code_ref": {"type": "string", "minLength": 1, "maxLength": 256},
+            "opening_client_order_id": {"type": "string", "minLength": 1, "maxLength": 36},
+            "entry_fill_qty": {"const": "0.011"},
+            "entry_price_journaled": {"const": false},
+            "user_stream_events_journaled": {"const": 0},
+            "close_order_created": {"const": false},
+            "close_order_sent": {"const": false},
+            "residual_position_run_id": {"type": "string", "minLength": 1, "maxLength": 128},
+            "orders_submitted": {"const": 1},
+            "kill_switch_activated_by_defect": {"const": false}
+          }
+        },
+        "recovery_verification": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["manual_close_by_user", "verified_flat_run_id", "date", "positions", "open_orders_count", "reconciliation", "user_stream_healthy", "mainnet_authenticated", "real_money_used"],
+          "properties": {
+            "manual_close_by_user": {"const": true},
+            "verified_flat_run_id": {"type": "string", "minLength": 1, "maxLength": 128},
+            "date": {"type": "string", "minLength": 10, "maxLength": 10},
+            "positions": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["BTCUSDT", "ETHUSDT"],
+              "properties": {
+                "BTCUSDT": {"const": "0"},
+                "ETHUSDT": {"const": "0"}
+              }
+            },
+            "open_orders_count": {"const": 0},
+            "reconciliation": {"const": "PASS"},
+            "user_stream_healthy": {"const": true},
+            "mainnet_authenticated": {"const": false},
+            "real_money_used": {"const": false}
+          }
+        },
         "preflight_halts": {
           "type": "array",
           "maxItems": 4,
@@ -100,7 +151,7 @@
         },
         "user_run_command": {"type": "string", "minLength": 1, "maxLength": 256},
         "entry_final_state": {"enum": ["FILLED", "CLOSED", "UNKNOWN", "REJECTED", "PARTIALLY_FILLED", "NOT_EXECUTED"]},
-        "exit_final_state": {"enum": ["FILLED", "CLOSED", "UNKNOWN", "REJECTED", "PARTIALLY_FILLED", "NOT_EXECUTED"]},
+        "exit_final_state": {"enum": ["FILLED", "CLOSED", "UNKNOWN", "REJECTED", "PARTIALLY_FILLED", "NOT_EXECUTED", "MANUAL_EXCHANGE_CLOSE"]},
         "partial_states": {"type": "array", "items": {"type": "string"}, "maxItems": 16},
         "unknown_states": {"type": "array", "items": {"type": "string"}, "maxItems": 16}
       }

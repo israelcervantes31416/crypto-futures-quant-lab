@@ -141,13 +141,32 @@ class B8DemoCanaryEvidenceTests(unittest.TestCase):
         self.assertEqual(readonly["open_orders_count"], 0)
         self.assertEqual(readonly["position_mode"], "ONE_WAY")
 
-    def test_canary_not_executed_and_slot_intact(self):
+    def test_canary_consumed_recovered_and_rerun_prohibited(self):
         canary = self.evidence["canary"]
-        self.assertFalse(canary["executed"])
-        self.assertEqual(canary["attempts_started"], 0)
-        self.assertTrue(canary["rerun_allowed"])
-        self.assertFalse(canary["exact_once_slot_consumed"])
-        self.assertTrue(all(canary["preconditions_met"].values()))
+        self.assertTrue(canary["executed"])
+        self.assertEqual(canary["state"], "CONSUMED_RECOVERED")
+        self.assertEqual(canary["attempts_started"], 1)
+        self.assertFalse(canary["rerun_allowed"])
+        self.assertTrue(canary["exact_once_slot_consumed"])
+        self.assertTrue(canary["canary_consumed"])
+        self.assertTrue(canary["entry_executed"])
+        self.assertFalse(canary["automated_exit_completed"])
+        self.assertTrue(canary["manual_recovery_required"])
+        self.assertTrue(canary["manual_recovery_completed"])
+        self.assertTrue(canary["final_flat"])
+        self.assertEqual(canary["entry_final_state"], "FILLED")
+        self.assertEqual(canary["exit_final_state"], "MANUAL_EXCHANGE_CLOSE")
+        halt = canary["execution_halt"]
+        self.assertEqual(halt["exception"], "DemoUserStreamError")
+        self.assertEqual(halt["entry_fill_qty"], "0.011")
+        self.assertFalse(halt["close_order_created"])
+        self.assertFalse(halt["close_order_sent"])
+        self.assertEqual(halt["user_stream_events_journaled"], 0)
+        recovery = canary["recovery_verification"]
+        self.assertTrue(recovery["manual_close_by_user"])
+        self.assertEqual(recovery["positions"], {"BTCUSDT": "0", "ETHUSDT": "0"})
+        self.assertEqual(recovery["open_orders_count"], 0)
+        self.assertEqual(recovery["reconciliation"], "PASS")
 
     def test_safety_invariants_all_false_except_flat(self):
         safety = self.evidence["safety_invariants"]
@@ -282,7 +301,7 @@ class B8CanaryNoOrderBeforeGuardsTests(unittest.TestCase):
 
 
 class B8CanaryHaltEvidenceTests(unittest.TestCase):
-    def test_preflight_halt_recorded_and_slot_intact(self):
+    def test_preflight_halt_history_preserved(self):
         evidence = json.loads(EVIDENCE_PATH.read_text(encoding="utf-8"))
         canary = evidence["canary"]
         self.assertEqual(canary["symbol"], "ETHUSDT")
@@ -293,11 +312,152 @@ class B8CanaryHaltEvidenceTests(unittest.TestCase):
         self.assertEqual(halt["reason_code"], "MINIMUM_NOTIONAL_EXCEEDS_HARD_CAP")
         self.assertEqual(halt["orders_submitted"], 0)
         self.assertEqual(halt["client_order_ids_generated"], 0)
+        # el halt de preflight NO consumió el intento; el consumo posterior
+        # (execution_halt) sí, y queda registrado con attempts_started=1
         self.assertFalse(halt["slot_consumed"])
-        # el halt NO consumió el intento: sigue exact-once utilizable
-        self.assertEqual(canary["attempts_started"], 0)
-        self.assertTrue(canary["rerun_allowed"])
-        self.assertFalse(canary["exact_once_slot_consumed"])
+        self.assertEqual(canary["attempts_started"], 1)
+        self.assertFalse(canary["rerun_allowed"])
+
+
+class _FailingStream:
+    """Stream que muere tras la apertura: reproduce el halt del 2026-07-23."""
+    healthy = True
+
+    def __init__(self):
+        self.wait_calls = []
+
+    def order_update(self, _client_order_id):
+        return None
+
+    def wait_for_order(self, client_order_id, **_kwargs):
+        from b8realtime.demo_user_stream import DemoUserStreamError
+        self.wait_calls.append(client_order_id)
+        raise DemoUserStreamError("Demo user stream receive failed: WebSocketTimeoutException")
+
+
+class _SequencedReconciler:
+    """Devuelve resultados en secuencia: flat inicial -> residual -> flat final."""
+
+    def __init__(self, results):
+        self.results = list(results)
+        self.calls = []
+
+    def reconcile(self, *, require_flat=False):
+        self.calls.append(require_flat)
+        return self.results.pop(0)
+
+
+def _recon(flat: bool, eth: str):
+    from b8realtime.demo_reconcile import ReconciliationResult
+    return ReconciliationResult(
+        "PASS", {"BTCUSDT": "0", "ETHUSDT": eth}, (), flat,
+        "REST_RECONCILED" if flat else "NON_FLAT_OR_OPEN_ORDERS")
+
+
+class _RecoveryRest(_CanaryRest):
+    """Apertura ACK (NEW) sin evento de stream; cierre FILLED; query REST FILLED."""
+
+    def __init__(self):
+        super().__init__("ETHUSDT", "0.001", "0.001", "20", "1923")
+        self.query_calls = []
+
+    def place_market_order(self, **kwargs):
+        self.place_calls.append(kwargs)
+        if kwargs["reduce_only"]:
+            return {"status": "FILLED", "executedQty": kwargs["quantity"],
+                    "avgPrice": self.mark, "orderId": len(self.place_calls)}
+        return {"status": "NEW", "executedQty": "0",
+                "orderId": len(self.place_calls)}
+
+    def query_order(self, symbol, client_order_id):
+        self.query_calls.append((symbol, client_order_id))
+        return {"status": "FILLED", "executedQty": "0.011",
+                "avgPrice": self.mark, "orderId": 11}
+
+
+class B8StreamLossRecoveryTests(unittest.TestCase):
+    """Fix B8.5: pérdida del user stream tras apertura confirmada -> fail-closed."""
+
+    def _execution(self, rest, reconciler, marker=None):
+        from b8realtime.demo_orders import BinanceDemoExecution
+        from b8realtime.risk import RiskEngine
+        from tests.test_b8_realtime_shadow_demo import FakeKillSwitch
+        kill = FakeKillSwitch()
+        stream = _FailingStream()
+        execution = BinanceDemoExecution(
+            rest, stream, reconciler, RiskEngine(kill), kill,
+            consumed_marker=marker)
+        return execution, kill, stream
+
+    def test_stream_loss_after_fill_recovers_via_rest_and_closes_reduce_only(self):
+        rest = _RecoveryRest()
+        reconciler = _SequencedReconciler([
+            _recon(True, "0"),        # precondición inicial require_flat
+            _recon(False, "0.011"),   # reconciliación de recuperación: residual
+            _recon(True, "0"),        # final tras cierre reduceOnly
+        ])
+        execution, kill, stream = self._execution(rest, reconciler)
+        with patch.dict(os.environ, {"DEMO_ORDER_CONFIRMATION": "TESTNET_ONLY_NO_REAL_MONEY"}):
+            result = execution.run_canary(run_id="stream-loss", armed=True, symbol="ETHUSDT")
+        # (1) no-resend: exactamente una apertura y un cierre
+        openings = [c for c in rest.place_calls if not c["reduce_only"]]
+        closings = [c for c in rest.place_calls if c["reduce_only"]]
+        self.assertEqual(len(openings), 1)
+        self.assertEqual(len(closings), 1)
+        # (2) reconciliación REST por clientOrderId de la apertura
+        self.assertEqual(len(rest.query_calls), 1)
+        self.assertEqual(rest.query_calls[0][0], "ETHUSDT")
+        self.assertEqual(rest.query_calls[0][1], openings[0]["client_order_id"])
+        # (3)(4) reconcilió position risk y detectó exposición residual
+        self.assertIn(False, reconciler.calls)  # reconcile(require_flat=False)
+        # (5) kill switch activado por exposición residual sin stream
+        self.assertTrue(kill.active)
+        self.assertEqual(kill.reason, "USER_STREAM_LOST_WITH_EXPOSURE")
+        # (6) el único paso posterior fue el cierre reduceOnly del mismo intento
+        self.assertTrue(result["user_stream_lost"])
+        self.assertEqual(result["state"], "COMPLETE")
+        self.assertEqual(result["closing_state"], "CLOSED")
+        self.assertTrue(result["final_reconciliation"]["flat"])
+
+    def test_second_canary_is_rejected_when_slot_consumed(self):
+        rest = _RecoveryRest()
+        with tempfile.TemporaryDirectory() as temp:
+            marker = Path(temp) / "demo_canary.consumed.json"
+            marker.write_text('{"attempts_started": 1, "rerun_allowed": false}',
+                              encoding="utf-8")
+            execution, _, _ = self._execution(rest, _SequencedReconciler([]), marker)
+            from b8realtime.demo_orders import DemoExecutionError
+            with patch.dict(os.environ, {"DEMO_ORDER_CONFIRMATION": "TESTNET_ONLY_NO_REAL_MONEY"}):
+                with self.assertRaisesRegex(DemoExecutionError, "already consumed"):
+                    execution.run_canary(run_id="second-attempt", armed=True, symbol="ETHUSDT")
+        self.assertEqual(rest.place_calls, [])   # ninguna request de orden
+        self.assertEqual(rest.leverage_calls, [])
+
+    def test_marker_persists_attempts_started_at_first_submission(self):
+        rest = _RecoveryRest()
+        reconciler = _SequencedReconciler([
+            _recon(True, "0"), _recon(False, "0.011"), _recon(True, "0"),
+        ])
+        with tempfile.TemporaryDirectory() as temp:
+            marker = Path(temp) / "demo_canary.consumed.json"
+            execution, _, _ = self._execution(rest, reconciler, marker)
+            with patch.dict(os.environ, {"DEMO_ORDER_CONFIRMATION": "TESTNET_ONLY_NO_REAL_MONEY"}):
+                execution.run_canary(run_id="persist-check", armed=True, symbol="ETHUSDT")
+            payload = json.loads(marker.read_text(encoding="utf-8"))
+            self.assertEqual(payload["attempts_started"], 1)
+            self.assertFalse(payload["rerun_allowed"])
+            self.assertEqual(payload["symbol"], "ETHUSDT")
+            self.assertTrue(payload["opening_client_order_id"].startswith("b8-op-"))
+
+    def test_local_consumed_marker_matches_consumed_attempt(self):
+        marker = REPO_ROOT / "data" / "track_b" / "b8realtime" / "runs" / "demo_canary.consumed.json"
+        if not marker.is_file():
+            self.skipTest("local consumed marker not present (external data)")
+        payload = json.loads(marker.read_text(encoding="utf-8"))
+        self.assertEqual(payload["run_id"], "b8-shadow-20260723T070506Z")
+        self.assertEqual(payload["attempts_started"], 1)
+        self.assertFalse(payload["rerun_allowed"])
+        self.assertEqual(payload["opening_client_order_id"], "b8-op-fb180bb4b0087c4c29d8")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
-# B8.4 — Cierre Demo readonly + canary (2026-07-22)
+# B8.4/B8.5 — Cierre Demo readonly + canary (2026-07-22/23)
 
-**Estado:** `DEMO_READONLY_PASS_CANARY_DEFERRED_TO_USER`
+**Estado:** `B8_DEMO_CANARY_CONSUMED_RECOVERED`
 **Canónico para:** resultado de la ejecución técnica Demo (readonly y canary) del gate B8.
 **Autoridad:** mandato USER B8.4/B9 2026-07-22.
 **Evidencia legible por máquina:** [`../evidence/B8_DEMO_CANARY_RESULT_2026-07-22.json`](../evidence/B8_DEMO_CANARY_RESULT_2026-07-22.json)
@@ -28,7 +28,7 @@ Los artefactos de la corrida (incluido `account_snapshots.jsonl`, que contiene
 balances) quedan bajo `data/track_b/b8realtime/runs/` — ruta **gitignored**; no
 se versionan ni se transcriben aquí.
 
-## DECISIÓN — El canary autenticado lo ejecuta el USER, no el asistente
+## DECISIÓN — El canary autenticado lo ejecuta el USER, no el asistente (HISTÓRICO 2026-07-22; los valores «slot intacto / attempts_started=0» fueron superados por la ejecución del 2026-07-23 registrada abajo)
 
 El canary abre una orden `BUY MARKET` real y la cierra con `SELL MARKET
 reduceOnly` en el venue Demo. Ejecutar una compra/venta autenticada —aunque sea
@@ -124,12 +124,64 @@ El comando manual único del USER no cambia:
 python -m b8realtime.cli --mode demo-canary --arm-demo-canary
 ```
 
+## HECHO — B8.5: canary ejecutado y CONSUMIDO; entrada FILLED; halt del user stream; recuperación manual verificada (2026-07-23)
+
+El USER ejecutó el canary (run `b8-shadow-20260723T070506Z`). Secuencia forense
+establecida con artefactos locales y reconciliaciones REST:
+
+1. Preflight completo PASS (one-way, flat, leverage 1, ISOLATED, qty 0.011 ETH,
+   notional ≈ 21.15 ≤ 25 autorizado).
+2. **Apertura enviada y FILLED en el exchange**: `BUY MARKET 0.011 ETHUSDT`,
+   clientOrderId determinista `b8-op-fb180bb4b0087c4c29d8`. El intento quedó
+   **consumido** en ese momento: `attempts_started=1`, `rerun_allowed=false`.
+3. **Defecto**: el user stream falló sin entregar **ningún** evento (0 journaled;
+   `reconciliation.jsonl`/`account_snapshots.jsonl`/`health.jsonl` vacíos).
+   `wait_for_order` propagó `DemoUserStreamError`
+   (`demo_user_stream.py:85` vía `:116`) desde la espera de la apertura en
+   `run_canary`; el fallback REST `_resolve_unknown` sólo cubría el camino
+   `None`-timeout, no el de excepción. Resultado: `B8_DEMO_HALTED
+   reason=DemoUserStreamError` **sin** consulta por clientOrderId, **sin**
+   reconciliación, **sin** kill switch y **sin crear ni enviar** la orden de
+   cierre reduceOnly (`b8-cl-4501ea40a8eb03f3780d` nunca usada).
+4. **Exposición residual documentada**: el readonly `b8-shadow-20260723T070911Z`
+   capturó ETHUSDT `0.011` aún abierta (flat=false; entry price no journaled
+   localmente — consecuencia del defecto; uPnL −0.00935 en el snapshot).
+5. **Recuperación manual**: el USER cerró la posición en el exchange
+   (`exit_final_state=MANUAL_EXCHANGE_CLOSE`). Verificación posterior
+   independiente: readonly `b8-readonly-b85-flat-verify-20260723` →
+   BTC/ETH = 0, open orders = 0, reconciliación PASS, stream HEALTHY,
+   `mainnet_authenticated=false`, `real_money_used=false`.
+
+**Registro canónico:** `canary_consumed=true`, `entry_executed=true`,
+`automated_exit_completed=false`, `manual_recovery_required=true`,
+`manual_recovery_completed=true`, `final_flat=true`. **No es un PASS técnico
+completo**: el cierre automático no terminó; el estado es
+`B8_DEMO_CANARY_CONSUMED_RECOVERED`.
+
+## DECISIÓN — Corrección B8.5-STREAM-LOSS-RECOVERY (fail-closed)
+
+`_await_terminal` envuelve ahora **todas** las esperas de orden. Ante pérdida
+del stream tras un envío confirmado: (1) **nunca** se reenvía la apertura;
+(2) se consulta la orden por `clientOrderId` vía REST; (3) se reconcilia
+position risk; (4) se detecta exposición residual; (5) se activa el kill switch
+(`USER_STREAM_LOST_WITH_EXPOSURE`); (6) el único paso posterior permitido es el
+cierre `reduceOnly` del mismo intento. Además, una **marca persistente
+exact-once** (`demo_canary.consumed.json`, escrita al primer submit y
+retroactivamente para el intento consumido) hace que `run_canary` **rechace
+cualquier segundo canary**. Nada de este flujo se ejecutó contra Demo durante
+la corrección: verificado íntegramente con mocks
+(`tests/test_b8_demo_canary.py`).
+
 ## LIMITACIÓN
 
 - El readonly valida **ejecución técnica**, no rentabilidad ni readiness para
   dinero real o mainnet.
-- El canary permanece sin ejecutar; su evidencia de fill/flat quedará pendiente
-  hasta que el USER lo corra.
+- El canary está **consumido** (`CONSUMED_RECOVERED`): hubo entrada FILLED y
+  cuenta final flat verificada, pero el cierre automático no completó; no se
+  declara PASS técnico completo y no hay rerun.
+- El entry price no quedó journaled localmente (los journals murieron con el
+  stream); el fill y la recuperación están verificados por reconciliación REST
+  y por los snapshots de posición no sensibles.
 
 ## Invariantes preservados
 

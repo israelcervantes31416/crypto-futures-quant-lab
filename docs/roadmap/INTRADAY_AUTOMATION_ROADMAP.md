@@ -294,12 +294,20 @@ no operativo.
   15m, cero gaps finales, órdenes/fills/open orders, posiciones flat y
   reconciliación final PASS.
 - **Demo:** adaptador y mocks PASS.
-- **B8.4 (2026-07-22):** con credenciales Demo presentes, **DEMO_READONLY PASS**
-  contra `demo-fapi.binance.com` (one-way, BTC/ETH flat, 0 open orders, stream
-  healthy, 0 órdenes, `real_money=false`). El **canary** (orden autenticada real
-  en Demo) **lo ejecuta el USER**, no el asistente; queda listo exact-once
-  (`attempts_started=0`): `python -m b8realtime.cli --mode demo-canary
-  --arm-demo-canary`.
+- **B8.4 (2026-07-22/23):** **DEMO_READONLY PASS** contra `demo-fapi.binance.com`.
+  Primer intento de canary bloqueado fail-closed en preflight (`RiskError`:
+  MIN_NOTIONAL BTCUSDT 50 USDT > hard cap 25; intento NO consumido); por
+  decisión humana el símbolo pasó a **ETHUSDT** (refreeze, cap/guards sin
+  cambios).
+- **B8.5 (2026-07-23): canary CONSUMIDO y RECUPERADO —
+  `B8_DEMO_CANARY_CONSUMED_RECOVERED`.** Apertura BUY 0.011 ETHUSDT **FILLED**;
+  el user stream murió sin eventos y el runtime detuvo sin crear el cierre
+  reduceOnly (defecto `wait_for_order` sin fallback REST) → 0.011 ETH residual,
+  cierre manual del USER, planitud verificada por readonly
+  (`b8-readonly-b85-flat-verify-20260723`). `attempts_started=1`,
+  `rerun_allowed=false`; **no** es PASS técnico completo. Corrección
+  `B8.5-STREAM-LOSS-RECOVERY` (fallback REST + kill switch + sólo reduceOnly +
+  marca persistente exact-once), verificada con mocks.
 - **Evidencia:** `../gates/b8/evidence/B8_REALTIME_SHADOW_DEMO_RESULT_2026-07-22.json`,
   `../gates/b8/evidence/B8_DEMO_CANARY_RESULT_2026-07-22.json`.
 - **Prohibido:** mainnet autenticado, modo live, dinero real, estrategia
