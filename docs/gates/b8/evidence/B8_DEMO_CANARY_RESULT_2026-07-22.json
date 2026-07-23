@@ -24,13 +24,46 @@
     "listen_key_closed": true
   },
   "canary": {
-    "executed": false,
-    "state": "ARMED_PRECONDITIONS_MET_NOT_EXECUTED",
-    "not_executed_reason": "DEFERRED_TO_USER_ASSISTANT_TRADE_EXECUTION_POLICY",
-    "attempts_started": 0,
-    "rerun_allowed": true,
-    "exact_once_slot_consumed": false,
+    "executed": true,
+    "state": "CONSUMED_RECOVERED",
+    "not_executed_reason": "EXECUTED",
+    "attempts_started": 1,
+    "rerun_allowed": false,
+    "exact_once_slot_consumed": true,
+    "canary_consumed": true,
+    "entry_executed": true,
+    "automated_exit_completed": false,
+    "manual_recovery_required": true,
+    "manual_recovery_completed": true,
+    "final_flat": true,
     "symbol": "ETHUSDT",
+    "execution_halt": {
+      "date": "2026-07-23",
+      "run_id": "b8-shadow-20260723T070506Z",
+      "exception": "DemoUserStreamError",
+      "cause": "La apertura BUY MARKET 0.011 ETHUSDT fue enviada y quedo FILLED en el exchange Demo, pero el user stream fallo antes de entregar evento alguno (0 eventos journaled). wait_for_order propago DemoUserStreamError (demo_user_stream.py:85 via :116) desde la espera de la apertura en run_canary; el fallback REST _resolve_unknown solo cubria el camino None-timeout, no el camino de excepcion. El runtime detuvo sin consultar la orden por clientOrderId, sin reconciliar, sin activar kill switch y sin crear la orden de cierre reduceOnly, dejando exposicion residual de 0.011 ETH que requirio cierre manual del usuario.",
+      "code_ref": "b8realtime/demo_user_stream.py:85 via wait_for_order:116; call-site demo_orders.py run_canary opening wait",
+      "opening_client_order_id": "b8-op-fb180bb4b0087c4c29d8",
+      "entry_fill_qty": "0.011",
+      "entry_price_journaled": false,
+      "user_stream_events_journaled": 0,
+      "close_order_created": false,
+      "close_order_sent": false,
+      "residual_position_run_id": "b8-shadow-20260723T070911Z",
+      "orders_submitted": 1,
+      "kill_switch_activated_by_defect": false
+    },
+    "recovery_verification": {
+      "manual_close_by_user": true,
+      "verified_flat_run_id": "b8-readonly-b85-flat-verify-20260723",
+      "date": "2026-07-23",
+      "positions": {"BTCUSDT": "0", "ETHUSDT": "0"},
+      "open_orders_count": 0,
+      "reconciliation": "PASS",
+      "user_stream_healthy": true,
+      "mainnet_authenticated": false,
+      "real_money_used": false
+    },
     "preflight_halts": [
       {
         "date": "2026-07-23",
@@ -63,8 +96,8 @@
       "redirects_blocked": true
     },
     "user_run_command": "python -m b8realtime.cli --mode demo-canary --arm-demo-canary",
-    "entry_final_state": "NOT_EXECUTED",
-    "exit_final_state": "NOT_EXECUTED",
+    "entry_final_state": "FILLED",
+    "exit_final_state": "MANUAL_EXCHANGE_CLOSE",
     "partial_states": [],
     "unknown_states": []
   },
@@ -88,6 +121,11 @@
       "id": "B8.4-SYMBOL-ETHUSDT",
       "summary": "Cambio autorizado por decision humana 2026-07-23 tras el halt RiskError(MINIMUM_NOTIONAL_EXCEEDS_HARD_CAP): el simbolo del canary pasa de BTCUSDT (inviable: MIN_NOTIONAL 50 USDT > hard cap 25) a ETHUSDT (minNotional 20 -> qty minima 0.011 ETH ~= 21.15 USDT <= 25, verificado con datos publicos del venue Demo). demo.symbol se parametriza en run_canary y fluye desde el config congelado (refreeze SHA-256 2e98846d01f92d8a563ea04df65b8f90dad06e69c3a9631d21092c043e57d357). NO se aumento el hard cap de 25, NO se cambio leverage 1 ni margin ISOLATED, NO se relajo ningun guard fail-closed; los mocks previos con minNotional=5 ocultaban la inviabilidad y ahora hay tests con los filtros reales.",
       "files": ["configs/track_b/b8_realtime_shadow_demo_v1.0.json", "schemas/track_b_b8_realtime_shadow_demo.schema.json", "b8realtime/config.py", "b8realtime/demo_orders.py", "b8realtime/demo_runtime.py"]
+    },
+    {
+      "id": "B8.5-STREAM-LOSS-RECOVERY",
+      "summary": "Defecto objetivo: wait_for_order propagaba DemoUserStreamError sin fallback REST (el fallback _resolve_unknown solo cubria el retorno None), dejando exposicion residual sin kill switch ni cierre reduceOnly tras una apertura confirmada. Correccion: _await_terminal envuelve todas las esperas de orden; ante perdida del stream (1) nunca reenvia la apertura, (2) consulta la orden por clientOrderId via REST, (3) reconcilia position risk, (4) detecta exposicion residual, (5) activa kill switch USER_STREAM_LOST_WITH_EXPOSURE, (6) el unico paso posterior es el cierre reduceOnly del mismo intento. Ademas se anade marca persistente exact-once (demo_canary.consumed.json, escrita al primer submit y retroactivamente para el intento consumido b8-shadow-20260723T070506Z): run_canary rechaza cualquier segundo canary con el slot consumido. No se ejecuto ningun flujo contra Demo durante la correccion; todo verificado con mocks.",
+      "files": ["b8realtime/demo_orders.py", "b8realtime/demo_runtime.py", "tests/test_b8_demo_canary.py"]
     }
   ]
 }

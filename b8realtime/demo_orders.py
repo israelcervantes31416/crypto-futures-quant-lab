@@ -5,8 +5,12 @@ from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 import hashlib
 
+import json
+from pathlib import Path
+
 from .demo_auth import canary_confirmation_present
 from .demo_rest import DemoRestError, UnknownExecutionState
+from .demo_user_stream import DemoUserStreamError
 from .risk import RiskEngine, minimum_demo_quantity
 from .state import OrderState
 
@@ -67,16 +71,30 @@ class DemoOrderRecord:
 class BinanceDemoExecution:
     """No conoce host mainnet y nunca reenvía una orden de estado desconocido."""
     def __init__(self, rest_client, user_stream, reconciler, risk: RiskEngine,
-                 kill_switch, *, writer=None) -> None:
+                 kill_switch, *, writer=None, consumed_marker=None) -> None:
         self.rest = rest_client
         self.user_stream = user_stream
         self.reconciler = reconciler
         self.risk = risk
         self.kill_switch = kill_switch
         self.writer = writer
+        self.consumed_marker = None if consumed_marker is None else Path(consumed_marker)
         self.orders: dict[str, DemoOrderRecord] = {}
         self.fills_seen: set[str] = set()
         self.opening_submitted = False
+        self.user_stream_lost = False
+
+    def _persist_consumed(self, order: DemoOrderRecord, run_id: str) -> None:
+        """Marca persistente exact-once: el intento se consume al primer submit."""
+        if self.consumed_marker is None or self.consumed_marker.exists():
+            return
+        self.consumed_marker.parent.mkdir(parents=True, exist_ok=True)
+        self.consumed_marker.write_text(json.dumps({
+            "schema": "track-b-b8-demo-canary-consumed-v1",
+            "run_id": run_id, "symbol": order.symbol,
+            "opening_client_order_id": order.client_order_id,
+            "attempts_started": 1, "rerun_allowed": False,
+        }, indent=2, sort_keys=True), encoding="utf-8")
 
     def _record_order(self, order: DemoOrderRecord, reason: str) -> None:
         if self.writer is not None:
@@ -131,6 +149,31 @@ class BinanceDemoExecution:
             raise DemoExecutionError("Demo order remains ambiguous; runtime halted") from None
         return self._apply_response(order, response, closing=closing)
 
+    def _await_terminal(self, order: DemoOrderRecord, *, closing: bool) -> DemoOrderRecord:
+        """Espera terminal por user stream con fallback REST fail-closed.
+
+        Ante pérdida del stream tras un envío confirmado: NUNCA se reenvía la
+        orden; se consulta por clientOrderId vía REST, se reconcilia position
+        risk y, si queda exposición residual, se activa el kill switch para que
+        el único paso posterior permitido sea el cierre reduceOnly.
+        """
+        try:
+            update = self.user_stream.wait_for_order(order.client_order_id)
+        except DemoUserStreamError:
+            self.user_stream_lost = True
+            self._record_order(order, "USER_STREAM_LOST_REST_FALLBACK")
+            resolved = self._resolve_unknown(order, closing=closing)
+            reconciled = self.reconciler.reconcile(require_flat=False)
+            residual = any(
+                _decimal(amount, "reconciled position") != 0
+                for amount in reconciled.positions.values())
+            if residual and not closing:
+                self.kill_switch.activate("USER_STREAM_LOST_WITH_EXPOSURE")
+            return resolved
+        if update is None:
+            return self._resolve_unknown(order, closing=closing)
+        return self._apply_response(order, update, closing=closing)
+
     def submit(self, order: DemoOrderRecord, *, closing: bool = False) -> DemoOrderRecord:
         existing = self.orders.get(order.client_order_id)
         if existing is not None:
@@ -173,11 +216,7 @@ class BinanceDemoExecution:
                 "SELL" if amount > 0 else "BUY", decimal_text(abs(amount)), True)
             resolved = self.submit(forced, closing=True)
             if resolved.state not in {OrderState.CLOSED, OrderState.FILLED}:
-                update = self.user_stream.wait_for_order(resolved.client_order_id)
-                if update is None:
-                    self._resolve_unknown(resolved, closing=True)
-                else:
-                    self._apply_response(resolved, update, closing=True)
+                self._await_terminal(resolved, closing=True)
         return self.reconciler.reconcile(require_flat=True)
 
     @staticmethod
@@ -202,6 +241,9 @@ class BinanceDemoExecution:
     def run_canary(self, *, run_id: str, armed: bool, symbol: str = "BTCUSDT") -> dict:
         if symbol not in {"BTCUSDT", "ETHUSDT"}:
             raise DemoExecutionError("unapproved Demo canary symbol")
+        if self.consumed_marker is not None and self.consumed_marker.exists():
+            raise DemoExecutionError(
+                "Demo canary exact-once slot already consumed; rerun prohibited")
         if not armed or not canary_confirmation_present():
             raise DemoExecutionError("Demo canary lacks both explicit local confirmations")
         if self.kill_switch.active:
@@ -222,13 +264,10 @@ class BinanceDemoExecution:
         opening = DemoOrderRecord(
             deterministic_client_order_id(run_id, symbol, "open"),
             symbol, "BUY", decimal_text(quantity), False)
+        self._persist_consumed(opening, run_id)
         opening = self.submit(opening)
         if opening.state is OrderState.ACKNOWLEDGED:
-            update = self.user_stream.wait_for_order(opening.client_order_id)
-            if update is None:
-                opening = self._resolve_unknown(opening, closing=False)
-            else:
-                opening = self._apply_response(opening, update, closing=False)
+            opening = self._await_terminal(opening, closing=False)
         if opening.state is OrderState.PARTIALLY_FILLED:
             self.cancel_partial(opening)
         executed = _decimal(opening.executed_quantity, "opening executed quantity")
@@ -240,11 +279,7 @@ class BinanceDemoExecution:
             symbol, "SELL", decimal_text(executed), True)
         closing = self.submit(closing, closing=True)
         if closing.state not in {OrderState.CLOSED, OrderState.FILLED}:
-            update = self.user_stream.wait_for_order(closing.client_order_id)
-            if update is None:
-                closing = self._resolve_unknown(closing, closing=True)
-            else:
-                closing = self._apply_response(closing, update, closing=True)
+            closing = self._await_terminal(closing, closing=True)
         final = self.reconciler.reconcile(require_flat=True)
         if final.status != "PASS":
             self.kill_switch.activate("DEMO_FORCED_FLAT_REQUIRED")
@@ -256,4 +291,5 @@ class BinanceDemoExecution:
             "quantity": decimal_text(quantity), "notional": decimal_text(notional),
             "opening_state": opening.state.value, "closing_state": closing.state.value,
             "final_reconciliation": final.to_record(), "real_money_used": False,
+            "user_stream_lost": self.user_stream_lost,
         }
