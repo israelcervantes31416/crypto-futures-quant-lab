@@ -53,6 +53,23 @@ demostrado rentabilidad: exigiría VALIDATION OOS estricta posterior.
 - No se abre VALIDATION. No se crea nueva campaña ni se retunea. Los 12
   candidatos previos y sus cierres se preservan sin cambios.
 
+## Smoke realtime diagnóstico (HECHO)
+
+El shadow realtime B9 (`python -m b9alpha.shadow`, run
+`b9-shadow-smoke-2026-07-22`) corrió **3 600.4 s** (≥ 60 min) sobre datos
+públicos mainnet con estrategia `B9_DIAGNOSTIC_FORECAST` y warm-start causal:
+
+- 150 barras 1m → 10 barras 15m; 0 gaps, 0 duplicados, 0 reconnects.
+- **10 forecasts, 10 abstenciones** (`FLAT` por barrera de costos/incertidumbre;
+  disponibilidad `PARTIAL_OHLCV_ONLY` — microestructura/funding no disponibles en
+  el feed público se excluyen en lugar de imputarse).
+- `paper_orders_from_model=0`, `exchange_orders=0`, `mainnet_authenticated=false`,
+  `real_money_used=false`, posiciones BTC/ETH = 0.
+- Reconciliación final **PASS** (`SHADOW_FLAT_RECONCILED`).
+
+Artefactos (journal de forecasts, checkpoints, manifest) bajo
+`data/track_b/b9/shadow/runs/` — gitignored.
+
 ## Invariantes preservados
 
 `validation/test/oos_consumed=false`, `real_money_used=false`,
