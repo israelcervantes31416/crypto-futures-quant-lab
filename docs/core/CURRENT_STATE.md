@@ -392,6 +392,18 @@
   [`../gates/b11/decisions/B11_A_EXECUTION_MANDATE.md`](../gates/b11/decisions/B11_A_EXECUTION_MANDATE.md);
   evidencia [`../gates/b11/evidence/B11_A_ECONOMIC_VIABILITY_RESULT_2026-07-23.json`](../gates/b11/evidence/B11_A_ECONOMIC_VIABILITY_RESULT_2026-07-23.json);
   dictamen [`../gates/b11/decisions/B11_A_ECONOMIC_VIABILITY_CLOSEOUT_2026-07-23.md`](../gates/b11/decisions/B11_A_ECONOMIC_VIABILITY_CLOSEOUT_2026-07-23.md).
+  **Diagnóstico de atribución posterior (mandato USER 2026-07-23):**
+  `PORTFOLIO_CONSTRUCTION_DESTROYS_GROSS_EDGE` — la señal tiene spread de cola
+  positivo y estable a 2h (+0.00021/fila, 7/8 folds) y la captura cruda de la
+  misma señal congelada rinde +0.0433 bruto, que forced-flat (−0.025),
+  rebalanceo discreto, histéresis/régimen, invvol/beta/caps y banda convierten
+  en −0.03..−0.10 según cadencia; la pierna LONG destruye sistemáticamente
+  (−0.23..−0.27) y sólo la SHORT paga. **Limitación central:** el edge crudo es
+  0.054 bps por unidad de turnover, ~100× menor que la barrera taker — el
+  diagnóstico NO reabre B11, no autoriza B11-B ni B12 y no demuestra
+  estrategia. Cero trials nuevos; replay verificado por hash. Evidencia
+  [`../gates/b11/evidence/B11_REVERSAL_ATTRIBUTION_RESULT_2026-07-23.json`](../gates/b11/evidence/B11_REVERSAL_ATTRIBUTION_RESULT_2026-07-23.json);
+  dictamen [`../gates/b11/decisions/B11_REVERSAL_ATTRIBUTION_CLOSEOUT_2026-07-23.md`](../gates/b11/decisions/B11_REVERSAL_ATTRIBUTION_CLOSEOUT_2026-07-23.md).
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 
