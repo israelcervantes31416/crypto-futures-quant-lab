@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "track_b_b8_realtime_shadow_demo.schema.json",
+  "title": "Track B B8 realtime shadow and Binance Demo v1 frozen config",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "schema_path", "track", "gate", "system_id", "allowed_modes", "default_mode", "authorizations", "endpoints", "market", "resilience", "strategies", "demo", "artifacts"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "schema_path": {"const": "schemas/track_b_b8_realtime_shadow_demo.schema.json"},
+    "track": {"const": "B"},
+    "gate": {"const": "B8"},
+    "system_id": {"const": "B8-REALTIME-SHADOW-DEMO-V1"},
+    "allowed_modes": {"const": ["REPLAY", "SHADOW_PUBLIC_REALTIME", "DEMO_READONLY", "DEMO_CANARY"]},
+    "default_mode": {"const": "SHADOW_PUBLIC_REALTIME"},
+    "authorizations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mainnet_public_market_data_allowed", "mainnet_authenticated_requests_allowed", "mainnet_orders_allowed", "demo_authenticated_requests_allowed", "demo_orders_allowed", "real_money_allowed", "economic_strategy_allowed", "validation_consumption_allowed", "test_consumption_allowed", "oos_consumption_allowed"],
+      "properties": {
+        "mainnet_public_market_data_allowed": {"const": true},
+        "mainnet_authenticated_requests_allowed": {"const": false},
+        "mainnet_orders_allowed": {"const": false},
+        "demo_authenticated_requests_allowed": {"const": true},
+        "demo_orders_allowed": {"const": true},
+        "real_money_allowed": {"const": false},
+        "economic_strategy_allowed": {"const": false},
+        "validation_consumption_allowed": {"const": false},
+        "test_consumption_allowed": {"const": false},
+        "oos_consumption_allowed": {"const": false}
+      }
+    },
+    "endpoints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mainnet_public_rest", "mainnet_market_websocket", "demo_rest", "demo_websocket_base", "host_override_allowed", "mainnet_authenticated_host_allowlisted"],
+      "properties": {
+        "mainnet_public_rest": {"const": "https://fapi.binance.com"},
+        "mainnet_market_websocket": {"const": "wss://fstream.binance.com/market/stream"},
+        "demo_rest": {"const": "https://demo-fapi.binance.com"},
+        "demo_websocket_base": {"const": "wss://demo-fstream.binance.com"},
+        "host_override_allowed": {"const": false},
+        "mainnet_authenticated_host_allowlisted": {"const": false}
+      }
+    },
+    "market": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["symbols", "source_interval", "decision_interval", "closed_klines_only", "max_event_age_ms", "stale_after_ms", "bootstrap_consecutive_1m_bars"],
+      "properties": {
+        "symbols": {"const": ["BTCUSDT", "ETHUSDT"]},
+        "source_interval": {"const": "1m"},
+        "decision_interval": {"const": "15m"},
+        "closed_klines_only": {"const": true},
+        "max_event_age_ms": {"type": "integer", "minimum": 60000, "maximum": 300000},
+        "stale_after_ms": {"type": "integer", "minimum": 60000, "maximum": 300000},
+        "bootstrap_consecutive_1m_bars": {"const": 15}
+      }
+    },
+    "resilience": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["connection_rotation_seconds", "backoff_initial_seconds", "backoff_max_seconds", "backoff_jitter_fraction", "rest_backfill_limit", "unrecoverable_gap_halts", "clock_max_abs_offset_ms"],
+      "properties": {
+        "connection_rotation_seconds": {"type": "integer", "minimum": 82800, "maximum": 86399},
+        "backoff_initial_seconds": {"const": 1},
+        "backoff_max_seconds": {"const": 30},
+        "backoff_jitter_fraction": {"const": "0.20"},
+        "rest_backfill_limit": {"const": 1000},
+        "unrecoverable_gap_halts": {"const": true},
+        "clock_max_abs_offset_ms": {"const": 3000}
+      }
+    },
+    "strategies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allowed", "default", "synthetic_requires_flag", "economic_strategy"],
+      "properties": {
+        "allowed": {"const": ["FLAT", "SYNTHETIC_CANARY"]},
+        "default": {"const": "FLAT"},
+        "synthetic_requires_flag": {"const": "--allow-synthetic-test-signal"},
+        "economic_strategy": {"const": false}
+      }
+    },
+    "demo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["credential_names", "ambiguous_credential_names_forbidden", "confirmation_variable", "confirmation_value", "canary_arm_flag", "symbol", "position_mode", "leverage", "margin_type", "max_notional_usdt", "recv_window_ms", "one_opening_per_run", "forced_flat_required"],
+      "properties": {
+        "credential_names": {"const": ["BINANCE_DEMO_API_KEY", "BINANCE_DEMO_API_SECRET"]},
+        "ambiguous_credential_names_forbidden": {"const": ["BINANCE_API_KEY", "BINANCE_API_SECRET"]},
+        "confirmation_variable": {"const": "DEMO_ORDER_CONFIRMATION"},
+        "confirmation_value": {"const": "TESTNET_ONLY_NO_REAL_MONEY"},
+        "canary_arm_flag": {"const": "--arm-demo-canary"},
+        "symbol": {"const": "BTCUSDT"},
+        "position_mode": {"const": "ONE_WAY"},
+        "leverage": {"const": 1},
+        "margin_type": {"const": "ISOLATED"},
+        "max_notional_usdt": {"const": "25"},
+        "recv_window_ms": {"type": "integer", "minimum": 1000, "maximum": 5000},
+        "one_opening_per_run": {"const": true},
+        "forced_flat_required": {"const": true}
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root_relative", "gitignored", "overwrite_allowed", "required_files"],
+      "properties": {
+        "root_relative": {"const": "data/track_b/b8realtime/runs"},
+        "gitignored": {"const": true},
+        "overwrite_allowed": {"const": false},
+        "required_files": {"type": "array", "minItems": 15, "maxItems": 15, "uniqueItems": true, "items": {"type": "string"}}
+      }
+    }
+  }
+}
