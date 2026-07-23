@@ -184,7 +184,7 @@ class BinanceDemoExecution:
     def minimum_quantity(exchange_info: dict, mark_price: dict, *, symbol="BTCUSDT") -> Decimal:
         symbols = [item for item in exchange_info.get("symbols", []) if item.get("symbol") == symbol]
         if len(symbols) != 1:
-            raise DemoExecutionError("BTCUSDT exchange filters unavailable")
+            raise DemoExecutionError(f"{symbol} exchange filters unavailable")
         filters = {item.get("filterType"): item for item in symbols[0].get("filters", [])}
         lot = filters.get("LOT_SIZE") or {}
         minimum = filters.get("MIN_NOTIONAL") or filters.get("NOTIONAL") or {}
@@ -199,7 +199,9 @@ class BinanceDemoExecution:
             hard_cap=Decimal("25"),
         )
 
-    def run_canary(self, *, run_id: str, armed: bool) -> dict:
+    def run_canary(self, *, run_id: str, armed: bool, symbol: str = "BTCUSDT") -> dict:
+        if symbol not in {"BTCUSDT", "ETHUSDT"}:
+            raise DemoExecutionError("unapproved Demo canary symbol")
         if not armed or not canary_confirmation_present():
             raise DemoExecutionError("Demo canary lacks both explicit local confirmations")
         if self.kill_switch.active:
@@ -210,15 +212,16 @@ class BinanceDemoExecution:
         initial = self.reconciler.reconcile(require_flat=True)
         if initial.status != "PASS" or not self.user_stream.healthy:
             raise DemoExecutionError("Demo canary initial reconciliation/stream precondition failed")
-        self.rest.set_leverage_one("BTCUSDT")
-        self.rest.set_isolated("BTCUSDT")
-        quantity = self.minimum_quantity(self.rest.exchange_info(), self.rest.mark_price("BTCUSDT"))
-        notional = quantity * _decimal(self.rest.mark_price("BTCUSDT").get("markPrice"), "mark price", positive=True)
-        self.risk.authorize(symbol="BTCUSDT", notional=notional, risk_increasing=True,
+        self.rest.set_leverage_one(symbol)
+        self.rest.set_isolated(symbol)
+        quantity = self.minimum_quantity(
+            self.rest.exchange_info(), self.rest.mark_price(symbol), symbol=symbol)
+        notional = quantity * _decimal(self.rest.mark_price(symbol).get("markPrice"), "mark price", positive=True)
+        self.risk.authorize(symbol=symbol, notional=notional, risk_increasing=True,
                             stale=False, gap_open=False)
         opening = DemoOrderRecord(
-            deterministic_client_order_id(run_id, "BTCUSDT", "open"),
-            "BTCUSDT", "BUY", decimal_text(quantity), False)
+            deterministic_client_order_id(run_id, symbol, "open"),
+            symbol, "BUY", decimal_text(quantity), False)
         opening = self.submit(opening)
         if opening.state is OrderState.ACKNOWLEDGED:
             update = self.user_stream.wait_for_order(opening.client_order_id)
@@ -231,10 +234,10 @@ class BinanceDemoExecution:
         executed = _decimal(opening.executed_quantity, "opening executed quantity")
         if executed <= 0:
             raise DemoExecutionError("Demo opening produced no confirmed fill")
-        self.risk.record(symbol="BTCUSDT", risk_increasing=True, filled=True)
+        self.risk.record(symbol=symbol, risk_increasing=True, filled=True)
         closing = DemoOrderRecord(
-            deterministic_client_order_id(run_id, "BTCUSDT", "close"),
-            "BTCUSDT", "SELL", decimal_text(executed), True)
+            deterministic_client_order_id(run_id, symbol, "close"),
+            symbol, "SELL", decimal_text(executed), True)
         closing = self.submit(closing, closing=True)
         if closing.state not in {OrderState.CLOSED, OrderState.FILLED}:
             update = self.user_stream.wait_for_order(closing.client_order_id)
@@ -245,11 +248,11 @@ class BinanceDemoExecution:
         final = self.reconciler.reconcile(require_flat=True)
         if final.status != "PASS":
             self.kill_switch.activate("DEMO_FORCED_FLAT_REQUIRED")
-            self.forced_flat(run_id=run_id)
+            self.forced_flat(run_id=run_id, symbol=symbol)
             raise DemoExecutionError("Demo canary did not finish flat")
-        self.risk.record(symbol="BTCUSDT", risk_increasing=False, filled=True)
+        self.risk.record(symbol=symbol, risk_increasing=False, filled=True)
         return {
-            "state": "COMPLETE", "symbol": "BTCUSDT",
+            "state": "COMPLETE", "symbol": symbol,
             "quantity": decimal_text(quantity), "notional": decimal_text(notional),
             "opening_state": opening.state.value, "closing_state": closing.state.value,
             "final_reconciliation": final.to_record(), "real_money_used": False,

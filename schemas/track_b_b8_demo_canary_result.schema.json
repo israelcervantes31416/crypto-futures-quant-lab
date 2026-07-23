@@ -46,7 +46,7 @@
     "canary": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["executed", "state", "not_executed_reason", "attempts_started", "rerun_allowed", "exact_once_slot_consumed", "symbol", "planned_side_open", "planned_side_close", "planned_reduce_only_close", "leverage", "margin_type", "max_notional_usdt", "preconditions_met", "user_run_command", "entry_final_state", "exit_final_state", "partial_states", "unknown_states"],
+      "required": ["executed", "state", "not_executed_reason", "attempts_started", "rerun_allowed", "exact_once_slot_consumed", "symbol", "planned_side_open", "planned_side_close", "planned_reduce_only_close", "leverage", "margin_type", "max_notional_usdt", "preconditions_met", "preflight_halts", "user_run_command", "entry_final_state", "exit_final_state", "partial_states", "unknown_states"],
       "properties": {
         "executed": {"type": "boolean"},
         "state": {"enum": ["ARMED_PRECONDITIONS_MET_NOT_EXECUTED", "COMPLETE", "HALTED"]},
@@ -54,7 +54,27 @@
         "attempts_started": {"type": "integer", "minimum": 0, "maximum": 1},
         "rerun_allowed": {"type": "boolean"},
         "exact_once_slot_consumed": {"type": "boolean"},
-        "symbol": {"const": "BTCUSDT"},
+        "symbol": {"const": "ETHUSDT"},
+        "preflight_halts": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["date", "run_id", "exception", "reason_code", "cause", "code_ref", "orders_submitted", "client_order_ids_generated", "slot_consumed"],
+            "properties": {
+              "date": {"type": "string", "minLength": 10, "maxLength": 10},
+              "run_id": {"type": "string", "minLength": 1, "maxLength": 128},
+              "exception": {"const": "RiskError"},
+              "reason_code": {"const": "MINIMUM_NOTIONAL_EXCEEDS_HARD_CAP"},
+              "cause": {"type": "string", "minLength": 1, "maxLength": 1024},
+              "code_ref": {"type": "string", "minLength": 1, "maxLength": 128},
+              "orders_submitted": {"const": 0},
+              "client_order_ids_generated": {"const": 0},
+              "slot_consumed": {"const": false}
+            }
+          }
+        },
         "planned_side_open": {"const": "BUY"},
         "planned_side_close": {"const": "SELL"},
         "planned_reduce_only_close": {"const": true},

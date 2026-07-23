@@ -2983,7 +2983,12 @@ def check_b8_realtime_demo(results: Results, tracked: set[str]) -> None:
                   "B8 evidence does not match its fail-closed schema")
     canonical = (json.dumps(config, sort_keys=True, indent=2, ensure_ascii=True) + "\n").encode("ascii")
     config_hash = hashlib.sha256(canonical).hexdigest()
-    results.check(config_hash == "2e675737f95ccb2d786ccae8c765e0d46b3f76397d9244ccf133127fd5d0cb0c",
+    # Refreeze B8.4 (2026-07-23, autorización humana): demo.symbol BTCUSDT->ETHUSDT
+    # porque MIN_NOTIONAL de BTCUSDT en el venue Demo (50 USDT) excede el hard cap
+    # congelado (25). La evidencia shadow histórica conserva su pin original.
+    b8_frozen_config_sha256 = "2e98846d01f92d8a563ea04df65b8f90dad06e69c3a9631d21092c043e57d357"
+    b8_shadow_evidence_config_sha256 = "2e675737f95ccb2d786ccae8c765e0d46b3f76397d9244ccf133127fd5d0cb0c"
+    results.check(config_hash == b8_frozen_config_sha256,
                   "B8 frozen config hash drift")
     auth = config.get("authorizations", {})
     results.check(
@@ -3022,7 +3027,7 @@ def check_b8_realtime_demo(results: Results, tracked: set[str]) -> None:
                   and not any(line.startswith("BINANCE_API_") for line in example),
                   "B8 Demo credential example is ambiguous or non-empty")
     results.check(evidence.get("state") == "SHADOW_COMPLETE_DEMO_READY"
-                  and evidence.get("config_sha256") == config_hash
+                  and evidence.get("config_sha256") == b8_shadow_evidence_config_sha256
                   and evidence.get("execution_worktree_pinned") is True,
                   "B8 result identity or execution pin mismatch")
     shadow = evidence.get("public_shadow", {})

@@ -14,7 +14,11 @@ from b2data import artifacts as art
 SYSTEM_ID = "B8-REALTIME-SHADOW-DEMO-V1"
 CONFIG_RELATIVE = "configs/track_b/b8_realtime_shadow_demo_v1.0.json"
 SCHEMA_RELATIVE = "schemas/track_b_b8_realtime_shadow_demo.schema.json"
-FROZEN_CONFIG_SHA256 = "2e675737f95ccb2d786ccae8c765e0d46b3f76397d9244ccf133127fd5d0cb0c"
+# Refreeze B8.4 (2026-07-23, autorización humana): demo.symbol BTCUSDT->ETHUSDT.
+# El MIN_NOTIONAL de BTCUSDT en el venue Demo (50 USDT) excede el hard cap
+# congelado (25 USDT), haciendo el canary matemáticamente inviable; ETHUSDT
+# (minNotional 20) cabe bajo el cap. El cap, leverage 1 y guards no cambian.
+FROZEN_CONFIG_SHA256 = "2e98846d01f92d8a563ea04df65b8f90dad06e69c3a9631d21092c043e57d357"
 
 MAINNET_PUBLIC_REST = "https://fapi.binance.com"
 MAINNET_MARKET_WS = "wss://fstream.binance.com/market/stream"

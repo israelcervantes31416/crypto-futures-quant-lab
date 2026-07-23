@@ -75,7 +75,8 @@ def run_demo_canary(*, rest_client, writer, config: dict, armed: bool,
         rest_client, stream, reconciler, risk, kill_switch, writer=writer)
     try:
         stream.connect()
-        result = execution.run_canary(run_id=writer.run_id, armed=armed)
+        result = execution.run_canary(
+            run_id=writer.run_id, armed=armed, symbol=config["demo"]["symbol"])
         for symbol, amount in result["final_reconciliation"]["positions"].items():
             writer.append_csv("positions.csv", {
                 "symbol": symbol, "exposure": amount,

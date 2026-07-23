@@ -30,7 +30,20 @@
     "attempts_started": 0,
     "rerun_allowed": true,
     "exact_once_slot_consumed": false,
-    "symbol": "BTCUSDT",
+    "symbol": "ETHUSDT",
+    "preflight_halts": [
+      {
+        "date": "2026-07-23",
+        "run_id": "b8-shadow-20260723T061650Z",
+        "exception": "RiskError",
+        "reason_code": "MINIMUM_NOTIONAL_EXCEEDS_HARD_CAP",
+        "cause": "BTCUSDT en el venue Demo tiene MIN_NOTIONAL=50 USDT, superior al hard cap congelado de 25 USDT: ninguna cantidad satisface 50<=notional<=25 a ningun precio (calculo observado: markPrice 65685, minQty 0.0001, stepSize 0.0001 -> qty minima 0.0008, notional 52.55 USDT). El guard fail-closed detuvo el preflight ANTES de risk.authorize, de generar clientOrderId y de submit; 0 ordenes, journals vacios, kill switch nunca activado, posiciones/open orders 0 verificados por readonly posterior. Slot exact-once NO consumido.",
+        "code_ref": "b8realtime/risk.py:61 via demo_orders.py minimum_quantity",
+        "orders_submitted": 0,
+        "client_order_ids_generated": 0,
+        "slot_consumed": false
+      }
+    ],
     "planned_side_open": "BUY",
     "planned_side_close": "SELL",
     "planned_reduce_only_close": true,
@@ -70,6 +83,11 @@
       "id": "B8.4-CRED-CONFIRMATION-FILE",
       "summary": "El parser de credenciales Demo (b8realtime/demo_auth.py) rechazaba el archivo dedicado documentado porque, ademas de las dos claves, incluia DEMO_ORDER_CONFIRMATION. Ahora el parser acepta ese token, exige exactamente el literal fijo testnet-only (fail-closed ante cualquier otro valor) y lo puentea al entorno del canary via export_confirmation(); cli.py lo invoca solo en modo demo-canary. No se modifico el host-pinning demo-fapi.binance.com, la allowlist de endpoints, el rechazo de mainnet autenticado ni el bloqueo fail-closed de redirects. La confirmacion NO arma por si sola el canary: sigue exigiendo el flag explicito --arm-demo-canary.",
       "files": ["b8realtime/demo_auth.py", "b8realtime/cli.py"]
+    },
+    {
+      "id": "B8.4-SYMBOL-ETHUSDT",
+      "summary": "Cambio autorizado por decision humana 2026-07-23 tras el halt RiskError(MINIMUM_NOTIONAL_EXCEEDS_HARD_CAP): el simbolo del canary pasa de BTCUSDT (inviable: MIN_NOTIONAL 50 USDT > hard cap 25) a ETHUSDT (minNotional 20 -> qty minima 0.011 ETH ~= 21.15 USDT <= 25, verificado con datos publicos del venue Demo). demo.symbol se parametriza en run_canary y fluye desde el config congelado (refreeze SHA-256 2e98846d01f92d8a563ea04df65b8f90dad06e69c3a9631d21092c043e57d357). NO se aumento el hard cap de 25, NO se cambio leverage 1 ni margin ISOLATED, NO se relajo ningun guard fail-closed; los mocks previos con minNotional=5 ocultaban la inviabilidad y ahora hay tests con los filtros reales.",
+      "files": ["configs/track_b/b8_realtime_shadow_demo_v1.0.json", "schemas/track_b_b8_realtime_shadow_demo.schema.json", "b8realtime/config.py", "b8realtime/demo_orders.py", "b8realtime/demo_runtime.py"]
     }
   ]
 }

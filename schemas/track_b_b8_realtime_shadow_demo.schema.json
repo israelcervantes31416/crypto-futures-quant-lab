@@ -92,7 +92,7 @@
         "confirmation_variable": {"const": "DEMO_ORDER_CONFIRMATION"},
         "confirmation_value": {"const": "TESTNET_ONLY_NO_REAL_MONEY"},
         "canary_arm_flag": {"const": "--arm-demo-canary"},
-        "symbol": {"const": "BTCUSDT"},
+        "symbol": {"const": "ETHUSDT"},
         "position_mode": {"const": "ONE_WAY"},
         "leverage": {"const": 1},
         "margin_type": {"const": "ISOLATED"},

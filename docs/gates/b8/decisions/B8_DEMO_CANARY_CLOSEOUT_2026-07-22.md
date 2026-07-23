@@ -76,6 +76,54 @@ No se modificó el host-pinning `demo-fapi.binance.com`, la allowlist de
 endpoints, el rechazo estructural de mainnet autenticado ni el bloqueo
 fail-closed de redirects. La confirmación no arma por sí sola el canary.
 
+## HECHO — Halt del canary manual 2026-07-23: `RiskError`, intento NO consumido
+
+El USER ejecutó una vez `python -m b8realtime.cli --mode demo-canary
+--arm-demo-canary` y obtuvo `B8_DEMO_HALTED reason=RiskError` (run
+`b8-shadow-20260723T061650Z`). Diagnóstico fail-closed:
+
+- **Clasificación: A — PREFLIGHT_NOT_CONSUMED.**
+- **Causa exacta:** `RiskError("MINIMUM_NOTIONAL_EXCEEDS_HARD_CAP")` en
+  `b8realtime/risk.py:61` (`minimum_demo_quantity`), invocada desde
+  `demo_orders.py::run_canary → minimum_quantity` — **antes** de
+  `risk.authorize`, de generar `clientOrderId` y de `submit`.
+- **Condición que falló:** el filtro `MIN_NOTIONAL` de BTCUSDT en el venue Demo
+  es **50 USDT**, superior al hard cap congelado de **25 USDT**: la condición
+  `50 ≤ notional ≤ 25` es imposible a cualquier precio. Cálculo observado
+  (público, no sensible): markPrice 65 685, minQty 0.0001, stepSize 0.0001 →
+  qty mínima 0.0008 BTC → notional **52.55 USDT > 25**. Los mocks previos con
+  minNotional=5 ocultaban la inviabilidad.
+- **Intento NO consumido:** 0 órdenes enviadas, 0 `clientOrderId` generados,
+  kill switch **nunca** activado, journals del run vacíos, y el readonly
+  posterior (`b8-shadow-20260723T061930Z`, `COMPLETE`) confirmó BTC/ETH = 0 y
+  0 open orders. El `exact_once_ledger.json` **no existe por diseño** (el
+  exact-once es en memoria + `clientOrderId` determinista + no-reenvío), no por
+  corrupción: su ausencia es la esperada.
+- El guard funcionó exactamente como debía (fail-closed antes de tocar el
+  exchange con una orden).
+
+## DECISIÓN — Cambio autorizado de símbolo: BTCUSDT → ETHUSDT (2026-07-23)
+
+Por decisión humana explícita del 2026-07-23 (opción recomendada aceptada), el
+símbolo del canary pasa a **ETHUSDT**, que sí cabe bajo el hard cap:
+minNotional 20 → qty mínima 0.011 ETH ≈ **21.15 USDT ≤ 25** (robusto mientras
+ETH < ~5 000 USD). Cambios mínimos (`B8.4-SYMBOL-ETHUSDT`):
+
+- `configs/track_b/b8_realtime_shadow_demo_v1.0.json`: `demo.symbol=ETHUSDT`;
+  refreeze SHA-256 `2e98846d01f92d8a563ea04df65b8f90dad06e69c3a9631d21092c043e57d357`.
+- `run_canary` parametrizado por símbolo (allowlist {BTCUSDT, ETHUSDT}); el
+  runtime lo toma del config congelado.
+- **Sin cambios**: hard cap 25, leverage 1, margin ISOLATED, reduceOnly,
+  exact-once, host-pinning, redirects, ni ningún guard fail-closed.
+- Tests nuevos reproducen el halt con los filtros reales de BTCUSDT y prueban
+  que **ninguna orden sale antes de superar todos los controles**.
+
+El comando manual único del USER no cambia:
+
+```bash
+python -m b8realtime.cli --mode demo-canary --arm-demo-canary
+```
+
 ## LIMITACIÓN
 
 - El readonly valida **ejecución técnica**, no rentabilidad ni readiness para
