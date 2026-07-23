@@ -1,0 +1,75 @@
+{
+  "schema": "track-b-b8-demo-canary-result-v1",
+  "system_id": "B8-REALTIME-SHADOW-DEMO-V1",
+  "gate": "B8",
+  "increment": "B8.4",
+  "date": "2026-07-22",
+  "demo_host": "https://demo-fapi.binance.com",
+  "official_docs_verified": true,
+  "readonly": {
+    "executed": true,
+    "result": "PASS",
+    "run_id": "b8-readonly-20260722",
+    "host_confirmed": "https://demo-fapi.binance.com",
+    "user_stream_healthy": true,
+    "connection_generations": 1,
+    "clock_synced_within_1s": true,
+    "position_mode": "ONE_WAY",
+    "initial_reconciliation": "PASS",
+    "final_reconciliation": "PASS",
+    "positions_flat": true,
+    "positions": {"BTCUSDT": "0", "ETHUSDT": "0"},
+    "open_orders_count": 0,
+    "orders_submitted": 0,
+    "listen_key_closed": true
+  },
+  "canary": {
+    "executed": false,
+    "state": "ARMED_PRECONDITIONS_MET_NOT_EXECUTED",
+    "not_executed_reason": "DEFERRED_TO_USER_ASSISTANT_TRADE_EXECUTION_POLICY",
+    "attempts_started": 0,
+    "rerun_allowed": true,
+    "exact_once_slot_consumed": false,
+    "symbol": "BTCUSDT",
+    "planned_side_open": "BUY",
+    "planned_side_close": "SELL",
+    "planned_reduce_only_close": true,
+    "leverage": 1,
+    "margin_type": "ISOLATED",
+    "max_notional_usdt": "25",
+    "preconditions_met": {
+      "readonly_pass": true,
+      "one_way_mode": true,
+      "btc_flat": true,
+      "eth_flat": true,
+      "open_orders_zero": true,
+      "user_stream_healthy": true,
+      "server_time_synced": true,
+      "reconciliation_pass": true,
+      "demo_host_exact": true,
+      "redirects_blocked": true
+    },
+    "user_run_command": "python -m b8realtime.cli --mode demo-canary --arm-demo-canary",
+    "entry_final_state": "NOT_EXECUTED",
+    "exit_final_state": "NOT_EXECUTED",
+    "partial_states": [],
+    "unknown_states": []
+  },
+  "safety_invariants": {
+    "real_money_used": false,
+    "mainnet_authenticated_requests": false,
+    "mainnet_orders": false,
+    "validation_consumed": false,
+    "test_consumed": false,
+    "oos_consumed": false,
+    "economic_strategy_used": false,
+    "position_final_flat": true
+  },
+  "corrections": [
+    {
+      "id": "B8.4-CRED-CONFIRMATION-FILE",
+      "summary": "El parser de credenciales Demo (b8realtime/demo_auth.py) rechazaba el archivo dedicado documentado porque, ademas de las dos claves, incluia DEMO_ORDER_CONFIRMATION. Ahora el parser acepta ese token, exige exactamente el literal fijo testnet-only (fail-closed ante cualquier otro valor) y lo puentea al entorno del canary via export_confirmation(); cli.py lo invoca solo en modo demo-canary. No se modifico el host-pinning demo-fapi.binance.com, la allowlist de endpoints, el rechazo de mainnet autenticado ni el bloqueo fail-closed de redirects. La confirmacion NO arma por si sola el canary: sigue exigiendo el flag explicito --arm-demo-canary.",
+      "files": ["b8realtime/demo_auth.py", "b8realtime/cli.py"]
+    }
+  ]
+}
