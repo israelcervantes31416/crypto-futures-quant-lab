@@ -2,7 +2,9 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** habilitar `DEMO_READONLY` y un único `DEMO_CANARY`
+**Autoridad:** contrato B8 y mandato USER de credenciales Demo 2026-07-22
 **Última revisión:** 2026-07-22
+**Sustituye:** ninguna guía Demo previa
 **No contiene:** credenciales, mainnet trading, dinero real ni autorización de canary
 
 ## Frontera de seguridad

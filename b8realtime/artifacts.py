@@ -54,7 +54,10 @@ class B8RunWriter:
         if self.run_dir.exists():
             raise B8ArtifactError(f"run already exists; overwrite prohibited: {self.run_id}")
         self.run_dir.mkdir(parents=True, exist_ok=False)
-        self.write_json("config.snapshot.json", config)
+        # El config es un documento versionado y validado que contiene los
+        # *nombres* de variables Demo, nunca sus valores. Debe preservarse exacto.
+        art.atomic_create_bytes(
+            self.path("config.snapshot.json"), art.canonical_json_bytes(config))
         self.write_json("endpoint_allowlist.json", endpoint_allowlist)
         self.write_json("input_reference.json", input_reference)
         for name in ("health.jsonl", "market_events.jsonl", "account_snapshots.jsonl", "reconciliation.jsonl"):

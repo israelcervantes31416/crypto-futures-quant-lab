@@ -404,6 +404,53 @@ class PythonAllowlistIntegrityTests(unittest.TestCase):
             routed = path.removeprefix("docs/") if path.startswith("docs/") else f"../{path}"
             self.assertIn(f"`{routed}`", index)
 
+    def test_b8_realtime_files_and_network_paths_are_exactly_allowlisted(self) -> None:
+        modules = {
+            "b8realtime/__init__.py", "b8realtime/artifacts.py",
+            "b8realtime/bar_builder.py", "b8realtime/checkpoint.py",
+            "b8realtime/cli.py", "b8realtime/clock_sync.py",
+            "b8realtime/config.py", "b8realtime/demo_auth.py",
+            "b8realtime/demo_orders.py", "b8realtime/demo_reconcile.py",
+            "b8realtime/demo_rest.py", "b8realtime/demo_runtime.py",
+            "b8realtime/demo_user_stream.py", "b8realtime/events.py",
+            "b8realtime/gap_recovery.py", "b8realtime/interfaces.py",
+            "b8realtime/journal.py", "b8realtime/market_stream.py",
+            "b8realtime/rest_client.py", "b8realtime/risk.py",
+            "b8realtime/shadow_runner.py", "b8realtime/state.py",
+            "b8realtime/supervisor.py", "tests/test_b8_realtime_shadow_demo.py",
+        }
+        self.assertTrue(modules <= validator.EXPECTED_PYTHON_FILES,
+                        sorted(modules - validator.EXPECTED_PYTHON_FILES))
+        self.assertNotIn("b8realtime/**", validator.EXPECTED_PYTHON_FILES)
+        for path in (
+            "b8realtime/config.py",
+            "configs/track_b/b8_realtime_shadow_demo_v1.0.json",
+            "tests/test_b8_realtime_shadow_demo.py",
+        ):
+            self.assertTrue(validator.is_b8_network_path(path), path)
+        self.assertFalse(validator.is_b8_network_path("configs/track_b/unrelated.json"))
+
+    def test_b8_realtime_canonical_artifacts_are_registered_once(self) -> None:
+        expected = {
+            "configs/track_b/b8_realtime_shadow_demo_v1.0.json",
+            "schemas/track_b_b8_realtime_shadow_demo.schema.json",
+            "schemas/track_b_b8_realtime_shadow_demo_result.schema.json",
+            "docs/specs/INTRADAY_B8_REALTIME_DEMO_CONTRACT.md",
+            "docs/gates/b8/evidence/B8_REALTIME_SHADOW_DEMO_RESULT_2026-07-22.json",
+            "docs/gates/b8/decisions/B8_REALTIME_SHADOW_DEMO_CLOSEOUT_2026-07-22.md",
+            "docs/runbooks/BINANCE_FUTURES_DEMO_SETUP.md",
+            "docs/runbooks/B8_REALTIME_OPERATIONS.md",
+            "tests/test_b8_realtime_shadow_demo.py",
+        }
+        manifest = json.loads(
+            (ROOT / "docs" / "CANONICAL_DOCS.json").read_text(encoding="utf-8"))
+        paths = [item["path"] for item in manifest["documents"]]
+        index = (ROOT / "docs" / "DOCS_INDEX.md").read_text(encoding="utf-8")
+        for path in expected:
+            self.assertEqual(paths.count(path), 1, path)
+            routed = path.removeprefix("docs/") if path.startswith("docs/") else f"../{path}"
+            self.assertIn(f"`{routed}`", index)
+
 
 class CanonicalManifestTests(unittest.TestCase):
     def setUp(self) -> None:

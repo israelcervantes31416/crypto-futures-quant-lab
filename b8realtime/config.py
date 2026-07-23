@@ -14,7 +14,7 @@ from b2data import artifacts as art
 SYSTEM_ID = "B8-REALTIME-SHADOW-DEMO-V1"
 CONFIG_RELATIVE = "configs/track_b/b8_realtime_shadow_demo_v1.0.json"
 SCHEMA_RELATIVE = "schemas/track_b_b8_realtime_shadow_demo.schema.json"
-FROZEN_CONFIG_SHA256 = "67e2e81e1f3faac5fe038437e7fa56cc5f35dd278ce0c0d3219da6c4116e7667"
+FROZEN_CONFIG_SHA256 = "2e675737f95ccb2d786ccae8c765e0d46b3f76397d9244ccf133127fd5d0cb0c"
 
 MAINNET_PUBLIC_REST = "https://fapi.binance.com"
 MAINNET_MARKET_WS = "wss://fstream.binance.com/market/stream"

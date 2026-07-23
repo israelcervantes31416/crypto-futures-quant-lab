@@ -272,10 +272,13 @@ class B1CanonicalState(unittest.TestCase):
         self.assertRegex(roadmap, r"B0\.1[^\n]*COMPLETADO")
         self.assertRegex(roadmap, r"B1[^\n]*COMPLETADO")
         self.assertRegex(roadmap, r"B2[^\n]*(ACTUAL[^\n]*AUTORIZADO|AUTORIZADO[^\n]*ACTUAL)")
-        # B6 avanzó a paper local COMPLETE y B7 cerró 3/3 sin PASS.
-        for gate in (3, 4, 5, 8, 9, 10):
+        # B6 avanzó a paper local, B7 cerró sin PASS y el acto USER B8 posterior
+        # cerró solo shadow público + Demo ready; B9 continúa bloqueado.
+        for gate in (3, 4, 5, 10):
             self.assertRegex(roadmap, rf"B{gate}[^\n]*PENDIENTE")
         self.assertRegex(roadmap, r"B6[^\n]*COMPLETE")
+        self.assertRegex(roadmap, r"B8[^\n]*SHADOW_COMPLETE_DEMO_READY")
+        self.assertRegex(roadmap, r"B9[^\n]*BLOQUEADO")
         self.assertEqual(b7_campaign["state"], "CLOSED_NO_PASS")
         self.assertEqual((b7_campaign["budget_consumed"],
                           b7_campaign["budget_total"]), (3, 3))

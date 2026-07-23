@@ -12,6 +12,7 @@ import threading
 import unittest
 from unittest.mock import patch
 
+from b2data import artifacts as b2_artifacts
 from b8realtime import config as cfg
 from b8realtime.artifacts import B8ArtifactError, B8RunWriter, REQUIRED_FILES
 from b8realtime.bar_builder import FifteenMinuteBarBuilder
@@ -35,6 +36,9 @@ from b8realtime.supervisor import LocalRuntimeSupervisor, SupervisorError
 
 
 BASE_OPEN = 1_800_000_000_000
+ROOT = Path(__file__).resolve().parents[1]
+RESULT_PATH = ROOT / "docs/gates/b8/evidence/B8_REALTIME_SHADOW_DEMO_RESULT_2026-07-22.json"
+RESULT_SCHEMA_PATH = ROOT / "schemas/track_b_b8_realtime_shadow_demo_result.schema.json"
 
 
 def message(open_ms: int, *, symbol="BTCUSDT", closed=True, close="101") -> dict:
@@ -255,13 +259,50 @@ class B8ArtifactTests(unittest.TestCase):
     def test_run_writer_publishes_all_required_artifacts_without_secret(self):
         with tempfile.TemporaryDirectory() as temp:
             writer = B8RunWriter(Path(temp), "offline-test")
-            writer.prepare(config={"safe": True}, endpoint_allowlist={"auth": False},
+            writer.prepare(config={"safe": True, "credential_names": ["BINANCE_DEMO_API_KEY"]},
+                           endpoint_allowlist={"auth": False},
                            input_reference={"source": "fixture"})
             writer.publish({"state": "COMPLETE"})
             self.assertEqual(set(REQUIRED_FILES), {item.name for item in writer.run_dir.iterdir()
                                                    if item.name in REQUIRED_FILES})
             with self.assertRaises(B8ArtifactError):
                 writer.write_json("forbidden.json", {"api_key": "secret"})
+
+    def test_canonical_result_matches_schema_and_preserves_safety_boundary(self):
+        result = json.loads(RESULT_PATH.read_text(encoding="utf-8"))
+        schema = json.loads(RESULT_SCHEMA_PATH.read_text(encoding="utf-8"))
+        self.assertEqual(b2_artifacts.validate_json_schema(result, schema), [])
+        self.assertEqual(result["state"], "SHADOW_COMPLETE_DEMO_READY")
+        self.assertEqual(result["demo"]["readonly_stage"], "NOT_EXECUTED")
+        self.assertEqual(result["demo"]["canary_stage"], "NOT_EXECUTED")
+        self.assertTrue(all(value is False for value in result["security"].values()))
+
+    def test_b8_canonical_artifacts_are_registered_once(self):
+        expected = {
+            "configs/track_b/b8_realtime_shadow_demo_v1.0.json",
+            "schemas/track_b_b8_realtime_shadow_demo.schema.json",
+            "schemas/track_b_b8_realtime_shadow_demo_result.schema.json",
+            "docs/specs/INTRADAY_B8_REALTIME_DEMO_CONTRACT.md",
+            "docs/gates/b8/evidence/B8_REALTIME_SHADOW_DEMO_RESULT_2026-07-22.json",
+            "docs/gates/b8/decisions/B8_REALTIME_SHADOW_DEMO_CLOSEOUT_2026-07-22.md",
+            "docs/runbooks/BINANCE_FUTURES_DEMO_SETUP.md",
+            "docs/runbooks/B8_REALTIME_OPERATIONS.md",
+            "tests/test_b8_realtime_shadow_demo.py",
+        }
+        manifest = json.loads((ROOT / "docs/CANONICAL_DOCS.json").read_text(encoding="utf-8"))
+        paths = [item["path"] for item in manifest["documents"]]
+        index = (ROOT / "docs/DOCS_INDEX.md").read_text(encoding="utf-8")
+        for relative in expected:
+            self.assertEqual(paths.count(relative), 1, relative)
+            routed = relative.removeprefix("docs/") if relative.startswith("docs/") else f"../{relative}"
+            self.assertIn(f"`{routed}`", index)
+
+    def test_order_state_machine_is_exact(self):
+        self.assertEqual([item.value for item in OrderState], [
+            "PLANNED", "SUBMITTING", "ACKNOWLEDGED", "UNKNOWN",
+            "PARTIALLY_FILLED", "FILLED", "CANCEL_PENDING", "CANCELED",
+            "REJECTED", "CLOSE_PENDING", "CLOSED",
+        ])
 
 
 class B8DemoAuthenticationTests(unittest.TestCase):
@@ -277,10 +318,10 @@ class B8DemoAuthenticationTests(unittest.TestCase):
     def test_credential_provider_allows_only_explicit_demo_names_outside_repo(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "binance-demo.env"
-            path.write_text("BINANCE_DEMO_API_KEY=synthetic-key\nBINANCE_DEMO_API_SECRET=synthetic-secret\n",
+            path.write_text("BINANCE_DEMO_API_KEY=unit-key\nBINANCE_DEMO_API_SECRET=unit-sec\n",
                             encoding="utf-8")
             credentials = EnvFileCredentialProvider(path).load()
-            self.assertNotIn("synthetic", repr(credentials))
+            self.assertNotIn("unit", repr(credentials))
             path.write_text("BINANCE_API_KEY=prohibited\nBINANCE_DEMO_API_SECRET=x\n",
                             encoding="utf-8")
             with self.assertRaisesRegex(RuntimeError, "ambiguous"):
