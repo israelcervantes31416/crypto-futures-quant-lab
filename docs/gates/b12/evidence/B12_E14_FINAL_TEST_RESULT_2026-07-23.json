@@ -1,0 +1,147 @@
+{
+ "schema": "track-b-b12-e14-final-test-result-v1",
+ "system_id": "B12-E14-FINAL-TEST-V1",
+ "date": "2026-07-23",
+ "classification": "E14_FINAL_TEST_FAIL",
+ "candidate": "B12-E14-DAY_TSMOM-SYM-H16-Z125",
+ "spec": {
+  "family": "DAY_TSMOM",
+  "hypothesis": "profundizacion E05: mayor selectividad (z>=1.25) para subir edge por trade y bajar turnover",
+  "params": {
+   "hour": 16,
+   "side_mode": "sym",
+   "z_entry": 1.25
+  },
+  "stage": 2,
+  "tag": "SYM-H16-Z125"
+ },
+ "spec_sha256": "adfc4d9e1d1ac5cfae98f6bd685230c479caefbf1ea1fab19f343daf6fd9585c",
+ "config_sha256": "a3b742b6786dcd02acaee0e01bdd514544b93d408ff629104da2f6bf3ebd4690",
+ "git_commit": "90d1205e2681c4e69d9805a6bd9a1546d53d6f3a",
+ "dataset": {
+  "dataset_id": "b10_multiasset_6d0133d5494d6aa2a3a0",
+  "manifest_sha256": "e43076bc35b9af4b540602fde0548dcd2a06b929218700e1a6efe2d352c658ca",
+  "economic_split": "TEST",
+  "test_window_ms": [
+   1775001600000,
+   1784764800000
+  ],
+  "test_bars": 10848,
+  "train_validation_used_as_causal_warmup_only": true
+ },
+ "exact_once": {
+  "attempts_started": 1,
+  "rerun_allowed": false,
+  "test_consumed": true,
+  "additional_oos_opened": false
+ },
+ "metrics": {
+  "gross_return": 0.1366800908369114,
+  "net_taker_base": 0.06360353060595703,
+  "net_taker_adverse": 0.049523058863071734,
+  "sharpe_net_base": 0.7017222936500189,
+  "maxdd_taker_base": 0.15211852531935463,
+  "maxdd_taker_adverse": 0.15328071223312906,
+  "costs_taker_base": 0.041374250920109004,
+  "costs_taker_adverse": 0.05469113238164504,
+  "funding_pnl": -0.009361996826976571,
+  "turnover_total": 61.5,
+  "gross_per_unit_turnover": 0.0022224405014131935,
+  "n_trades": 123,
+  "gross_per_trade": 0.0011112202507065968,
+  "long_gross": 0.11077593036662575,
+  "short_gross": 0.025904160470285632,
+  "contributing_symbols": 17,
+  "max_asset_pnl_fraction": 0.3583145030333495,
+  "max_month_pnl_fraction": 0.5126172137621283,
+  "max_day_pnl_fraction": 0.19424341031933334,
+  "month_net_positive_fraction": 0.75,
+  "months_net": {
+   "202604": 0.091156,
+   "202605": 0.025436,
+   "202606": -0.04594,
+   "202607": 0.015292
+  },
+  "fold_nets": [
+   -0.011205439927672978,
+   0.10183961786077833,
+   -0.019698983147805382,
+   0.03131240071284669,
+   0.039259275775177294,
+   -0.056301401309791554,
+   -0.014264056401487313,
+   -0.001178659894152223
+  ],
+  "fold_net_positive_fraction": 0.375,
+  "fold_gross_positive_fraction": 0.625,
+  "active_days": 68,
+  "overnight_violations": 0,
+  "sealed_split_access": false,
+  "pnl_series_sha256": "2092db7a51a1f699d4ae13a33590f2aa8ac1404592566eb63808d215f174fafb",
+  "symbols_positive_contribution": 6,
+  "per_symbol_gross": {
+   "1000PEPEUSDT": -0.007369,
+   "ADAUSDT": -0.007306,
+   "BNBUSDT": -0.00924,
+   "BTCUSDT": -0.013288,
+   "DOGEUSDT": 0.007413,
+   "ETHUSDT": -0.012886,
+   "HYPEUSDT": 0.004825,
+   "LABUSDT": 0.052475,
+   "NEARUSDT": -0.016464,
+   "RAVEUSDT": -0.006236,
+   "RIVERUSDT": 0.000419,
+   "SIRENUSDT": 0.122451,
+   "SOLUSDT": -0.002534,
+   "TAOUSDT": -0.005451,
+   "WLDUSDT": -0.010682,
+   "XRPUSDT": -0.011074,
+   "ZECUSDT": 0.051628
+  },
+  "worst_day": -0.04369,
+  "daily_es_5pct": -0.022532
+ },
+ "reconciliation": {
+  "gross_engine_vs_reconstruction_exact": true
+ },
+ "gate": {
+  "passes": false,
+  "checks": {
+   "gross_positive": true,
+   "net_base_positive": true,
+   "net_adverse_positive": true,
+   "sharpe_ok": false,
+   "maxdd_ok": true,
+   "month_fraction_ok": true,
+   "block_fraction_ok": false,
+   "symbols_positive_ok": false,
+   "asset_concentration_ok": false,
+   "edge_per_turnover_ok": true,
+   "min_trades_ok": true,
+   "zero_overnight": true,
+   "zero_leakage": true,
+   "reconciliation_ok": true,
+   "config_identity_ok": true,
+   "single_execution": true,
+   "additional_oos_intact": true
+  },
+  "failed": [
+   "asset_concentration_ok",
+   "block_fraction_ok",
+   "sharpe_ok",
+   "symbols_positive_ok"
+  ]
+ },
+ "pnl_base_series_file": "~\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b12\\final_test\\B12_E14_FINAL_TEST_PNL_BASE.npy",
+ "pnl_base_series_sha256": "2092db7a51a1f699d4ae13a33590f2aa8ac1404592566eb63808d215f174fafb",
+ "safety": {
+  "maker_used": false,
+  "leverage_used": false,
+  "tuning": false,
+  "variants_evaluated": 0,
+  "downloads": 0,
+  "exchange_orders": 0,
+  "real_money_used": false,
+  "profitable_strategy_demonstrated": false
+ }
+}

@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "track_b_b12_e14_final_test.schema.json",
+  "title": "Track B B12 E14 single final-test frozen config",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "schema_path", "track", "gate", "system_id", "stage", "authority", "candidate", "data", "execution", "test_gate", "closure_states", "authorizations"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "schema_path": {"const": "schemas/track_b_b12_e14_final_test.schema.json"},
+    "track": {"const": "B"},
+    "gate": {"const": "B12"},
+    "system_id": {"const": "B12-E14-FINAL-TEST-V1"},
+    "stage": {"const": "FROZEN_SINGLE_TEST_AUTHORIZED"},
+    "authority": {"type": "string", "minLength": 20},
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["experiment_id", "spec_sha256", "family", "params", "weight_per_position", "max_positions_per_side", "max_gross_exposure", "exposure", "immutable_after_freeze", "variants_prohibited", "validation_reference"],
+      "properties": {
+        "experiment_id": {"const": "B12-E14-DAY_TSMOM-SYM-H16-Z125"},
+        "spec_sha256": {"const": "adfc4d9e1d1ac5cfae98f6bd685230c479caefbf1ea1fab19f343daf6fd9585c"},
+        "family": {"const": "DAY_TSMOM"},
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["hour", "side_mode", "z_entry"],
+          "properties": {
+            "hour": {"const": 16},
+            "side_mode": {"const": "sym"},
+            "z_entry": {"const": 1.25}
+          }
+        },
+        "weight_per_position": {"const": "0.25"},
+        "max_positions_per_side": {"const": 4},
+        "max_gross_exposure": {"const": "1.0"},
+        "exposure": {"const": "BASE_1X_ONLY"},
+        "immutable_after_freeze": {"const": true},
+        "variants_prohibited": {"const": true},
+        "validation_reference": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["classification", "net_taker_base", "net_taker_adverse", "sharpe_net_base", "reconciliation"],
+          "properties": {
+            "classification": {"const": "B12_E14_VALIDATION_PASS"},
+            "net_taker_base": {"const": "0.402233"},
+            "net_taker_adverse": {"const": "0.385095"},
+            "sharpe_net_base": {"const": "4.15"},
+            "reconciliation": {"type": "string", "minLength": 40}
+          }
+        }
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dataset_id", "manifest_sha256", "economic_split", "test_start_ms", "test_end_ms_exclusive", "test_days", "train_validation_used_as_causal_warmup_only", "additional_oos_access_allowed", "new_downloads_allowed"],
+      "properties": {
+        "dataset_id": {"const": "b10_multiasset_6d0133d5494d6aa2a3a0"},
+        "manifest_sha256": {"const": "e43076bc35b9af4b540602fde0548dcd2a06b929218700e1a6efe2d352c658ca"},
+        "economic_split": {"const": "TEST"},
+        "test_start_ms": {"const": 1775001600000},
+        "test_end_ms_exclusive": {"const": 1784764800000},
+        "test_days": {"const": 113},
+        "train_validation_used_as_causal_warmup_only": {"const": true},
+        "additional_oos_access_allowed": {"const": false},
+        "new_downloads_allowed": {"const": false}
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["single_economic_run", "attempts_max", "rerun_allowed", "resume_from_journal_allowed_same_config_only", "costs_scenarios", "maker_prohibited", "leverage_prohibited_in_gate", "forced_flat_daily_utc", "overnight_allowed", "temporal_blocks", "tuning_prohibited", "variant_comparison_prohibited"],
+      "properties": {
+        "single_economic_run": {"const": true},
+        "attempts_max": {"const": 1},
+        "rerun_allowed": {"const": false},
+        "resume_from_journal_allowed_same_config_only": {"const": true},
+        "costs_scenarios": {"const": ["TAKER_BASE", "TAKER_ADVERSE"]},
+        "maker_prohibited": {"const": true},
+        "leverage_prohibited_in_gate": {"const": true},
+        "forced_flat_daily_utc": {"const": true},
+        "overnight_allowed": {"const": false},
+        "temporal_blocks": {"const": 8},
+        "tuning_prohibited": {"const": true},
+        "variant_comparison_prohibited": {"const": true}
+      }
+    },
+    "test_gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["note", "gross_return_gt", "net_taker_base_gt", "net_taker_adverse_gt", "sharpe_net_base_min", "maxdd_taker_base_max", "min_month_fraction_net_positive", "min_block_fraction_net_positive", "min_symbols_positive_contribution", "max_single_asset_pnl_fraction", "gross_per_unit_turnover_gt", "min_trades", "zero_leakage_required", "zero_overnight_required", "reconciliation_exact_required", "config_identity_required", "single_execution_required", "additional_oos_intact_required"],
+      "properties": {
+        "note": {"type": "string", "minLength": 20},
+        "gross_return_gt": {"const": "0"},
+        "net_taker_base_gt": {"const": "0"},
+        "net_taker_adverse_gt": {"const": "0"},
+        "sharpe_net_base_min": {"const": "0.75"},
+        "maxdd_taker_base_max": {"const": "0.25"},
+        "min_month_fraction_net_positive": {"const": "0.55"},
+        "min_block_fraction_net_positive": {"const": "0.55"},
+        "min_symbols_positive_contribution": {"const": 12},
+        "max_single_asset_pnl_fraction": {"const": "0.35"},
+        "gross_per_unit_turnover_gt": {"const": "0.00055"},
+        "min_trades": {"const": 60},
+        "zero_leakage_required": {"const": true},
+        "zero_overnight_required": {"const": true},
+        "reconciliation_exact_required": {"const": true},
+        "config_identity_required": {"const": true},
+        "single_execution_required": {"const": true},
+        "additional_oos_intact_required": {"const": true}
+      }
+    },
+    "closure_states": {"const": ["E14_FINAL_TEST_PASS", "E14_FINAL_TEST_FAIL", "E14_FINAL_TEST_INVALID_TECHNICAL"]},
+    "authorizations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["test_consumption_authorized", "single_candidate_only", "additional_oos_consumption_allowed", "shadow_allowed_after_pass", "demo_requires_new_user_act", "mainnet_orders_allowed", "real_money_allowed", "pass_does_not_demonstrate_profitability"],
+      "properties": {
+        "test_consumption_authorized": {"const": true},
+        "single_candidate_only": {"const": true},
+        "additional_oos_consumption_allowed": {"const": false},
+        "shadow_allowed_after_pass": {"const": true},
+        "demo_requires_new_user_act": {"const": true},
+        "mainnet_orders_allowed": {"const": false},
+        "real_money_allowed": {"const": false},
+        "pass_does_not_demonstrate_profitability": {"const": true}
+      }
+    }
+  }
+}

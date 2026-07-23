@@ -215,6 +215,10 @@ EXPECTED_PYTHON_FILES = {
     # VALIDATION solo para E14; TEST/OOS sellados; sin red ni órdenes.
     "b12alpha/validation.py",
     "tests/test_b12_e14_validation_freeze.py",
+    # TEST final E14 (mandato USER 2026-07-23, control tecnico integral):
+    # exact-once tras conciliacion contable exacta; OOS adicional bloqueado.
+    "b12alpha/final_test.py",
+    "tests/test_b12_e14_final_test_freeze.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",

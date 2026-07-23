@@ -413,6 +413,16 @@ no operativo.
 - **Prohibido:** ejecutar los 8 experimentos restantes o un experimento 31,
   debilitar el gate, abrir VALIDATION/TEST/OOS sin acto USER nuevo, maker,
   shadow, Demo, mainnet, dinero real, o usar apalancamiento como fuente de edge.
+- **TEST final E14 (acto USER de control integral, 2026-07-23):
+  `E14_REJECTED_AFTER_FINAL_TEST` — TEST consumido exact-once; no queda
+  ningún split sellado.** Netos aún positivos (BASE +0.0636, ADVERSE +0.0495,
+  22 bps/u) pero FAIL del gate congelado por estabilidad: Sharpe 0.70, 3/8
+  bloques, 6 símbolos positivos, concentración 0.358 (SIRENUSDT); pierna
+  SHORT casi nula. E14 cerrado sin tuning ni variantes; el futuro fuera de
+  muestra es exclusivamente forward (shadow prospectivo) bajo freeze y acto
+  USER nuevos. Contrato `../specs/INTRADAY_B12_E14_FINAL_TEST_CONTRACT.md`;
+  evidencia `../gates/b12/evidence/B12_E14_FINAL_TEST_RESULT_2026-07-23.json`;
+  dictamen `../gates/b12/decisions/B12_E14_FINAL_TEST_CLOSEOUT_2026-07-23.md`.
 - **Validación E14 (acto USER posterior, 2026-07-23):
   `B12_E14_VALIDATION_PASS` — VALIDATION consumida exact-once.** Protocolo y
   gate de 16 criterios congelados antes de abrir; corrida única sobre 114 días
