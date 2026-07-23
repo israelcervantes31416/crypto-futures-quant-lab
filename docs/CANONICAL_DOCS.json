@@ -4755,6 +4755,35 @@
       "last_reviewed": "2026-07-23",
       "gate": "B11",
       "validation_ids": []
+    },
+    {
+      "path": "docs/specs/INTRADAY_B12_AUTONOMOUS_ALPHA_CONTRACT.md",
+      "title": "B12 autonomous alpha contract",
+      "canonical_for": "b12 autonomous alpha discovery frozen contract and finalist gate",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "USER B12 mandate 2026-07-23",
+      "required_for_tasks": [
+        "b12"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B12",
+      "validation_ids": []
+    },
+    {
+      "path": "docs/gates/b12/evidence/B12_EXPERIMENT_REGISTRY.jsonl",
+      "title": "B12 immutable experiment registry",
+      "canonical_for": "b12 pre-registered experiment registry (stages 1-2, append-only)",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "B12 campaign + USER B12 mandate 2026-07-23",
+      "required_for_tasks": [
+        "b12",
+        "evidence"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B12",
+      "validation_ids": []
     }
   ]
 }
