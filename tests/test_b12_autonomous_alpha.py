@@ -250,6 +250,23 @@ class B12GateTests(unittest.TestCase):
             self.assertTrue(reasons)
 
 
+class B12DSRUnitsTests(unittest.TestCase):
+    def test_dsr_requires_per_bar_sharpe_units(self):
+        """El DSR con Sharpes anualizados colapsa a ~0 incluso para series
+        claramente positivas; en unidades por barra discrimina. Guard del bug
+        corregido en closeout (unidades mixtas anualizado vs por-barra)."""
+        from b9alpha.campaign import deflated_sharpe_probability
+        rng = np.random.default_rng(7)
+        pnl = rng.normal(0.0004, 0.002, 5000)      # Sharpe por barra ~0.2
+        ann = float(np.sqrt(96 * 365))
+        per_bar = [0.02 / ann, -0.5 / ann, 0.3 / ann, 2.0 / ann]
+        annualized = [0.02, -0.5, 0.3, 2.0]
+        d_ok = deflated_sharpe_probability(pnl, 4, per_bar)["dsr_probability"]
+        d_bad = deflated_sharpe_probability(pnl, 4, annualized)["dsr_probability"]
+        self.assertGreater(d_ok, 0.9)
+        self.assertLess(d_bad, 0.01)
+
+
 class B12EndToEndSyntheticTests(unittest.TestCase):
     def test_run_experiments_registers_and_persists(self):
         b = synthetic_bundle(n_bars=96 * 12, seed=17)

@@ -4784,6 +4784,36 @@
       "last_reviewed": "2026-07-23",
       "gate": "B12",
       "validation_ids": []
+    },
+    {
+      "path": "docs/gates/b12/evidence/B12_DISCOVERY_RESULT_2026-07-23.json",
+      "title": "B12 discovery result",
+      "canonical_for": "b12 autonomous alpha discovery machine-readable result",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "B12 TRAIN campaign + USER B12 mandate 2026-07-23",
+      "required_for_tasks": [
+        "b12",
+        "evidence"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B12",
+      "validation_ids": []
+    },
+    {
+      "path": "docs/gates/b12/decisions/B12_DISCOVERY_CLOSEOUT_2026-07-23.md",
+      "title": "B12 discovery closeout",
+      "canonical_for": "b12 scientific closeout verdict (no robust alpha; e14 near-miss)",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "B12 evidence + frozen B12 config",
+      "required_for_tasks": [
+        "b12",
+        "closeout"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B12",
+      "validation_ids": []
     }
   ]
 }

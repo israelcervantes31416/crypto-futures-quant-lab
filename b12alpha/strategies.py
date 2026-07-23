@@ -91,7 +91,8 @@ def day_tsmom_entries(sig: dict, active: np.ndarray, *, hour: int, z_entry: floa
 
 def breakout_entries(sig: dict, mats: dict, active: np.ndarray, *, side_mode: str,
                      hours: tuple = tuple(range(4, 21)),
-                     require_compression: bool = False) -> dict:
+                     require_compression: bool = False,
+                     compression_factor: float = 0.6) -> dict:
     """Ruptura del rango trailing 24h (extremos desplazados); hold hasta cierre."""
     close = mats["close"]
     hi, lo = sig["hi96"], sig["lo96"]
@@ -105,7 +106,7 @@ def breakout_entries(sig: dict, mats: dict, active: np.ndarray, *, side_mode: st
             if rv[t, s] < 1e-9:
                 continue
             if require_compression:
-                if not np.isfinite(rv30[t, s]) or not rv[t, s] < 0.6 * rv30[t, s]:
+                if not np.isfinite(rv30[t, s]) or not rv[t, s] < compression_factor * rv30[t, s]:
                     continue
             if side_mode in ("sym", "long") and close[t, s] > hi[t, s]:
                 strength = (close[t, s] / hi[t, s] - 1.0) / rv[t, s]
@@ -185,7 +186,9 @@ def build_experiment_decided(spec: dict, sig: dict, mats: dict,
                                     residual=(fam == "RESIDUAL_DAY_TSMOM"))
     elif fam in ("BREAKOUT_RANGE", "VOL_COMPRESSION_BREAKOUT"):
         entries = breakout_entries(sig, mats, active, side_mode=p["side_mode"],
-                                   require_compression=(fam == "VOL_COMPRESSION_BREAKOUT"))
+                                   require_compression=(fam == "VOL_COMPRESSION_BREAKOUT"),
+                                   compression_factor=p.get("compression_factor", 0.6),
+                                   hours=tuple(p.get("hours", range(4, 21))))
     elif fam == "FUNDING_EVENT_CARRY":
         entries = funding_event_entries(sig, active, mode=p["mode"],
                                         threshold=p.get("threshold", 0.0005),
