@@ -92,12 +92,16 @@ class SymbolHistory:
         self.window = int(window_bars)
         self.grid_start: int | None = None
         self.arrays: dict[str, dict[str, list[float]]] = {}
+        # quote diario oficial (klines 1d, días completos) tiene prioridad
+        # sobre el acumulado intradía de barras 15m; nunca se suman entre sí.
         self.daily_quote: dict[str, dict[int, float]] = {}
+        self.daily_quote_accum: dict[str, dict[int, float]] = {}
 
     def ensure_symbol(self, symbol: str) -> None:
         if symbol not in self.arrays:
             self.arrays[symbol] = {f: [] for f in self.FIELDS}
             self.daily_quote.setdefault(symbol, {})
+            self.daily_quote_accum.setdefault(symbol, {})
 
     def grid_len(self) -> int:
         if not self.arrays:
@@ -108,6 +112,13 @@ class SymbolHistory:
         for arrays in self.arrays.values():
             for f in self.FIELDS:
                 arrays[f].append(float("nan"))
+
+    def pad_all(self, target_len: int) -> None:
+        """Alinea TODOS los símbolos a la misma longitud de grilla (NaN)."""
+        for arrays in self.arrays.values():
+            while len(arrays["close"]) < target_len:
+                for f in self.FIELDS:
+                    arrays[f].append(float("nan"))
 
     def set_bar(self, symbol: str, slot_index: int, bar: Bar15, adv: float) -> None:
         arrays = self.arrays[symbol]
@@ -120,25 +131,46 @@ class SymbolHistory:
         arrays["quote"][slot_index] = bar.quote
         arrays["adv_usd"][slot_index] = adv
         day = (bar.open_ms // DAY_MS) * DAY_MS
-        self.daily_quote[symbol][day] = self.daily_quote[symbol].get(day, 0.0) + bar.quote
+        accum = self.daily_quote_accum[symbol]
+        accum[day] = accum.get(day, 0.0) + bar.quote
+
+    def _day_quote(self, symbol: str, day: int) -> float | None:
+        official = self.daily_quote.get(symbol, {})
+        if day in official:
+            return official[day]
+        return self.daily_quote_accum.get(symbol, {}).get(day)
 
     def adv_for_day(self, symbol: str, day_ms: int, *, trailing_days: int = 30) -> float:
-        days = self.daily_quote.get(symbol, {})
-        values = [v for d, v in days.items()
-                  if day_ms - trailing_days * DAY_MS <= d < day_ms]
+        values = []
+        for k in range(1, trailing_days + 1):
+            v = self._day_quote(symbol, day_ms - k * DAY_MS)
+            if v is not None:
+                values.append(v)
         if len(values) < trailing_days // 2:
             return float("nan")
         return float(np.median(values))
 
     def matrices(self, symbols: list[str], grid: np.ndarray) -> dict:
+        """Corte EXACTO por posición de grilla (no last-n): la historia puede
+        contener barras posteriores al final de `grid` (réplica offline)."""
+        if self.grid_start is None:
+            raise BotError("historia sin grid_start")
         n = grid.size
+        a = (int(grid[0]) - self.grid_start) // M15_MS
+        b = (int(grid[-1]) - self.grid_start) // M15_MS + 1
         out = {}
         for s in symbols:
             arrays = self.arrays[s]
-            m = {f: np.array(arrays[f][-n:], dtype=float) for f in self.FIELDS}
+            m = {}
             for f in self.FIELDS:
-                if m[f].size < n:
-                    m[f] = np.concatenate([np.full(n - m[f].size, np.nan), m[f]])
+                seg = arrays[f][max(a, 0):b]
+                col = np.array(seg, dtype=float)
+                if col.size < n:
+                    left = np.full(max(0, min(n - col.size, -a if a < 0 else 0)),
+                                   np.nan)
+                    right = np.full(n - col.size - left.size, np.nan)
+                    col = np.concatenate([left, col, right])
+                m[f] = col
             out[s] = m
         return out
 
@@ -226,8 +258,11 @@ class ShadowBot:
         day_start = start - 45 * DAY_MS
         drows = self.rest.klines_range(symbol, interval="1d",
                                        start_time=day_start, end_time=end_slot_ms)
+        today = (end_slot_ms // DAY_MS) * DAY_MS
         for r in drows:
             day = (int(r[0]) // DAY_MS) * DAY_MS
+            if day >= today:
+                continue  # la vela diaria en curso está incompleta
             self.history.daily_quote[symbol][day] = float(r[7])
         if self.history.grid_start is None:
             self.history.grid_start = start
@@ -267,6 +302,8 @@ class ShadowBot:
                 "source": self.candidate["universe"]["initial_active_source"]})
         for symbol in self.active_symbols:
             self._bootstrap_symbol(symbol, end_slot_ms=end_slot)
+        if self.history.grid_start is not None:
+            self.history.pad_all((end_slot - self.history.grid_start) // M15_MS)
         self.paper = PaperState(self.active_symbols, self._runtime_costs())
         self.pending_target = np.zeros(len(self.active_symbols))
         self.last_processed_slot = last_closed_slot
@@ -394,6 +431,7 @@ class ShadowBot:
             close[i], quote[i], adv[i] = bar.close, bar.quote, a
             self.journal.append("BAR", bar.to_record())
 
+        self.history.pad_all(int(slot_index) + 1)
         funding = self._funding_vector(slot_ms + M15_MS)
         results = self.paper.process_bar(bar_open_ms=slot_ms,
                                          target=self.pending_target,
@@ -437,12 +475,8 @@ class ShadowBot:
                             if d["target_weight"] != 0.0 or d["active"] is False}})
         self.last_processed_slot = slot_ms
         self.history.trim()
-        if self.history.grid_start is not None:
-            pass
         self._write_checkpoint()
 
-        if day != slot_ms // DAY_MS:
-            pass
         # reconciliación de cierre de día: tras la última barra (23:45) flat
         if (slot_ms + M15_MS) % DAY_MS == 0:
             overnight = self.paper.overnight_positions()

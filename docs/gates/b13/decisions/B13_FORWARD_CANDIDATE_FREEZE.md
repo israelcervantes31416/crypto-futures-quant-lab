@@ -6,6 +6,7 @@ análisis de exposición y gate forward precongelado.
 **Autoridad:** mandato USER 2026-07-23; selección
 [`B13_CANDIDATE_SELECTION_2026-07-23.md`](B13_CANDIDATE_SELECTION_2026-07-23.md).
 **Última revisión:** 2026-07-23
+**Sustituye:** ninguno.
 **No contiene:** resultados forward ni autorización de órdenes.
 
 ## Clasificación: `FORWARD_CANDIDATE_FROZEN`
@@ -80,3 +81,18 @@ Clasificaciones posibles: `FORWARD_SHADOW_RUNNING`, `FORWARD_SHADOW_PASS`,
 `FORWARD_SHADOW_FAIL`, `FORWARD_SHADOW_INVALID_TECHNICAL`. Un PASS habilita
 únicamente **solicitar** autorización Demo mediante acto USER; no envía
 órdenes.
+
+## Notas operativas (HECHO)
+
+- **Cold start intradía:** una corrida nueva que arranca a mitad del día UTC
+  adopta el libro teórico del día en su primera decisión (entra tarde a
+  posiciones cuya barra de entrada ya pasó). Es determinista y queda
+  journalado; el primer día parcial no es representativo y el gate de ≥28
+  días lo diluye. Un reinicio con checkpoint NO sufre esto: el catch-up
+  procesa por REST los slots perdidos con los mismos targets (continuidad
+  causal exacta).
+- **Interrupciones:** el período forward NO se reinicia. `start` con el
+  checkpoint presente reanuda la misma corrida (marker exact-once); klines
+  cerradas son historia inmutable, por lo que el catch-up reproduce
+  exactamente lo que la corrida ininterrumpida habría contabilizado.
+- **Comandos:** ver [`b13bot/README.md`](../../../../b13bot/README.md).

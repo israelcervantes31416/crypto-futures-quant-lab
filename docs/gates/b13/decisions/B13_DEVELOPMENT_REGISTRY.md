@@ -5,6 +5,7 @@
 desarrollo de B13 (máximo 12), su etiquetado y las reglas de selección.
 **Autoridad:** mandato USER 2026-07-23 (bot autónomo para forward shadow).
 **Última revisión:** 2026-07-23
+**Sustituye:** ninguno.
 **No contiene:** resultados (viven en `evidence/B13_DEVELOPMENT_RUNS.jsonl`).
 
 ## Marco obligatorio

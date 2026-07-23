@@ -463,6 +463,32 @@
   [`../specs/INTRADAY_B12_E14_FINAL_TEST_CONTRACT.md`](../specs/INTRADAY_B12_E14_FINAL_TEST_CONTRACT.md);
   evidencia [`../gates/b12/evidence/B12_E14_FINAL_TEST_RESULT_2026-07-23.json`](../gates/b12/evidence/B12_E14_FINAL_TEST_RESULT_2026-07-23.json);
   dictamen [`../gates/b12/decisions/B12_E14_FINAL_TEST_CLOSEOUT_2026-07-23.md`](../gates/b12/decisions/B12_E14_FINAL_TEST_CLOSEOUT_2026-07-23.md).
+- **B13 BOT FORWARD SHADOW: `FORWARD_CANDIDATE_FROZEN`; bot construido y
+  verificado (2026-07-23).** Con todos los splits consumidos, el mandato USER
+  de autoridad técnica integral autorizó el diseño final: 12 evaluaciones de
+  desarrollo pre-registradas (`KNOWN_HISTORICAL_DEVELOPMENT`, 10 usadas, sin
+  slot 13, erratum de ventanas −4d documentado y sellado) sobre el panel B10
+  completo con el motor B10/B12 sin cambios (paridad byte-exacta verificada
+  contra la serie sellada de E14). Candidato congelado
+  **`B13-ENS-DAYMOM-VCB-V1`**: ensemble 50/50 de continuación intradía tardía
+  (DAY_TSMOM H16, z≥1.25, w0.125) + ruptura post-compresión de vol (VCB 0.6×,
+  w0.125), peso efectivo 0.0625, gross≤1, 1×, TAKER only, cero overnight.
+  Desarrollo (no OOS): neto BASE +0.3244 / ADVERSE +0.3014 en 568 d, Sharpe
+  2.07, DD 0.045, 26 símbolos positivos, concentración 0.128, tramos T/V/Te
+  +0.157/+0.142/+0.003; robusto a exclusión del dominante, z→1.10,
+  compresión→0.65 y costos ×1.5. Kelly sin restricción descartado;
+  recomendación conservadora ≤2×, shadow a 1×. Bot `b13bot/` completo
+  (WS 15m público 12 símbolos, REST warmup/catch-up causal, journal con
+  cadena de hash, checkpoint atómico, exact-once, recovery, kill switch,
+  forced-flat, universo mensual point-in-time congelado, reporte diario,
+  gate forward precongelado de 17 criterios, réplica de paridad). Demo:
+  `DEMO_TECHNICALLY_PREPARED_NO_ORDERS` (12/12 símbolos viables por filtros,
+  mainnet bloqueado, segundo canary prohibido, 0 órdenes).
+  **`profitable_strategy_demonstrated=false`; el shadow forward es la única
+  evidencia OOS futura; Demo exige `FORWARD_SHADOW_PASS` + acto USER.**
+  Freeze: [`../gates/b13/decisions/B13_FORWARD_CANDIDATE_FREEZE.md`](../gates/b13/decisions/B13_FORWARD_CANDIDATE_FREEZE.md);
+  selección: [`../gates/b13/decisions/B13_CANDIDATE_SELECTION_2026-07-23.md`](../gates/b13/decisions/B13_CANDIDATE_SELECTION_2026-07-23.md);
+  config: [`../../configs/track_b/b13_forward_candidate_v1.0.json`](../../configs/track_b/b13_forward_candidate_v1.0.json).
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 
