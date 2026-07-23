@@ -106,11 +106,17 @@ def cmd_reconcile(args) -> int:
     journal = HashChainJournal(run_dir / "journal.jsonl")
     chain = journal.verify_chain()
     checkpoint = CheckpointStore13(run_dir / "checkpoint.json").read()
-    ok = chain["ok"] and checkpoint is not None \
-        and checkpoint.get("journal_last_sha256") == chain.get("last_sha256")
+    # el journal crece legítimamente tras el último checkpoint (p.ej. summary
+    # tras un halt): el hash del checkpoint debe EXISTIR en la cadena.
+    anchored = False
+    if checkpoint is not None:
+        target = checkpoint.get("journal_last_sha256")
+        anchored = any(r.get("record_sha256") == target
+                       for r in journal.iter_records())
+    ok = chain["ok"] and checkpoint is not None and anchored
     print(json.dumps({"chain": chain,
                       "checkpoint_present": checkpoint is not None,
-                      "checkpoint_matches_journal": ok,
+                      "checkpoint_anchored_in_journal": anchored,
                       "status": "PASS" if ok else "FAIL"},
                      indent=1, sort_keys=True))
     return 0 if ok else 1

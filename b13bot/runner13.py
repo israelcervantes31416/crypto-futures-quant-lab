@@ -25,7 +25,7 @@ import numpy as np
 from b2data import artifacts as b2art
 
 from .engine import decision_row
-from .events15 import Bar15, BarGuard15, bar_from_rest_kline
+from .events15 import Bar15, Bar15Rejected, BarGuard15, bar_from_rest_kline
 from .journal13 import CheckpointStore13, HashChainJournal, ProcessedBarsLedger
 from .paper import PaperState, SCENARIOS
 from .restpub import B13PublicRest
@@ -547,6 +547,7 @@ class ShadowBot:
             self.log(f"{self.run_id}: realtime listo "
                      f"({len(self.active_symbols)} símbolos)", flush=True)
             reconnect_attempt = 0
+            last_progress_monotonic = time.monotonic()
             while True:
                 if self.kill.active:
                     state = "KILLED"
@@ -569,10 +570,32 @@ class ShadowBot:
                 try:
                     bar = self.stream.receive()
                     reconnect_attempt = 0
+                    last_progress_monotonic = time.monotonic()
+                except Bar15Rejected as exc:
+                    # payload inválido aislado: se journalea y se continúa;
+                    # la barra faltante se recupera por REST en _ready_slots.
+                    self.journal.append("MALFORMED_EVENT", {"reason": exc.reason})
+                    continue
                 except StreamError:
                     self.journal.append("RECONNECTING",
                                         {"attempt": reconnect_attempt})
-                    self.stream.reconnect(reconnect_attempt)
+                    try:
+                        self.stream.reconnect(reconnect_attempt)
+                    except Exception as exc:  # noqa: BLE001 - transitorio de red
+                        # el fallo del PROPIO reintento (p.ej. timeout de
+                        # handshake SSL) no debe detener el shadow: se reintenta
+                        # con backoff hasta el límite de staleness congelado.
+                        reconnect_attempt += 1
+                        self.journal.append("RECONNECT_FAILED", {
+                            "attempt": reconnect_attempt,
+                            "error": type(exc).__name__})
+                        outage = time.monotonic() - last_progress_monotonic
+                        if outage > float(self.candidate["risk_limits"]
+                                          ["stale_data_kill_seconds"]):
+                            self.kill.activate(f"STALE_DATA outage={outage:.0f}s")
+                            raise RiskViolation("STALE_DATA",
+                                                f"outage {outage:.0f}s") from None
+                        continue
                     reconnect_attempt += 1
                     self.counts["reconnects"] = self.stream.reconnect_count
                     self.journal.append("RESUBSCRIBED",
