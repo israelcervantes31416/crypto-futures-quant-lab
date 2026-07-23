@@ -4564,6 +4564,36 @@
       "last_reviewed": "2026-07-22",
       "gate": "B9",
       "validation_ids": []
+    },
+    {
+      "path": "docs/specs/INTRADAY_B10_SYSTEMATIC_MULTI_ASSET_CONTRACT.md",
+      "title": "B10 systematic multi-asset contract",
+      "canonical_for": "b10 systematic multiasset cross-sectional engine contract",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "USER B10 mandate 2026-07-23",
+      "required_for_tasks": [
+        "b10",
+        "multiasset",
+        "shadow"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B10",
+      "validation_ids": []
+    },
+    {
+      "path": "docs/gates/b10/decisions/B10_RESEARCH_FREEZE.md",
+      "title": "B10 research freeze act",
+      "canonical_for": "b10 pre-results research freeze act",
+      "status": "ACTIVE_CANONICAL",
+      "authority": "USER B10 mandate 2026-07-23",
+      "required_for_tasks": [
+        "b10"
+      ],
+      "supersedes": [],
+      "last_reviewed": "2026-07-23",
+      "gate": "B10",
+      "validation_ids": []
     }
   ]
 }

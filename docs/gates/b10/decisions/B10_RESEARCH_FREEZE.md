@@ -10,9 +10,9 @@
 ## DECISIÓN — Freeze previo a observar resultados
 
 Antes de ejecutar el primer trial quedan congelados, en
-[`configs/track_b/b10_systematic_multiasset_v1.0.json`](../../../configs/track_b/b10_systematic_multiasset_v1.0.json)
+[`configs/track_b/b10_systematic_multiasset_v1.0.json`](../../../../configs/track_b/b10_systematic_multiasset_v1.0.json)
 (validado por su schema fail-closed) y en el
-[contrato B10](../../specs/INTRADAY_B10_SYSTEMATIC_MULTI_ASSET_CONTRACT.md):
+[contrato B10](../../../specs/INTRADAY_B10_SYSTEMATIC_MULTI_ASSET_CONTRACT.md):
 
 1. **Ventana**: buffer `2024-10-01`; económica `[2025-01-01, 2026-07-23)` UTC,
    568 días completos; sin barras incompletas.

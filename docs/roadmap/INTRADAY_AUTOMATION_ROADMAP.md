@@ -2,8 +2,8 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** único roadmap operativo principal (Track B): secuencia de gates B0–B10 del track intradía
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, campañas B5/B5.1, auditoría/release B6, cierre B7 `CLOSED_NO_PASS`, mandato/cierre B8 realtime shadow + Demo ready, B8.4 Demo readonly PASS y cierre B9 systematic predictive shadow `CLOSED_NO_PASS` 2026-07-22 (USER)
-**Última revisión:** 2026-07-22
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, campañas B5/B5.1, auditoría/release B6, cierre B7 `CLOSED_NO_PASS`, mandato/cierre B8 realtime shadow + Demo ready, B8.4/B8.5 Demo canary `CONSUMED_RECOVERED`, cierre B9 systematic predictive shadow `CLOSED_NO_PASS` y mandato/cierre B10 systematic multi-asset `CLOSED_NO_PASS` 2026-07-23 (USER)
+**Última revisión:** 2026-07-23
 **Sustituye:** ninguno
 **No contiene:** implementación, parámetros congelados ni autorización de gates posteriores
 
@@ -334,12 +334,34 @@ no operativo.
 - **Entrada:** requiere evidencia económica/OOS válida (hoy inexistente) y acto
   USER nuevo. **Prohibido:** sobreapalancar.
 
-## B10 — Escalamiento y retiros controlados — **PENDIENTE**
+## B10 — Systematic multi-asset alpha (shadow-only) — **`CLOSED_NO_PASS`**
+- **Objetivo:** portafolio intradía multi-activo cross-sectional beta-neutral y
+  cost-aware sobre perpetuos USDⓈ-M; sólo datos públicos y simulación local.
+- **Entregables:** `b10alpha/` (descarga journaled, universo point-in-time,
+  panel sellado, features A–F, M1–M4, portafolio, costos, campaña), freeze,
+  contrato, schemas, evidencia, runbook y tests.
+- **Resultado (2026-07-23):** dataset `b10_multiasset_6d0133d5494d6aa2a3a0`
+  (35 símbolos, 15m, económico `[2025-01-01, 2026-07-23)`, VALIDATION/TEST
+  sellados); campaña TRAIN **14/36 trials** (M1 4, M2 4, M3 4, M4 2), **0
+  passers** → `B10_CLOSED_NO_PASS`. Todos neto negativo BASE/ADVERSE (mejor
+  BASE −0.4154); PBO 0.0; M2 reversal con **rank IC positivo** (+0.007..+0.030)
+  que no sobrevive costos taker al turnover requerido; benchmarks netos también
+  negativos. Sin VALIDATION, sin shadow económico (exige PASS),
+  `profitable_strategy_demonstrated=false`,
+  `survivorship_bias_fully_eliminated=false` declarado.
+- **Evidencia:** `../gates/b10/evidence/B10_SYSTEMATIC_MULTIASSET_RESULT_2026-07-23.json`;
+  dictamen `../gates/b10/decisions/B10_SYSTEMATIC_MULTIASSET_CLOSEOUT_2026-07-23.md`;
+  freeze `../gates/b10/decisions/B10_RESEARCH_FREEZE.md`.
+- **Prohibido:** forzar PASS, relajar gates, abrir VALIDATION/TEST/OOS, Demo
+  para señales, mainnet, dinero real.
+
+## Escalamiento y retiros controlados (futuro) — **PENDIENTE**
 - **Objetivo:** escalar capital de forma reversible y retirar ganancias.
 - **Entregables:** política de escalamiento/retiro y separación de capital.
-- **Entrada:** B9 con track record. **Salida:** escalamiento gradual. **Riesgo:**
-  degradación al escalar. **Evidencia:** desempeño por nivel. **Decisión
-  humana:** cada salto de tamaño. **Prohibido:** usar capital familiar.
+- **Entrada:** un gate económico con track record OOS válido (hoy inexistente).
+  **Salida:** escalamiento gradual. **Riesgo:** degradación al escalar.
+  **Evidencia:** desempeño por nivel. **Decisión humana:** cada salto de
+  tamaño. **Prohibido:** usar capital familiar.
 
 ## Estado contractual B1
 
