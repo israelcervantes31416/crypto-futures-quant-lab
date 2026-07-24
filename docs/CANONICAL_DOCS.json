@@ -5140,14 +5140,26 @@
   {
    "path": "docs/gates/b13/evidence/B13_STRESS_RESULT_2026-07-24.json",
    "title": "B13 local stress harness result",
-   "canonical_for": "historical failed b13 full stress result; not evidence of PASS",
+   "canonical_for": "final repeat-2 full stress PASS with exact mandated injection minima and determinism",
    "status": "ACTIVE_CANONICAL",
-   "authority": "b13bot/stress.py harness",
+   "authority": "b13bot/stress.py corrected harness + repeat-2 sealed result",
    "required_for_tasks": [
     "b13",
     "stress",
     "evidence"
    ],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B13",
+   "validation_ids": []
+  },
+  {
+   "path": "tests/test_b13_stress.py",
+   "title": "B13 full stress exact-minimum guards",
+   "canonical_for": "deterministic OOO tape target and sealed full-result minimum assertions",
+   "status": "ACTIVE_RULES",
+   "authority": "B13 stress contract + final repeat-2 evidence",
+   "required_for_tasks": ["b13", "stress", "tests"],
    "supersedes": [],
    "last_reviewed": "2026-07-24",
    "gate": "B13",

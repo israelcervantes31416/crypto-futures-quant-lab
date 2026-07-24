@@ -245,6 +245,7 @@ EXPECTED_PYTHON_FILES = {
     "b13bot/stress.py",
     "b13bot/demo72.py",
     "tests/test_b13_demo72.py",
+    "tests/test_b13_stress.py",
     # B13A autorizado por mandato USER 2026-07-24: evaluación histórica
     # separada y ejecución exclusivamente Binance Demo.
     "b13bot/aggressive.py",
