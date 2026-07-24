@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
+import time
 from pathlib import Path
 
 from b10alpha import download as dl
@@ -94,8 +95,49 @@ def cmd_status(args) -> int:
             "active_symbols": doc.get("active_symbols"),
         })
     if summary.is_file():
-        out["last_summary_state"] = json.loads(
-            summary.read_text(encoding="utf-8")).get("state")
+        terminal = json.loads(summary.read_text(encoding="utf-8"))
+        out["last_termination_state"] = terminal.get("state")
+        out["last_termination_error"] = terminal.get("error")
+    journal_path = run_dir / "journal.jsonl"
+    records = []
+    if journal_path.is_file():
+        from .journal13 import HashChainJournal
+        records = list(HashChainJournal(journal_path).iter_records())
+    summaries = [(i, r) for i, r in enumerate(records)
+                 if r.get("kind") == "RUN_SUMMARY"]
+    last_summary_index = summaries[-1][0] if summaries else -1
+    later_kinds = {r.get("kind") for r in records[last_summary_index + 1:]}
+    resumed_after_termination = bool(
+        later_kinds & {"RESUME", "REALTIME_READY", "EXECUTION"})
+    stale_limit = 1800.0
+    try:
+        candidate, _ = load_candidate()
+        stale_limit = float(candidate["risk_limits"]["stale_data_kill_seconds"])
+    except Exception:
+        pass
+    journal_age = (time.time() - journal_path.stat().st_mtime
+                   if journal_path.is_file() else None)
+    live_inferred = bool(
+        not kill.active
+        and journal_age is not None
+        and journal_age <= stale_limit
+        and (resumed_after_termination or not summaries))
+    if live_inferred:
+        operational = "RUNNING"
+    elif kill.active:
+        operational = "KILLED"
+    else:
+        operational = out.get("last_termination_state", "UNKNOWN")
+    out.update({
+        "operational_state": operational,
+        "process_alive_inferred": live_inferred,
+        "journal_age_seconds": None if journal_age is None else round(journal_age, 3),
+        "historical_incidents": sum(
+            1 for _, r in summaries if r["payload"].get("state") == "HALTED"),
+        # Compatibilidad: este campo representa ahora el estado operativo,
+        # no una terminación histórica que fue reanudada.
+        "last_summary_state": operational,
+    })
     print(json.dumps(out, indent=1, sort_keys=True, default=str))
     return 0
 
@@ -145,8 +187,8 @@ def cmd_report(args) -> int:
 
 
 def cmd_gate(args) -> int:
-    candidate, _ = load_candidate()
-    progress = gate_progress(_run_dir(args), candidate)
+    candidate, sha = load_candidate()
+    progress = gate_progress(_run_dir(args), candidate, current_config_sha=sha)
     print(json.dumps(progress, indent=1, sort_keys=True, default=str))
     return 0
 

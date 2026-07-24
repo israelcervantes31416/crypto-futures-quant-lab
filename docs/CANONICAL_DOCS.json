@@ -5048,6 +5048,170 @@
    "last_reviewed": "2026-07-23",
    "gate": "B13",
    "validation_ids": []
+  },
+  {
+   "path": "docs/gates/b13/evidence/B13_REALTIME_SMOKE_RESULT_2026-07-23.json",
+   "title": "B13 realtime smoke result",
+   "canonical_for": "b13 realtime public-market smoke result before official start",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B13 runner and public market evidence",
+   "required_for_tasks": ["b13", "smoke", "shadow"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B13",
+   "validation_ids": []
+  },
+  {
+   "path": "docs/gates/b13/evidence/B13_FORWARD_SHADOW_START.jsonl",
+   "title": "B13 official shadow exact-once marker",
+   "canonical_for": "b13 official shadow run, config and commit identity",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B13 freeze and official runner",
+   "required_for_tasks": ["b13", "marker", "shadow"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B13",
+   "validation_ids": []
+  },
+  {
+   "path": "docs/gates/b13/decisions/B13_ACCELERATED_FORWARD_GATE_OVERRIDE_2026-07-24.md",
+   "title": "B13 accelerated forward gate override",
+   "canonical_for": "b13 28d gate superseded by user accelerated 72h gate; deadlines and consequences",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER accelerated mandate 2026-07-24",
+   "required_for_tasks": [
+    "b13",
+    "gate",
+    "shadow"
+   ],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B13",
+   "validation_ids": []
+  },
+  {
+   "path": "docs/gates/b13/evidence/B13_FORWARD_PROTOCOL_MIGRATION_2026-07-24.jsonl",
+   "title": "B13 forward protocol migration",
+   "canonical_for": "b13 formal migration of the official run across commits (halt + resume, no economic changes)",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER accelerated mandate 2026-07-24",
+   "required_for_tasks": [
+    "b13",
+    "shadow",
+    "evidence"
+   ],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B13",
+   "validation_ids": []
+  },
+  {
+   "path": "configs/track_b/b13_demo_accelerated_72h_v1.0.json",
+   "title": "B13 demo accelerated 72h campaign frozen config",
+   "canonical_for": "b13 demo campaign hard limits, sizing, overnight/final gates and prohibitions",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER accelerated mandate 2026-07-24",
+   "required_for_tasks": [
+    "b13",
+    "demo",
+    "gate"
+   ],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B13",
+   "validation_ids": []
+  },
+  {
+   "path": "docs/gates/b13/evidence/B13_DEMO_ACCELERATED_CONSUMPTION.jsonl",
+   "title": "B13 demo accelerated campaign exact-once marker",
+   "canonical_for": "b13 demo 72h campaign consumption state (opened/completed, separate from b8)",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "campaign config + USER mandate",
+   "required_for_tasks": [
+    "b13",
+    "demo",
+    "evidence"
+   ],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B13",
+   "validation_ids": []
+  },
+  {
+   "path": "docs/gates/b13/evidence/B13_STRESS_RESULT_2026-07-24.json",
+   "title": "B13 local stress harness result",
+   "canonical_for": "historical failed b13 full stress result; not evidence of PASS",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "b13bot/stress.py harness",
+   "required_for_tasks": [
+    "b13",
+    "stress",
+    "evidence"
+   ],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B13",
+   "validation_ids": []
+  },
+  {
+   "path": "docs/gates/b13/evidence/B13_OVERNIGHT_CHECKPOINT_FAILURE_2026-07-24.json",
+   "title": "B13 overnight checkpoint failure",
+   "canonical_for": "b13 overnight checkpoint absence and invalid-technical classification after DemoRestError",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "active Demo journal inspected non-destructively",
+   "required_for_tasks": ["b13", "demo", "overnight", "evidence"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B13",
+   "validation_ids": []
+  },
+  {
+   "path": "configs/track_b/b13a_variants_preregistered_v1.0.json",
+   "title": "B13A four-variant preregistration",
+   "canonical_for": "exactly four B13-derived aggressive variants and selection rule before evaluation",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER aggressive B13A mandate 2026-07-24",
+   "required_for_tasks": ["b13a", "preregistration", "selection"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B13A",
+   "validation_ids": []
+  },
+  {
+   "path": "docs/gates/b13a/evidence/B13A_VARIANT_EVALUATION_2026-07-24.json",
+   "title": "B13A four-variant development evaluation",
+   "canonical_for": "KNOWN_HISTORICAL_DEVELOPMENT comparison and unique B13A selection",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B13A preregistration and B13 engine",
+   "required_for_tasks": ["b13a", "evaluation", "evidence"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B13A",
+   "validation_ids": []
+  },
+  {
+   "path": "configs/track_b/b13a_intraday_aggressive_v1.0.json",
+   "title": "B13A aggressive selected variant freeze",
+   "canonical_for": "B13A signals, exits, Demo sizing, leverage ladder and risk limits",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B13A preregistered selection + USER mandate",
+   "required_for_tasks": ["b13a", "freeze", "demo"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B13A",
+   "validation_ids": []
+  },
+  {
+   "path": "docs/gates/b13a/decisions/B13A_AGGRESSIVE_VARIANT_FREEZE_2026-07-24.md",
+   "title": "B13A aggressive variant freeze decision",
+   "canonical_for": "single B13A selection frozen before any B13A Demo result",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B13A evaluation + USER mandate",
+   "required_for_tasks": ["b13a", "freeze", "decision"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B13A",
+   "validation_ids": []
   }
  ]
 }

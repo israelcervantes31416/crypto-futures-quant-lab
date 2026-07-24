@@ -60,11 +60,18 @@ def load_candidate() -> tuple[dict, str]:
     return document, digest
 
 
+def strategy_sha256(candidate: dict) -> str:
+    """Identidad canónica de la lógica económica, separada del config completo."""
+    return hashlib.sha256(
+        b2art.canonical_json_bytes(candidate["strategy"])).hexdigest()
+
+
 def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def write_start_marker(*, config_sha256: str, git_commit: str, run_id: str) -> dict:
+def write_start_marker(*, config_sha256: str, strategy_sha256_value: str,
+                       git_commit: str, run_id: str) -> dict:
     """Marca inmutable del inicio oficial del período forward (exact-once)."""
     START_MARKER_PATH.parent.mkdir(parents=True, exist_ok=True)
     if START_MARKER_PATH.is_file():
@@ -74,9 +81,16 @@ def write_start_marker(*, config_sha256: str, git_commit: str, run_id: str) -> d
         if started:
             if started[0]["config_sha256"] != config_sha256:
                 raise BotError("el período forward ya inició con otro config congelado")
+            if started[0].get("run_id") != run_id:
+                raise BotError("un marker oficial existente no admite un run_id nuevo")
+            marker_strategy = started[0].get("strategy_sha256")
+            if marker_strategy is not None and marker_strategy != strategy_sha256_value:
+                raise BotError("el período forward ya inició con otra estrategia")
             return started[0]
     record = {"phase": "FORWARD_SHADOW_STARTED", "run_id": run_id,
-              "config_sha256": config_sha256, "git_commit": git_commit,
+              "config_sha256": config_sha256,
+              "strategy_sha256": strategy_sha256_value,
+              "git_commit": git_commit,
               "started_utc": _now_iso(), "restart_counter_allowed": False}
     with open(START_MARKER_PATH, "a", encoding="utf-8", newline="\n") as handle:
         handle.write(json.dumps(record, sort_keys=True) + "\n")
@@ -96,12 +110,14 @@ class SymbolHistory:
         # sobre el acumulado intradía de barras 15m; nunca se suman entre sí.
         self.daily_quote: dict[str, dict[int, float]] = {}
         self.daily_quote_accum: dict[str, dict[int, float]] = {}
+        self._accum_slots: dict[str, set[int]] = {}
 
     def ensure_symbol(self, symbol: str) -> None:
         if symbol not in self.arrays:
             self.arrays[symbol] = {f: [] for f in self.FIELDS}
             self.daily_quote.setdefault(symbol, {})
             self.daily_quote_accum.setdefault(symbol, {})
+            self._accum_slots.setdefault(symbol, set())
 
     def grid_len(self) -> int:
         if not self.arrays:
@@ -131,8 +147,13 @@ class SymbolHistory:
         arrays["quote"][slot_index] = bar.quote
         arrays["adv_usd"][slot_index] = adv
         day = (bar.open_ms // DAY_MS) * DAY_MS
-        accum = self.daily_quote_accum[symbol]
-        accum[day] = accum.get(day, 0.0) + bar.quote
+        # idempotente por (símbolo, slot): un catch-up o re-entrega de la
+        # misma barra no puede doble-contar el quote diario acumulado
+        seen = self._accum_slots[symbol]
+        if bar.open_ms not in seen:
+            seen.add(bar.open_ms)
+            accum = self.daily_quote_accum[symbol]
+            accum[day] = accum.get(day, 0.0) + bar.quote
 
     def _day_quote(self, symbol: str, day: int) -> float | None:
         official = self.daily_quote.get(symbol, {})
@@ -187,8 +208,13 @@ class ShadowBot:
     def __init__(self, *, run_dir: Path, duration_seconds: float | None,
                  official_start: bool, git_commit: str = "UNKNOWN",
                  rest: B13PublicRest | None = None, stream_factory=None,
-                 injections: dict | None = None, log=print) -> None:
+                 injections: dict | None = None, log=print,
+                 wall_time=None, journal_fsync: bool = True,
+                 decision_fn=None) -> None:
+        self.wall_time = wall_time or time.time
+        self.stop_requested = False
         self.candidate, self.config_sha = load_candidate()
+        self.strategy_sha = strategy_sha256(self.candidate)
         self.run_dir = Path(run_dir)
         self.run_dir.mkdir(parents=True, exist_ok=True)
         self.duration_seconds = duration_seconds
@@ -201,7 +227,8 @@ class ShadowBot:
         self.rest = rest or B13PublicRest(pool)
         self.stream_factory = stream_factory or (
             lambda symbols: MultiSymbolStream15(symbols))
-        self.journal = HashChainJournal(self.run_dir / "journal.jsonl")
+        self.journal = HashChainJournal(
+            self.run_dir / "journal.jsonl", fsync=journal_fsync)
         self.checkpoint = CheckpointStore13(self.run_dir / "checkpoint.json")
         self.kill = KillSwitch13(self.run_dir / "kill_switch.flag")
         self.risk = RiskEngine13(self.candidate["risk_limits"], self.kill)
@@ -218,9 +245,13 @@ class ShadowBot:
         self.counts = {"bars_processed": 0, "decisions": 0, "abstentions": 0,
                        "duplicates_rejected": 0, "gaps_recovered": 0,
                        "reconnects": 0, "funding_events": 0, "rest_backfills": 0,
-                       "checkpoint_recoveries": 0, "missing_bars_nan": 0}
+                       "checkpoint_recoveries": 0, "missing_bars_nan": 0,
+                       "missing_bars_with_position": 0, "universe_refreshes": 0}
         self.stream = None
         self.clock_offset_ms = 0
+        self.universe_fn = None  # inyectable en tests (reloj/replay local)
+        self.decision_fn = decision_fn
+        self._stream_rebuild_needed = False
         self._duplicate_injected = False
         self._recovery_injected = False
 
@@ -239,16 +270,16 @@ class ShadowBot:
 
     # ---------- bootstrap ----------
     def sync_clock(self) -> None:
-        local_before = time.time() * 1000
+        local_before = self.wall_time() * 1000
         server = self.rest.server_time()
-        local_after = time.time() * 1000
+        local_after = self.wall_time() * 1000
         midpoint = (local_before + local_after) / 2
         self.clock_offset_ms = int(server - midpoint)
         if abs(self.clock_offset_ms) > 5000:
             raise BotError(f"desfase de reloj excesivo: {self.clock_offset_ms} ms")
 
     def server_now_ms(self) -> int:
-        return int(time.time() * 1000) + self.clock_offset_ms
+        return int(self.wall_time() * 1000) + self.clock_offset_ms
 
     def _bootstrap_symbol(self, symbol: str, *, end_slot_ms: int) -> None:
         self.history.ensure_symbol(symbol)
@@ -289,12 +320,12 @@ class ShadowBot:
             int(datetime.fromisoformat(
                 self.candidate["frozen_utc"].replace("Z", "+00:00")).timestamp() * 1000))
         if month != initial_month:
-            refresh = compute_universe(self.rest,
-                                       self.candidate["universe"]["pool"],
-                                       asof_day_ms=month)
+            fn = self.universe_fn or (lambda asof: compute_universe(
+                self.rest, self.candidate["universe"]["pool"], asof_day_ms=asof))
+            refresh = fn(month)
             if not refresh["sufficient"]:
                 raise BotError("universo insuficiente en refresh mensual")
-            self.active_symbols = refresh["active"]
+            self.active_symbols = list(refresh["active"])
             self.journal.append("UNIVERSE_REFRESH", refresh)
         else:
             self.journal.append("UNIVERSE_INITIAL", {
@@ -317,20 +348,107 @@ class ShadowBot:
             "official_start": self.official_start})
         if self.official_start:
             marker = write_start_marker(config_sha256=self.config_sha,
+                                        strategy_sha256_value=self.strategy_sha,
                                         git_commit=self.git_commit,
                                         run_id=self.run_id)
             self.journal.append("FORWARD_START_MARKER", marker)
 
     # ---------- recuperación ----------
+    def _official_marker(self) -> dict | None:
+        if not START_MARKER_PATH.is_file():
+            return None
+        records = [json.loads(line) for line in
+                   START_MARKER_PATH.read_text(encoding="utf-8").splitlines()
+                   if line.strip()]
+        started = [r for r in records
+                   if r.get("phase") == "FORWARD_SHADOW_STARTED"]
+        return started[0] if started else None
+
+    def _validate_resume_document(self, document: dict) -> None:
+        required = {
+            "run_id", "config_sha256", "strategy_sha256", "git_commit",
+            "active_symbols", "paper", "risk", "risk_state", "ledger",
+            "pending_target", "last_processed_slot", "counts",
+            "journal_sequence", "journal_last_sha256",
+        }
+        missing = sorted(required - set(document))
+        if missing:
+            raise BotError(f"checkpoint incompleto para resume: {missing}")
+        if document["config_sha256"] != self.config_sha:
+            raise BotError("checkpoint de otro config congelado")
+        if document["strategy_sha256"] != self.strategy_sha:
+            raise BotError("checkpoint de otra estrategia congelada")
+        if not document["run_id"]:
+            raise BotError("checkpoint sin run_id")
+        if list(document["active_symbols"]) != list(
+                document["paper"].get("symbols", [])):
+            raise BotError("universo de checkpoint no coincide con paper")
+        if len(document["pending_target"]) != len(document["active_symbols"]):
+            raise BotError("pending_target incompatible con universo")
+        # El ledger retiene símbolos removidos por un refresh mensual para que
+        # una eventual reentrada al universo no pueda reaplicar barras viejas.
+        if not set(document["active_symbols"]) <= set(document["ledger"]):
+            raise BotError("ledger no cubre el universo activo")
+
+        chain = self.journal.verify_chain()
+        if not chain["ok"]:
+            raise BotError("journal chain inválido al reanudar")
+        records = list(self.journal.iter_records())
+        anchor_index = next(
+            (i for i, r in enumerate(records)
+             if r.get("record_sha256") == document["journal_last_sha256"]),
+            None)
+        if anchor_index is None:
+            raise BotError("checkpoint no anclado en journal")
+        if int(document["journal_sequence"]) != anchor_index + 1:
+            raise BotError("secuencia de checkpoint no coincide con journal")
+        last_slot = document["last_processed_slot"]
+        slot_exec = any(r["kind"] == "EXECUTION"
+                        and r["payload"].get("slot_ms") == last_slot
+                        for r in records[:anchor_index + 1])
+        slot_decision = any(r["kind"] == "DECISION"
+                            and r["payload"].get("slot_ms") == last_slot
+                            for r in records[:anchor_index + 1])
+        if not slot_exec or not slot_decision:
+            raise BotError("último evento económico del checkpoint no está sellado")
+
+        risk_required = {
+            "current_day", "day_turnover", "daily_pnl", "equity_peak",
+            "drawdown", "losing_days_streak", "alerts",
+            "kill_switch_state", "positions", "costs", "funding",
+            "journal_sequence",
+        }
+        risk_missing = sorted(risk_required - set(document["risk_state"]))
+        if risk_missing:
+            raise BotError(f"estado de riesgo incompleto: {risk_missing}")
+        checkpoint_kill = bool(document["risk_state"]["kill_switch_state"]
+                               .get("active"))
+        if checkpoint_kill != self.kill.active:
+            raise BotError("estado del kill switch difiere del checkpoint")
+
+        if self.official_start:
+            marker = self._official_marker()
+            if marker is None:
+                raise BotError("resume oficial sin marker")
+            if marker.get("run_id") != document["run_id"]:
+                raise BotError("run_id del marker difiere del checkpoint")
+            if marker.get("config_sha256") != self.config_sha:
+                raise BotError("config del marker difiere del checkpoint")
+            marker_strategy = marker.get("strategy_sha256")
+            if marker_strategy is not None and marker_strategy != self.strategy_sha:
+                raise BotError("estrategia del marker difiere del checkpoint")
+
     def try_resume(self) -> bool:
         document = self.checkpoint.read()
         if document is None:
             return False
-        if document.get("config_sha256") != self.config_sha:
-            raise BotError("checkpoint de otro config congelado")
+        self._validate_resume_document(document)
+        self._verify_commit_migration(document.get("git_commit"))
         self.run_id = document["run_id"]
         self.active_symbols = list(document["active_symbols"])
         self.paper = PaperState.restore(document["paper"], self._runtime_costs())
+        if "risk" in document:
+            self.risk.restore(document["risk"])
         self.ledger = ProcessedBarsLedger(document["ledger"])
         self.pending_target = np.array(document["pending_target"], dtype=float)
         self.last_processed_slot = document["last_processed_slot"]
@@ -396,12 +514,46 @@ class ShadowBot:
             self.counts["funding_events"] += 1
         return out
 
+    def _refresh_universe_if_new_month(self, slot_ms: int) -> None:
+        """Refresh causal point-in-time al primer slot de un mes UTC nuevo."""
+        month = month_start_ms(slot_ms)
+        if self.universe_month_ms is None or month == self.universe_month_ms:
+            return
+        open_positions = self.paper.overnight_positions()
+        if open_positions != 0:
+            self.kill.activate("UNIVERSE_REFRESH_WITH_OPEN_POSITIONS")
+            raise RiskViolation("UNIVERSE_REFRESH_WITH_OPEN_POSITIONS",
+                                str(open_positions))
+        fn = self.universe_fn or (lambda asof: compute_universe(
+            self.rest, self.candidate["universe"]["pool"], asof_day_ms=asof))
+        refresh = fn(month)
+        if not refresh["sufficient"]:
+            self.kill.activate("UNIVERSE_INSUFFICIENT_ON_REFRESH")
+            raise RiskViolation("UNIVERSE_INSUFFICIENT_ON_REFRESH",
+                                str(refresh["count"]))
+        removed = sorted(set(self.active_symbols) - set(refresh["active"]))
+        added = sorted(set(refresh["active"]) - set(self.active_symbols))
+        self.active_symbols = list(refresh["active"])
+        self.paper.resize(self.active_symbols)
+        self.pending_target = np.zeros(len(self.active_symbols))
+        for symbol in added:
+            self._bootstrap_symbol(symbol, end_slot_ms=slot_ms)
+        if self.history.grid_start is not None:
+            self.history.pad_all((slot_ms - self.history.grid_start) // M15_MS)
+        self.universe_month_ms = month
+        self.counts["universe_refreshes"] += 1
+        self._stream_rebuild_needed = True
+        self.journal.append("UNIVERSE_REFRESH", {
+            **refresh, "removed": removed, "added": added,
+            "effective_from_slot": slot_ms})
+
     def _process_slot(self, slot_ms: int, bars: dict[str, Bar15]) -> None:
         self.risk.assert_not_killed()
         if self.last_processed_slot is not None and slot_ms <= self.last_processed_slot:
             raise BotError(f"slot regresivo: {slot_ms}")
         if self.history.grid_start is None:
             raise BotError("historia sin bootstrap")
+        self._refresh_universe_if_new_month(slot_ms)
         slot_index = (slot_ms - self.history.grid_start) // M15_MS
         day_ms = (slot_ms // DAY_MS) * DAY_MS
         day = slot_ms // DAY_MS
@@ -414,11 +566,17 @@ class ShadowBot:
         close = np.full(S, np.nan)
         quote = np.full(S, np.nan)
         adv = np.full(S, np.nan)
+        available = np.zeros(S, dtype=bool)
         for i, symbol in enumerate(self.active_symbols):
             bar = bars.get(symbol)
             if bar is None:
                 self.counts["missing_bars_nan"] += 1
-                self.journal.append("MISSING_BAR", {"symbol": symbol, "slot": slot_ms})
+                has_position = abs(self.paper.held["TAKER_BASE"][i]) > 1e-12
+                if has_position:
+                    self.counts["missing_bars_with_position"] += 1
+                self.journal.append("MISSING_BAR", {"symbol": symbol,
+                                                    "slot": slot_ms,
+                                                    "open_position": has_position})
                 self.history.ensure_symbol(symbol)
                 continue
             if self.ledger.is_duplicate(symbol, bar.open_ms):
@@ -429,12 +587,31 @@ class ShadowBot:
             self.history.set_bar(symbol, int(slot_index), bar, a)
             self.ledger.mark(symbol, bar.open_ms)
             close[i], quote[i], adv[i] = bar.close, bar.quote, a
+            available[i] = True
             self.journal.append("BAR", bar.to_record())
 
         self.history.pad_all(int(slot_index) + 1)
         funding = self._funding_vector(slot_ms + M15_MS)
+        execution_target = self.pending_target.copy()
+        for i in np.nonzero(~available)[0]:
+            held = float(self.paper.held["TAKER_BASE"][i])
+            desired = float(execution_target[i])
+            safe_reduction = (abs(desired) < abs(held) - 1e-12
+                              and (desired == 0.0
+                                   or np.sign(desired) == np.sign(held)))
+            if not safe_reduction:
+                execution_target[i] = held
+            self.journal.append("GAP_RISK_ACTION", {
+                "symbol": self.active_symbols[i],
+                "slot": slot_ms,
+                "action": "SAFE_REDUCTION_ONLY" if safe_reduction
+                else "HOLD_NO_NEW_RISK",
+                "held": held,
+                "requested_target": desired,
+                "applied_target": float(execution_target[i]),
+            })
         results = self.paper.process_bar(bar_open_ms=slot_ms,
-                                         target=self.pending_target,
+                                         target=execution_target,
                                          close=close, quote=quote, adv_usd=adv,
                                          funding=funding)
         self.counts["bars_processed"] += 1
@@ -457,10 +634,19 @@ class ShadowBot:
         # decisión al cierre de este slot → target del siguiente
         grid = np.arange(self.history.grid_start,
                          slot_ms + M15_MS, M15_MS, dtype=np.int64)
-        matrices = self.history.matrices(self.active_symbols, grid)
-        decision = decision_row(self.candidate, self.active_symbols, matrices,
-                                grid, set(self.active_symbols))
+        if self.decision_fn is None:
+            matrices = self.history.matrices(self.active_symbols, grid)
+            decision = decision_row(
+                self.candidate, self.active_symbols, matrices,
+                grid, set(self.active_symbols))
+        else:
+            decision = self.decision_fn(
+                self.candidate, self.active_symbols, None,
+                grid, set(self.active_symbols))
         target = np.array(decision["full_row"], dtype=float)
+        # Una señal calculada en una fila con gap no puede abrir ni aumentar
+        # riesgo. La única orden permisible para ese símbolo es reducir a flat.
+        target[~available] = 0.0
         self.risk.check_targets(target)
         self.pending_target = target
         if decision["targets"]:
@@ -489,17 +675,67 @@ class ShadowBot:
                 raise RiskViolation("OVERNIGHT_POSITION", str(overnight))
 
     def _write_checkpoint(self) -> None:
+        risk_state = {
+            "current_day": self.risk.current_day,
+            "day_turnover": self.risk.day_turnover,
+            "daily_pnl": dict(self.paper.day_net),
+            "equity_peak": dict(self.paper.peak_equity),
+            "drawdown": {sc: self.paper.drawdown(sc) for sc in SCENARIOS},
+            "losing_days_streak": self.risk.losing_days_streak,
+            "alerts": list(self.risk.alerts),
+            "kill_switch_state": {
+                "active": self.kill.active,
+                "reason": self.kill.reason(),
+            },
+            "positions": {
+                sc: {s: float(self.paper.held[sc][i])
+                     for i, s in enumerate(self.active_symbols)
+                     if abs(self.paper.held[sc][i]) > 1e-12}
+                for sc in SCENARIOS
+            },
+            "costs": dict(self.paper.cost_cum),
+            "funding": self.paper.funding_cum,
+            "journal_sequence": self.journal.count,
+        }
         self.checkpoint.write({
             "run_id": self.run_id, "config_sha256": self.config_sha,
+            "strategy_sha256": self.strategy_sha,
+            "git_commit": self.git_commit,
             "active_symbols": self.active_symbols,
             "paper": self.paper.snapshot(),
+            "risk": self.risk.snapshot(),
             "ledger": self.ledger.snapshot(),
             "pending_target": self.pending_target.tolist(),
             "last_processed_slot": self.last_processed_slot,
             "universe_month_ms": self.universe_month_ms,
             "counts": self.counts,
+            "risk_state": risk_state,
+            "journal_sequence": self.journal.count,
             "journal_last_sha256": self.journal.last_hash,
         })
+
+    def _verify_commit_migration(self, checkpoint_commit: str | None) -> None:
+        """Un cambio de commit entre corridas exige un registro de migración."""
+        if checkpoint_commit in (None, "UNKNOWN") or self.git_commit == "UNKNOWN":
+            return
+        if checkpoint_commit == self.git_commit:
+            return
+        evidence_dir = REPO / "docs/gates/b13/evidence"
+        for path in sorted(evidence_dir.glob("B13_FORWARD_PROTOCOL_MIGRATION_*.jsonl")):
+            for line in path.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                record = json.loads(line)
+                if (record.get("commit_original", "").startswith(checkpoint_commit[:12])
+                        or checkpoint_commit.startswith(
+                            record.get("commit_original", "")[:12])) \
+                        and (record.get("commit_new", "").startswith(self.git_commit[:12])
+                             or self.git_commit.startswith(
+                                 record.get("commit_new", "")[:12])):
+                    return
+        raise BotError(
+            f"commit {self.git_commit[:12]} difiere del checkpoint "
+            f"{checkpoint_commit[:12]} sin registro de migración de protocolo")
 
     # ---------- gaps ----------
     def _recover_gap(self, symbol: str, from_slot: int, to_slot: int) -> dict[int, Bar15]:
@@ -549,6 +785,9 @@ class ShadowBot:
             reconnect_attempt = 0
             last_progress_monotonic = time.monotonic()
             while True:
+                if self.stop_requested:
+                    state = "STOPPED"
+                    break
                 if self.kill.active:
                     state = "KILLED"
                     break
@@ -624,14 +863,25 @@ class ShadowBot:
                     bars = self.pending_bars.pop(slot)
                     missing = [s for s in self.active_symbols if s not in bars]
                     for symbol in missing:
-                        rows = self.rest.klines(symbol, interval="15m",
-                                                start_time=slot,
-                                                end_time=slot + M15_MS - 1, limit=1)
+                        try:
+                            rows = self.rest.klines(symbol, interval="15m",
+                                                    start_time=slot,
+                                                    end_time=slot + M15_MS - 1,
+                                                    limit=1)
+                        except Exception:  # noqa: BLE001 - gap queda journalado
+                            rows = []
                         if rows and int(rows[0][0]) == slot:
                             bars[symbol] = bar_from_rest_kline(
                                 rows[0], symbol=symbol, generation=0,
                                 source="PUBLIC_MAINNET_REST_LATE")
                     self._process_slot(slot, bars)
+                    if self._stream_rebuild_needed:
+                        self.stream.close()
+                        self.stream = self.stream_factory(self.active_symbols)
+                        self.stream.connect()
+                        self._stream_rebuild_needed = False
+                        self.journal.append("STREAM_REBUILT", {
+                            "streams": self.stream.streams})
         except RiskViolation as exc:
             error = f"RiskViolation:{exc.code}"
             state = "KILLED"

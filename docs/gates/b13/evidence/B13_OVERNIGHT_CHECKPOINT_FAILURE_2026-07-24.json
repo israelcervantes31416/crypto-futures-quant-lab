@@ -1,0 +1,30 @@
+{
+ "schema": "track-b-b13-overnight-checkpoint-failure-v1",
+ "campaign_id": "B13_DEMO_ACCELERATED_72H",
+ "run_id": "b13-demo72-20260723T235802Z",
+ "scheduled_utc": "2026-07-24T14:00:00Z",
+ "observed_utc": "2026-07-24T14:00:04.392Z",
+ "classification": "B13_OVERNIGHT_INVALID_TECHNICAL",
+ "checkpoint_emitted": false,
+ "journal_event": {
+  "kind": "OVERNIGHT_ERROR",
+  "seq": 429,
+  "record_sha256": "1a36e3dab57338f3f4e886a591c347847f1ab987333c4c346bfed1ef61b17aa0",
+  "error_type": "DemoRestError"
+ },
+ "account_state_last_known": {
+  "positions": 0,
+  "open_orders": 0,
+  "unknown_orders": 0,
+  "risk_violations": 0
+ },
+ "activity_last_known": {
+  "configured_symbols": ["DOGEUSDT", "XRPUSDT"],
+  "opens": 1,
+  "closes": 1,
+  "round_trips": 1,
+  "gross_pnl_usdt": "-0.000730"
+ },
+ "interpretation": "El proceso siguió vivo y flat, pero el acceso REST Demo falló. El estado heredado marcó overnight_emitted=true pese a que no creó el artefacto; ese campo no constituye evidencia de checkpoint.",
+ "profitable_strategy_demonstrated": false
+}
