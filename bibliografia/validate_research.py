@@ -249,8 +249,10 @@ EXPECTED_PYTHON_FILES = {
     # separada y ejecución exclusivamente Binance Demo.
     "b13bot/aggressive.py",
     "b13bot/aggressive_demo.py",
+    "b13bot/execution_stress_demo.py",
     "tests/test_b13a_aggressive.py",
     "tests/test_b13a_aggressive_demo.py",
+    "tests/test_b13a_execution_stress_demo.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
