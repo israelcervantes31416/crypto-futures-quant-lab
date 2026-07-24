@@ -463,8 +463,12 @@
   [`../specs/INTRADAY_B12_E14_FINAL_TEST_CONTRACT.md`](../specs/INTRADAY_B12_E14_FINAL_TEST_CONTRACT.md);
   evidencia [`../gates/b12/evidence/B12_E14_FINAL_TEST_RESULT_2026-07-23.json`](../gates/b12/evidence/B12_E14_FINAL_TEST_RESULT_2026-07-23.json);
   dictamen [`../gates/b12/decisions/B12_E14_FINAL_TEST_CLOSEOUT_2026-07-23.md`](../gates/b12/decisions/B12_E14_FINAL_TEST_CLOSEOUT_2026-07-23.md).
-- **B13 BOT FORWARD SHADOW: `FORWARD_CANDIDATE_FROZEN`; bot construido y
-  verificado (2026-07-23).** Con todos los splits consumidos, el mandato USER
+- **B13 BOT FORWARD SHADOW: `FORWARD_SHADOW_RUNNING`; bot construido,
+  verificado y en ejecución (2026-07-23/24).** Run oficial
+  `b13-shadow-20260723T224318Z-00e96f`; el `HALTED` visible en un resumen
+  anterior es un incidente histórico por timeout SSL, no el estado operativo
+  actual: la misma identidad se reanudó, el journal sigue creciendo y
+  reconcile permanece PASS. Con todos los splits consumidos, el mandato USER
   de autoridad técnica integral autorizó el diseño final: 12 evaluaciones de
   desarrollo pre-registradas (`KNOWN_HISTORICAL_DEVELOPMENT`, 10 usadas, sin
   slot 13, erratum de ventanas −4d documentado y sellado) sobre el panel B10
@@ -489,6 +493,52 @@
   Freeze: [`../gates/b13/decisions/B13_FORWARD_CANDIDATE_FREEZE.md`](../gates/b13/decisions/B13_FORWARD_CANDIDATE_FREEZE.md);
   selección: [`../gates/b13/decisions/B13_CANDIDATE_SELECTION_2026-07-23.md`](../gates/b13/decisions/B13_CANDIDATE_SELECTION_2026-07-23.md);
   config: [`../../configs/track_b/b13_forward_candidate_v1.0.json`](../../configs/track_b/b13_forward_candidate_v1.0.json).
+- **B13 GATE ACELERADO 72H (acto USER 2026-07-24): en curso.** El gate de 28
+  días queda `SUPERSEDED_BY_USER_ACCELERATED_GATE` (no se elimina; override
+  canónico en
+  [`../gates/b13/decisions/B13_ACCELERATED_FORWARD_GATE_OVERRIDE_2026-07-24.md`](../gates/b13/decisions/B13_ACCELERATED_FORWARD_GATE_OVERRIDE_2026-07-24.md)).
+  El halt por timeout SSL y la reanudación de la misma corrida quedaron
+  formalizados en la migración de protocolo
+  (`../gates/b13/evidence/B13_FORWARD_PROTOCOL_MIGRATION_2026-07-24.jsonl`,
+  403ce2c→a9be6cd, cero cambios económicos). Endurecimiento operativo:
+  REST con Retry-After/418-fatal/circuit breaker, cobertura por symbol-bar,
+  gate sin checks triviales, persistencia completa de riesgo, refresh mensual
+  mid-run probado con reloj inyectado, acumulación diaria idempotente.
+  El primer full-scale heredado **falló**; su artefacto no prueba PASS. El
+  harness fue corregido y se revalida en escalas quick/medium/full, separando
+  explícitamente stress técnico de evaluación económica (evidencia histórica
+  del fallo:
+  `../gates/b13/evidence/B13_STRESS_RESULT_2026-07-24.json`). **Campaña
+  `B13_DEMO_ACCELERATED_72H` viva pero técnicamente degradada** (marker
+  exact-once separado de B8,
+  config congelado `../../configs/track_b/b13_demo_accelerated_72h_v1.0.json`):
+  órdenes pequeñas SOLO en Binance Futures Demo (1×, ISOLATED, ≤3 posiciones,
+  ≤40 transmisiones, sizing mínimo, kill por pérdida diaria/DD), señales
+  exclusivamente del shadow oficial con guardia anti-staleness (un round trip
+  rancio inicial quedó journalado y el defecto corregido). La primera Demo
+  sólo configuró DOGEUSDT/XRPUSDT; quedó flat tras una apertura y un cierre.
+  El checkpoint de 2026-07-24T14:00Z **no fue emitido** por `DemoRestError`;
+  el `overnight_emitted=true` heredado es incorrecto y la clasificación real
+  es `B13_OVERNIGHT_INVALID_TECHNICAL`
+  (`../gates/b13/evidence/B13_OVERNIGHT_CHECKPOINT_FAILURE_2026-07-24.json`).
+  Cierre vinculante 2026-07-26T22:43:38Z sin extensión automática. PR #57
+  conserva exclusivamente B13 y no se fusiona; B13A vive en rama/PR separado.
+  **72 h reducen la fuerza estadística: un PASS acelerado no
+  demuestra sostenibilidad; `profitable_strategy_demonstrated=false`;
+  mainnet y dinero real siguen bloqueados.**
+- **B13A AGRESIVO: `B13A_VARIANT_FROZEN_BEFORE_DEMO`.** En worktree/rama
+  separados se pre-registraron exactamente A/B/C/D y se eligió una sola:
+  `B_LOWER_THRESHOLD` (`B13A-INTRADAY-AGGRESSIVE-V1`), derivada de B13 con
+  DAY_TSMOM z=1.10 y VCB intacto. Toda la ventana es
+  `KNOWN_HISTORICAL_DEVELOPMENT`, nunca OOS. BASE +0.326291, ADVERSE
+  +0.298202, 1.8081 round trips/día, edge 27.7909 bps/unidad y DD 0.068200:
+  sigue lejos del objetivo 10–30/día y no se fabrica actividad. Freeze:
+  [`../gates/b13a/decisions/B13A_AGGRESSIVE_VARIANT_FREEZE_2026-07-24.md`](../gates/b13a/decisions/B13A_AGGRESSIVE_VARIANT_FREEZE_2026-07-24.md).
+  Quick y medium stress locales pasan antes del preflight Demo. El preflight
+  B13A sobre los diez símbolos no usados por la Demo B13 pasa flat, sin
+  órdenes, con host Demo y límites oficiales verificados. La operación
+  económica y el stress de ejecución son campañas distintas; su P&L nunca se
+  mezcla. `profitable_strategy_demonstrated=false`.
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 

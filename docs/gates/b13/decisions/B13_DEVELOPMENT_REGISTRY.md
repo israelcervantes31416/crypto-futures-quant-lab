@@ -4,7 +4,7 @@
 **Canónico para:** presupuesto y registro de las evaluaciones históricas de
 desarrollo de B13 (máximo 12), su etiquetado y las reglas de selección.
 **Autoridad:** mandato USER 2026-07-23 (bot autónomo para forward shadow).
-**Última revisión:** 2026-07-23
+**Última revisión:** 2026-07-24
 **Sustituye:** ninguno.
 **No contiene:** resultados (viven en `evidence/B13_DEVELOPMENT_RUNS.jsonl`).
 
@@ -13,9 +13,15 @@ desarrollo de B13 (máximo 12), su etiquetado y las reglas de selección.
 - TRAIN, VALIDATION y TEST están **todos consumidos**: cualquier evaluación
   aquí es `KNOWN_HISTORICAL_DEVELOPMENT`. **Nada de esto es OOS** y ningún
   resultado se presentará como evidencia fuera de muestra.
-- Ventana: panel completo B10 [2025-01-01, 2026-07-19), 568 días, 35 símbolos,
+- Ventana canónica: panel completo B10 [2025-01-01, 2026-07-23), 568 días,
+  35 símbolos,
   universo mensual point-in-time top-12, 15m. Motor B10/B12 sin cambios;
   costos TAKER_BASE/TAKER_ADVERSE; exposición 1×; cero overnight.
+- Erratum preservado: DEV-01…DEV-05 usaron
+  `[2025-01-01, 2026-07-19)` (564 días) antes de detectar el desfase de cuatro
+  días; DEV-06 y robusteces posteriores usan la ventana canónica de 568 días.
+  El ledger append-only contiene el registro `ERRATUM`; no se reejecutan ni
+  reescriben los slots anteriores.
 - Presupuesto: **12 simulaciones máximo**; no existe la simulación 13. Una
   "simulación" = una matriz `decided` evaluada por `evaluate_experiment`.
   La atribución sobre series ya persistidas (por símbolo, por pierna, por

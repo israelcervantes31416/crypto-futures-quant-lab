@@ -34,7 +34,8 @@ para operar en producción con dinero real.
   causal D-35 auditados, motor verificado sintéticamente, **sin resultado
   económico válido ni autorización**. Ver [Track A](docs/tracks/TRACK_A_TSMOM_STATUS.md)
   (registro de pausa en `docs/archive/TRACK_A_PAUSE_2026-07-17.md`).
-- **Track B — Intradía automatizado: track principal (implementado hasta B10).**
+- **Track B — Intradía automatizado: track principal (implementado hasta B13;
+  B13A en desarrollo separado).**
   Datos públicos, backtester causal, paper local, realtime shadow y cinco
   campañas económicas ejecutadas. **B5 (6/6), B5.1 (3/3), B7 (3/3), B9 (17
   trials) y B10 (14 trials) cerraron `CLOSED_NO_PASS`**: ningún candidato

@@ -22,8 +22,9 @@ class JournalError(RuntimeError):
 class HashChainJournal:
     """JSONL append-only; cada registro sella el hash del anterior."""
 
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, *, fsync: bool = True) -> None:
         self.path = Path(path)
+        self.fsync = bool(fsync)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.last_hash = GENESIS
         self.count = 0
@@ -45,7 +46,8 @@ class HashChainJournal:
         with open(self.path, "a", encoding="utf-8", newline="\n") as handle:
             handle.write(json.dumps(record, sort_keys=True, default=str) + "\n")
             handle.flush()
-            os.fsync(handle.fileno())
+            if self.fsync:
+                os.fsync(handle.fileno())
         self.last_hash = record["record_sha256"]
         self.count += 1
         return record

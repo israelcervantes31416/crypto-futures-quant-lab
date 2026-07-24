@@ -5,6 +5,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -15,7 +16,8 @@ from b13bot.events15 import Bar15Rejected, BarGuard15, bar_from_rest_kline, \
 from b13bot.journal13 import CheckpointStore13, HashChainJournal, JournalError, \
     ProcessedBarsLedger
 from b13bot.risk13 import KillSwitch13, RiskEngine13, RiskViolation
-from b13bot.runner13 import load_candidate
+from b13bot.runner13 import BotError, load_candidate, strategy_sha256, \
+    write_start_marker
 
 M15 = 900_000
 DAY = 86_400_000
@@ -262,6 +264,21 @@ class TestJournalAndLedger(unittest.TestCase):
             ledger.mark("BTCUSDT", 1000 * M15)
         restored = ProcessedBarsLedger(ledger.snapshot())
         self.assertTrue(restored.is_duplicate("BTCUSDT", 1000 * M15))
+
+    def test_official_marker_rejects_new_run_id(self):
+        candidate, digest = load_candidate()
+        with tempfile.TemporaryDirectory() as tmp:
+            marker = Path(tmp) / "marker.jsonl"
+            with mock.patch("b13bot.runner13.START_MARKER_PATH", marker):
+                write_start_marker(
+                    config_sha256=digest,
+                    strategy_sha256_value=strategy_sha256(candidate),
+                    git_commit="abc", run_id="run-1")
+                with self.assertRaises(BotError):
+                    write_start_marker(
+                        config_sha256=digest,
+                        strategy_sha256_value=strategy_sha256(candidate),
+                        git_commit="abc", run_id="run-2")
 
 
 class TestRisk(unittest.TestCase):
