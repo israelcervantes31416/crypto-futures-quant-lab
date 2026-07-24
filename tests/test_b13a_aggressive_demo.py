@@ -146,6 +146,25 @@ class TestB13ACampaign(unittest.TestCase):
             self.assertEqual(first["config_sha256"], campaign.freeze_sha)
             self.assertEqual(first["git_commit"], "a" * 40)
 
+    def test_resume_syncs_server_clock_before_signed_reconciliation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            symbols = load_freeze()[0]["universe"]["initial_active"]
+            rest = B13AMockRest(symbols)
+            campaign = make_campaign(tmp, rest)
+            campaign.state["run_id"] = "b13a-economic-test"
+            campaign._write_checkpoint()
+            rest.timestamp_provider = None
+            calls_before = rest.calls
+
+            fresh = B13AEconomicCampaign(
+                run_dir=Path(tmp) / "campaign",
+                shadow_dir=Path(tmp) / "shadow",
+                rest=rest, log=lambda *args, **kwargs: None)
+            self.assertTrue(fresh.try_resume())
+
+            self.assertGreater(rest.calls, calls_before)
+            self.assertIsNotNone(rest.timestamp_provider)
+
 
 if __name__ == "__main__":
     unittest.main()

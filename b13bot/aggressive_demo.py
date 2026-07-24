@@ -570,6 +570,13 @@ class B13AEconomicCampaign(DemoCampaign):
             return False
         if self.rest is None:
             self.rest = self.build_rest()
+        # Resume/close puede ser el primer uso del cliente en este proceso.
+        # Sincroniza antes de la primera request firmada; Binance Demo rechaza
+        # timestamps del host adelantados aunque estén dentro de recvWindow.
+        server = self._paced(self.rest.server_time)
+        clock_offset_ms = int(server - self.now_ms())
+        self.rest.set_timestamp_provider(
+            lambda: time.time_ns() // 1_000_000 + clock_offset_ms)
         exchange = {p["symbol"] for p in self._scoped_positions()}
         local = set(self.state["positions"])
         if exchange != local:
