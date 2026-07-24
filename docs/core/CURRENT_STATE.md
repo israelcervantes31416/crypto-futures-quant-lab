@@ -504,11 +504,14 @@
   REST con Retry-After/418-fatal/circuit breaker, cobertura por symbol-bar,
   gate sin checks triviales, persistencia completa de riesgo, refresh mensual
   mid-run probado con reloj inyectado, acumulación diaria idempotente.
-  El primer full-scale heredado **falló**; su artefacto no prueba PASS. El
-  harness fue corregido y se revalida en escalas quick/medium/full, separando
-  explícitamente stress técnico de evaluación económica (evidencia histórica
-  del fallo:
-  `../gates/b13/evidence/B13_STRESS_RESULT_2026-07-24.json`). **Campaña
+  El primer full-scale heredado **falló** y los fallos intermedios se
+  preservaron fuera del repositorio. Tras corregir el harness, quick y medium
+  pasaron y el full final repeat-2 cerró `STRESS_PASS` determinista: 538373
+  eventos, 5015 desconexiones, 1009 recoveries, 52837 duplicados, exactamente
+  10000 eventos fuera de orden, 1000 gaps no recuperables fail-closed,
+  1000×429, 100×418, 1000 partial fills y 500 cancel/replace; `failed=[]`
+  (`../gates/b13/evidence/B13_STRESS_RESULT_2026-07-24.json`). Esta evidencia
+  es técnica y no acredita alpha ni rentabilidad. **Campaña
   `B13_DEMO_ACCELERATED_72H` viva pero técnicamente degradada** (marker
   exact-once separado de B8,
   config congelado `../../configs/track_b/b13_demo_accelerated_72h_v1.0.json`):

@@ -250,11 +250,31 @@ def build_tape(market: dict, symbols: list[str], *, seed: int = 7,
     slots = [RUN_START_MS + i * M15 for i in range(RUN_DAYS * 96)]
     n_slots = len(slots)
     dup_every = max(1, (n_slots * len(symbols)) // targets["duplicates"])
-    ooo_every = max(1, (n_slots * len(symbols)) // targets["out_of_order"])
     disc_every = max(1, n_slots // targets["timeouts"])
     restart_every = max(2, n_slots // targets["actual_restarts"])
     drill_target = max(0, targets["recoveries"] - targets["actual_restarts"])
     recovery_every = max(2, n_slots // max(1, drill_target))
+    ooo_selected: set[tuple[str, int]] = set()
+    if inject and targets["out_of_order"]:
+        ooo_candidates = [
+            (sym, slot)
+            for i, slot in enumerate(slots) if i > 2
+            for sym in symbols
+            if ((sym, slot) not in gaps_unrecoverable
+                and (sym, slot) not in gaps_recoverable
+                and market["bars"][sym].get(slot - 2 * M15) is not None)
+        ]
+        target_ooo = int(targets["out_of_order"])
+        if len(ooo_candidates) < target_ooo:
+            raise StressError(
+                "cinta insuficiente para inyecciones fuera de orden")
+        ooo_selected = {
+            ooo_candidates[(j * len(ooo_candidates)) // target_ooo]
+            for j in range(target_ooo)
+        }
+        if len(ooo_selected) != target_ooo:
+            raise StressError(
+                "selección OOO no alcanzó el objetivo exacto")
     tape: list = []
     stats = {"dup_actions": 0, "ooo_actions": 0, "disconnect_actions": 0,
              "malformed_actions": 0, "stop_actions": 0,
@@ -276,11 +296,10 @@ def build_tape(market: dict, symbols: list[str], *, seed: int = 7,
             if inject and delivered % dup_every == 0:
                 tape.append(("bar", sym, slot))  # duplicado exacto
                 stats["dup_actions"] += 1
-            if inject and delivered % ooo_every == 0 and i > 2:
+            if inject and (sym, slot) in ooo_selected:
                 old = slot - 2 * M15
-                if market["bars"][sym].get(old) is not None:
-                    tape.append(("bar", sym, old))  # fuera de orden
-                    stats["ooo_actions"] += 1
+                tape.append(("bar", sym, old))  # fuera de orden
+                stats["ooo_actions"] += 1
         if inject and i and i % restart_every == 0:
             tape.append(("stop_bot",))
             stats["stop_actions"] += 1
@@ -409,6 +428,22 @@ class StressHarness:
                         wall_time=self.clock.now_sec,
                         log=lambda *a, **k: None, journal_fsync=False,
                         decision_fn=synthetic_stress_decision)
+        # La pasada bulk debe alcanzar la cinta completa. El kill productivo
+        # de DD=10% se prueba por separado en scenario_risk_kill("drawdown");
+        # aplicarlo también a 418 días de carga sintética NOT_ALPHA truncaba
+        # determinísticamente la prueba alrededor de 135k/500k eventos.
+        # Sólo el harness eleva este límite; ShadowBot productivo conserva el
+        # config congelado sin cambios.
+        bot.risk.limits = {
+            **bot.risk.limits,
+            "shadow_drawdown_kill_fraction": 1.0,
+        }
+        bot.journal.append("STRESS_BULK_RISK_ENVELOPE", {
+            "classification": "SYNTHETIC_STRESS_NOT_ALPHA",
+            "shadow_drawdown_kill_fraction": 1.0,
+            "production_limit_still_tested_in":
+                "isolated_drawdown_kill",
+        })
         bot.universe_fn = _universe_fn_for(self.market["symbols"])
         self.current_bot = bot
         return bot
@@ -645,7 +680,7 @@ def run_stress(base_dir: Path, *, log=print) -> dict:
         >= TARGETS["duplicates"],
         "duplicates_rejected_nonzero": ck_s["counts"]["duplicates_rejected"] > 0,
         "out_of_order_injected_min": tape_stats["ooo_actions"]
-        >= TARGETS["out_of_order"] * 0.9,
+        >= TARGETS["out_of_order"],
         "recoveries_min": (
             stressed.counts["bot_instances"] - 1
             + stressed.counts["recovery_drills"])

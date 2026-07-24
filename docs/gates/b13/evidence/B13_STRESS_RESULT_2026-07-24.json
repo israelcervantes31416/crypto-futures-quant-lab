@@ -1,112 +1,169 @@
 {
  "checks": {
+  "actual_restarts_nonzero": true,
   "all_states_clean": true,
+  "checkpoint_anchored": true,
+  "checkpoint_integrity": true,
+  "determinism_two_passes": true,
   "disconnects_min": true,
-  "duplicates_min": false,
+  "duplicates_injected_min": true,
+  "duplicates_rejected_nonzero": true,
   "events_delivered_min": true,
   "http_429_served_with_backoff": true,
   "isolated_checkpoint_corruption_detected": true,
   "isolated_daily_loss_kill": true,
+  "isolated_drawdown_kill": true,
+  "isolated_execution_lifecycle": true,
+  "isolated_forced_flat": true,
   "isolated_http_418_stops_interaction": true,
   "isolated_journal_truncation_detected": true,
+  "isolated_rate_limits": true,
+  "isolated_stale_data_kill": true,
+  "isolated_turnover_kill": true,
   "journal_chain_ok": true,
+  "missing_equal_across_passes": true,
   "monthly_refresh_executed": true,
-  "pnl_bitexact_vs_clean": false,
+  "out_of_order_injected_min": true,
+  "pnl_bitexact_vs_clean": true,
+  "reconciliation_exact": true,
   "recoverable_gaps_recovered": true,
-  "restarts_min": true,
+  "recoveries_min": true,
+  "risk_state_identical_after_restart": true,
   "same_slots_processed": true,
   "trades_bitexact": true,
   "turnover_bitexact": true,
-  "unrecoverable_gaps_fail_closed": false,
+  "unrecoverable_gaps_fail_closed": true,
   "zero_double_application": true,
   "zero_overnight": true
  },
- "classification": "STRESS_FAIL",
+ "classification": "STRESS_PASS",
  "clean_reference": {
   "counts": {
-   "abstentions": 5728,
-   "bars_processed": 7681,
+   "abstentions": 14213,
+   "bars_processed": 40129,
    "checkpoint_recoveries": 0,
-   "decisions": 1953,
+   "decisions": 25916,
    "duplicates_rejected": 0,
-   "funding_events": 241,
-   "gaps_recovered": 85,
-   "missing_bars_nan": 91,
-   "missing_bars_with_position": 2,
+   "funding_events": 1255,
+   "gaps_recovered": 897,
+   "missing_bars_nan": 1000,
+   "missing_bars_with_position": 227,
    "reconnects": 0,
    "rest_backfills": 0,
-   "universe_refreshes": 3
+   "universe_refreshes": 14
   },
   "equity": {
-   "TAKER_ADVERSE": 0.9805135220819055,
-   "TAKER_BASE": 0.9824234912164257
+   "TAKER_ADVERSE": 0.6189011858021448,
+   "TAKER_BASE": 0.6621607151414445
   },
-  "trades": 122
+  "trades": 4380
  },
- "date": "2026-07-23T23:50:06+00:00",
- "failed": [
-  "duplicates_min",
-  "pnl_bitexact_vs_clean",
-  "unrecoverable_gaps_fail_closed"
- ],
+ "date": "2026-07-24T18:31:54+00:00",
+ "determinism_two_passes": true,
+ "failed": [],
  "isolated": {
   "checkpoint_corruption_detected": {
    "pass": true
   },
   "daily_loss_kill": {
-   "kill_reason": "DAILY_LOSS_LIMIT day_net=-0.0438 @ 2026-07-24T00:52:19+00:00",
+   "kill_reason_code": "DAILY_LOSS_LIMIT day_net=-0.1503",
    "pass": true,
-   "state": "KILLED"
+   "state": "DAILY_LOSS_LIMIT"
+  },
+  "drawdown_kill": {
+   "code": "SHADOW_DRAWDOWN_LIMIT",
+   "pass": true
+  },
+  "execution_lifecycle": {
+   "cancel_replace": 500,
+   "classification": "EXECUTION_STRESS_NOT_ALPHA",
+   "duplicate_client_order_ids": 0,
+   "partial_fills": 1000,
+   "pass": true
+  },
+  "forced_flat": {
+   "overnight_positions": 0,
+   "pass": true
   },
   "http_418_stops_interaction": {
    "calls_at_ban": 3,
    "pass": true
   },
   "journal_truncation_detected": {
-   "detected_at": 55850,
+   "detected_at": 289720,
+   "pass": true
+  },
+  "rate_limits": {
+   "halted_without_more_calls": true,
+   "http_418": 100,
+   "http_429": 1000,
+   "pass": true,
+   "retry_after_respected": 1000
+  },
+  "stale_data_kill": {
+   "code": "STALE_DATA",
+   "pass": true
+  },
+  "turnover_kill": {
+   "code": "TURNOVER_LIMIT",
    "pass": true
   }
  },
+ "repeat": 2,
+ "scale": "full",
  "schema": "track-b-b13-stress-result-v1",
  "stressed": {
   "counts": {
-   "abstentions": 5728,
-   "bars_processed": 7681,
-   "checkpoint_recoveries": 202,
-   "decisions": 1953,
-   "duplicates_rejected": 8577,
-   "funding_events": 241,
-   "gaps_recovered": 521,
-   "missing_bars_nan": 91,
-   "missing_bars_with_position": 2,
+   "abstentions": 14213,
+   "bars_processed": 40129,
+   "checkpoint_recoveries": 100,
+   "decisions": 25916,
+   "duplicates_rejected": 45162,
+   "funding_events": 1255,
+   "gaps_recovered": 5477,
+   "missing_bars_nan": 1000,
+   "missing_bars_with_position": 227,
    "reconnects": 1,
-   "rest_backfills": 12,
-   "universe_refreshes": 3
+   "rest_backfills": 11,
+   "universe_refreshes": 14
   },
-  "disconnects": 1097,
+  "disconnects": 5015,
   "equity": {
-   "TAKER_ADVERSE": 0.9805138923383068,
-   "TAKER_BASE": 0.9824236767016098
+   "TAKER_ADVERSE": 0.6189011858021448,
+   "TAKER_BASE": 0.6621607151414445
   },
-  "events_delivered": 102727,
-  "http_429": 31,
-  "instances": 203,
-  "malformed": 79,
-  "missing_bars": 91,
-  "monthly_refreshes": 4,
-  "reconnect_timeouts": 744,
-  "rest_timeouts": 10,
-  "trades": 122
+  "events_delivered": 538373,
+  "http_429": 30,
+  "instances": 101,
+  "malformed": 413,
+  "missing_bars": 1000,
+  "monthly_refreshes": 15,
+  "reconnect_timeouts": 3361,
+  "recoveries_total": 1009,
+  "recovery_drills": 909,
+  "rest_timeouts": 20,
+  "trades": 4380
+ },
+ "tape_injections": {
+  "disconnect_actions": 5015,
+  "dup_actions": 52837,
+  "malformed_actions": 413,
+  "ooo_actions": 10000,
+  "recovery_actions": 909,
+  "stop_actions": 100
  },
  "targets": {
-  "duplicates": 10000,
-  "events": 100000,
-  "http_418": 20,
-  "http_429": 200,
-  "out_of_order": 1000,
-  "recoverable_gaps": 500,
-  "restarts": 200,
-  "timeouts": 1000,
-  "unrecoverable_gaps": 100
+  "actual_restarts": 100,
+  "cancel_replace": 500,
+  "duplicates": 50000,
+  "events": 500000,
+  "http_418": 100,
+  "http_429": 1000,
+  "out_of_order": 10000,
+  "partial_fills": 1000,
+  "recoverable_gaps": 5000,
+  "recoveries": 1000,
+  "timeouts": 5000,
+  "unrecoverable_gaps": 1000
  }
 }
