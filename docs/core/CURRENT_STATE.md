@@ -538,7 +538,16 @@
   B13A sobre los diez símbolos no usados por la Demo B13 pasa flat, sin
   órdenes, con host Demo y límites oficiales verificados. La operación
   económica y el stress de ejecución son campañas distintas; su P&L nunca se
-  mezcla. `profitable_strategy_demonstrated=false`.
+  mezcla. El stress Demo separado cerró `B13A_DEMO_STRESS_PASS`: 20 RT (10
+  LONG/10 SHORT), leverage 2x/3x/5x, 45 transmisiones, 0 UNKNOWN, 0
+  violaciones, posiciones/órdenes finales cero y `pnl_credit=false`. La
+  campaña económica de tres horas cerró
+  `B13A_3H_INSUFFICIENT_ACTIVITY`: un RT SHORT SOLUSDT, bruto +0.20250000
+  USDT, fee estimada 1.498601250000, funding observado 0 y neto
+  -1.296101250000 USDT; 2 transmisiones, journal íntegro, 0 UNKNOWN, 0
+  violaciones, posiciones/órdenes finales cero. El costo convirtió el pequeño
+  bruto positivo en pérdida neta y no se alcanzaron 10 RT/4 símbolos/LONG.
+  `profitable_strategy_demonstrated=false`.
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 

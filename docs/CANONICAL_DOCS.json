@@ -5236,6 +5236,42 @@
    "last_reviewed": "2026-07-24",
    "gate": "B13A",
    "validation_ids": []
+  },
+  {
+   "path": "docs/gates/b13a/evidence/B13A_DEMO_EXECUTION_STRESS_CONSUMPTION.jsonl",
+   "title": "B13A Demo execution stress exact-once marker",
+   "canonical_for": "separate NOT_ALPHA execution-stress run bound to its frozen config",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B13A stress freeze + Demo preflight PASS",
+   "required_for_tasks": ["b13a", "demo", "stress", "marker"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B13A",
+   "validation_ids": []
+  },
+  {
+   "path": "docs/gates/b13a/evidence/B13A_DEMO_EXECUTION_STRESS_RESULT.json",
+   "title": "B13A Demo execution stress result",
+   "canonical_for": "technical Demo execution stress result without economic PnL credit",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B13A Demo execution stress sealed run",
+   "required_for_tasks": ["b13a", "demo", "stress", "evidence"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B13A",
+   "validation_ids": []
+  },
+  {
+   "path": "docs/gates/b13a/evidence/B13A_DEMO_ECONOMIC_3H_RESULT.json",
+   "title": "B13A three-hour economic Demo result",
+   "canonical_for": "sealed economic Demo activity, costs, PnL and final technical state",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B13A economic Demo three-hour close",
+   "required_for_tasks": ["b13a", "demo", "economic", "evidence"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B13A",
+   "validation_ids": []
   }
  ]
 }
