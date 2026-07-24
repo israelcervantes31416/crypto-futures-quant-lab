@@ -5212,6 +5212,30 @@
    "last_reviewed": "2026-07-24",
    "gate": "B13A",
    "validation_ids": []
+  },
+  {
+   "path": "configs/track_b/b13a_demo_execution_stress_v1.0.json",
+   "title": "B13A Demo execution stress freeze",
+   "canonical_for": "separate non-alpha Demo execution stress symbols, pacing and risk limits",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER aggressive B13A mandate 2026-07-24",
+   "required_for_tasks": ["b13a", "demo", "stress"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B13A",
+   "validation_ids": []
+  },
+  {
+   "path": "docs/gates/b13a/evidence/B13A_DEMO_ECONOMIC_CONSUMPTION.jsonl",
+   "title": "B13A economic Demo exact-once marker",
+   "canonical_for": "B13A economic Demo run bound to freeze, commit and B13 source run",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B13A freeze + Demo preflight PASS",
+   "required_for_tasks": ["b13a", "demo", "marker", "evidence"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B13A",
+   "validation_ids": []
   }
  ]
 }

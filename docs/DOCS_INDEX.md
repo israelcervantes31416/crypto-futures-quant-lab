@@ -269,6 +269,9 @@
 | `gates/b13a/decisions/B13A_AGGRESSIVE_VARIANT_FREEZE_2026-07-24.md` | dictamen de selección y freeze previo a Demo de B13A | evaluación B13A + mandato USER | interpretar freeze | demostrar rentabilidad | ninguno | ACTIVE_CANONICAL | 2026-07-24 |
 | `../tests/test_b13a_aggressive.py` | guards de preregistro, evaluación y selección B13A | config/evidencia B13A | cambios científicos B13A | Demo/órdenes | ninguno | ACTIVE_RULES | 2026-07-24 |
 | `../tests/test_b13a_aggressive_demo.py` | guards de freeze, señal z1.10, colisión, leverage, marker y host Demo | freeze + módulo B13A Demo | cambios de ejecución B13A | mainnet | ninguno | ACTIVE_RULES | 2026-07-24 |
+| `../configs/track_b/b13a_demo_execution_stress_v1.0.json` | freeze de la campaña Demo técnica separada, sin crédito de P&L | mandato USER + límites API/riesgo | probar ejecución Demo B13A | atribuir alpha/usar símbolos económicos | ninguno | ACTIVE_CANONICAL | 2026-07-24 |
+| `gates/b13a/evidence/B13A_DEMO_ECONOMIC_CONSUMPTION.jsonl` | marker exact-once de la campaña económica B13A, unido a freeze/commit/run B13 | freeze B13A + preflight PASS | auditar inicio/consumo | segunda campaña o tuning | ninguno | ACTIVE_CANONICAL | 2026-07-24 |
+| `../tests/test_b13a_execution_stress_demo.py` | guards de clasificación NOT_ALPHA, separación, sizing mínimo, IDs y rate limit | freeze stress Demo | cambios del stress Demo | rentabilidad | ninguno | ACTIVE_RULES | 2026-07-24 |
 | `gates/g2/README.md` | proceso G2 | state machine | cualquier tarea G2 | freeze/autorización G3 | prereg README | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_READINESS.md` | preparación/límites | evidencia+ledger+D-23…30+actos G2/G3 | trabajo G3 | resultados/G4 | readiness brief | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_DECISION_PACKET.md` | alternativas y protocolo O-06…14 | usuario | auditar ratificación G2 | freeze | paquete anterior | ACTIVE_CANONICAL | 2026-07-14 |
