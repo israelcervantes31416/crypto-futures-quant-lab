@@ -5,7 +5,7 @@ import json
 import os
 import subprocess
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 from .config import DEMO_HOST, assert_authenticated_url
@@ -197,6 +197,24 @@ class AccountArbiter:
 
     def release(self) -> None:
         self.lock.release()
+
+    def renew_permit(self, permit: ExecutionPermit,
+                     reconciliation: dict, *,
+                     ttl_ms=30_000) -> ExecutionPermit:
+        """Extend only the permit held by this process after reconciliation."""
+        if not self.lock.acquired:
+            raise SafetyError("account lock is not held")
+        if reconciliation.get("status") != "PASS":
+            raise ReconciliationError("permit renewal reconciliation failed")
+        if reconciliation.get("unknown_orders", 1) != 0:
+            raise ReconciliationError("unknown orders block permit renewal")
+        if reconciliation.get("foreign_positions", 1) != 0:
+            raise ReconciliationError("foreign positions block permit renewal")
+        now = int(self.now_ms())
+        permit.assert_valid(min(now, permit.expires_ms), permit.symbols[0])
+        return replace(
+            permit, issued_ms=now, expires_ms=now + int(ttl_ms),
+            account_reconciled=True)
 
 
 class KillSwitch:
