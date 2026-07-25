@@ -1,16 +1,78 @@
 {
   "schema": "track-b-b21-1-status-v1",
   "system_id": "B21-1-SELF-CONTAINED-INTRADAY-DEMO-RUNTIME-V1",
-  "status": "B21_1_FREEZE_COMPLETE_BUILD_PENDING",
-  "mode": "BUILD",
+  "status": "B21_1_DEMO_INTRADAY_RUNNING",
+  "mode": "DEMO",
+  "updated_utc": "2026-07-25T21:16:26Z",
   "base_commit": "0a5c91d9f5d7051deea2faa5db1dfeb42acd5e24",
+  "runtime_code_commit": "4ec74687788734a344b3c835457bb7678e9825ce",
   "champion_id": "R1-V02-RANKED-B13-ENSEMBLE",
   "champion_config_sha256": "be70e0f0548be8553688a29f4fe194704ce484cc979d28f4a562102ad7095b87",
   "freeze_config_sha256": "fe7b2198e86692c1036643911685e47c1e6ed4bd4d3c222e2f563024e10c1d71",
-  "demo_authorized_after_preflight": true,
-  "demo_transmission_enabled": false,
+  "runtime_root": "C:\\Users\\israe\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b21_1",
+  "public_market_source": "BINANCE_USDS_M_PUBLIC_DIRECT",
+  "authenticated_host": "https://demo-fapi.binance.com",
+  "preflight": {
+    "status": "PASS",
+    "checks_passed": 25,
+    "checks_total": 25,
+    "healthy_cycles": 10,
+    "eligible_symbols": 37,
+    "minimum_history_bars": 3072,
+    "account_conflicts": 0
+  },
+  "account": {
+    "equity_demo": 4998.64976283,
+    "positions": 0,
+    "open_orders": 0,
+    "unknown_positions": 0,
+    "unknown_orders": 0,
+    "reconciliation": "PASS"
+  },
+  "service": {
+    "persistence": "WINDOWS_USER_STARTUP",
+    "startup_entry": "B21_1SelfContainedDemoRuntime.cmd",
+    "supervisor_unique": true,
+    "engine_unique": true,
+    "engine_heartbeat_fresh": true,
+    "market_heartbeat_fresh": true
+  },
+  "stress": {
+    "status": "PASS",
+    "events": 120000,
+    "checks_passed": 16,
+    "checks_total": 16,
+    "classification": "SYNTHETIC_STRESS_NOT_ALPHA",
+    "event_sha256": "1ed3e201e080526cca1fc8a17301bd0c4753ecc573dc4a7867a5f211a4c533bb",
+    "authenticated_requests": 0,
+    "orders_sent": 0
+  },
+  "focused_tests": {
+    "status": "PASS",
+    "tests": 62
+  },
+  "full_suite_once": {
+    "status": "ENVIRONMENT_LIMITED_FAIL",
+    "tests_run": 1985,
+    "failures": 5,
+    "errors": 6,
+    "skipped": 10,
+    "b21_1_failures": 0,
+    "rerun": false
+  },
+  "legacy_cutover": {
+    "b13_kill_switch_preserved": true,
+    "b20_stopped_gracefully": true,
+    "b21_legacy_stopped": true,
+    "legacy_startup_entries_disabled_recoverably": true,
+    "legacy_runtime_dependencies": 0
+  },
+  "demo_transmission_enabled": true,
+  "orders_sent_by_b21_1": 0,
+  "positions_opened_by_b21_1": 0,
   "mainnet_authenticated": false,
   "real_money": false,
+  "challenger_automatic_promotion": false,
   "profitable_strategy_demonstrated": false,
-  "next_action": "BUILD_SELF_CONTAINED_RUNTIME_AND_KEEP_TRANSMISSION_DISABLED"
+  "next_action": "CONTINUE_FORWARD_DEMO_MONITORING_WITH_FROZEN_CHAMPION_NO_RETUNING"
 }

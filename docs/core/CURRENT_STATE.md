@@ -2,12 +2,12 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** estado global operativo actual (Track B principal; Track A pausado) y snapshot histórico de gates de Track A
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1, cierre científico B5/B5.1, B6 paper local, auditoría/release final B6, apertura/freeze/cierre B7, mandato/cierre B8 realtime shadow + Demo ready 2026-07-22 (USER), cierres B9/B10 y freeze B11 + mandato/cierre B11-A 2026-07-23 (USER), mandato/cierre técnico B20 2026-07-24 y mandato/freeze/selección/cierre técnico B21 2026-07-24/2026-07-25 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1, cierre científico B5/B5.1, B6 paper local, auditoría/release final B6, apertura/freeze/cierre B7, mandato/cierre B8 realtime shadow + Demo ready 2026-07-22 (USER), cierres B9/B10 y freeze B11 + mandato/cierre B11-A 2026-07-23 (USER), mandato/cierre técnico B20 2026-07-24, mandato/freeze/selección/cierre técnico B21 y mandato/cutover B21.1 Demo self-contained 2026-07-24/2026-07-25 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
 **Última revisión:** 2026-07-25
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, artefactos íntegros de resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B21 `SHADOW_RUNNING`; B20/B13 preservados; live/dinero real bloqueados, 2026-07-25)
+## Estado actual y siguiente frontera (B21.1 `DEMO_INTRADAY_RUNNING`; B13 killed preservado; B20/B21 legacy detenidos; mainnet/dinero real bloqueados, 2026-07-25)
 
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
 - **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
@@ -551,8 +551,8 @@
   violaciones, posiciones/órdenes finales cero. El costo convirtió el pequeño
   bruto positivo en pérdida neta y no se alcanzaron 10 RT/4 símbolos/LONG.
   `profitable_strategy_demonstrated=false`.
-- **B20 AUTONOMOUS MARKET INTELLIGENCE:
-  `B20_TECHNICALLY_COMPLETE_SHADOW_RUNNING_ACCOUNT_BUSY` (2026-07-24).**
+- **B20 AUTONOMOUS MARKET INTELLIGENCE, HISTÓRICO PRESERVADO:
+  `B20_TECHNICALLY_COMPLETE_STOPPED_BY_B21_1_CUTOVER` (2026-07-25).**
   Desde `bot/b13a-aggressive-demo@76f651c` quedó construido el sistema modular
   con datos públicos, feature store, ocho familias de alpha, régimen, modelos
   probabilísticos, ranking global, portafolio, exits/piramidación,
@@ -587,8 +587,8 @@
   [`../gates/b20/decisions/B20_MISSION_MANDATE_AND_FREEZE_2026-07-24.md`](../gates/b20/decisions/B20_MISSION_MANDATE_AND_FREEZE_2026-07-24.md).
   Histórico reutilizado=`KNOWN_HISTORICAL_DEVELOPMENT`;
   `profitable_strategy_demonstrated=false`.
-- **B21 AMBITIOUS AUTONOMOUS ECONOMIC CHAMPION:
-  `B21_AMBITIOUS_ROBUST_CHAMPION_SHADOW_RUNNING` (2026-07-25).**
+- **B21 AMBITIOUS AUTONOMOUS ECONOMIC CHAMPION, HISTÓRICO PRESERVADO:
+  `B21_AMBITIOUS_ROBUST_CHAMPION_STOPPED_BY_B21_1_CUTOVER` (2026-07-25).**
   B20 fue reproducido exactamente y B21 corrigió el stress de costos para que
   no cambiara decisiones. La R1 prerregistrada evaluó sus ocho variantes sin
   early stop; cinco cumplieron el gate y la regla congelada seleccionó
@@ -614,8 +614,40 @@
   resultado económico:
   [`../gates/b21/evidence/B21_ROUND1_ECONOMIC_RESULT_2026-07-25.json`](../gates/b21/evidence/B21_ROUND1_ECONOMIC_RESULT_2026-07-25.json);
   runbook: [`../runbooks/B21_SHADOW_OPERATIONS.md`](../runbooks/B21_SHADOW_OPERATIONS.md).
-  Próxima frontera: acumular evidencia forward limpia en shadow; Demo,
-  mainnet, órdenes y dinero real siguen bloqueados.
+  Esta frontera shadow fue sustituida por el mandato B21.1. Sus artefactos y
+  launcher se preservan para rollback, pero el proceso permanece detenido.
+- **B21.1 SELF-CONTAINED INTRADAY DEMO RUNTIME:
+  `B21_1_DEMO_INTRADAY_RUNNING` (2026-07-25).**
+  B21.1 conserva el champion congelado `R1-V02-RANKED-B13-ENSEMBLE` y sus
+  hashes, pero ya no depende de journals, checkpoints, heartbeats, procesos o
+  decisiones B13/B20/B21. Ingiere directamente REST/WebSocket públicos
+  Binance, mantiene history cache, journal hash-chain y checkpoint propios, y
+  autentica únicamente contra `https://demo-fapi.binance.com`. El preflight
+  previo al cutover falló cerrado sólo por propiedad B20; después de detener
+  B20 con gracia pasó 25/25, 10 ciclos, 37 símbolos elegibles, 3,072 barras
+  mínimas, cuenta flat y cero unknowns. El servicio persistente de usuario
+  mantiene un supervisor y un engine únicos con heartbeat de engine/mercado
+  fresco, dashboard `127.0.0.1:8766`, reconciliación PASS y transmisión Demo
+  habilitada. La observación final superó 300,000 eventos sin errores,
+  posiciones, órdenes ni fills: no se fabricó actividad. Stress sintético
+  120,000 pasó 16/16 sin autenticación ni crédito económico. Las 62 pruebas
+  focales B21.1 pasan. La única suite completa ejecutó 1,985 tests y quedó
+  ambientalmente limitada por 5 fallos B13 Demo72 con el kill switch B13
+  intencionalmente activo y 6 errores por inputs locales ignorados B6/G5/G6
+  ausentes; no se repitió ni se alteró B13. B13 sigue killed con su flag
+  intacto; B20/B21 legacy están detenidos y sus launchers se movieron, sin
+  borrar, a rollback externo. Estado:
+  [`../gates/b21_1/B21_1_STATUS.json`](../gates/b21_1/B21_1_STATUS.json);
+  evidencia:
+  [`../gates/b21_1/evidence/B21_1_TECHNICAL_COMPLETION_2026-07-25.json`](../gates/b21_1/evidence/B21_1_TECHNICAL_COMPLETION_2026-07-25.json);
+  cutover:
+  [`../gates/b21_1/evidence/B21_1_CUTOVER_2026-07-25.json`](../gates/b21_1/evidence/B21_1_CUTOVER_2026-07-25.json);
+  runbook:
+  [`../runbooks/B21_1_DEMO_OPERATIONS.md`](../runbooks/B21_1_DEMO_OPERATIONS.md).
+  Próxima frontera: acumular evidencia forward Demo con champion congelado,
+  sin cuota de trades, retuning ni promoción automática. Mainnet, dinero real
+  y cualquier claim de rentabilidad permanecen bloqueados;
+  `profitable_strategy_demonstrated=false`.
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 
@@ -831,6 +863,11 @@ en tag/rama `track-a-g6-paused-20260717` / `archive/track-a-g6-paused-20260717`.
   backtests, señales y ejecución siguen bloqueados.
 
 ## Siguiente frontera
+
+El estado operativo vivo está definido por B21.1: continuar la campaña
+forward Demo con el champion congelado y observar señales, órdenes, fills,
+costos y P&L sin forzar actividad. Todo el texto histórico de gates que sigue
+preserva sus prohibiciones y presupuestos, pero no sustituye ese estado vivo.
 
 **C01 no se retunea ni se reejecuta.** C01 permanece consumido 1/6 y momentum
 15m 1/2. Su resultado completo está en

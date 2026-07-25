@@ -1,0 +1,139 @@
+{
+  "schema": "track-b-b21-1-technical-completion-v1",
+  "system_id": "B21-1-SELF-CONTAINED-INTRADAY-DEMO-RUNTIME-V1",
+  "observed_utc": "2026-07-25T21:16:26Z",
+  "verdict": "B21_1_DEMO_INTRADAY_RUNNING",
+  "git": {
+    "base_commit": "0a5c91d9f5d7051deea2faa5db1dfeb42acd5e24",
+    "runtime_code_commit": "4ec74687788734a344b3c835457bb7678e9825ce",
+    "branch": "bot/b21-1-self-contained-intraday-demo-runtime",
+    "worktree": "C:\\Users\\israe\\OneDrive\\Escritorio\\Trading-b21-1"
+  },
+  "freeze": {
+    "champion_id": "R1-V02-RANKED-B13-ENSEMBLE",
+    "champion_config_sha256": "be70e0f0548be8553688a29f4fe194704ce484cc979d28f4a562102ad7095b87",
+    "runtime_config_sha256": "fe7b2198e86692c1036643911685e47c1e6ed4bd4d3c222e2f563024e10c1d71",
+    "historical_label": "KNOWN_HISTORICAL_DEVELOPMENT",
+    "automatic_retuning": false
+  },
+  "architecture": {
+    "public_rest": "https://fapi.binance.com",
+    "public_websocket": "wss://fstream.binance.com/ws",
+    "authenticated_rest": "https://demo-fapi.binance.com",
+    "legacy_runtime_imports": 0,
+    "legacy_runtime_paths": 0,
+    "legacy_decisions_consumed": 0,
+    "own_journal": true,
+    "own_checkpoint": true,
+    "own_history_cache": true,
+    "external_runtime_root": "C:\\Users\\israe\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b21_1"
+  },
+  "preflight_before_cutover": {
+    "status": "EXPECTED_FAIL_CLOSED",
+    "checks_passed": 24,
+    "checks_total": 25,
+    "only_failed_check": "exclusive_account_ownership",
+    "conflict": "B20_RUNTIME",
+    "demo_gate_created": false,
+    "orders_sent": 0
+  },
+  "preflight_after_cutover": {
+    "status": "PASS",
+    "checks_passed": 25,
+    "checks_total": 25,
+    "healthy_cycles": 10,
+    "history_source": "OWN_CACHE_AFTER_DIRECT_PUBLIC_WARMUP",
+    "eligible_symbols": 37,
+    "minimum_history_bars": 3072,
+    "supplemental_feeds": [
+      "mark_price",
+      "index_price",
+      "premium_basis",
+      "funding_rate",
+      "open_interest",
+      "ticker_24h"
+    ],
+    "demo_gate_created": true,
+    "orders_sent": 0
+  },
+  "account_at_cutover": {
+    "equity_demo": 4998.64976283,
+    "one_way": true,
+    "positions": 0,
+    "open_orders": 0,
+    "unknown_positions": 0,
+    "unknown_orders": 0,
+    "reconciliation": "PASS"
+  },
+  "runtime_observation": {
+    "classification": "B21_1_DEMO_INTRADAY_RUNNING",
+    "supervisor_unique": true,
+    "engine_unique": true,
+    "engine_heartbeat_age_seconds_lt": 1,
+    "market_heartbeat_age_seconds_lt": 1,
+    "events_observed_gt": 300000,
+    "runtime_errors": 0,
+    "false_book_ticker_gaps": 0,
+    "positions": 0,
+    "orders": 0,
+    "fills": 0,
+    "economics_classification": "INSUFFICIENT_DEMO_SAMPLE"
+  },
+  "stress": {
+    "status": "PASS",
+    "events": 120000,
+    "checks_passed": 16,
+    "checks_total": 16,
+    "event_sha256": "1ed3e201e080526cca1fc8a17301bd0c4753ecc573dc4a7867a5f211a4c533bb",
+    "classification": "SYNTHETIC_STRESS_NOT_ALPHA",
+    "authenticated_requests": 0,
+    "orders_sent_demo": 0,
+    "orders_sent_mainnet": 0,
+    "economic_credit": false
+  },
+  "verification": {
+    "focused_b21_1_tests": {
+      "status": "PASS",
+      "tests": 62
+    },
+    "repository_validator": "PASS",
+    "local_full_validator": {
+      "status": "FAIL",
+      "reason": "PRIVATE_BINARIES_AND_LOCAL_BACKUPS_ABSENT_BY_POLICY",
+      "files_copied_to_remediate": 0
+    },
+    "full_suite_once": {
+      "status": "ENVIRONMENT_LIMITED_FAIL",
+      "tests_run": 1985,
+      "failures": 5,
+      "errors": 6,
+      "skipped": 10,
+      "failure_groups": {
+        "b13_demo72_kill_switch_intentionally_active": 5,
+        "ignored_b6_g5_g6_local_inputs_absent": 6
+      },
+      "b21_1_failures": 0,
+      "rerun": false
+    }
+  },
+  "cutover": {
+    "b20_stop": "STOPPED_GRACEFULLY",
+    "b21_legacy": "STOPPED",
+    "b13": "KILLED_PRESERVED",
+    "b13_kill_switch_preserved": true,
+    "legacy_startup_entries": "MOVED_TO_RECOVERABLE_ROLLBACK_FOLDER",
+    "active_bot_processes": [
+      "B21_1_SUPERVISOR",
+      "B21_1_ENGINE"
+    ]
+  },
+  "claims": {
+    "demo_transmission_authorized": true,
+    "demo_transmission_enabled": true,
+    "orders_sent_by_b21_1": 0,
+    "forced_activity": false,
+    "mainnet_authenticated": false,
+    "real_money": false,
+    "profitable_strategy_demonstrated": false
+  }
+}
