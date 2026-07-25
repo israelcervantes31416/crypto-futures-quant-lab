@@ -1,7 +1,7 @@
 {
   "schema": "track-b-b21-2-requirement-test-map-v1",
   "status": "IMPLEMENTED_FOCAL_PASS_REAL_GATES_PENDING",
-  "focused_test_count": 33,
+  "focused_test_count": 34,
   "requirements": {
     "algo_service": [
       "RestContractTests.test_complete_algo_endpoint_matrix_is_separate",
@@ -39,6 +39,7 @@
       "B21_2_CHAMPION_PARITY_2026-07-25.json:2012640_cells_zero_differences"
     ],
     "market": [
+      "MarketAndRiskTests.test_history_reseed_replaces_snapshot_without_duplicate_time_jump",
       "MarketAndRiskTests.test_exact_slot_freshness_and_liquidity_active_mask",
       "MarketAndRiskTests.test_causal_cache_backfill_excludes_open_or_future_bar",
       "MarketAndRiskTests.test_all_symbol_premium_index_is_filtered_to_frozen_universe",
