@@ -5284,6 +5284,54 @@
    "last_reviewed": "2026-07-24",
    "gate": "B13A",
    "validation_ids": []
+  },
+  {
+   "path": "docs/gates/b20/decisions/B20_MISSION_MANDATE_AND_FREEZE_2026-07-24.md",
+   "title": "B20 mission mandate and technical freeze",
+   "canonical_for": "B20 human authority, decisions and Demo account-arbiter gate",
+   "status": "HUMAN_GATE_AUTHORIZATION_RECORD",
+   "authority": "USER B20 mandate 2026-07-24",
+   "required_for_tasks": ["b20", "authority", "demo"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B20",
+   "validation_ids": ["B20-001", "B20-002", "B20-026"]
+  },
+  {
+   "path": "docs/specs/INTRADAY_B20_AUTONOMOUS_MARKET_INTELLIGENCE_CONTRACT.md",
+   "title": "B20 autonomous market intelligence contract",
+   "canonical_for": "B20 architecture, safety, scientific and operational requirements",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B20-D01..B20-D08",
+   "required_for_tasks": ["b20", "implementation", "validation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B20",
+   "validation_ids": ["B20-001", "B20-026"]
+  },
+  {
+   "path": "configs/track_b/b20_autonomous_market_intelligence_v1.0.json",
+   "title": "B20 machine-readable technical freeze",
+   "canonical_for": "B20 exact engineering defaults and hard safety bounds",
+   "status": "ACTIVE_RULES",
+   "authority": "B20 contract + USER delegated technical authority",
+   "required_for_tasks": ["b20", "config", "runtime"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B20",
+   "validation_ids": ["B20-001", "B20-026"]
+  },
+  {
+   "path": "docs/gates/b20/B20_REQUIREMENT_TEST_MAP.json",
+   "title": "B20 requirement to test map",
+   "canonical_for": "B20-001..B20-026 test traceability",
+   "status": "ACTIVE_RULES",
+   "authority": "B20 contract",
+   "required_for_tasks": ["b20", "tests", "audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B20",
+   "validation_ids": ["B20-001", "B20-026"]
   }
  ]
 }

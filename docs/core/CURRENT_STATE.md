@@ -3,7 +3,7 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** estado global operativo actual (Track B principal; Track A pausado) y snapshot histórico de gates de Track A
 **Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1, cierre científico B5/B5.1, B6 paper local, auditoría/release final B6, apertura/freeze/cierre B7, mandato/cierre B8 realtime shadow + Demo ready 2026-07-22 (USER), cierres B9/B10 y freeze B11 + mandato/cierre B11-A 2026-07-23 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
-**Última revisión:** 2026-07-23
+**Última revisión:** 2026-07-24
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, artefactos íntegros de resultados ni estado remoto de Git
 
@@ -550,6 +550,23 @@
   -1.296101250000 USDT; 2 transmisiones, journal íntegro, 0 UNKNOWN, 0
   violaciones, posiciones/órdenes finales cero. El costo convirtió el pequeño
   bruto positivo en pérdida neta y no se alcanzaron 10 RT/4 símbolos/LONG.
+  `profitable_strategy_demonstrated=false`.
+- **B20 AUTONOMOUS MARKET INTELLIGENCE: `BUILD_AUTHORIZED_SHADOW_ONLY_WHILE_ACCOUNT_BUSY`
+  (mandato USER 2026-07-24).** El mandato humano B20 autoriza construir desde
+  `bot/b13a-aggressive-demo@76f651c` un sistema modular con datos públicos,
+  ocho familias de alpha, régimen, modelos probabilísticos, ranking global,
+  portafolio, ejecución inteligente, champion–challenger y operación autónoma.
+  Toda request autenticada queda restringida a Binance Futures Demo; mainnet y
+  dinero real permanecen bloqueados. El snapshot de apertura verificó B13
+  shadow y la campaña Demo B13 aún activos, cuenta Demo flat, cero órdenes
+  abiertas/desconocidas y equity ficticio `4998.64976283` USDT. B20 no puede
+  detener ni colisionar con esos procesos: debe iniciar en shadow y sólo puede
+  transmitir después de que su account arbiter pruebe exclusividad y
+  conciliación. Contrato
+  [`../specs/INTRADAY_B20_AUTONOMOUS_MARKET_INTELLIGENCE_CONTRACT.md`](../specs/INTRADAY_B20_AUTONOMOUS_MARKET_INTELLIGENCE_CONTRACT.md);
+  autoridad
+  [`../gates/b20/decisions/B20_MISSION_MANDATE_AND_FREEZE_2026-07-24.md`](../gates/b20/decisions/B20_MISSION_MANDATE_AND_FREEZE_2026-07-24.md).
+  Histórico reutilizado=`KNOWN_HISTORICAL_DEVELOPMENT`;
   `profitable_strategy_demonstrated=false`.
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.

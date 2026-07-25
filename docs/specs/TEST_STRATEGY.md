@@ -139,3 +139,19 @@ que el schema exacto falla cerrado; exige `NOT_EXECUTED`, 0/3, BTC decisor, ETH
 réplica no decisora, settlement observable sin retroacción, ausencia de runners
 y resultados, y bloquea C02/C03/C04, VALIDATION/TEST/OOS, testnet, live, órdenes
 y dinero real. Esta suite valida el freeze; no aporta evidencia económica.
+## Track B20 — Autonomous Market Intelligence
+
+La autoridad exacta es
+`../gates/b20/B20_REQUIREMENT_TEST_MAP.json`. Cada requisito B20-001…B20-026
+debe aparecer al menos una vez y cada archivo listado debe existir antes del
+freeze final. La secuencia de validación es:
+
+1. `py_compile` y unit tests focales por módulo;
+2. replay pequeño y quick stress durante integración;
+3. paridad, restart/recovery, exact-once y fallos operativos;
+4. medium stress y validaciones temporales sólo sobre datos permitidos;
+5. una única suite completa y full stress determinista al final;
+6. ambos modos del validator y `git diff --check`.
+
+Stress técnico se etiqueta `NOT_ALPHA`; ningún test de mocks o replay demuestra
+rentabilidad. Un fallo ambiental permanece fallo o bloqueo documentado.

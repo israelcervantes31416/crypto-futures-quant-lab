@@ -1,0 +1,194 @@
+{
+  "schema": "track-b-b20-autonomous-market-intelligence-v1",
+  "system_id": "B20-AUTONOMOUS-MARKET-INTELLIGENCE-V1",
+  "version": "1.0",
+  "classification": "B20_FROZEN_TECHNICAL_BUILD",
+  "frozen_utc": "2026-07-25T02:43:23Z",
+  "authority": "mandato USER B20 2026-07-24; B20-D01..B20-D08",
+  "base_commit": "76f651c091520d0aa48397e647eba123eb0416ce",
+  "evidence_label": "KNOWN_HISTORICAL_DEVELOPMENT",
+  "market": {
+    "venue": "BINANCE_USDS_M_PERPETUAL",
+    "public_rest_profile": "B8_MAINNET_PUBLIC_REST_READ_ONLY",
+    "public_ws_profile": "B8_MAINNET_MARKET_WS_READ_ONLY",
+    "authenticated_rest": "https://demo-fapi.binance.com",
+    "authenticated_ws": "wss://demo-fstream.binance.com",
+    "mainnet_authenticated_blocked": true,
+    "demo_only": true,
+    "client_order_id_prefix": "b20-",
+    "position_mode": "ONE_WAY",
+    "margin_type": "ISOLATED"
+  },
+  "universe": {
+    "scout_size_min": 30,
+    "scout_size_max": 50,
+    "core_size_min": 12,
+    "core_size_max": 20,
+    "always_present": ["BTCUSDT", "ETHUSDT"],
+    "seed": [
+      "BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT", "DOGEUSDT",
+      "ADAUSDT", "AVAXUSDT", "LINKUSDT", "TRXUSDT", "DOTUSDT", "LTCUSDT",
+      "BCHUSDT", "NEARUSDT", "SUIUSDT", "APTUSDT", "ARBUSDT", "OPUSDT",
+      "ATOMUSDT", "UNIUSDT", "AAVEUSDT", "ETCUSDT", "FILUSDT", "WLDUSDT",
+      "INJUSDT", "SEIUSDT", "TIAUSDT", "JUPUSDT", "PEPEUSDT", "SHIBUSDT",
+      "FETUSDT", "RENDERUSDT", "RUNEUSDT", "ICPUSDT", "HBARUSDT",
+      "MKRUSDT", "ENAUSDT", "ORDIUSDT", "GALAUSDT", "1000BONKUSDT"
+    ],
+    "scout_metrics": ["quote_volume", "spread", "realized_volatility", "open_interest", "continuity"],
+    "promotion_cycles": 3,
+    "degradation_cycles": 3
+  },
+  "data": {
+    "websocket_primary": true,
+    "rest_purposes": ["bootstrap", "backfill", "exchangeInfo", "reconcile", "low_frequency"],
+    "streams": ["aggTrade", "bookTicker", "depth20@100ms", "markPrice@1s", "forceOrder", "kline_1m", "kline_5m", "kline_15m", "kline_1h", "kline_4h"],
+    "rest_low_frequency": ["openInterest", "premiumIndex", "fundingRate"],
+    "decision_cycle_seconds": 60,
+    "ranking_cycle_seconds": 300,
+    "stale_after_seconds": 10,
+    "kline_stale_after_seconds": 180,
+    "max_out_of_order_ms": 5000,
+    "rest_average_requests_per_second_max": 1.0,
+    "rest_burst_max": 5,
+    "http_429": "HONOR_RETRY_AFTER_NO_ORDER_RESEND",
+    "http_418": "HALT_CLIENT"
+  },
+  "features": {
+    "horizons_minutes": [1, 5, 15, 30, 60, 120, 240, 480],
+    "required": [
+      "returns", "realized_volatility", "atr", "range", "volume",
+      "relative_volume", "vwap", "distance_to_vwap", "spread", "depth",
+      "microprice", "order_flow_imbalance", "buyer_seller_delta",
+      "open_interest", "open_interest_change", "funding", "basis_premium",
+      "liquidations", "btc_correlation", "eth_correlation", "dynamic_beta",
+      "liquidity", "freshness", "data_integrity", "data_quality"
+    ]
+  },
+  "alpha_engines": [
+    {"id": "MOMENTUM_MULTI_HORIZON", "role": "CHAMPION_ELIGIBLE", "horizons_minutes": [15, 30, 60, 120, 240, 480]},
+    {"id": "BREAKOUT_AFTER_COMPRESSION", "role": "CHAMPION_ELIGIBLE"},
+    {"id": "CROSS_SECTIONAL_RELATIVE_MOMENTUM", "role": "CHAMPION_ELIGIBLE"},
+    {"id": "REGIME_CONDITIONAL_MEAN_REVERSION", "role": "CHAMPION_ELIGIBLE"},
+    {"id": "FUNDING_BASIS_OPEN_INTEREST", "role": "SHADOW_CHALLENGER"},
+    {"id": "LIQUIDATION_EXPANSION", "role": "SHADOW_CHALLENGER"},
+    {"id": "ORDER_FLOW_IMBALANCE_MICROPRICE", "role": "SHADOW_CHALLENGER"},
+    {"id": "BTC_ETH_PROPAGATION", "role": "SHADOW_CHALLENGER"}
+  ],
+  "regime": {
+    "states": [
+      "STRONG_UPTREND", "STRONG_DOWNTREND", "WEAK_TREND", "RANGE",
+      "SQUEEZE", "EXPANSION", "LIQUIDATION_CASCADE", "EXTREME_VOLATILITY",
+      "LOW_LIQUIDITY", "TRANSITION", "UNCERTAIN"
+    ],
+    "transition_exposure_multiplier": 0.5,
+    "uncertain_exposure_multiplier": 0.0
+  },
+  "models": {
+    "benchmark": "ONLINE_LOGISTIC_RIDGE",
+    "tabular_primary": "GRADIENT_BOOSTED_STUMPS",
+    "calibration": "ONLINE_ISOTONIC_BINS",
+    "uncertainty": "ROLLING_CONFORMAL_QUANTILES",
+    "sequential_challenger": "EWMA_STATE_SPACE_SHADOW",
+    "minimum_calibration_observations": 100,
+    "conformal_alpha": 0.1,
+    "sequential_auto_promotion": false
+  },
+  "ranking": {
+    "expected_cost_safety_multiplier": 2.0,
+    "penalties": {
+      "risk": 1.0,
+      "uncertainty": 1.0,
+      "correlation": 0.5,
+      "liquidity": 0.5
+    },
+    "fee_rate_maker": 0.0002,
+    "fee_rate_taker": 0.0005,
+    "minimum_net_edge": 0.0,
+    "force_activity": false
+  },
+  "portfolio": {
+    "normal_risk_fraction": 0.0035,
+    "strong_risk_fraction": 0.005,
+    "exceptional_risk_fraction": 0.0075,
+    "maximum_risk_fraction": 0.01,
+    "maximum_open_risk_fraction": 0.03,
+    "maximum_positions": 5,
+    "maximum_symbol_notional_fraction": 0.25,
+    "daily_loss_hard_stop_fraction": 0.05,
+    "campaign_drawdown_hard_stop_fraction": 0.10,
+    "maximum_absolute_btc_beta": 1.0,
+    "expected_shortfall_confidence": 0.975,
+    "maximum_expected_shortfall_fraction": 0.03,
+    "overnight_allowed": false,
+    "forced_flat_utc": "23:40"
+  },
+  "leverage": {
+    "normal": [2, 3],
+    "strong": [4, 6],
+    "exceptional": [7, 10],
+    "champion_maximum": 10,
+    "experimental_maximum": 15,
+    "experimental_lane_enabled": false
+  },
+  "trade_management": {
+    "maximum_holding_minutes": 480,
+    "partial_take_profit_r": 2.0,
+    "partial_fraction": 0.5,
+    "runner_enabled": true,
+    "trailing_atr_multiple": 2.5,
+    "maximum_pyramid_adds": 3,
+    "pyramid_winners_only": true,
+    "widen_stop_prohibited": true,
+    "edge_loss_exit": true,
+    "microstructure_deterioration_exit": true
+  },
+  "execution": {
+    "styles": ["MAKER", "TAKER", "MARKETABLE_LIMIT"],
+    "default_style": "MARKETABLE_LIMIT",
+    "maker_queue_timeout_seconds": 20,
+    "cancel_replace_maximum": 2,
+    "maximum_slippage_bps": 8.0,
+    "maximum_depth_participation_fraction": 0.05,
+    "reconcile_before_order": true,
+    "reconcile_after_order": true,
+    "close_reduce_only": true,
+    "exact_once": true
+  },
+  "operations": {
+    "dashboard_host": "127.0.0.1",
+    "dashboard_port": 8765,
+    "heartbeat_seconds": 10,
+    "watchdog_stale_seconds": 45,
+    "restart_backoff_seconds": [1, 5, 15, 60],
+    "log_rotate_bytes": 10485760,
+    "log_backups": 5,
+    "notifications_enabled_without_credentials": false,
+    "process_lock_name": "b20-engine.lock",
+    "account_lock_name": "binance-demo-account.lock"
+  },
+  "champion_challenger": {
+    "champion_id": "B20-BASELINE-V1",
+    "champion_frozen": true,
+    "challengers_shadow_only": true,
+    "minimum_observations": 200,
+    "maximum_calibration_error": 0.10,
+    "automatic_promotion": false,
+    "automatic_rollback_on_operational_violation": true
+  },
+  "prohibitions": {
+    "mainnet_authenticated": true,
+    "real_money": true,
+    "fund_movement": true,
+    "martingale": true,
+    "grid": true,
+    "add_to_losers": true,
+    "fabricate_activity": true,
+    "mix_stress_and_economic_pnl": true
+  },
+  "safety": {
+    "profitable_strategy_demonstrated": false,
+    "initial_runtime_mode": "SHADOW",
+    "demo_requires_account_arbiter_exclusive": true,
+    "account_busy_behavior": "SHADOW_ONLY"
+  }
+}

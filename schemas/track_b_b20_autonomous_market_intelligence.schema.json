@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "track_b_b20_autonomous_market_intelligence.schema.json",
+  "title": "Track B20 autonomous market intelligence freeze",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "system_id", "version", "classification", "frozen_utc",
+    "authority", "base_commit", "evidence_label", "market", "universe",
+    "data", "features", "alpha_engines", "regime", "models", "ranking",
+    "portfolio", "leverage", "trade_management", "execution", "operations",
+    "champion_challenger", "prohibitions", "safety"
+  ],
+  "properties": {
+    "schema": {"const": "track-b-b20-autonomous-market-intelligence-v1"},
+    "system_id": {"const": "B20-AUTONOMOUS-MARKET-INTELLIGENCE-V1"},
+    "version": {"const": "1.0"},
+    "classification": {"const": "B20_FROZEN_TECHNICAL_BUILD"},
+    "frozen_utc": {"type": "string"},
+    "authority": {"type": "string"},
+    "base_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "evidence_label": {"const": "KNOWN_HISTORICAL_DEVELOPMENT"},
+    "market": {
+      "type": "object",
+      "required": ["authenticated_rest", "mainnet_authenticated_blocked", "demo_only", "client_order_id_prefix"],
+      "properties": {
+        "authenticated_rest": {"const": "https://demo-fapi.binance.com"},
+        "mainnet_authenticated_blocked": {"const": true},
+        "demo_only": {"const": true},
+        "client_order_id_prefix": {"const": "b20-"}
+      }
+    },
+    "universe": {
+      "type": "object",
+      "required": ["scout_size_min", "scout_size_max", "core_size_min", "core_size_max", "always_present", "seed"],
+      "properties": {
+        "scout_size_min": {"minimum": 30, "maximum": 50},
+        "scout_size_max": {"minimum": 30, "maximum": 50},
+        "core_size_min": {"minimum": 12, "maximum": 20},
+        "core_size_max": {"minimum": 12, "maximum": 20},
+        "always_present": {"const": ["BTCUSDT", "ETHUSDT"]},
+        "seed": {"type": "array", "minItems": 30, "maxItems": 50, "uniqueItems": true}
+      }
+    },
+    "data": {"type": "object"},
+    "features": {"type": "object"},
+    "alpha_engines": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "uniqueItems": true
+    },
+    "regime": {"type": "object"},
+    "models": {"type": "object"},
+    "ranking": {
+      "type": "object",
+      "required": ["expected_cost_safety_multiplier"],
+      "properties": {"expected_cost_safety_multiplier": {"minimum": 1.0}}
+    },
+    "portfolio": {
+      "type": "object",
+      "required": ["maximum_open_risk_fraction", "maximum_positions", "daily_loss_hard_stop_fraction", "campaign_drawdown_hard_stop_fraction"],
+      "properties": {
+        "maximum_open_risk_fraction": {"maximum": 0.03},
+        "maximum_positions": {"maximum": 5},
+        "daily_loss_hard_stop_fraction": {"maximum": 0.05},
+        "campaign_drawdown_hard_stop_fraction": {"maximum": 0.10}
+      }
+    },
+    "leverage": {
+      "type": "object",
+      "required": ["champion_maximum", "experimental_lane_enabled"],
+      "properties": {
+        "champion_maximum": {"maximum": 10},
+        "experimental_lane_enabled": {"const": false}
+      }
+    },
+    "trade_management": {"type": "object"},
+    "execution": {
+      "type": "object",
+      "required": ["reconcile_before_order", "reconcile_after_order", "close_reduce_only", "exact_once"],
+      "properties": {
+        "reconcile_before_order": {"const": true},
+        "reconcile_after_order": {"const": true},
+        "close_reduce_only": {"const": true},
+        "exact_once": {"const": true}
+      }
+    },
+    "operations": {"type": "object"},
+    "champion_challenger": {
+      "type": "object",
+      "required": ["champion_frozen", "challengers_shadow_only", "automatic_promotion"],
+      "properties": {
+        "champion_frozen": {"const": true},
+        "challengers_shadow_only": {"const": true},
+        "automatic_promotion": {"const": false}
+      }
+    },
+    "prohibitions": {
+      "type": "object",
+      "properties": {
+        "mainnet_authenticated": {"const": true},
+        "real_money": {"const": true},
+        "martingale": {"const": true},
+        "grid": {"const": true},
+        "add_to_losers": {"const": true}
+      }
+    },
+    "safety": {
+      "type": "object",
+      "required": ["profitable_strategy_demonstrated", "initial_runtime_mode", "demo_requires_account_arbiter_exclusive"],
+      "properties": {
+        "profitable_strategy_demonstrated": {"const": false},
+        "initial_runtime_mode": {"const": "SHADOW"},
+        "demo_requires_account_arbiter_exclusive": {"const": true}
+      }
+    }
+  }
+}
