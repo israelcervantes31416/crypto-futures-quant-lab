@@ -698,13 +698,21 @@ class DemoAdapter:
             if value <= 0:
                 raise ExecutionError("price rounds to zero")
             price_text = format(value, "f")
-            notional_filter = (
-                filters.get("NOTIONAL") or filters.get("MIN_NOTIONAL") or {})
-            minimum = Decimal(str(
-                notional_filter.get("minNotional", "0")))
+            minimum = self.minimum_notional(symbol)
             if qty * value < minimum:
                 raise ExecutionError("order below minimum notional")
         return format(qty, "f"), price_text
+
+    def minimum_notional(self, symbol: str) -> Decimal:
+        filters = self.filters[symbol]
+        notional_filter = (
+            filters.get("NOTIONAL") or filters.get("MIN_NOTIONAL") or {})
+        value = notional_filter.get(
+            "minNotional", notional_filter.get("notional", "0"))
+        minimum = Decimal(str(value))
+        if minimum <= 0:
+            raise ExecutionError("minimum notional is unavailable")
+        return minimum
 
     def send(self, lease: AccountLease, *, intent_id: str,
              symbol: str, side: str, quantity: float,

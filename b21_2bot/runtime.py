@@ -2531,12 +2531,7 @@ class Runtime:
             step = Decimal(filters["LOT_SIZE"]["stepSize"])
             minimum_quantity = Decimal(
                 filters["LOT_SIZE"].get("minQty", str(step)))
-            notional_filter = (
-                filters.get("NOTIONAL")
-                or filters.get("MIN_NOTIONAL")
-                or {})
-            minimum_notional = Decimal(str(
-                notional_filter.get("minNotional", "5")))
+            minimum_notional = self.adapter.minimum_notional(symbol)
             quantity = max(
                 minimum_quantity,
                 (
@@ -2872,6 +2867,11 @@ class Runtime:
             "real_money": False,
         }
         _atomic_json(evidence_path, result)
+        _atomic_json(
+            self.root / "evidence" / (
+                f"probe-{started}-{status.lower()}.json"
+            ),
+            result)
         repository_evidence = (
             Path(__file__).resolve().parents[1]
             / "docs/gates/b21_2/evidence/"

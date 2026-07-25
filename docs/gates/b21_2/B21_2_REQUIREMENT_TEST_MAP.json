@@ -1,7 +1,7 @@
 {
   "schema": "track-b-b21-2-requirement-test-map-v1",
   "status": "IMPLEMENTED_FOCAL_PASS_REAL_GATES_PENDING",
-  "focused_test_count": 34,
+  "focused_test_count": 35,
   "requirements": {
     "algo_service": [
       "RestContractTests.test_complete_algo_endpoint_matrix_is_separate",
@@ -31,6 +31,7 @@
       "AdapterAndReconciliationTests.test_reconciliation_separates_normal_and_algo_orphans"
     ],
     "account_config": [
+      "AdapterAndReconciliationTests.test_current_demo_notional_field_is_enforced",
       "MarketAndRiskTests.test_isolated_margin_and_leverage_are_verified_effectively",
       "real_preflight.account.checks"
     ],

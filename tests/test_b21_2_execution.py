@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from decimal import Decimal
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -11,6 +12,7 @@ from b21_2bot.execution import (
     DemoAdapter,
     DemoRest,
     DemoUnavailable,
+    ExecutionError,
     UnknownExecutionState,
     client_algo_id,
 )
@@ -261,6 +263,16 @@ class AdapterAndReconciliationTests(unittest.TestCase):
 
     def tearDown(self):
         self.temp.cleanup()
+
+    def test_current_demo_notional_field_is_enforced(self):
+        self.adapter.filters["BTCUSDT"]["MIN_NOTIONAL"] = {
+            "notional": "50"}
+        self.assertEqual(
+            self.adapter.minimum_notional("BTCUSDT"),
+            Decimal("50"))
+        with self.assertRaises(ExecutionError):
+            self.adapter.quantize(
+                "BTCUSDT", quantity=0.1, price=100)
 
     def test_protection_uses_algo_and_exchange_verification(self):
         result = self.adapter.ensure_protection(
