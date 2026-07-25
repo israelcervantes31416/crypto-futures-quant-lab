@@ -637,6 +637,61 @@ class Runtime:
         self.last_supplemental_ms = now
         return {"status": "PASS", **payload}
 
+    def _refresh_public_freshness(
+            self, *, started_ms: int, timeout_seconds=30.0) -> dict:
+        """Refresh the final public-feed observation after slow auth checks.
+
+        This is deliberately not a decision or reconciliation cycle.  It
+        proves that both low-latency book data and the one-second mark stream
+        are live at the instant the preflight verdict is assembled.
+        """
+        required_kinds = {"book_ticker", "mark_price"}
+        observed: set[str] = set()
+        accepted = 0
+        deadline = time.monotonic() + max(1.0, float(timeout_seconds))
+        self.stream.connect()
+        try:
+            while time.monotonic() < deadline:
+                event = self.stream.receive()
+                if event is None or not self.market.apply(event):
+                    continue
+                accepted += 1
+                observed.add(event.kind)
+                self.journal.append(
+                    "PUBLIC_MARKET",
+                    (
+                        f"preflight-final-{started_ms}-{accepted}-"
+                        f"{event.event_id}"
+                    ),
+                    self.now_ms(), {
+                        "source": "BINANCE_PUBLIC_WEBSOCKET",
+                        "phase": "FINAL_FRESHNESS_REFRESH",
+                        "kind": event.kind,
+                        "symbol": event.symbol,
+                        "event_id": event.event_id,
+                    })
+                if (
+                    required_kinds.issubset(observed)
+                    and self.market.fresh(self.now_ms())
+                ):
+                    break
+        finally:
+            self.stream.close()
+        completed = self.now_ms()
+        return {
+            "status": (
+                "PASS"
+                if required_kinds.issubset(observed)
+                and self.market.fresh(completed)
+                else "FAIL"
+            ),
+            "accepted_events": accepted,
+            "observed_event_kinds": sorted(observed),
+            "required_event_kinds": sorted(required_kinds),
+            "fresh_at_completion": self.market.fresh(completed),
+            "completed_ms": completed,
+        }
+
     def _own_positions(self) -> dict[str, dict]:
         return {
             symbol: {
@@ -962,6 +1017,16 @@ class Runtime:
             acquired.assert_valid(self.now_ms())
             owner.release()
             ownership = True
+
+        # Account-mode configuration and authenticated reconciliation can take
+        # longer than the market staleness bound on a first Demo run.  Refresh
+        # both REST supplementals and the two required websocket feeds before
+        # calculating the final verdict; these observations are not counted as
+        # economic/decision cycles.
+        supplementals = self._poll_supplementals()
+        final_public_refresh = self._refresh_public_freshness(
+            started_ms=started)
+
         stale_probe = MarketState(["BTCUSDT"], stale_after_ms=1)
         stale_guard = (
             not stale_probe.fresh(self.now_ms())
@@ -986,7 +1051,9 @@ class Runtime:
             "authenticated_stream_cycles":
                 authenticated_cycles >= required_cycles,
             "authenticated_stream_reconnect": authenticated_reconnect,
-            "public_data_fresh": self.market.fresh(self.now_ms()),
+            "public_data_fresh": (
+                final_public_refresh["status"] == "PASS"
+                and self.market.fresh(self.now_ms())),
             "public_rest_direct": history["source"] in {
                 "BINANCE_PUBLIC_REST",
                 "OWN_CACHE_PLUS_CAUSAL_BACKFILL"},
@@ -1065,6 +1132,7 @@ class Runtime:
                 "watchdog_cycles": required_cycles,
             },
             "observed_event_kinds": sorted(set(observed)),
+            "final_public_refresh": final_public_refresh,
             "history": history,
             "supplementals": supplementals,
             "decision": decision.payload(),
@@ -1092,6 +1160,12 @@ class Runtime:
             result["demo_transmission_enabled"] = True
             self.gate.write(result)
         _atomic_json(evidence, result)
+        _atomic_json(
+            self.root / "evidence" / (
+                f"preflight-{started}-"
+                f"{result['status'].lower()}.json"
+            ),
+            result)
         return result
 
     def _restore_checkpoint(self, checkpoint: dict | None) -> None:
