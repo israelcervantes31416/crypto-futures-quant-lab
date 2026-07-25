@@ -1,18 +1,70 @@
 {
   "schema": "track-b-b21-2-requirement-test-map-v1",
-  "status": "FROZEN_PENDING_IMPLEMENTATION",
+  "status": "IMPLEMENTED_FOCAL_PASS_REAL_GATES_PENDING",
+  "focused_test_count": 30,
   "requirements": {
-    "algo_service": ["test_algo_endpoints", "test_conditional_normal_endpoint_blocked", "test_4120_contract_failure"],
-    "user_stream": ["test_listen_key_lifecycle", "test_authenticated_events_exact_once", "test_authenticated_reconnect_reconcile"],
-    "lifecycle": ["test_position_lifecycle", "test_partial_fill", "test_sibling_cancel", "test_safe_exit"],
-    "recovery": ["test_crash_windows", "test_restart_position_order_algo", "test_unknown_submission_resolution"],
-    "account_config": ["test_one_way_isolated_leverage_brackets_filters"],
-    "parity": ["test_champion_bar_symbol_parity", "test_t_plus_one_parity", "test_pnl_parity"],
-    "market": ["test_symbol_freshness", "test_active_mask_liquidity", "test_cache_backfill"],
-    "risk_accounting": ["test_real_risk_analytics", "test_sizing_consistency", "test_fill_pnl_no_double_slippage"],
-    "operations": ["test_bounded_memory", "test_code_bound_gate", "test_persistent_kills", "test_reports"],
-    "probe": ["test_probe_lifecycle_excluded_from_strategy"],
-    "hard_cap": ["test_hard_cap_23h"],
-    "stress": ["test_120k_public_authenticated_interleaved"]
+    "algo_service": [
+      "RestContractTests.test_complete_algo_endpoint_matrix_is_separate",
+      "RestContractTests.test_conditional_normal_order_is_blocked_before_network",
+      "RestContractTests.test_exchange_minus_4120_is_contract_failure"
+    ],
+    "user_stream": [
+      "UserStreamTests.test_authenticated_url_is_demo_private_and_key_is_redacted",
+      "UserStreamTests.test_keepalive_and_reconnect_force_rest_reconciliation",
+      "UserStreamTests.test_exact_once_and_out_of_order_cumulative_events",
+      "UserStreamTests.test_account_funding_and_algo_terminal_events",
+      "RestContractTests.test_algo_update_uses_official_compact_identifiers"
+    ],
+    "lifecycle_and_protection": [
+      "AdapterAndReconciliationTests.test_protection_uses_algo_and_exchange_verification",
+      "AdapterAndReconciliationTests.test_protection_failure_submits_exit_before_cancel",
+      "AdapterAndReconciliationTests.test_exchange_protection_coverage_requires_stop_or_exit",
+      "PolicyAndServiceTests.test_probe_lifecycle_requires_sibling_cancel_before_reconcile"
+    ],
+    "recovery_and_unknown": [
+      "LifecycleAndAccountingTests.test_partial_fill_survives_checkpoint_without_becoming_filled",
+      "LifecycleAndAccountingTests.test_journal_replays_post_checkpoint_crash_window",
+      "AdapterAndReconciliationTests.test_submission_unknown_is_queried_and_never_resent",
+      "runtime._mock_transactional_recovery_checks:12_windows"
+    ],
+    "normal_algo_reconciliation": [
+      "AdapterAndReconciliationTests.test_reconciliation_separates_normal_and_algo_orphans"
+    ],
+    "account_config": [
+      "MarketAndRiskTests.test_isolated_margin_and_leverage_are_verified_effectively",
+      "real_preflight.account.checks"
+    ],
+    "parity_and_timing": [
+      "PolicyAndServiceTests.test_operational_policy_and_parity_evidence_are_frozen",
+      "B21_2_CHAMPION_PARITY_2026-07-25.json:2012640_cells_zero_differences"
+    ],
+    "market": [
+      "MarketAndRiskTests.test_exact_slot_freshness_and_liquidity_active_mask",
+      "MarketAndRiskTests.test_causal_cache_backfill_excludes_open_or_future_bar"
+    ],
+    "risk_and_accounting": [
+      "MarketAndRiskTests.test_real_risk_analytics_and_stop_consistent_sizing",
+      "LifecycleAndAccountingTests.test_actual_fill_pnl_does_not_double_count_slippage",
+      "PolicyAndServiceTests.test_daily_weekly_reports_and_equity_reconciliation_persist"
+    ],
+    "operations": [
+      "MarketAndRiskTests.test_challenger_memory_is_bounded",
+      "PolicyAndServiceTests.test_code_bound_gate_rejects_material_drift",
+      "PolicyAndServiceTests.test_checkpoint_persists_kills_equity_and_auth_generation",
+      "PolicyAndServiceTests.test_service_classification_requires_authenticated_heartbeat"
+    ],
+    "probe": [
+      "PolicyAndServiceTests.test_probe_lifecycle_requires_sibling_cancel_before_reconcile",
+      "B21_2_REAL_DEMO_PROBE_2026-07-25.json:PENDING"
+    ],
+    "hard_cap": [
+      "PolicyAndServiceTests.test_historical_forced_flat_is_at_2345_utc",
+      "stress.checks.ttl_forced_flat"
+    ],
+    "stress": [
+      "stress.checks.authenticated_events_interleaved",
+      "stress.checks.authenticated_dedupe_bounded",
+      "stress-120000.json:PENDING"
+    ]
   }
 }

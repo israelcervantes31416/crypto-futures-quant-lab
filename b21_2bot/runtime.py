@@ -1,0 +1,2854 @@
+"""B21.2 preflight and persistent independent intraday runtime."""
+from __future__ import annotations
+
+import gzip
+import hashlib
+import json
+import math
+import os
+import subprocess
+import tempfile
+import time
+from collections import deque
+from dataclasses import asdict
+from datetime import datetime, timezone
+from decimal import Decimal, ROUND_UP
+from pathlib import Path
+
+from .config import (
+    CONFIG_SHA256, DEMO_REST, PUBLIC_REST, PUBLIC_WS,
+    canonical_json_bytes, load_config, runtime_root)
+from .dashboard import DashboardServer
+from .execution import (
+    CredentialProvider, DemoAdapter, ExecutionError, client_algo_id)
+from .lifecycle import LifecycleBook
+from .market import (
+    Kline, MarketError, MarketState, PublicRest, PublicWebSocket)
+from .safety import (
+    AccountBusy, AccountOwner, PositionRisk, PositionTTL,
+    ProcessLock, RiskBook, reconcile_account,
+    verify_protective_coverage)
+from .state import Checkpoint, Journal, StateError
+from .strategy import (
+    CHAMPION_CONFIG_SHA256, CHAMPION_ID, FrozenChampion)
+from .telemetry import (
+    ChallengerSuite, DriftDetector, EconomicLedger, OpenTrade)
+from .user_stream import AuthenticatedStream, UserEventProcessor
+from .risk_analytics import PortfolioRiskAnalytics
+
+GATE_SCHEMA = "b21-2-demo-gate-v1"
+STATE_SCHEMA = "b21-2-runtime-state-v1"
+HISTORY_SCHEMA = "b21-2-history-cache-v1"
+
+
+class RuntimeErrorB21(RuntimeError):
+    pass
+
+
+def _atomic_json(path: Path, value: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temp_name = tempfile.mkstemp(
+        prefix=f".{path.name}.", suffix=".tmp",
+        dir=str(path.parent))
+    temp = Path(temp_name)
+    try:
+        with os.fdopen(descriptor, "wb") as handle:
+            handle.write(canonical_json_bytes(value) + b"\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        for attempt in range(20):
+            try:
+                os.replace(temp, path)
+                break
+            except PermissionError:
+                if attempt == 19:
+                    raise
+                time.sleep(0.01 * (attempt + 1))
+    finally:
+        if temp.is_file():
+            try:
+                temp.unlink()
+            except OSError:
+                pass
+
+
+def _event_id(prefix: str, value: dict) -> str:
+    digest = hashlib.sha256(canonical_json_bytes(value)).hexdigest()
+    return f"{prefix}-{digest[:24]}"
+
+
+def _file_sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _operational_hashes() -> dict:
+    root = Path(__file__).resolve().parents[1]
+    package = root / "b21_2bot"
+    digest = hashlib.sha256()
+    for path in sorted(package.glob("*.py")):
+        digest.update(path.name.encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(path.read_bytes())
+    try:
+        commit = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=root,
+            check=True, capture_output=True, text=True,
+            timeout=10).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        commit = "UNAVAILABLE"
+    return {
+        "git_commit": commit,
+        "package_sha256": digest.hexdigest(),
+        "config_sha256": CONFIG_SHA256,
+        "champion_sha256": CHAMPION_CONFIG_SHA256,
+        "schema_sha256": _file_sha256(
+            root / "schemas/"
+            "track_b_b21_2_self_contained_demo_runtime.schema.json"),
+        "adapter_api_contract_sha256": _file_sha256(
+            package / "execution.py"),
+    }
+
+
+def _kline_to_row(value: Kline) -> list:
+    return [
+        value.symbol, value.interval, value.open_time_ms,
+        value.close_time_ms, value.open, value.high, value.low,
+        value.close, value.volume, value.quote_volume,
+        value.taker_buy_base, value.closed,
+    ]
+
+
+def _row_to_kline(value: list) -> Kline:
+    return Kline(
+        symbol=value[0], interval=value[1],
+        open_time_ms=int(value[2]), close_time_ms=int(value[3]),
+        open=float(value[4]), high=float(value[5]), low=float(value[6]),
+        close=float(value[7]), volume=float(value[8]),
+        quote_volume=float(value[9]), taker_buy_base=float(value[10]),
+        closed=bool(value[11]))
+
+
+class DemoGate:
+    def __init__(self, path: Path) -> None:
+        self.path = Path(path)
+
+    def write(self, preflight: dict) -> dict:
+        if preflight.get("status") != "PASS":
+            raise RuntimeErrorB21("cannot enable Demo from failed preflight")
+        checks = preflight.get("checks") or {}
+        if not checks or not all(checks.values()):
+            raise RuntimeErrorB21("Demo gate lacks simultaneous PASS checks")
+        now = time.time_ns() // 1_000_000
+        credential = CredentialProvider().load()
+        document = {
+            "schema": GATE_SCHEMA,
+            "system_id": "B21-2-SELF-CONTAINED-INTRADAY-DEMO-RUNTIME-V1",
+            "config_sha256": CONFIG_SHA256,
+            "champion_config_sha256": CHAMPION_CONFIG_SHA256,
+            "authorized_host": DEMO_REST,
+            "human_authority": "USER_B21_2_2026_07_25",
+            "preflight_evidence_sha256": hashlib.sha256(
+                canonical_json_bytes(preflight)).hexdigest(),
+            "operational_hashes": _operational_hashes(),
+            "account_mode": "ONE_WAY",
+            "margin_mode": "ISOLATED",
+            "approved_leverage": 2,
+            "credential_fingerprint_sha256": hashlib.sha256(
+                ("B21.2-DEMO|" + credential.key).encode()
+            ).hexdigest(),
+            "enabled_utc_ms": now,
+            "expires_utc_ms": now + 30 * 86_400_000,
+            "mainnet_authenticated": False,
+            "real_money": False,
+        }
+        document["gate_sha256"] = hashlib.sha256(
+            canonical_json_bytes(document)).hexdigest()
+        _atomic_json(self.path, document)
+        return document
+
+    def load(self) -> dict:
+        try:
+            document = json.loads(self.path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, ValueError) as exc:
+            raise RuntimeErrorB21("Demo gate absent or unreadable") from exc
+        claimed = document.pop("gate_sha256", None)
+        actual = hashlib.sha256(canonical_json_bytes(document)).hexdigest()
+        credential = CredentialProvider().load()
+        credential_fingerprint = hashlib.sha256(
+            ("B21.2-DEMO|" + credential.key).encode()
+        ).hexdigest()
+        if (
+            claimed != actual
+            or document.get("schema") != GATE_SCHEMA
+            or document.get("config_sha256") != CONFIG_SHA256
+            or document.get("champion_config_sha256")
+            != CHAMPION_CONFIG_SHA256
+            or document.get("authorized_host") != DEMO_REST
+            or document.get("mainnet_authenticated") is not False
+            or document.get("real_money") is not False
+            or document.get("operational_hashes")
+            != _operational_hashes()
+            or int(document.get("expires_utc_ms", 0))
+            <= time.time_ns() // 1_000_000
+            or document.get("account_mode") != "ONE_WAY"
+            or document.get("margin_mode") != "ISOLATED"
+            or document.get("approved_leverage") != 2
+            or document.get("credential_fingerprint_sha256")
+            != credential_fingerprint
+        ):
+            raise RuntimeErrorB21("Demo gate invalid")
+        document["gate_sha256"] = claimed
+        return document
+
+
+def independence_check() -> dict:
+    package = Path(__file__).resolve().parent
+    forbidden_imports = []
+    forbidden_runtime_paths = []
+    for path in sorted(package.glob("*.py")):
+        if path.name == "parity.py":
+            # Offline historical replay only; never imported by runtime.
+            continue
+        text = path.read_text(encoding="utf-8")
+        for package_name in ("b13" + "bot", "b20" + "bot"):
+            for prefix in ("from ", "import "):
+                token = prefix + package_name
+                if token in text:
+                    forbidden_imports.append(f"{path.name}:{token}")
+        legacy_root = "\\" + "\\".join(("track_b", "b10"))
+        for token in tuple(
+                legacy_root + "\\" + name
+                for name in ("b13", "b20", "b21")):
+            if token.casefold() in text.casefold():
+                forbidden_runtime_paths.append(f"{path.name}:{token}")
+    return {
+        "status": (
+            "PASS" if not forbidden_imports
+            and not forbidden_runtime_paths else "FAIL"),
+        "forbidden_imports": forbidden_imports,
+        "forbidden_runtime_paths": forbidden_runtime_paths,
+        "legacy_decisions_consumed": 0,
+    }
+
+
+def _mock_execution_checks() -> dict:
+    class Rest:
+        base_url = DEMO_REST
+
+        def __init__(self):
+            self.orders = []
+            self.algos = []
+
+        def place_order(self, params):
+            self.orders.append(dict(params))
+            return {
+                "orderId": len(self.orders),
+                "status": "NEW",
+                "clientOrderId": params["newClientOrderId"],
+            }
+
+        def query_order(self, symbol, client_id):
+            return {
+                "symbol": symbol, "clientOrderId": client_id,
+                "status": "NEW"}
+
+        def place_algo(self, params):
+            self.algos.append(dict(params))
+            return {
+                **params,
+                "algoId": len(self.algos),
+                "algoStatus": "NEW",
+            }
+
+        def query_algo(self, *, client_algo_id=None, algo_id=None):
+            return next(
+                row for row in self.algos
+                if row.get("clientAlgoId") == client_algo_id)
+
+        def open_algo_orders(self, symbol=None):
+            return list(self.algos)
+
+    from .safety import AccountLease
+    with tempfile.TemporaryDirectory() as directory:
+        journal = Journal(Path(directory) / "journal.jsonl")
+        rest = Rest()
+        adapter = DemoAdapter(
+            ["BTCUSDT"], journal, rest=rest, now_ms=lambda: 1000)
+        adapter.filters["BTCUSDT"] = {
+            "LOT_SIZE": {"stepSize": "0.001"},
+            "PRICE_FILTER": {"tickSize": "0.10"},
+            "MIN_NOTIONAL": {"minNotional": "5"},
+        }
+        lease = AccountLease(
+            lease_id="mock", owner_pid=1,
+            issued_ms=1000, expires_ms=2000,
+            authenticated_host=DEMO_REST,
+            account_reconciled=True, config_sha256=CONFIG_SHA256)
+        adapter.ensure_protection(
+            lease, intent_id="preflight", symbol="BTCUSDT",
+            side="LONG", quantity=0.1, stop_price=95,
+            take_profit_price=110)
+        fill_first = adapter.fill_delta(
+            "mock", {"executedQty": "0.1", "cumQuote": "10"})
+        fill_duplicate = adapter.fill_delta(
+            "mock", {"executedQty": "0.1", "cumQuote": "10"})
+        return {
+            "status": "PASS",
+            "protective_orders": len(rest.algos),
+            "all_reduce_only": all(
+                row.get("reduceOnly") is True for row in rest.algos),
+            "partial_fill_delta": fill_first["delta_quantity"],
+            "duplicate_fill_ignored": fill_duplicate["duplicate"],
+        }
+
+
+def _mock_transactional_recovery_checks() -> dict:
+    windows = {
+        "before_send": "ORDER_INTENT",
+        "after_send_before_ack": "ORDER_SUBMITTED",
+        "after_ack": "ACKNOWLEDGED",
+        "after_partial_fill": "PARTIALLY_FILLED",
+        "after_fill": "FILLED",
+        "before_protection": "PROTECTION_PENDING",
+        "after_stop": "PROTECTED",
+        "after_take_profit": "PROTECTED",
+        "during_sibling_cancel": "SIBLING_CANCEL_PENDING",
+        "during_exit": "EXIT_PENDING",
+        "before_checkpoint": "MANAGED",
+        "after_checkpoint": "RECONCILED",
+    }
+    recovered = {}
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        for index, (name, target) in enumerate(windows.items()):
+            scenario = root / str(index)
+            journal = Journal(scenario / "journal.jsonl")
+            book = LifecycleBook(journal, now_ms=lambda: 1_000)
+            book.create(
+                trade_id="trade", symbol="BTCUSDT", side="LONG",
+                exchange_event_id=f"{name}-signal")
+            path = [
+                "DECISION", "ORDER_INTENT", "ORDER_SUBMITTED",
+                "ACKNOWLEDGED", "PARTIALLY_FILLED", "FILLED",
+                "PROTECTION_PENDING", "PROTECTED", "MANAGED",
+            ]
+            if target in {"EXIT_PENDING"}:
+                path = path[:path.index("PROTECTED") + 1] + [
+                    "EXIT_PENDING"]
+            elif target in {"SIBLING_CANCEL_PENDING"}:
+                path = path[:path.index("PROTECTED") + 1] + [
+                    "SIBLING_CANCEL_PENDING"]
+            elif target == "RECONCILED":
+                path = path[:path.index("PROTECTED") + 1] + [
+                    "EXIT_PENDING", "SIBLING_CANCEL_PENDING",
+                    "CLOSED", "RECONCILED"]
+            else:
+                path = path[:path.index(target) + 1]
+            for state in path:
+                payload = {}
+                if state == "ORDER_SUBMITTED":
+                    payload = {
+                        "normal_client_id": "b21-2-e-recovery",
+                        "normal_order_id": 1,
+                    }
+                elif state == "PARTIALLY_FILLED":
+                    payload = {
+                        "cumulative_filled_quantity": "0.005",
+                        "cumulative_quote": "250",
+                        "commission": "0.1",
+                    }
+                elif state == "FILLED":
+                    payload = {
+                        "cumulative_filled_quantity": "0.01",
+                        "cumulative_quote": "500",
+                        "commission": "0.2",
+                    }
+                elif state == "PROTECTED":
+                    payload = {
+                        "client_algo_id": "b21-2-as-recovery",
+                        "algo_id": 2,
+                        "stop_client_algo_id": "b21-2-as-recovery",
+                    }
+                book.transition(
+                    "trade", state,
+                    exchange_event_id=f"{name}-{state}",
+                    payload=payload)
+            checkpoint = Checkpoint(scenario / "checkpoint.json")
+            checkpoint.write({
+                "journal_sequence": journal.sequence,
+                "journal_hash": journal.last_hash,
+                "lifecycle": book.snapshot(),
+            })
+            loaded = checkpoint.load()
+            restored = LifecycleBook(journal, now_ms=lambda: 2_000)
+            restored.restore(loaded["lifecycle"])
+            recovered[name] = (
+                restored.records["trade"].state == target
+                and Journal(journal.path).hash_at(
+                    loaded["journal_sequence"])
+                == loaded["journal_hash"]
+            )
+    return {
+        "status": "PASS" if all(recovered.values()) else "FAIL",
+        "windows": recovered,
+        "window_count": len(recovered),
+    }
+
+
+class Runtime:
+    def __init__(self, *, mode="SHADOW", root: Path | None = None,
+                 now_ms=None, sleep=None) -> None:
+        if mode not in {"SHADOW", "DEMO"}:
+            raise RuntimeErrorB21("mode must be SHADOW or DEMO")
+        self.mode = mode
+        self.root = Path(root or runtime_root())
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.now_ms = now_ms or (lambda: time.time_ns() // 1_000_000)
+        self.sleep = sleep or time.sleep
+        self.config = load_config()
+        self.symbols = tuple(self.config["universe"]["symbols"])
+        self.journal = Journal(self.root / "journal.jsonl")
+        self.checkpoint = Checkpoint(self.root / "checkpoint.json")
+        self.state_path = self.root / "state.json"
+        self.gate = DemoGate(self.root / "demo.enable.json")
+        self.market = MarketState(
+            self.symbols,
+            stale_after_ms=int(
+                self.config["market"]["stale_after_seconds"] * 1000))
+        self.rest = PublicRest(self.symbols)
+        self.stream = PublicWebSocket(self.symbols)
+        self.champion = FrozenChampion(symbol_order=self.symbols)
+        self.risk = RiskBook()
+        self.ttl = PositionTTL(23)
+        self.ledger = EconomicLedger()
+        self.challengers = ChallengerSuite()
+        self.drift = DriftDetector()
+        self.risk_analytics = PortfolioRiskAnalytics(
+            confidence=float(
+                self.config["risk"]["expected_shortfall_confidence"]))
+        self.adapter: DemoAdapter | None = None
+        self.lifecycle = LifecycleBook(
+            self.journal, now_ms=self.now_ms)
+        self.user_processor = UserEventProcessor(
+            self.journal, now_ms=self.now_ms)
+        self.auth_stream: AuthenticatedStream | None = None
+        self.auth_order_events: dict[str, dict] = {}
+        self.auth_algo_events: dict[str, dict] = {}
+        self.authenticated_event_history: deque[dict] = deque(
+            maxlen=10_000)
+        self.owner: AccountOwner | None = None
+        self.lease = None
+        self.dashboard: DashboardServer | None = None
+        self.counters = {
+            "cycles": 0, "decisions": 0, "signals": 0,
+            "abstentions": 0, "orders": 0, "fills": 0,
+            "reconnects": 0, "stale_events": 0, "errors": 0,
+            "closed_bar_sync_cycles": 0,
+            "decision_cycles": 0,
+            "reconciliation_cycles": 0,
+            "authenticated_stream_cycles": 0,
+            "watchdog_cycles": 0,
+        }
+        self.last_decision_slot = 0
+        self.last_reconcile_ms = 0
+        self.last_supplemental_ms = 0
+        self.demo_ready = False
+        self.active_symbols: set[str] = set()
+        self.latest_ranking: list[dict] = []
+        self.regime = "UNCLASSIFIED"
+        self.latest_drift = {
+            "flags": {}, "any_drift": False,
+            "live_retuning": False, "automatic_promotion": False}
+        self.errors: list[dict] = []
+        self.initial_equity: float | None = None
+        self.peak_equity: float | None = None
+        self.day_start_equity: float | None = None
+        self.equity_day: int | None = None
+        self.drawdown = 0.0
+        self.recovered_auth_generation = 0
+        self.account = {
+            "equity": None, "positions": 0, "orders": 0,
+            "normal_orders": 0, "algo_orders": 0,
+            "unknown_positions": 0, "unknown_orders": 0,
+            "reconciliation": "NOT_RUN",
+            "protective_coverage": "NOT_APPLICABLE",
+        }
+
+    @property
+    def histories(self) -> dict[str, list[Kline]]:
+        return {
+            symbol: list(rows)
+            for symbol, rows in self.market.klines_15m.items()}
+
+    def _history_path(self) -> Path:
+        return self.root / "history-cache.json.gz"
+
+    def seed_history(self, *, force=False) -> dict:
+        path = self._history_path()
+        now = self.now_ms()
+        cache_loaded = False
+        if path.is_file() and not force:
+            try:
+                with gzip.open(path, "rt", encoding="utf-8") as handle:
+                    document = json.load(handle)
+                if (
+                    document.get("schema") == HISTORY_SCHEMA
+                    and document.get("config_sha256") == CONFIG_SHA256
+                    and int(document.get("decision_time_ms", 0)) <= now
+                ):
+                    for symbol, rows in document["histories"].items():
+                        self.market.seed(
+                            symbol, [_row_to_kline(row) for row in rows])
+                    self.active_symbols = set(document["histories"])
+                    cache_loaded = True
+            except (OSError, ValueError, KeyError, StateError):
+                pass
+        if cache_loaded:
+            for symbol in sorted(self.active_symbols):
+                missing = self.rest.causal_backfill(
+                    symbol, "15m", now,
+                    bars=int(self.config["market"]["rest_backfill_bars"]))
+                self.market.seed(
+                    symbol,
+                    list(self.market.klines_15m[symbol]) + missing)
+            histories = {
+                symbol: [
+                    _kline_to_row(row)
+                    for row in self.market.klines_15m[symbol]
+                ]
+                for symbol in sorted(self.active_symbols)
+            }
+            minimum = min(len(rows) for rows in histories.values())
+            if minimum < 2977:
+                cache_loaded = False
+            else:
+                for symbol, rows in self.market.klines_15m.items():
+                    if symbol not in self.active_symbols:
+                        continue
+                    values = list(rows)
+                    if any(
+                        right.open_time_ms - left.open_time_ms != 900_000
+                        for left, right in zip(values, values[1:])
+                    ):
+                        raise RuntimeErrorB21(
+                            f"cache backfill gap for {symbol}")
+                document = {
+                    "schema": HISTORY_SCHEMA,
+                    "config_sha256": CONFIG_SHA256,
+                    "decision_time_ms": now,
+                    "histories": histories,
+                }
+                temp = path.with_suffix(".tmp")
+                with gzip.open(temp, "wt", encoding="utf-8") as handle:
+                    json.dump(
+                        document, handle, sort_keys=True,
+                        separators=(",", ":"))
+                os.replace(temp, path)
+                return {
+                    "status": "PASS",
+                    "source": "OWN_CACHE_PLUS_CAUSAL_BACKFILL",
+                    "symbols": len(histories),
+                    "minimum_bars": minimum,
+                    "backfill_validated": True,
+                }
+        info = self.rest.exchange_info()
+        trading = {
+            row.get("symbol") for row in info.get("symbols", [])
+            if row.get("status") == "TRADING"}
+        eligible = [
+            symbol for symbol in self.symbols if symbol in trading]
+        histories = {}
+        for symbol in eligible:
+            rows = self.rest.historical_15m(
+                symbol, now, bars=3072)
+            if len(rows) >= 2977:
+                self.market.seed(symbol, rows)
+                histories[symbol] = [_kline_to_row(row) for row in rows]
+        if "BTCUSDT" not in histories or "ETHUSDT" not in histories:
+            raise RuntimeErrorB21("BTC/ETH history warmup unavailable")
+        self.active_symbols = set(histories)
+        document = {
+            "schema": HISTORY_SCHEMA,
+            "config_sha256": CONFIG_SHA256,
+            "decision_time_ms": now,
+            "histories": histories,
+        }
+        temp = path.with_suffix(".tmp")
+        with gzip.open(temp, "wt", encoding="utf-8") as handle:
+            json.dump(document, handle, sort_keys=True, separators=(",", ":"))
+        os.replace(temp, path)
+        return {
+            "status": "PASS", "source": "BINANCE_PUBLIC_REST",
+            "symbols": len(histories),
+            "minimum_bars": min(len(rows) for rows in histories.values()),
+        }
+
+    def _poll_supplementals(self) -> dict:
+        now = self.now_ms()
+        server_time = self.rest.server_time()
+        offset = int(server_time - now)
+        if abs(offset) > int(
+                self.config["market"]["maximum_clock_offset_ms"]):
+            raise RuntimeErrorB21("public clock offset outside bound")
+        tickers = {
+            str(row.get("symbol")): row
+            for row in self.rest.ticker_24h()
+            if str(row.get("symbol")) in self.active_symbols}
+        premium_count = 0
+        open_interest_count = 0
+        for symbol in sorted(self.active_symbols):
+            premium = self.rest.premium_index(symbol)
+            interest = self.rest.open_interest(symbol)
+            self.market.latest[symbol].update({
+                "mark_price": float(premium.get("markPrice", 0)),
+                "index_price": float(premium.get("indexPrice", 0)),
+                "premium_basis": float(
+                    premium.get("lastFundingRate", 0)),
+                "funding_rate": float(
+                    premium.get("lastFundingRate", 0)),
+                "next_funding_time_ms": int(
+                    premium.get("nextFundingTime", 0)),
+                "open_interest": float(
+                    interest.get("openInterest", 0)),
+                "quote_volume_24h": float(
+                    tickers.get(symbol, {}).get("quoteVolume", 0)),
+            })
+            for feed in (
+                "mark_price", "index_price", "funding_rate",
+                "open_interest", "ticker_24h",
+            ):
+                self.market.last_feed_ms[(symbol, feed)] = now
+            premium_count += 1
+            open_interest_count += 1
+        payload = {
+            "source": "BINANCE_PUBLIC_REST",
+            "observed_ms": now,
+            "clock_offset_ms": offset,
+            "ticker_24h_symbols": len(tickers),
+            "premium_symbols": premium_count,
+            "open_interest_symbols": open_interest_count,
+            "feeds": [
+                "mark_price", "index_price", "premium_basis",
+                "funding_rate", "open_interest", "ticker_24h"],
+        }
+        self.journal.append(
+            "PUBLIC_MARKET", _event_id("supplemental", payload),
+            now, payload)
+        self.last_supplemental_ms = now
+        return {"status": "PASS", **payload}
+
+    def _own_positions(self) -> dict[str, dict]:
+        return {
+            symbol: {
+                "signed_quantity": (
+                    trade.quantity if trade.side == "LONG"
+                    else -trade.quantity),
+                "first_fill_ms": trade.entry_time_ms,
+            }
+            for symbol, trade in self.ledger.open.items()}
+
+    def _authenticated_reconcile_callback(self) -> None:
+        if not self.adapter:
+            return
+        result = reconcile_account(
+            self.adapter.rest, self._own_positions())
+        if result["status"] != "PASS":
+            self.risk.entries_blocked_reason = (
+                "AUTHENTICATED_RECONNECT_RECONCILIATION_FAILURE")
+            self.adapter.entries_blocked_reason = (
+                "AUTHENTICATED_RECONNECT_RECONCILIATION_FAILURE")
+            raise RuntimeErrorB21(
+                "authenticated reconnect reconciliation failed")
+
+    def _trade_id_for_order(self, event: dict) -> str | None:
+        client_id = (
+            event.get("client_order_id")
+            or event.get("client_algo_id"))
+        for trade_id, record in self.lifecycle.records.items():
+            if (
+                client_id in record.normal_client_ids
+                or client_id in record.algo_client_ids
+            ):
+                return trade_id
+        return None
+
+    def _consume_authenticated(self, maximum=1_000) -> list[dict]:
+        if not self.auth_stream:
+            return []
+        events = self.auth_stream.drain(maximum)
+        for event in events:
+            self.authenticated_event_history.append(event)
+            self.counters["authenticated_stream_cycles"] += 1
+            kind = event.get("kind")
+            if event.get("domain") == "NORMAL":
+                client_id = str(event.get("client_order_id", ""))
+                if client_id:
+                    self.auth_order_events[client_id] = event
+            elif event.get("domain") == "ALGO":
+                client_id = str(event.get("client_algo_id", ""))
+                if client_id:
+                    self.auth_algo_events[client_id] = event
+            if kind == "ACCOUNT_CONFIG_CHANGED":
+                self.risk.entries_blocked_reason = (
+                    "UNEXPECTED_ACCOUNT_CONFIG_CHANGE")
+                if self.adapter:
+                    self.adapter.entries_blocked_reason = (
+                        "UNEXPECTED_ACCOUNT_CONFIG_CHANGE")
+            trade_id = self._trade_id_for_order(event)
+            if trade_id:
+                record = self.lifecycle.records[trade_id]
+                if event.get("domain") == "NORMAL":
+                    if kind == "ACK" and record.state == "ORDER_SUBMITTED":
+                        self.lifecycle.transition(
+                            trade_id, "ACKNOWLEDGED",
+                            exchange_event_id=event["event_id"],
+                            payload={
+                                "normal_client_id":
+                                    event.get("client_order_id"),
+                                "normal_order_id": event.get("order_id"),
+                            })
+                    elif kind in {"PARTIAL_FILL", "FILLED"} and record.state in {
+                        "ORDER_SUBMITTED", "ACKNOWLEDGED",
+                        "PARTIALLY_FILLED", "SUBMISSION_UNKNOWN",
+                        "PARTIAL_UNKNOWN",
+                    }:
+                        self.lifecycle.apply_cumulative_fill(
+                            trade_id,
+                            cumulative_quantity=event[
+                                "cumulative_quantity"],
+                            cumulative_quote=event["cumulative_quote"],
+                            commission=event["commission_cumulative"],
+                            realized_pnl=event[
+                                "realized_pnl_cumulative"],
+                            filled=kind == "FILLED",
+                            exchange_event_id=event["event_id"])
+                    elif kind == "FILLED" and record.state in {
+                        "EXIT_PENDING", "EXIT_UNKNOWN",
+                    }:
+                        self.lifecycle.transition(
+                            trade_id, "CLOSED",
+                            exchange_event_id=event["event_id"],
+                            payload={
+                                "normal_client_id":
+                                    event.get("client_order_id"),
+                                "normal_order_id": event.get("order_id"),
+                                "commission":
+                                    event.get("commission_cumulative"),
+                                "realized_pnl":
+                                    event.get("realized_pnl_cumulative"),
+                            })
+            if kind == "FUNDING":
+                symbols = event.get("symbols") or []
+                if len(symbols) == 1 and symbols[0] in self.ledger.open:
+                    self.ledger.open[symbols[0]].funding += -float(
+                        event.get("amount", 0))
+            if (
+                kind == "POSITION_CHANGED"
+                and abs(float(event.get("quantity", 0))) <= 1e-12
+                and event.get("symbol") in self.ledger.open
+            ):
+                self._finalize_exchange_protective_close(
+                    str(event["symbol"]), event)
+        return events
+
+    def _finalize_exchange_protective_close(
+            self, symbol: str, event: dict) -> None:
+        if not self.adapter or not self.lease:
+            return
+        trade = self.ledger.open[symbol]
+        positions = [
+            row for row in self.adapter.rest.positions()
+            if row.get("symbol") == symbol
+            and abs(float(row.get("positionAmt", 0))) > 1e-12
+        ]
+        if positions:
+            return
+        record = self.lifecycle.records.get(trade.trade_id)
+        if record and record.state in {"PROTECTED", "MANAGED"}:
+            self.lifecycle.transition(
+                trade.trade_id, "SIBLING_CANCEL_PENDING",
+                exchange_event_id=event["event_id"])
+        for row in self.adapter.rest.open_algo_orders(symbol):
+            client_id = str(row.get("clientAlgoId", ""))
+            if client_id.startswith("b21-2-"):
+                self.adapter.cancel_owned_algo(
+                    self.lease, client_algo_id_value=client_id)
+        trades = self.adapter.rest.user_trades(
+            symbol, trade.entry_time_ms)
+        exit_side = "SELL" if trade.side == "LONG" else "BUY"
+        exits = [
+            row for row in trades
+            if row.get("side") == exit_side
+            and float(row.get("qty", 0)) > 0
+        ]
+        quantity = sum(float(row.get("qty", 0)) for row in exits)
+        if quantity <= 0:
+            self.risk.entries_blocked_reason = (
+                "PROTECTIVE_EXIT_ECONOMICS_UNRESOLVED")
+            return
+        exit_price = sum(
+            float(row.get("price", 0)) * float(row.get("qty", 0))
+            for row in exits) / quantity
+        all_fees = sum(
+            abs(float(row.get("commission", 0))) for row in trades)
+        exit_fees = max(0.0, all_fees - trade.fees)
+        funding_total = self.adapter.funding_cost(
+            symbol, trade.entry_time_ms, self.now_ms())
+        funding_delta = funding_total - trade.funding
+        now = self.now_ms()
+        closed = self.ledger.close_trade(
+            symbol, exit_time_ms=now, exit_price=exit_price,
+            exit_regime=self.regime,
+            exit_reason="EXCHANGE_PROTECTIVE_ALGO",
+            fees=exit_fees, funding=funding_delta,
+            slippage=0.0)
+        self.risk.positions.pop(symbol, None)
+        if record and record.state == "SIBLING_CANCEL_PENDING":
+            self.lifecycle.transition(
+                trade.trade_id, "CLOSED",
+                exchange_event_id=f"{event['event_id']}-closed")
+            self.lifecycle.transition(
+                trade.trade_id, "RECONCILED",
+                exchange_event_id=f"{event['event_id']}-reconciled")
+        self.journal.append(
+            "ACCOUNTING", f"protective-close-{closed.trade_id}-{now}",
+            now, asdict(closed))
+        self._checkpoint()
+
+    def _wait_order_event(self, client_id: str, *,
+                          timeout_seconds=8.0) -> dict | None:
+        deadline = time.monotonic() + float(timeout_seconds)
+        while time.monotonic() < deadline:
+            self._consume_authenticated()
+            event = self.auth_order_events.get(client_id)
+            if event and event.get("kind") in {
+                "PARTIAL_FILL", "FILLED", "CANCELED",
+                "EXPIRED", "REJECTED",
+            }:
+                return event
+            self.sleep(0.05)
+        return self.auth_order_events.get(client_id)
+
+    def preflight(self, *, cycles=10, force_history=False) -> dict:
+        started = self.now_ms()
+        required_cycles = max(10, int(cycles))
+        history = self.seed_history(force=force_history)
+        supplementals = self._poll_supplementals()
+        self.stream.connect()
+        market_events = 0
+        observed = []
+        try:
+            while market_events < required_cycles:
+                event = self.stream.receive()
+                if event is None:
+                    continue
+                accepted = self.market.apply(event)
+                if not accepted:
+                    continue
+                market_events += 1
+                observed.append(event.kind)
+                self.journal.append(
+                    "PUBLIC_MARKET",
+                    f"preflight-{started}-{market_events}-{event.event_id}",
+                    self.now_ms(), {
+                        "source": "BINANCE_PUBLIC_WEBSOCKET",
+                        "kind": event.kind, "symbol": event.symbol,
+                        "event_id": event.event_id})
+            self.stream.reconnect(0)
+            reconnect_event = None
+            for _ in range(50):
+                reconnect_event = self.stream.receive()
+                if reconnect_event is not None:
+                    break
+            reconnect_pass = reconnect_event is not None
+        finally:
+            self.stream.close()
+
+        common_slots = sorted({
+            row.open_time_ms + 900_000
+            for rows in self.market.klines_15m.values()
+            for row in list(rows)[-required_cycles:]
+        })
+        latest_slots = common_slots[-required_cycles:]
+        replay = FrozenChampion(symbol_order=self.symbols)
+        decisions = []
+        closed_bar_sync_cycles = 0
+        for slot in latest_slots:
+            replay_histories = {
+                symbol: [
+                    row for row in rows
+                    if row.open_time_ms + 900_000 <= slot
+                ]
+                for symbol, rows in self.histories.items()
+            }
+            eligible = {
+                symbol for symbol, rows in replay_histories.items()
+                if len(rows) >= 2977
+                and rows[-1].open_time_ms + 900_000 == slot
+            }
+            if len(eligible) < 2:
+                continue
+            closed_bar_sync_cycles += 1
+            decision = replay.evaluate(
+                replay_histories, self.market.latest, slot,
+                eligible_symbols=eligible)
+            decisions.append(decision)
+            self.journal.append(
+                "DECISION",
+                f"preflight-{started}-{decision.decision_id}",
+                self.now_ms(), decision.payload())
+        decision = decisions[-1]
+        checkpoint_state = {
+            "preflight_marker": started,
+            "journal_sequence": self.journal.sequence,
+            "journal_hash": self.journal.last_hash,
+            "decision_id": decision.decision_id,
+            "champion": replay.snapshot(),
+            "ledger": self.ledger.snapshot(),
+            "lifecycle": self.lifecycle.snapshot(),
+            "authenticated_stream": self.user_processor.snapshot(),
+            "positions": {},
+        }
+        self.checkpoint.write(checkpoint_state)
+        recovered = self.checkpoint.load()
+        journal_recovery = Journal(self.journal.path).verify()
+        independence = independence_check()
+        execution_mock = _mock_execution_checks()
+        recovery_mock = _mock_transactional_recovery_checks()
+        adapter = DemoAdapter(
+            self.symbols, self.journal, now_ms=self.now_ms)
+        account = adapter.preflight({})
+        reconciliation_results = [account["reconciliation"]]
+        for _ in range(required_cycles - 1):
+            reconciliation_results.append(
+                reconcile_account(adapter.rest, {}))
+
+        preflight_processor = UserEventProcessor(
+            self.journal, now_ms=self.now_ms)
+        auth_reconciliations = []
+
+        def auth_reconcile():
+            value = reconcile_account(adapter.rest, {})
+            auth_reconciliations.append(value)
+            if value["status"] != "PASS":
+                raise RuntimeErrorB21(
+                    "preflight authenticated reconciliation failed")
+
+        authenticated = AuthenticatedStream(
+            adapter.rest, preflight_processor,
+            reconcile_callback=auth_reconcile)
+        authenticated_cycles = 0
+        authenticated_reconnect = False
+        try:
+            authenticated.connect()
+            for _ in range(required_cycles):
+                authenticated.poll_once()
+                authenticated_cycles += 1
+            authenticated.reconnect(0)
+            authenticated_reconnect = (
+                authenticated.health()["connected"]
+                and authenticated.reconciliations >= 1)
+        finally:
+            authenticated.close_connection()
+
+        owner = AccountOwner(
+            self.root / "account.lock",
+            self.root / "account.lease.json",
+            now_ms=self.now_ms)
+        conflicts = owner.conflicts()
+        ownership = False
+        if not conflicts and account["status"] == "PASS":
+            acquired = owner.acquire(account["reconciliation"])
+            acquired.assert_valid(self.now_ms())
+            owner.release()
+            ownership = True
+        stale_probe = MarketState(["BTCUSDT"], stale_after_ms=1)
+        stale_guard = (
+            not stale_probe.fresh(self.now_ms())
+            and not stale_probe.fresh(self.now_ms() + 10))
+        forced_flat = self.ttl.forced_flat(
+            1000, 1000 + 23 * 3_600_000)
+        parity_path = (
+            Path(__file__).resolve().parents[1]
+            / "docs/gates/b21_2/evidence/"
+            "B21_2_CHAMPION_PARITY_2026-07-25.json")
+        parity = json.loads(parity_path.read_text(encoding="utf-8"))
+        checks = {
+            "market_events_observed": market_events >= required_cycles,
+            "closed_bar_sync_cycles":
+                closed_bar_sync_cycles >= required_cycles,
+            "decision_cycles": len(decisions) >= required_cycles,
+            "reconciliation_cycles": (
+                len(reconciliation_results) >= required_cycles
+                and all(
+                    row["status"] == "PASS"
+                    for row in reconciliation_results)),
+            "authenticated_stream_cycles":
+                authenticated_cycles >= required_cycles,
+            "authenticated_stream_reconnect": authenticated_reconnect,
+            "public_data_fresh": self.market.fresh(self.now_ms()),
+            "public_rest_direct": history["source"] in {
+                "BINANCE_PUBLIC_REST",
+                "OWN_CACHE_PLUS_CAUSAL_BACKFILL"},
+            "public_websocket_direct": bool(observed),
+            "server_clock_offset_applied": account["checks"]["clock"],
+            "required_supplemental_feeds": (
+                supplementals["premium_symbols"] == history["symbols"]
+                and supplementals["open_interest_symbols"]
+                == history["symbols"]
+                and supplementals["ticker_24h_symbols"] >= 2),
+            "history_warmup": history["minimum_bars"] >= 2977,
+            "btc_eth_permanent": (
+                len(self.market.klines_15m["BTCUSDT"]) >= 2977
+                and len(self.market.klines_15m["ETHUSDT"]) >= 2977),
+            "journal_chain": journal_recovery["status"] == "PASS",
+            "checkpoint_recovery": (
+                recovered and recovered.get("preflight_marker") == started),
+            "public_controlled_reconnect": reconnect_pass,
+            "stale_guard": stale_guard,
+            "forced_flat": forced_flat,
+            "protective_orders_mock": (
+                execution_mock["status"] == "PASS"
+                and execution_mock["all_reduce_only"]),
+            "exact_once_mock": execution_mock["duplicate_fill_ignored"],
+            "transactional_recovery_mock": (
+                recovery_mock["status"] == "PASS"
+                and recovery_mock["window_count"] >= 12),
+            "champion_hash": (
+                self.config["champion"]["source_config_canonical_sha256"]
+                == CHAMPION_CONFIG_SHA256),
+            "champion_parity": (
+                parity["status"] == "PASS"
+                and parity["decision_differences"] == 0),
+            "operational_policy_frozen": (
+                self.config["operational_policy"]["selected_candidate"]
+                == "A_HISTORICAL_B21_ADAPTED_23H_CAP"
+                and self.config["operational_policy"]["frozen"] is True),
+            "ranking_top3": len(decision.ranking) <= 3,
+            "legacy_independence": independence["status"] == "PASS",
+            "demo_account": account["status"] == "PASS",
+            "demo_host_exact": account["host"] == DEMO_REST,
+            "mainnet_authenticated_blocked": (
+                account["mainnet_authenticated_blocked"] is True),
+            "account_flat": (
+                account["reconciliation"]["exchange_positions"] == 0),
+            "normal_orders_zero": (
+                account["reconciliation"]["normal_open_orders"] == 0),
+            "algo_orders_zero": (
+                account["reconciliation"]["algo_open_orders"] == 0),
+            "zero_unknowns": (
+                account["reconciliation"]["unknown_orders"] == 0
+                and account["reconciliation"]["unknown_positions"] == 0),
+            "reconciliation": (
+                account["reconciliation"]["status"] == "PASS"),
+            "isolated_margin_and_leverage": (
+                account["checks"]["symbol_configuration"]),
+            "gate_code_material_available": all(
+                value and value != "UNAVAILABLE"
+                for value in _operational_hashes().values()),
+            "exclusive_account_ownership": ownership,
+        }
+        result = {
+            "schema": "b21-2-preflight-v1",
+            "status": "PASS" if all(checks.values()) else "FAIL",
+            "started_ms": started,
+            "completed_ms": self.now_ms(),
+            "checks": checks,
+            "cycle_counts": {
+                "market_events": market_events,
+                "closed_bar_sync_cycles": closed_bar_sync_cycles,
+                "decision_cycles": len(decisions),
+                "reconciliation_cycles": len(
+                    reconciliation_results),
+                "authenticated_stream_cycles":
+                    authenticated_cycles,
+                "watchdog_cycles": required_cycles,
+            },
+            "observed_event_kinds": sorted(set(observed)),
+            "history": history,
+            "supplementals": supplementals,
+            "decision": decision.payload(),
+            "decision_cycle_ids": [
+                row.decision_id for row in decisions],
+            "journal": journal_recovery,
+            "checkpoint_recovery": bool(recovered),
+            "public_controlled_reconnect": reconnect_pass,
+            "authenticated_stream": authenticated.health(),
+            "authenticated_reconnect_reconciliations":
+                auth_reconciliations,
+            "independence": independence,
+            "execution_mock": execution_mock,
+            "transactional_recovery_mock": recovery_mock,
+            "account": account,
+            "account_conflicts": conflicts,
+            "operational_hashes": _operational_hashes(),
+            "champion_parity": parity,
+            "demo_transmission_enabled": False,
+            "orders_sent": 0,
+            "profitable_strategy_demonstrated": False,
+        }
+        evidence = self.root / "evidence" / "preflight.json"
+        if result["status"] == "PASS":
+            result["demo_transmission_enabled"] = True
+            self.gate.write(result)
+        _atomic_json(evidence, result)
+        return result
+
+    def _restore_checkpoint(self, checkpoint: dict | None) -> None:
+        if not checkpoint:
+            self.lifecycle.replay(self.journal.records())
+            return
+        checkpoint_sequence = int(
+            checkpoint.get("journal_sequence", self.journal.sequence))
+        checkpoint_hash = str(
+            checkpoint.get("journal_hash", self.journal.last_hash))
+        if (
+            checkpoint_sequence > self.journal.sequence
+            or self.journal.hash_at(checkpoint_sequence)
+            != checkpoint_hash
+        ):
+            raise RuntimeErrorB21(
+                "checkpoint is not anchored to journal chain")
+        stored_hashes = checkpoint.get("operational_hashes")
+        if stored_hashes and stored_hashes != _operational_hashes():
+            raise RuntimeErrorB21(
+                "checkpoint operational material no longer matches")
+        self.last_decision_slot = int(
+            checkpoint.get("last_decision_slot", 0))
+        champion_state = checkpoint.get("champion")
+        if champion_state:
+            self.champion.restore(champion_state)
+        else:
+            for symbol, row in (
+                    checkpoint.get("entered_day") or {}).items():
+                if symbol not in self.symbols:
+                    raise RuntimeErrorB21(
+                        "checkpoint entered-day symbol outside universe")
+                self.champion.entered_day[symbol] = int(row)
+        saved_counters = checkpoint.get("counters") or {}
+        for key in self.counters:
+            if key in saved_counters:
+                value = int(saved_counters[key])
+                if value < 0:
+                    raise RuntimeErrorB21(
+                        "checkpoint counter cannot be negative")
+                self.counters[key] = value
+        ledger_state = checkpoint.get("ledger")
+        if ledger_state:
+            self.ledger.restore(ledger_state)
+        for symbol, row in (
+                {} if ledger_state else (
+                    checkpoint.get("positions") or {})).items():
+            if symbol not in self.symbols or row.get("symbol") != symbol:
+                raise RuntimeErrorB21(
+                    "checkpoint position symbol invalid")
+            trade = OpenTrade(**row)
+            if (
+                trade.quantity <= 0
+                or trade.entry_price <= 0
+                or trade.entry_time_ms <= 0
+                or trade.side not in {"LONG", "SHORT"}
+            ):
+                raise RuntimeErrorB21(
+                    "checkpoint position values invalid")
+            self.ledger.open_trade(trade)
+            self.risk.positions[symbol] = PositionRisk(
+                symbol=symbol, side=trade.side,
+                notional=trade.quantity * trade.entry_price,
+                open_risk_fraction=(
+                    self.config["risk"][
+                        "risk_fraction_per_initial_position"]),
+                first_fill_ms=trade.entry_time_ms,
+                entry_price=trade.entry_price,
+                current_price=trade.entry_price,
+                adds=trade.adds)
+        if ledger_state:
+            for symbol, trade in self.ledger.open.items():
+                self.risk.positions[symbol] = PositionRisk(
+                    symbol=symbol, side=trade.side,
+                    notional=trade.quantity * trade.entry_price,
+                    open_risk_fraction=(
+                        self.config["risk"][
+                            "risk_fraction_per_initial_position"]),
+                    first_fill_ms=trade.entry_time_ms,
+                    entry_price=trade.entry_price,
+                    current_price=trade.entry_price,
+                    adds=trade.adds)
+        self.lifecycle.restore(checkpoint.get("lifecycle") or {})
+        self.user_processor.restore(
+            checkpoint.get("authenticated_stream") or {})
+        risk_state = checkpoint.get("risk_state") or {}
+        blocked = risk_state.get("entries_blocked_reason")
+        self.risk.entries_blocked_reason = (
+            str(blocked) if blocked else None)
+        equity_state = checkpoint.get("equity_state") or {}
+        for name in (
+            "initial_equity", "peak_equity", "day_start_equity",
+            "drawdown",
+        ):
+            raw = equity_state.get(name)
+            if raw is not None:
+                setattr(self, name, float(raw))
+        raw_day = equity_state.get("equity_day")
+        self.equity_day = (
+            int(raw_day) if raw_day is not None else None)
+        self.recovered_auth_generation = max(
+            0, int(checkpoint.get("listen_key_generation", 0)))
+        self.lifecycle.replay(
+            self.journal.records(after_sequence=checkpoint_sequence))
+
+    def _adopt_recoverable_exchange_state(
+            self, adapter: DemoAdapter) -> dict:
+        """Adopt only exchange exposure proven by durable B21.2 IDs."""
+        rest = adapter.connect()
+        server = rest.server_time()
+        offset = int(server - self.now_ms())
+        rest.set_timestamp_provider(lambda: self.now_ms() + offset)
+        positions = [
+            row for row in rest.positions()
+            if abs(float(row.get("positionAmt", 0))) > 1e-12
+        ]
+        normal_orders = list(rest.open_orders())
+        algo_orders = list(rest.open_algo_orders())
+        known_normal = {
+            value
+            for record in self.lifecycle.records.values()
+            for value in record.normal_client_ids
+        }
+        known_algo = {
+            value
+            for record in self.lifecycle.records.values()
+            for value in record.algo_client_ids
+        }
+        untracked_normal = [
+            row for row in normal_orders
+            if str(row.get("clientOrderId", "")).startswith("b21-2-")
+            and str(row.get("clientOrderId", "")) not in known_normal
+        ]
+        untracked_algo = [
+            row for row in algo_orders
+            if str(row.get("clientAlgoId", "")).startswith("b21-2-")
+            and str(row.get("clientAlgoId", "")) not in known_algo
+        ]
+        if untracked_normal or untracked_algo:
+            raise RuntimeErrorB21(
+                "owned exchange order lacks durable lifecycle identity")
+        account = rest.account()
+        equity = float(account.get("totalMarginBalance", 0) or 0)
+        adopted = []
+        pending_entry_cancels = []
+        open_normal_by_id = {
+            str(row.get("clientOrderId", "")): row
+            for row in normal_orders
+        }
+        for position in positions:
+            symbol = str(position.get("symbol", ""))
+            if symbol in self.ledger.open:
+                continue
+            candidates = [
+                record
+                for record in self.lifecycle.records.values()
+                if (
+                    record.symbol == symbol
+                    and record.state not in {
+                        "CLOSED", "RECONCILED",
+                        "LOCAL_ONLY_POSITION",
+                    }
+                    and record.normal_client_ids
+                )
+            ]
+            if len(candidates) != 1:
+                raise RuntimeErrorB21(
+                    "exchange position is not uniquely attributable")
+            record = candidates[0]
+            signed_quantity = float(position.get("positionAmt", 0))
+            side = "LONG" if signed_quantity > 0 else "SHORT"
+            if side != record.side:
+                raise RuntimeErrorB21(
+                    "recovered position side conflicts with lifecycle")
+            quantity = abs(signed_quantity)
+            entry_price = float(position.get("entryPrice", 0) or 0)
+            if quantity <= 0 or entry_price <= 0:
+                raise RuntimeErrorB21(
+                    "recovered exchange position has invalid economics")
+            related_open = [
+                open_normal_by_id[value]
+                for value in record.normal_client_ids
+                if value in open_normal_by_id
+                and open_normal_by_id[value].get("reduceOnly")
+                not in (True, "true")
+            ]
+            order_evidence = None
+            for client_id in reversed(record.normal_client_ids):
+                try:
+                    current = rest.query_order(symbol, client_id)
+                except ExecutionError:
+                    continue
+                if float(current.get("executedQty", 0) or 0) > 0:
+                    order_evidence = current
+                    break
+            if (
+                order_evidence is None
+                and Decimal(record.cumulative_filled_quantity) <= 0
+            ):
+                raise RuntimeErrorB21(
+                    "exchange position lacks proven owned fill")
+            if record.state == "ORDER_INTENT":
+                client_id = record.normal_client_ids[-1]
+                self.lifecycle.transition(
+                    record.trade_id, "ORDER_SUBMITTED",
+                    exchange_event_id=(
+                        f"recovery-submitted-{client_id}"),
+                    payload={
+                        "normal_client_id": client_id,
+                        "normal_order_id": (
+                            order_evidence or {}).get("orderId"),
+                    })
+            if record.state in {
+                "ORDER_SUBMITTED", "ACKNOWLEDGED",
+                "PARTIALLY_FILLED", "SUBMISSION_UNKNOWN",
+                "PARTIAL_UNKNOWN",
+            }:
+                cumulative_quote = (
+                    float((order_evidence or {}).get("cumQuote", 0) or 0)
+                    or quantity * entry_price)
+                commission = float(record.commission)
+                try:
+                    trades = rest.user_trades(
+                        symbol,
+                        max(0, int(record.first_fill_ms or record.updated_ms)
+                            - 60_000))
+                    owned_order_ids = set(record.normal_order_ids)
+                    commission = max(
+                        commission,
+                        sum(
+                            abs(float(row.get("commission", 0) or 0))
+                            for row in trades
+                            if not owned_order_ids
+                            or str(row.get("orderId", ""))
+                            in owned_order_ids
+                        ))
+                except ExecutionError:
+                    pass
+                self.lifecycle.apply_cumulative_fill(
+                    record.trade_id,
+                    cumulative_quantity=quantity,
+                    cumulative_quote=cumulative_quote,
+                    commission=commission,
+                    realized_pnl=record.realized_pnl,
+                    filled=not related_open,
+                    exchange_event_id=(
+                        f"recovery-fill-{symbol}-{quantity}"))
+            stop_orders = [
+                row for row in algo_orders
+                if (
+                    row.get("symbol") == symbol
+                    and str(row.get("clientAlgoId", ""))
+                    in record.algo_client_ids
+                    and str(row.get("orderType") or row.get("type"))
+                    == "STOP_MARKET"
+                )
+            ]
+            initial_risk = float(record.initial_risk_usdt)
+            if initial_risk <= 0 and stop_orders:
+                initial_risk = (
+                    abs(
+                        entry_price
+                        - float(stop_orders[0].get("triggerPrice", 0) or 0)
+                    ) * quantity
+                )
+            if initial_risk <= 0:
+                initial_risk = max(
+                    0.01,
+                    equity * float(self.config["risk"][
+                        "risk_fraction_per_initial_position"]))
+            first_fill_ms = int(
+                record.first_fill_ms
+                or (order_evidence or {}).get("updateTime", 0)
+                or record.updated_ms
+                or self.now_ms())
+            trade = OpenTrade(
+                trade_id=record.trade_id,
+                signal_event_id=f"recovered-{record.trade_id}",
+                decision_id=record.decision_id or record.trade_id,
+                symbol=symbol, side=side,
+                engine=record.engine,
+                entry_regime=record.entry_regime,
+                entry_time_ms=first_fill_ms,
+                entry_price=entry_price,
+                quantity=quantity,
+                initial_risk_usdt=initial_risk,
+                fees=float(record.commission),
+                funding=float(record.funding),
+                stop_client_id=record.stop_client_algo_id,
+                take_profit_client_id=(
+                    record.take_profit_client_algo_id),
+            )
+            self.ledger.open_trade(trade)
+            self.risk.positions[symbol] = PositionRisk(
+                symbol=symbol, side=side,
+                notional=quantity * entry_price,
+                open_risk_fraction=float(
+                    self.config["risk"][
+                        "risk_fraction_per_initial_position"]),
+                first_fill_ms=first_fill_ms,
+                entry_price=entry_price,
+                current_price=entry_price,
+            )
+            pending_entry_cancels.extend(
+                (symbol, str(row.get("clientOrderId", "")))
+                for row in related_open
+            )
+            adopted.append(record.trade_id)
+        return {
+            "adopted_trade_ids": adopted,
+            "pending_entry_cancels": pending_entry_cancels,
+            "normal_open_orders": len(normal_orders),
+            "algo_open_orders": len(algo_orders),
+        }
+
+    def _repair_recovered_exchange_state(
+            self, recovery: dict) -> dict:
+        if not self.adapter or not self.lease:
+            raise RuntimeErrorB21("recovery requires account ownership")
+        for symbol, client_id in recovery["pending_entry_cancels"]:
+            try:
+                self.adapter.cancel_owned(
+                    self.lease, symbol=symbol, client_id=client_id)
+            except ExecutionError:
+                current = self.adapter.rest.query_order(
+                    symbol, client_id)
+                if current.get("status") not in {
+                    "FILLED", "CANCELED", "EXPIRED", "REJECTED",
+                }:
+                    raise
+        positions = {
+            str(row.get("symbol", "")): row
+            for row in self.adapter.rest.positions()
+            if abs(float(row.get("positionAmt", 0))) > 1e-12
+        }
+        normal_orders = self.adapter.rest.open_orders()
+        algo_orders = self.adapter.rest.open_algo_orders()
+        repaired = []
+        for symbol, trade in list(self.ledger.open.items()):
+            position = positions.get(symbol)
+            if not position:
+                raise RuntimeErrorB21(
+                    "recovered local trade no longer exists at exchange")
+            quantity = abs(float(position.get("positionAmt", 0)))
+            entry_price = float(position.get("entryPrice", 0) or 0)
+            trade.quantity = quantity
+            trade.entry_price = entry_price
+            risk_position = self.risk.positions[symbol]
+            risk_position.notional = quantity * entry_price
+            risk_position.entry_price = entry_price
+            risk_position.current_price = entry_price
+            record = self.lifecycle.records[trade.trade_id]
+            if record.state == "PARTIALLY_FILLED":
+                self.lifecycle.apply_cumulative_fill(
+                    trade.trade_id,
+                    cumulative_quantity=quantity,
+                    cumulative_quote=quantity * entry_price,
+                    commission=record.commission,
+                    realized_pnl=record.realized_pnl,
+                    filled=True,
+                    exchange_event_id=(
+                        f"recovery-entry-complete-{symbol}-{quantity}"))
+            coverage = verify_protective_coverage(
+                position, algo_orders, normal_orders)
+            if coverage["status"] == "PASS":
+                continue
+            if record.state in {"PROTECTED", "MANAGED"}:
+                self.lifecycle.transition(
+                    trade.trade_id, "PROTECTION_FAILED",
+                    exchange_event_id=f"recovery-coverage-lost-{symbol}")
+            if record.state in {"FILLED", "PROTECTION_FAILED"}:
+                self.lifecycle.transition(
+                    trade.trade_id, "PROTECTION_PENDING",
+                    exchange_event_id=f"recovery-protection-{symbol}",
+                    payload={
+                        "active_intent_id": trade.decision_id,
+                    })
+            if record.state != "PROTECTION_PENDING":
+                raise RuntimeErrorB21(
+                    "recovered exposure cannot enter protection state")
+            stop_distance = (
+                trade.initial_risk_usdt / max(quantity, 1e-12))
+            stop_fraction = min(
+                0.08, max(0.002, stop_distance / entry_price))
+            stop_price = entry_price * (
+                1 - stop_fraction
+                if trade.side == "LONG" else 1 + stop_fraction)
+            protection = self.adapter.protect_or_flatten(
+                self.lease,
+                intent_id=trade.decision_id,
+                symbol=symbol, side=trade.side,
+                quantity=quantity, stop_price=stop_price,
+                take_profit_price=None)
+            stop = protection["stop"]
+            stop_id = str(stop.get("clientAlgoId", ""))
+            self.lifecycle.transition(
+                trade.trade_id, "PROTECTED",
+                exchange_event_id=f"recovery-protected-{stop_id}",
+                payload={
+                    "client_algo_id": stop_id,
+                    "algo_id": stop.get("algoId"),
+                    "stop_client_algo_id": stop_id,
+                    "initial_risk_usdt":
+                        abs(entry_price - stop_price) * quantity,
+                })
+            trade.stop_client_id = stop_id
+            repaired.append(symbol)
+            algo_orders = self.adapter.rest.open_algo_orders()
+        final = reconcile_account(
+            self.adapter.rest, self._own_positions())
+        if final["status"] != "PASS":
+            raise RuntimeErrorB21(
+                "recovered exchange state failed final reconciliation")
+        final_algos = self.adapter.rest.open_algo_orders()
+        final_normal = self.adapter.rest.open_orders()
+        coverage = [
+            verify_protective_coverage(
+                row, final_algos, final_normal)
+            for row in self.adapter.rest.positions()
+            if abs(float(row.get("positionAmt", 0))) > 1e-12
+        ]
+        if not all(row["status"] == "PASS" for row in coverage):
+            raise RuntimeErrorB21(
+                "recovered exchange exposure lacks protection")
+        return {
+            "status": "PASS",
+            "repaired_symbols": repaired,
+            "coverage": coverage,
+            "reconciliation": final,
+        }
+
+    def bootstrap(self) -> dict:
+        self._write_state("BOOTSTRAPPING")
+        history = self.seed_history()
+        checkpoint = self.checkpoint.load()
+        self._restore_checkpoint(checkpoint)
+        supplementals = self._poll_supplementals()
+        self.stream.connect()
+        if self.mode == "DEMO":
+            self.gate.load()
+            self.adapter = DemoAdapter(
+                self.symbols, self.journal, now_ms=self.now_ms)
+            if self.risk.entries_blocked_reason:
+                self.adapter.entries_blocked_reason = (
+                    self.risk.entries_blocked_reason)
+            recovery = self._adopt_recoverable_exchange_state(
+                self.adapter)
+            account = self.adapter.preflight(self._own_positions())
+            if account["status"] != "PASS":
+                raise RuntimeErrorB21("Demo account preflight failed")
+            self.owner = AccountOwner(
+                self.root / "account.lock",
+                self.root / "account.lease.json",
+                now_ms=self.now_ms)
+            self.lease = self.owner.acquire(account["reconciliation"])
+            recovery_result = self._repair_recovered_exchange_state(
+                recovery)
+            recovered_account = recovery_result["reconciliation"]
+            self.demo_ready = True
+            self.account.update({
+                "equity": account["equity_demo"],
+                "positions": recovered_account["exchange_positions"],
+                "orders": recovered_account["open_orders"],
+                "normal_orders":
+                    recovered_account["normal_open_orders"],
+                "algo_orders":
+                    recovered_account["algo_open_orders"],
+                "unknown_positions":
+                    recovered_account["unknown_positions"],
+                "unknown_orders":
+                    recovered_account["unknown_orders"],
+                "reconciliation": recovered_account["status"],
+                "recovery": recovery_result,
+            })
+            equity = float(account["equity_demo"])
+            self.initial_equity = (
+                self.initial_equity
+                if self.initial_equity is not None else equity)
+            self.peak_equity = max(
+                self.peak_equity or equity, equity)
+            current_day = self.now_ms() // 86_400_000
+            new_day = self.equity_day != current_day
+            if self.day_start_equity is None or new_day:
+                self.day_start_equity = equity
+            self.equity_day = current_day
+            self.ledger.reconcile_equity(
+                equity, day_boundary=new_day,
+                exchange_payload=account)
+            self.auth_stream = AuthenticatedStream(
+                self.adapter.rest, self.user_processor,
+                reconcile_callback=self._authenticated_reconcile_callback)
+            self.auth_stream.generation = (
+                self.recovered_auth_generation)
+            self.auth_stream.start()
+        self.dashboard = DashboardServer(
+            self.state_path,
+            host=self.config["operations"]["dashboard_host"],
+            port=self.config["operations"]["dashboard_port"])
+        self.dashboard.start()
+        self.journal.append(
+            "SYSTEM", f"boot-{self.now_ms()}-{os.getpid()}",
+            self.now_ms(), {
+                "mode": self.mode, "history": history,
+                "supplementals": supplementals,
+                "source": "BINANCE_PUBLIC_DIRECT",
+                "legacy_dependency": False})
+        self._write_state("RUNNING")
+        return {
+            "status": "PASS", "history": history,
+            "supplementals": supplementals, "mode": self.mode}
+
+    def _write_state(self, state: str) -> None:
+        now = self.now_ms()
+        economics = self.ledger.report()
+        countdowns = {
+            symbol: self.ttl.remaining_ms(trade.entry_time_ms, now)
+            for symbol, trade in self.ledger.open.items()}
+        value = {
+            "schema": STATE_SCHEMA,
+            "state": state,
+            "mode": self.mode,
+            "process": {"pid": os.getpid()},
+            "heartbeat_ms": now,
+            "public_host": PUBLIC_REST,
+            "public_websocket": PUBLIC_WS + "/ws",
+            "authenticated_demo_host": (
+                DEMO_REST if self.mode == "DEMO" else None),
+            "champion": CHAMPION_ID,
+            "champion_config_sha256": CHAMPION_CONFIG_SHA256,
+            "operational_policy": self.config["operational_policy"],
+            "config_sha256": CONFIG_SHA256,
+            "market": {
+                **self.market.snapshot(),
+                "heartbeat_ms": self.market.last_event_ms,
+                "supplemental_heartbeat_ms": self.last_supplemental_ms,
+                "feeds": [
+                    "agg_trade", "kline_1m", "kline_15m",
+                    "book_ticker", "mark_price", "index_price",
+                    "premium_basis", "funding_rate", "open_interest"],
+                "reconnects": self.stream.reconnects,
+                "stale_events": self.counters["stale_events"],
+            },
+            "account": self.account,
+            "authenticated_stream": (
+                self.auth_stream.health()
+                if self.auth_stream else {
+                    "connected": False,
+                    "mode": "SHADOW_NOT_REQUIRED",
+                }),
+            "economics": economics,
+            **self.counters,
+            "ranking": self.latest_ranking,
+            "regime": self.regime,
+            "open_risk": sum(
+                row.open_risk_fraction
+                for row in self.risk.positions.values()),
+            "exposure": sum(
+                row.notional for row in self.risk.positions.values()),
+            "forced_flat_countdowns": countdowns,
+            "position_durations": {
+                symbol: now - trade.entry_time_ms
+                for symbol, trade in self.ledger.open.items()},
+            "kill_switches": {
+                "entries_blocked": self.risk.entries_blocked_reason},
+            "challengers": list(self.challengers.IDS),
+            "drift": self.latest_drift,
+            "drawdown": self.drawdown,
+            "errors": self.errors[-20:],
+            "order_transmission": (
+                self.mode == "DEMO" and self.demo_ready),
+            "mainnet_authenticated": False,
+            "real_money": False,
+            "profitable_strategy_demonstrated": False,
+        }
+        _atomic_json(self.state_path, value)
+        self._write_reports(now, economics)
+
+    def _write_reports(self, now_ms: int, economics: dict) -> None:
+        instant = datetime.fromtimestamp(
+            int(now_ms) / 1000, tz=timezone.utc)
+        common = {
+            "schema": "b21-2-economic-report-v1",
+            "system_id": "B21-2-SELF-CONTAINED-INTRADAY-DEMO-RUNTIME-V1",
+            "mode": self.mode,
+            "generated_ms": int(now_ms),
+            "classification": economics["classification"],
+            "economics": economics,
+            "demo_only": True,
+            "stress_credit": False,
+            "historical_credit": False,
+            "profitable_strategy_demonstrated": False,
+        }
+        daily = {
+            **common, "period": "DAILY_UTC",
+            "period_id": instant.strftime("%Y-%m-%d")}
+        iso_year, iso_week, _ = instant.isocalendar()
+        weekly = {
+            **common, "period": "WEEKLY_UTC",
+            "period_id": f"{iso_year}-W{iso_week:02d}"}
+        _atomic_json(
+            self.root / "reports" / "daily"
+            / f"{daily['period_id']}.json", daily)
+        _atomic_json(
+            self.root / "reports" / "weekly"
+            / f"{weekly['period_id']}.json", weekly)
+
+    def _checkpoint(self) -> None:
+        self.checkpoint.write({
+            "last_decision_slot": self.last_decision_slot,
+            "champion": self.champion.snapshot(),
+            "journal_sequence": self.journal.sequence,
+            "journal_hash": self.journal.last_hash,
+            "positions": {
+                symbol: asdict(trade)
+                for symbol, trade in self.ledger.open.items()},
+            "ledger": self.ledger.snapshot(),
+            "lifecycle": self.lifecycle.snapshot(),
+            "authenticated_stream": self.user_processor.snapshot(),
+            "listen_key_generation": (
+                self.auth_stream.generation
+                if self.auth_stream else self.recovered_auth_generation),
+            "risk_state": {
+                "entries_blocked_reason":
+                    self.risk.entries_blocked_reason,
+                "adapter_entries_blocked_reason": (
+                    self.adapter.entries_blocked_reason
+                    if self.adapter else None),
+            },
+            "equity_state": {
+                "initial_equity": self.initial_equity,
+                "peak_equity": self.peak_equity,
+                "day_start_equity": self.day_start_equity,
+                "equity_day": self.equity_day,
+                "drawdown": self.drawdown,
+            },
+            "operational_hashes": _operational_hashes(),
+            "counters": self.counters,
+        })
+
+    def _ready_decision_slot(self, event) -> int | None:
+        if event.kind != "kline_15m" or not event.payload.get("closed"):
+            return None
+        open_ms = int(event.payload["open_time_ms"])
+        same = sum(
+            1 for rows in self.market.klines_15m.values()
+            if rows and rows[-1].open_time_ms == open_ms)
+        warm_symbols = sum(
+            1 for rows in self.market.klines_15m.values()
+            if len(rows) >= 2977)
+        if warm_symbols < 2 or same < max(2, int(warm_symbols * 0.8)):
+            return None
+        slot = open_ms + 900_000
+        return slot if slot > self.last_decision_slot else None
+
+    def _process_decision(self, slot: int) -> None:
+        eligible = self.market.eligible_symbols(
+            slot, self.now_ms())
+        decision = self.champion.evaluate(
+            self.histories, self.market.latest, slot,
+            eligible_symbols=eligible)
+        self.latest_ranking = [
+            asdict(row) for row in decision.ranking]
+        self.regime = (
+            "CHAMPION_SIGNAL" if decision.ranking
+            else "NO_FROZEN_CHAMPION_SIGNAL")
+        self.last_decision_slot = slot
+        self.counters["decisions"] += 1
+        self.counters["decision_cycles"] += 1
+        self.ledger.decisions += 1
+        if decision.abstained:
+            self.counters["abstentions"] += 1
+            self.ledger.abstentions += 1
+        else:
+            self.counters["signals"] += len(decision.ranking)
+        strengths = [
+            abs(row.native_conviction) for row in decision.ranking]
+        self.latest_drift = self.drift.update({
+            "signal_count": float(len(decision.ranking)),
+            "mean_conviction": (
+                sum(strengths) / len(strengths)
+                if strengths else 0.0),
+            "abstention": 1.0 if decision.abstained else 0.0,
+        })
+        self.journal.append(
+            "DECISION", decision.decision_id,
+            self.now_ms(), decision.payload())
+        self.journal.append(
+            "REPORT", f"drift-{decision.decision_id}",
+            self.now_ms(), self.latest_drift)
+        for symbol, trade in list(self.ledger.open.items()):
+            if (
+                symbol not in decision.targets
+                and self.mode == "DEMO"
+                and self.adapter and self.lease
+            ):
+                price = float(
+                    self.market.latest.get(symbol, {}).get(
+                        "mark_price")
+                    or self.market.latest.get(symbol, {}).get(
+                        "bid_price")
+                    or trade.entry_price)
+                self._confirmed_close(
+                    trade,
+                    reason=(
+                        "HISTORICAL_FORCED_FLAT"
+                        if decision.abstention_reason
+                        == "HISTORICAL_FORCED_FLAT"
+                        else "CHAMPION_TARGET_EXIT"),
+                    reference_price=price)
+        for signal in decision.ranking:
+            challenger = self.challengers.observe({
+                "net_edge": signal.net_edge,
+                "liquidity": 1.0,
+                "stability": min(1.0, signal.native_conviction / 3),
+                "uncertainty": 0.5,
+                "expected_mae": -signal.estimated_cost,
+                "expected_mfe": signal.gross_edge,
+                "fill_probability": 0.9,
+                "expected_slippage_bps":
+                    signal.estimated_cost * 10_000,
+            })
+            self.journal.append(
+                "CHALLENGER",
+                f"challenger-{decision.decision_id}-{signal.symbol}",
+                self.now_ms(), challenger)
+            if self.mode == "DEMO" and self.adapter and self.lease:
+                self._execute_signal(decision, signal)
+        self._checkpoint()
+
+    def _execute_signal(self, decision, signal) -> None:
+        if signal.symbol in self.ledger.open:
+            return
+        order_started_ms = self.now_ms()
+        price = float(
+            self.market.latest.get(signal.symbol, {}).get(
+                "ask_price" if signal.side == "LONG" else "bid_price", 0))
+        if price <= 0:
+            return
+        equity = float(self.account["equity"])
+        risk_fraction = 0.008333333333333333
+        portfolio_weights = {
+            symbol: (
+                row.notional / equity
+                * (1 if row.side == "LONG" else -1))
+            for symbol, row in self.risk.positions.items()
+        }
+        candidate_weight = (
+            self.config["risk"]["maximum_symbol_exposure_fraction"]
+            * (1 if signal.side == "LONG" else -1))
+        analytics = self.risk_analytics.evaluate(
+            self.histories, portfolio_weights,
+            candidate_symbol=signal.symbol,
+            candidate_weight=candidate_weight)
+        latest_bar = self.market.klines_15m[signal.symbol][-1]
+        sizing = self.risk_analytics.size(
+            equity=equity, price=price,
+            risk_fraction=risk_fraction,
+            volatility_15m=analytics["candidate_volatility_15m"],
+            maximum_notional_fraction=self.config["risk"][
+                "maximum_symbol_exposure_fraction"],
+            quote_volume_15m=latest_bar.quote_volume)
+        notional = sizing["notional"]
+        risk_fraction = sizing["risk_fraction"]
+        permission = self.risk.permit_entry(
+            symbol=signal.symbol, notional=notional,
+            equity=equity, risk_fraction=risk_fraction,
+            beta_after=analytics["maximum_absolute_factor_beta"],
+            expected_shortfall_after=analytics[
+                "expected_shortfall_fraction"],
+            correlated_factor_fraction_after=analytics[
+                "correlated_factor_fraction"])
+        self.journal.append(
+            "RISK", f"risk-{decision.decision_id}-{signal.symbol}",
+            self.now_ms(), {
+                "symbol": signal.symbol,
+                "analytics": analytics,
+                "sizing": sizing,
+                "permission": permission,
+            })
+        if not permission["allowed"]:
+            return
+        self.adapter.ensure_symbol_configuration(
+            signal.symbol,
+            leverage=int(self.config["market"]["approved_leverage"]))
+        quantity = sizing["quantity"]
+        side = "BUY" if signal.side == "LONG" else "SELL"
+        limit = price * (1.0002 if side == "BUY" else 0.9998)
+        trade_id = (
+            f"trade-{decision.decision_id}-{signal.symbol}")
+        self.lifecycle.create(
+            trade_id=trade_id, symbol=signal.symbol,
+            side=signal.side,
+            exchange_event_id=(
+                f"signal-{decision.decision_id}-{signal.symbol}"))
+        self.lifecycle.transition(
+            trade_id, "DECISION",
+            exchange_event_id=decision.decision_id,
+            payload={
+                "decision_id": decision.decision_id,
+                "entry_regime": self.regime,
+                "engine": CHAMPION_ID,
+            })
+        self.lifecycle.transition(
+            trade_id, "ORDER_INTENT",
+            exchange_event_id=f"intent-{decision.decision_id}",
+            payload={"active_intent_id": decision.decision_id})
+        response = self.adapter.send(
+            self.lease, intent_id=decision.decision_id,
+            symbol=signal.symbol, side=side, quantity=quantity,
+            style="MARKETABLE_LIMIT", price=limit)
+        client_id = (
+            response.get("clientOrderId")
+            or response.get("newClientOrderId"))
+        self.lifecycle.transition(
+            trade_id, "ORDER_SUBMITTED",
+            exchange_event_id=f"submitted-{client_id}",
+            payload={
+                "normal_client_id": client_id,
+                "normal_order_id": response.get("orderId"),
+            })
+        self.counters["orders"] += 1
+        self.ledger.order_count += 1
+        fill = response
+        authenticated = self._wait_order_event(
+            client_id, timeout_seconds=3.0)
+        if authenticated and authenticated.get("kind") in {
+            "PARTIAL_FILL", "FILLED",
+        }:
+            fill = {
+                **response,
+                "status": (
+                    "FILLED" if authenticated["kind"] == "FILLED"
+                    else "PARTIALLY_FILLED"),
+                "executedQty": authenticated["cumulative_quantity"],
+                "cumQuote": authenticated["cumulative_quote"],
+                "avgPrice": authenticated["average_price"],
+            }
+        terminal = {"FILLED", "CANCELED", "EXPIRED", "REJECTED"}
+        for _ in range(5):
+            if str(fill.get("status")) in terminal:
+                break
+            self.sleep(1)
+            fill = self.adapter.rest.query_order(
+                signal.symbol, client_id)
+        executed = float(fill.get("executedQty", 0))
+        if str(fill.get("status")) not in terminal:
+            if executed <= 0:
+                current_price = float(
+                    self.market.latest.get(signal.symbol, {}).get(
+                        "ask_price" if signal.side == "LONG"
+                        else "bid_price", price))
+                replacement_price = current_price * (
+                    1.0002 if side == "BUY" else 0.9998)
+                fill = self.adapter.cancel_replace(
+                    self.lease, intent_id=decision.decision_id,
+                    symbol=signal.symbol, side=side,
+                    quantity=quantity, price=replacement_price,
+                    original_client_id=client_id, sequence=1)
+                self.counters["orders"] += 1
+                self.ledger.order_count += 1
+                client_id = fill.get("clientOrderId")
+                for _ in range(5):
+                    if str(fill.get("status")) in terminal:
+                        break
+                    self.sleep(1)
+                    fill = self.adapter.rest.query_order(
+                        signal.symbol, client_id)
+            if str(fill.get("status")) not in terminal:
+                fill = self.adapter.cancel_owned(
+                    self.lease, symbol=signal.symbol,
+                    client_id=client_id)
+        delta = self.adapter.fill_delta(client_id, fill)
+        filled = float(delta["delta_quantity"])
+        if filled <= 0:
+            return
+        fill_price = (
+            float(fill.get("avgPrice", 0))
+            or float(delta["delta_quote"]) / filled
+            or price)
+        self.counters["fills"] += 1
+        self.ledger.fill_count += 1
+        entry_fee = (
+            float(authenticated.get("commission_cumulative", 0))
+            if authenticated else self.adapter.order_fees(
+                signal.symbol, fill, order_started_ms))
+        lifecycle_record = self.lifecycle.records[trade_id]
+        if lifecycle_record.state != "FILLED":
+            self.lifecycle.apply_cumulative_fill(
+                trade_id,
+                cumulative_quantity=fill.get("executedQty", filled),
+                cumulative_quote=fill.get("cumQuote", delta["delta_quote"]),
+                commission=entry_fee,
+                realized_pnl=(
+                    authenticated.get(
+                        "realized_pnl_cumulative", 0)
+                    if authenticated else 0),
+                filled=True,
+                exchange_event_id=f"rest-fill-{client_id}")
+        entry_slippage = (
+            (fill_price - price) * filled
+            if signal.side == "LONG"
+            else (price - fill_price) * filled)
+        self.journal.append(
+            "FILL",
+            f"fill-{client_id}-{fill.get('executedQty', filled)}",
+            self.now_ms(), {
+                "client_order_id": client_id,
+                "order_id": fill.get("orderId"),
+                "symbol": signal.symbol,
+                "side": signal.side,
+                "quantity": filled,
+                "price": fill_price,
+                "fees": entry_fee,
+                "slippage": entry_slippage,
+                "cumulative": delta["cumulative_quantity"],
+            })
+        stop_pct = float(sizing["stop_fraction"])
+        stop = fill_price * (
+            1 - stop_pct if signal.side == "LONG" else 1 + stop_pct)
+        self.lifecycle.transition(
+            trade_id, "PROTECTION_PENDING",
+            exchange_event_id=f"protection-intent-{client_id}")
+        try:
+            protection = self.adapter.protect_or_flatten(
+                self.lease, intent_id=decision.decision_id,
+                symbol=signal.symbol, side=signal.side,
+                quantity=filled, stop_price=stop,
+                take_profit_price=None)
+        except Exception:
+            self.risk.entries_blocked_reason = "PROTECTION_FAILURE"
+            if self.lifecycle.records[trade_id].state == "PROTECTION_PENDING":
+                self.lifecycle.transition(
+                    trade_id, "PROTECTION_FAILED",
+                    exchange_event_id=f"protection-failed-{client_id}")
+            raise
+        stop_client_algo_id = (
+            protection.get("stop", {}).get("clientAlgoId"))
+        self.lifecycle.transition(
+            trade_id, "PROTECTED",
+            exchange_event_id=f"protected-{stop_client_algo_id}",
+            payload={
+                "client_algo_id": stop_client_algo_id,
+                "algo_id": protection.get("stop", {}).get("algoId"),
+                "stop_client_algo_id": stop_client_algo_id,
+                "initial_risk_usdt": sizing["risk_usdt"],
+            })
+        now = self.now_ms()
+        self.champion.mark_entered(signal.symbol, now)
+        trade = OpenTrade(
+            trade_id=trade_id,
+            signal_event_id=(
+                f"signal-{decision.decision_id}-{signal.symbol}"),
+            decision_id=decision.decision_id,
+            symbol=signal.symbol, side=signal.side,
+            engine=signal.engine, entry_regime="UNCLASSIFIED",
+            entry_time_ms=now, entry_price=fill_price,
+            quantity=filled, initial_risk_usdt=sizing["risk_usdt"],
+            fees=entry_fee, slippage=entry_slippage,
+            stop_client_id=(
+                stop_client_algo_id),
+            take_profit_client_id=None)
+        self.ledger.open_trade(trade)
+        self.risk.positions[signal.symbol] = PositionRisk(
+            symbol=signal.symbol, side=signal.side,
+            notional=filled * fill_price,
+            open_risk_fraction=risk_fraction,
+            first_fill_ms=now, entry_price=fill_price,
+            current_price=fill_price)
+        self.account["positions"] = len(self.ledger.open)
+        coverage = verify_protective_coverage(
+            {
+                "symbol": signal.symbol,
+                "positionAmt": (
+                    filled if signal.side == "LONG" else -filled),
+            },
+            self.adapter.rest.open_algo_orders(signal.symbol),
+            self.adapter.rest.open_orders(signal.symbol))
+        self.account["protective_coverage"] = coverage["status"]
+        if coverage["status"] != "PASS":
+            self.risk.entries_blocked_reason = (
+                "EXCHANGE_PROTECTIVE_COVERAGE_FAILURE")
+            raise RuntimeErrorB21(
+                "exchange protective coverage failed after entry")
+        self._checkpoint()
+
+    def _cancel_protection(self, trade: OpenTrade) -> None:
+        if not self.adapter or not self.lease:
+            raise RuntimeErrorB21("cannot cancel protection offline")
+        for client_id in (
+                trade.stop_client_id, trade.take_profit_client_id):
+            if not client_id:
+                continue
+            try:
+                order = self.adapter.rest.query_algo(
+                    client_algo_id=client_id)
+                if str(
+                    order.get("algoStatus")
+                    or order.get("status")
+                ) in {"NEW", "WORKING", "PENDING_CANCEL"}:
+                    self.adapter.cancel_owned_algo(
+                        self.lease,
+                        client_algo_id_value=client_id)
+            except ExecutionError:
+                self.risk.entries_blocked_reason = (
+                    "PROTECTION_RECONCILIATION_FAILURE")
+                raise
+
+    def _confirmed_close(self, trade: OpenTrade, *, reason: str,
+                         reference_price: float) -> None:
+        if not self.adapter or not self.lease:
+            raise RuntimeErrorB21("cannot close Demo position offline")
+        lifecycle = self.lifecycle.records.get(trade.trade_id)
+        exit_intent_id = f"{trade.decision_id}-{reason}"
+        if lifecycle and lifecycle.state in {
+            "PROTECTED", "MANAGED", "PROTECTION_FAILED",
+        }:
+            self.lifecycle.transition(
+                trade.trade_id, "EXIT_PENDING",
+                exchange_event_id=f"exit-intent-{reason}-{self.now_ms()}",
+                payload={"active_intent_id": exit_intent_id})
+        started = self.now_ms()
+        response = self.adapter.close_position(
+            self.lease,
+            intent_id=exit_intent_id,
+            symbol=trade.symbol, side=trade.side,
+            quantity=trade.quantity)
+        client_id = response.get("clientOrderId")
+        if lifecycle:
+            lifecycle.normal_client_ids.append(str(client_id))
+        fill = response
+        authenticated = self._wait_order_event(
+            client_id, timeout_seconds=3.0)
+        if authenticated and authenticated.get("kind") == "FILLED":
+            fill = {
+                **response, "status": "FILLED",
+                "executedQty": authenticated["cumulative_quantity"],
+                "cumQuote": authenticated["cumulative_quote"],
+                "avgPrice": authenticated["average_price"],
+            }
+        for _ in range(10):
+            if str(fill.get("status")) == "FILLED":
+                break
+            self.sleep(0.5)
+            fill = self.adapter.rest.query_order(
+                trade.symbol, client_id)
+        delta = self.adapter.fill_delta(client_id, fill)
+        filled = float(delta["delta_quantity"])
+        if (
+            str(fill.get("status")) != "FILLED"
+            or filled + 1e-12 < trade.quantity
+        ):
+            self.risk.entries_blocked_reason = (
+                "EXIT_CONFIRMATION_FAILURE")
+            self.adapter.entries_blocked_reason = (
+                "EXIT_CONFIRMATION_FAILURE")
+            raise RuntimeErrorB21(
+                "reduce-only exit was not fully confirmed")
+        # Exposure is confirmed closed before protection is touched.
+        self._cancel_protection(trade)
+        if lifecycle and self.lifecycle.records[
+                trade.trade_id].state in {"EXIT_PENDING", "EXIT_UNKNOWN"}:
+            self.lifecycle.transition(
+                trade.trade_id, "CLOSED",
+                exchange_event_id=f"rest-exit-fill-{client_id}",
+                payload={
+                    "normal_client_id": client_id,
+                    "normal_order_id": fill.get("orderId"),
+                })
+        exit_price = (
+            float(fill.get("avgPrice", 0))
+            or float(delta["delta_quote"]) / filled
+            or reference_price)
+        fee = (
+            float(authenticated.get("commission_cumulative", 0))
+            if authenticated else self.adapter.order_fees(
+                trade.symbol, fill, started))
+        funding_total = self.adapter.funding_cost(
+            trade.symbol, trade.entry_time_ms, self.now_ms())
+        funding = funding_total - trade.funding
+        slippage = (
+            (reference_price - exit_price) * filled
+            if trade.side == "LONG"
+            else (exit_price - reference_price) * filled)
+        self.counters["fills"] += 1
+        self.ledger.fill_count += 1
+        now = self.now_ms()
+        self.journal.append(
+            "FILL",
+            f"fill-{client_id}-{fill.get('executedQty', filled)}",
+            now, {
+                "client_order_id": client_id,
+                "order_id": fill.get("orderId"),
+                "symbol": trade.symbol,
+                "side": (
+                    "SHORT" if trade.side == "LONG" else "LONG"),
+                "quantity": filled,
+                "price": exit_price,
+                "fees": fee,
+                "funding": funding,
+                "slippage": slippage,
+                "reduce_only": True,
+                "exit_reason": reason,
+            })
+        closed = self.ledger.close_trade(
+            trade.symbol, exit_time_ms=now, exit_price=exit_price,
+            exit_regime=self.regime, exit_reason=reason,
+            fees=fee, funding=funding, slippage=slippage)
+        self.journal.append(
+            "ACCOUNTING", f"close-{closed.trade_id}-{now}",
+            now, asdict(closed))
+        self.risk.positions.pop(trade.symbol, None)
+        if lifecycle and self.lifecycle.records[
+                trade.trade_id].state == "CLOSED":
+            self.lifecycle.transition(
+                trade.trade_id, "RECONCILED",
+                exchange_event_id=f"close-reconciled-{now}")
+        self._checkpoint()
+
+    def _manage_positions(self) -> None:
+        now = self.now_ms()
+        normal_orders = (
+            self.adapter.rest.open_orders()
+            if self.adapter and self.lease else [])
+        algo_orders = (
+            self.adapter.rest.open_algo_orders()
+            if self.adapter and self.lease else [])
+        for symbol, trade in list(self.ledger.open.items()):
+            latest = self.market.latest.get(symbol, {})
+            price = float(
+                latest.get("mark_price") or latest.get("bid_price") or 0)
+            if price <= 0:
+                continue
+            trade.mark(price, now)
+            self.risk.positions[symbol].current_price = price
+            coverage = verify_protective_coverage(
+                {
+                    "symbol": symbol,
+                    "positionAmt": (
+                        trade.quantity if trade.side == "LONG"
+                        else -trade.quantity),
+                },
+                algo_orders, normal_orders)
+            if coverage["status"] != "PASS" and self.adapter and self.lease:
+                self.risk.entries_blocked_reason = (
+                    "PROTECTIVE_COVERAGE_REPAIR")
+                stop_distance = (
+                    trade.initial_risk_usdt
+                    / max(trade.quantity, 1e-12))
+                stop_price = (
+                    trade.entry_price - stop_distance
+                    if trade.side == "LONG"
+                    else trade.entry_price + stop_distance)
+                self.adapter.protect_or_flatten(
+                    self.lease, intent_id=trade.decision_id,
+                    symbol=symbol, side=trade.side,
+                    quantity=trade.quantity,
+                    stop_price=stop_price,
+                    take_profit_price=None)
+            forced = self.ttl.forced_flat(trade.entry_time_ms, now)
+            if forced and self.adapter and self.lease:
+                self._confirmed_close(
+                    trade, reason="TTL_FORCED_FLAT",
+                    reference_price=price)
+        self.account["positions"] = len(self.ledger.open)
+
+    def _reconcile(self) -> None:
+        if not self.adapter or not self.owner or not self.lease:
+            return
+        now = self.now_ms()
+        if now - self.last_reconcile_ms < 15_000:
+            return
+        result = reconcile_account(
+            self.adapter.rest, self._own_positions())
+        account_snapshot = self.adapter.rest.account()
+        equity = float(account_snapshot.get("totalMarginBalance", 0))
+        if equity <= 0:
+            raise RuntimeErrorB21("Demo equity invalid during reconcile")
+        day = now // 86_400_000
+        new_day = self.equity_day != day
+        if new_day:
+            self.equity_day = day
+            self.day_start_equity = equity
+        self.peak_equity = max(self.peak_equity or equity, equity)
+        self.day_start_equity = self.day_start_equity or equity
+        self.drawdown = max(
+            0.0, (self.peak_equity - equity)
+            / max(self.peak_equity, 1e-12))
+        day_return = (
+            equity / max(self.day_start_equity, 1e-12) - 1)
+        self.risk.loss_guard(
+            day_return=day_return,
+            drawdown_fraction=self.drawdown)
+        self.account["equity"] = equity
+        self.account["day_return"] = day_return
+        self.account["drawdown"] = self.drawdown
+        ledger_equity = self.ledger.reconcile_equity(
+            equity,
+            day_boundary=new_day,
+            exchange_payload=account_snapshot)
+        local_net = sum(
+            row.net_pnl for row in self.ledger.closed)
+        equity_change = (
+            equity - self.ledger.initial_equity
+            if self.ledger.initial_equity is not None else 0.0)
+        accounting_difference = equity_change - local_net
+        accounting_pass = (
+            bool(self.ledger.open)
+            or abs(accounting_difference) <= 0.05)
+        self.account["economic_reconciliation"] = {
+            "status": "PASS" if accounting_pass else "FAIL",
+            "local_closed_net_pnl": local_net,
+            "exchange_equity_change": equity_change,
+            "difference": accounting_difference,
+            "open_positions_defer_flat_classification":
+                bool(self.ledger.open),
+            "equity_metrics": ledger_equity,
+        }
+        self.last_reconcile_ms = now
+        self.account.update({
+            "positions": result["exchange_positions"],
+            "orders": result["open_orders"],
+            "normal_orders": result["normal_open_orders"],
+            "algo_orders": result["algo_open_orders"],
+            "unknown_positions": result["unknown_positions"],
+            "unknown_orders": result["unknown_orders"],
+            "reconciliation": result["status"],
+        })
+        normal_orders = self.adapter.rest.open_orders()
+        algo_orders = self.adapter.rest.open_algo_orders()
+        coverages = [
+            verify_protective_coverage(
+                row, algo_orders, normal_orders)
+            for row in self.adapter.rest.positions()
+            if abs(float(row.get("positionAmt", 0))) > 1e-12
+        ]
+        coverage_pass = all(
+            row["status"] == "PASS" for row in coverages)
+        self.account["protective_coverage"] = (
+            "PASS" if coverage_pass else "FAIL")
+        self.account["protective_coverage_details"] = coverages
+        if (
+            result["status"] != "PASS"
+            or not coverage_pass
+            or not accounting_pass
+        ):
+            self.risk.entries_blocked_reason = "RECONCILIATION_FAILURE"
+            self.adapter.entries_blocked_reason = "RECONCILIATION_FAILURE"
+        else:
+            self.lease = self.owner.renew(result)
+        self.journal.append(
+            "RECONCILIATION", f"reconcile-{now}",
+            now, {
+                **result,
+                "protective_coverage": coverages,
+                "economic_reconciliation":
+                    self.account["economic_reconciliation"],
+            })
+        self.counters["reconciliation_cycles"] += 1
+        self._checkpoint()
+
+    def run_probe(self) -> dict:
+        """One real, minimum-size Demo lifecycle; never strategy P&L."""
+        if self.mode != "DEMO":
+            raise RuntimeErrorB21("probe requires DEMO mode")
+        evidence_path = self.root / "evidence" / "probe.json"
+        if evidence_path.is_file():
+            prior = json.loads(evidence_path.read_text(encoding="utf-8"))
+            if prior.get("status") == "PASS":
+                return prior
+        self.bootstrap()
+        started = self.now_ms()
+        probe_id = f"B21-2-PROBE-{started}"
+        symbol = "BTCUSDT"
+        steps: dict[str, bool] = {}
+        details: dict = {}
+        try:
+            auth_deadline = time.monotonic() + 15
+            while time.monotonic() < auth_deadline:
+                if (
+                    self.auth_stream
+                    and self.auth_stream.health()["connected"]
+                ):
+                    break
+                self.sleep(0.05)
+            steps["authenticated_stream_ready"] = bool(
+                self.auth_stream
+                and self.auth_stream.health()["connected"])
+            if not steps["authenticated_stream_ready"]:
+                raise RuntimeErrorB21(
+                    "probe authenticated stream did not become ready")
+            clean = reconcile_account(self.adapter.rest, {})
+            steps["initial_flat_and_zero_unknowns"] = (
+                clean["status"] == "PASS"
+                and clean["exchange_positions"] == 0
+                and clean["open_orders"] == 0)
+            if not steps["initial_flat_and_zero_unknowns"]:
+                raise RuntimeErrorB21("probe initial account not clean")
+            self.lease = self.owner.renew(
+                clean, ttl_ms=120_000)
+            configuration = self.adapter.ensure_symbol_configuration(
+                symbol,
+                leverage=int(self.config["market"]["approved_leverage"]))
+            steps["isolated_and_leverage"] = (
+                configuration["status"] == "PASS")
+            ticker = self.rest.book_ticker(symbol)
+            bid = float(ticker["bidPrice"])
+            ask = float(ticker["askPrice"])
+            price = (bid + ask) / 2
+            filters = self.adapter.filters[symbol]
+            step = Decimal(filters["LOT_SIZE"]["stepSize"])
+            minimum_quantity = Decimal(
+                filters["LOT_SIZE"].get("minQty", str(step)))
+            notional_filter = (
+                filters.get("NOTIONAL")
+                or filters.get("MIN_NOTIONAL")
+                or {})
+            minimum_notional = Decimal(str(
+                notional_filter.get("minNotional", "5")))
+            quantity = max(
+                minimum_quantity,
+                (
+                    minimum_notional * Decimal("1.10")
+                    / Decimal(str(price)) / step
+                ).to_integral_value(rounding=ROUND_UP) * step)
+            quantity_text = format(quantity, "f")
+            trade_id = f"probe-trade-{started}"
+            self.lifecycle.create(
+                trade_id=trade_id, symbol=symbol, side="LONG",
+                exchange_event_id=f"{probe_id}-signal")
+            self.lifecycle.transition(
+                trade_id, "DECISION",
+                exchange_event_id=f"{probe_id}-decision",
+                payload={
+                    "decision_id": probe_id,
+                    "entry_regime": "TECHNICAL_PROBE",
+                    "engine": "B21_2_TECHNICAL_PROBE",
+                })
+            self.lifecycle.transition(
+                trade_id, "ORDER_INTENT",
+                exchange_event_id=f"{probe_id}-entry-intent",
+                payload={"active_intent_id": probe_id})
+            entry = self.adapter.send(
+                self.lease, intent_id=probe_id, symbol=symbol,
+                side="BUY", quantity=float(quantity),
+                style="TAKER_MARKET")
+            entry_client = str(entry.get("clientOrderId"))
+            self.lifecycle.transition(
+                trade_id, "ORDER_SUBMITTED",
+                exchange_event_id=f"{probe_id}-entry-submitted",
+                payload={
+                    "normal_client_id": entry_client,
+                    "normal_order_id": entry.get("orderId"),
+                })
+            event = self._wait_order_event(
+                entry_client, timeout_seconds=15)
+            steps["entry_authenticated_ack"] = event is not None
+            if not event or event.get("kind") != "FILLED":
+                for _ in range(20):
+                    entry = self.adapter.rest.query_order(
+                        symbol, entry_client)
+                    if entry.get("status") in {
+                        "FILLED", "CANCELED", "EXPIRED", "REJECTED",
+                    }:
+                        break
+                    self.sleep(0.25)
+                event = None
+            executed = Decimal(str(
+                event.get("cumulative_quantity")
+                if event else entry.get("executedQty", "0")))
+            entry_quote = Decimal(str(
+                event.get("cumulative_quote")
+                if event else entry.get("cumQuote", "0")))
+            if executed <= 0:
+                raise RuntimeErrorB21("probe entry did not fill")
+            entry_price = (
+                float(event.get("average_price", 0))
+                if event else float(entry.get("avgPrice", 0)))
+            if entry_price <= 0:
+                entry_price = float(entry_quote / executed)
+            steps["entry_fill"] = executed > 0
+            if self.lifecycle.records[trade_id].state != "FILLED":
+                self.lifecycle.apply_cumulative_fill(
+                    trade_id,
+                    cumulative_quantity=executed,
+                    cumulative_quote=entry_quote,
+                    commission=(
+                        event.get("commission_cumulative", 0)
+                        if event else 0),
+                    realized_pnl=(
+                        event.get("realized_pnl_cumulative", 0)
+                        if event else 0),
+                    filled=True,
+                    exchange_event_id=f"{probe_id}-entry-fill")
+            account_deadline = time.monotonic() + 10
+            while time.monotonic() < account_deadline:
+                self._consume_authenticated()
+                if any(
+                    row.get("kind") == "POSITION_CHANGED"
+                    and row.get("symbol") == symbol
+                    and abs(float(row.get("quantity", 0))) > 0
+                    for row in self.authenticated_event_history
+                ):
+                    break
+                self.sleep(0.05)
+            steps["account_update_open"] = any(
+                row.get("kind") == "POSITION_CHANGED"
+                and row.get("symbol") == symbol
+                and abs(float(row.get("quantity", 0))) > 0
+                for row in self.authenticated_event_history)
+            self.lifecycle.transition(
+                trade_id, "PROTECTION_PENDING",
+                exchange_event_id=f"{probe_id}-protection-intent")
+            protection = self.adapter.ensure_protection(
+                self.lease, intent_id=probe_id, symbol=symbol,
+                side="LONG", quantity=float(executed),
+                stop_price=entry_price * 0.80,
+                take_profit_price=entry_price * 1.20)
+            stop_id = protection["stop"]["clientAlgoId"]
+            target_id = protection["take_profit"]["clientAlgoId"]
+            self.lifecycle.transition(
+                trade_id, "PROTECTED",
+                exchange_event_id=f"{probe_id}-protected",
+                payload={
+                    "client_algo_id": stop_id,
+                    "algo_id": protection["stop"].get("algoId"),
+                    "stop_client_algo_id": stop_id,
+                    "take_profit_client_algo_id": target_id,
+                    "initial_risk_usdt": (
+                        entry_price * 0.20 * float(executed)),
+                })
+            open_algo = self.adapter.rest.open_algo_orders(symbol)
+            coverage = verify_protective_coverage(
+                {"symbol": symbol, "positionAmt": str(executed)},
+                open_algo, self.adapter.rest.open_orders(symbol))
+            steps["stop_algo"] = any(
+                row.get("clientAlgoId") == stop_id
+                for row in open_algo)
+            steps["take_profit_algo"] = any(
+                row.get("clientAlgoId") == target_id
+                for row in open_algo)
+            steps["open_algo_orders"] = len(open_algo) >= 2
+            steps["coverage_exchange_pass"] = coverage["status"] == "PASS"
+            self.adapter.cancel_owned_algo(
+                self.lease, client_algo_id_value=target_id)
+            replacement_id = client_algo_id(
+                probe_id, "TAKE_PROFIT", 1)
+            replacement_quantity, replacement_trigger = (
+                self.adapter.quantize(
+                    symbol, float(executed), entry_price * 1.25,
+                    round_price_up=True))
+            self.journal.append(
+                "ORDER_INTENT", replacement_id, self.now_ms(), {
+                    "domain": "ALGO", "probe": True,
+                    "action": "REPLACE_TAKE_PROFIT",
+                    "symbol": symbol,
+                    "intent_id": probe_id,
+                })
+            replacement = self.adapter.rest.place_algo({
+                "symbol": symbol, "side": "SELL",
+                "algoType": "CONDITIONAL",
+                "type": "TAKE_PROFIT_MARKET",
+                "quantity": replacement_quantity,
+                "triggerPrice": replacement_trigger,
+                "reduceOnly": True,
+                "clientAlgoId": replacement_id,
+                "workingType": "MARK_PRICE",
+            })
+            self.journal.append(
+                "ORDER_ACK", f"ack-{replacement_id}",
+                self.now_ms(), {
+                    "domain": "ALGO",
+                    "client_algo_id": replacement_id,
+                    "algo_id": replacement.get("algoId"),
+                    "probe": True,
+                })
+            steps["algo_adjustment"] = any(
+                row.get("clientAlgoId") == replacement_id
+                for row in self.adapter.rest.open_algo_orders(symbol))
+            self.lifecycle.transition(
+                trade_id, "EXIT_PENDING",
+                exchange_event_id=f"{probe_id}-exit-intent",
+                payload={
+                    "active_intent_id": f"{probe_id}-EXIT",
+                })
+            exit_order = self.adapter.close_position(
+                self.lease, intent_id=f"{probe_id}-EXIT",
+                symbol=symbol, side="LONG",
+                quantity=float(executed))
+            exit_client = str(exit_order.get("clientOrderId"))
+            self.lifecycle.records[trade_id].normal_client_ids.append(
+                exit_client)
+            exit_event = self._wait_order_event(
+                exit_client, timeout_seconds=15)
+            if not exit_event or exit_event.get("kind") != "FILLED":
+                exit_order = self.adapter.rest.query_order(
+                    symbol, exit_client)
+            exit_executed = Decimal(str(
+                exit_event.get("cumulative_quantity")
+                if exit_event else exit_order.get("executedQty", "0")))
+            steps["reduce_only_exit"] = (
+                exit_executed + Decimal("0.000000000001")
+                >= executed)
+            if not steps["reduce_only_exit"]:
+                raise RuntimeErrorB21("probe exit did not fully fill")
+            if self.lifecycle.records[trade_id].state != (
+                    "SIBLING_CANCEL_PENDING"):
+                self.lifecycle.transition(
+                    trade_id, "SIBLING_CANCEL_PENDING",
+                    exchange_event_id=f"{probe_id}-exit-fill",
+                    payload={
+                        "normal_client_id": exit_client,
+                        "normal_order_id": exit_order.get("orderId"),
+                    })
+            for algo_id in (stop_id, replacement_id):
+                try:
+                    self.adapter.cancel_owned_algo(
+                        self.lease,
+                        client_algo_id_value=algo_id)
+                except ExecutionError:
+                    pass
+            final = reconcile_account(self.adapter.rest, {})
+            steps["sibling_cancellation"] = (
+                final["algo_open_orders"] == 0)
+            steps["position_zero"] = final["exchange_positions"] == 0
+            steps["normal_orders_zero"] = (
+                final["normal_open_orders"] == 0)
+            steps["algo_orders_zero"] = final["algo_open_orders"] == 0
+            steps["final_reconciliation"] = final["status"] == "PASS"
+            trades = self.adapter.rest.user_trades(symbol, started)
+            fees = sum(abs(float(row.get("commission", 0))) for row in trades)
+            realized = sum(float(row.get("realizedPnl", 0)) for row in trades)
+            steps["fees_observed"] = fees >= 0 and bool(trades)
+            steps["pnl_observed"] = math.isfinite(realized)
+            self.lifecycle.transition(
+                trade_id, "CLOSED",
+                exchange_event_id=f"{probe_id}-siblings-canceled")
+            self.lifecycle.transition(
+                trade_id, "RECONCILED",
+                exchange_event_id=f"{probe_id}-reconciled")
+            self.journal.append(
+                "PROBE", probe_id, self.now_ms(), {
+                    "classification": "TECHNICAL_DEMO_ONLY",
+                    "strategy_pnl_credit": False,
+                    "symbol": symbol,
+                    "quantity": str(executed),
+                    "steps": steps,
+                    "fees": fees,
+                    "realized_pnl": realized,
+                })
+            self._checkpoint()
+            loaded = self.checkpoint.load()
+            steps["journal"] = (
+                self.journal.verify()["status"] == "PASS")
+            steps["checkpoint"] = (
+                loaded is not None
+                and trade_id in loaded["lifecycle"])
+            details = {
+                "symbol": symbol,
+                "quantity": str(executed),
+                "entry_client_order_id": entry_client,
+                "stop_client_algo_id": stop_id,
+                "take_profit_replacement_client_algo_id":
+                    replacement_id,
+                "exit_client_order_id": exit_client,
+                "fees": fees,
+                "realized_pnl": realized,
+                "coverage": coverage,
+                "final_reconciliation": final,
+            }
+            status = "PASS" if all(steps.values()) else "FAIL"
+        except Exception as exc:
+            status = "FAIL"
+            details = {
+                **details,
+                "error_type": type(exc).__name__,
+                "error": str(exc)[:300],
+            }
+            cleanup = {"attempted": False, "status": "NOT_REQUIRED"}
+            if self.adapter and self.lease:
+                try:
+                    positions = [
+                        row for row in self.adapter.rest.positions()
+                        if abs(float(row.get("positionAmt", 0))) > 1e-12
+                    ]
+                    cleanup["attempted"] = bool(positions)
+                    for row in positions:
+                        amount = float(row["positionAmt"])
+                        response = self.adapter.safe_flatten(
+                            self.lease,
+                            intent_id=f"{probe_id}-FAILSAFE",
+                            symbol=row["symbol"],
+                            side="LONG" if amount > 0 else "SHORT",
+                            quantity=abs(amount))
+                        client_id = response.get("clientOrderId")
+                        for _ in range(20):
+                            current = self.adapter.rest.query_order(
+                                row["symbol"], client_id)
+                            if current.get("status") == "FILLED":
+                                break
+                            self.sleep(0.25)
+                    for row in self.adapter.rest.open_algo_orders():
+                        client_id = str(row.get("clientAlgoId", ""))
+                        if client_id.startswith("b21-2-"):
+                            self.adapter.cancel_owned_algo(
+                                self.lease,
+                                client_algo_id_value=client_id)
+                    cleanup_result = reconcile_account(
+                        self.adapter.rest, {})
+                    cleanup["status"] = cleanup_result["status"]
+                    cleanup["reconciliation"] = cleanup_result
+                except Exception as cleanup_exc:
+                    cleanup["status"] = "FAIL"
+                    cleanup["error_type"] = type(cleanup_exc).__name__
+            details["failsafe_cleanup"] = cleanup
+        self._release_components()
+        if status == "PASS":
+            recovered_runtime = Runtime(
+                mode="DEMO", root=self.root,
+                now_ms=self.now_ms, sleep=self.sleep)
+            try:
+                recovered_runtime.bootstrap()
+                recovered_account = reconcile_account(
+                    recovered_runtime.adapter.rest, {})
+                steps["restart_posterior"] = (
+                    recovered_account["status"] == "PASS"
+                    and recovered_account["exchange_positions"] == 0
+                    and recovered_account["open_orders"] == 0
+                    and trade_id
+                    in recovered_runtime.lifecycle.records
+                    and recovered_runtime.lifecycle.records[
+                        trade_id].state == "RECONCILED")
+            except Exception as exc:
+                steps["restart_posterior"] = False
+                details["restart_error_type"] = type(exc).__name__
+                details["restart_error"] = str(exc)[:300]
+            finally:
+                recovered_runtime._release_components()
+            status = "PASS" if all(steps.values()) else "FAIL"
+        result = {
+            "schema": "b21-2-real-demo-probe-v1",
+            "status": status,
+            "classification": "TECHNICAL_DEMO_ONLY_NOT_STRATEGY",
+            "started_ms": started,
+            "completed_ms": self.now_ms(),
+            "probe_id": probe_id,
+            "steps": steps,
+            "details": details,
+            "strategy_pnl_credit": False,
+            "profitable_strategy_demonstrated": False,
+            "mainnet_authenticated": False,
+            "real_money": False,
+        }
+        _atomic_json(evidence_path, result)
+        repository_evidence = (
+            Path(__file__).resolve().parents[1]
+            / "docs/gates/b21_2/evidence/"
+            "B21_2_REAL_DEMO_PROBE_2026-07-25.json")
+        _atomic_json(repository_evidence, result)
+        return result
+
+    def _release_components(self) -> None:
+        if self.auth_stream:
+            self.auth_stream.stop()
+        self.stream.close()
+        self.demo_ready = False
+        if self.dashboard:
+            self.dashboard.stop()
+            self.dashboard = None
+        if self.owner:
+            self.owner.release()
+            self.owner = None
+            self.lease = None
+
+    def run(self, *, maximum_events: int | None = None) -> None:
+        engine_lock = ProcessLock(self.root / "engine.lock")
+        with engine_lock:
+            self.bootstrap()
+            processed = 0
+            attempt = 0
+            try:
+                while True:
+                    if (self.root / "stop.request").is_file():
+                        break
+                    try:
+                        event = self.stream.receive()
+                        if event is None:
+                            continue
+                        attempt = 0
+                    except MarketError:
+                        attempt += 1
+                        self.stream.reconnect(attempt)
+                        self.counters["reconnects"] += 1
+                        continue
+                    if not self.market.apply(event):
+                        continue
+                    self._consume_authenticated()
+                    processed += 1
+                    self.counters["cycles"] += 1
+                    if not self.market.fresh(self.now_ms()):
+                        self.counters["stale_events"] += 1
+                        self.risk.entries_blocked_reason = "STALE_MARKET"
+                    slot = self._ready_decision_slot(event)
+                    if slot is not None:
+                        self.counters["closed_bar_sync_cycles"] += 1
+                        self._process_decision(slot)
+                    if (
+                        self.now_ms() - self.last_supplemental_ms
+                        >= 300_000
+                    ):
+                        try:
+                            self._poll_supplementals()
+                        except (MarketError, RuntimeErrorB21) as exc:
+                            self.risk.entries_blocked_reason = (
+                                "SUPPLEMENTAL_DATA_FAILURE")
+                            self.errors.append({
+                                "time_ms": self.now_ms(),
+                                "kind": type(exc).__name__,
+                                "scope": "PUBLIC_SUPPLEMENTALS"})
+                    self._manage_positions()
+                    self._reconcile()
+                    self.counters["watchdog_cycles"] += 1
+                    if self.auth_stream:
+                        auth_health = self.auth_stream.health()
+                        age = auth_health.get(
+                            "last_io_age_seconds")
+                        if (
+                            not auth_health["connected"]
+                            or auth_health["dropped_events"] > 0
+                            or (
+                                age is not None
+                                and age > self.config["operations"][
+                                    "authenticated_watchdog_stale_seconds"]
+                            )
+                        ):
+                            self.risk.entries_blocked_reason = (
+                                "AUTHENTICATED_STREAM_UNHEALTHY")
+                    if processed % 25 == 0:
+                        self._checkpoint()
+                        self._write_state("RUNNING")
+                    if maximum_events and processed >= maximum_events:
+                        break
+            finally:
+                self._checkpoint()
+                self._write_state("STOPPED")
+                self._release_components()
+
+
+def preflight(*, root: Path | None = None, cycles=10,
+              force_history=False) -> dict:
+    return Runtime(root=root).preflight(
+        cycles=cycles, force_history=force_history)
+
+
+def run_probe(*, root: Path | None = None) -> dict:
+    return Runtime(mode="DEMO", root=root).run_probe()
+
+
+def run_engine(*, mode="DEMO", root: Path | None = None,
+               maximum_events=None) -> None:
+    Runtime(mode=mode, root=root).run(maximum_events=maximum_events)

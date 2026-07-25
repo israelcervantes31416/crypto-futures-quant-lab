@@ -27,6 +27,11 @@ Los tipos `STOP_MARKET`, `TAKE_PROFIT_MARKET`, `STOP`, `TAKE_PROFIT` y
 STOP_ORDER_SWITCH_ALGO` significa incumplimiento del contrato y no un retry
 ordinario.
 
+La solicitud `POST /fapi/v1/algoOrder` denomina `type` al tipo condicional;
+las respuestas REST lo denominan `orderType`. B21.2 conserva deliberadamente
+esa asimetría y usa `algoType=CONDITIONAL`, `clientAlgoId`, `triggerPrice` y
+`reduceOnly=true`.
+
 Fuentes:
 [Trade REST API](https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/trade#new-algo-order),
 [Change Log](https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/change-log) y
@@ -39,6 +44,11 @@ El listen key dura 60 minutos, se renueva con `PUT`, se recrea después de
 autenticado procesa `ORDER_TRADE_UPDATE`, `ACCOUNT_UPDATE`, `ALGO_UPDATE`,
 `ACCOUNT_CONFIG_UPDATE` y `listenKeyExpired`. La reconciliación REST sigue a
 cada reconnect.
+
+En `ALGO_UPDATE`, el objeto está bajo `o`; sus identificadores compactos son
+`caid` (client Algo ID) y `aid` (Algo ID), el estado es `X`, el tipo de orden
+es `o`, el ID de la orden normal posterior al trigger es `ai` y el motivo de
+rechazo es `rm`.
 
 Fuente: [User Data Streams](https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/user-data-streams).
 

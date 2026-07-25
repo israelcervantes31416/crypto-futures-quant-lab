@@ -1,14 +1,16 @@
 {
   "schema": "track-b-b21-2-status-v1",
   "system_id": "B21-2-DEMO-EXECUTION-PARITY-CAMPAIGN-V1",
-  "status": "B21_2_FROZEN_BUILD_DEMO_DISABLED",
-  "updated_utc": "2026-07-25T21:30:00Z",
+  "status": "B21_2_P0_IMPLEMENTED_REAL_GATES_PENDING",
+  "updated_utc": "2026-07-25T23:58:00Z",
   "base_commit": "fcdf664943b629ddf583440b038081c03e8d3f65",
   "branch": "bot/b21-2-demo-execution-parity-campaign",
   "mission_freeze_config_sha256": "c1916f944759197654e36b17c06957dafee581ceab2dd071cc394f1623ec575d",
+  "runtime_config_sha256": "7581f773ab2133e09e069a03c6f291e9af31be41c91eee0be0d4da4ba57829be",
   "champion_reference": "R1-V02-RANKED-B13-ENSEMBLE",
-  "operational_champion": null,
-  "policy_selection": "PREREGISTERED_NOT_SELECTED",
+  "operational_champion": "B21_2_OPERATIONAL_CHAMPION",
+  "policy_selection": "A_HISTORICAL_B21_ADAPTED_23H_CAP",
+  "policy_classification": "KNOWN_HISTORICAL_DEVELOPMENT",
   "b21_1": {
     "status": "STOPPED_GRACEFULLY",
     "positions": 0,
@@ -18,23 +20,32 @@
     "state_preserved": true
   },
   "p0": {
-    "algo_service": "PENDING",
-    "authenticated_user_stream": "PENDING",
-    "durable_lifecycle": "PENDING",
-    "transactional_recovery": "PENDING",
-    "exchange_verified_protection": "PENDING",
-    "safe_exit": "PENDING",
-    "account_mode_and_leverage": "PENDING"
+    "algo_service": "IMPLEMENTED_FOCAL_PASS",
+    "authenticated_user_stream": "IMPLEMENTED_FOCAL_PASS",
+    "durable_lifecycle": "IMPLEMENTED_FOCAL_PASS",
+    "transactional_recovery": "IMPLEMENTED_12_WINDOW_MOCK_PASS",
+    "exchange_verified_protection": "IMPLEMENTED_FOCAL_PASS",
+    "safe_exit": "IMPLEMENTED_FOCAL_PASS",
+    "account_mode_and_leverage": "IMPLEMENTED_FOCAL_PASS"
   },
-  "parity": "PENDING",
-  "preflight": "PENDING",
-  "probe": "PENDING",
-  "stress": "PENDING",
-  "campaign": "DISABLED",
+  "parity": {
+    "status": "PASS",
+    "decision_cells": 2012640,
+    "decision_differences": 0,
+    "pnl_difference": 0.0
+  },
+  "focused_tests": {
+    "status": "PASS",
+    "count": 30
+  },
+  "preflight": "PENDING_REAL",
+  "probe": "PENDING_REAL",
+  "stress": "PENDING_120000",
+  "campaign": "DISABLED_UNTIL_REAL_GATES",
   "demo_transmission_enabled": false,
   "persistent_service_enabled": false,
   "mainnet_authenticated": false,
   "real_money": false,
   "profitable_strategy_demonstrated": false,
-  "next_action": "IMPLEMENT_P0_ALGO_SERVICE_AND_USER_DATA_STREAM"
+  "next_action": "COMMIT_IMPLEMENTATION_THEN_RUN_REAL_PREFLIGHT_PROBE_STRESS"
 }
