@@ -37,6 +37,18 @@ Fuentes:
 [Change Log](https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/change-log) y
 [Error Codes](https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/error-code).
 
+## Frescura pública de mark price
+
+El contrato REST oficial expone `GET /fapi/v1/premiumIndex`; `symbol` es
+opcional, la respuesta sin símbolo es la variante array y consume peso IP 10.
+B21.2 mantiene la suscripción WebSocket `markPrice`, pero además refresca cada
+30 segundos, en una sola solicitud pública, `markPrice`, `indexPrice` y
+`lastFundingRate` para el universo congelado. Cada valor conserva fuente y
+timestamp por símbolo. Esta ruta fail-closed evita que una interrupción del
+stream `markPrice` convierta un book activo en una señal con mark rezagado.
+
+Fuente: [Market Data — Mark Price](https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data#mark-price).
+
 ## User Data Stream
 
 El listen key dura 60 minutos, se renueva con `PUT`, se recrea después de

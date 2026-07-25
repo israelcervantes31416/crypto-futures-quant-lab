@@ -109,6 +109,53 @@ class MarketAndRiskTests(unittest.TestCase):
         self.assertEqual(len(values), 1)
         self.assertLess(values[0].close_time_ms, decision)
 
+    def test_all_symbol_premium_index_is_filtered_to_frozen_universe(self):
+        payload = [
+            {"symbol": "BTCUSDT", "markPrice": "100"},
+            {"symbol": "ETHUSDT", "markPrice": "50"},
+            {"symbol": "OUTSIDEUSDT", "markPrice": "1"},
+        ]
+        client = PublicRest(
+            ["BTCUSDT", "ETHUSDT"],
+            transport=lambda *_args: (200, payload, {}),
+            minimum_interval=0)
+        self.assertEqual(
+            [row["symbol"] for row in client.premium_indexes()],
+            ["BTCUSDT", "ETHUSDT"])
+
+    def test_rest_mark_refresh_is_per_symbol_and_updates_freshness(self):
+        class Rest:
+            @staticmethod
+            def premium_indexes():
+                return [
+                    {
+                        "symbol": "BTCUSDT", "markPrice": "100",
+                        "indexPrice": "99", "lastFundingRate": "0.0001",
+                        "nextFundingTime": 2_000,
+                    },
+                    {
+                        "symbol": "ETHUSDT", "markPrice": "50",
+                        "indexPrice": "49", "lastFundingRate": "-0.0001",
+                        "nextFundingTime": 2_000,
+                    },
+                ]
+
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = Runtime(
+                root=Path(directory), now_ms=lambda: 1_000)
+            runtime.active_symbols = {"BTCUSDT", "ETHUSDT"}
+            runtime.rest = Rest()
+            result = runtime._poll_mark_prices()
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["symbols"], 2)
+        self.assertEqual(runtime.last_mark_refresh_ms, 1_000)
+        self.assertEqual(
+            runtime.market.last_feed_ms[
+                ("BTCUSDT", "mark_price")],
+            1_000)
+        self.assertEqual(
+            runtime.market.latest["ETHUSDT"]["mark_price"], 50)
+
     def test_isolated_margin_and_leverage_are_verified_effectively(self):
         class Rest:
             base_url = DEMO_REST
@@ -182,7 +229,11 @@ class PolicyAndServiceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             runtime = Runtime(root=Path(directory))
             now = runtime.now_ms()
+            runtime.active_symbols = {"BTCUSDT", "ETHUSDT"}
             runtime.market.last_event_ms = now - 60_000
+            for symbol in runtime.active_symbols:
+                runtime.market.last_feed_ms[
+                    (symbol, "mark_price")] = now
             runtime.stream = Stream([
                 PublicEvent(
                     event_id="final-book", symbol="BTCUSDT",
@@ -190,10 +241,10 @@ class PolicyAndServiceTests(unittest.TestCase):
                     received_time_ms=now, sequence=1,
                     payload={"bid_price": 99, "ask_price": 101}),
                 PublicEvent(
-                    event_id="final-mark", symbol="BTCUSDT",
-                    kind="mark_price", event_time_ms=now,
+                    event_id="final-eth-book", symbol="ETHUSDT",
+                    kind="book_ticker", event_time_ms=now,
                     received_time_ms=now, sequence=2,
-                    payload={"mark_price": 100}),
+                    payload={"bid_price": 49, "ask_price": 51}),
             ])
             result = runtime._refresh_public_freshness(
                 started_ms=now, timeout_seconds=1)
@@ -201,7 +252,10 @@ class PolicyAndServiceTests(unittest.TestCase):
         self.assertEqual(result["accepted_events"], 2)
         self.assertEqual(
             result["observed_event_kinds"],
-            ["book_ticker", "mark_price"])
+            ["book_ticker"])
+        self.assertEqual(
+            result["required_book_symbols"],
+            ["BTCUSDT", "ETHUSDT"])
 
     def test_operational_policy_and_parity_evidence_are_frozen(self):
         config = load_config()

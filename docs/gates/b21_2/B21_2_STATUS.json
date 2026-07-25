@@ -1,8 +1,8 @@
 {
   "schema": "track-b-b21-2-status-v1",
   "system_id": "B21-2-DEMO-EXECUTION-PARITY-CAMPAIGN-V1",
-  "status": "B21_2_P0_IMPLEMENTED_PREFLIGHT_CORRECTION_PENDING",
-  "updated_utc": "2026-07-25T22:54:00Z",
+  "status": "B21_2_P0_IMPLEMENTED_MARK_FALLBACK_VALIDATION_PENDING",
+  "updated_utc": "2026-07-25T23:14:00Z",
   "base_commit": "fcdf664943b629ddf583440b038081c03e8d3f65",
   "branch": "bot/b21-2-demo-execution-parity-campaign",
   "mission_freeze_config_sha256": "c1916f944759197654e36b17c06957dafee581ceab2dd071cc394f1623ec575d",
@@ -36,22 +36,37 @@
   },
   "focused_tests": {
     "status": "PASS",
-    "count": 30
+    "count": 33
   },
   "preflight": {
-    "status": "ATTEMPT_1_FAIL_CLOSED",
-    "passed_checks": 35,
-    "total_checks": 36,
-    "sole_failed_check": "public_data_fresh",
-    "cause": "INITIAL_PUBLIC_WEBSOCKET_OBSERVATION_AGED_DURING_FIRST_ACCOUNT_CONFIGURATION",
-    "duration_ms": 205973,
+    "status": "ATTEMPT_2_FAIL_CLOSED",
+    "attempts": [
+      {
+        "attempt": 1,
+        "passed_checks": 35,
+        "total_checks": 36,
+        "sole_failed_check": "public_data_fresh",
+        "cause": "INITIAL_PUBLIC_WEBSOCKET_OBSERVATION_AGED_DURING_FIRST_ACCOUNT_CONFIGURATION",
+        "duration_ms": 205973,
+        "failed_evidence_external_sha256": "2a1baa601072aeeacc7a8b6c306188e746247ea8e1ace3b37086286fe0f89644"
+      },
+      {
+        "attempt": 2,
+        "passed_checks": 35,
+        "total_checks": 36,
+        "sole_failed_check": "public_data_fresh",
+        "cause": "PUBLIC_MARK_PRICE_WEBSOCKET_ACCEPTED_SUBSCRIPTION_BUT_EMITTED_ZERO_EVENTS_WHILE_15069_BOOK_EVENTS_ARRIVED",
+        "duration_ms": 168427,
+        "failed_evidence_external_sha256": "3f261eef190826e8c2561bf970c9c3fab587512e6ead631e67c4eefebde52d0f"
+      }
+    ],
     "account_flat": true,
     "normal_orders": 0,
     "algo_orders": 0,
     "unknowns": 0,
     "orders_sent": 0,
-    "failed_evidence_external_sha256": "2a1baa601072aeeacc7a8b6c306188e746247ea8e1ace3b37086286fe0f89644",
-    "correction": "FINAL_REST_AND_BOOK_PLUS_MARK_WEBSOCKET_REFRESH_WITHOUT_DECISION_CYCLE_CREDIT",
+    "cache_gap_abort_before_attempt_2": "FORCED_CAUSAL_PUBLIC_REST_HISTORY_REBUILD_COMPLETED",
+    "correction": "BOOK_WEBSOCKET_FRESHNESS_PLUS_OFFICIAL_ALL_SYMBOL_PREMIUM_INDEX_REST_REFRESH_EVERY_30_SECONDS",
     "rerun": "PENDING"
   },
   "probe": "PENDING_REAL",
@@ -62,5 +77,5 @@
   "mainnet_authenticated": false,
   "real_money": false,
   "profitable_strategy_demonstrated": false,
-  "next_action": "VALIDATE_AND_COMMIT_SCOPED_PREFLIGHT_REFRESH_THEN_RERUN_REAL_PREFLIGHT"
+  "next_action": "VALIDATE_AND_COMMIT_MARK_FALLBACK_THEN_RERUN_REAL_PREFLIGHT"
 }
