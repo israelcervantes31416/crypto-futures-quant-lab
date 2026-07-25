@@ -551,18 +551,37 @@
   violaciones, posiciones/órdenes finales cero. El costo convirtió el pequeño
   bruto positivo en pérdida neta y no se alcanzaron 10 RT/4 símbolos/LONG.
   `profitable_strategy_demonstrated=false`.
-- **B20 AUTONOMOUS MARKET INTELLIGENCE: `BUILD_AUTHORIZED_SHADOW_ONLY_WHILE_ACCOUNT_BUSY`
-  (mandato USER 2026-07-24).** El mandato humano B20 autoriza construir desde
-  `bot/b13a-aggressive-demo@76f651c` un sistema modular con datos públicos,
-  ocho familias de alpha, régimen, modelos probabilísticos, ranking global,
-  portafolio, ejecución inteligente, champion–challenger y operación autónoma.
+- **B20 AUTONOMOUS MARKET INTELLIGENCE:
+  `B20_TECHNICALLY_COMPLETE_SHADOW_RUNNING_ACCOUNT_BUSY` (2026-07-24).**
+  Desde `bot/b13a-aggressive-demo@76f651c` quedó construido el sistema modular
+  con datos públicos, feature store, ocho familias de alpha, régimen, modelos
+  probabilísticos, ranking global, portafolio, exits/piramidación,
+  maker/taker, reconciliación, champion–challenger, dashboard, supervisor y
+  persistencia Windows de usuario. El ciclo público real observó 3,024 eventos
+  bootstrap, rankeó 40/40 símbolos, conservó BTC/ETH en el core de 12 y se
+  abstuvo 40/40 bajo régimen incierto, sin fabricar actividad. Full stress
+  `STRESS_PASS`: 120,000 eventos, 57,600 fuera de orden, 4,799 duplicados,
+  exact-once/recovery/429/418/partial/cancel-replace/skew/stale/unknown/
+  forced-flat/hard-stops/account-collision en PASS; P&L `NOT_ALPHA`.
+  La suite completa final pasó 1,907 tests con 6 skips esperados de plataforma.
+  La validación purged walk-forward sobre historia ya consumida quedó
+  `KNOWN_HISTORICAL_DEVELOPMENT` y **falló económicamente**: neto -0.598696,
+  MaxDD 0.723229 y 3/8 folds positivos; no es OOS limpio ni autoriza Demo.
   Toda request autenticada queda restringida a Binance Futures Demo; mainnet y
   dinero real permanecen bloqueados. El snapshot de apertura verificó B13
-  shadow y la campaña Demo B13 aún activos, cuenta Demo flat, cero órdenes
-  abiertas/desconocidas y equity ficticio `4998.64976283` USDT. B20 no puede
+  shadow y la campaña Demo B13 aún activos; el preflight B20 confirmó cuenta
+  Demo flat, cero órdenes abiertas/desconocidas, one-way, reloj dentro de
+  límite y equity ficticio `4998.64976283` USDT. B20 no puede
   detener ni colisionar con esos procesos: debe iniciar en shadow y sólo puede
   transmitir después de que su account arbiter pruebe exclusividad y
-  conciliación. Contrato
+  conciliación. Task Scheduler respondió `Acceso denegado`; el servicio quedó
+  instalado y vivo mediante el fallback integrado de Inicio de Windows, con
+  supervisor/watchdog, heartbeat durante bootstrap, parada persistente,
+  recuperación durable y dashboard en `127.0.0.1:8765`. Estado:
+  [`../gates/b20/B20_STATUS.json`](../gates/b20/B20_STATUS.json); evidencia:
+  [`../gates/b20/evidence/B20_TECHNICAL_COMPLETION_2026-07-24.json`](../gates/b20/evidence/B20_TECHNICAL_COMPLETION_2026-07-24.json);
+  runbook: [`../runbooks/B20_OPERATIONS.md`](../runbooks/B20_OPERATIONS.md).
+  Contrato:
   [`../specs/INTRADAY_B20_AUTONOMOUS_MARKET_INTELLIGENCE_CONTRACT.md`](../specs/INTRADAY_B20_AUTONOMOUS_MARKET_INTELLIGENCE_CONTRACT.md);
   autoridad
   [`../gates/b20/decisions/B20_MISSION_MANDATE_AND_FREEZE_2026-07-24.md`](../gates/b20/decisions/B20_MISSION_MANDATE_AND_FREEZE_2026-07-24.md).
