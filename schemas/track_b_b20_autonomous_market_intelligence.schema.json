@@ -18,7 +18,7 @@
     "classification": {"const": "B20_FROZEN_TECHNICAL_BUILD"},
     "frozen_utc": {"type": "string"},
     "authority": {"type": "string"},
-    "base_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "base_commit": {"const": "76f651c091520d0aa48397e647eba123eb0416ce"},
     "evidence_label": {"const": "KNOWN_HISTORICAL_DEVELOPMENT"},
     "market": {
       "type": "object",
