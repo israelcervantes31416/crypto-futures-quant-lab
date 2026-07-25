@@ -305,6 +305,15 @@ EXPECTED_PYTHON_FILES = {
     "b20bot/b21_stress.py",
     "tests/test_b21_shadow.py",
     "tests/test_b21_stress.py",
+    # B21.1 (mandato USER 2026-07-25): runtime autónomo Demo-only. Este
+    # primer incremento contiene freeze/guards, market data público directo,
+    # estado propio y champion live sin superficie de órdenes.
+    "b21_1bot/__init__.py",
+    "b21_1bot/config.py",
+    "b21_1bot/state.py",
+    "b21_1bot/market.py",
+    "b21_1bot/strategy.py",
+    "tests/test_b21_1_market_state.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
@@ -544,6 +553,7 @@ B21_1_NETWORK_ALLOWED_PREFIXES = (
     "tests/test_b21_1_",
 )
 B21_1_TRADING_ENDPOINT_FILES = {
+    "b21_1bot/config.py",
     "b21_1bot/execution.py",
     "tests/test_b21_1_execution.py",
     "tests/test_b21_1_runtime.py",
