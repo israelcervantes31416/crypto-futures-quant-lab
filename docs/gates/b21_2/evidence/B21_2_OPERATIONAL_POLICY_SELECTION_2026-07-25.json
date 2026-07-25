@@ -1,0 +1,363 @@
+{
+  "automatic_promotion": false,
+  "automatic_retuning": false,
+  "candidate_count": 5,
+  "classification": "KNOWN_HISTORICAL_DEVELOPMENT",
+  "clean_oos_claim": false,
+  "dataset_id": "b10_multiasset_6d0133d5494d6aa2a3a0",
+  "mass_search": false,
+  "new_validation_or_test_opened": false,
+  "preregistration_sha256": "0570b038e8c947df30d9319c9366d270cdb1a5fd9697ed8593a412ea178c3e6a",
+  "records": [
+    {
+      "checks": {
+        "activity_sufficient": true,
+        "all_temporal_folds_positive": true,
+        "costs_x1_5_positive": true,
+        "delayed_entry_positive": true,
+        "drawdown_within_limit": true,
+        "duration_compatible": true,
+        "exclude_best_symbol_positive": true,
+        "long_short_stable": true,
+        "net_adverse_positive": true,
+        "net_base_positive": true,
+        "profit_factor": true
+      },
+      "classification": "KNOWN_HISTORICAL_DEVELOPMENT",
+      "decision_sha256": "adf10a963bd21863a18cc3a562abf68b18ec35fcf87396a4235a359e4520a625",
+      "metrics": {
+        "active_days": 332,
+        "calmar": 3.493763800544758,
+        "costs": 0.11323013979263395,
+        "dominant_symbol": "PIPPINUSDT",
+        "dominant_symbol_fraction": 0.1302973532826286,
+        "expectancy_per_round_trip": 0.0006044545328780358,
+        "fold_nets": [
+          0.024080371088185393,
+          0.06539085788879562,
+          0.015342164450797835,
+          0.08043820958642,
+          0.008996159366950973,
+          0.1448776526794333,
+          0.07175728598748021,
+          0.014094645893850899
+        ],
+        "funding_pnl": -0.018432374038847208,
+        "gross_return": 0.5553851413789842,
+        "instrument_round_trips": 701,
+        "long_gross": 0.3298007055027394,
+        "max_drawdown": 0.08562747865451288,
+        "net_adverse": 0.4561898056495164,
+        "net_base": 0.5027228483954984,
+        "positive_folds": 8,
+        "profit_factor": 1.516140681067736,
+        "short_gross": 0.2255844358762448,
+        "trade_diagnostics": {
+          "adverse_excursion_mean": -0.002040885720794855,
+          "adverse_excursion_p10": -0.004859646723632136,
+          "duration_bars_median": 31.0,
+          "duration_bars_p90": 67.0,
+          "episodes": 701
+        }
+      },
+      "policy": {
+        "id": "A_HISTORICAL_B21_ADAPTED_23H_CAP",
+        "kind": "HISTORICAL_WITH_HARD_CAP",
+        "maximum_holding_bars": 92
+      },
+      "robustness": {
+        "costs_x1_5_net": 0.41999648360240904,
+        "delayed_entry_net": 0.40917597241740067,
+        "exclude_best_symbol": "PIPPINUSDT",
+        "exclude_best_symbol_net": 0.3929028777376822,
+        "robust_minimum": 0.3929028777376822
+      },
+      "status": "PASS"
+    },
+    {
+      "checks": {
+        "activity_sufficient": true,
+        "all_temporal_folds_positive": false,
+        "costs_x1_5_positive": true,
+        "delayed_entry_positive": true,
+        "drawdown_within_limit": true,
+        "duration_compatible": true,
+        "exclude_best_symbol_positive": true,
+        "long_short_stable": true,
+        "net_adverse_positive": true,
+        "net_base_positive": true,
+        "profit_factor": true
+      },
+      "classification": "KNOWN_HISTORICAL_DEVELOPMENT",
+      "decision_sha256": "60dd815b9a5a28f1cd23042d98c2da8a46b348823744acbdbd8eb2c1726a5911",
+      "metrics": {
+        "active_days": 327,
+        "calmar": 1.7656770217188908,
+        "costs": 0.11223774375903223,
+        "dominant_symbol": "LABUSDT",
+        "dominant_symbol_fraction": 0.2712560918496799,
+        "expectancy_per_round_trip": 0.00023011523767440395,
+        "fold_nets": [
+          0.015179461809515127,
+          -0.03646016403257424,
+          0.006118635741102718,
+          -0.004153278054779275,
+          0.013845988671598253,
+          0.04945307210230743,
+          0.048524897877259665,
+          0.0705163997989755
+        ],
+        "funding_pnl": -0.004906298264289751,
+        "gross_return": 0.27845482363307916,
+        "instrument_round_trips": 701,
+        "long_gross": 0.17965637693619738,
+        "max_drawdown": 0.06028494710275418,
+        "net_adverse": 0.13592837338553498,
+        "net_base": 0.17047265402520995,
+        "positive_folds": 6,
+        "profit_factor": 1.3421802010199573,
+        "short_gross": 0.0987984466968818,
+        "trade_diagnostics": {
+          "adverse_excursion_mean": -0.0009448602751409998,
+          "adverse_excursion_p10": -0.0021259732388496377,
+          "duration_bars_median": 8.0,
+          "duration_bars_p90": 8.0,
+          "episodes": 701
+        }
+      },
+      "policy": {
+        "id": "B_FIXED_2H",
+        "kind": "FIXED",
+        "maximum_holding_bars": 8
+      },
+      "robustness": {
+        "costs_x1_5_net": 0.10658806606070903,
+        "delayed_entry_net": 0.12419489827899399,
+        "exclude_best_symbol": "LABUSDT",
+        "exclude_best_symbol_net": 0.06578338904139858,
+        "robust_minimum": 0.06578338904139858
+      },
+      "status": "FAIL"
+    },
+    {
+      "checks": {
+        "activity_sufficient": true,
+        "all_temporal_folds_positive": false,
+        "costs_x1_5_positive": true,
+        "delayed_entry_positive": true,
+        "drawdown_within_limit": true,
+        "duration_compatible": true,
+        "exclude_best_symbol_positive": true,
+        "long_short_stable": true,
+        "net_adverse_positive": true,
+        "net_base_positive": true,
+        "profit_factor": true
+      },
+      "classification": "KNOWN_HISTORICAL_DEVELOPMENT",
+      "decision_sha256": "3d11b8b287f8d363deb908567bfaf0efb1e80711344be1e3188ba2e9272a0e58",
+      "metrics": {
+        "active_days": 327,
+        "calmar": 3.989537066017653,
+        "costs": 0.11246267429038781,
+        "dominant_symbol": "LABUSDT",
+        "dominant_symbol_fraction": 0.17408617632881904,
+        "expectancy_per_round_trip": 0.0004296377264830821,
+        "fold_nets": [
+          0.035586503892728105,
+          -0.02877094332014496,
+          0.017546644280842738,
+          0.03346159304018004,
+          0.012644564702767758,
+          0.12186172439410736,
+          0.07048553544779423,
+          0.04348926645070339
+        ],
+        "funding_pnl": -0.010675287298971397,
+        "gross_return": 0.4243140078539998,
+        "instrument_round_trips": 701,
+        "long_gross": 0.2947152695180225,
+        "max_drawdown": 0.052186662534943536,
+        "net_adverse": 0.30220457172728676,
+        "net_base": 0.3422143363918597,
+        "positive_folds": 7,
+        "profit_factor": 1.5366823055588839,
+        "short_gross": 0.12959873833597724,
+        "trade_diagnostics": {
+          "adverse_excursion_mean": -0.0013158632716215618,
+          "adverse_excursion_p10": -0.003012080541574119,
+          "duration_bars_median": 16.0,
+          "duration_bars_p90": 16.0,
+          "episodes": 701
+        }
+      },
+      "policy": {
+        "id": "C_FIXED_4H",
+        "kind": "FIXED",
+        "maximum_holding_bars": 16
+      },
+      "robustness": {
+        "costs_x1_5_net": 0.26881296531177745,
+        "delayed_entry_net": 0.16133098232214027,
+        "exclude_best_symbol": "LABUSDT",
+        "exclude_best_symbol_net": 0.24394975489748338,
+        "robust_minimum": 0.16133098232214027
+      },
+      "status": "FAIL"
+    },
+    {
+      "checks": {
+        "activity_sufficient": true,
+        "all_temporal_folds_positive": false,
+        "costs_x1_5_positive": true,
+        "delayed_entry_positive": true,
+        "drawdown_within_limit": true,
+        "duration_compatible": true,
+        "exclude_best_symbol_positive": true,
+        "long_short_stable": true,
+        "net_adverse_positive": true,
+        "net_base_positive": true,
+        "profit_factor": true
+      },
+      "classification": "KNOWN_HISTORICAL_DEVELOPMENT",
+      "decision_sha256": "a69b46c06ab76cf42853a24f6af6fc7a00637509ff6df00a35fa1abff9e66ff9",
+      "metrics": {
+        "active_days": 330,
+        "calmar": 2.731218315242832,
+        "costs": 0.11309747909275741,
+        "dominant_symbol": "PIPPINUSDT",
+        "dominant_symbol_fraction": 0.11733496627637884,
+        "expectancy_per_round_trip": 0.00048430383216187945,
+        "fold_nets": [
+          0.04896188032288751,
+          0.026525135671564115,
+          0.000863815640159471,
+          0.07282087012177807,
+          -0.010014321684313376,
+          0.13724846711864092,
+          0.05563079532408821,
+          0.007303137605054744
+        ],
+        "funding_pnl": -0.017612632032312732,
+        "gross_return": 0.47020709747054756,
+        "instrument_round_trips": 701,
+        "long_gross": 0.3114045387497345,
+        "max_drawdown": 0.08506583547445305,
+        "net_adverse": 0.3416292612875502,
+        "net_base": 0.3841654539436794,
+        "positive_folds": 7,
+        "profit_factor": 1.4466233060311964,
+        "short_gross": 0.15880255872081311,
+        "trade_diagnostics": {
+          "adverse_excursion_mean": -0.0017844147906895358,
+          "adverse_excursion_p10": -0.004092322685436328,
+          "duration_bars_median": 31.0,
+          "duration_bars_p90": 32.0,
+          "episodes": 701
+        }
+      },
+      "policy": {
+        "id": "D_FIXED_8H",
+        "kind": "FIXED",
+        "maximum_holding_bars": 32
+      },
+      "robustness": {
+        "costs_x1_5_net": 0.30805485209709405,
+        "delayed_entry_net": 0.30758862369642426,
+        "exclude_best_symbol": "PIPPINUSDT",
+        "exclude_best_symbol_net": 0.3036032090095875,
+        "robust_minimum": 0.3036032090095875
+      },
+      "status": "FAIL"
+    },
+    {
+      "checks": {
+        "activity_sufficient": true,
+        "all_temporal_folds_positive": false,
+        "costs_x1_5_positive": true,
+        "delayed_entry_positive": true,
+        "drawdown_within_limit": true,
+        "duration_compatible": true,
+        "exclude_best_symbol_positive": true,
+        "long_short_stable": true,
+        "net_adverse_positive": true,
+        "net_base_positive": true,
+        "profit_factor": true
+      },
+      "classification": "KNOWN_HISTORICAL_DEVELOPMENT",
+      "decision_sha256": "6c0b97af239210a804d9c700b451e07c1b61ff09b388f5652659a39a3724dde7",
+      "metrics": {
+        "active_days": 328,
+        "calmar": 2.0059172323703427,
+        "costs": 0.1127238595221671,
+        "dominant_symbol": "SIRENUSDT",
+        "dominant_symbol_fraction": 0.13471866375326444,
+        "expectancy_per_round_trip": 0.00033005748547885474,
+        "fold_nets": [
+          0.039351216847645976,
+          -0.02012817452241189,
+          -0.007878328516947253,
+          0.042908377123545005,
+          -0.0067273574047513884,
+          0.1166259493240216,
+          0.05765212379717233,
+          0.007837516683986134
+        ],
+        "funding_pnl": -0.010461049040817868,
+        "gross_return": 0.3545552058836621,
+        "instrument_round_trips": 701,
+        "long_gross": 0.2430398141975018,
+        "max_drawdown": 0.07562464570848643,
+        "net_adverse": 0.20817488066161727,
+        "net_base": 0.24581125029076478,
+        "positive_folds": 5,
+        "profit_factor": 1.374174145965748,
+        "short_gross": 0.11151539168616026,
+        "trade_diagnostics": {
+          "adverse_excursion_mean": -0.0011899232979408498,
+          "adverse_excursion_p10": -0.0025639323525608743,
+          "duration_bars_median": 9.0,
+          "duration_bars_p90": 32.0,
+          "episodes": 701
+        }
+      },
+      "policy": {
+        "central_holding_bars": 16,
+        "extend_at_2h": "same source side and signed close return since entry > 0",
+        "extend_at_4h": "same source side and signed close return since entry > 0",
+        "id": "E_CAUSAL_ADAPTIVE_2H_4H_8H",
+        "kind": "CAUSAL_ADAPTIVE",
+        "maximum_holding_bars": 32,
+        "minimum_holding_bars": 8
+      },
+      "robustness": {
+        "costs_x1_5_net": 0.17752924292996597,
+        "delayed_entry_net": 0.18930153719929033,
+        "exclude_best_symbol": "SIRENUSDT",
+        "exclude_best_symbol_net": 0.16788249722260162,
+        "robust_minimum": 0.16788249722260162
+      },
+      "status": "FAIL"
+    }
+  ],
+  "selected_policy_id": "A_HISTORICAL_B21_ADAPTED_23H_CAP",
+  "selected_policy_sha256": "b3aa21ebac5f63ace4348810357142f25d82258b688230594aebc770d2082f2a",
+  "selection_rule": {
+    "active_days_min": 250,
+    "choose": "maximize minimum(net_adverse,costs_x1_5,delayed_entry,exclude_best_symbol); then Calmar; then Profit Factor; then lower MaxDD; then policy id",
+    "costs_x1_5_gt": 0.0,
+    "delayed_entry_gt": 0.0,
+    "duration_median_max_bars": 32,
+    "duration_median_min_bars": 8,
+    "duration_p90_max_bars": 92,
+    "exclude_best_symbol_gt": 0.0,
+    "instrument_round_trips_min": 600,
+    "long_gross_gt": 0.0,
+    "maximum_drawdown": 0.15,
+    "net_adverse_gt": 0.0,
+    "net_base_gt": 0.0,
+    "positive_folds_required": 8,
+    "profit_factor_min": 1.25,
+    "short_gross_gt": 0.0
+  },
+  "status": "PASS"
+}
