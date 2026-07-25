@@ -254,6 +254,14 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_b13a_aggressive.py",
     "tests/test_b13a_aggressive_demo.py",
     "tests/test_b13a_execution_stress_demo.py",
+    # B20 (mandato USER 2026-07-24): fundación de percepción pública, estado
+    # durable y guards Demo; sin transmisión en este incremento.
+    "b20bot/__init__.py",
+    "b20bot/config.py",
+    "b20bot/types.py",
+    "b20bot/storage.py",
+    "b20bot/market.py",
+    "tests/test_b20_market.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
