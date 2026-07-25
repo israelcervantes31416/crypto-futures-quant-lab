@@ -1,0 +1,192 @@
+{
+  "schema": "track-b-b21-2-mission-freeze-v1",
+  "system_id": "B21-2-DEMO-EXECUTION-PARITY-CAMPAIGN-V1",
+  "version": "1.0",
+  "classification": "FROZEN_BUILD_DEMO_DISABLED",
+  "frozen_utc": "2026-07-25T21:30:00Z",
+  "authority": "USER B21.2 mandate 2026-07-25; B21.2-D01...D24",
+  "base_commit": "fcdf664943b629ddf583440b038081c03e8d3f65",
+  "base_branch": "bot/b21-1-self-contained-intraday-demo-runtime",
+  "work_branch": "bot/b21-2-demo-execution-parity-campaign",
+  "data_label": "KNOWN_HISTORICAL_DEVELOPMENT_AND_FORWARD_DEMO_SEPARATED",
+  "market": {
+    "venue": "BINANCE_USDS_M_PERPETUAL",
+    "public_rest": "https://fapi.binance.com",
+    "public_ws": "wss://fstream.binance.com",
+    "authenticated_rest": "https://demo-fapi.binance.com",
+    "authenticated_ws": "wss://demo-fstream.binance.com",
+    "demo_only": true,
+    "mainnet_authenticated_blocked": true,
+    "normal_order_path": "/fapi/v1/order",
+    "algo_paths": [
+      "/fapi/v1/algoOrder",
+      "/fapi/v1/openAlgoOrders",
+      "/fapi/v1/allAlgoOrders",
+      "/fapi/v1/algoOpenOrders"
+    ],
+    "conditional_types_algo_only": [
+      "STOP_MARKET",
+      "TAKE_PROFIT_MARKET",
+      "STOP",
+      "TAKE_PROFIT",
+      "TRAILING_STOP_MARKET"
+    ],
+    "user_stream_events": [
+      "ORDER_TRADE_UPDATE",
+      "ACCOUNT_UPDATE",
+      "ALGO_UPDATE",
+      "ACCOUNT_CONFIG_UPDATE",
+      "listenKeyExpired"
+    ],
+    "client_order_id_prefix": "b21-2-",
+    "client_algo_id_prefix": "b21-2-",
+    "position_mode": "ONE_WAY",
+    "margin_type": "ISOLATED",
+    "approved_leverage": 2
+  },
+  "champion_reference": {
+    "id": "R1-V02-RANKED-B13-ENSEMBLE",
+    "config": "configs/track_b/b21_ranked_b13_champion_v1.0.json",
+    "config_sha256": "be70e0f0548be8553688a29f4fe194704ce484cc979d28f4a562102ad7095b87",
+    "historical_label": "KNOWN_HISTORICAL_DEVELOPMENT",
+    "parity_required": true
+  },
+  "policy_selection": {
+    "status": "PREREGISTERED_NOT_SELECTED",
+    "candidates": [
+      {
+        "id": "A_HISTORICAL_B21_ADAPTED_23H_CAP",
+        "maximum_holding_bars_15m": 92
+      },
+      {
+        "id": "B_FIXED_2H",
+        "maximum_holding_bars_15m": 8
+      },
+      {
+        "id": "C_FIXED_4H",
+        "maximum_holding_bars_15m": 16
+      },
+      {
+        "id": "D_FIXED_8H",
+        "maximum_holding_bars_15m": 32
+      },
+      {
+        "id": "E_CAUSAL_ADAPTIVE_2H_4H_8H",
+        "maximum_holding_bars_15m": 32
+      }
+    ],
+    "selection_requires_simultaneous": [
+      "net_base_positive",
+      "net_adverse_positive",
+      "delayed_entry_positive",
+      "all_temporal_folds_positive",
+      "drawdown_within_limit",
+      "profit_factor_above_one",
+      "long_short_stable",
+      "exclude_best_symbol_positive",
+      "activity_sufficient",
+      "duration_compatible"
+    ],
+    "automatic_retuning": false,
+    "automatic_promotion": false
+  },
+  "risk": {
+    "risk_fraction_per_initial_position": 0.008333333333333333,
+    "maximum_positions": 3,
+    "maximum_symbol_exposure_fraction": 0.125,
+    "maximum_open_risk_fraction": 0.025,
+    "daily_loss_limit_fraction": 0.03,
+    "drawdown_kill_fraction": 0.08,
+    "maximum_absolute_btc_beta": 1.0,
+    "maximum_absolute_eth_beta": 1.0,
+    "expected_shortfall_confidence": 0.975,
+    "maximum_expected_shortfall_fraction": 0.025,
+    "maximum_winning_adds": 3,
+    "martingale": false,
+    "averaging_down": false,
+    "grid": false,
+    "add_to_losers": false
+  },
+  "lifecycle": {
+    "states": [
+      "SIGNAL",
+      "DECISION",
+      "ORDER_INTENT",
+      "ORDER_SUBMITTED",
+      "ACKNOWLEDGED",
+      "PARTIALLY_FILLED",
+      "FILLED",
+      "PROTECTION_PENDING",
+      "PROTECTED",
+      "MANAGED",
+      "EXIT_PENDING",
+      "CLOSED",
+      "RECONCILED"
+    ],
+    "exception_states": [
+      "SUBMISSION_UNKNOWN",
+      "PARTIAL_UNKNOWN",
+      "PROTECTION_FAILED",
+      "EXIT_UNKNOWN",
+      "EXCHANGE_ONLY_POSITION",
+      "LOCAL_ONLY_POSITION",
+      "ORPHAN_NORMAL_ORDER",
+      "ORPHAN_ALGO_ORDER",
+      "SIBLING_CANCEL_PENDING"
+    ],
+    "durable_before_effect": true,
+    "exact_once": true,
+    "exchange_verified_protection": true
+  },
+  "horizon": {
+    "target_minimum_hours": 2,
+    "target_central_hours": 4,
+    "target_maximum_hours": 8,
+    "hard_cap_hours_from_first_fill": 23,
+    "runner_requires_persistent_edge": true,
+    "scalping": false,
+    "high_frequency": false,
+    "multi_day": false
+  },
+  "state": {
+    "external_root": "C:\\Users\\israe\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b21_2",
+    "journal": "journal.jsonl",
+    "checkpoint": "checkpoint.json",
+    "schema_version": 2,
+    "hash_chain": "SHA256_CANONICAL_JSON",
+    "legacy_runtime_reads": false
+  },
+  "preflight": {
+    "closed_bar_sync_cycles": 10,
+    "decision_cycles": 10,
+    "reconciliation_cycles": 10,
+    "authenticated_stream_required": true,
+    "public_reconnect_required": true,
+    "authenticated_reconnect_required": true,
+    "restart_recovery_required": true,
+    "probe_required": true,
+    "stress_interleaved_events": 120000
+  },
+  "probe": {
+    "label": "B21-2-PROBE",
+    "strategy_pnl_credit": false,
+    "single_technical_probe": true,
+    "minimum_exchange_size": true
+  },
+  "operations": {
+    "demo_transmission_enabled": false,
+    "persistent_service_enabled": false,
+    "natural_signals_only": true,
+    "forced_activity": false,
+    "automatic_threshold_relaxation": false
+  },
+  "prohibitions": {
+    "mainnet_authenticated_prohibited": true,
+    "real_money": true,
+    "unknown_order_cancellation": true,
+    "secret_logging": true,
+    "automatic_challenger_promotion": true,
+    "validation_or_test_opening": true
+  },
+  "profitable_strategy_demonstrated": false
+}

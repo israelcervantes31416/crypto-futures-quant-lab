@@ -1,0 +1,18 @@
+{
+  "schema": "track-b-b21-2-requirement-test-map-v1",
+  "status": "FROZEN_PENDING_IMPLEMENTATION",
+  "requirements": {
+    "algo_service": ["test_algo_endpoints", "test_conditional_normal_endpoint_blocked", "test_4120_contract_failure"],
+    "user_stream": ["test_listen_key_lifecycle", "test_authenticated_events_exact_once", "test_authenticated_reconnect_reconcile"],
+    "lifecycle": ["test_position_lifecycle", "test_partial_fill", "test_sibling_cancel", "test_safe_exit"],
+    "recovery": ["test_crash_windows", "test_restart_position_order_algo", "test_unknown_submission_resolution"],
+    "account_config": ["test_one_way_isolated_leverage_brackets_filters"],
+    "parity": ["test_champion_bar_symbol_parity", "test_t_plus_one_parity", "test_pnl_parity"],
+    "market": ["test_symbol_freshness", "test_active_mask_liquidity", "test_cache_backfill"],
+    "risk_accounting": ["test_real_risk_analytics", "test_sizing_consistency", "test_fill_pnl_no_double_slippage"],
+    "operations": ["test_bounded_memory", "test_code_bound_gate", "test_persistent_kills", "test_reports"],
+    "probe": ["test_probe_lifecycle_excluded_from_strategy"],
+    "hard_cap": ["test_hard_cap_23h"],
+    "stress": ["test_120k_public_authenticated_interleaved"]
+  }
+}
