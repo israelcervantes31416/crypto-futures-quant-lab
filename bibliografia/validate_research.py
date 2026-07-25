@@ -300,6 +300,11 @@ EXPECTED_PYTHON_FILES = {
     # selección preregistrada y controles económicos; sin órdenes ni OOS.
     "b20bot/b21_research.py",
     "tests/test_b21_research.py",
+    # B21 integración exclusivamente shadow y stress sintético NOT_ALPHA.
+    "b20bot/b21_shadow.py",
+    "b20bot/b21_stress.py",
+    "tests/test_b21_shadow.py",
+    "tests/test_b21_stress.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",

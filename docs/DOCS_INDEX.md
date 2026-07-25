@@ -294,6 +294,9 @@
 | `../configs/track_b/b21_ranked_b13_champion_v1.0.json` | freeze del champion ranked, hashes, riesgo top-3 y frontera shadow sin órdenes | selección preregistrada B21 | construir/operar shadow B21 | Demo/mainnet/claim OOS | ninguno | ACTIVE_RULES | 2026-07-25 |
 | `gates/b21/evidence/B21_ROUND1_ECONOMIC_RESULT_2026-07-25.json` | ocho variantes, gates, robustez, comparación común, controles, ablations y SOL | harness causal B21 + preregistro | auditar selección económica | claim OOS/futuro | artefacto externo B21 | ACTIVE_CANONICAL | 2026-07-25 |
 | `gates/b21/decisions/B21_CHAMPION_FREEZE_2026-07-25.md` | dictamen y freeze del único champion B21 para shadow | evidencia R1 + regla B21 | integración y operación shadow | órdenes/promoción live | ninguno | ACTIVE_CANONICAL | 2026-07-25 |
+| `runbooks/B21_SHADOW_OPERATIONS.md` | operación, persistencia, recuperación y frontera sin órdenes del servicio B21 | champion freeze + overlay B13 público | operar/auditar shadow B21 | Demo/mainnet | ninguno | ACTIVE_CANONICAL | 2026-07-25 |
+| `../tests/test_b21_shadow.py` | guards de config, top-3, aislamiento, hash source y ausencia de transmisión | contrato/freeze B21 | cambios del servicio shadow | órdenes | ninguno | ACTIVE_RULES | 2026-07-25 |
+| `../tests/test_b21_stress.py` | contrato del full stress sintético B21 NOT_ALPHA | módulo stress B21 | cambios de resiliencia | evidencia económica | ninguno | ACTIVE_RULES | 2026-07-25 |
 | `gates/g2/README.md` | proceso G2 | state machine | cualquier tarea G2 | freeze/autorización G3 | prereg README | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_READINESS.md` | preparación/límites | evidencia+ledger+D-23…30+actos G2/G3 | trabajo G3 | resultados/G4 | readiness brief | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_DECISION_PACKET.md` | alternativas y protocolo O-06…14 | usuario | auditar ratificación G2 | freeze | paquete anterior | ACTIVE_CANONICAL | 2026-07-14 |
