@@ -167,6 +167,67 @@ class B20Store:
                   row.decision.value, row.net_edge, _json(row.to_dict()))
                  for row in rows])
 
+    def record_decision(self, intent_id: str, symbol: str,
+                        decision_time_ms: int, state: str,
+                        payload: dict) -> None:
+        with self.transaction() as conn:
+            existing = conn.execute(
+                "SELECT state,payload_json FROM decisions WHERE intent_id=?",
+                (intent_id,)).fetchone()
+            if existing is not None and existing["state"] not in {
+                    "PLANNED", "UNKNOWN"}:
+                raise StorageError(
+                    f"intent already terminal: {intent_id} "
+                    f"{existing['state']}")
+            conn.execute(
+                """INSERT OR REPLACE INTO decisions
+                (intent_id,symbol,decision_time_ms,state,payload_json)
+                VALUES (?,?,?,?,?)""",
+                (intent_id, symbol, int(decision_time_ms), state,
+                 _json(payload)))
+
+    def decision(self, intent_id: str) -> dict | None:
+        row = self.connection.execute(
+            """SELECT intent_id,symbol,decision_time_ms,state,payload_json
+            FROM decisions WHERE intent_id=?""", (intent_id,)).fetchone()
+        if row is None:
+            return None
+        return {
+            "intent_id": row["intent_id"], "symbol": row["symbol"],
+            "decision_time_ms": row["decision_time_ms"],
+            "state": row["state"],
+            "payload": json.loads(row["payload_json"])}
+
+    def record_fill(self, fill_id: str, intent_id: str, symbol: str,
+                    event_time_ms: int, payload: dict) -> bool:
+        with self.transaction() as conn:
+            cursor = conn.execute(
+                """INSERT OR IGNORE INTO fills
+                (fill_id,intent_id,symbol,event_time_ms,payload_json)
+                VALUES (?,?,?,?,?)""",
+                (fill_id, intent_id, symbol, int(event_time_ms),
+                 _json(payload)))
+            return cursor.rowcount == 1
+
+    def upsert_position(self, symbol: str, updated_ms: int,
+                        payload: dict | None) -> None:
+        with self.transaction() as conn:
+            if payload is None:
+                conn.execute(
+                    "DELETE FROM positions WHERE symbol=?", (symbol,))
+            else:
+                conn.execute(
+                    """INSERT OR REPLACE INTO positions
+                    (symbol,payload_json,updated_ms) VALUES (?,?,?)""",
+                    (symbol, _json(payload), int(updated_ms)))
+
+    def positions(self) -> dict[str, dict]:
+        rows = self.connection.execute(
+            "SELECT symbol,payload_json FROM positions").fetchall()
+        return {
+            row["symbol"]: json.loads(row["payload_json"])
+            for row in rows}
+
     def latest_rankings(self) -> list[dict]:
         row = self.connection.execute(
             "SELECT MAX(decision_time_ms) AS t FROM rankings").fetchone()

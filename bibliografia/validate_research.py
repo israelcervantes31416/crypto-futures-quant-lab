@@ -274,6 +274,12 @@ EXPECTED_PYTHON_FILES = {
     "b20bot/ranking.py",
     "b20bot/portfolio.py",
     "tests/test_b20_ranking_portfolio.py",
+    # B20 seguridad/ejecución: account arbiter, reconcile, exact-once, exits,
+    # piramidación sólo ganadora y adapter exclusivamente Binance Demo.
+    "b20bot/safety.py",
+    "b20bot/execution.py",
+    "tests/test_b20_safety.py",
+    "tests/test_b20_execution.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
@@ -486,6 +492,18 @@ def is_b13_network_path(relative_path: str) -> bool:
     return relative_path.startswith(B13_NETWORK_ALLOWED_PREFIXES)
 
 
+# B20 (mandato USER 2026-07-24): sólo estos archivos pueden materializar la
+# superficie Demo ya protegida por el host guard ejecutable. No amplía mainnet.
+B20_NETWORK_ALLOWED_FILES = {
+    "b20bot/market.py", "b20bot/execution.py",
+    "tests/test_b20_market.py", "tests/test_b20_execution.py",
+}
+
+
+def is_b20_network_path(relative_path: str) -> bool:
+    return relative_path in B20_NETWORK_ALLOWED_FILES
+
+
 def is_readonly_live_endpoint_allowed(relative_path: str) -> bool:
     return (
         relative_path.startswith(G3_READONLY_ALLOWED_PREFIXES)
@@ -494,6 +512,7 @@ def is_readonly_live_endpoint_allowed(relative_path: str) -> bool:
         or relative_path in B2_ENDPOINT_ENFORCEMENT_FILES
         or is_b8_network_path(relative_path)
         or is_b13_network_path(relative_path)
+        or is_b20_network_path(relative_path)
         # B10: descargador de datos públicos (GET sin credenciales, allowlist
         # interna de paths fapi públicos; misma clase read-only que b2data)
         or relative_path == "b10alpha/download.py"
@@ -3251,7 +3270,8 @@ def check_security_and_tracked_files(results: Results, tracked: set[str]) -> Non
                 # b13bot/demo72.py y su test son la capa de ejecución Demo
                 # autorizada (mandato USER 2026-07-24), misma clase que
                 # b8realtime/demo_orders.py: host Demo congelado, sin mainnet.
-                and not is_b13_network_path(rel)):
+                and not is_b13_network_path(rel)
+                and not is_b20_network_path(rel)):
             results.failures.append(f"forbidden trading/private endpoint token in {rel}")
         if any(pattern.search(text) for pattern in live_endpoint_patterns):
             # Hosts públicos read-only permitidos únicamente dentro de los paquetes
