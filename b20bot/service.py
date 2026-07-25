@@ -13,6 +13,7 @@ from .config import ROOT, load_config, runtime_root
 from .safety import _pid_alive
 
 TASK_NAME = "B20AutonomousMarketIntelligence"
+STARTUP_NAME = "B20AutonomousMarketIntelligence.cmd"
 
 
 class ServiceError(RuntimeError):
@@ -239,6 +240,26 @@ def _write_launcher(root: Path | None = None) -> Path:
     return path
 
 
+def _startup_path() -> Path:
+    appdata = os.environ.get("APPDATA")
+    if not appdata:
+        raise ServiceError("APPDATA unavailable for user startup fallback")
+    return (
+        Path(appdata) / "Microsoft" / "Windows" / "Start Menu"
+        / "Programs" / "Startup" / STARTUP_NAME)
+
+
+def _install_startup_fallback(launcher: Path) -> Path:
+    path = _startup_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(".cmd.tmp")
+    temporary.write_text(
+        f'@echo off\r\ncall "{launcher}"\r\n',
+        encoding="utf-8", newline="")
+    os.replace(temporary, path)
+    return path
+
+
 def install_service(*, root: Path | None = None,
                     run=subprocess.run) -> dict:
     if os.name != "nt":
@@ -250,9 +271,16 @@ def install_service(*, root: Path | None = None,
         "/TR", str(launcher), "/F", "/RL", "LIMITED"],
         capture_output=True, text=True, check=False)
     if create.returncode != 0:
-        raise ServiceError(
-            "scheduled task creation failed: "
-            + (create.stderr or create.stdout).strip())
+        startup = _install_startup_fallback(launcher)
+        background = start_background(
+            request_demo=True, root=root)
+        return {
+            "status": "STARTUP_FALLBACK_INSTALLED_AND_STARTED",
+            "task": None, "launcher": str(launcher),
+            "startup_launcher": str(startup),
+            "background_pid": background["pid"],
+            "task_scheduler_error": (
+                create.stderr or create.stdout).strip()}
     start = run(
         ["schtasks", "/Run", "/TN", TASK_NAME],
         capture_output=True, text=True, check=False)
@@ -275,8 +303,16 @@ def uninstall_service(*, root: Path | None = None,
     result = run(
         ["schtasks", "/Delete", "/TN", TASK_NAME, "/F"],
         capture_output=True, text=True, check=False)
-    if result.returncode != 0:
+    startup = _startup_path()
+    startup_removed = False
+    if startup.is_file():
+        startup.unlink()
+        startup_removed = True
+    if result.returncode != 0 and not startup_removed:
         raise ServiceError(
             "scheduled task removal failed: "
             + (result.stderr or result.stdout).strip())
-    return {"status": "UNINSTALLED", "task": TASK_NAME}
+    return {
+        "status": "UNINSTALLED", "task": TASK_NAME,
+        "startup_fallback_removed": startup_removed,
+        "scheduled_task_removed": result.returncode == 0}

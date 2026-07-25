@@ -11,7 +11,8 @@ from b20bot.cli import build_parser
 from b20bot.dashboard import DashboardServer
 from b20bot.engine import B20Engine
 from b20bot.service import (
-    TASK_NAME, install_service, request_stop, status_snapshot)
+    STARTUP_NAME, TASK_NAME, install_service, request_stop,
+    status_snapshot)
 
 
 class FakePublicRest:
@@ -161,6 +162,29 @@ class TestCliAndService(unittest.TestCase):
         self.assertEqual(first[:3], [
             "schtasks", "/Create", "/TN"])
         self.assertIn(TASK_NAME, first)
+
+    def test_access_denied_uses_user_startup_fallback(self):
+        denied = mock.Mock(
+            returncode=1, stdout="", stderr="Access denied")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with mock.patch("b20bot.service.os.name", "nt"), \
+                    mock.patch.dict(
+                        "b20bot.service.os.environ",
+                        {"APPDATA": str(root / "appdata")}), \
+                    mock.patch(
+                        "b20bot.service.start_background",
+                        return_value={"pid": 123}):
+                result = install_service(root=root, run=denied)
+            startup = (
+                root / "appdata" / "Microsoft" / "Windows"
+                / "Start Menu" / "Programs" / "Startup"
+                / STARTUP_NAME)
+            self.assertTrue(startup.is_file())
+            self.assertEqual(
+                result["status"],
+                "STARTUP_FALLBACK_INSTALLED_AND_STARTED")
+            self.assertEqual(result["background_pid"], 123)
 
 
 if __name__ == "__main__":
