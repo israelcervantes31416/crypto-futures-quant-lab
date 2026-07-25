@@ -8,7 +8,8 @@ from unittest.mock import patch
 from b21_2bot.config import CONFIG_SHA256, DEMO_REST, load_config
 from b21_2bot.execution import Credentials, DemoAdapter
 from b21_2bot.lifecycle import LifecycleBook
-from b21_2bot.market import Kline, MarketState, PublicRest
+from b21_2bot.market import (
+    Kline, MarketState, PublicEvent, PublicRest)
 from b21_2bot.risk_analytics import PortfolioRiskAnalytics
 from b21_2bot.runtime import DemoGate, Runtime, RuntimeErrorB21
 from b21_2bot.service import status
@@ -163,6 +164,45 @@ class MarketAndRiskTests(unittest.TestCase):
 
 
 class PolicyAndServiceTests(unittest.TestCase):
+    def test_final_public_refresh_requires_book_and_mark_without_cycles(self):
+        class Stream:
+            def __init__(inner_self, events):
+                inner_self.events = list(events)
+                inner_self.connected = False
+
+            def connect(inner_self):
+                inner_self.connected = True
+
+            def receive(inner_self):
+                return inner_self.events.pop(0)
+
+            def close(inner_self):
+                inner_self.connected = False
+
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = Runtime(root=Path(directory))
+            now = runtime.now_ms()
+            runtime.market.last_event_ms = now - 60_000
+            runtime.stream = Stream([
+                PublicEvent(
+                    event_id="final-book", symbol="BTCUSDT",
+                    kind="book_ticker", event_time_ms=now,
+                    received_time_ms=now, sequence=1,
+                    payload={"bid_price": 99, "ask_price": 101}),
+                PublicEvent(
+                    event_id="final-mark", symbol="BTCUSDT",
+                    kind="mark_price", event_time_ms=now,
+                    received_time_ms=now, sequence=2,
+                    payload={"mark_price": 100}),
+            ])
+            result = runtime._refresh_public_freshness(
+                started_ms=now, timeout_seconds=1)
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["accepted_events"], 2)
+        self.assertEqual(
+            result["observed_event_kinds"],
+            ["book_ticker", "mark_price"])
+
     def test_operational_policy_and_parity_evidence_are_frozen(self):
         config = load_config()
         self.assertEqual(
