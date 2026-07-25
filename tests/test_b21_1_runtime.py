@@ -120,9 +120,9 @@ class PublicContractTests(unittest.TestCase):
         state = MarketState(["BTCUSDT"])
         for sequence in (1, 3):
             event = parser.parse({
-                "e": "bookTicker", "E": 1000 + sequence,
-                "s": "BTCUSDT", "u": sequence,
-                "b": "99", "B": "2", "a": "101", "A": "3",
+                "e": "aggTrade", "E": 1000 + sequence,
+                "T": 1000 + sequence, "s": "BTCUSDT",
+                "a": sequence, "p": "100", "q": "1", "m": False,
             }, 1000 + sequence)
             state.apply(event)
         self.assertEqual(state.gaps, 1)

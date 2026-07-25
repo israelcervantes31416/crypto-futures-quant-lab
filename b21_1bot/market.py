@@ -404,7 +404,7 @@ class MarketState:
         previous = self.last_sequence.get(key)
         if (
             previous is not None
-            and event.kind in {"agg_trade", "book_ticker"}
+            and event.kind == "agg_trade"
             and event.sequence > previous + 1
         ):
             self.gaps += 1
