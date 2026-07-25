@@ -150,8 +150,7 @@ def default_process_probe() -> list[dict]:
             label = "B20_RUNTIME"
         elif "b20bot.b21_shadow" in lower:
             label = "B21_LEGACY_RUNTIME"
-        elif "b21_1bot" in lower and (
-            "run-engine" in lower or "supervise" in lower):
+        elif "b21_1bot" in lower and "run-engine" in lower:
             label = "B21_1_OTHER_RUNTIME"
         if label:
             output.append({

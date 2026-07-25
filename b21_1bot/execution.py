@@ -219,6 +219,23 @@ class DemoRest:
     def open_orders(self) -> list[dict]:
         return self.request("GET", "/fapi/v1/openOrders", signed=True)
 
+    def user_trades(self, symbol: str, start_time_ms: int) -> list[dict]:
+        return self.request("GET", "/fapi/v1/userTrades", {
+            "symbol": symbol,
+            "startTime": max(0, int(start_time_ms)),
+            "limit": 1000,
+        }, signed=True)
+
+    def income(self, symbol: str, start_time_ms: int,
+               end_time_ms: int) -> list[dict]:
+        return self.request("GET", "/fapi/v1/income", {
+            "symbol": symbol,
+            "incomeType": "FUNDING_FEE",
+            "startTime": max(0, int(start_time_ms)),
+            "endTime": max(0, int(end_time_ms)),
+            "limit": 1000,
+        }, signed=True)
+
     def query_order(self, symbol: str, client_id: str) -> dict:
         return self.request("GET", "/fapi/v1/order", {
             "symbol": symbol, "origClientOrderId": client_id,
@@ -391,15 +408,20 @@ class DemoAdapter:
     def send(self, lease: AccountLease, *, intent_id: str,
              symbol: str, side: str, quantity: float,
              style: str, price: float | None = None,
-             reduce_only=False, sequence=0) -> dict:
+             reduce_only=False, sequence=0,
+             phase: str | None = None) -> dict:
         lease.assert_valid(self.now_ms())
         if symbol not in self.symbols:
             raise ExecutionError("symbol outside B21.1 universe")
         if self.entries_blocked_reason and not reduce_only:
             raise ExecutionError(
                 f"new entries blocked: {self.entries_blocked_reason}")
-        phase = "EXIT" if reduce_only else "ENTRY"
-        client_id = client_order_id(intent_id, phase, sequence)
+        order_phase = phase or ("EXIT" if reduce_only else "ENTRY")
+        if order_phase not in {"ENTRY", "EXIT", "REPLACE"}:
+            raise ExecutionError("unsupported send phase")
+        if order_phase == "REPLACE" and reduce_only:
+            raise ExecutionError("entry replacement cannot be reduce-only")
+        client_id = client_order_id(intent_id, order_phase, sequence)
         if client_id in self.sent:
             return self.sent[client_id]
         if client_id in self.journal.event_ids:
@@ -441,17 +463,58 @@ class DemoAdapter:
             })
         return response
 
+    def cancel_owned(self, lease: AccountLease, *, symbol: str,
+                     client_id: str) -> dict:
+        lease.assert_valid(self.now_ms())
+        if symbol not in self.symbols:
+            raise ExecutionError("symbol outside B21.1 universe")
+        if not str(client_id).startswith(CLIENT_ORDER_PREFIX):
+            raise DemoSecurityError("refusing to cancel unknown order")
+        event_id = f"cancel-{client_id}"
+        if event_id in self.journal.event_ids:
+            return self.rest.query_order(symbol, client_id)
+        self.journal.append(
+            "ORDER_INTENT", event_id, self.now_ms(), {
+                "action": "CANCEL_OWNED",
+                "symbol": symbol,
+                "client_order_id": client_id,
+            })
+        response = self.rest.cancel_order(symbol, client_id)
+        self.journal.append(
+            "ORDER_ACK", f"ack-{event_id}", self.now_ms(), {
+                "action": "CANCEL_OWNED",
+                "symbol": symbol,
+                "client_order_id": client_id,
+                "status": response.get("status"),
+                "order_id": response.get("orderId"),
+            })
+        return response
+
+    def cancel_replace(self, lease: AccountLease, *, intent_id: str,
+                       symbol: str, side: str, quantity: float,
+                       price: float, original_client_id: str,
+                       sequence: int) -> dict:
+        if int(sequence) not in (1, 2):
+            raise ExecutionError("cancel/replace sequence outside bound")
+        self.cancel_owned(
+            lease, symbol=symbol, client_id=original_client_id)
+        return self.send(
+            lease, intent_id=intent_id, symbol=symbol, side=side,
+            quantity=quantity, style="MARKETABLE_LIMIT", price=price,
+            sequence=int(sequence), phase="REPLACE")
+
     def ensure_protection(self, lease: AccountLease, *, intent_id: str,
                           symbol: str, side: str, quantity: float,
                           stop_price: float,
-                          take_profit_price: float | None = None) -> dict:
+                          take_profit_price: float | None = None,
+                          sequence=0) -> dict:
         lease.assert_valid(self.now_ms())
         exit_side = "SELL" if side == "LONG" else "BUY"
         qty, _ = self.quantize(symbol, quantity)
         _, stop = self.quantize(
             symbol, quantity, stop_price,
             round_price_up=side == "SHORT")
-        stop_id = client_order_id(intent_id, "STOP")
+        stop_id = client_order_id(intent_id, "STOP", sequence)
         result = {"stop": self.rest.place_order({
             "symbol": symbol, "side": exit_side,
             "type": "STOP_MARKET", "quantity": qty,
@@ -463,7 +526,8 @@ class DemoAdapter:
             _, target = self.quantize(
                 symbol, quantity, take_profit_price,
                 round_price_up=side == "LONG")
-            target_id = client_order_id(intent_id, "TAKE_PROFIT")
+            target_id = client_order_id(
+                intent_id, "TAKE_PROFIT", sequence)
             result["take_profit"] = self.rest.place_order({
                 "symbol": symbol, "side": exit_side,
                 "type": "TAKE_PROFIT_MARKET", "quantity": qty,
@@ -473,9 +537,41 @@ class DemoAdapter:
             })
         return result
 
+    def protect_or_flatten(self, lease: AccountLease, *, intent_id: str,
+                           symbol: str, side: str, quantity: float,
+                           stop_price: float,
+                           take_profit_price: float | None = None) -> dict:
+        try:
+            return self.ensure_protection(
+                lease, intent_id=intent_id, symbol=symbol, side=side,
+                quantity=quantity, stop_price=stop_price,
+                take_profit_price=take_profit_price)
+        except Exception:
+            for phase in ("STOP", "TAKE_PROFIT"):
+                client_id = client_order_id(intent_id, phase)
+                try:
+                    order = self.rest.query_order(symbol, client_id)
+                    if str(order.get("status")) in {
+                        "NEW", "PARTIALLY_FILLED", "PENDING_CANCEL"}:
+                        self.cancel_owned(
+                            lease, symbol=symbol, client_id=client_id)
+                except Exception:
+                    pass
+            self.safe_flatten(
+                lease, intent_id=f"{intent_id}-protection-fail",
+                symbol=symbol, side=side, quantity=quantity)
+            self.entries_blocked_reason = "PROTECTION_FAILURE"
+            raise
+
     def safe_flatten(self, lease: AccountLease, *, intent_id: str,
                      symbol: str, side: str, quantity: float) -> dict:
         self.entries_blocked_reason = "SAFE_FLATTEN_ACTIVE"
+        return self.close_position(
+            lease, intent_id=intent_id, symbol=symbol,
+            side=side, quantity=quantity)
+
+    def close_position(self, lease: AccountLease, *, intent_id: str,
+                       symbol: str, side: str, quantity: float) -> dict:
         exit_side = "SELL" if side == "LONG" else "BUY"
         return self.send(
             lease, intent_id=intent_id, symbol=symbol,
@@ -485,3 +581,23 @@ class DemoAdapter:
     def fill_delta(self, client_id: str, order: dict) -> dict:
         tracker = self.fill_trackers.setdefault(client_id, FillTracker())
         return tracker.apply(order)
+
+    def order_fees(self, symbol: str, order: dict,
+                   start_time_ms: int) -> float:
+        if not hasattr(self.rest, "user_trades"):
+            return 0.0
+        order_id = str(order.get("orderId", ""))
+        if not order_id:
+            return 0.0
+        rows = self.rest.user_trades(symbol, start_time_ms)
+        return sum(
+            abs(float(row.get("commission", 0)))
+            for row in rows
+            if str(row.get("orderId", "")) == order_id)
+
+    def funding_cost(self, symbol: str, start_time_ms: int,
+                     end_time_ms: int) -> float:
+        if not hasattr(self.rest, "income"):
+            return 0.0
+        rows = self.rest.income(symbol, start_time_ms, end_time_ms)
+        return -sum(float(row.get("income", 0)) for row in rows)

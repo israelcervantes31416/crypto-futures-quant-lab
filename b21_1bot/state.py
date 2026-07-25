@@ -29,6 +29,7 @@ class Journal:
         self.sequence = 0
         self.last_hash = GENESIS_HASH
         self.event_ids: set[str] = set()
+        self.sequence_hashes: dict[int, str] = {0: GENESIS_HASH}
         if self.path.exists():
             self._recover()
 
@@ -36,6 +37,7 @@ class Journal:
         previous = GENESIS_HASH
         expected = 1
         ids: set[str] = set()
+        hashes = {0: GENESIS_HASH}
         try:
             lines = self.path.read_text(encoding="utf-8").splitlines()
         except (OSError, UnicodeError) as exc:
@@ -61,10 +63,12 @@ class Journal:
                 raise StateError("B21.1 journal event id duplicated")
             ids.add(event_id)
             previous = claimed
+            hashes[expected] = claimed
             expected += 1
         self.sequence = expected - 1
         self.last_hash = previous
         self.event_ids = ids
+        self.sequence_hashes = hashes
 
     def append(self, kind: str, event_id: str, timestamp_ms: int,
                payload: dict) -> dict:
@@ -93,8 +97,12 @@ class Journal:
             raise StateError("B21.1 journal append failed") from exc
         self.sequence += 1
         self.last_hash = record_hash
+        self.sequence_hashes[self.sequence] = record_hash
         self.event_ids.add(str(event_id))
         return record
+
+    def hash_at(self, sequence: int) -> str | None:
+        return self.sequence_hashes.get(int(sequence))
 
     def verify(self) -> dict:
         recovered = Journal(self.path)

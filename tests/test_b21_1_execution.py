@@ -20,6 +20,7 @@ class FakeRest:
 
     def __init__(self):
         self.orders = []
+        self.cancelled = []
 
     def server_time(self):
         return 1000
@@ -58,6 +59,13 @@ class FakeRest:
 
     def query_order(self, symbol, client_id):
         return {"symbol": symbol, "clientOrderId": client_id, "status": "NEW"}
+
+    def cancel_order(self, symbol, client_id):
+        self.cancelled.append((symbol, client_id))
+        return {
+            "symbol": symbol, "clientOrderId": client_id,
+            "orderId": 1, "status": "CANCELED",
+            "executedQty": "0", "cumQuote": "0"}
 
 
 def lease(now=1000):
@@ -205,6 +213,30 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual(first["delta_quantity"], "0.1")
         self.assertTrue(duplicate["duplicate"])
         self.assertEqual(second["delta_quantity"], "0.15")
+
+    def test_cancel_replace_is_owned_bounded_and_idempotent(self):
+        directory, adapter, rest = self.make_adapter()
+        self.addCleanup(directory.cleanup)
+        first = adapter.send(
+            lease(), intent_id="replace", symbol="BTCUSDT", side="BUY",
+            quantity=0.1, style="MARKETABLE_LIMIT", price=100)
+        replacement = adapter.cancel_replace(
+            lease(), intent_id="replace", symbol="BTCUSDT", side="BUY",
+            quantity=0.1, price=100.1,
+            original_client_id=first["clientOrderId"], sequence=1)
+        self.assertEqual(len(rest.cancelled), 1)
+        self.assertNotEqual(
+            first["clientOrderId"], replacement["clientOrderId"])
+        self.assertTrue(replacement["clientOrderId"].startswith("b21-1-r-"))
+        with self.assertRaises(ExecutionError):
+            adapter.cancel_replace(
+                lease(), intent_id="replace", symbol="BTCUSDT",
+                side="BUY", quantity=0.1, price=100.1,
+                original_client_id=replacement["clientOrderId"],
+                sequence=3)
+        with self.assertRaises(DemoSecurityError):
+            adapter.cancel_owned(
+                lease(), symbol="BTCUSDT", client_id="foreign-order")
 
     def test_stop_and_take_profit_are_reduce_only(self):
         directory, adapter, rest = self.make_adapter()
