@@ -281,6 +281,9 @@
 | `../configs/track_b/b20_autonomous_market_intelligence_v1.0.json` | freeze machine-readable de datos, alpha, régimen, modelos, riesgo, ejecución y operación | B20-D01…D08 | construir y validar B20 | tuning posterior a resultados | ninguno | ACTIVE_RULES | 2026-07-24 |
 | `../schemas/track_b_b20_autonomous_market_intelligence.schema.json` | schema fail-closed del freeze B20 | contrato/config B20 | validar invariantes de freeze | evidencia económica | ninguno | ACTIVE_RULES | 2026-07-24 |
 | `gates/b20/B20_REQUIREMENT_TEST_MAP.json` | mapa B20-001…026 a pruebas focales | contrato B20 | trazabilidad y auditoría | resultados | ninguno | ACTIVE_RULES | 2026-07-24 |
+| `gates/b20/B20_STATUS.json` | estado operativo machine-readable de B20 | evidencia técnica + runtime observado | conocer modo, bloqueos y siguiente acción | autorizar mainnet/rentabilidad | ninguno | ACTIVE_CANONICAL | 2026-07-24 |
+| `gates/b20/evidence/B20_TECHNICAL_COMPLETION_2026-07-24.json` | evidencia de build, ciclo público, Demo, validación y stress B20 | salidas verificables B20 | auditar completitud y límites | afirmar alpha/OOS limpio | ninguno | ACTIVE_CANONICAL | 2026-07-24 |
+| `runbooks/B20_OPERATIONS.md` | operación 24/7, status, stop, restart, reconcile y respuesta a fallos | contrato B20 + supervisor | operar B20 local/Demo | mainnet o promoción automática | ninguno | ACTIVE_CANONICAL | 2026-07-24 |
 | `gates/g2/README.md` | proceso G2 | state machine | cualquier tarea G2 | freeze/autorización G3 | prereg README | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_READINESS.md` | preparación/límites | evidencia+ledger+D-23…30+actos G2/G3 | trabajo G3 | resultados/G4 | readiness brief | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_DECISION_PACKET.md` | alternativas y protocolo O-06…14 | usuario | auditar ratificación G2 | freeze | paquete anterior | ACTIVE_CANONICAL | 2026-07-14 |

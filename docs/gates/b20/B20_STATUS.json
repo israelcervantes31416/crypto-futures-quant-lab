@@ -1,0 +1,44 @@
+{
+  "schema": "track-b-b20-status-v1",
+  "system_id": "B20-AUTONOMOUS-MARKET-INTELLIGENCE-V1",
+  "as_of": "2026-07-24",
+  "state": "B20_TECHNICALLY_COMPLETE_SHADOW_RUNNING_ACCOUNT_BUSY",
+  "technical_complete": true,
+  "service": {
+    "installed": true,
+    "running": true,
+    "persistence": "WINDOWS_USER_STARTUP_FALLBACK",
+    "task_scheduler": "ACCESS_DENIED_NOT_INSTALLED",
+    "watchdog": true
+  },
+  "market_data": {
+    "public_realtime": true,
+    "scout_symbols": 40,
+    "core_symbols": 20,
+    "btc_eth_always_present": true,
+    "ranked_symbols_last_observed": 40
+  },
+  "demo": {
+    "host": "https://demo-fapi.binance.com",
+    "preflight": "PASS",
+    "reconciliation": "PASS",
+    "positions": 0,
+    "open_orders": 0,
+    "unknown_orders": 0,
+    "equity_observed_usdt": "4998.64976283",
+    "execution_enabled": false,
+    "execution_block": "B13_DEMO72_ACTIVE_ACCOUNT_BUSY_SHADOW_ONLY"
+  },
+  "validation": {
+    "known_historical_label": "KNOWN_HISTORICAL_DEVELOPMENT",
+    "economic_diagnostic_gate": "FAIL",
+    "clean_oos_claim": false,
+    "full_stress": "STRESS_PASS",
+    "full_suite": "PASS_1907_TESTS_SKIPPED_6"
+  },
+  "mainnet_authenticated": false,
+  "real_money": false,
+  "profitable_strategy_demonstrated": false,
+  "next_allowed_action": "ACCUMULATE_REALTIME_SHADOW_EVIDENCE",
+  "demo_enable_condition": "ACCOUNT_ARBITER_AVAILABLE_AND_RECONCILIATION_PASS"
+}

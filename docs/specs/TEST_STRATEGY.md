@@ -155,3 +155,11 @@ freeze final. La secuencia de validación es:
 
 Stress técnico se etiqueta `NOT_ALPHA`; ningún test de mocks o replay demuestra
 rentabilidad. Un fallo ambiental permanece fallo o bloqueo documentado.
+
+La validación B20 sobre el panel histórico consumido usa ocho folds expanding,
+purga de 96 barras 15m, embargo de 96 y horizonte máximo de 32. Siempre lleva
+la etiqueta `KNOWN_HISTORICAL_DEVELOPMENT`, `clean_oos_claim=false` y no
+autoriza Demo. El stress final determinista cubre 120,000 eventos y exige al
+menos 10,000 fuera de orden, además de exact-once, recovery, partial,
+cancel/replace, 429/418, clock skew, stale, unknown orders, forced-flat, hard
+stops y colisión de cuenta.

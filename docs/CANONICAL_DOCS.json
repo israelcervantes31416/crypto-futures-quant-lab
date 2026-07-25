@@ -5332,6 +5332,42 @@
    "last_reviewed": "2026-07-24",
    "gate": "B20",
    "validation_ids": ["B20-001", "B20-026"]
+  },
+  {
+   "path": "docs/gates/b20/B20_STATUS.json",
+   "title": "B20 operational status",
+   "canonical_for": "B20 technical completion, runtime mode and blockers",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B20 technical evidence + observed runtime",
+   "required_for_tasks": ["b20", "status", "operations"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B20",
+   "validation_ids": ["B20-022", "B20-023", "B20-026"]
+  },
+  {
+   "path": "docs/gates/b20/evidence/B20_TECHNICAL_COMPLETION_2026-07-24.json",
+   "title": "B20 technical completion evidence",
+   "canonical_for": "B20 build, real public cycle, Demo preflight, validation and stress evidence",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B20 observed outputs 2026-07-24",
+   "required_for_tasks": ["b20", "evidence", "audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B20",
+   "validation_ids": ["B20-001", "B20-026"]
+  },
+  {
+   "path": "docs/runbooks/B20_OPERATIONS.md",
+   "title": "B20 operations runbook",
+   "canonical_for": "B20 service installation, status, stop, restart and reconcile",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B20 contract + supervisor implementation",
+   "required_for_tasks": ["b20", "operations", "incident-response"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B20",
+   "validation_ids": ["B20-022", "B20-023"]
   }
  ]
 }
