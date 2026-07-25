@@ -273,6 +273,10 @@ class AdapterAndReconciliationTests(unittest.TestCase):
         with self.assertRaises(ExecutionError):
             self.adapter.quantize(
                 "BTCUSDT", quantity=0.1, price=100)
+        quantity, price = self.adapter.quantize(
+            "BTCUSDT", quantity=0.1, price=100,
+            enforce_min_notional=False)
+        self.assertEqual((quantity, price), ("0.1", "100"))
 
     def test_protection_uses_algo_and_exchange_verification(self):
         result = self.adapter.ensure_protection(
