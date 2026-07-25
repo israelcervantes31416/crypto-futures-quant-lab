@@ -2,7 +2,7 @@
   "schema": "track-b-b21-2-status-v1",
   "system_id": "B21-2-DEMO-EXECUTION-PARITY-CAMPAIGN-V1",
   "status": "B21_2_P0_IMPLEMENTED_MARK_FALLBACK_VALIDATION_PENDING",
-  "updated_utc": "2026-07-25T23:22:00Z",
+  "updated_utc": "2026-07-25T23:27:00Z",
   "base_commit": "fcdf664943b629ddf583440b038081c03e8d3f65",
   "branch": "bot/b21-2-demo-execution-parity-campaign",
   "mission_freeze_config_sha256": "c1916f944759197654e36b17c06957dafee581ceab2dd071cc394f1623ec575d",
@@ -36,7 +36,27 @@
   },
   "focused_tests": {
     "status": "PASS",
-    "count": 35
+    "count": 37
+  },
+  "journal_recovery": {
+    "status": "PASS",
+    "source_sha256": "a558c47b1f01d5b9a1c973cacf553d9aabab795058c4ff56519e03eb56fffa8b",
+    "cause": "CONCURRENT_MAIN_AND_AUTHENTICATED_STREAM_APPENDS_SHARED_SEQUENCE_WITHOUT_MUTEX",
+    "first_conflicting_sequence": 15243,
+    "source_records_are_individually_hash_valid": true,
+    "account_flat_before_repair": true,
+    "positions": 0,
+    "normal_orders": 0,
+    "algo_orders": 0,
+    "unknowns": 0,
+    "repair_contract": "PRESERVE_ALL_EVENTS_AND_PAYLOADS_REBUILD_ONLY_SEQUENCE_PREVIOUS_HASH_RECORD_HASH",
+    "records_preserved": 15246,
+    "event_ids_preserved": 15246,
+    "chain_anomalies_repaired": 3,
+    "repaired_sha256": "1c3ad1754c4e2ed160b41b07680426c622f668e8713aeaa80e80af95648fd069",
+    "payloads_modified": false,
+    "post_repair_verification": "PASS",
+    "runtime_mutex": "IMPLEMENTED_FOCAL_PASS"
   },
   "preflight": {
     "status": "ATTEMPT_2_FAIL_CLOSED",

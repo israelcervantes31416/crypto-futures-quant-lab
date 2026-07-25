@@ -1,5 +1,7 @@
+import hashlib
 import json
 import tempfile
+import threading
 import unittest
 from decimal import Decimal
 from pathlib import Path
@@ -379,6 +381,55 @@ class AdapterAndReconciliationTests(unittest.TestCase):
 
 
 class LifecycleAndAccountingTests(unittest.TestCase):
+    def test_concurrent_journal_appends_preserve_one_hash_chain(self):
+        with tempfile.TemporaryDirectory() as directory:
+            journal = Journal(Path(directory) / "journal.jsonl")
+
+            def writer(prefix):
+                for index in range(20):
+                    journal.append(
+                        "SYSTEM", f"{prefix}-{index}", index,
+                        {"writer": prefix, "index": index})
+
+            threads = [
+                threading.Thread(target=writer, args=(f"t{index}",))
+                for index in range(4)
+            ]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+            result = journal.verify()
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["events"], 80)
+        self.assertEqual(result["sequence"], 80)
+
+    def test_concurrent_chain_repair_preserves_all_events(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            first_path = root / "journal.jsonl"
+            second_path = root / "second.jsonl"
+            Journal(first_path).append(
+                "SYSTEM", "first", 1, {"value": 1})
+            Journal(second_path).append(
+                "AUTHENTICATED", "second", 2, {"value": 2})
+            corrupted = (
+                first_path.read_bytes() + second_path.read_bytes())
+            first_path.write_bytes(corrupted)
+            source_hash = hashlib.sha256(corrupted).hexdigest()
+            evidence = Journal.repair_concurrent_chain(
+                first_path,
+                expected_sha256=source_hash,
+                backup_path=root / "backup.jsonl",
+                evidence_path=root / "repair.json")
+            records = Journal(first_path).records()
+        self.assertEqual(evidence["status"], "PASS")
+        self.assertEqual(evidence["records_preserved"], 2)
+        self.assertEqual(
+            [row["event_id"] for row in records],
+            ["first", "second"])
+        self.assertFalse(evidence["payloads_modified"])
+
     def test_partial_fill_survives_checkpoint_without_becoming_filled(self):
         with tempfile.TemporaryDirectory() as directory:
             journal = Journal(Path(directory) / "journal.jsonl")
