@@ -31,9 +31,15 @@ def status(*, root: Path | None = None) -> dict:
     engine_pid = int(engine_lock.get("pid", -1))
     supervisor_pid = int(supervisor.get("pid", -1))
     heartbeat = int(state.get("heartbeat_ms", 0))
+    market_heartbeat = int(
+        (state.get("market") or {}).get("heartbeat_ms", 0))
+    now = time.time_ns() // 1_000_000
     age = (
-        max(0.0, (time.time_ns() // 1_000_000 - heartbeat) / 1000)
+        max(0.0, (now - heartbeat) / 1000)
         if heartbeat else None)
+    market_age = (
+        max(0.0, (now - market_heartbeat) / 1000)
+        if market_heartbeat else None)
     return {
         "classification": (
             "B21_1_DEMO_INTRADAY_RUNNING"
@@ -43,7 +49,9 @@ def status(*, root: Path | None = None) -> dict:
             and state.get("authenticated_demo_host")
             == "https://demo-fapi.binance.com"
             and (state.get("account") or {}).get("reconciliation") == "PASS"
-            and pid_alive(engine_pid) and age is not None and age <= 45
+            and pid_alive(engine_pid)
+            and age is not None and age <= 45
+            and market_age is not None and market_age <= 45
             else "B21_1_STOPPED_OR_STALE"),
         "operational_state": (
             "RUNNING" if pid_alive(engine_pid) else "STOPPED"),
@@ -53,6 +61,7 @@ def status(*, root: Path | None = None) -> dict:
         "supervisor_pid": supervisor_pid,
         "supervisor_alive": pid_alive(supervisor_pid),
         "heartbeat_age_seconds": age,
+        "market_heartbeat_age_seconds": market_age,
         "runtime_root": str(root),
         "state": state,
         "order_transmission": (
