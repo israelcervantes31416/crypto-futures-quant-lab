@@ -1,0 +1,16 @@
+{
+  "schema": "track-b-b21-1-status-v1",
+  "system_id": "B21-1-SELF-CONTAINED-INTRADAY-DEMO-RUNTIME-V1",
+  "status": "B21_1_FREEZE_COMPLETE_BUILD_PENDING",
+  "mode": "BUILD",
+  "base_commit": "0a5c91d9f5d7051deea2faa5db1dfeb42acd5e24",
+  "champion_id": "R1-V02-RANKED-B13-ENSEMBLE",
+  "champion_config_sha256": "be70e0f0548be8553688a29f4fe194704ce484cc979d28f4a562102ad7095b87",
+  "freeze_config_sha256": "fe7b2198e86692c1036643911685e47c1e6ed4bd4d3c222e2f563024e10c1d71",
+  "demo_authorized_after_preflight": true,
+  "demo_transmission_enabled": false,
+  "mainnet_authenticated": false,
+  "real_money": false,
+  "profitable_strategy_demonstrated": false,
+  "next_action": "BUILD_SELF_CONTAINED_RUNTIME_AND_KEEP_TRANSMISSION_DISABLED"
+}
