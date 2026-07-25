@@ -16,7 +16,8 @@ from b21_1bot.execution import (
 from b21_1bot.market import (
     EventParser, MarketState, PublicWebSocket)
 from b21_1bot.runtime import (
-    DemoGate, Runtime, RuntimeErrorB21, independence_check)
+    DemoGate, Runtime, RuntimeErrorB21, _atomic_json,
+    independence_check)
 from b21_1bot.safety import (
     AccountBusy, AccountLease, PositionRisk, ProcessLock, RiskBook)
 from b21_1bot.service import install_service, status, stop
@@ -213,6 +214,24 @@ class RecoveryAndGateTests(unittest.TestCase):
             gate.path.write_text(json.dumps(raw))
             with self.assertRaises(RuntimeErrorB21):
                 gate.load()
+
+    def test_atomic_state_retries_transient_windows_reader_lock(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "state.json"
+            real_replace = os.replace
+            attempts = [0]
+
+            def flaky(source, target):
+                attempts[0] += 1
+                if attempts[0] == 1:
+                    raise PermissionError("synthetic reader lock")
+                return real_replace(source, target)
+
+            with patch("b21_1bot.runtime.os.replace", side_effect=flaky):
+                _atomic_json(path, {"state": "RUNNING"})
+            self.assertEqual(
+                json.loads(path.read_text()), {"state": "RUNNING"})
+            self.assertEqual(attempts[0], 2)
 
 
 class ChampionAndExecutionTests(unittest.TestCase):

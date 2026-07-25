@@ -38,12 +38,29 @@ class RuntimeErrorB21(RuntimeError):
 
 def _atomic_json(path: Path, value: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    temp = path.with_suffix(".tmp")
-    with temp.open("wb") as handle:
-        handle.write(canonical_json_bytes(value) + b"\n")
-        handle.flush()
-        os.fsync(handle.fileno())
-    os.replace(temp, path)
+    descriptor, temp_name = tempfile.mkstemp(
+        prefix=f".{path.name}.", suffix=".tmp",
+        dir=str(path.parent))
+    temp = Path(temp_name)
+    try:
+        with os.fdopen(descriptor, "wb") as handle:
+            handle.write(canonical_json_bytes(value) + b"\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        for attempt in range(20):
+            try:
+                os.replace(temp, path)
+                break
+            except PermissionError:
+                if attempt == 19:
+                    raise
+                time.sleep(0.01 * (attempt + 1))
+    finally:
+        if temp.is_file():
+            try:
+                temp.unlink()
+            except OSError:
+                pass
 
 
 def _event_id(prefix: str, value: dict) -> str:
