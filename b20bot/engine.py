@@ -317,6 +317,7 @@ class B20Engine:
                 self.alerts.emit(
                     "WARN", "BOOTSTRAP_LOW_FREQUENCY",
                     type(exc).__name__, {"symbol": symbol})
+            self._heartbeat()
         result = {
             "status": "PASS" if inserted else "FAIL",
             "symbols": len(self.universe.core),
@@ -802,6 +803,8 @@ class B20Engine:
             if not self._dashboard_started:
                 self.dashboard.start()
                 self._dashboard_started = True
+            self.state = "STARTING"
+            self._heartbeat()
             preflight = self.preflight(request_demo=request_demo)
             if preflight["status"] != "PASS":
                 raise EngineError("preflight failed")
