@@ -6,6 +6,7 @@ import json
 
 from .runtime import preflight, run_engine
 from .service import install_service, start, status, stop, supervise
+from .stress import run_stress
 
 
 def _print(value) -> None:
@@ -22,6 +23,8 @@ def main(argv=None) -> int:
     start_cmd.add_argument("--mode", choices=("SHADOW", "DEMO"), default="DEMO")
     commands.add_parser("status")
     commands.add_parser("stop")
+    stress = commands.add_parser("stress")
+    stress.add_argument("--events", type=int, default=120_000)
     install = commands.add_parser("install-service")
     install.add_argument(
         "--mode", choices=("SHADOW", "DEMO"), default="DEMO")
@@ -45,6 +48,8 @@ def main(argv=None) -> int:
         _print(status())
     elif args.command == "stop":
         _print(stop())
+    elif args.command == "stress":
+        _print(run_stress(events=args.events))
     elif args.command == "install-service":
         _print(install_service(
             mode=args.mode, start_now=not args.no_start))

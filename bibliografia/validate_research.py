@@ -326,6 +326,8 @@ EXPECTED_PYTHON_FILES = {
     "b21_1bot/cli.py",
     "b21_1bot/__main__.py",
     "tests/test_b21_1_runtime.py",
+    "b21_1bot/stress.py",
+    "tests/test_b21_1_stress.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",

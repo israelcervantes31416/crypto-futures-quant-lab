@@ -92,7 +92,7 @@ def start(*, mode="DEMO", root: Path | None = None) -> dict:
         [sys.executable, "-m", "b21_1bot.cli", "supervise",
          "--mode", mode],
         root / "logs" / "supervisor-launch.log")
-    deadline = time.monotonic() + 30
+    deadline = time.monotonic() + 90
     while time.monotonic() < deadline:
         current = status(root=root)
         if (
