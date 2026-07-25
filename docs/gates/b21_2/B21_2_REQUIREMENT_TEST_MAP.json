@@ -1,6 +1,6 @@
 {
   "schema": "track-b-b21-2-requirement-test-map-v1",
-  "status": "IMPLEMENTED_FOCAL_PASS_REAL_GATES_PENDING",
+  "status": "IMPLEMENTED_FOCAL_PROBE_STRESS_PASS_FINAL_GATE_PENDING",
   "focused_test_count": 37,
   "requirements": {
     "algo_service": [
@@ -62,7 +62,7 @@
     ],
     "probe": [
       "PolicyAndServiceTests.test_probe_lifecycle_requires_sibling_cancel_before_reconcile",
-      "B21_2_REAL_DEMO_PROBE_2026-07-25.json:PENDING"
+      "B21_2_REAL_DEMO_PROBE_2026-07-25.json:PASS"
     ],
     "hard_cap": [
       "PolicyAndServiceTests.test_historical_forced_flat_is_at_2345_utc",
@@ -71,7 +71,7 @@
     "stress": [
       "stress.checks.authenticated_events_interleaved",
       "stress.checks.authenticated_dedupe_bounded",
-      "stress-120000.json:PENDING"
+      "B21_2_STRESS_120000_2026-07-25.json:PASS"
     ]
   }
 }
