@@ -314,6 +314,10 @@ EXPECTED_PYTHON_FILES = {
     "b21_1bot/market.py",
     "b21_1bot/strategy.py",
     "tests/test_b21_1_market_state.py",
+    # B21.1 account ownership, reconciliación, riesgo y ejecución Demo-only.
+    "b21_1bot/safety.py",
+    "b21_1bot/execution.py",
+    "tests/test_b21_1_execution.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
