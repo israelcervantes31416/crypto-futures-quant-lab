@@ -1,0 +1,88 @@
+{
+  "schema": "track-b-b21-1-initial-snapshot-v1",
+  "captured_utc": "2026-07-25T20:30:34Z",
+  "git": {
+    "worktree": "~\\OneDrive\\Escritorio\\archived-worktree-b21",
+    "branch": "bot/b21-ambitious-autonomous-economic-champion",
+    "head": "0a5c91d9f5d7051deea2faa5db1dfeb42acd5e24",
+    "status": "CLEAN_AND_TRACKING_ORIGIN",
+    "origin": "https://github.com/israelcervantes31416/crypto-futures-quant-lab.git"
+  },
+  "b21_pull_request": {
+    "number": 60,
+    "url": "https://github.com/israelcervantes31416/crypto-futures-quant-lab/pull/60",
+    "state": "OPEN",
+    "draft": true,
+    "merge_state": "CLEAN"
+  },
+  "processes": {
+    "b13_official": {
+      "state": "KILLED",
+      "process_alive": false,
+      "kill_switch_active": true,
+      "kill_switch_preserved": true
+    },
+    "b13_demo72": {"process_alive": false},
+    "b20": {
+      "state": "RUNNING",
+      "mode": "DEMO",
+      "engine_pid": 11700,
+      "heartbeat_fresh": true,
+      "positions": 0,
+      "fills": 0
+    },
+    "b21_previous": {
+      "state": "STOPPED",
+      "process_alive": false,
+      "last_decisions": 163,
+      "last_signals": 41,
+      "last_abstentions": 122
+    }
+  },
+  "persistence": {
+    "startup_entries": [
+      "B20AutonomousMarketIntelligence.cmd",
+      "B21AmbitiousEconomicChampion.cmd"
+    ],
+    "legacy_entries_not_modified": true
+  },
+  "legacy_evidence": {
+    "b13_journal_present": true,
+    "b13_checkpoint_present": true,
+    "b13_kill_switch_present": true,
+    "b20_checkpoint_present": true,
+    "b21_checkpoint_present": true,
+    "b21_journal_present": true,
+    "deleted_or_cleaned": false
+  },
+  "connectivity": {
+    "public_mainnet_host": "https://fapi.binance.com",
+    "public_mainnet": "PASS",
+    "public_demo_host": "https://demo-fapi.binance.com",
+    "public_demo": "PASS",
+    "authenticated_demo_host": "https://demo-fapi.binance.com",
+    "authenticated_demo": "PASS",
+    "mainnet_authenticated_blocked": true,
+    "secret_file_exists_but_was_not_read": true
+  },
+  "demo_account": {
+    "equity_usdt": "4998.64976283",
+    "one_way_mode": true,
+    "positions": 0,
+    "open_orders": 0,
+    "unknown_positions": 0,
+    "unknown_orders": 0,
+    "reconciliation": "PASS",
+    "clock_offset_ms": -693,
+    "server_time_ok": true
+  },
+  "transmission_gate": "BLOCKED_PENDING_B21_1_PREFLIGHT",
+  "forbidden_private_source": {
+    "opened": false,
+    "read": false,
+    "searched_inside": false,
+    "copied": false,
+    "hashed": false,
+    "used": false
+  }
+}

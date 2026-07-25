@@ -529,6 +529,31 @@ def is_b20_network_path(relative_path: str) -> bool:
     return relative_path in B20_NETWORK_ALLOWED_FILES
 
 
+# B21.1 (mandato USER 2026-07-25): runtime self-contained con market data
+# mainnet exclusivamente público/read-only y autenticación exclusivamente
+# Binance Futures Demo. Los paths narrativos/config se permiten porque fijan
+# los hosts exactos; sólo execution y sus pruebas pueden citar endpoints de
+# orden para materializar y verificar la guardia Demo.
+B21_1_NETWORK_ALLOWED_PREFIXES = (
+    "b21_1bot/",
+    "configs/track_b/b21_1_",
+    "schemas/track_b_b21_1_",
+    "docs/gates/b21_1/",
+    "docs/specs/INTRADAY_B21_1_",
+    "docs/runbooks/B21_1_",
+    "tests/test_b21_1_",
+)
+B21_1_TRADING_ENDPOINT_FILES = {
+    "b21_1bot/execution.py",
+    "tests/test_b21_1_execution.py",
+    "tests/test_b21_1_runtime.py",
+}
+
+
+def is_b21_1_network_path(relative_path: str) -> bool:
+    return relative_path.startswith(B21_1_NETWORK_ALLOWED_PREFIXES)
+
+
 def is_readonly_live_endpoint_allowed(relative_path: str) -> bool:
     return (
         relative_path.startswith(G3_READONLY_ALLOWED_PREFIXES)
@@ -538,6 +563,7 @@ def is_readonly_live_endpoint_allowed(relative_path: str) -> bool:
         or is_b8_network_path(relative_path)
         or is_b13_network_path(relative_path)
         or is_b20_network_path(relative_path)
+        or is_b21_1_network_path(relative_path)
         # B10: descargador de datos públicos (GET sin credenciales, allowlist
         # interna de paths fapi públicos; misma clase read-only que b2data)
         or relative_path == "b10alpha/download.py"
@@ -3296,7 +3322,8 @@ def check_security_and_tracked_files(results: Results, tracked: set[str]) -> Non
                 # autorizada (mandato USER 2026-07-24), misma clase que
                 # b8realtime/demo_orders.py: host Demo congelado, sin mainnet.
                 and not is_b13_network_path(rel)
-                and not is_b20_network_path(rel)):
+                and not is_b20_network_path(rel)
+                and rel not in B21_1_TRADING_ENDPOINT_FILES):
             results.failures.append(f"forbidden trading/private endpoint token in {rel}")
         if any(pattern.search(text) for pattern in live_endpoint_patterns):
             # Hosts públicos read-only permitidos únicamente dentro de los paquetes
