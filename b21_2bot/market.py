@@ -236,6 +236,16 @@ class PublicRest:
         self._symbol(symbol)
         return self.get("/fapi/v1/premiumIndex", {"symbol": symbol})
 
+    def premium_indexes(self) -> list[dict]:
+        payload = self.get("/fapi/v1/premiumIndex")
+        if not isinstance(payload, list):
+            raise MarketError("all-symbol premium index must be an array")
+        return [
+            row for row in payload
+            if isinstance(row, dict)
+            and str(row.get("symbol")) in self.allowed_symbols
+        ]
+
     def klines(self, symbol: str, interval: str, *, limit=500,
                start_time_ms: int | None = None,
                end_time_ms: int | None = None) -> list:

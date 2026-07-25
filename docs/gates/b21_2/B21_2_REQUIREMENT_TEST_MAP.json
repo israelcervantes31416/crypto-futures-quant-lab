@@ -1,7 +1,7 @@
 {
   "schema": "track-b-b21-2-requirement-test-map-v1",
   "status": "IMPLEMENTED_FOCAL_PASS_REAL_GATES_PENDING",
-  "focused_test_count": 30,
+  "focused_test_count": 33,
   "requirements": {
     "algo_service": [
       "RestContractTests.test_complete_algo_endpoint_matrix_is_separate",
@@ -40,7 +40,10 @@
     ],
     "market": [
       "MarketAndRiskTests.test_exact_slot_freshness_and_liquidity_active_mask",
-      "MarketAndRiskTests.test_causal_cache_backfill_excludes_open_or_future_bar"
+      "MarketAndRiskTests.test_causal_cache_backfill_excludes_open_or_future_bar",
+      "MarketAndRiskTests.test_all_symbol_premium_index_is_filtered_to_frozen_universe",
+      "MarketAndRiskTests.test_rest_mark_refresh_is_per_symbol_and_updates_freshness",
+      "PolicyAndServiceTests.test_final_public_refresh_requires_book_and_mark_without_cycles"
     ],
     "risk_and_accounting": [
       "MarketAndRiskTests.test_real_risk_analytics_and_stop_consistent_sizing",

@@ -452,6 +452,7 @@ class Runtime:
         self.last_decision_slot = 0
         self.last_reconcile_ms = 0
         self.last_supplemental_ms = 0
+        self.last_mark_refresh_ms = 0
         self.demo_ready = False
         self.active_symbols: set[str] = set()
         self.latest_ranking: list[dict] = []
@@ -583,6 +584,45 @@ class Runtime:
             "minimum_bars": min(len(rows) for rows in histories.values()),
         }
 
+    def _poll_mark_prices(self) -> dict:
+        now = self.now_ms()
+        premiums = {
+            str(row.get("symbol")): row
+            for row in self.rest.premium_indexes()
+            if str(row.get("symbol")) in self.active_symbols
+        }
+        missing = sorted(self.active_symbols - premiums.keys())
+        if missing:
+            raise RuntimeErrorB21(
+                "public premium index missing active symbols: "
+                + ",".join(missing))
+        for symbol, premium in premiums.items():
+            self.market.latest[symbol].update({
+                "mark_price": float(premium.get("markPrice", 0)),
+                "index_price": float(premium.get("indexPrice", 0)),
+                "premium_basis": float(
+                    premium.get("lastFundingRate", 0)),
+                "funding_rate": float(
+                    premium.get("lastFundingRate", 0)),
+                "next_funding_time_ms": int(
+                    premium.get("nextFundingTime", 0)),
+            })
+            for feed in (
+                "mark_price", "index_price", "funding_rate",
+            ):
+                self.market.last_feed_ms[(symbol, feed)] = now
+        payload = {
+            "source": "BINANCE_PUBLIC_REST_PREMIUM_INDEX_ALL",
+            "observed_ms": now,
+            "symbols": len(premiums),
+            "feeds": ["mark_price", "index_price", "funding_rate"],
+        }
+        self.journal.append(
+            "PUBLIC_MARKET", _event_id("mark-refresh", payload),
+            now, payload)
+        self.last_mark_refresh_ms = now
+        return {"status": "PASS", **payload}
+
     def _poll_supplementals(self) -> dict:
         now = self.now_ms()
         server_time = self.rest.server_time()
@@ -594,38 +634,28 @@ class Runtime:
             str(row.get("symbol")): row
             for row in self.rest.ticker_24h()
             if str(row.get("symbol")) in self.active_symbols}
-        premium_count = 0
+        marks = self._poll_mark_prices()
         open_interest_count = 0
         for symbol in sorted(self.active_symbols):
-            premium = self.rest.premium_index(symbol)
             interest = self.rest.open_interest(symbol)
             self.market.latest[symbol].update({
-                "mark_price": float(premium.get("markPrice", 0)),
-                "index_price": float(premium.get("indexPrice", 0)),
-                "premium_basis": float(
-                    premium.get("lastFundingRate", 0)),
-                "funding_rate": float(
-                    premium.get("lastFundingRate", 0)),
-                "next_funding_time_ms": int(
-                    premium.get("nextFundingTime", 0)),
                 "open_interest": float(
                     interest.get("openInterest", 0)),
                 "quote_volume_24h": float(
                     tickers.get(symbol, {}).get("quoteVolume", 0)),
             })
             for feed in (
-                "mark_price", "index_price", "funding_rate",
                 "open_interest", "ticker_24h",
             ):
                 self.market.last_feed_ms[(symbol, feed)] = now
-            premium_count += 1
             open_interest_count += 1
         payload = {
             "source": "BINANCE_PUBLIC_REST",
             "observed_ms": now,
             "clock_offset_ms": offset,
             "ticker_24h_symbols": len(tickers),
-            "premium_symbols": premium_count,
+            "premium_symbols": marks["symbols"],
+            "mark_source": marks["source"],
             "open_interest_symbols": open_interest_count,
             "feeds": [
                 "mark_price", "index_price", "premium_basis",
@@ -645,8 +675,12 @@ class Runtime:
         proves that both low-latency book data and the one-second mark stream
         are live at the instant the preflight verdict is assembled.
         """
-        required_kinds = {"book_ticker", "mark_price"}
+        required_book_symbols = {
+            symbol for symbol in ("BTCUSDT", "ETHUSDT")
+            if symbol in self.active_symbols
+        }
         observed: set[str] = set()
+        observed_books: set[str] = set()
         accepted = 0
         deadline = time.monotonic() + max(1.0, float(timeout_seconds))
         self.stream.connect()
@@ -657,6 +691,8 @@ class Runtime:
                     continue
                 accepted += 1
                 observed.add(event.kind)
+                if event.kind == "book_ticker":
+                    observed_books.add(event.symbol)
                 self.journal.append(
                     "PUBLIC_MARKET",
                     (
@@ -671,23 +707,40 @@ class Runtime:
                         "event_id": event.event_id,
                     })
                 if (
-                    required_kinds.issubset(observed)
+                    required_book_symbols.issubset(observed_books)
                     and self.market.fresh(self.now_ms())
                 ):
                     break
         finally:
             self.stream.close()
         completed = self.now_ms()
+        mark_fresh_symbols = sorted(
+            symbol for symbol in self.active_symbols
+            if completed - self.market.last_feed_ms.get(
+                (symbol, "mark_price"), 0
+            ) <= self.market.stale_after_ms
+        )
+        all_marks_fresh = (
+            bool(self.active_symbols)
+            and len(mark_fresh_symbols) == len(self.active_symbols)
+        )
+        books_fresh = required_book_symbols.issubset(observed_books)
         return {
             "status": (
                 "PASS"
-                if required_kinds.issubset(observed)
+                if books_fresh
+                and all_marks_fresh
                 and self.market.fresh(completed)
                 else "FAIL"
             ),
             "accepted_events": accepted,
             "observed_event_kinds": sorted(observed),
-            "required_event_kinds": sorted(required_kinds),
+            "observed_book_symbols": sorted(observed_books),
+            "required_book_symbols": sorted(required_book_symbols),
+            "book_source": "BINANCE_PUBLIC_WEBSOCKET",
+            "mark_source": "BINANCE_PUBLIC_REST_PREMIUM_INDEX_ALL",
+            "mark_fresh_symbols": len(mark_fresh_symbols),
+            "mark_required_symbols": len(self.active_symbols),
             "fresh_at_completion": self.market.fresh(completed),
             "completed_ms": completed,
         }
@@ -2871,6 +2924,19 @@ class Runtime:
                     if slot is not None:
                         self.counters["closed_bar_sync_cycles"] += 1
                         self._process_decision(slot)
+                    if (
+                        self.now_ms() - self.last_mark_refresh_ms
+                        >= 30_000
+                    ):
+                        try:
+                            self._poll_mark_prices()
+                        except (MarketError, RuntimeErrorB21) as exc:
+                            self.risk.entries_blocked_reason = (
+                                "MARK_PRICE_DATA_FAILURE")
+                            self.errors.append({
+                                "time_ms": self.now_ms(),
+                                "kind": type(exc).__name__,
+                                "scope": "PUBLIC_MARK_PRICES"})
                     if (
                         self.now_ms() - self.last_supplemental_ms
                         >= 300_000
