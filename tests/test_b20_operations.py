@@ -176,6 +176,7 @@ class TestCliAndService(unittest.TestCase):
             result = request_stop(root)
             self.assertEqual(result["status"], "STOP_REQUESTED")
             self.assertTrue((root / "stop.request").is_file())
+            self.assertTrue((root / "supervisor.stop").is_file())
             status = status_snapshot(root)
             self.assertEqual(status["ranked_symbols"], 0)
             self.assertFalse(

@@ -127,9 +127,13 @@ def status_snapshot(root: Path | None = None) -> dict:
 def request_stop(root: Path | None = None) -> dict:
     root = Path(root or runtime_root())
     path = root / "stop.request"
+    supervisor_path = root / "supervisor.stop"
     payload = {"requested_ms": time.time_ns() // 1_000_000}
     _atomic_json(path, payload)
-    return {"status": "STOP_REQUESTED", "path": str(path)}
+    _atomic_json(supervisor_path, payload)
+    return {
+        "status": "STOP_REQUESTED", "path": str(path),
+        "supervisor_path": str(supervisor_path)}
 
 
 def start_background(*, request_demo=True, root: Path | None = None,
