@@ -1,0 +1,32 @@
+{
+  "schema": "track-b-b20-requirement-test-map-v1",
+  "authority": "INTRADAY_B20_AUTONOMOUS_MARKET_INTELLIGENCE_CONTRACT.md",
+  "requirements": {
+    "B20-001": ["tests/test_b20_safety.py"],
+    "B20-002": ["tests/test_b20_safety.py"],
+    "B20-003": ["tests/test_b20_market.py"],
+    "B20-004": ["tests/test_b20_market.py"],
+    "B20-005": ["tests/test_b20_market.py"],
+    "B20-006": ["tests/test_b20_market.py"],
+    "B20-007": ["tests/test_b20_alpha.py"],
+    "B20-008": ["tests/test_b20_alpha.py"],
+    "B20-009": ["tests/test_b20_models.py"],
+    "B20-010": ["tests/test_b20_models.py"],
+    "B20-011": ["tests/test_b20_models.py"],
+    "B20-012": ["tests/test_b20_ranking_portfolio.py"],
+    "B20-013": ["tests/test_b20_ranking_portfolio.py"],
+    "B20-014": ["tests/test_b20_ranking_portfolio.py"],
+    "B20-015": ["tests/test_b20_ranking_portfolio.py"],
+    "B20-016": ["tests/test_b20_execution.py"],
+    "B20-017": ["tests/test_b20_execution.py"],
+    "B20-018": ["tests/test_b20_execution.py"],
+    "B20-019": ["tests/test_b20_execution.py"],
+    "B20-020": ["tests/test_b20_safety.py"],
+    "B20-021": ["tests/test_b20_champion.py"],
+    "B20-022": ["tests/test_b20_operations.py"],
+    "B20-023": ["tests/test_b20_operations.py"],
+    "B20-024": ["tests/test_b20_stress.py"],
+    "B20-025": ["tests/test_b20_execution.py"],
+    "B20-026": ["tests/test_b20_safety.py"]
+  }
+}

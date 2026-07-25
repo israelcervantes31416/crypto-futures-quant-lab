@@ -13,7 +13,7 @@ ganancia. Carta: [`docs/core/PROJECT_CHARTER.md`](docs/core/PROJECT_CHARTER.md).
 
 - **Track A — TSMOM 4h (G0–G6): PAUSADO.** Benchmark e infraestructura
   reutilizable ([`docs/tracks/TRACK_A_TSMOM_STATUS.md`](docs/tracks/TRACK_A_TSMOM_STATUS.md)).
-- **Track B — Intradía automatizado: PRINCIPAL** (sin implementar)
+- **Track B — Intradía automatizado: PRINCIPAL** (B20 en construcción)
   ([`docs/tracks/TRACK_B_INTRADAY_CHARTER.md`](docs/tracks/TRACK_B_INTRADAY_CHARTER.md),
   [roadmap B0–B10](docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md)).
 
@@ -92,6 +92,8 @@ sin rebase/force-push. No versionar PDFs/binarios privados ni secretos.
 
 ## Siguiente acción autorizada
 
-**B1 — Especificación de mercado, horizonte y riesgo** (Track B), tras esta
-realineación. Track A permanece PAUSADO. Validation, test, G7, testnet, live y
-dinero real siguen bloqueados; presupuestos sin reservar.
+**B20 — Autonomous Market Intelligence System**, por mandato USER 2026-07-24,
+desde `bot/b13a-aggressive-demo@76f651c`. B20 puede usar datos públicos y
+Binance Futures Demo; mainnet autenticado y dinero real siguen bloqueados. Si
+una campaña B13/B13A incompatible continúa activa, B20 MUST permanecer en
+shadow hasta que el account arbiter demuestre exclusividad y conciliación.
