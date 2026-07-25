@@ -1,7 +1,7 @@
 {
   "schema": "track-b-b21-2-requirement-test-map-v1",
   "status": "IMPLEMENTED_FOCAL_PASS_REAL_GATES_PENDING",
-  "focused_test_count": 35,
+  "focused_test_count": 37,
   "requirements": {
     "algo_service": [
       "RestContractTests.test_complete_algo_endpoint_matrix_is_separate",
@@ -22,6 +22,8 @@
       "PolicyAndServiceTests.test_probe_lifecycle_requires_sibling_cancel_before_reconcile"
     ],
     "recovery_and_unknown": [
+      "LifecycleAndAccountingTests.test_concurrent_journal_appends_preserve_one_hash_chain",
+      "LifecycleAndAccountingTests.test_concurrent_chain_repair_preserves_all_events",
       "LifecycleAndAccountingTests.test_partial_fill_survives_checkpoint_without_becoming_filled",
       "LifecycleAndAccountingTests.test_journal_replays_post_checkpoint_crash_window",
       "AdapterAndReconciliationTests.test_submission_unknown_is_queried_and_never_resent",

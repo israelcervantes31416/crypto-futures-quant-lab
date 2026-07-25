@@ -1,0 +1,42 @@
+{
+  "schema": "b21-2-journal-chain-repair-v1",
+  "status": "PASS",
+  "source_sha256": "a558c47b1f01d5b9a1c973cacf553d9aabab795058c4ff56519e03eb56fffa8b",
+  "repaired_sha256": "1c3ad1754c4e2ed160b41b07680426c622f668e8713aeaa80e80af95648fd069",
+  "records_preserved": 15246,
+  "event_ids_preserved": 15246,
+  "chain_anomalies_repaired": 3,
+  "first_conflicting_sequence": 15243,
+  "anomalies": [
+    {
+      "line": 15244,
+      "source_sequence": 15243,
+      "repaired_sequence": 15244,
+      "previous_hash_mismatch": true
+    },
+    {
+      "line": 15245,
+      "source_sequence": 15245,
+      "repaired_sequence": 15245,
+      "previous_hash_mismatch": true
+    },
+    {
+      "line": 15246,
+      "source_sequence": 15246,
+      "repaired_sequence": 15246,
+      "previous_hash_mismatch": true
+    }
+  ],
+  "payloads_modified": false,
+  "verified": {
+    "status": "PASS",
+    "sequence": 15246,
+    "events": 15246,
+    "last_hash": "871fca75a9ff5cc88ede3c86c8a15d988324775e4d793986d919eb86974847ec"
+  },
+  "external_backup_sha256": "a558c47b1f01d5b9a1c973cacf553d9aabab795058c4ff56519e03eb56fffa8b",
+  "account_flat_before_repair": true,
+  "normal_orders_before_repair": 0,
+  "algo_orders_before_repair": 0,
+  "unknowns_before_repair": 0
+}
