@@ -1,0 +1,145 @@
+{
+ "schema": "track-b-b21-ambitious-autonomous-economic-champion-v1",
+ "system_id": "B21-AMBITIOUS-AUTONOMOUS-ECONOMIC-CHAMPION-V1",
+ "version": "1.0",
+ "classification": "PREREGISTERED_BEFORE_CANDIDATE_EVALUATION",
+ "authority": "mandato USER B21 2026-07-24",
+ "base_commit": "76f9b41433be9c26dad21bd2b52cd84baf8f833d",
+ "data": {
+  "label": "KNOWN_HISTORICAL_DEVELOPMENT",
+  "dataset_id": "b10_multiasset_6d0133d5494d6aa2a3a0",
+  "clean_oos_claim": false,
+  "test_as_selector": false,
+  "bar_minutes": 15,
+  "folds": 8
+ },
+ "round_1": [
+  {
+   "variant_id": "R1-V01-B13A-LOWER-THRESHOLD",
+   "kind": "SLEEVE_ENSEMBLE",
+   "legs": [
+    {"scale": 0.5, "family": "DAY_TSMOM", "params": {"hour": 16, "side_mode": "sym", "z_entry": 1.1, "weight": 0.125}},
+    {"scale": 0.5, "family": "VOL_COMPRESSION_BREAKOUT", "params": {"side_mode": "sym", "compression_factor": 0.6, "weight": 0.125, "hours": [4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]}}
+   ]
+  },
+  {
+   "variant_id": "R1-V02-RANKED-B13-ENSEMBLE",
+   "kind": "RANKED_ENSEMBLE",
+   "day": {"hours": [16], "z_entry": 1.25, "side_mode": "sym"},
+   "breakout": {"hours": [4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20], "compression_factor": 0.6, "side_mode": "sym"},
+   "ranking": {"weight": 0.125, "max_per_side": 4, "max_gross": 1.0}
+  },
+  {
+   "variant_id": "R1-V03-MULTI-WINDOW-TREND",
+   "kind": "SLEEVE_ENSEMBLE",
+   "legs": [
+    {"scale": 0.16666666666666666, "family": "DAY_TSMOM", "params": {"hour": 8, "side_mode": "sym", "z_entry": 1.25, "weight": 0.125}},
+    {"scale": 0.16666666666666666, "family": "DAY_TSMOM", "params": {"hour": 12, "side_mode": "sym", "z_entry": 1.25, "weight": 0.125}},
+    {"scale": 0.16666666666666666, "family": "DAY_TSMOM", "params": {"hour": 16, "side_mode": "sym", "z_entry": 1.25, "weight": 0.125}},
+    {"scale": 0.5, "family": "VOL_COMPRESSION_BREAKOUT", "params": {"side_mode": "sym", "compression_factor": 0.6, "weight": 0.125, "hours": [4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]}}
+   ]
+  },
+  {
+   "variant_id": "R1-V04-RESIDUAL-TREND",
+   "kind": "SLEEVE_ENSEMBLE",
+   "legs": [
+    {"scale": 0.5, "family": "RESIDUAL_DAY_TSMOM", "params": {"hour": 16, "side_mode": "sym", "z_entry": 1.1, "weight": 0.125}},
+    {"scale": 0.5, "family": "VOL_COMPRESSION_BREAKOUT", "params": {"side_mode": "sym", "compression_factor": 0.6, "weight": 0.125, "hours": [4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]}}
+   ]
+  },
+  {
+   "variant_id": "R1-V05-FUNDING-AUGMENTED",
+   "kind": "SLEEVE_ENSEMBLE",
+   "legs": [
+    {"scale": 0.45, "family": "DAY_TSMOM", "params": {"hour": 16, "side_mode": "sym", "z_entry": 1.1, "weight": 0.125}},
+    {"scale": 0.45, "family": "VOL_COMPRESSION_BREAKOUT", "params": {"side_mode": "sym", "compression_factor": 0.6, "weight": 0.125, "hours": [4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]}},
+    {"scale": 0.1, "family": "FUNDING_EVENT_CARRY", "params": {"mode": "event", "threshold": 0.0005, "top_k": 2, "hold_bars": 8, "weight": 0.125}}
+   ]
+  },
+  {
+   "variant_id": "R1-V06-REVERSAL-HEDGE",
+   "kind": "SLEEVE_ENSEMBLE",
+   "legs": [
+    {"scale": 0.45, "family": "DAY_TSMOM", "params": {"hour": 16, "side_mode": "sym", "z_entry": 1.1, "weight": 0.125}},
+    {"scale": 0.45, "family": "VOL_COMPRESSION_BREAKOUT", "params": {"side_mode": "sym", "compression_factor": 0.6, "weight": 0.125, "hours": [4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]}},
+    {"scale": 0.1, "family": "REVERSAL_OFFSPRING_SHORT_ONLY", "params": {"top_k": 2, "hold_bars": 8, "weight": 0.125}}
+   ]
+  },
+  {
+   "variant_id": "R1-V07-CONCORDANT-TREND",
+   "kind": "CONCORDANT_ENSEMBLE",
+   "day": {"family": "DAY_TSMOM", "params": {"hour": 16, "side_mode": "sym", "z_entry": 1.1, "weight": 0.125}},
+   "breakout": {"family": "VOL_COMPRESSION_BREAKOUT", "params": {"side_mode": "sym", "compression_factor": 0.6, "weight": 0.125, "hours": [4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]}}
+  },
+  {
+   "variant_id": "R1-V08-ASYMMETRIC-TREND",
+   "kind": "SLEEVE_ENSEMBLE",
+   "legs": [
+    {"scale": 0.5, "family": "DAY_TSMOM", "params": {"hour": 16, "side_mode": "long", "z_entry": 1.1, "weight": 0.125}},
+    {"scale": 0.5, "family": "VOL_COMPRESSION_BREAKOUT", "params": {"side_mode": "short", "compression_factor": 0.6, "weight": 0.125, "hours": [4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]}}
+   ]
+  }
+ ],
+ "round_2_if_no_round_1_passes": [
+  {"mechanism_id": "R2-M01-SIGN-REPAIRED-MULTITASK-RIDGE", "kind": "NEW_MECHANISM"},
+  {"mechanism_id": "R2-M02-BETA-RESIDUAL-CROSS-SECTIONAL-MOMENTUM", "kind": "NEW_MECHANISM"},
+  {"mechanism_id": "R2-M03-TREND-FUNDING-CONCORDANCE", "kind": "NEW_MECHANISM"},
+  {"mechanism_id": "R2-M04-REGIME-CONDITIONAL-EXPERTS", "kind": "NEW_MECHANISM"},
+  {"mechanism_id": "R2-M05-CAUSAL-WALK-FORWARD-STACKING", "kind": "NEW_MECHANISM"},
+  {"mechanism_id": "R2-M06-ADVERSE-EXCURSION-DURATION-FILTER", "kind": "NEW_MECHANISM"}
+ ],
+ "robustness": {
+  "cost_multiplier": 1.5,
+  "cost_stress_keeps_decisions_fixed": true,
+  "delayed_entry_bars": 1,
+  "neighborhoods": [
+   {"id": "LOOSER", "z_entry_multiplier": 0.9, "compression_factor_multiplier": 1.1, "funding_threshold_multiplier": 0.9},
+   {"id": "TIGHTER", "z_entry_multiplier": 1.1, "compression_factor_multiplier": 0.9, "funding_threshold_multiplier": 1.1}
+  ]
+ },
+ "selection_rule": {
+  "base_net_gt": 0.0,
+  "adverse_net_gt": 0.0,
+  "costs_x1_5_net_gt": 0.0,
+  "median_fold_net_gt": 0.0,
+  "positive_folds_min": 6,
+  "folds_total": 8,
+  "profit_factor_min": 1.25,
+  "expectancy_per_round_trip_gt": 0.0,
+  "max_drawdown_max": 0.15,
+  "calmar_min": 1.5,
+  "dominant_symbol_fraction_max": 0.35,
+  "exclude_best_symbol_net_gt": 0.0,
+  "delayed_entry_net_min": 0.0,
+  "neighborhood_all_net_gt": 0.0,
+  "instrument_round_trips_min": 600,
+  "active_days_min": 250,
+  "leakage_violations_max": 0,
+  "operational_violations_max": 0,
+  "choose": "maximize min(ADVERSE,COST_X1_5,EXCLUDE_BEST,DELAYED,NEIGHBORHOODS); then Calmar; then profit factor; then lower MaxDD; then variant_id"
+ },
+ "risk": {
+  "maximum_open_risk_fraction": 0.025,
+  "maximum_initial_positions": 3,
+  "maximum_symbol_fraction": 0.2,
+  "daily_stop_fraction": 0.03,
+  "drawdown_kill_fraction": 0.08
+ },
+ "operation": {
+  "initial_mode": "SHADOW",
+  "order_transmission": false,
+  "demo_execution": false,
+  "mainnet_authenticated": false,
+  "profitable_strategy_demonstrated": false
+ },
+ "prohibitions": {
+  "early_stop_round": false,
+  "micro_tuning_after_results": false,
+  "test_as_selector": false,
+  "clean_oos_claim": false,
+  "external_b20_1_packages": false,
+  "forbidden_source_access": false,
+  "orders": false,
+  "real_money": false
+ }
+}
