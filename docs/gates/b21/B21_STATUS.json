@@ -1,8 +1,8 @@
 {
  "schema": "track-b-b21-status-v1",
  "system_id": "B21-AMBITIOUS-AUTONOMOUS-ECONOMIC-CHAMPION-V1",
- "status": "B21_ROBUST_CHAMPION_SELECTED_SHADOW_BUILD",
- "mode": "BUILD",
+ "status": "B21_AMBITIOUS_ROBUST_CHAMPION_SHADOW_RUNNING",
+ "mode": "SHADOW",
  "base_commit": "76f9b41433be9c26dad21bd2b52cd84baf8f833d",
  "data_label": "KNOWN_HISTORICAL_DEVELOPMENT",
  "clean_oos_claim": false,
@@ -13,7 +13,21 @@
  "demo_execution": false,
  "mainnet_authenticated": false,
  "profitable_strategy_demonstrated": false,
- "preserved_services": ["B13_OFFICIAL", "B13_DEMO72", "B20_SHADOW"],
+ "preserved_services": {
+  "B13_OFFICIAL": "RUNNING",
+  "B13_DEMO72": "RUNNING",
+  "B20_SHADOW": "RUNNING"
+ },
  "economic_gate": "PASS_ALL_17_SIMULTANEOUS_CHECKS",
- "next_action": "FREEZE_AND_START_ORDERLESS_SHADOW_SERVICE"
+ "full_stress": "PASS_120000_EVENTS_14_OF_14_CHECKS",
+ "technical_validation": "FULL_SUITE_1923_WITH_6_ENVIRONMENT_ERRORS_THEN_56_OF_56_AFFECTED_TESTS_PASS",
+ "service": {
+  "installed": true,
+  "running": true,
+  "persistence": "WINDOWS_USER_STARTUP_FALLBACK",
+  "source": "B13_PUBLIC_MAINNET_WS_15M_JOURNAL_READ_ONLY",
+  "order_transmission": false,
+  "authenticated_requests": false
+ },
+ "next_action": "ACCUMULATE_CLEAN_FORWARD_SHADOW_EVIDENCE_WITHOUT_PROMOTION"
 }
