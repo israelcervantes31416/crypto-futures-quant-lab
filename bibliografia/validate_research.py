@@ -262,6 +262,13 @@ EXPECTED_PYTHON_FILES = {
     "b20bot/storage.py",
     "b20bot/market.py",
     "tests/test_b20_market.py",
+    # B20 inferencia: ocho motores exactos, régimen cross-market, benchmark
+    # logístico, tabular, calibración y challenger secuencial shadow.
+    "b20bot/alpha.py",
+    "b20bot/regime.py",
+    "b20bot/models.py",
+    "tests/test_b20_alpha.py",
+    "tests/test_b20_models.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
