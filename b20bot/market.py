@@ -305,6 +305,18 @@ class MultiplexedMarketStream:
             except Exception:
                 pass
 
+    def update_universe(self, scout, core) -> bool:
+        """Update dynamic subscriptions; caller reconnects when this changes."""
+        next_scout = tuple(dict.fromkeys(scout))
+        next_core = tuple(dict.fromkeys(core))
+        changed = (
+            next_scout != self.scout or next_core != self.core)
+        self.scout = next_scout
+        self.core = next_core
+        self.allowed = set(next_scout) | set(next_core)
+        self.parser.allowed_symbols = self.allowed
+        return changed
+
     def receive(self) -> MarketEvent | None:
         if self.connection is None:
             raise MarketDataError("market stream not connected")

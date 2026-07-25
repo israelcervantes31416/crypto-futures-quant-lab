@@ -141,6 +141,18 @@ class TestPortfolio(unittest.TestCase):
             monitor.check(4_749),
             (False, "DAILY_LOSS_HARD_STOP"))
 
+    def test_daily_loss_baseline_resets_at_utc_day_boundary(self):
+        day = 1_800_000_000_000 // 86_400_000
+        monitor = PortfolioRiskMonitor(
+            daily_loss_stop=0.05, campaign_drawdown_stop=0.10)
+        monitor.initialize(5_000, day * 86_400_000)
+        self.assertEqual(
+            monitor.check(4_749, day * 86_400_000 + 60_000),
+            (False, "DAILY_LOSS_HARD_STOP"))
+        self.assertEqual(
+            monitor.check(4_749, (day + 1) * 86_400_000),
+            (True, None))
+
 
 if __name__ == "__main__":
     unittest.main()

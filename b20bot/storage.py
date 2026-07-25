@@ -92,6 +92,11 @@ CREATE TABLE IF NOT EXISTS heartbeats (
     state TEXT NOT NULL,
     details_json TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS runtime_state (
+    state_key TEXT PRIMARY KEY,
+    payload_json TEXT NOT NULL,
+    updated_ms INTEGER NOT NULL
+);
 """
 
 
@@ -246,11 +251,37 @@ class B20Store:
                 (component,timestamp_ms,state,details_json) VALUES (?,?,?,?)""",
                 (component, int(timestamp_ms), state, _json(details or {})))
 
+    def record_metrics(self, timestamp_ms: int, values: dict[str, float],
+                       labels: dict | None = None) -> None:
+        encoded_labels = _json(labels or {})
+        with self.transaction() as conn:
+            conn.executemany(
+                """INSERT OR REPLACE INTO metrics
+                (name,timestamp_ms,value,labels_json) VALUES (?,?,?,?)""",
+                [(str(name), int(timestamp_ms), float(value), encoded_labels)
+                 for name, value in values.items()])
+
+    def set_runtime_state(self, key: str, timestamp_ms: int,
+                          payload: dict) -> None:
+        with self.transaction() as conn:
+            conn.execute(
+                """INSERT OR REPLACE INTO runtime_state
+                (state_key,payload_json,updated_ms) VALUES (?,?,?)""",
+                (str(key), _json(payload), int(timestamp_ms)))
+
+    def runtime_state(self, key: str) -> dict | None:
+        row = self.connection.execute(
+            "SELECT payload_json FROM runtime_state WHERE state_key=?",
+            (str(key),)).fetchone()
+        return (
+            None if row is None else json.loads(row["payload_json"]))
+
     def health(self) -> dict:
         quick = self.connection.execute("PRAGMA quick_check").fetchone()[0]
         counts = {}
         for table in ("events", "features", "rankings", "decisions",
-                      "positions", "fills", "model_registry"):
+                      "positions", "fills", "model_registry", "metrics",
+                      "runtime_state"):
             counts[table] = self.connection.execute(
                 f"SELECT COUNT(*) FROM {table}").fetchone()[0]
         return {"sqlite": quick, "counts": counts}
@@ -280,6 +311,12 @@ class CriticalEvidence:
         chain = self.journal.verify_chain()
         if not chain["ok"]:
             raise StorageError("critical evidence hash chain is invalid")
-        if document.get("journal_last_sha256") != chain["last_sha256"]:
+        target = document.get("journal_last_sha256")
+        anchored = (
+            target == chain["last_sha256"]
+            or any(
+                row.get("record_sha256") == target
+                for row in self.journal.iter_records()))
+        if not anchored:
             raise StorageError("checkpoint is not anchored to critical evidence")
         return document["state"]

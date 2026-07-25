@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import math
 import time
 from dataclasses import asdict, dataclass, replace
@@ -402,7 +403,7 @@ class ExecutionController:
 
     def execute(self, permit: ExecutionPermit, plan: ExecutionPlan,
                 local_positions: dict[str, dict]) -> dict:
-        if self.kill.active:
+        if self.kill.active and not plan.reduce_only:
             raise SafetyError("kill switch active")
         permit.assert_valid(self.now_ms(), plan.symbol)
         existing = self.store.decision(plan.intent_id)
@@ -448,64 +449,108 @@ class ExecutionController:
         return response
 
     def _apply_execution(self, plan: ExecutionPlan, response: dict) -> None:
-        executed = float(response.get("executedQty", 0))
-        if executed <= 0:
+        cumulative = float(response.get("executedQty", 0))
+        if cumulative <= 0:
             return
-        current = self.store.positions().get(plan.symbol)
-        signed_fill = (
-            executed if plan.direction == Direction.LONG else -executed)
-        signed_prior = float(
-            (current or {}).get("signed_quantity", 0.0))
-        signed_after = signed_prior + signed_fill
-        if abs(signed_after) <= 1e-12:
-            self.store.upsert_position(
-                plan.symbol, self.now_ms(), None)
-        else:
-            fill_average = float(response.get("avgPrice", 0))
-            prior_average = float(
-                (current or {}).get("entry_price", fill_average))
-            same_side_add = (
-                signed_prior == 0
-                or signed_prior * signed_fill > 0)
-            if same_side_add and abs(signed_prior) > 1e-12:
-                average = (
-                    abs(signed_prior) * prior_average
-                    + abs(signed_fill) * fill_average
-                ) / abs(signed_after)
-            elif same_side_add:
-                average = fill_average
-            else:
-                # A reduce-only fill must preserve the remaining position's
-                # original cost basis; it is an exit price, not a new entry.
-                average = (
-                    prior_average
-                    if signed_prior * signed_after > 0
-                    else fill_average)
-            payload = dict(current or {})
-            payload.update({
-                "symbol": plan.symbol,
-                "signed_quantity": signed_after,
-                "entry_price": average,
-                "intent_id": plan.intent_id,
-                "reduce_only": plan.reduce_only,
-            })
-            self.store.upsert_position(
-                plan.symbol, self.now_ms(), payload)
         fill_id = str(
             response.get("orderId")
-            or f"{plan.intent_id}:{response.get('updateTime', self.now_ms())}")
-        self.store.record_fill(
-            fill_id, plan.intent_id, plan.symbol, self.now_ms(), {
-                "executed_quantity": executed,
-                "average_price": response.get("avgPrice"),
+            or f"{plan.intent_id}:exchange-order")
+        now = self.now_ms()
+        with self.store.transaction() as connection:
+            prior_fill = connection.execute(
+                "SELECT payload_json FROM fills WHERE fill_id=?",
+                (fill_id,)).fetchone()
+            prior_fill_payload = (
+                json.loads(prior_fill["payload_json"])
+                if prior_fill is not None else {})
+            prior_cumulative = float(
+                prior_fill_payload.get("executed_quantity", 0.0))
+            incremental = max(0.0, cumulative - prior_cumulative)
+            if incremental <= 1e-12:
+                return
+            reported_average = float(response.get("avgPrice", 0))
+            prior_reported_average = float(
+                prior_fill_payload.get("average_price", 0) or 0)
+            fill_average = reported_average
+            if prior_cumulative > 0 and reported_average > 0:
+                implied = (
+                    cumulative * reported_average
+                    - prior_cumulative * prior_reported_average
+                ) / incremental
+                if implied > 0:
+                    fill_average = implied
+            position_row = connection.execute(
+                "SELECT payload_json FROM positions WHERE symbol=?",
+                (plan.symbol,)).fetchone()
+            current = (
+                json.loads(position_row["payload_json"])
+                if position_row is not None else {})
+            signed_fill = (
+                incremental
+                if plan.direction == Direction.LONG
+                else -incremental)
+            signed_prior = float(
+                current.get("signed_quantity", 0.0))
+            signed_after = signed_prior + signed_fill
+            if abs(signed_after) <= 1e-12:
+                connection.execute(
+                    "DELETE FROM positions WHERE symbol=?",
+                    (plan.symbol,))
+            else:
+                prior_average = float(
+                    current.get("entry_price", fill_average))
+                same_side_add = (
+                    signed_prior == 0
+                    or signed_prior * signed_fill > 0)
+                if same_side_add and abs(signed_prior) > 1e-12:
+                    average = (
+                        abs(signed_prior) * prior_average
+                        + abs(signed_fill) * fill_average
+                    ) / abs(signed_after)
+                elif same_side_add:
+                    average = fill_average
+                else:
+                    # A reduce-only fill preserves remaining cost basis.
+                    average = (
+                        prior_average
+                        if signed_prior * signed_after > 0
+                        else fill_average)
+                payload = dict(current)
+                payload.update({
+                    "symbol": plan.symbol,
+                    "signed_quantity": signed_after,
+                    "entry_price": average,
+                    "intent_id": plan.intent_id,
+                    "reduce_only": plan.reduce_only,
+                })
+                connection.execute(
+                    """INSERT OR REPLACE INTO positions
+                    (symbol,payload_json,updated_ms) VALUES (?,?,?)""",
+                    (plan.symbol, json.dumps(
+                        payload, sort_keys=True,
+                        separators=(",", ":"), default=str), now))
+            fill_payload = {
+                "executed_quantity": cumulative,
+                "incremental_quantity": incremental,
+                "average_price": reported_average,
                 "status": response.get("status"),
                 "reduce_only": plan.reduce_only,
                 "expected_cost": plan.expected_cost,
                 "expected_net_edge": plan.expected_net_edge,
-            })
+            }
+            connection.execute(
+                """INSERT OR REPLACE INTO fills
+                (fill_id,intent_id,symbol,event_time_ms,payload_json)
+                VALUES (?,?,?,?,?)""",
+                (fill_id, plan.intent_id, plan.symbol, now,
+                 json.dumps(
+                     fill_payload, sort_keys=True,
+                     separators=(",", ":"), default=str)))
         self.evidence.append("ORDER_FILL", {
             "fill_id": fill_id, "intent_id": plan.intent_id,
-            "symbol": plan.symbol, "executed_quantity": executed,
+            "symbol": plan.symbol,
+            "executed_quantity": cumulative,
+            "incremental_quantity": incremental,
             "average_price": response.get("avgPrice"),
             "reduce_only": plan.reduce_only})
 

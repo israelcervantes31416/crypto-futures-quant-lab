@@ -12,7 +12,8 @@ from b20bot.dashboard import DashboardServer
 from b20bot.engine import B20Engine
 from b20bot.service import (
     STARTUP_NAME, TASK_NAME, install_service, request_stop,
-    status_snapshot)
+    start_background, status_snapshot)
+from b20bot.storage import CriticalEvidence
 
 
 class FakePublicRest:
@@ -126,6 +127,37 @@ class TestDashboardAndEngine(unittest.TestCase):
             finally:
                 engine.close()
 
+    def test_engine_restores_anchored_runtime_checkpoint(self):
+        now = 1_800_000_000_000
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            evidence = CriticalEvidence(root)
+            evidence.append("PREVIOUS_RUN", {"status": "PASS"})
+            evidence.write_checkpoint({
+                "state": "STOPPED", "mode": "SHADOW",
+                "cycles": 7, "events": 123,
+                "last_cycle_ms": now - 1_000,
+                "regime": "EXPANSION",
+                "core": ["BTCUSDT", "ETHUSDT"],
+                "reconnects": 2, "reconciliation": "PASS",
+                "equity": 4_900, "initial_equity": 5_000,
+                "peak_equity": 5_100,
+                "day_start_equity": 4_950,
+                "risk_day_id": now // 86_400_000})
+            engine = B20Engine(
+                root=root, public_rest=FakePublicRest(now),
+                stream=FakeStream(), demo_adapter=FakeDemoAdapter(),
+                process_probe=lambda: ["B13_DEMO72"],
+                now_ms=lambda: now, sleep=lambda _: None)
+            try:
+                self.assertEqual(engine.cycles, 7)
+                self.assertEqual(engine.events, 123)
+                self.assertEqual(engine.reconnects, 2)
+                self.assertEqual(engine.initial_equity, 5_000)
+                self.assertEqual(engine.risk.peak_equity, 5_100)
+            finally:
+                engine.close()
+
 
 class TestCliAndService(unittest.TestCase):
     def test_cli_has_required_commands(self):
@@ -148,6 +180,24 @@ class TestCliAndService(unittest.TestCase):
             self.assertEqual(status["ranked_symbols"], 0)
             self.assertFalse(
                 status["profitable_strategy_demonstrated"])
+
+    def test_background_start_is_idempotent_for_live_supervisor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "supervisor.json").write_text(
+                json.dumps({
+                    "status": "RUNNING", "pid": 321,
+                    "mode_requested": "DEMO"}),
+                encoding="utf-8")
+            launcher = mock.Mock()
+            with mock.patch(
+                    "b20bot.service._pid_alive",
+                    return_value=True):
+                result = start_background(
+                    root=root, popen=launcher)
+            self.assertEqual(result["status"], "ALREADY_RUNNING")
+            self.assertEqual(result["pid"], 321)
+            launcher.assert_not_called()
 
     def test_scheduled_task_install_is_bounded(self):
         completed = mock.Mock(returncode=0, stdout="ok", stderr="")
