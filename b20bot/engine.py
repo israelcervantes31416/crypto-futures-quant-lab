@@ -696,8 +696,12 @@ class B20Engine:
             self.state = "RUNNING"
             self.run_cycle()
             if max_cycles is not None and self.cycles >= max_cycles:
+                self.state = "STOPPED"
+                self._heartbeat()
                 return self.status()
             if not connect_stream:
+                self.state = "STOPPED"
+                self._heartbeat()
                 return self.status()
             self.stream.connect()
             next_cycle = self.now_ms() + (

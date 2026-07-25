@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 
 from .config import ROOT, load_config, runtime_root
+from .safety import _pid_alive
 
 TASK_NAME = "B20AutonomousMarketIntelligence"
 
@@ -88,10 +89,27 @@ def status_snapshot(root: Path | None = None) -> dict:
     age_seconds = (
         max(0.0, (time.time_ns() // 1_000_000 - heartbeat_ms) / 1000)
         if heartbeat_ms else None)
+    process_alive = (
+        _pid_alive(int(process.get("pid", -1)))
+        if isinstance(process, dict) else False)
+    stale_limit = load_config()["operations"]["watchdog_stale_seconds"]
+    if process_alive and age_seconds is not None \
+            and age_seconds <= stale_limit:
+        operational_state = "RUNNING"
+    elif process_alive:
+        operational_state = "STALE"
+    elif state.get("state") in {"KILLED", "STOPPED"}:
+        operational_state = state["state"]
+    elif state:
+        operational_state = "STOPPED"
+    else:
+        operational_state = "UNKNOWN"
     return {
         "runtime_root": str(root),
         "state": state,
         "process_lock": process,
+        "process_alive": process_alive,
+        "operational_state": operational_state,
         "heartbeat_age_seconds": age_seconds,
         "counts": counts,
         "ranked_symbols": len(rankings),
