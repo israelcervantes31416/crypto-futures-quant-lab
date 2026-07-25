@@ -105,6 +105,7 @@ class TestDashboardAndEngine(unittest.TestCase):
                     connect_stream=False)
                 rankings = engine.store.latest_rankings()
                 self.assertEqual(result["mode"], "SHADOW")
+                self.assertEqual(result["state"], "STOPPED")
                 self.assertEqual(
                     result["preflight_classification"],
                     "ACCOUNT_BUSY_SHADOW_ONLY")
