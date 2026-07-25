@@ -13,9 +13,11 @@ ganancia. Carta: [`docs/core/PROJECT_CHARTER.md`](docs/core/PROJECT_CHARTER.md).
 
 - **Track A — TSMOM 4h (G0–G6): PAUSADO.** Benchmark e infraestructura
   reutilizable ([`docs/tracks/TRACK_A_TSMOM_STATUS.md`](docs/tracks/TRACK_A_TSMOM_STATUS.md)).
-- **Track B — Intradía automatizado: PRINCIPAL** (B21 shadow operativo)
-  ([`docs/tracks/TRACK_B_INTRADAY_CHARTER.md`](docs/tracks/TRACK_B_INTRADAY_CHARTER.md),
-  [roadmap B0–B10](docs/roadmap/INTRADAY_AUTOMATION_ROADMAP.md)).
+- **Track B — Intradía automatizado: PRINCIPAL.** B21.1 corre self-contained
+  en Binance Futures Demo con fondos ficticios; B13 permanece killed y
+  B20/B21 legacy detenidos
+  ([estado](docs/gates/b21_1/B21_1_STATUS.json),
+  [runbook](docs/runbooks/B21_1_DEMO_OPERATIONS.md)).
 
 ## Estado de gates (Track A, referencia)
 
@@ -45,11 +47,12 @@ y los estados JSON en `docs/gates/`.
 
 ## Prohibiciones
 
-MUST NOT: dinero real; live trading; endpoints/adapters de órdenes; testnet
-fuera de su gate; credenciales/secretos; reservar/consumir presupuestos sin
-mandato; reejecutar corridas Track A; abrir validation/test; resolver
-decisiones sin acto USER; alterar frozen/manifests o D-20…D-40; force-push o
-merge automático; crear repositorio de producción sin motor estable.
+MUST NOT: dinero real; trading o autenticación mainnet; endpoints/adapters de
+órdenes fuera del runtime B21.1 Demo autorizado; credenciales/secretos;
+reservar/consumir presupuestos sin mandato; reejecutar corridas Track A; abrir
+validation/test; retunear el champion B21.1 o promover challengers sin gate;
+resolver decisiones sin acto USER; alterar frozen/manifests o D-20…D-40;
+force-push o merge automático.
 
 ## Índice canónico
 
@@ -92,9 +95,7 @@ sin rebase/force-push. No versionar PDFs/binarios privados ni secretos.
 
 ## Siguiente acción autorizada
 
-**B21 — acumular evidencia forward limpia en SHADOW**, tras la selección
-prerregistrada de `R1-V02-RANKED-B13-ENSEMBLE`. B21 sólo puede leer datos
-públicos y el journal público B13; no tiene transmisión de órdenes ni requests
-autenticadas. B13 oficial, Demo72 y B20 shadow deben preservarse. Demo B21,
-mainnet, dinero real y cualquier claim de rentabilidad siguen bloqueados hasta
-un nuevo acto USER explícito.
+**Continuar y observar la campaña forward B21.1 en Binance Futures Demo** con
+el champion congelado, sin cuota de trades ni retuning. Track A permanece
+PAUSADO. Validation/test de Track A, mainnet, dinero real y promoción
+automática siguen bloqueados; presupuestos sin reservar.
