@@ -1,0 +1,18 @@
+{
+ "schema": "track-b-b21-status-v1",
+ "system_id": "B21-AMBITIOUS-AUTONOMOUS-ECONOMIC-CHAMPION-V1",
+ "status": "B21_PREREGISTERED_BASELINE_REPRODUCED",
+ "mode": "BUILD",
+ "base_commit": "76f9b41433be9c26dad21bd2b52cd84baf8f833d",
+ "data_label": "KNOWN_HISTORICAL_DEVELOPMENT",
+ "clean_oos_claim": false,
+ "round_1": "NOT_RUN",
+ "round_2": "CONDITIONALLY_BLOCKED_UNLESS_ROUND_1_HAS_ZERO_PASSES",
+ "selected_variant_id": null,
+ "order_transmission": false,
+ "demo_execution": false,
+ "mainnet_authenticated": false,
+ "profitable_strategy_demonstrated": false,
+ "preserved_services": ["B13_OFFICIAL", "B13_DEMO72", "B20_SHADOW"],
+ "next_action": "IMPLEMENT_COMMON_CAUSAL_HARNESS_AND_FORENSICS"
+}
