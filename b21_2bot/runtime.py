@@ -2663,7 +2663,8 @@ class Runtime:
             replacement_quantity, replacement_trigger = (
                 self.adapter.quantize(
                     symbol, float(executed), entry_price * 1.25,
-                    round_price_up=True))
+                    round_price_up=True,
+                    enforce_min_notional=False))
             self.journal.append(
                 "ORDER_INTENT", replacement_id, self.now_ms(), {
                     "domain": "ALGO", "probe": True,

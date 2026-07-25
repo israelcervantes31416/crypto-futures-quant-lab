@@ -680,7 +680,8 @@ class DemoAdapter:
 
     def quantize(self, symbol: str, quantity: float,
                  price: float | None = None, *,
-                 round_price_up=False) -> tuple[str, str | None]:
+                 round_price_up=False,
+                 enforce_min_notional=True) -> tuple[str, str | None]:
         filters = self.filters[symbol]
         step = Decimal(filters["LOT_SIZE"]["stepSize"])
         qty = (
@@ -699,7 +700,7 @@ class DemoAdapter:
                 raise ExecutionError("price rounds to zero")
             price_text = format(value, "f")
             minimum = self.minimum_notional(symbol)
-            if qty * value < minimum:
+            if enforce_min_notional and qty * value < minimum:
                 raise ExecutionError("order below minimum notional")
         return format(qty, "f"), price_text
 
@@ -844,7 +845,8 @@ class DemoAdapter:
         qty, _ = self.quantize(symbol, quantity)
         _, stop = self.quantize(
             symbol, quantity, stop_price,
-            round_price_up=side == "SHORT")
+            round_price_up=side == "SHORT",
+            enforce_min_notional=False)
         stop_id = client_algo_id(intent_id, "STOP", sequence)
         if stop_id in self.journal.event_ids:
             stop_response = self.rest.query_algo(
@@ -889,7 +891,8 @@ class DemoAdapter:
         if take_profit_price is not None:
             _, target = self.quantize(
                 symbol, quantity, take_profit_price,
-                round_price_up=side == "LONG")
+                round_price_up=side == "LONG",
+                enforce_min_notional=False)
             target_id = client_algo_id(
                 intent_id, "TAKE_PROFIT", sequence)
             if target_id in self.journal.event_ids:
