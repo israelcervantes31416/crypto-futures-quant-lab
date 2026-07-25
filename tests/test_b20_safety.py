@@ -64,6 +64,12 @@ class TestProcessAndAccountArbiter(unittest.TestCase):
             with self.assertRaises(SafetyError):
                 permit.assert_valid(31_001, "BTCUSDT")
             self.assertTrue(Path(permit.account_lock_path).exists())
+            renewed = arbiter.renew_permit(
+                permit,
+                {"status": "PASS", "unknown_orders": 0,
+                 "foreign_positions": 0},
+                ttl_ms=60_000)
+            self.assertEqual(renewed.expires_ms, 61_000)
             arbiter.release()
 
 

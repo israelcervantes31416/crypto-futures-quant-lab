@@ -280,6 +280,16 @@ EXPECTED_PYTHON_FILES = {
     "b20bot/execution.py",
     "tests/test_b20_safety.py",
     "tests/test_b20_execution.py",
+    # B20 operación autónoma: champion/challenger, orquestador, supervisor,
+    # CLI, dashboard localhost y alertas locales sin credenciales.
+    "b20bot/alerts.py",
+    "b20bot/champion.py",
+    "b20bot/dashboard.py",
+    "b20bot/engine.py",
+    "b20bot/service.py",
+    "b20bot/cli.py",
+    "tests/test_b20_champion.py",
+    "tests/test_b20_operations.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
