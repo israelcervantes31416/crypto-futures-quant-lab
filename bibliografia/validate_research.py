@@ -318,6 +318,14 @@ EXPECTED_PYTHON_FILES = {
     "b21_1bot/safety.py",
     "b21_1bot/execution.py",
     "tests/test_b21_1_execution.py",
+    # B21.1 persistent runtime, observabilidad, servicio y aprendizaje Demo.
+    "b21_1bot/telemetry.py",
+    "b21_1bot/dashboard.py",
+    "b21_1bot/runtime.py",
+    "b21_1bot/service.py",
+    "b21_1bot/cli.py",
+    "b21_1bot/__main__.py",
+    "tests/test_b21_1_runtime.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",

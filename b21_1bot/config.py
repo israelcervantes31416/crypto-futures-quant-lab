@@ -41,6 +41,7 @@ DEMO_PATHS = frozenset({
     "/fapi/v1/positionSide/dual",
     "/fapi/v1/openOrders",
     "/fapi/v1/order",
+    "/fapi/v1/userTrades",
     "/fapi/v1/allOpenOrders",
     "/fapi/v1/leverage",
     "/fapi/v1/marginType",
