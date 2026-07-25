@@ -290,6 +290,12 @@ EXPECTED_PYTHON_FILES = {
     "b20bot/cli.py",
     "tests/test_b20_champion.py",
     "tests/test_b20_operations.py",
+    # B20 diagnóstico causal sobre histórico consumido; nunca crédito OOS.
+    "b20bot/validation.py",
+    "tests/test_b20_validation.py",
+    # B20 stress determinista; ejecución sintética siempre NOT_ALPHA.
+    "b20bot/stress.py",
+    "tests/test_b20_stress.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",

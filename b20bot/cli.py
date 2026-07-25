@@ -9,6 +9,8 @@ from .engine import B20Engine
 from .service import (
     install_service, request_stop, start_background, status_snapshot,
     supervise, uninstall_service)
+from .stress import run_and_write as run_stress_and_write
+from .validation import run_and_write
 
 
 def _print(value) -> None:
@@ -92,6 +94,18 @@ def cmd_uninstall(_args) -> int:
     return 0
 
 
+def cmd_validate(_args) -> int:
+    result = run_and_write()
+    _print(result)
+    return 0
+
+
+def cmd_stress(args) -> int:
+    result = run_stress_and_write(args.level)
+    _print(result)
+    return 0 if result["classification"] == "STRESS_PASS" else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="b20bot")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -107,6 +121,13 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("stop").set_defaults(func=cmd_stop)
     sub.add_parser("install-service").set_defaults(func=cmd_install)
     sub.add_parser("uninstall-service").set_defaults(func=cmd_uninstall)
+    sub.add_parser("validate-known-history").set_defaults(
+        func=cmd_validate)
+    stress = sub.add_parser("stress")
+    stress.add_argument(
+        "--level", choices=("quick", "medium", "full"),
+        default="quick")
+    stress.set_defaults(func=cmd_stress)
     run_engine = sub.add_parser("run-engine", help=argparse.SUPPRESS)
     mode = run_engine.add_mutually_exclusive_group(required=True)
     mode.add_argument("--demo", action="store_true")
