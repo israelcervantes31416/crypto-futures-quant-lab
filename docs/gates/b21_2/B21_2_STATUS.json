@@ -2,7 +2,7 @@
   "schema": "track-b-b21-2-status-v1",
   "system_id": "B21-2-DEMO-EXECUTION-PARITY-CAMPAIGN-V1",
   "status": "B21_2_P0_IMPLEMENTED_MARK_FALLBACK_VALIDATION_PENDING",
-  "updated_utc": "2026-07-25T23:14:00Z",
+  "updated_utc": "2026-07-25T23:18:00Z",
   "base_commit": "fcdf664943b629ddf583440b038081c03e8d3f65",
   "branch": "bot/b21-2-demo-execution-parity-campaign",
   "mission_freeze_config_sha256": "c1916f944759197654e36b17c06957dafee581ceab2dd071cc394f1623ec575d",
@@ -36,7 +36,7 @@
   },
   "focused_tests": {
     "status": "PASS",
-    "count": 34
+    "count": 35
   },
   "preflight": {
     "status": "ATTEMPT_2_FAIL_CLOSED",
@@ -75,7 +75,20 @@
     "correction": "BOOK_WEBSOCKET_FRESHNESS_PLUS_OFFICIAL_ALL_SYMBOL_PREMIUM_INDEX_REST_REFRESH_EVERY_30_SECONDS",
     "rerun": "PENDING"
   },
-  "probe": "PENDING_REAL",
+  "probe": {
+    "status": "ATTEMPT_1_FAIL_CLOSED",
+    "probe_id": "B21-2-PROBE-1785021202832",
+    "failure": "DEMO_EFFECTIVE_MINIMUM_NOTIONAL_50_WAS_EXPOSED_AS_NOTIONAL_NOT_MIN_NOTIONAL",
+    "entry_accepted": false,
+    "position_opened": false,
+    "account_flat_after": true,
+    "normal_orders_after": 0,
+    "algo_orders_after": 0,
+    "unknowns_after": 0,
+    "failed_evidence_external_sha256": "a8329473559b44cf710eeff02d0a54ef0520fbfbfeb2c406eb7d32caf2f225f6",
+    "correction": "PARSE_CURRENT_NOTIONAL_AND_LEGACY_MIN_NOTIONAL_FILTER_FIELDS",
+    "rerun_scope": "ENTRY_AND_REMAINING_END_TO_END_STEPS"
+  },
   "stress": "PENDING_120000",
   "campaign": "DISABLED_UNTIL_REAL_GATES",
   "demo_transmission_enabled": false,
