@@ -36,7 +36,7 @@
   },
   "focused_tests": {
     "status": "PASS",
-    "count": 33
+    "count": 34
   },
   "preflight": {
     "status": "ATTEMPT_2_FAIL_CLOSED",
@@ -65,7 +65,13 @@
     "algo_orders": 0,
     "unknowns": 0,
     "orders_sent": 0,
-    "cache_gap_abort_before_attempt_2": "FORCED_CAUSAL_PUBLIC_REST_HISTORY_REBUILD_COMPLETED",
+    "cache_gap_aborts_before_authentication": {
+      "count": 2,
+      "cause": "NON_IDEMPOTENT_DEQUE_RESEED_CREATED_AN_IN_MEMORY_BACKWARD_TIME_JUMP",
+      "disk_cache_continuity": "PASS",
+      "correction": "ATOMIC_REPLACEMENT_RESEED_WITH_DEDUPLICATED_SORTED_HISTORY",
+      "orders_sent": 0
+    },
     "correction": "BOOK_WEBSOCKET_FRESHNESS_PLUS_OFFICIAL_ALL_SYMBOL_PREMIUM_INDEX_REST_REFRESH_EVERY_30_SECONDS",
     "rerun": "PENDING"
   },

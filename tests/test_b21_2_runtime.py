@@ -36,6 +36,21 @@ def rows(symbol, *, count=2977, start=0, trend=0.0001):
 
 
 class MarketAndRiskTests(unittest.TestCase):
+    def test_history_reseed_replaces_snapshot_without_duplicate_time_jump(self):
+        state = MarketState(["BTCUSDT"])
+        initial = rows("BTCUSDT", count=2977)
+        next_row = rows(
+            "BTCUSDT", count=1,
+            start=initial[-1].open_time_ms + 900_000)[0]
+        state.seed("BTCUSDT", initial)
+        state.seed("BTCUSDT", initial + [next_row])
+        stored = list(state.klines_15m["BTCUSDT"])
+        self.assertEqual(len(stored), 2978)
+        self.assertEqual(stored[-1].open_time_ms, next_row.open_time_ms)
+        self.assertTrue(all(
+            right.open_time_ms - left.open_time_ms == 900_000
+            for left, right in zip(stored, stored[1:])))
+
     def test_exact_slot_freshness_and_liquidity_active_mask(self):
         state = MarketState(["BTCUSDT", "ETHUSDT"])
         btc = rows("BTCUSDT")

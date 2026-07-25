@@ -407,7 +407,9 @@ class MarketState:
         ordered = sorted(
             {row.open_time_ms: row for row in rows}.values(),
             key=lambda row: row.open_time_ms)
-        self.klines_15m[symbol].extend(ordered[-3200:])
+        series = self.klines_15m[symbol]
+        series.clear()
+        series.extend(ordered[-3200:])
 
     def apply(self, event: PublicEvent) -> bool:
         if event.event_id in self.seen_event_ids:
