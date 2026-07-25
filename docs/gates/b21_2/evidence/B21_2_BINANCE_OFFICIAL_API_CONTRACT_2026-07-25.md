@@ -1,0 +1,51 @@
+# B21.2 — contrato Binance USDⓈ-M Futures vigente
+
+Consulta realizada el 2026-07-25 únicamente contra documentación oficial de
+Binance Developer.
+
+## Entornos
+
+- REST público: `https://fapi.binance.com`.
+- REST Demo/Testnet: `https://demo-fapi.binance.com`.
+- WebSocket Demo/Testnet: `wss://demo-fstream.binance.com`.
+
+Fuente: [General Info](https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/general-info).
+
+## Órdenes condicionales
+
+TP, SL y trailing de USDⓈ-M usan Algo Service:
+
+- `POST /fapi/v1/algoOrder`;
+- `GET /fapi/v1/algoOrder`;
+- `DELETE /fapi/v1/algoOrder`;
+- `GET /fapi/v1/openAlgoOrders`;
+- `GET /fapi/v1/allAlgoOrders`;
+- `DELETE /fapi/v1/algoOpenOrders`.
+
+Los tipos `STOP_MARKET`, `TAKE_PROFIT_MARKET`, `STOP`, `TAKE_PROFIT` y
+`TRAILING_STOP_MARKET` no se envían por el endpoint normal. `-4120
+STOP_ORDER_SWITCH_ALGO` significa incumplimiento del contrato y no un retry
+ordinario.
+
+Fuentes:
+[Trade REST API](https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/trade#new-algo-order),
+[Change Log](https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/change-log) y
+[Error Codes](https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/error-code).
+
+## User Data Stream
+
+El listen key dura 60 minutos, se renueva con `PUT`, se recrea después de
+`-1125`, y una conexión WebSocket dura como máximo 24 horas. El stream
+autenticado procesa `ORDER_TRADE_UPDATE`, `ACCOUNT_UPDATE`, `ALGO_UPDATE`,
+`ACCOUNT_CONFIG_UPDATE` y `listenKeyExpired`. La reconciliación REST sigue a
+cada reconnect.
+
+Fuente: [User Data Streams](https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/user-data-streams).
+
+## Estado de ejecución ambiguo
+
+Un HTTP 503 con el mensaje de estado desconocido no es un fallo confirmado:
+la orden pudo ejecutarse. B21.2 consulta primero el stream, el ID de orden, la
+posición y ambos libros de órdenes; nunca reenvía ciegamente.
+
+Fuente: [General Info — 503 handling](https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/general-info).
