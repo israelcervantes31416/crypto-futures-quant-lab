@@ -269,6 +269,11 @@ EXPECTED_PYTHON_FILES = {
     "b20bot/models.py",
     "tests/test_b20_alpha.py",
     "tests/test_b20_models.py",
+    # B20 decisión: ranking auditable y asignación portfolio-level con
+    # correlación, beta, ES y leverage derivado del stop.
+    "b20bot/ranking.py",
+    "b20bot/portfolio.py",
+    "tests/test_b20_ranking_portfolio.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
