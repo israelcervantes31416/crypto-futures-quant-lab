@@ -6,6 +6,7 @@ import json
 import logging
 import logging.handlers
 import time
+from dataclasses import replace
 from pathlib import Path
 
 from .alerts import AlertManager
@@ -15,7 +16,7 @@ from .config import load_config, runtime_root
 from .dashboard import DashboardServer
 from .execution import (
     DemoAdapter, ExecutionController, ExecutionOptimizer, ManagedPosition,
-    TradeManager)
+    TradeManager, client_order_id)
 from .market import (
     KLINE_INTERVALS, MarketEvent, MarketState, MultiplexedMarketStream,
     PublicRest, UniverseManager)
@@ -456,6 +457,7 @@ class B20Engine:
                     allocation.leverage)
                 result = self.controller.execute(
                     self.permit, plan, self.store.positions())
+                result = self._settle_plan(plan, result, snapshot)
                 if result.get("status") == "FILLED":
                     payload = self.store.positions()[allocation.symbol]
                     price = float(result.get("avgPrice", 0))
@@ -483,6 +485,9 @@ class B20Engine:
 
     def _manage_positions(self, snapshots, rankings) -> None:
         by_symbol = {row.symbol: row for row in rankings}
+        open_risk = sum(
+            float(row.get("risk_fraction", 0))
+            for row in self.store.positions().values())
         for symbol, payload in list(self.store.positions().items()):
             snapshot = snapshots.get(symbol)
             if snapshot is None:
@@ -508,6 +513,7 @@ class B20Engine:
             actions = self.trade_manager.manage(
                 position, snapshot, self.now_ms(),
                 edge_alive=ranking.net_edge > 0)
+            terminal_action = False
             for action in actions:
                 if action.kind == "TRAIL":
                     self.trade_manager.update_stop(
@@ -516,6 +522,7 @@ class B20Engine:
                     self.store.upsert_position(
                         symbol, self.now_ms(), payload)
                 elif action.kind in {"CLOSE", "PARTIAL"}:
+                    terminal_action = True
                     fraction = action.fraction
                     quantity = position.quantity * fraction
                     current_price = snapshot.values["last_price"]
@@ -537,15 +544,138 @@ class B20Engine:
                         allocation, ranking, snapshot,
                         intent_id=intent, reduce_only=True)
                     try:
-                        self.controller.execute(
+                        result = self.controller.execute(
                             self.permit, plan,
                             self.store.positions())
+                        self._settle_plan(plan, result, snapshot)
                     except Exception as exc:
                         self.kill.activate("REDUCE_ONLY_CLOSE_FAIL")
                         self.alerts.emit(
                             "CRITICAL", "REDUCE_ONLY_CLOSE_FAIL",
                             type(exc).__name__, {"symbol": symbol})
                     break
+            if not terminal_action and not self.kill.active:
+                self._maybe_pyramid(
+                    position, payload, snapshot, ranking, open_risk)
+
+    def _maybe_pyramid(self, position, payload, snapshot,
+                       ranking, open_risk) -> None:
+        same_direction = (
+            ranking.decision == position.direction)
+        add_risk = float(payload.get("risk_fraction", 0)) * 0.5
+        action = self.trade_manager.pyramid(
+            position, snapshot,
+            new_confirmation=(
+                same_direction
+                and ranking.net_edge
+                > 3.0 * ranking.expected_cost),
+            aggregate_risk_after=open_risk + add_risk,
+            maximum_aggregate_risk=self.config[
+                "portfolio"]["maximum_open_risk_fraction"])
+        if action is None:
+            return
+        price = float(snapshot.values["last_price"])
+        add_quantity = position.quantity * action.fraction
+        leverage = int(payload.get("leverage", 2))
+        allocation = AllocationDecision(
+            symbol=position.symbol,
+            direction=position.direction,
+            risk_fraction=add_risk,
+            notional=add_quantity * price,
+            margin=add_quantity * price / max(leverage, 1),
+            leverage=leverage,
+            stop_distance_fraction=(
+                abs(price - position.stop_price) / max(price, 1e-12)),
+            expected_shortfall=ranking.risk,
+            reason=action.reason)
+        intent = (
+            f"b20-add-{self.now_ms()}-{position.symbol}-"
+            f"{position.adds + 1}")
+        plan = self.optimizer.plan(
+            allocation, ranking, snapshot, intent_id=intent)
+        if not plan.allowed:
+            return
+        before_r = (
+            (price - position.entry_price)
+            / max(position.initial_risk_per_unit, 1e-12)
+            * (1 if position.direction == Direction.LONG else -1))
+        try:
+            result = self.controller.execute(
+                self.permit, plan, self.store.positions())
+            result = self._settle_plan(plan, result, snapshot)
+            if result.get("status") == "FILLED":
+                position.adds += 1
+                current = self.store.positions()[position.symbol]
+                current.update({
+                    **payload, "signed_quantity": current[
+                        "signed_quantity"],
+                    "entry_price": current["entry_price"],
+                    "adds": position.adds,
+                    "risk_fraction": (
+                        float(payload.get("risk_fraction", 0))
+                        + add_risk)})
+                self.store.upsert_position(
+                    position.symbol, self.now_ms(), current)
+                self.evidence.append("PYRAMID_ADD", {
+                    "symbol": position.symbol,
+                    "add_number": position.adds,
+                    "r_before": before_r,
+                    "risk_fraction_before": float(
+                        payload.get("risk_fraction", 0)),
+                    "risk_fraction_after": current["risk_fraction"],
+                    "winner_only": before_r > 0})
+        except Exception as exc:
+            self.kill.activate("PYRAMID_EXECUTION_FAIL")
+            self.alerts.emit(
+                "CRITICAL", "PYRAMID_EXECUTION_FAIL",
+                type(exc).__name__,
+                {"symbol": position.symbol})
+
+    def _settle_plan(self, plan, response, snapshot):
+        if response.get("status") not in {"NEW", "PARTIALLY_FILLED"}:
+            return response
+        phase = "close" if plan.reduce_only else "open"
+        original_id = client_order_id(plan.intent_id, phase)
+        settled = self.controller.await_order(
+            plan, original_id,
+            attempts=max(1, plan.queue_timeout_seconds),
+            interval=1.0)
+        if settled is not None:
+            return settled
+        price = float(snapshot.values.get("last_price", 0))
+        buffer = plan.maximum_slippage_bps / 10_000
+        replacement_plan = replace(
+            plan,
+            intent_id=f"{plan.intent_id}-replace-1",
+            style=(
+                "TAKER" if plan.reduce_only
+                else "MARKETABLE_LIMIT"),
+            limit_price=(
+                None if plan.reduce_only else price * (
+                    1 + buffer
+                    if plan.direction == Direction.LONG
+                    else 1 - buffer)),
+            urgency=1.0, fill_probability=0.95)
+        replaced = self.controller.cancel_replace(
+            self.permit, plan, replacement_plan, original_id,
+            replacement_number=1)
+        if replaced.get("status") in {"NEW", "PARTIALLY_FILLED"}:
+            replacement_id = client_order_id(
+                replacement_plan.intent_id, phase)
+            terminal = self.controller.await_order(
+                replacement_plan, replacement_id,
+                attempts=max(1, replacement_plan.queue_timeout_seconds),
+                interval=1.0)
+            if terminal is not None:
+                return terminal
+            self.demo_adapter.rest.cancel_order(
+                replacement_plan.symbol, replacement_id)
+            self.evidence.append("ORDER_QUEUE_TIMEOUT_CANCEL", {
+                "intent_id": replacement_plan.intent_id,
+                "client_order_id": replacement_id,
+                "symbol": replacement_plan.symbol})
+            return {"status": "CANCELED"}
+        return replaced
 
     def run(self, *, request_demo=False, max_cycles=None,
             connect_stream=True, bootstrap=True) -> dict:

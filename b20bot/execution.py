@@ -4,7 +4,7 @@ from __future__ import annotations
 import hashlib
 import math
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from decimal import Decimal, ROUND_DOWN
 
 from b13bot.demo72 import B13DemoRest
@@ -461,15 +461,36 @@ class ExecutionController:
             self.store.upsert_position(
                 plan.symbol, self.now_ms(), None)
         else:
-            average = float(response.get("avgPrice", 0))
+            fill_average = float(response.get("avgPrice", 0))
+            prior_average = float(
+                (current or {}).get("entry_price", fill_average))
+            same_side_add = (
+                signed_prior == 0
+                or signed_prior * signed_fill > 0)
+            if same_side_add and abs(signed_prior) > 1e-12:
+                average = (
+                    abs(signed_prior) * prior_average
+                    + abs(signed_fill) * fill_average
+                ) / abs(signed_after)
+            elif same_side_add:
+                average = fill_average
+            else:
+                # A reduce-only fill must preserve the remaining position's
+                # original cost basis; it is an exit price, not a new entry.
+                average = (
+                    prior_average
+                    if signed_prior * signed_after > 0
+                    else fill_average)
+            payload = dict(current or {})
+            payload.update({
+                "symbol": plan.symbol,
+                "signed_quantity": signed_after,
+                "entry_price": average,
+                "intent_id": plan.intent_id,
+                "reduce_only": plan.reduce_only,
+            })
             self.store.upsert_position(
-                plan.symbol, self.now_ms(), {
-                    "symbol": plan.symbol,
-                    "signed_quantity": signed_after,
-                    "entry_price": average,
-                    "intent_id": plan.intent_id,
-                    "reduce_only": plan.reduce_only,
-                })
+                plan.symbol, self.now_ms(), payload)
         fill_id = str(
             response.get("orderId")
             or f"{plan.intent_id}:{response.get('updateTime', self.now_ms())}")
@@ -535,6 +556,15 @@ class ExecutionController:
         if current.get("status") == "FILLED":
             self._apply_execution(original_plan, current)
             return current
+        if current.get("status") == "PARTIALLY_FILLED":
+            self._apply_execution(original_plan, current)
+            remaining = (
+                original_plan.quantity
+                - float(current.get("executedQty", 0)))
+            if remaining <= 1e-12:
+                return current
+            replacement_plan = replace(
+                replacement_plan, quantity=remaining)
         self.adapter.rest.cancel_order(
             original_plan.symbol, original_client_id)
         self.evidence.append("ORDER_CANCEL_REPLACE", {

@@ -10,7 +10,8 @@ from b20bot.execution import (
 from b20bot.safety import ExecutionPermit, KillSwitch
 from b20bot.storage import B20Store, CriticalEvidence
 from b20bot.types import (
-    AllocationDecision, Direction, FeatureSnapshot, RankingRow)
+    AllocationDecision, Direction, ExecutionPlan, FeatureSnapshot,
+    RankingRow)
 from tests.test_b20_alpha import snapshot
 
 
@@ -241,6 +242,48 @@ class TestDemoAdapterAndExactOnce(unittest.TestCase):
         self.assertTrue(first.startswith("b20-"))
         self.assertEqual(first, client_order_id("intent", "open"))
         self.assertLessEqual(len(first), 36)
+
+    def test_add_and_partial_exit_preserve_weighted_cost_basis(self):
+        now = 1_800_000_000_000
+        rest = FakeDemoRest()
+        adapter = DemoAdapter(
+            ["BTCUSDT"], rest=rest, now_ms=lambda: now)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            store = B20Store(root / "state.sqlite3")
+            controller = ExecutionController(
+                store, CriticalEvidence(root), adapter,
+                KillSwitch(root / "kill.json"),
+                now_ms=lambda: now, sleep=lambda _: None)
+
+            def plan(intent, direction, quantity, reduce_only=False):
+                return ExecutionPlan(
+                    intent, "BTCUSDT", direction, "TAKER",
+                    quantity, None, reduce_only, 1.0, 0.99, 1, 8,
+                    0.001, 0.01, True, None)
+
+            controller._apply_execution(
+                plan("open", Direction.LONG, 2),
+                {"executedQty": "2", "avgPrice": "100",
+                 "status": "FILLED", "orderId": "open"})
+            current = store.positions()["BTCUSDT"]
+            current["risk_fraction"] = 0.01
+            store.upsert_position("BTCUSDT", now, current)
+            controller._apply_execution(
+                plan("add", Direction.LONG, 1),
+                {"executedQty": "1", "avgPrice": "130",
+                 "status": "FILLED", "orderId": "add"})
+            added = store.positions()["BTCUSDT"]
+            self.assertAlmostEqual(added["entry_price"], 110)
+            self.assertEqual(added["risk_fraction"], 0.01)
+            controller._apply_execution(
+                plan("trim", Direction.SHORT, 1, True),
+                {"executedQty": "1", "avgPrice": "140",
+                 "status": "FILLED", "orderId": "trim"})
+            trimmed = store.positions()["BTCUSDT"]
+            self.assertEqual(trimmed["signed_quantity"], 2)
+            self.assertAlmostEqual(trimmed["entry_price"], 110)
+            store.close()
 
 
 if __name__ == "__main__":
