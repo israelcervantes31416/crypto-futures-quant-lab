@@ -164,17 +164,30 @@ class PortfolioRiskMonitor:
         self.initial_equity: float | None = None
         self.peak_equity: float | None = None
         self.day_start_equity: float | None = None
+        self.day_id: int | None = None
 
-    def initialize(self, equity: float) -> None:
+    def initialize(self, equity: float, now_ms: int | None = None) -> None:
         if equity <= 0:
             raise PortfolioRiskError("equity must be positive")
         self.initial_equity = float(equity)
         self.peak_equity = float(equity)
         self.day_start_equity = float(equity)
+        self.day_id = (
+            int(now_ms) // 86_400_000
+            if now_ms is not None else None)
 
-    def check(self, equity: float) -> tuple[bool, str | None]:
+    def check(self, equity: float,
+              now_ms: int | None = None) -> tuple[bool, str | None]:
         if self.initial_equity is None:
-            self.initialize(equity)
+            self.initialize(equity, now_ms)
+        current_day = (
+            int(now_ms) // 86_400_000
+            if now_ms is not None else self.day_id)
+        if (current_day is not None and self.day_id is not None
+                and current_day != self.day_id):
+            self.day_start_equity = float(equity)
+        if current_day is not None:
+            self.day_id = current_day
         self.peak_equity = max(self.peak_equity or equity, equity)
         daily_loss = (
             (self.day_start_equity - equity) / self.day_start_equity

@@ -18,8 +18,8 @@ from .execution import (
     DemoAdapter, ExecutionController, ExecutionOptimizer, ManagedPosition,
     TradeManager, client_order_id)
 from .market import (
-    KLINE_INTERVALS, MarketEvent, MarketState, MultiplexedMarketStream,
-    PublicRest, UniverseManager)
+    IpBanned, KLINE_INTERVALS, MarketEvent, MarketState,
+    MultiplexedMarketStream, PublicRest, RateLimited, UniverseManager)
 from .models import ProbabilisticEstimator
 from .portfolio import PortfolioAllocator, PortfolioRiskMonitor
 from .ranking import RankingEngine
@@ -28,7 +28,8 @@ from .safety import (
     AccountArbiter, KillSwitch, ProcessLock)
 from .storage import B20Store, CriticalEvidence
 from .types import (
-    AllocationDecision, DataQuality, Direction, FeatureSnapshot)
+    AllocationDecision, DataQuality, Direction, ExecutionPlan,
+    FeatureSnapshot)
 
 
 class EngineError(RuntimeError):
@@ -201,6 +202,46 @@ class B20Engine:
         self.last_latency_ms = 0
         self.last_preflight = {}
         self._dashboard_started = False
+        self._subscription_dirty = False
+        self._restore_runtime()
+
+    def _restore_runtime(self) -> None:
+        recovered = self.evidence.recover()
+        if not recovered:
+            return
+        self.cycles = max(0, int(recovered.get("cycles", 0)))
+        self.events = max(0, int(recovered.get("events", 0)))
+        self.last_cycle_ms = max(
+            0, int(recovered.get("last_cycle_ms", 0)))
+        self.reconnects = max(0, int(recovered.get("reconnects", 0)))
+        self.last_regime = str(
+            recovered.get("regime", self.last_regime))
+        self.last_reconciliation = str(
+            recovered.get(
+                "reconciliation", self.last_reconciliation))
+        self.equity = max(0.0, float(recovered.get("equity", 0.0)))
+        self.initial_equity = max(
+            0.0, float(recovered.get("initial_equity", 0.0)))
+        core = [
+            symbol for symbol in recovered.get("core", ())
+            if symbol in self.universe.scout]
+        if core:
+            self.universe.core = list(dict.fromkeys(core))
+            if hasattr(self.stream, "update_universe"):
+                self.stream.update_universe(
+                    self.universe.scout, self.universe.core)
+        if self.initial_equity > 0:
+            self.risk.initial_equity = self.initial_equity
+            self.risk.peak_equity = max(
+                self.initial_equity,
+                float(recovered.get(
+                    "peak_equity", self.initial_equity)))
+            self.risk.day_start_equity = max(
+                1e-12, float(recovered.get(
+                    "day_start_equity", self.initial_equity)))
+            day_id = recovered.get("risk_day_id")
+            self.risk.day_id = (
+                None if day_id is None else int(day_id))
 
     def _load_or_initialize_models(self) -> None:
         rows = self.store.connection.execute(
@@ -296,7 +337,7 @@ class B20Engine:
             self.equity = float(demo.get("equity_demo", 0))
             if self.initial_equity == 0 and self.equity > 0:
                 self.initial_equity = self.equity
-                self.risk.initialize(self.equity)
+                self.risk.initialize(self.equity, self.now_ms())
             self.last_reconciliation = demo[
                 "reconciliation"]["status"]
         except Exception as exc:
@@ -361,7 +402,11 @@ class B20Engine:
                     "CRITICAL", "STALE_POSITION_DATA",
                     "position data is not safe for autonomous management",
                     {"symbols": stale_positions})
-        _, core = self.universe.update(snapshots)
+        scout, core = self.universe.update(snapshots)
+        if hasattr(self.stream, "update_universe"):
+            self._subscription_dirty = (
+                self.stream.update_universe(scout, core)
+                or self._subscription_dirty)
         regime = self.regime_detector.detect(snapshots, started)
         self.last_regime = regime.regime.value
         signals = self.alpha.evaluate_all(snapshots, regime)
@@ -382,20 +427,7 @@ class B20Engine:
         self.cycles += 1
         self.last_cycle_ms = started
         self.last_latency_ms = self.now_ms() - started
-        self.store.heartbeat(
-            "engine", self.now_ms(), "RUNNING", {
-                "mode": self.mode, "cycle": self.cycles,
-                "regime": self.last_regime,
-                "ranking_symbols": len(rankings)})
-        self.evidence.write_checkpoint({
-            "state": "RUNNING", "mode": self.mode,
-            "cycles": self.cycles, "events": self.events,
-            "last_cycle_ms": self.last_cycle_ms,
-            "regime": self.last_regime,
-            "core": core, "reconnects": self.reconnects,
-            "reconciliation": self.last_reconciliation,
-            "equity": self.equity,
-            "profitable_strategy_demonstrated": False})
+        self._heartbeat()
         return rankings
 
     def _refresh_demo_risk(self) -> None:
@@ -407,7 +439,8 @@ class B20Engine:
             if report.get("status") != "PASS":
                 raise EngineError("Demo risk refresh failed")
             self.equity = float(report["equity_demo"])
-            allowed, reason = self.risk.check(self.equity)
+            allowed, reason = self.risk.check(
+                self.equity, self.now_ms())
             if not allowed:
                 self.kill.activate(reason)
                 self.alerts.emit(
@@ -457,7 +490,8 @@ class B20Engine:
                     allocation.leverage)
                 result = self.controller.execute(
                     self.permit, plan, self.store.positions())
-                result = self._settle_plan(plan, result, snapshot)
+                result = self._settle_plan(
+                    plan, result, snapshots[allocation.symbol])
                 if result.get("status") == "FILLED":
                     payload = self.store.positions()[allocation.symbol]
                     price = float(result.get("avgPrice", 0))
@@ -677,6 +711,88 @@ class B20Engine:
             return {"status": "CANCELED"}
         return replaced
 
+    def _refresh_low_frequency(self) -> None:
+        """Poll low-frequency public fields for the dynamic core."""
+        for symbol in tuple(self.universe.core):
+            try:
+                response = self.public_rest.open_interest(symbol)
+                event = self.market.set_open_interest(
+                    symbol, float(response.get("openInterest", 0)),
+                    int(response.get("time", self.now_ms())))
+                if self.store.insert_event(event):
+                    self.events += 1
+            except RateLimited as exc:
+                self.alerts.emit(
+                    "WARN", "PUBLIC_REST_RATE_LIMIT",
+                    "honoring Retry-After",
+                    {"retry_after_seconds": exc.retry_after})
+                self.sleep(max(0.0, exc.retry_after))
+                return
+            except IpBanned:
+                self.kill.activate("PUBLIC_REST_HTTP_418")
+                self.alerts.emit(
+                    "CRITICAL", "PUBLIC_REST_HTTP_418",
+                    "public REST halted after HTTP 418")
+                return
+            except Exception as exc:
+                self.alerts.emit(
+                    "WARN", "LOW_FREQUENCY_REFRESH",
+                    type(exc).__name__, {"symbol": symbol})
+
+    def _safe_flatten(self, reason: str) -> bool:
+        """Best-effort Demo flatten under the existing execution permit."""
+        if self.mode != "DEMO" or self.permit is None:
+            return True
+        positions = self.store.positions()
+        if not positions:
+            return True
+        self.evidence.append("SAFE_FLATTEN_START", {
+            "reason": reason, "symbols": sorted(positions)})
+        for index, (symbol, payload) in enumerate(
+                list(positions.items())):
+            signed = float(payload.get("signed_quantity", 0.0))
+            if abs(signed) <= 1e-12:
+                continue
+            plan = ExecutionPlan(
+                intent_id=(
+                    f"b20-safe-flatten-{self.now_ms()}-"
+                    f"{symbol}-{index}"),
+                symbol=symbol,
+                direction=(
+                    Direction.SHORT if signed > 0
+                    else Direction.LONG),
+                style="TAKER", quantity=abs(signed),
+                limit_price=None, reduce_only=True,
+                urgency=1.0, fill_probability=1.0,
+                queue_timeout_seconds=1,
+                maximum_slippage_bps=float(
+                    self.config["execution"][
+                        "maximum_slippage_bps"]),
+                expected_cost=0.0, expected_net_edge=0.0,
+                allowed=True, block_reason=None)
+            try:
+                response = self.controller.execute(
+                    self.permit, plan, self.store.positions())
+                if response.get("status") != "FILLED":
+                    raise EngineError(
+                        "safe flatten did not reach FILLED")
+            except Exception as exc:
+                self.kill.activate("SAFE_FLATTEN_FAIL")
+                self.alerts.emit(
+                    "CRITICAL", "SAFE_FLATTEN_FAIL",
+                    type(exc).__name__, {"symbol": symbol})
+                self.evidence.append("SAFE_FLATTEN_FAIL", {
+                    "reason": reason, "symbol": symbol,
+                    "error": type(exc).__name__})
+                return False
+        remaining = self.store.positions()
+        success = not remaining
+        self.evidence.append("SAFE_FLATTEN_RESULT", {
+            "reason": reason, "status": (
+                "PASS" if success else "FAIL"),
+            "remaining_symbols": sorted(remaining)})
+        return success
+
     def run(self, *, request_demo=False, max_cycles=None,
             connect_stream=True, bootstrap=True) -> dict:
         self.process_lock.acquire()
@@ -696,16 +812,20 @@ class B20Engine:
             self.state = "RUNNING"
             self.run_cycle()
             if max_cycles is not None and self.cycles >= max_cycles:
-                self.state = "STOPPED"
+                flattened = self._safe_flatten("MAX_CYCLES")
+                self.state = "STOPPED" if flattened else "KILLED"
                 self._heartbeat()
                 return self.status()
             if not connect_stream:
-                self.state = "STOPPED"
+                flattened = self._safe_flatten("STREAM_DISABLED")
+                self.state = "STOPPED" if flattened else "KILLED"
                 self._heartbeat()
                 return self.status()
             self.stream.connect()
+            self._subscription_dirty = False
             next_cycle = self.now_ms() + (
                 self.config["data"]["decision_cycle_seconds"] * 1000)
+            next_low_frequency = self.now_ms() + 300_000
             next_heartbeat = self.now_ms()
             reconnect_attempt = 0
             while not self.stop_path.is_file() and not self.kill.active:
@@ -723,12 +843,19 @@ class B20Engine:
                                 "heartbeat_seconds"] * 1000)
                     if self.now_ms() >= next_cycle:
                         self.run_cycle()
+                        if self._subscription_dirty:
+                            self.stream.reconnect(0)
+                            self._subscription_dirty = False
+                            self.reconnects += 1
                         next_cycle = self.now_ms() + (
                             self.config["data"][
                                 "decision_cycle_seconds"] * 1000)
                         if (max_cycles is not None
                                 and self.cycles >= max_cycles):
                             break
+                    if self.now_ms() >= next_low_frequency:
+                        self._refresh_low_frequency()
+                        next_low_frequency = self.now_ms() + 300_000
                 except Exception as exc:
                     self.alerts.emit(
                         "WARN", "PUBLIC_STREAM_RECONNECT",
@@ -736,10 +863,23 @@ class B20Engine:
                     self.stream.reconnect(reconnect_attempt)
                     reconnect_attempt += 1
                     self.reconnects += 1
+            terminal_reason = (
+                "KILL_SWITCH" if self.kill.active
+                else "STOP_REQUEST")
+            self._safe_flatten(terminal_reason)
             self.state = (
                 "KILLED" if self.kill.active else "STOPPED")
             self._heartbeat()
             return self.status()
+        except Exception as exc:
+            self.state = (
+                "KILLED" if self.kill.active else "FAILED")
+            self._safe_flatten("ENGINE_EXCEPTION")
+            self.alerts.emit(
+                "CRITICAL", "ENGINE_TERMINATED",
+                type(exc).__name__)
+            self._heartbeat()
+            raise
         finally:
             try:
                 self.stream.close()
@@ -755,6 +895,16 @@ class B20Engine:
 
     def _heartbeat(self) -> None:
         now = self.now_ms()
+        metrics = {
+            "cycles_total": float(self.cycles),
+            "events_total": float(self.events),
+            "cycle_latency_ms": float(self.last_latency_ms),
+            "equity_demo": float(self.equity),
+            "positions_open": float(len(self.store.positions())),
+            "stream_reconnects": float(self.reconnects),
+        }
+        self.store.record_metrics(
+            now, metrics, {"mode": self.mode, "state": self.state})
         self.store.heartbeat(
             "engine", now, self.state, {
                 "mode": self.mode, "cycle": self.cycles,
@@ -769,8 +919,16 @@ class B20Engine:
             "reconnects": self.reconnects,
             "reconciliation": self.last_reconciliation,
             "equity": self.equity,
+            "initial_equity": self.initial_equity,
+            "peak_equity": self.risk.peak_equity,
+            "day_start_equity": self.risk.day_start_equity,
+            "risk_day_id": self.risk.day_id,
             "heartbeat_ms": now,
             "profitable_strategy_demonstrated": False})
+        self.store.set_runtime_state("engine", now, {
+            "state": self.state, "mode": self.mode,
+            "cycles": self.cycles, "events": self.events,
+            "heartbeat_ms": now})
 
     def request_stop(self) -> None:
         self.stop_path.write_text(

@@ -136,6 +136,22 @@ def start_background(*, request_demo=True, root: Path | None = None,
                      popen=subprocess.Popen) -> dict:
     root = Path(root or runtime_root())
     root.mkdir(parents=True, exist_ok=True)
+    supervisor_path = root / "supervisor.json"
+    if supervisor_path.is_file():
+        try:
+            current = json.loads(
+                supervisor_path.read_text(encoding="utf-8"))
+            if not isinstance(current, dict):
+                current = {}
+            pid = int(current.get("pid", -1))
+        except (OSError, UnicodeError, ValueError, TypeError):
+            current = {}
+            pid = -1
+        if _pid_alive(pid):
+            return {
+                "status": "ALREADY_RUNNING", "pid": pid,
+                "mode_requested": current.get("mode_requested"),
+            }
     supervisor_stop = root / "supervisor.stop"
     if supervisor_stop.is_file():
         supervisor_stop.unlink()
@@ -157,7 +173,7 @@ def start_background(*, request_demo=True, root: Path | None = None,
         "mode_requested": "DEMO" if request_demo else "SHADOW",
         "command": "python -m b20bot.cli supervise",
     }
-    _atomic_json(root / "supervisor.json", record)
+    _atomic_json(supervisor_path, record)
     return record
 
 
@@ -193,10 +209,18 @@ def supervise(*, request_demo=True, root: Path | None = None,
                 "child_pid": int(child.pid), "restarts": restarts,
                 "mode_requested": (
                     "DEMO" if request_demo else "SHADOW")})
-            while child.poll() is None and not supervisor_stop.is_file():
+            stop_requested_at = None
+            while child.poll() is None:
+                if supervisor_stop.is_file() and not stop_path.is_file():
+                    _atomic_json(stop_path, {
+                        "requested_ms": time.time_ns() // 1_000_000})
                 if stop_path.is_file():
-                    child.terminate()
-                    break
+                    if stop_requested_at is None:
+                        stop_requested_at = monotonic()
+                    elif (monotonic() - stop_requested_at
+                          > config["watchdog_stale_seconds"]):
+                        child.terminate()
+                        break
                 state = _checkpoint_state(root)
                 heartbeat = int(state.get("heartbeat_ms", 0))
                 stale_ms = config["watchdog_stale_seconds"] * 1000

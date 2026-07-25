@@ -101,6 +101,20 @@ class TestEventNormalization(unittest.TestCase):
         self.assertIn("ethusdt@kline_4h", params)
         self.assertEqual(params.count("!forceOrder@arr"), 1)
 
+    def test_dynamic_universe_updates_streams_and_parser_allowlist(self):
+        stream = MultiplexedMarketStream(
+            ("BTCUSDT", "ETHUSDT"), ("BTCUSDT",))
+        changed = stream.update_universe(
+            ("BTCUSDT", "SOLUSDT"), ("SOLUSDT",))
+        self.assertTrue(changed)
+        self.assertIn("solusdt@aggTrade", stream.streams)
+        self.assertNotIn("ethusdt@kline_1m", stream.streams)
+        self.assertEqual(
+            stream.parser.allowed_symbols,
+            {"BTCUSDT", "SOLUSDT"})
+        self.assertFalse(stream.update_universe(
+            ("BTCUSDT", "SOLUSDT"), ("SOLUSDT",)))
+
 
 class TestMarketStateAndUniverse(unittest.TestCase):
     @staticmethod
@@ -181,8 +195,17 @@ class TestStorageAndRest(unittest.TestCase):
             evidence = CriticalEvidence(root)
             evidence.append("PREFLIGHT", {"status": "PASS"})
             evidence.write_checkpoint({"run_id": "b20-test"})
+            evidence.append("LATER_EVENT", {"status": "PASS"})
             self.assertEqual(
                 evidence.recover()["run_id"], "b20-test")
+            store.record_metrics(1, {"latency_ms": 3.5})
+            store.set_runtime_state(
+                "engine", 1, {"state": "RUNNING"})
+            self.assertEqual(
+                store.runtime_state("engine")["state"], "RUNNING")
+            health = store.health()["counts"]
+            self.assertEqual(health["metrics"], 1)
+            self.assertEqual(health["runtime_state"], 1)
             store.close()
 
     def test_429_and_418_are_fail_closed(self):
