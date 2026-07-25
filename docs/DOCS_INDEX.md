@@ -291,6 +291,9 @@
 | `gates/b21/B21_REQUIREMENT_TEST_MAP.json` | trazabilidad B21-001…028 a pruebas | contrato B21 | auditoría y cambios B21 | resultados | ninguno | ACTIVE_RULES | 2026-07-24 |
 | `gates/b21/B21_STATUS.json` | estado machine-readable de investigación y operación B21 | mandato, evidencia y runtime observado | conocer clasificación y siguiente acción | autorización mainnet | ninguno | ACTIVE_CANONICAL | 2026-07-24 |
 | `gates/b21/evidence/B21_B20_BASELINE_REPRODUCTION_2026-07-25.json` | reproducción exacta B20 y hallazgo de stress de costos no fijo | motor B20 intacto + dataset B10 | baseline y forensics B21 | alpha/OOS | artefacto externo B21 | ACTIVE_CANONICAL | 2026-07-25 |
+| `../configs/track_b/b21_ranked_b13_champion_v1.0.json` | freeze del champion ranked, hashes, riesgo top-3 y frontera shadow sin órdenes | selección preregistrada B21 | construir/operar shadow B21 | Demo/mainnet/claim OOS | ninguno | ACTIVE_RULES | 2026-07-25 |
+| `gates/b21/evidence/B21_ROUND1_ECONOMIC_RESULT_2026-07-25.json` | ocho variantes, gates, robustez, comparación común, controles, ablations y SOL | harness causal B21 + preregistro | auditar selección económica | claim OOS/futuro | artefacto externo B21 | ACTIVE_CANONICAL | 2026-07-25 |
+| `gates/b21/decisions/B21_CHAMPION_FREEZE_2026-07-25.md` | dictamen y freeze del único champion B21 para shadow | evidencia R1 + regla B21 | integración y operación shadow | órdenes/promoción live | ninguno | ACTIVE_CANONICAL | 2026-07-25 |
 | `gates/g2/README.md` | proceso G2 | state machine | cualquier tarea G2 | freeze/autorización G3 | prereg README | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_READINESS.md` | preparación/límites | evidencia+ledger+D-23…30+actos G2/G3 | trabajo G3 | resultados/G4 | readiness brief | ACTIVE_CANONICAL | 2026-07-14 |
 | `gates/g2/G2_DECISION_PACKET.md` | alternativas y protocolo O-06…14 | usuario | auditar ratificación G2 | freeze | paquete anterior | ACTIVE_CANONICAL | 2026-07-14 |

@@ -296,6 +296,10 @@ EXPECTED_PYTHON_FILES = {
     # B20 stress determinista; ejecución sintética siempre NOT_ALPHA.
     "b20bot/stress.py",
     "tests/test_b20_stress.py",
+    # B21 (mandato USER 2026-07-24): harness causal sobre histórico conocido,
+    # selección preregistrada y controles económicos; sin órdenes ni OOS.
+    "b20bot/b21_research.py",
+    "tests/test_b21_research.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",

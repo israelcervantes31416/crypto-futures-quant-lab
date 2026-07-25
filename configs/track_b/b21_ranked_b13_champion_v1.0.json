@@ -1,0 +1,83 @@
+{
+ "schema": "track-b-b21-ranked-b13-champion-v1",
+ "system_id": "B21-AMBITIOUS-AUTONOMOUS-ECONOMIC-CHAMPION-V1",
+ "champion_id": "R1-V02-RANKED-B13-ENSEMBLE",
+ "version": "1.0",
+ "classification": "B21_ROBUST_HISTORICAL_DEVELOPMENT_CHAMPION_SHADOW_ONLY",
+ "authority": "B21-D01...B21-D10 and preregistered round-one selection",
+ "base_commit": "76f9b41433be9c26dad21bd2b52cd84baf8f833d",
+ "data_label": "KNOWN_HISTORICAL_DEVELOPMENT",
+ "clean_oos_claim": false,
+ "definition": {
+  "kind": "RANKED_ENSEMBLE",
+  "day": {"hours": [16], "z_entry": 1.25, "side_mode": "sym"},
+  "breakout": {
+   "hours": [4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],
+   "compression_factor": 0.6,
+   "side_mode": "sym"
+  },
+  "ranking": {
+   "weight": 0.125,
+   "max_per_side": 4,
+   "max_gross": 1.0,
+   "tie_break": "absolute_native_conviction_then_symbol"
+  },
+  "global_risk_overlay": {
+   "maximum_initial_positions": 3,
+   "maximum_symbol_fraction": 0.2,
+   "selection": "top absolute conviction, stable symbol tie-break"
+  }
+ },
+ "risk": {
+  "maximum_open_risk_fraction": 0.025,
+  "risk_fraction_per_initial_position": 0.008333333333333333,
+  "maximum_initial_positions": 3,
+  "maximum_symbol_fraction": 0.2,
+  "daily_stop_fraction": 0.03,
+  "drawdown_kill_fraction": 0.08,
+  "martingale": false,
+  "grid": false,
+  "add_to_losers": false,
+  "overnight": false
+ },
+ "selection_evidence": {
+  "artifact_external": "~\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b10\\b21\\research\\round-1-result.json",
+  "artifact_sha256": "e05ed9d024459cadced6d645eb452c3016683f18c84d54b66f4a7fe20b8c92f9",
+  "preregistration_sha256": "0570b038e8c947df30d9319c9366d270cdb1a5fd9697ed8593a412ea178c3e6a",
+  "source_sha256": "1ef0fc10876684b0044c78d0454f4337e00f1b069ffdfcb4f9f03903266924fd",
+  "definition_sha256": "c6dabfd4dc364c75c95dbab1a00652c9e9584fc7e645440cbf72286fe4876723",
+  "decision_sha256": "adf10a963bd21863a18cc3a562abf68b18ec35fcf87396a4235a359e4520a625",
+  "pnl_sha256": "19613072a96c12d7ec7d13e8d30709e0c8e6146bcdf27b9bae97e002189e5123"
+ },
+ "historical_development_metrics": {
+  "net_base": 0.5027228483954984,
+  "net_adverse": 0.4561898056495164,
+  "costs_x1_5_net": 0.41999648360240904,
+  "exclude_best_symbol_net": 0.3929028777376822,
+  "delayed_entry_net": 0.40917597241740067,
+  "worst_neighborhood_net": 0.3500655848240759,
+  "positive_folds": 8,
+  "folds_total": 8,
+  "profit_factor": 1.516140681067736,
+  "expectancy_per_round_trip": 0.0006044545328780358,
+  "max_drawdown": 0.08562747865451288,
+  "calmar": 3.493763800544758,
+  "dominant_symbol_fraction": 0.1302973532826286,
+  "instrument_round_trips": 701,
+  "active_days": 332,
+  "operational_violations": 0,
+  "leakage_violations": 0
+ },
+ "shadow": {
+  "mode": "SHADOW",
+  "public_market_source": "B13_PUBLIC_MAINNET_WS_15M_JOURNAL_READ_ONLY",
+  "source_dependency": "B13_OFFICIAL_SHADOW",
+  "forward_evidence_starts_after_freeze": true,
+  "historical_metrics_are_not_forward_credit": true,
+  "order_transmission": false,
+  "demo_execution": false,
+  "authenticated_requests": false,
+  "mainnet_authenticated": false
+ },
+ "profitable_strategy_demonstrated": false
+}
