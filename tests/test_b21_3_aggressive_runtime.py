@@ -607,6 +607,30 @@ class ConfigAndWatchdogTests(unittest.TestCase):
                 runtime.risk.entries_blocked_reason,
                 "DEGRADED_UNIVERSE_INCOMPLETE")
 
+    def test_demo_execution_universe_is_declared_separately(self):
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = Runtime(root=Path(directory), mode="DEMO")
+            runtime.active_symbols = {
+                "BTCUSDT", "ETHUSDT", "ICPUSDT"}
+            declared = runtime._apply_execution_universe({
+                "eligible_symbols": ["BTCUSDT", "ETHUSDT"],
+            })
+            self.assertEqual(declared["status"], "PASS")
+            self.assertEqual(declared["data_eligible_count"], 3)
+            self.assertEqual(declared["execution_eligible_count"], 2)
+            self.assertEqual(
+                declared["execution_eligible"],
+                ["BTCUSDT", "ETHUSDT"])
+            self.assertEqual(
+                declared["execution_formally_excluded"]["ICPUSDT"],
+                {
+                    "reason": "DEMO_EXECUTION_FILTER_UNAVAILABLE",
+                    "formal": True,
+                })
+            self.assertEqual(
+                runtime.execution_eligible_symbols,
+                {"BTCUSDT", "ETHUSDT"})
+
     def test_service_classification_enforces_natural_decision_gate(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

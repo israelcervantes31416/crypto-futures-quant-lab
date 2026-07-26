@@ -16,9 +16,12 @@
   15m se desacopla del WebSocket, confirma vela cerrada por REST, recupera por
   backfill causal, reserva slots antes de decidir y reconstruye decisiones
   durables tras restart. Tres slots reales consecutivos y el siguiente tras
-  cambio de PID quedaron en PASS con 37 elegibles, ranking completo, cero
+  cambio de PID quedaron en PASS con 37 elegibles por datos, ranking completo, cero
   barras abiertas y cero delta en contadores live. La suite focal B21.3 pasa
-  26/26. La evaluación
+  27/27. El preflight autenticado separa ese universo de datos del universo
+  ejecutable Demo: 36 símbolos tienen filtros vigentes; `ICPUSDT` queda
+  excluido formalmente de ejecución, y BTCUSDT/ETHUSDT siguen como controles.
+  La evaluación
   acotada C0–C4 sobre desarrollo conocido seleccionó
   `C2_LARGER_TOP_K` (707 vs. 701 round trips C0; robust minimum 0.389932);
   C4 fue descartado por 5/8 folds y menor actividad. No se abrió OOS.
