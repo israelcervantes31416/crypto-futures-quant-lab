@@ -1,6 +1,6 @@
 {
   "schema": "b21-3-technical-completion-v1",
-  "status": "TECHNICAL_PROBE_PASS_FINAL_GATE_PENDING",
+  "status": "B21_3_DEMO_AGGRESSIVE_CAMPAIGN_RUNNING",
   "system_id": "B21-3-AGGRESSIVE-LIVE-DECISION-RUNTIME-V1",
   "base_commit": "695f76ff95bf60e7004dca26c2f43652a4de15a0",
   "branch": "bot/b21-3-aggressive-live-decision-runtime",
@@ -98,7 +98,11 @@
       "ICPUSDT": "DEMO_EXECUTION_FILTER_UNAVAILABLE"
     }
   },
-  "demo_gate": "PENDING_FINAL_EVIDENCE_COMMIT",
+  "demo_gate": {
+    "status": "PASS",
+    "binding": "CURRENT_HEAD_VERIFIED_EXTERNALLY_AT_SERVICE_START",
+    "package_sha256": "5c1a1c62a941799c138531af0862e476997a74fa416b0302ef6f86256a90f9b4"
+  },
   "technical_probe": {
     "status": "PASS",
     "classification": "TECHNICAL_DEMO_ONLY_NOT_STRATEGY",
@@ -125,7 +129,22 @@
       "external_sha256": "a743b9c12116064ce8b1543b35be73e2645102cad6c699c717682e9be611ff6d"
     }
   },
-  "persistent_service": "PENDING",
+  "persistent_service": {
+    "status": "B21_3_DEMO_AGGRESSIVE_CAMPAIGN_RUNNING",
+    "persistence": "WINDOWS_USER_STARTUP",
+    "initial_engine_pid": 27464,
+    "initial_supervisor_pid": 17768,
+    "authenticated_stream_connected": true,
+    "natural_slot_ms": 1785034800000,
+    "natural_decisions": 1,
+    "natural_abstentions": 1,
+    "natural_signals": 0,
+    "natural_orders": 0,
+    "natural_fills": 0,
+    "natural_closed_trades": 0,
+    "natural_net_pnl": 0,
+    "evidence": "B21_3_CAMPAIGN_START_2026-07-25.json"
+  },
   "mainnet_authenticated": false,
   "real_money": false,
   "profitable_strategy_demonstrated": false

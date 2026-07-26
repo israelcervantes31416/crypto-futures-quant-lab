@@ -1,0 +1,96 @@
+{
+  "schema": "b21-3-campaign-start-v1",
+  "status": "B21_3_DEMO_AGGRESSIVE_CAMPAIGN_RUNNING",
+  "observed_utc": "2026-07-26T03:02:40.036Z",
+  "observed_heartbeat_ms": 1785034960036,
+  "source_commit": "6a363ba6ac3e8cc1e97a0cdb00c5737de4cf3443",
+  "persistence": {
+    "type": "WINDOWS_USER_STARTUP",
+    "installed": true,
+    "contains_secret": false,
+    "supervisor_alive": true,
+    "supervisor_pid": 17768,
+    "engine_alive": true,
+    "engine_pid": 27464,
+    "supervisor_restarts_during_initial_cutover": 1
+  },
+  "account": {
+    "authenticated_host": "https://demo-fapi.binance.com",
+    "equity_demo": 4998.49917965,
+    "reconciliation": "PASS",
+    "economic_reconciliation": "PASS",
+    "positions": 0,
+    "normal_orders": 0,
+    "algo_orders": 0,
+    "unknown_positions": 0,
+    "unknown_orders": 0,
+    "authenticated_stream_connected": true,
+    "authenticated_stream_dropped_events": 0,
+    "order_transmission": true
+  },
+  "universe": {
+    "configured_symbols": 40,
+    "data_eligible_symbols": 37,
+    "decision_and_execution_eligible_symbols": 36,
+    "history_formally_excluded": [
+      "MKRUSDT",
+      "PEPEUSDT",
+      "SHIBUSDT"
+    ],
+    "execution_formally_excluded": {
+      "ICPUSDT": "DEMO_EXECUTION_FILTER_UNAVAILABLE"
+    },
+    "btc_eth_controls_available": true
+  },
+  "natural_live_cycle": {
+    "slot_ms": 1785034800000,
+    "closed_bar_source": "BINANCE_PUBLIC_REST_EXACT_CLOSED_15M",
+    "open_bars_used": false,
+    "closed_bar_sync_cycles": 1,
+    "decision_cycles": 1,
+    "decisions": 1,
+    "abstentions": 1,
+    "abstention_reason": "NO_POSITIVE_NET_EDGE_AT_FROZEN_THRESHOLD",
+    "signals": 0,
+    "orders": 0,
+    "fills": 0,
+    "closed_trades": 0,
+    "regime": "COMPRESSED",
+    "ranking_count": 36,
+    "forced_entry": false
+  },
+  "natural_economics": {
+    "classification": "INSUFFICIENT_DEMO_SAMPLE",
+    "gross_pnl": 0,
+    "net_pnl": 0,
+    "fees": 0,
+    "funding": 0,
+    "slippage": 0,
+    "drawdown": 0,
+    "leverage_levels_used": [],
+    "leverages_used": [],
+    "risk_fractions_used": [],
+    "probe_included": false,
+    "profitable_strategy_demonstrated": false
+  },
+  "adaptive_policy": {
+    "operational_champion": "B21_3_OPERATIONAL_CHAMPION",
+    "selected_candidate": "C2_LARGER_TOP_K",
+    "frozen": true,
+    "margin_mode": "ISOLATED",
+    "approved_leverage_range": [
+      2,
+      6
+    ],
+    "maximum_positions": 3,
+    "maximum_open_risk_fraction": 0.04,
+    "maximum_level_five_positions": 1
+  },
+  "external_artifact_hashes_at_observation": {
+    "state_sha256": "4e0e3ec1258af5655389687099cd54b80a90c77614ec743139477020e35ff24f",
+    "checkpoint_sha256": "bad312dcaf85609adab7136da7ce60963889a6d6892a351500514f6e103c3fbe",
+    "demo_gate_sha256": "6f6b0d167d199530fbf9489a8ff104593c953b10c3edc0580ba8337ef9c686e4"
+  },
+  "mainnet_authenticated": false,
+  "real_money": false
+}
