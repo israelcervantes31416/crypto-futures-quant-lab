@@ -9,12 +9,13 @@ from b21_3bot.config import (
     CONFIG_SHA256, DEMO_REST, ConfigError,
     assert_authenticated_url, load_config)
 from b21_3bot.execution import (
-    Credentials, DemoAdapter, DemoRest, UnknownExecutionState)
+    Credentials, DemoAdapter, DemoRest, ExecutionError,
+    UnknownExecutionState)
 from b21_3bot.market import Kline
 from b21_3bot.risk_analytics import PortfolioRiskAnalytics
 from b21_3bot.runtime import Runtime
 from b21_3bot.safety import (
-    PositionRisk, RiskBook, default_process_probe)
+    AccountLease, PositionRisk, RiskBook, default_process_probe)
 from b21_3bot.scheduler import (
     M15_MS, ClosedBarScheduler, ExchangeClock, consecutive_slots)
 from b21_3bot.service import status
@@ -522,6 +523,62 @@ class ExecutionClockTests(unittest.TestCase):
         self.assertEqual(configured["leverage"], 6)
         self.assertEqual(configured["maximum_notional"], "50000")
         self.assertEqual((quantity, price), ("0.123", "100.00"))
+
+    def test_technical_probe_exception_is_narrow_and_auditable(self):
+        class Rest:
+            base_url = DEMO_REST
+
+            def __init__(self):
+                self.orders = []
+
+            def place_order(self, params):
+                self.orders.append(params)
+                return {
+                    **params,
+                    "orderId": len(self.orders),
+                    "status": "FILLED",
+                }
+
+        with tempfile.TemporaryDirectory() as directory:
+            rest = Rest()
+            adapter = DemoAdapter(
+                ["BTCUSDT"],
+                Journal(Path(directory) / "journal.jsonl"),
+                rest=rest, now_ms=lambda: 1_000)
+            adapter.filters["BTCUSDT"] = {
+                "LOT_SIZE": {"stepSize": "0.001"},
+                "PRICE_FILTER": {"tickSize": "0.10"},
+                "MIN_NOTIONAL": {"minNotional": "5"},
+            }
+            adapter.entries_blocked_reason = (
+                "DEGRADED_NO_LIVE_DECISION_CYCLE")
+            account_lease = AccountLease(
+                lease_id="probe", owner_pid=1,
+                issued_ms=999, expires_ms=2_000,
+                authenticated_host=DEMO_REST,
+                account_reconciled=True,
+                config_sha256=CONFIG_SHA256)
+            with self.assertRaises(ExecutionError):
+                adapter.send(
+                    account_lease, intent_id="ordinary-entry",
+                    symbol="BTCUSDT", side="BUY", quantity=0.1,
+                    style="TAKER_MARKET")
+            with self.assertRaises(ExecutionError):
+                adapter.send(
+                    account_lease, intent_id="ordinary-entry",
+                    symbol="BTCUSDT", side="BUY", quantity=0.1,
+                    style="TAKER_MARKET", technical_probe=True)
+            result = adapter.send(
+                account_lease, intent_id="B21-3-PROBE-1000",
+                symbol="BTCUSDT", side="BUY", quantity=0.1,
+                style="TAKER_MARKET", technical_probe=True)
+            self.assertEqual(result["status"], "FILLED")
+            self.assertEqual(len(rest.orders), 1)
+            self.assertEqual(
+                adapter.entries_blocked_reason,
+                "DEGRADED_NO_LIVE_DECISION_CYCLE")
+            probe_intent = adapter.journal.records()[-2]["payload"]
+            self.assertTrue(probe_intent["technical_probe"])
 
     def test_authenticated_mainnet_endpoint_is_impossible(self):
         with self.assertRaises(ConfigError):

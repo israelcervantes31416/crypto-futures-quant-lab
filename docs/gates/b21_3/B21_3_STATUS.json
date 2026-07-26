@@ -19,7 +19,7 @@
   },
   "focused_tests": {
     "status": "PASS",
-    "count": 27
+    "count": 28
   },
   "real_slot_preflight": {
     "status": "PASS",
@@ -34,11 +34,11 @@
     "external_artifact_sha256": "14e17751ce4a6b6c99118e68501888fe150c1504a660193e19c106400f30e340",
     "preflight_decisions_count_as_live": false
   },
-  "demo_gate": "PENDING_EXECUTION_UNIVERSE_FIX_COMMIT",
-  "technical_probe": "PENDING",
+  "demo_gate": "PENDING_PROBE_SELFBLOCK_FIX_COMMIT",
+  "technical_probe": "FAIL_SAFE_NO_ORDER_DEGRADED_NO_LIVE_DECISION_CYCLE",
   "persistent_service": "PENDING",
   "validation": {
-    "focused_65": "PASS",
+    "focused_66": "PASS",
     "repo": "PASS",
     "local_full": "FAIL_LOCAL_ONLY_MATERIAL_ABSENT",
     "full_suite_once": "FAIL_6_FAILURES_6_ERRORS_10_SKIPPED",
@@ -48,5 +48,5 @@
   "mainnet_authenticated": false,
   "real_money": false,
   "profitable_strategy_demonstrated": false,
-  "next_action": "AUDIT_AND_COMMIT_EXECUTION_UNIVERSE_FIX"
+  "next_action": "AUDIT_AND_COMMIT_NARROW_TECHNICAL_PROBE_EXCEPTION"
 }

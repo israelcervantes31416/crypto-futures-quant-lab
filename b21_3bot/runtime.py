@@ -3458,7 +3458,7 @@ class Runtime:
             entry = self.adapter.send(
                 self.lease, intent_id=probe_id, symbol=symbol,
                 side="BUY", quantity=float(quantity),
-                style="TAKER_MARKET")
+                style="TAKER_MARKET", technical_probe=True)
             entry_client = str(entry.get("clientOrderId"))
             self.lifecycle.transition(
                 trade_id, "ORDER_SUBMITTED",
