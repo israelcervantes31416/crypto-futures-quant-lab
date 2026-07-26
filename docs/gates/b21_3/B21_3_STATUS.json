@@ -1,8 +1,8 @@
 {
   "schema": "track-b-b21-3-status-v1",
   "system_id": "B21-3-AGGRESSIVE-LIVE-DECISION-RUNTIME-V1",
-  "status": "B21_3_IMPLEMENTATION_COMMIT_READY_WITH_DISCLOSED_BASELINE_FAILURES",
-  "updated_utc": "2026-07-26T02:30:42Z",
+  "status": "B21_3_TECHNICAL_PROBE_PASS_FINAL_GATE_PENDING",
+  "updated_utc": "2026-07-26T02:56:30Z",
   "base_commit": "695f76ff95bf60e7004dca26c2f43652a4de15a0",
   "branch": "bot/b21-3-aggressive-live-decision-runtime",
   "operational_champion": "B21_3_OPERATIONAL_CHAMPION",
@@ -34,8 +34,47 @@
     "external_artifact_sha256": "14e17751ce4a6b6c99118e68501888fe150c1504a660193e19c106400f30e340",
     "preflight_decisions_count_as_live": false
   },
-  "demo_gate": "PENDING_PROBE_SELFBLOCK_FIX_COMMIT",
-  "technical_probe": "FAIL_SAFE_NO_ORDER_DEGRADED_NO_LIVE_DECISION_CYCLE",
+  "execution_universe": {
+    "configured_symbols": 40,
+    "data_eligible_symbols": 37,
+    "demo_execution_eligible_symbols": 36,
+    "history_formally_excluded": [
+      "MKRUSDT",
+      "PEPEUSDT",
+      "SHIBUSDT"
+    ],
+    "demo_execution_formally_excluded": {
+      "ICPUSDT": "DEMO_EXECUTION_FILTER_UNAVAILABLE"
+    },
+    "btc_eth_controls_available": true
+  },
+  "demo_gate": {
+    "status": "PASS_PENDING_FINAL_EVIDENCE_COMMIT",
+    "git_commit": "9b48259b23f18e0ad5a9ac59bfa18ae1d18da4e5",
+    "package_sha256": "5c1a1c62a941799c138531af0862e476997a74fa416b0302ef6f86256a90f9b4",
+    "preflight_external_sha256": "27778ad8916a3ffa42f0d4131da3016a021e2869966e555c4b4a16e680a66ceb"
+  },
+  "technical_probe": {
+    "status": "PASS",
+    "classification": "TECHNICAL_DEMO_ONLY_NOT_STRATEGY",
+    "probe_id": "B21-3-PROBE-1785034520752",
+    "symbol": "BTCUSDT",
+    "quantity": "0.0009",
+    "leverage_sequence": [
+      2,
+      3
+    ],
+    "fees": 0.0464288,
+    "realized_pnl": -0.01125,
+    "strategy_pnl_credit": false,
+    "repository_evidence_sha256": "084ae019b7dd5333a5edabd42ec4a9c1a42d6dec21b01296cd4c98c5d997dba5",
+    "prior_safe_failure": {
+      "reason": "DEGRADED_NO_LIVE_DECISION_CYCLE",
+      "orders_sent": 0,
+      "external_sha256": "a743b9c12116064ce8b1543b35be73e2645102cad6c699c717682e9be611ff6d"
+    },
+    "final_account_flat": true
+  },
   "persistent_service": "PENDING",
   "validation": {
     "focused_66": "PASS",
@@ -48,5 +87,5 @@
   "mainnet_authenticated": false,
   "real_money": false,
   "profitable_strategy_demonstrated": false,
-  "next_action": "AUDIT_AND_COMMIT_NARROW_TECHNICAL_PROBE_EXCEPTION"
+  "next_action": "AUDIT_AND_COMMIT_PROBE_EVIDENCE_THEN_REISSUE_CODE_BOUND_GATE"
 }

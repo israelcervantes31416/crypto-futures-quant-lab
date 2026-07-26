@@ -1,6 +1,6 @@
 {
   "schema": "b21-3-technical-completion-v1",
-  "status": "IMPLEMENTATION_COMMIT_READY_WITH_DISCLOSED_BASELINE_FAILURES",
+  "status": "TECHNICAL_PROBE_PASS_FINAL_GATE_PENDING",
   "system_id": "B21-3-AGGRESSIVE-LIVE-DECISION-RUNTIME-V1",
   "base_commit": "695f76ff95bf60e7004dca26c2f43652a4de15a0",
   "branch": "bot/b21-3-aggressive-live-decision-runtime",
@@ -80,8 +80,51 @@
     "targeted_allowlist_test_after_staging": "PASS",
     "downgraded_to_warning": false
   },
-  "demo_gate": "PENDING_PROBE_SELFBLOCK_FIX_COMMIT",
-  "technical_probe": "FAIL_SAFE_NO_ORDER_DEGRADED_NO_LIVE_DECISION_CYCLE",
+  "authenticated_preflight": {
+    "status": "PASS",
+    "git_commit": "9b48259b23f18e0ad5a9ac59bfa18ae1d18da4e5",
+    "package_sha256": "5c1a1c62a941799c138531af0862e476997a74fa416b0302ef6f86256a90f9b4",
+    "external_evidence_sha256": "27778ad8916a3ffa42f0d4131da3016a021e2869966e555c4b4a16e680a66ceb",
+    "cycles_each": 10,
+    "account_equity_before_probe": "4998.55685845",
+    "account_flat": true,
+    "normal_orders": 0,
+    "algo_orders": 0,
+    "unknown_orders": 0,
+    "configured_symbols": 40,
+    "data_eligible_symbols": 37,
+    "demo_execution_eligible_symbols": 36,
+    "demo_execution_formally_excluded": {
+      "ICPUSDT": "DEMO_EXECUTION_FILTER_UNAVAILABLE"
+    }
+  },
+  "demo_gate": "PENDING_FINAL_EVIDENCE_COMMIT",
+  "technical_probe": {
+    "status": "PASS",
+    "classification": "TECHNICAL_DEMO_ONLY_NOT_STRATEGY",
+    "repository_evidence_sha256": "084ae019b7dd5333a5edabd42ec4a9c1a42d6dec21b01296cd4c98c5d997dba5",
+    "probe_id": "B21-3-PROBE-1785034520752",
+    "symbol": "BTCUSDT",
+    "quantity": "0.0009",
+    "leverage_sequence": [
+      2,
+      3
+    ],
+    "stop_and_take_profit_verified": true,
+    "take_profit_replaced": true,
+    "reduce_only_exit": true,
+    "sibling_orders_cancelled": true,
+    "restart_posterior": true,
+    "final_account_flat": true,
+    "fees": 0.0464288,
+    "realized_pnl": -0.01125,
+    "strategy_pnl_credit": false,
+    "prior_safe_failure": {
+      "reason": "DEGRADED_NO_LIVE_DECISION_CYCLE",
+      "orders_sent": 0,
+      "external_sha256": "a743b9c12116064ce8b1543b35be73e2645102cad6c699c717682e9be611ff6d"
+    }
+  },
   "persistent_service": "PENDING",
   "mainnet_authenticated": false,
   "real_money": false,
