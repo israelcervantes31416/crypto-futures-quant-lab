@@ -31,9 +31,14 @@
   vacío aunque 37 símbolos habían recibido 3,075 barras. Cuenta Demo flat,
   reconciliada, sin órdenes normales/Algo ni unknowns. PR #62 y PR #61
   permanecen intactos.
-- **B21.3 NO ESTÁ TODAVÍA `RUNNING`.** Faltan la validación final, gate ligado
-  a commit, sonda técnica excluida del P&L, arranque persistente y una decisión
-  natural posterior.
+- **B21.3 TODAVÍA NO ESTÁ `RUNNING`; EL PROBE TÉCNICO ESTÁ EN PASS.** La
+  sonda mínima BTCUSDT 0.0009 verificó isolated, secuencia 2×→3×, stop/TP,
+  reemplazo de TP, salida reduce-only, cancelación de hermanas, cuenta final
+  flat y restart posterior. Realizó -0.01125 y pagó 0.0464288 en fees, ambos
+  excluidos del P&L estratégico. Un primer intento falló de forma segura antes
+  de enviar órdenes por el bloqueo previo a decisión natural; el contrato
+  ahora limita la excepción a la sonda dedicada. Faltan el gate ligado al
+  commit final, arranque persistente y una decisión natural posterior.
   Estado machine-readable:
   [`../gates/b21_3/B21_3_STATUS.json`](../gates/b21_3/B21_3_STATUS.json).
 - **B1 FORMALIZADO Y COMPLETADO** por acto USER 2026-07-17; spec/config/schema

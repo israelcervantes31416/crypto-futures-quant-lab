@@ -62,4 +62,7 @@ stream autenticado y procesos vivos.
 
 Los secretos permanecen únicamente en el archivo externo autorizado.
 La sonda 2×→3× verifica isolated, Algo protectivo y cierre, pero se excluye
-íntegramente del P&L estratégico.
+íntegramente del P&L estratégico. Su entrada mínima dedicada es la única que
+puede eludir `DEGRADED_NO_LIVE_DECISION_CYCLE`; el adaptador exige a la vez
+el flag interno de probe, intent `B21-3-PROBE-*`, BTCUSDT y TAKER_MARKET.
+Ningún otro kill-switch se puede eludir.
