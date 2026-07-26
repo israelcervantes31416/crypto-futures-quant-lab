@@ -1,7 +1,7 @@
 {
   "schema": "track-b-b21-3-requirement-test-map-v1",
   "status": "IMPLEMENTED_FOCAL_PASS_REAL_SLOT_PREFLIGHT_IN_PROGRESS",
-  "focused_test_count": 26,
+  "focused_test_count": 27,
   "requirements": {
     "closed_bar_scheduler": [
       "SchedulerTests.test_server_time_scheduler_is_independent_of_websocket",
@@ -26,6 +26,7 @@
       "ConfigAndWatchdogTests.test_account_owner_detects_b21_1_and_b21_2_runtimes",
       "ConfigAndWatchdogTests.test_watchdog_does_not_call_running_without_live_decision",
       "ConfigAndWatchdogTests.test_incomplete_universe_is_explicit_and_blocks_entries",
+      "ConfigAndWatchdogTests.test_demo_execution_universe_is_declared_separately",
       "ConfigAndWatchdogTests.test_service_classification_enforces_natural_decision_gate"
     ],
     "adaptive_leverage_and_risk": [

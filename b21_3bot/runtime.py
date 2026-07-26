@@ -506,6 +506,7 @@ class Runtime:
         self.last_mark_refresh_ms = 0
         self.demo_ready = False
         self.active_symbols: set[str] = set()
+        self.execution_eligible_symbols: set[str] | None = None
         self.latest_ranking: list[dict] = []
         self.regime = "UNCLASSIFIED"
         self.latest_drift = {
@@ -571,6 +572,36 @@ class Runtime:
             "unexpected_exclusions": unexpected,
             "controls": ["BTCUSDT", "ETHUSDT"],
             "controls_available": controls_ok,
+            "status": status,
+        }
+        return self.universe_state
+
+    def _apply_execution_universe(self, account: dict) -> dict:
+        """Declare the current Demo execution mask without hiding data coverage."""
+        exchange_eligible = set(account.get("eligible_symbols") or [])
+        execution_eligible = self.active_symbols & exchange_eligible
+        execution_excluded = {
+            symbol: {
+                "reason": "DEMO_EXECUTION_FILTER_UNAVAILABLE",
+                "formal": True,
+            }
+            for symbol in sorted(self.active_symbols - execution_eligible)
+        }
+        controls_ok = {
+            "BTCUSDT", "ETHUSDT"}.issubset(execution_eligible)
+        status = (
+            "PASS"
+            if controls_ok and len(execution_eligible) >= 2
+            else "DEGRADED_UNIVERSE_INCOMPLETE")
+        self.execution_eligible_symbols = execution_eligible
+        self.universe_state = {
+            **self.universe_state,
+            "data_eligible": sorted(self.active_symbols),
+            "data_eligible_count": len(self.active_symbols),
+            "execution_eligible": sorted(execution_eligible),
+            "execution_eligible_count": len(execution_eligible),
+            "execution_formally_excluded": execution_excluded,
+            "execution_controls_available": controls_ok,
             "status": status,
         }
         return self.universe_state
@@ -927,6 +958,14 @@ class Runtime:
             )
             else "DEGRADED_UNIVERSE_INCOMPLETE")
         eligible = self.market.eligible_symbols(slot, now)
+        execution_excluded = {}
+        if self.execution_eligible_symbols is not None:
+            execution_excluded = {
+                symbol: "DEMO_EXECUTION_FILTER_UNAVAILABLE"
+                for symbol in sorted(
+                    eligible - self.execution_eligible_symbols)
+            }
+            eligible &= self.execution_eligible_symbols
         result = {
             "slot_ms": slot,
             "source": "BINANCE_PUBLIC_REST_EXACT_CLOSED_15M",
@@ -936,6 +975,11 @@ class Runtime:
             "confirmed_symbols": confirmed,
             "decision_eligible_count": len(eligible),
             "decision_eligible_symbols": sorted(eligible),
+            "execution_eligible_count": (
+                len(self.execution_eligible_symbols)
+                if self.execution_eligible_symbols is not None
+                else None),
+            "execution_excluded": execution_excluded,
             "rejected": rejected,
             "controls_confirmed": controls_ok,
             "open_bars_used": False,
@@ -1329,6 +1373,22 @@ class Runtime:
         adapter = DemoAdapter(
             self.symbols, self.journal, now_ms=self.now_ms)
         account = adapter.preflight({})
+        execution_state = self._apply_execution_universe(account)
+        execution_universe = {
+            "status": execution_state["status"],
+            "data_eligible_count":
+                execution_state["data_eligible_count"],
+            "data_eligible_symbols":
+                execution_state["data_eligible"],
+            "execution_eligible_count":
+                execution_state["execution_eligible_count"],
+            "execution_eligible_symbols":
+                execution_state["execution_eligible"],
+            "execution_formally_excluded":
+                execution_state["execution_formally_excluded"],
+            "controls_available":
+                execution_state["execution_controls_available"],
+        }
         reconciliation_results = [account["reconciliation"]]
         for _ in range(required_cycles - 1):
             reconciliation_results.append(
@@ -1475,6 +1535,20 @@ class Runtime:
                 account["reconciliation"]["status"] == "PASS"),
             "isolated_margin_and_leverage": (
                 account["checks"]["symbol_configuration"]),
+            "execution_universe_declared": (
+                execution_universe["status"] == "PASS"
+                and execution_universe["controls_available"]
+                and execution_universe["execution_eligible_count"] >= 2
+                and set(
+                    execution_universe[
+                        "execution_eligible_symbols"]
+                ).issubset(set(
+                    execution_universe["data_eligible_symbols"]))
+                and set(
+                    execution_universe[
+                        "execution_formally_excluded"]
+                ).issubset(set(
+                    execution_universe["data_eligible_symbols"]))),
             "gate_code_material_available": all(
                 value and value != "UNAVAILABLE"
                 for value in _operational_hashes().values()),
@@ -1526,6 +1600,7 @@ class Runtime:
             "execution_mock": execution_mock,
             "transactional_recovery_mock": recovery_mock,
             "account": account,
+            "execution_universe": execution_universe,
             "account_conflicts": conflicts,
             "operational_hashes": _operational_hashes(),
             "champion_parity": parity,
@@ -2316,6 +2391,10 @@ class Runtime:
             account = self.adapter.preflight(self._own_positions())
             if account["status"] != "PASS":
                 raise RuntimeErrorB21("Demo account preflight failed")
+            execution_universe = self._apply_execution_universe(account)
+            if execution_universe["status"] != "PASS":
+                raise RuntimeErrorB21(
+                    "Demo execution universe is incomplete")
             self.owner = AccountOwner(
                 self.root / "account.lock",
                 self.root / "account.lease.json",
@@ -2547,6 +2626,8 @@ class Runtime:
             allow_entries=True):
         eligible = self.market.eligible_symbols(
             slot, self.now_ms())
+        if self.execution_eligible_symbols is not None:
+            eligible &= self.execution_eligible_symbols
         portfolio_context = {
             "open_levels": [
                 int(getattr(row, "leverage_level", 1))
