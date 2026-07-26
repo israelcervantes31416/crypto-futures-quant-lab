@@ -1,8 +1,8 @@
 {
   "schema": "track-b-b21-3-status-v1",
   "system_id": "B21-3-AGGRESSIVE-LIVE-DECISION-RUNTIME-V1",
-  "status": "B21_3_TECHNICAL_PROBE_PASS_FINAL_GATE_PENDING",
-  "updated_utc": "2026-07-26T02:56:30Z",
+  "status": "B21_3_DEMO_AGGRESSIVE_CAMPAIGN_RUNNING",
+  "updated_utc": "2026-07-26T03:02:40.036Z",
   "base_commit": "695f76ff95bf60e7004dca26c2f43652a4de15a0",
   "branch": "bot/b21-3-aggressive-live-decision-runtime",
   "operational_champion": "B21_3_OPERATIONAL_CHAMPION",
@@ -49,10 +49,10 @@
     "btc_eth_controls_available": true
   },
   "demo_gate": {
-    "status": "PASS_PENDING_FINAL_EVIDENCE_COMMIT",
-    "git_commit": "9b48259b23f18e0ad5a9ac59bfa18ae1d18da4e5",
+    "status": "PASS",
+    "binding": "CURRENT_HEAD_VERIFIED_EXTERNALLY_AT_SERVICE_START",
     "package_sha256": "5c1a1c62a941799c138531af0862e476997a74fa416b0302ef6f86256a90f9b4",
-    "preflight_external_sha256": "27778ad8916a3ffa42f0d4131da3016a021e2869966e555c4b4a16e680a66ceb"
+    "expires": true
   },
   "technical_probe": {
     "status": "PASS",
@@ -75,7 +75,31 @@
     },
     "final_account_flat": true
   },
-  "persistent_service": "PENDING",
+  "persistent_service": {
+    "status": "B21_3_DEMO_AGGRESSIVE_CAMPAIGN_RUNNING",
+    "persistence": "WINDOWS_USER_STARTUP",
+    "startup_entry_installed": true,
+    "initial_observation": {
+      "supervisor_pid": 17768,
+      "engine_pid": 27464,
+      "engine_alive": true,
+      "supervisor_alive": true,
+      "authenticated_stream_connected": true,
+      "slot_ms": 1785034800000,
+      "decisions": 1,
+      "abstentions": 1,
+      "signals": 0,
+      "orders": 0,
+      "fills": 0,
+      "closed_trades": 0,
+      "natural_net_pnl": 0,
+      "natural_fees": 0,
+      "natural_funding": 0,
+      "natural_slippage": 0,
+      "natural_drawdown": 0
+    },
+    "evidence": "docs/gates/b21_3/evidence/B21_3_CAMPAIGN_START_2026-07-25.json"
+  },
   "validation": {
     "focused_66": "PASS",
     "repo": "PASS",
@@ -87,5 +111,5 @@
   "mainnet_authenticated": false,
   "real_money": false,
   "profitable_strategy_demonstrated": false,
-  "next_action": "AUDIT_AND_COMMIT_PROBE_EVIDENCE_THEN_REISSUE_CODE_BOUND_GATE"
+  "next_action": "ACCUMULATE_NATURAL_DEMO_EVIDENCE_WITHOUT_FORCED_ENTRIES"
 }

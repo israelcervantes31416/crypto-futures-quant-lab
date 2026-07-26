@@ -7,7 +7,7 @@
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, artefactos íntegros de resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B21.3 preflight real PASS y validación final; B21.2 preservado como rollback degradado; mainnet/dinero real bloqueados, 2026-07-25)
+## Estado actual y siguiente frontera (B21.3 campaña Demo agresiva RUNNING; B21.2 preservado como rollback degradado; mainnet/dinero real bloqueados, 2026-07-25)
 
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
 - **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
@@ -31,14 +31,22 @@
   vacío aunque 37 símbolos habían recibido 3,075 barras. Cuenta Demo flat,
   reconciliada, sin órdenes normales/Algo ni unknowns. PR #62 y PR #61
   permanecen intactos.
-- **B21.3 TODAVÍA NO ESTÁ `RUNNING`; EL PROBE TÉCNICO ESTÁ EN PASS.** La
+- **B21.3 ESTÁ `B21_3_DEMO_AGGRESSIVE_CAMPAIGN_RUNNING`.** El servicio
+  persistente procesó naturalmente el slot `1785034800000`, confirmó 37 barras
+  cerradas y evaluó 36 símbolos ejecutables. Produjo régimen `COMPRESSED`,
+  ranking 36 y una abstención natural
+  `NO_POSITIVE_NET_EDGE_AT_FROZEN_THRESHOLD`: una decisión, cero señales,
+  órdenes, fills y trades; P&L, fees, funding, slippage y drawdown naturales
+  en cero. Supervisor, engine, stream autenticado, reloj, universo y
+  reconciliación quedaron sanos; cuenta flat y mainnet/dinero real false.
+  La
   sonda mínima BTCUSDT 0.0009 verificó isolated, secuencia 2×→3×, stop/TP,
   reemplazo de TP, salida reduce-only, cancelación de hermanas, cuenta final
   flat y restart posterior. Realizó -0.01125 y pagó 0.0464288 en fees, ambos
   excluidos del P&L estratégico. Un primer intento falló de forma segura antes
   de enviar órdenes por el bloqueo previo a decisión natural; el contrato
-  ahora limita la excepción a la sonda dedicada. Faltan el gate ligado al
-  commit final, arranque persistente y una decisión natural posterior.
+  ahora limita la excepción a la sonda dedicada. La siguiente acción es
+  acumular evidencia natural Demo sin forzar entradas ni atribuir rentabilidad.
   Estado machine-readable:
   [`../gates/b21_3/B21_3_STATUS.json`](../gates/b21_3/B21_3_STATUS.json).
 - **B1 FORMALIZADO Y COMPLETADO** por acto USER 2026-07-17; spec/config/schema
