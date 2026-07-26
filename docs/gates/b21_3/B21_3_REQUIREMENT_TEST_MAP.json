@@ -1,7 +1,7 @@
 {
   "schema": "track-b-b21-3-requirement-test-map-v1",
   "status": "IMPLEMENTED_FOCAL_PASS_REAL_SLOT_PREFLIGHT_IN_PROGRESS",
-  "focused_test_count": 27,
+  "focused_test_count": 28,
   "requirements": {
     "closed_bar_scheduler": [
       "SchedulerTests.test_server_time_scheduler_is_independent_of_websocket",
@@ -43,6 +43,7 @@
     ],
     "execution_contract": [
       "ExecutionClockTests.test_dynamic_isolated_leverage_bracket_and_quantization",
+      "ExecutionClockTests.test_technical_probe_exception_is_narrow_and_auditable",
       "ExecutionClockTests.test_ambiguous_order_is_never_blindly_resent",
       "ExecutionClockTests.test_authenticated_mainnet_endpoint_is_impossible",
       "tests.test_b21_2_execution"

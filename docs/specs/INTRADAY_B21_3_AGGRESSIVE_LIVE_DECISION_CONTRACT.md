@@ -21,7 +21,7 @@
 | B21.3-D05 | La reserva del slot se checkpointa antes de procesar; journal e IDs deterministas impiden duplicación tras restart. |
 | B21.3-D06 | Preflight observa tres slots reales consecutivos, reinicia el observador y confirma el siguiente slot; esas observaciones no incrementan contadores live. |
 | B21.3-D07 | `RUNNING` exige al menos un sync, una decisión natural, `last_decision_slot>0`, régimen clasificado y señal o abstención. |
-| B21.3-D08 | Los estados degradados son `DEGRADED_NO_LIVE_DECISION_CYCLE`, `DEGRADED_UNIVERSE_INCOMPLETE` y `DEGRADED_CLOCK_SYNC`; bloquean entradas y permiten reducciones seguras. |
+| B21.3-D08 | Los estados degradados son `DEGRADED_NO_LIVE_DECISION_CYCLE`, `DEGRADED_UNIVERSE_INCOMPLETE` y `DEGRADED_CLOCK_SYNC`; bloquean entradas estratégicas y permiten reducciones seguras. La única excepción es el probe técnico mínimo y aislado definido en D19. |
 | B21.3-D09 | El universo distingue 40 configurados, 37 elegibles por historia pública y el subconjunto ejecutable en Demo. MKRUSDT, PEPEUSDT y SHIBUSDT quedan excluidos formalmente por historia insuficiente; cualquier símbolo sin filtros Demo queda formalmente excluido de ejecución. En el preflight actual ICPUSDT carece de esos filtros: 36 ejecutables. BTCUSDT/ETHUSDT son controles permanentes. |
 | B21.3-D10 | C0–C4 son el único conjunto candidato. La evaluación usa sólo desarrollo histórico conocido, netos, costos, folds, drawdown, ambas piernas y robustez; no usa mínimo de trades ni frecuencia como objetivo. |
 | B21.3-D11 | Se congela `B21_3_OPERATIONAL_CHAMPION=C2_LARGER_TOP_K`: 707 vs. 701 round trips C0 en desarrollo conocido, robust minimum 0.389932, con C4 descartado por 5/8 folds y menor actividad. El overlay adaptativo sólo reduce exposición; no hay retuning ni promoción automática. |
@@ -32,7 +32,7 @@
 | B21.3-D16 | `/fapi/v1/time` se sincroniza periódicamente. `-1021` permite exactamente un resync+retry; una mutación ambigua nunca se reenvía a ciegas. |
 | B21.3-D17 | Telemetría por slot conserva reloj, confirmación de barra, universo, régimen, ranking, señales/abstención, calidad, leverage, riesgo, bloqueos y salud. |
 | B21.3-D18 | El gate Demo expira y queda ligado a commit, paquete, config, schema, adaptador, política, cuenta y fingerprint no reversible. |
-| B21.3-D19 | El probe real es técnico, variable 2×→3×, isolated, protegido y cerrado; no recibe crédito estratégico. |
+| B21.3-D19 | El probe real es técnico, variable 2×→3×, isolated, protegido y cerrado; no recibe crédito estratégico. Su única entrada puede eludir exclusivamente `DEGRADED_NO_LIVE_DECISION_CYCLE`, sólo para un intent `B21-3-PROBE-*`, BTCUSDT, TAKER_MARKET y el comando dedicado; ningún otro bloqueo ni entrada estratégica se relaja. |
 | B21.3-D20 | La campaña usa señales naturales; no fuerza entradas ni relaja reglas tras observar resultados. |
 | B21.3-D21 | Mainnet autenticado, dinero real, secretos en repo, cancelación ajena, martingale, grid y averaging-down permanecen prohibidos. |
 | B21.3-D22 | B21.3 no reabre Track A, VALIDATION/TEST ni presupuestos históricos. |

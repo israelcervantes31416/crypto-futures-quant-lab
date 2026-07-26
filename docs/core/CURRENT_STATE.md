@@ -18,7 +18,7 @@
   durables tras restart. Tres slots reales consecutivos y el siguiente tras
   cambio de PID quedaron en PASS con 37 elegibles por datos, ranking completo, cero
   barras abiertas y cero delta en contadores live. La suite focal B21.3 pasa
-  27/27. El preflight autenticado separa ese universo de datos del universo
+  28/28. El preflight autenticado separa ese universo de datos del universo
   ejecutable Demo: 36 símbolos tienen filtros vigentes; `ICPUSDT` queda
   excluido formalmente de ejecución, y BTCUSDT/ETHUSDT siguen como controles.
   La evaluación

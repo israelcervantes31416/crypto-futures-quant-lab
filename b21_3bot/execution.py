@@ -782,11 +782,25 @@ class DemoAdapter:
              symbol: str, side: str, quantity: float,
              style: str, price: float | None = None,
              reduce_only=False, sequence=0,
-             phase: str | None = None) -> dict:
+             phase: str | None = None,
+             technical_probe=False) -> dict:
         lease.assert_valid(self.now_ms())
         if symbol not in self.symbols:
             raise ExecutionError("symbol outside B21.3 universe")
-        if self.entries_blocked_reason and not reduce_only:
+        probe_exception = (
+            technical_probe is True
+            and self.entries_blocked_reason
+            == "DEGRADED_NO_LIVE_DECISION_CYCLE"
+            and intent_id.startswith("B21-3-PROBE-")
+            and symbol == "BTCUSDT"
+            and style == "TAKER_MARKET"
+            and not reduce_only
+        )
+        if (
+            self.entries_blocked_reason
+            and not reduce_only
+            and not probe_exception
+        ):
             raise ExecutionError(
                 f"new entries blocked: {self.entries_blocked_reason}")
         order_phase = phase or ("EXIT" if reduce_only else "ENTRY")
@@ -820,7 +834,8 @@ class DemoAdapter:
         self.journal.append("ORDER_INTENT", client_id, now, {
             "intent_id": intent_id, "symbol": symbol, "side": side,
             "style": style, "quantity": qty, "price": price_text,
-            "reduce_only": bool(reduce_only)})
+            "reduce_only": bool(reduce_only),
+            "technical_probe": bool(technical_probe)})
         try:
             response = self.rest.place_order(params)
         except UnknownExecutionState:

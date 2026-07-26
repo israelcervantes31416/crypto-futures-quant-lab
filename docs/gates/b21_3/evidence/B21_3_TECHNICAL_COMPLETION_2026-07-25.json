@@ -36,8 +36,8 @@
   },
   "focused_validation": {
     "status": "PASS",
-    "b21_3_tests": 27,
-    "combined_tests_plus_allowlist_integrity": 65,
+    "b21_3_tests": 28,
+    "combined_tests_plus_allowlist_integrity": 66,
     "b21_3_failures": 0,
     "b21_2_regression_failures": 0
   },
@@ -80,8 +80,8 @@
     "targeted_allowlist_test_after_staging": "PASS",
     "downgraded_to_warning": false
   },
-  "demo_gate": "PENDING_EXECUTION_UNIVERSE_FIX_COMMIT",
-  "technical_probe": "PENDING",
+  "demo_gate": "PENDING_PROBE_SELFBLOCK_FIX_COMMIT",
+  "technical_probe": "FAIL_SAFE_NO_ORDER_DEGRADED_NO_LIVE_DECISION_CYCLE",
   "persistent_service": "PENDING",
   "mainnet_authenticated": false,
   "real_money": false,
