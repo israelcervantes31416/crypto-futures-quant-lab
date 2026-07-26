@@ -1,0 +1,20 @@
+{
+  "schema": "b21-3-champion-parity-v1",
+  "status": "PASS",
+  "classification": "KNOWN_HISTORICAL_DEVELOPMENT",
+  "reference_candidate": "C0_EXACT",
+  "reference_champion": "R1-V02-RANKED-B13-ENSEMBLE",
+  "decision_cells": 2012640,
+  "decision_differences": 0,
+  "pnl_difference": 0.0,
+  "t_plus_one_side_conflicts": 0,
+  "exact_semantics": {
+    "source_signal_surface": true,
+    "execution_t_plus_one": true,
+    "forced_flat": true,
+    "portfolio_overlay": true
+  },
+  "b21_3_adaptive_controller_is_separate_from_c0_parity": true,
+  "new_validation_or_test_opened": false,
+  "profitable_strategy_demonstrated": false
+}

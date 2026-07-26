@@ -350,6 +350,28 @@ EXPECTED_PYTHON_FILES = {
     "b21_2bot/user_stream.py",
     "tests/test_b21_2_execution.py",
     "tests/test_b21_2_runtime.py",
+    # B21.3 (mandato USER 2026-07-25): scheduler de slots reales,
+    # champion C2 congelado, leverage adaptativo y campaña Demo-only.
+    "b21_3bot/__init__.py",
+    "b21_3bot/__main__.py",
+    "b21_3bot/cli.py",
+    "b21_3bot/config.py",
+    "b21_3bot/dashboard.py",
+    "b21_3bot/execution.py",
+    "b21_3bot/lifecycle.py",
+    "b21_3bot/market.py",
+    "b21_3bot/policy_eval.py",
+    "b21_3bot/risk_analytics.py",
+    "b21_3bot/runtime.py",
+    "b21_3bot/safety.py",
+    "b21_3bot/scheduler.py",
+    "b21_3bot/service.py",
+    "b21_3bot/state.py",
+    "b21_3bot/strategy.py",
+    "b21_3bot/stress.py",
+    "b21_3bot/telemetry.py",
+    "b21_3bot/user_stream.py",
+    "tests/test_b21_3_aggressive_runtime.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
@@ -626,6 +648,30 @@ def is_b21_2_network_path(relative_path: str) -> bool:
     return relative_path.startswith(B21_2_NETWORK_ALLOWED_PREFIXES)
 
 
+B21_3_NETWORK_ALLOWED_PREFIXES = (
+    "b21_3bot/",
+    "configs/track_b/b21_3_",
+    "schemas/track_b_b21_3_",
+    "docs/gates/b21_3/",
+    "docs/specs/INTRADAY_B21_3_",
+    "docs/runbooks/B21_3_",
+    "tests/test_b21_3_",
+)
+B21_3_TRADING_ENDPOINT_FILES = {
+    "b21_3bot/config.py",
+    "b21_3bot/execution.py",
+    "b21_3bot/user_stream.py",
+    "b21_3bot/runtime.py",
+    "configs/track_b/b21_3_aggressive_live_decision_runtime_v1.0.json",
+    "schemas/track_b_b21_3_aggressive_live_decision_runtime.schema.json",
+    "tests/test_b21_3_aggressive_runtime.py",
+}
+
+
+def is_b21_3_network_path(relative_path: str) -> bool:
+    return relative_path.startswith(B21_3_NETWORK_ALLOWED_PREFIXES)
+
+
 def is_readonly_live_endpoint_allowed(relative_path: str) -> bool:
     return (
         relative_path.startswith(G3_READONLY_ALLOWED_PREFIXES)
@@ -637,6 +683,7 @@ def is_readonly_live_endpoint_allowed(relative_path: str) -> bool:
         or is_b20_network_path(relative_path)
         or is_b21_1_network_path(relative_path)
         or is_b21_2_network_path(relative_path)
+        or is_b21_3_network_path(relative_path)
         # B10: descargador de datos públicos (GET sin credenciales, allowlist
         # interna de paths fapi públicos; misma clase read-only que b2data)
         or relative_path == "b10alpha/download.py"
@@ -3397,7 +3444,8 @@ def check_security_and_tracked_files(results: Results, tracked: set[str]) -> Non
                 and not is_b13_network_path(rel)
                 and not is_b20_network_path(rel)
                 and rel not in B21_1_TRADING_ENDPOINT_FILES
-                and rel not in B21_2_TRADING_ENDPOINT_FILES):
+                and rel not in B21_2_TRADING_ENDPOINT_FILES
+                and rel not in B21_3_TRADING_ENDPOINT_FILES):
             results.failures.append(f"forbidden trading/private endpoint token in {rel}")
         if any(pattern.search(text) for pattern in live_endpoint_patterns):
             # Hosts públicos read-only permitidos únicamente dentro de los paquetes

@@ -1,0 +1,52 @@
+{
+  "schema": "track-b-b21-3-status-v1",
+  "system_id": "B21-3-AGGRESSIVE-LIVE-DECISION-RUNTIME-V1",
+  "status": "B21_3_IMPLEMENTATION_COMMIT_READY_WITH_DISCLOSED_BASELINE_FAILURES",
+  "updated_utc": "2026-07-26T02:30:42Z",
+  "base_commit": "695f76ff95bf60e7004dca26c2f43652a4de15a0",
+  "branch": "bot/b21-3-aggressive-live-decision-runtime",
+  "operational_champion": "B21_3_OPERATIONAL_CHAMPION",
+  "selected_candidate": "C2_LARGER_TOP_K",
+  "policy_classification": "KNOWN_HISTORICAL_DEVELOPMENT",
+  "policy_selection": {
+    "status": "PASS",
+    "c0_round_trips": 701,
+    "selected_round_trips": 707,
+    "selected_robust_minimum": 0.38993201082384155,
+    "c4_gate_pass": false,
+    "c4_positive_folds": 5,
+    "frequency_used_as_selection_objective": false
+  },
+  "focused_tests": {
+    "status": "PASS",
+    "count": 26
+  },
+  "real_slot_preflight": {
+    "status": "PASS",
+    "required_before_restart": 3,
+    "required_after_restart": 1,
+    "observed_before_restart": 3,
+    "observed_after_restart": 1,
+    "before_process_id": 20396,
+    "after_process_id": 13180,
+    "first_slot_ms": 1785030300000,
+    "last_slot_ms": 1785033000000,
+    "external_artifact_sha256": "14e17751ce4a6b6c99118e68501888fe150c1504a660193e19c106400f30e340",
+    "preflight_decisions_count_as_live": false
+  },
+  "demo_gate": "PENDING_CODE_BOUND_COMMIT",
+  "technical_probe": "PENDING",
+  "persistent_service": "PENDING",
+  "validation": {
+    "focused_64": "PASS",
+    "repo": "PASS",
+    "local_full": "FAIL_LOCAL_ONLY_MATERIAL_ABSENT",
+    "full_suite_once": "FAIL_6_FAILURES_6_ERRORS_10_SKIPPED",
+    "b21_3_failures": 0,
+    "failures_downgraded_to_warnings": false
+  },
+  "mainnet_authenticated": false,
+  "real_money": false,
+  "profitable_strategy_demonstrated": false,
+  "next_action": "AUDIT_AND_CREATE_FIRST_CODE_BOUND_COMMIT"
+}

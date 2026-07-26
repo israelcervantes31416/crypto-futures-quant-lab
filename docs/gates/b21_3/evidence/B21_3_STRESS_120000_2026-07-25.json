@@ -1,0 +1,19 @@
+{
+  "schema": "b21-3-stress-evidence-v1",
+  "status": "PASS",
+  "classification": "SYNTHETIC_STRESS_NOT_ALPHA",
+  "events": 120000,
+  "authenticated_events": 30000,
+  "checks_passed": 19,
+  "checks_total": 19,
+  "duplicates_injected": 15,
+  "out_of_order_injected": 9,
+  "gaps_detected": 11,
+  "recoveries": 3,
+  "orders_sent_demo": 0,
+  "orders_sent_mainnet": 0,
+  "event_sha256": "1ed3e201e080526cca1fc8a17301bd0c4753ecc573dc4a7867a5f211a4c533bb",
+  "external_artifact_sha256": "9b16c6d4759b81d1a87e177499ac6bf8d89da83bf7848cf5264bcc788a1200f3",
+  "economic_credit": false,
+  "profitable_strategy_demonstrated": false
+}
