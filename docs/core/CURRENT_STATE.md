@@ -2,16 +2,37 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** estado global operativo actual (Track B principal; Track A pausado) y snapshot histórico de gates de Track A
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1, cierre científico B5/B5.1, B6 paper local, auditoría/release final B6, apertura/freeze/cierre B7, mandato/cierre B8 realtime shadow + Demo ready 2026-07-22 (USER), cierres B9/B10 y freeze B11 + mandato/cierre B11-A 2026-07-23 (USER), mandato/cierre técnico B20 2026-07-24, mandato/freeze/selección/cierre técnico B21 y mandato/cutover B21.1 Demo self-contained 2026-07-24/2026-07-25 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1, cierre científico B5/B5.1, B6 paper local, auditoría/release final B6, apertura/freeze/cierre B7, mandato/cierre B8 realtime shadow + Demo ready 2026-07-22 (USER), cierres B9/B10 y freeze B11 + mandato/cierre B11-A 2026-07-23 (USER), mandato/cierre técnico B20 2026-07-24, mandato/freeze/selección/cierre técnico B21, mandatos B21.1/B21.2 y mandato B21.3 de decisión live + leverage adaptativo Demo 2026-07-24/2026-07-25 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
 **Última revisión:** 2026-07-25
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, artefactos íntegros de resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B21.1 `DEMO_INTRADAY_RUNNING`; B13 killed preservado; B20/B21 legacy detenidos; mainnet/dinero real bloqueados, 2026-07-25)
+## Estado actual y siguiente frontera (B21.3 preflight real PASS y validación final; B21.2 preservado como rollback degradado; mainnet/dinero real bloqueados, 2026-07-25)
 
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
 - **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
 - **Track B (intradía automatizado): línea PRINCIPAL.**
+- **B21.3 BUILD IMPLEMENTADO; PREFLIGHT REAL PASS.** El scheduler UTC
+  15m se desacopla del WebSocket, confirma vela cerrada por REST, recupera por
+  backfill causal, reserva slots antes de decidir y reconstruye decisiones
+  durables tras restart. Tres slots reales consecutivos y el siguiente tras
+  cambio de PID quedaron en PASS con 37 elegibles, ranking completo, cero
+  barras abiertas y cero delta en contadores live. La suite focal B21.3 pasa
+  26/26. La evaluación
+  acotada C0–C4 sobre desarrollo conocido seleccionó
+  `C2_LARGER_TOP_K` (707 vs. 701 round trips C0; robust minimum 0.389932);
+  C4 fue descartado por 5/8 folds y menor actividad. No se abrió OOS.
+- **B21.2 ES ROLLBACK PRESERVADO Y SU ESTADO HONESTO ES
+  `DEGRADED_NO_LIVE_DECISION_CYCLE`.** En el snapshot inicial tenía 0 syncs,
+  0 decisiones, `last_decision_slot=0`, régimen `UNCLASSIFIED` y ranking
+  vacío aunque 37 símbolos habían recibido 3,075 barras. Cuenta Demo flat,
+  reconciliada, sin órdenes normales/Algo ni unknowns. PR #62 y PR #61
+  permanecen intactos.
+- **B21.3 NO ESTÁ TODAVÍA `RUNNING`.** Faltan la validación final, gate ligado
+  a commit, sonda técnica excluida del P&L, arranque persistente y una decisión
+  natural posterior.
+  Estado machine-readable:
+  [`../gates/b21_3/B21_3_STATUS.json`](../gates/b21_3/B21_3_STATUS.json).
 - **B1 FORMALIZADO Y COMPLETADO** por acto USER 2026-07-17; spec/config/schema
   y registro de ratificación versionados, sin implementación ni presupuesto consumido.
 - **Elegibilidad Binance-MX CONFIRMADA** por acto USER 2026-07-18: KYC,

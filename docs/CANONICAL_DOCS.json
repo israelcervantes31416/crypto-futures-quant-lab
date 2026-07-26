@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0",
- "last_reviewed": "2026-07-23",
+ "last_reviewed": "2026-07-25",
  "documents": [
   {
    "path": "AGENTS.md",
@@ -131,7 +131,7 @@
    "title": "Current state",
    "canonical_for": "current global operational state (Track B primary; Track A paused) and historical Track A gate snapshot",
    "status": "ACTIVE_CANONICAL",
-   "authority": "USER intraday acts through B8 Demo canary CONSUMED_RECOVERED, B9 predictive closeout and B10 multiasset closeout 2026-07-23 for current state; G2 G3 G4 status JSON and USER gate records for the historical Track A snapshot",
+   "authority": "USER intraday acts through B21.3 Demo live-decision mandate 2026-07-25 for current state; G2 G3 G4 status JSON and USER gate records for the historical Track A snapshot",
    "required_for_tasks": [
     "state",
     "gate"
@@ -140,7 +140,7 @@
     "transient state summaries",
     "handoffs"
    ],
-   "last_reviewed": "2026-07-23",
+   "last_reviewed": "2026-07-25",
    "gate": "GLOBAL",
    "validation_ids": [
     "DOC-STATE-001"
@@ -5368,6 +5368,90 @@
    "last_reviewed": "2026-07-24",
    "gate": "B20",
    "validation_ids": ["B20-022", "B20-023"]
+  },
+  {
+   "path": "docs/gates/b21_3/decisions/B21_3_MISSION_FREEZE_2026-07-25.md",
+   "title": "B21.3 mission freeze",
+   "canonical_for": "B21.3 human authority, Demo boundary and preserved rollback",
+   "status": "HUMAN_GATE_AUTHORIZATION_RECORD",
+   "authority": "USER B21.3 mandate 2026-07-25",
+   "required_for_tasks": ["b21.3", "authority", "demo"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-25",
+   "gate": "B21.3",
+   "validation_ids": ["B21.3-001", "B21.3-024"]
+  },
+  {
+   "path": "docs/specs/INTRADAY_B21_3_AGGRESSIVE_LIVE_DECISION_CONTRACT.md",
+   "title": "B21.3 aggressive live decision contract",
+   "canonical_for": "B21.3 slot, universe, policy, adaptive risk, execution and campaign requirements",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B21.3-D01..B21.3-D24",
+   "required_for_tasks": ["b21.3", "implementation", "validation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-25",
+   "gate": "B21.3",
+   "validation_ids": ["B21.3-001", "B21.3-024"]
+  },
+  {
+   "path": "configs/track_b/b21_3_aggressive_live_decision_runtime_v1.0.json",
+   "title": "B21.3 machine-readable runtime freeze",
+   "canonical_for": "B21.3 champion, endpoints, universe, scheduler and adaptive-risk bounds",
+   "status": "ACTIVE_RULES",
+   "authority": "B21.3 contract + bounded policy selection",
+   "required_for_tasks": ["b21.3", "config", "runtime"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-25",
+   "gate": "B21.3",
+   "validation_ids": ["B21.3-003", "B21.3-016"]
+  },
+  {
+   "path": "schemas/track_b_b21_3_aggressive_live_decision_runtime.schema.json",
+   "title": "B21.3 runtime config schema",
+   "canonical_for": "fail-closed validation of the B21.3 machine-readable freeze",
+   "status": "ACTIVE_RULES",
+   "authority": "B21.3 config and contract",
+   "required_for_tasks": ["b21.3", "schema", "validation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-25",
+   "gate": "B21.3",
+   "validation_ids": ["B21.3-003", "B21.3-024"]
+  },
+  {
+   "path": "docs/gates/b21_3/B21_3_REQUIREMENT_TEST_MAP.json",
+   "title": "B21.3 requirement to test map",
+   "canonical_for": "B21.3 scheduler, restart, risk, execution and stress traceability",
+   "status": "ACTIVE_RULES",
+   "authority": "B21.3 contract",
+   "required_for_tasks": ["b21.3", "tests", "audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-25",
+   "gate": "B21.3",
+   "validation_ids": ["B21.3-001", "B21.3-024"]
+  },
+  {
+   "path": "docs/gates/b21_3/B21_3_STATUS.json",
+   "title": "B21.3 operational status",
+   "canonical_for": "B21.3 build, preflight, probe and persistent-campaign state",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B21.3 technical evidence and observed runtime",
+   "required_for_tasks": ["b21.3", "status", "operations"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-25",
+   "gate": "B21.3",
+   "validation_ids": ["B21.3-006", "B21.3-024"]
+  },
+  {
+   "path": "docs/runbooks/B21_3_AGGRESSIVE_DEMO_CAMPAIGN.md",
+   "title": "B21.3 aggressive Demo campaign runbook",
+   "canonical_for": "B21.3 real-slot preflight, probe, service, status, stop and incidents",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B21.3 contract and supervisor implementation",
+   "required_for_tasks": ["b21.3", "operations", "incident-response"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-25",
+   "gate": "B21.3",
+   "validation_ids": ["B21.3-006", "B21.3-020"]
   }
  ]
 }

@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "track-b-b21-3-aggressive-live-decision-runtime.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "system_id", "version", "classification", "frozen_utc",
+    "authority", "base_commit", "data_label", "champion",
+    "operational_policy", "market", "universe", "horizon", "risk",
+    "execution", "state", "operations", "learning", "prohibitions",
+    "profitable_strategy_demonstrated"
+  ],
+  "properties": {
+    "schema": {
+      "const": "track-b-b21-3-aggressive-live-decision-runtime-v1"
+    },
+    "system_id": {
+      "const": "B21-3-AGGRESSIVE-LIVE-DECISION-RUNTIME-V1"
+    },
+    "version": {"const": "1.0"},
+    "classification": {
+      "const": "FROZEN_B21_3_AGGRESSIVE_DEMO_CAMPAIGN_AUTHORIZED"
+    },
+    "frozen_utc": {"type": "string"},
+    "authority": {"type": "string"},
+    "base_commit": {
+      "const": "695f76ff95bf60e7004dca26c2f43652a4de15a0"
+    },
+    "data_label": {"const": "FORWARD_DEMO_AFTER_PREFLIGHT"},
+    "champion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "source_config", "source_config_canonical_sha256",
+        "definition_sha256", "decision_sha256", "day", "breakout",
+        "ranking", "frozen", "automatic_retuning"
+      ],
+      "properties": {
+        "id": {"const": "B21_3_OPERATIONAL_CHAMPION"},
+        "source_config": {"type": "string"},
+        "source_config_canonical_sha256": {"type": "string"},
+        "definition_sha256": {"const": "B21_3_CODE_BOUND_AT_GATE"},
+        "decision_sha256": {"const": "B21_3_CODE_BOUND_AT_GATE"},
+        "day": {"type": "object"},
+        "breakout": {"type": "object"},
+        "ranking": {"type": "object"},
+        "frozen": {"const": true},
+        "automatic_retuning": {"const": false}
+      }
+    },
+    "operational_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "selected_candidate", "candidate_set",
+        "selection_evidence", "selection_evidence_sha256",
+        "maximum_holding_bars_15m", "hard_cap_hours_from_first_fill",
+        "historical_forced_flat_semantics", "early_invalidation_allowed",
+        "runner_requires_persistent_edge", "classification", "frozen",
+        "automatic_retuning"
+      ],
+      "properties": {
+        "id": {"const": "B21_3_OPERATIONAL_CHAMPION"},
+        "selected_candidate": {
+          "const": "C2_LARGER_TOP_K"
+        },
+        "candidate_set": {
+          "const": [
+            "C0_EXACT",
+            "C1_RELAXED_THRESHOLD",
+            "C2_LARGER_TOP_K",
+            "C3_RELAXED_AND_LARGER_TOP_K",
+            "C4_ADAPTIVE_REGIME_NET_EDGE"
+          ]
+        },
+        "selection_evidence": {"type": "string"},
+        "selection_evidence_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "maximum_holding_bars_15m": {"const": 92},
+        "hard_cap_hours_from_first_fill": {"const": 23},
+        "historical_forced_flat_semantics": {"const": true},
+        "early_invalidation_allowed": {"const": true},
+        "runner_requires_persistent_edge": {"const": true},
+        "classification": {"const": "KNOWN_HISTORICAL_DEVELOPMENT"},
+        "frozen": {"const": true},
+        "automatic_retuning": {"const": false}
+      }
+    },
+    "market": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "venue", "public_rest", "public_ws", "authenticated_rest",
+        "authenticated_ws", "demo_only", "mainnet_authenticated_blocked",
+        "client_order_id_prefix", "client_algo_id_prefix", "position_mode",
+        "margin_type", "approved_leverage_levels", "normal_order_path",
+        "algo_order_path", "authenticated_stream_path", "public_feeds",
+        "stale_after_seconds", "rest_backfill_bars",
+        "maximum_clock_offset_ms", "clock_sync_seconds",
+        "clock_stale_seconds", "closed_bar_tolerance_seconds",
+        "maximum_catchup_slots", "rate_limit_fail_closed"
+      ],
+      "properties": {
+        "venue": {"const": "BINANCE_USDS_M_PERPETUAL"},
+        "public_rest": {"const": "https://fapi.binance.com"},
+        "public_ws": {"const": "wss://fstream.binance.com"},
+        "authenticated_rest": {
+          "const": "https://demo-fapi.binance.com"
+        },
+        "authenticated_ws": {
+          "const": "wss://demo-fstream.binance.com"
+        },
+        "demo_only": {"const": true},
+        "mainnet_authenticated_blocked": {"const": true},
+        "client_order_id_prefix": {"const": "b21-3-"},
+        "client_algo_id_prefix": {"const": "b21-3-"},
+        "position_mode": {"const": "ONE_WAY"},
+        "margin_type": {"const": "ISOLATED"},
+        "approved_leverage_levels": {"const": [2, 3, 4, 5, 6]},
+        "normal_order_path": {"const": "/fapi/v1/order"},
+        "algo_order_path": {"const": "/fapi/v1/algoOrder"},
+        "authenticated_stream_path": {
+          "const": "/private/ws/<listenKey>"
+        },
+        "public_feeds": {"type": "array", "minItems": 9, "uniqueItems": true},
+        "stale_after_seconds": {"const": 45},
+        "rest_backfill_bars": {"type": "integer", "minimum": 1},
+        "maximum_clock_offset_ms": {"const": 2500},
+        "clock_sync_seconds": {"const": 60},
+        "clock_stale_seconds": {"const": 120},
+        "closed_bar_tolerance_seconds": {"const": 5},
+        "maximum_catchup_slots": {"const": 4},
+        "rate_limit_fail_closed": {"const": [418, 429]}
+      }
+    },
+    "universe": {
+      "type": "object",
+      "required": [
+        "always_present", "symbols",
+        "formally_excluded_insufficient_history",
+        "expected_history_eligible_count",
+        "liquidity_and_integrity_filters_required",
+        "activity_expansion_prohibited"
+      ]
+    },
+    "horizon": {"type": "object"},
+    "risk": {
+      "type": "object",
+      "required": [
+        "adaptive_levels", "maximum_positions",
+        "maximum_symbol_exposure_fraction",
+        "maximum_open_risk_fraction", "maximum_level_5_positions",
+        "daily_loss_limit_fraction", "drawdown_kill_fraction",
+        "maximum_absolute_btc_beta", "expected_shortfall_confidence",
+        "maximum_expected_shortfall_fraction", "maximum_winning_adds",
+        "martingale", "averaging_down", "grid", "add_to_losers"
+      ],
+      "properties": {
+        "adaptive_levels": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6
+        },
+        "maximum_positions": {"const": 3},
+        "maximum_symbol_exposure_fraction": {"const": 0.3},
+        "maximum_open_risk_fraction": {"const": 0.04},
+        "maximum_level_5_positions": {"const": 1},
+        "daily_loss_limit_fraction": {"const": 0.03},
+        "drawdown_kill_fraction": {"const": 0.08},
+        "maximum_absolute_btc_beta": {"maximum": 1.0},
+        "expected_shortfall_confidence": {"const": 0.975},
+        "maximum_expected_shortfall_fraction": {"const": 0.025},
+        "maximum_winning_adds": {"const": 3},
+        "martingale": {"const": false},
+        "averaging_down": {"const": false},
+        "grid": {"const": false},
+        "add_to_losers": {"const": false}
+      },
+      "additionalProperties": false
+    },
+    "execution": {"type": "object"},
+    "state": {"type": "object"},
+    "operations": {"type": "object"},
+    "learning": {"type": "object"},
+    "prohibitions": {"type": "object"},
+    "profitable_strategy_demonstrated": {"const": false}
+  }
+}

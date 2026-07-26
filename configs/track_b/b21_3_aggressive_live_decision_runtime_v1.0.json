@@ -1,0 +1,204 @@
+{
+  "schema": "track-b-b21-3-aggressive-live-decision-runtime-v1",
+  "system_id": "B21-3-AGGRESSIVE-LIVE-DECISION-RUNTIME-V1",
+  "version": "1.0",
+  "classification": "FROZEN_B21_3_AGGRESSIVE_DEMO_CAMPAIGN_AUTHORIZED",
+  "frozen_utc": "2026-07-25T00:00:00Z",
+  "authority": "USER B21.3 mandate 2026-07-25; B21.3-D01...D24",
+  "base_commit": "695f76ff95bf60e7004dca26c2f43652a4de15a0",
+  "data_label": "FORWARD_DEMO_AFTER_PREFLIGHT",
+  "champion": {
+    "id": "B21_3_OPERATIONAL_CHAMPION",
+    "source_config": "configs/track_b/b21_ranked_b13_champion_v1.0.json",
+    "source_config_canonical_sha256": "be70e0f0548be8553688a29f4fe194704ce484cc979d28f4a562102ad7095b87",
+    "definition_sha256": "B21_3_CODE_BOUND_AT_GATE",
+    "decision_sha256": "B21_3_CODE_BOUND_AT_GATE",
+    "day": {"hours_utc": [16], "z_entry": 1.25, "side_mode": "SYMMETRIC"},
+    "breakout": {
+      "hours_utc": [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+      "compression_factor": 0.6,
+      "side_mode": "SYMMETRIC"
+    },
+    "ranking": {
+      "weight": 0.125,
+      "maximum_per_side_considered": 5,
+      "maximum_gross_source_surface": 1.25,
+      "maximum_positions": 3,
+      "tie_break": "ABSOLUTE_NATIVE_CONVICTION_THEN_SYMBOL"
+    },
+    "frozen": true,
+    "automatic_retuning": false
+  },
+  "operational_policy": {
+    "id": "B21_3_OPERATIONAL_CHAMPION",
+    "selected_candidate": "C2_LARGER_TOP_K",
+    "candidate_set": [
+      "C0_EXACT",
+      "C1_RELAXED_THRESHOLD",
+      "C2_LARGER_TOP_K",
+      "C3_RELAXED_AND_LARGER_TOP_K",
+      "C4_ADAPTIVE_REGIME_NET_EDGE"
+    ],
+    "selection_evidence": "docs/gates/b21_3/evidence/B21_3_OPERATIONAL_POLICY_SELECTION_2026-07-25.json",
+    "selection_evidence_sha256": "f7da639e917dd6fb6212c0e2411601a1373f666e71c6fb1a24094335f0e1188a",
+    "maximum_holding_bars_15m": 92,
+    "hard_cap_hours_from_first_fill": 23,
+    "historical_forced_flat_semantics": true,
+    "early_invalidation_allowed": true,
+    "runner_requires_persistent_edge": true,
+    "classification": "KNOWN_HISTORICAL_DEVELOPMENT",
+    "frozen": true,
+    "automatic_retuning": false
+  },
+  "market": {
+    "venue": "BINANCE_USDS_M_PERPETUAL",
+    "public_rest": "https://fapi.binance.com",
+    "public_ws": "wss://fstream.binance.com",
+    "authenticated_rest": "https://demo-fapi.binance.com",
+    "authenticated_ws": "wss://demo-fstream.binance.com",
+    "demo_only": true,
+    "mainnet_authenticated_blocked": true,
+    "client_order_id_prefix": "b21-3-",
+    "client_algo_id_prefix": "b21-3-",
+    "position_mode": "ONE_WAY",
+    "margin_type": "ISOLATED",
+    "approved_leverage_levels": [2, 3, 4, 5, 6],
+    "normal_order_path": "/fapi/v1/order",
+    "algo_order_path": "/fapi/v1/algoOrder",
+    "authenticated_stream_path": "/private/ws/<listenKey>",
+    "public_feeds": [
+      "aggTrade", "kline_1m", "kline_15m", "bookTicker",
+      "markPrice", "indexPrice", "premiumIndex", "fundingRate", "openInterest"
+    ],
+    "stale_after_seconds": 45,
+    "rest_backfill_bars": 4,
+    "maximum_clock_offset_ms": 2500,
+    "clock_sync_seconds": 60,
+    "clock_stale_seconds": 120,
+    "closed_bar_tolerance_seconds": 5,
+    "maximum_catchup_slots": 4,
+    "rate_limit_fail_closed": [418, 429]
+  },
+  "universe": {
+    "always_present": ["BTCUSDT", "ETHUSDT"],
+    "symbols": [
+      "BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT",
+      "DOGEUSDT", "ADAUSDT", "AVAXUSDT", "LINKUSDT", "TRXUSDT",
+      "DOTUSDT", "LTCUSDT", "BCHUSDT", "NEARUSDT", "SUIUSDT",
+      "APTUSDT", "ARBUSDT", "OPUSDT", "ATOMUSDT", "UNIUSDT",
+      "AAVEUSDT", "ETCUSDT", "FILUSDT", "WLDUSDT", "INJUSDT",
+      "SEIUSDT", "TIAUSDT", "JUPUSDT", "PEPEUSDT", "SHIBUSDT",
+      "FETUSDT", "RENDERUSDT", "RUNEUSDT", "ICPUSDT", "HBARUSDT",
+      "MKRUSDT", "ENAUSDT", "ORDIUSDT", "GALAUSDT", "1000BONKUSDT"
+    ],
+    "formally_excluded_insufficient_history": [
+      "MKRUSDT", "PEPEUSDT", "SHIBUSDT"
+    ],
+    "expected_history_eligible_count": 37,
+    "liquidity_and_integrity_filters_required": true,
+    "activity_expansion_prohibited": true
+  },
+  "horizon": {
+    "target_minimum_hours": 2,
+    "target_central_hours": 4,
+    "target_maximum_hours": 8,
+    "hard_cap_hours_from_first_fill": 23,
+    "midnight_utc_crossing_allowed_under_cap": true,
+    "scalping": false,
+    "high_frequency": false,
+    "multi_day": false
+  },
+  "risk": {
+    "adaptive_levels": [
+      {"level": 0, "leverage": 1, "risk_fraction": 0.0, "maximum_notional_fraction": 0.0},
+      {"level": 1, "leverage": 2, "risk_fraction": 0.0035, "maximum_notional_fraction": 0.125},
+      {"level": 2, "leverage": 3, "risk_fraction": 0.0065, "maximum_notional_fraction": 0.175},
+      {"level": 3, "leverage": 4, "risk_fraction": 0.01, "maximum_notional_fraction": 0.225},
+      {"level": 4, "leverage": 5, "risk_fraction": 0.0125, "maximum_notional_fraction": 0.275},
+      {"level": 5, "leverage": 6, "risk_fraction": 0.015, "maximum_notional_fraction": 0.3}
+    ],
+    "maximum_positions": 3,
+    "maximum_symbol_exposure_fraction": 0.3,
+    "maximum_open_risk_fraction": 0.04,
+    "maximum_level_5_positions": 1,
+    "daily_loss_limit_fraction": 0.03,
+    "drawdown_kill_fraction": 0.08,
+    "maximum_absolute_btc_beta": 1.0,
+    "expected_shortfall_confidence": 0.975,
+    "maximum_expected_shortfall_fraction": 0.025,
+    "maximum_winning_adds": 3,
+    "martingale": false,
+    "averaging_down": false,
+    "grid": false,
+    "add_to_losers": false
+  },
+  "execution": {
+    "styles": ["MARKETABLE_LIMIT", "MAKER_LIMIT", "TAKER_MARKET"],
+    "default_style": "MARKETABLE_LIMIT",
+    "maker_timeout_seconds": 20,
+    "cancel_replace_maximum": 2,
+    "maximum_slippage_bps": 8.0,
+    "exact_once": true,
+    "reconcile_before_order": true,
+    "reconcile_after_order": true,
+    "protective_stop_reduce_only_required": true,
+    "take_profit_reduce_only_when_used": true,
+    "conditional_orders_algo_only": true,
+    "authenticated_user_stream_required": true,
+    "unknown_execution_action": "BLOCK_RECONCILE_BEFORE_RETRY",
+    "unprotected_new_risk_action": "SAFE_FLATTEN_THEN_CANCEL_AND_BLOCK"
+  },
+  "state": {
+    "external_root": "~\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b21_3",
+    "journal": "journal.jsonl",
+    "checkpoint": "checkpoint.json",
+    "schema_version": 2,
+    "hash_chain": "SHA256_CANONICAL_JSON",
+    "exact_once": true,
+    "legacy_runtime_reads": false
+  },
+  "operations": {
+    "heartbeat_seconds": 10,
+    "watchdog_stale_seconds": 45,
+    "authenticated_watchdog_stale_seconds": 90,
+    "restart_backoff_seconds": [1, 5, 15, 60],
+    "restart_budget": 8,
+    "restart_budget_renews_after_healthy_seconds": 3600,
+    "dashboard_host": "127.0.0.1",
+    "dashboard_port": 8766,
+    "startup_entry": "B21_3AggressiveLiveDecisionRuntime.cmd",
+    "supervisor_unique": true,
+    "child_unique": true,
+    "demo_transmission_enabled": true,
+    "natural_signals_only": true,
+    "forced_activity": false,
+    "running_requires_natural_decision": true,
+    "degraded_states": [
+      "DEGRADED_NO_LIVE_DECISION_CYCLE",
+      "DEGRADED_UNIVERSE_INCOMPLETE",
+      "DEGRADED_CLOCK_SYNC"
+    ]
+  },
+  "learning": {
+    "champion_frozen": true,
+    "challengers": [
+      "OPPORTUNITY_QUALITY_INDEX",
+      "TRADE_PATH_PREDICTOR",
+      "REGIME_TRANSITION_DETECTOR",
+      "EXECUTION_REALITY_MODEL"
+    ],
+    "challengers_shadow_only": true,
+    "automatic_promotion": false,
+    "human_authorization_required_for_promotion": true,
+    "drift_retuning_live": false
+  },
+  "prohibitions": {
+    "mainnet_authenticated": true,
+    "real_money": true,
+    "forced_trade_activity": true,
+    "unknown_order_cancellation": true,
+    "legacy_journal_dependency": true,
+    "secret_logging": true
+  },
+  "profitable_strategy_demonstrated": false
+}
