@@ -52,10 +52,14 @@ class _ResizeAdapter(_Adapter):
                 "clientOrderId": f"b21-3-resize-{sequence}"}
 
     def protect_or_flatten(self, lease, *, intent_id, symbol, side,
-                           quantity, stop_price, take_profit_price=None):
+                           quantity, stop_price, take_profit_price=None,
+                           sequence=0):
+        # `sequence` se replica de produccion a proposito: un doble mas estrecho
+        # que la firma real convierte un TypeError en un falso "fallo de
+        # proteccion" y oculta justo lo que deberia revelar.
         self.protections.append({
             "symbol": symbol, "quantity": quantity,
-            "stop_price": stop_price,
+            "stop_price": stop_price, "sequence": sequence,
             "take_profit_price": take_profit_price})
         return {"stop": {"clientAlgoId": f"b21-3-stop-{len(self.protections)}",
                          "algoId": 5000 + len(self.protections)},

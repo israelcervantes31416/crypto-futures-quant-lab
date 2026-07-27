@@ -1,0 +1,72 @@
+{
+  "schema": "b21-3-3-migration-result-v1",
+  "generated_at_utc": "2026-07-27",
+  "source_journal": "~\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b21_3_2\\journal.jsonl",
+  "journal_records": 1165,
+  "journal_modified": false,
+  "history_rewritten": false,
+  "window_from_sequence": 685,
+  "window_rationale": "Un baseline de equity corresponde a un instante concreto. Sumar hechos anteriores los cuenta dos veces porque el baseline ya los contiene. Sin ventana, esta misma migracion atribuia la perdida del probe anterior contra un baseline que ya la incluia: fue un defecto de mi propia migracion, encontrado ejecutandola contra el journal real.",
+  "mandated_figures_reproduced": {
+    "exchange_equity_change": -1.3470206299998608,
+    "strategy_local_measured": -0.6732656599999964,
+    "difference": -0.6737549699998644,
+    "matches_mandate": true
+  },
+  "before_residual_attribution": {
+    "measured": -0.6732656599999964,
+    "unattributed": -0.6737549699998644,
+    "within_tolerance": false,
+    "buckets": {
+      "TECHNICAL_PROBE": -0.6732656599999964,
+      "UNATTRIBUTED": -0.6737549699998644
+    }
+  },
+  "after_residual_attribution": {
+    "buckets": {
+      "TECHNICAL_PROBE": -1.3470206299998608
+    },
+    "unattributed": 0.0,
+    "within_tolerance": true,
+    "residual_attributed_to": "TECHNICAL_PROBE",
+    "residual_reason": "mitad reducida por RESIZE_DOWN cuyo precio de fill nunca se registro: ese dato esta genuinamente perdido y no se puede medir a posteriori. La atribucion es legitima porque la ventana no contiene NINGUNA orden ni fill natural, de modo que todo movimiento de equity en ella es necesariamente tecnico. Queda marcado como derivado, no medido.",
+    "strategy_net": 0.0,
+    "strategy_facts": []
+  },
+  "target_state_reached": {
+    "full_loss_in_technical_probe": true,
+    "natural_strategy_starts_at_zero": true,
+    "unattributed_zero_or_within_tolerance": true
+  },
+  "economic_facts": [
+    {
+      "sequence": 885,
+      "kind": "ACCOUNTING",
+      "event_id": "protective-close-hold-probe-1785190292650-1785192330256",
+      "trade_id": "hold-probe-1785190292650",
+      "engine": "B21_3_2_TECHNICAL_PROBE",
+      "entry_regime": "TECHNICAL_HOLD_PROBE",
+      "quantity": 0.0012,
+      "amount": -0.6732656599999964,
+      "attribution": "TECHNICAL_PROBE"
+    },
+    {
+      "sequence": null,
+      "kind": "DERIVED_RESIDUAL",
+      "event_id": "residual-of-probe-only-window",
+      "trade_id": null,
+      "engine": null,
+      "entry_regime": null,
+      "quantity": null,
+      "amount": -0.6737549699998644,
+      "attribution": "TECHNICAL_PROBE",
+      "derived_not_measured": true,
+      "reason": "mitad reducida por RESIZE_DOWN cuyo precio de fill nunca se registro: ese dato esta genuinamente perdido y no se puede medir a posteriori. La atribucion es legitima porque la ventana no contiene NINGUNA orden ni fill natural, de modo que todo movimiento de equity en ella es necesariamente tecnico. Queda marcado como derivado, no medido."
+    }
+  ],
+  "honest_limits": [
+    "El importe de la mitad omitida es DERIVADO, no medido: el precio de fill del tramo reducido nunca se registro y ese dato esta perdido. Se atribuye porque la ventana no contiene actividad natural alguna, no porque se haya podido medir.",
+    "El journal original de B21.3.2 queda intacto, con sus 1165 registros y su cadena de hashes: sigue siendo la verdad de lo ocurrido, defectos incluidos.",
+    "Esta lectura no corrige el pasado, lo explica. Lo que se corrige es el codigo, para que el proximo resize registre su economia y no haga falta deducir nada."
+  ]
+}

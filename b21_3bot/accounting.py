@@ -314,6 +314,188 @@ class AccountAttributionLedger:
         return ledger
 
 
+#: Reconciliaciones PASS consecutivas necesarias para levantar un bloqueo por
+#: fallo de reconciliación. Una sola podría ser un rebote momentáneo; tres
+#: seguidas son una recuperación. El número está congelado a propósito para que
+#: nadie lo baje cuando la campaña esté impaciente.
+RECONCILIATION_UNLATCH_STREAK = 3
+
+#: El único motivo de bloqueo que este desbloqueo puede levantar. Cualquier otro
+#: kill switch sobrevive: un fallo de reconciliación recuperado no dice nada
+#: sobre una pérdida letal ni sobre una cobertura protectora ausente.
+RECONCILIATION_LATCH_REASONS = frozenset({
+    "RECONCILIATION_FAILURE",
+    "AUTHENTICATED_RECONNECT_RECONCILIATION_FAILURE",
+})
+
+
+@dataclass
+class ReconciliationLatch:
+    """Bloqueo por reconciliación que se levanta solo, y sólo a sí mismo.
+
+    B21.3.2 podía quedarse con ``RECONCILIATION_FAILURE`` pegado después de
+    haber recuperado: nada lo retiraba, así que el runtime seguía vivo con las
+    entradas bloqueadas para siempre y sin decir que eso era el estado. Aquí el
+    desbloqueo es explícito, exige una racha, y **no** toca ningún otro motivo.
+    """
+
+    streak_required: int = RECONCILIATION_UNLATCH_STREAK
+    consecutive_pass: int = 0
+    latched_reason: str | None = None
+    history: list[str] = field(default_factory=list)
+
+    def latch(self, reason: str) -> None:
+        self.latched_reason = reason
+        self.consecutive_pass = 0
+        self.history.append(f"LATCH:{reason}")
+
+    def observe(self, status: str) -> dict:
+        """Registra una reconciliación y decide si procede desbloquear."""
+        passed = str(status).upper() == "PASS"
+        if passed:
+            self.consecutive_pass += 1
+        else:
+            self.consecutive_pass = 0
+        self.history.append(f"{'PASS' if passed else status}")
+        may_clear = bool(
+            self.latched_reason
+            and self.latched_reason in RECONCILIATION_LATCH_REASONS
+            and self.consecutive_pass >= self.streak_required)
+        cleared = None
+        if may_clear:
+            cleared = self.latched_reason
+            self.latched_reason = None
+            self.history.append(f"UNLATCH:{cleared}")
+        return {
+            "consecutive_pass": self.consecutive_pass,
+            "streak_required": self.streak_required,
+            "latched_reason": self.latched_reason,
+            "cleared": cleared,
+            "may_clear": may_clear,
+        }
+
+    def snapshot(self) -> dict:
+        return {
+            "streak_required": self.streak_required,
+            "consecutive_pass": self.consecutive_pass,
+            "latched_reason": self.latched_reason,
+            "history": list(self.history[-32:]),
+        }
+
+    @classmethod
+    def restore(cls, value: dict) -> "ReconciliationLatch":
+        latch = cls(streak_required=int(
+            (value or {}).get("streak_required", RECONCILIATION_UNLATCH_STREAK)))
+        latch.consecutive_pass = int((value or {}).get("consecutive_pass", 0))
+        latch.latched_reason = (value or {}).get("latched_reason")
+        latch.history = list((value or {}).get("history") or [])
+        return latch
+
+
+@dataclass
+class CampaignBoundary:
+    """La frontera que separa los probes técnicos de la campaña natural.
+
+    B21.3.2 fijó el baseline de campaña en el equity ANTERIOR al último probe,
+    de modo que la pérdida técnica del probe se atribuía a la campaña natural y
+    la reconciliación no podía cuadrar jamás. La frontera se sella ahora
+    **después** del último probe, con su propio identificador, y el baseline es
+    el equity observado en ese instante.
+    """
+
+    campaign_id: str
+    baseline_equity: float
+    sealed_at_ms: int
+    sealed_after_probe: str | None = None
+    probe_net_before_boundary: float = 0.0
+    natural_only: bool = True
+
+    @classmethod
+    def seal(cls, *, campaign_id: str, exchange_equity: float,
+             now_ms: int, after_probe: str | None = None,
+             probe_net_before: float = 0.0) -> "CampaignBoundary":
+        return cls(
+            campaign_id=campaign_id,
+            baseline_equity=float(exchange_equity),
+            sealed_at_ms=int(now_ms),
+            sealed_after_probe=after_probe,
+            probe_net_before_boundary=float(probe_net_before))
+
+    def contains(self, timestamp_ms: int) -> bool:
+        """¿Ese hecho ocurrió dentro de la campaña, o antes de la frontera?"""
+        return int(timestamp_ms) >= int(self.sealed_at_ms)
+
+    def payload(self) -> dict:
+        return {
+            "campaign_id": self.campaign_id,
+            "baseline_equity": self.baseline_equity,
+            "sealed_at_ms": self.sealed_at_ms,
+            "sealed_after_probe": self.sealed_after_probe,
+            "probe_net_before_boundary": self.probe_net_before_boundary,
+            "natural_only": self.natural_only,
+        }
+
+    snapshot = payload
+
+    @classmethod
+    def restore(cls, value: dict):
+        if not value:
+            return None
+        return cls(
+            campaign_id=str(value.get("campaign_id")),
+            baseline_equity=float(value.get("baseline_equity", 0.0)),
+            sealed_at_ms=int(value.get("sealed_at_ms", 0)),
+            sealed_after_probe=value.get("sealed_after_probe"),
+            probe_net_before_boundary=float(
+                value.get("probe_net_before_boundary", 0.0)),
+            natural_only=bool(value.get("natural_only", True)))
+
+
+def dual_reconciliation(*, account_report: dict, strategy_net: float,
+                        strategy_closed_trades: int, natural_orders: int,
+                        natural_fills: int,
+                        boundary: CampaignBoundary | None = None) -> dict:
+    """Reconcilia por separado la CUENTA y la ESTRATEGIA.
+
+    Son dos preguntas distintas y B21.3.2 las confundía en una. La cuenta
+    pregunta si toda la variación de equity está explicada. La estrategia
+    pregunta si su P&L se corresponde con la actividad natural que realmente
+    tuvo. Una campaña sin órdenes naturales debe cuadrar en cero, y si no lo
+    hace es que algo ajeno se le está acreditando.
+    """
+    invariant_holds = True
+    reasons = []
+    if natural_orders == 0 and natural_fills == 0:
+        if strategy_closed_trades != 0:
+            invariant_holds = False
+            reasons.append("STRATEGY_TRADES_WITHOUT_NATURAL_ORDERS")
+        if abs(strategy_net) > 0.0:
+            invariant_holds = False
+            reasons.append("STRATEGY_PNL_WITHOUT_NATURAL_ORDERS")
+    account_ok = str(account_report.get("status")) == "PASS"
+    return {
+        "schema": "b21-3-3-dual-reconciliation-v1",
+        "account": {
+            "status": account_report.get("status"),
+            "exchange_equity_change": account_report.get(
+                "exchange_equity_change"),
+            "explained": account_report.get("explained"),
+            "unattributed": account_report.get("unattributed"),
+            "buckets": account_report.get("buckets"),
+        },
+        "strategy": {
+            "status": "PASS" if invariant_holds else "FAIL",
+            "net_pnl": float(strategy_net),
+            "closed_trades": int(strategy_closed_trades),
+            "natural_orders": int(natural_orders),
+            "natural_fills": int(natural_fills),
+            "reasons": reasons,
+        },
+        "campaign": boundary.payload() if boundary else None,
+        "status": "PASS" if (account_ok and invariant_holds) else "FAIL",
+    }
+
+
 class StrategyLedger:
     """Ledger de estrategia aislado **por construcción**.
 
