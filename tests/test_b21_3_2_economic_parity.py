@@ -31,10 +31,23 @@ class _Plan:
         self.side = side
         self.leverage_level = level
         self.leverage = leverage
+        self.action = f"OPEN_{side}"
+        self.target_notional_fraction = 0.2
+        self.risk_fraction = 0.01
 
 
 def replay(**kwargs) -> EconomicReplay:
     return EconomicReplay(symbols=("BTCUSDT", "ETHUSDT"), **kwargs)
+
+
+def _bar(*, close=100.0, quote_volume=50_000_000.0):
+    from b21_3bot.market import Kline
+
+    return Kline(
+        symbol="BTCUSDT", interval="15m", open_time_ms=SLOT,
+        close_time_ms=SLOT + M15 - 1, open=close, high=close * 1.01,
+        low=close * 0.99, close=close, volume=quote_volume / close,
+        quote_volume=quote_volume, taker_buy_base=1.0)
 
 
 class SharedAccountingTests(unittest.TestCase):
@@ -566,6 +579,14 @@ class PartialResizeRealisationTests(unittest.TestCase):
             any("RESIZE_REFUSED" in row["reason"]
                 for row in engine.rejected))
 
+    def test_the_realisation_records_when_it_happened(self):
+        """A partial that loses its timestamp loses its audit trail."""
+        engine = self._engine_with_position()
+        realised = self._resize(engine, price=101.0)
+        self.assertEqual(realised[0]["slot_ms"], SLOT + M15)
+        self.assertEqual(
+            engine.book.records["BTCUSDT"].last_action_slot, SLOT + M15)
+
     def test_remaining_risk_scales_down_with_the_position(self):
         engine = self._engine_with_position()
         risk_before = float(engine.ledger.open["BTCUSDT"].initial_risk_usdt)
@@ -696,6 +717,41 @@ class VolatilityParityTests(unittest.TestCase):
 
     def test_insufficient_history_falls_back_without_raising(self):
         self.assertGreater(EconomicReplay._volatility_from([]), 0.0)
+
+
+class SizingBasisTests(unittest.TestCase):
+    def test_the_equity_passed_to_step_is_the_sizing_basis(self):
+        """An ignored parameter is how a wrong position size gets shipped."""
+        engine = replay(equity=5_000.0)
+        engine._histories = {"BTCUSDT": [_bar(quote_volume=80_000_000.0)]}
+        engine._open_from_plan(
+            _Plan("BTCUSDT", "LONG"), latest={
+                "BTCUSDT": {"ask_price": 100.0, "mark_price": 100.0}},
+            slot_ms=SLOT, equity=20_000.0)
+        self.assertAlmostEqual(
+            engine.equity, 20_000.0, places=6,
+            msg="the caller's equity must drive sizing, not be discarded")
+        self.assertIn("BTCUSDT", engine.ledger.open)
+        big = engine.ledger.open["BTCUSDT"].quantity
+
+        smaller = replay(equity=5_000.0)
+        smaller._histories = {"BTCUSDT": [_bar(quote_volume=80_000_000.0)]}
+        smaller._open_from_plan(
+            _Plan("BTCUSDT", "LONG"), latest={
+                "BTCUSDT": {"ask_price": 100.0, "mark_price": 100.0}},
+            slot_ms=SLOT, equity=5_000.0)
+        self.assertLess(
+            smaller.ledger.open["BTCUSDT"].quantity, big,
+            "four times the equity must not size the same position")
+
+    def test_a_zero_equity_does_not_wipe_the_basis(self):
+        engine = replay(equity=5_000.0)
+        engine._histories = {"BTCUSDT": [_bar(quote_volume=80_000_000.0)]}
+        engine._open_from_plan(
+            _Plan("BTCUSDT", "LONG"), latest={
+                "BTCUSDT": {"ask_price": 100.0, "mark_price": 100.0}},
+            slot_ms=SLOT, equity=0.0)
+        self.assertAlmostEqual(engine.equity, 5_000.0, places=6)
 
 
 class DeterminismTests(unittest.TestCase):
