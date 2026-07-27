@@ -17,8 +17,9 @@ from decimal import Decimal, ROUND_UP
 from pathlib import Path
 
 from .config import (
-    CONFIG_SHA256, DEMO_REST, PUBLIC_REST, PUBLIC_WS,
-    canonical_json_bytes, load_config, runtime_root)
+    CONFIG_SHA256, DEMO_REST, PUBLIC_REST, PUBLIC_WS, RUNTIME_CONTRACT,
+    RUNTIME_CONTRACT_VERSION, canonical_json_bytes, load_config,
+    runtime_root)
 from .dashboard import DashboardServer
 from .execution import (
     CredentialProvider, DemoAdapter, ExecutionError, client_algo_id)
@@ -2538,6 +2539,29 @@ class Runtime:
             "position_durations": {
                 symbol: now - trade.entry_time_ms
                 for symbol, trade in self.ledger.open.items()},
+            # Lifecycle observability: the explicit per-position action of the
+            # last slot, the holding schedule and the operational contract.
+            # Without these the operator cannot tell HOLD from "nothing
+            # happened", which is how the premature-exit P0 stayed invisible.
+            "runtime_contract": RUNTIME_CONTRACT,
+            "position_plans": self.latest_position_plans,
+            "portfolio_intent": {
+                key: value for key, value in self.latest_intent.items()
+                if key != "plans"},
+            "holding_schedule": {
+                symbol: {
+                    "minimum_hold_until": record.minimum_hold_until,
+                    "central_review_at": record.central_review_at,
+                    "maximum_hold_at": record.maximum_hold_at,
+                    "hard_cap_at": record.hard_cap_at,
+                    "forced_flat_at": record.forced_flat_at,
+                    "lifecycle_state": record.lifecycle_state,
+                    "last_action": record.last_action,
+                    "exit_reason": record.exit_reason,
+                    "protection_state": record.protection_state,
+                }
+                for symbol, record in self.positions.records.items()},
+            "risk_context": self._portfolio_context(),
             "kill_switches": {
                 "entries_blocked": self.risk.entries_blocked_reason},
             "challengers": list(self.challengers.IDS),
