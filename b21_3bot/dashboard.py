@@ -11,18 +11,54 @@ class DashboardError(RuntimeError):
     pass
 
 
-def required_view(state: dict) -> dict:
+def required_view(state: dict, *, engine_alive: bool | None = None,
+                  now_ms: int | None = None) -> dict:
+    """Dashboard projection.
+
+    The dashboard reads the persisted snapshot, so it inherited the same
+    defect as the service status: a stopped runtime rendered a live-looking
+    process, host and stream.  Liveness is measured from the snapshot pid and
+    the view labels the snapshot as historical when nothing is running.
+    """
+    import time as _time
+
+    from .safety import pid_alive
+
     account = state.get("account", {})
     economics = state.get("economics", {})
     market = state.get("market", {})
+    process = state.get("process") or {}
+    snapshot_pid = int(process.get("pid", -1) or -1)
+    if engine_alive is None:
+        engine_alive = snapshot_pid > 0 and pid_alive(snapshot_pid)
+    stamp = int(
+        now_ms if now_ms is not None else _time.time_ns() // 1_000_000)
+    heartbeat = int(state.get("heartbeat_ms", 0) or 0)
+    heartbeat_age = (
+        max(0.0, (stamp - heartbeat) / 1000) if heartbeat else None)
+    fresh = (
+        engine_alive and heartbeat_age is not None and heartbeat_age <= 45)
     return {
         "state": state.get("state"),
+        "current_operational_state": (
+            state.get("operational_state") if engine_alive else "STOPPED"),
+        "snapshot_is_historical": not engine_alive,
+        "engine_alive": bool(engine_alive),
+        "heartbeat_age_seconds": heartbeat_age,
         "mode": state.get("mode"),
-        "process": state.get("process"),
+        "process": process if engine_alive else None,
+        "process_at_snapshot": process,
         "market_heartbeat_ms": market.get("heartbeat_ms"),
         "engine_heartbeat_ms": state.get("heartbeat_ms"),
         "public_host": state.get("public_host"),
-        "authenticated_demo_host": state.get("authenticated_demo_host"),
+        "authenticated_demo_host": (
+            state.get("authenticated_demo_host") if fresh else None),
+        "authenticated_demo_host_at_snapshot": state.get(
+            "authenticated_demo_host"),
+        "order_transmission": bool(
+            state.get("order_transmission") is True and fresh),
+        "new_entries_allowed": bool(
+            state.get("new_entries_allowed") is True and fresh),
         "regime": state.get("regime"),
         "ranking": state.get("ranking", []),
         "signals": state.get("signals", 0),

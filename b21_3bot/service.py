@@ -32,13 +32,29 @@ def _read(path: Path) -> dict:
         return {}
 
 
+HEARTBEAT_STALE_SECONDS = 45
+AUTHENTICATED_STALE_SECONDS = 90
+
+
 def status(*, root: Path | None = None) -> dict:
+    """Honest operational projection.
+
+    The persisted snapshot is the *last observed* state; it is not evidence
+    that anything is still running.  After a graceful stop the snapshot still
+    contains ``authenticated_stream.connected=true``, a listen key, an
+    ``order_transmission`` flag and the pid of the process that wrote it.  So
+    every capability reported here is gated on measured process liveness and
+    data freshness, while the raw snapshot is preserved and explicitly
+    labelled historical.
+    """
     root = Path(root or runtime_root())
     state = _read(root / "state.json")
     engine_lock = _read(root / "engine.lock")
     supervisor = _read(root / "supervisor.json")
     engine_pid = int(engine_lock.get("pid", -1))
     supervisor_pid = int(supervisor.get("pid", -1))
+    engine_alive = pid_alive(engine_pid)
+    supervisor_alive = pid_alive(supervisor_pid)
     heartbeat = int(state.get("heartbeat_ms", 0))
     market_heartbeat = int(
         (state.get("market") or {}).get("heartbeat_ms", 0))
@@ -52,6 +68,25 @@ def status(*, root: Path | None = None) -> dict:
     authenticated = state.get("authenticated_stream") or {}
     authenticated_age = authenticated.get("last_io_age_seconds")
     operational = state.get("operational_state")
+    snapshot_pid = int((state.get("process") or {}).get("pid", -1) or -1)
+
+    heartbeat_stale = age is None or age > HEARTBEAT_STALE_SECONDS
+    market_stale = market_age is None or market_age > HEARTBEAT_STALE_SECONDS
+    authenticated_stale = (
+        authenticated_age is None
+        or float(authenticated_age) > AUTHENTICATED_STALE_SECONDS)
+    # A capability requires a live engine AND fresh evidence.  Absence of
+    # either makes the capability unavailable, never "inherited".
+    live = engine_alive and not heartbeat_stale
+    transmission_live = bool(
+        state.get("order_transmission") is True and live)
+    entries_live = bool(
+        state.get("new_entries_allowed") is True and live)
+    stream_live = bool(
+        authenticated.get("connected") is True
+        and live and not authenticated_stale)
+    listen_key_live = bool(
+        authenticated.get("listen_key_present") is True and stream_live)
     campaign_running = (
         state.get("mode") == "DEMO"
         and operational == "RUNNING"
@@ -74,14 +109,93 @@ def status(*, root: Path | None = None) -> dict:
         in {"PASS", "NOT_APPLICABLE"}
         and authenticated.get("connected") is True
         and authenticated.get("dropped_events", 1) == 0
-        and pid_alive(engine_pid)
-        and pid_alive(supervisor_pid)
-        and age is not None and age <= 45
-        and market_age is not None and market_age <= 45
+        and engine_alive
+        and supervisor_alive
+        and age is not None and age <= HEARTBEAT_STALE_SECONDS
+        and market_age is not None and market_age <= HEARTBEAT_STALE_SECONDS
         and authenticated_age is not None
-        and authenticated_age <= 90
+        and authenticated_age <= AUTHENTICATED_STALE_SECONDS
     )
+    current_operational_state = operational if engine_alive else "STOPPED"
+    projection = {
+        # 1. what was last observed, explicitly historical
+        "last_known_state": {
+            "operational_state": operational,
+            "state": state.get("state"),
+            "recorded_heartbeat_ms": heartbeat or None,
+            "process_pid_at_snapshot": (
+                snapshot_pid if snapshot_pid > 0 else None),
+            "authenticated_host_at_snapshot": state.get(
+                "authenticated_demo_host"),
+            "authenticated_stream_at_snapshot": dict(authenticated),
+            "order_transmission_at_snapshot": (
+                state.get("order_transmission") is True),
+            "new_entries_allowed_at_snapshot": (
+                state.get("new_entries_allowed") is True),
+            "economics": state.get("economics"),
+            "account": state.get("account"),
+            "is_historical_not_current": not engine_alive,
+        },
+        # 2. what is true now
+        "current_operational_state": current_operational_state,
+        # 3. how fresh the evidence is
+        "data_freshness": {
+            "heartbeat_age_seconds": age,
+            "heartbeat_stale": heartbeat_stale,
+            "market_heartbeat_age_seconds": market_age,
+            "market_feed_stale": market_stale,
+            "authenticated_heartbeat_age_seconds": authenticated_age,
+            "authenticated_stream_stale": authenticated_stale,
+            "stale_threshold_seconds": HEARTBEAT_STALE_SECONDS,
+            "authenticated_stale_threshold_seconds":
+                AUTHENTICATED_STALE_SECONDS,
+        },
+        # 4. which processes actually exist
+        "process_liveness": {
+            "engine_pid": engine_pid if engine_alive else None,
+            "engine_pid_at_snapshot": engine_pid,
+            "engine_alive": engine_alive,
+            "supervisor_pid": supervisor_pid if supervisor_alive else None,
+            "supervisor_pid_at_snapshot": supervisor_pid,
+            "supervisor_alive": supervisor_alive,
+            "any_alive": engine_alive or supervisor_alive,
+        },
+        # 5. the account as last measured
+        "account_state": {
+            **(state.get("account") or {}),
+            "measured_at_ms": heartbeat or None,
+            "measurement_stale": heartbeat_stale,
+        },
+        # 6. what the runtime can actually do right now
+        "execution_capability": {
+            "order_transmission": transmission_live,
+            "new_entries_allowed": entries_live,
+            "authenticated_stream_connected": stream_live,
+            "listen_key_active": listen_key_live,
+            "authenticated_host": (
+                state.get("authenticated_demo_host") if live else None),
+            "mainnet_authenticated": False,
+            "real_money": False,
+        },
+    }
+    if not engine_alive:
+        # Defensive floor, not an assertion: asserts vanish under -O, and a
+        # STOPPED runtime must never advertise a capability under any build.
+        projection["execution_capability"].update({
+            "order_transmission": False,
+            "new_entries_allowed": False,
+            "authenticated_stream_connected": False,
+            "listen_key_active": False,
+            "authenticated_host": None,
+        })
+        projection["current_operational_state"] = "STOPPED"
+        transmission_live = False
+        entries_live = False
+        stream_live = False
+        listen_key_live = False
+        live = False
     return {
+        **projection,
         "classification": (
             "B21_3_DEMO_AGGRESSIVE_CAMPAIGN_RUNNING"
             if campaign_running
@@ -95,21 +209,28 @@ def status(*, root: Path | None = None) -> dict:
                 and pid_alive(engine_pid)
                 else "B21_3_STOPPED_OR_STALE"
             )),
-        "operational_state": (
-            operational if pid_alive(engine_pid) else "STOPPED"),
+        "operational_state": current_operational_state,
         "mode": state.get("mode"),
-        "engine_pid": engine_pid,
-        "engine_alive": pid_alive(engine_pid),
-        "supervisor_pid": supervisor_pid,
-        "supervisor_alive": pid_alive(supervisor_pid),
+        "engine_pid": engine_pid if engine_alive else -1,
+        "engine_alive": engine_alive,
+        "supervisor_pid": supervisor_pid if supervisor_alive else -1,
+        "supervisor_alive": supervisor_alive,
         "heartbeat_age_seconds": age,
+        "heartbeat_stale": heartbeat_stale,
         "market_heartbeat_age_seconds": market_age,
+        "market_feed_stale": market_stale,
         "authenticated_heartbeat_age_seconds": authenticated_age,
+        "authenticated_stream_stale": authenticated_stale,
         "runtime_root": str(root),
+        # Preserved verbatim as history; `last_known_state` marks it as such.
         "state": state,
-        "order_transmission": (
-            state.get("order_transmission") is True),
-        "authenticated_host": state.get("authenticated_demo_host"),
+        "snapshot_is_historical": not engine_alive,
+        "order_transmission": transmission_live,
+        "new_entries_allowed": entries_live,
+        "authenticated_stream_connected": stream_live,
+        "listen_key_active": listen_key_live,
+        "authenticated_host": (
+            state.get("authenticated_demo_host") if live else None),
         "evaluated": int(state.get("decisions", 0)) > 0,
         "abstained": int(state.get("abstentions", 0)) > 0,
         "signaled": int(state.get("signals", 0)) > 0,
