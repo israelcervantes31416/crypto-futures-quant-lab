@@ -230,6 +230,142 @@ class ReportedMetricsTests(unittest.TestCase):
             lifecycle.report()["economic_parity_established"])
 
 
+class ProtectiveStopTests(unittest.TestCase):
+    """A stop fires intrabar, before any decision is taken at the close.
+
+    Checking stops only at the slots where the resolver happens to choose an
+    exit would silently hold a position through its own stop and settle it
+    later at a friendlier price, inflating every reported number.  Found by
+    inspection of the replay before its results were used for anything.
+    """
+
+    def _opened(self, *, side="LONG", stop_offset=0.97):
+        engine = replay()
+        opened = engine.open_economic(
+            _Plan("BTCUSDT", side), price=100.0, volatility=0.01,
+            quote_volume=50_000_000.0, slot_ms=SLOT)
+        self.assertIsNotNone(opened)
+        record = engine.book.records.get("BTCUSDT")
+        if record is None:
+            from b21_3bot.intent import PositionRecord
+
+            trade = opened["trade"]
+            engine.book.open(PositionRecord(
+                trade_id=trade.trade_id, symbol="BTCUSDT", side=side,
+                entry_intent_slot=SLOT, first_fill_ms=SLOT, last_fill_ms=SLOT,
+                average_entry_price=100.0,
+                original_quantity=trade.quantity,
+                current_quantity=trade.quantity,
+                isolated_margin=opened["sizing"]["isolated_margin"],
+                leverage=int(opened["sizing"]["leverage"]),
+                leverage_level=int(opened["sizing"]["leverage_level"]),
+                initial_risk_fraction=0.01, current_risk_fraction=0.01,
+                current_stop=100.0 * stop_offset,
+                entry_regime="REPLAY", lifecycle_state="HELD",
+                last_action="OPEN_LONG"))
+        return engine
+
+    def test_a_long_stop_fires_when_the_bar_trades_through_it(self):
+        engine = self._opened()
+        stop = engine.book.records["BTCUSDT"].current_stop
+        fired = engine.settle_stops(
+            slot_ms=SLOT + M15,
+            latest={"BTCUSDT": {"low_price": stop - 0.5,
+                                "high_price": 101.0,
+                                "mark_price": 100.5}})
+        self.assertEqual(len(fired), 1)
+        self.assertNotIn(
+            "BTCUSDT", engine.ledger.open,
+            "a breached stop must close the position, not be ignored")
+        closed = engine.ledger.closed[-1]
+        self.assertEqual(closed.exit_reason, "EXIT_STOP_HIT")
+        self.assertAlmostEqual(closed.exit_price, stop, places=9)
+
+    def test_the_fill_is_at_the_stop_not_at_the_friendlier_mark(self):
+        engine = self._opened()
+        stop = engine.book.records["BTCUSDT"].current_stop
+        engine.settle_stops(
+            slot_ms=SLOT + M15,
+            latest={"BTCUSDT": {"low_price": stop - 5.0,
+                                "high_price": 102.0,
+                                "mark_price": 101.5}})
+        closed = engine.ledger.closed[-1]
+        self.assertAlmostEqual(closed.exit_price, stop, places=9)
+        self.assertLess(
+            closed.net_pnl, 0.0,
+            "a long stopped out below entry cannot book a profit")
+
+    def test_a_short_stop_fires_on_the_high_not_the_low(self):
+        engine = self._opened(side="SHORT", stop_offset=1.03)
+        stop = engine.book.records["BTCUSDT"].current_stop
+        untouched = engine.settle_stops(
+            slot_ms=SLOT + M15,
+            latest={"BTCUSDT": {"low_price": 90.0, "high_price": stop - 0.5,
+                                "mark_price": 95.0}})
+        self.assertEqual(untouched, [], "a short is not stopped by a low")
+        fired = engine.settle_stops(
+            slot_ms=SLOT + 2 * M15,
+            latest={"BTCUSDT": {"low_price": 99.0, "high_price": stop + 0.5,
+                                "mark_price": 101.0}})
+        self.assertEqual(len(fired), 1)
+        self.assertEqual(
+            engine.ledger.closed[-1].exit_reason, "EXIT_STOP_HIT")
+
+    def test_an_untouched_stop_leaves_the_position_open(self):
+        engine = self._opened()
+        stop = engine.book.records["BTCUSDT"].current_stop
+        fired = engine.settle_stops(
+            slot_ms=SLOT + M15,
+            latest={"BTCUSDT": {"low_price": stop + 0.5,
+                                "high_price": 101.0,
+                                "mark_price": 100.5}})
+        self.assertEqual(fired, [])
+        self.assertIn("BTCUSDT", engine.ledger.open)
+
+    def test_a_missing_bar_range_never_invents_a_stop_fill(self):
+        engine = self._opened()
+        fired = engine.settle_stops(
+            slot_ms=SLOT + M15, latest={"BTCUSDT": {"mark_price": 100.0}})
+        self.assertEqual(
+            fired, [],
+            "without a bar range the replay must not guess a stop fill")
+
+    def test_stops_fired_is_reported(self):
+        engine = self._opened()
+        stop = engine.book.records["BTCUSDT"].current_stop
+        engine.settle_stops(
+            slot_ms=SLOT + M15,
+            latest={"BTCUSDT": {"low_price": stop - 1.0, "high_price": 100.0,
+                                "mark_price": 99.0}})
+        engine.stops_fired += 1
+        self.assertEqual(engine.economic_report()["stops_fired"], 1)
+
+
+class VolatilityParityTests(unittest.TestCase):
+    def test_replay_volatility_is_the_runtime_estimator(self):
+        """Not a lookalike formula: the runtime's own one, or sizing diverges."""
+        import numpy as np
+
+        from b21_3bot.market import Kline
+        from b21_3bot.risk_analytics import _returns
+
+        bars = [
+            Kline(symbol="BTCUSDT", interval="15m",
+                  open_time_ms=SLOT + index * M15,
+                  close_time_ms=SLOT + index * M15 + M15 - 1,
+                  open=100.0 + index * 0.1, high=101.0 + index * 0.1,
+                  low=99.0 + index * 0.1,
+                  close=100.0 + index * 0.1 + (0.3 if index % 3 else -0.2),
+                  volume=10.0, quote_volume=1_000.0, taker_buy_base=5.0)
+            for index in range(200)]
+        expected = float(np.std(_returns(bars)[-96:]))
+        self.assertAlmostEqual(
+            EconomicReplay._volatility_from(bars), expected, places=12)
+
+    def test_insufficient_history_falls_back_without_raising(self):
+        self.assertGreater(EconomicReplay._volatility_from([]), 0.0)
+
+
 class DeterminismTests(unittest.TestCase):
     def test_identical_inputs_give_identical_economics(self):
         def run():
