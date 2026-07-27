@@ -1,0 +1,85 @@
+{
+ "account": {
+  "equity_after_probe_usdt": "4998.45053902",
+  "equity_before_probe_usdt": "4998.49917965",
+  "flat_after_probe": true,
+  "flat_before_probe": true,
+  "host_authenticated": "https://demo-fapi.binance.com",
+  "mainnet_authenticated": false,
+  "probe_cost_usdt": "0.04864063",
+  "real_money": false,
+  "unknown_orders_after": 0,
+  "unknown_positions_after": 0
+ },
+ "artifact_sha256": "b0ab233aef4884de5bf94286f0c808d342ac9c44c6ca6fcafa997602365df0c2",
+ "note": "summary of the live Demo artefacts held in the runtime root; no credential, listen key or signature is reproduced here",
+ "preflight": {
+  "artifact_sha256": "7a48511c4b28b273b2c7e25f72b1ec0b982feb276eaaa52f5cd409f5f4f42f69",
+  "champion_sha256": "f7da639e917dd6fb6212c0e2411601a1373f666e71c6fb1a24094335f0e1188a",
+  "config_sha256": "0fbdfad70e23c6a61204652fb5a7409ce69364687346181f0b8c6478b98208aa",
+  "failing_checks": [],
+  "git_commit": "5971953967e0f81830d70a92f1f4c8db87aa974d",
+  "orders_sent": 0,
+  "package_sha256": "20ee42457921efbc1cb18428b754245c315051f59ece49ffd63664fdd0ca0b04",
+  "status": "PASS"
+ },
+ "probe": {
+  "artifact_sha256": "ef308b912d3092f3a621fc56c2d498aff4153448911dbb0e7230491e4b4898f7",
+  "covers": [
+   "authenticated stream ready",
+   "initial flat and zero unknowns",
+   "ISOLATED margin and variable leverage 2x then 3x",
+   "entry ack and fill via the authenticated stream",
+   "stop and take-profit Algo orders installed",
+   "protective coverage verified on the exchange",
+   "Algo adjustment",
+   "reduceOnly exit",
+   "sibling cancellation",
+   "position zero, normal orders zero, algo orders zero",
+   "final reconciliation PASS",
+   "fees observed",
+   "journal and checkpoint",
+   "restart posterior"
+  ],
+  "does_not_cover": "holding a live Demo position across consecutive real 15-minute closes; that specific property is proven deterministically by the runtime tests and the replay parity, not yet with a live position",
+  "failing_steps": [],
+  "status": "PASS",
+  "steps_passed": 23,
+  "steps_total": 23,
+  "strategy_pnl_credit": false
+ },
+ "profitable_strategy_demonstrated": false,
+ "real_slot_observation": {
+  "artifact_sha256": "389e686bdb2d27dbc6affa4ef9bb62c1034069c18082cef7702cd550b1e36382",
+  "checks": {
+   "all_rest_confirmed": true,
+   "first_post_restart_is_next_slot": true,
+   "frozen_material_matches": true,
+   "no_open_bars": true,
+   "no_preflight_event_ids": true,
+   "not_live_counters": true,
+   "restart_observed": true,
+   "three_consecutive_real_slots": true
+  },
+  "interpretation": "three consecutive REAL 15-minute closes were evaluated from exact closed bars, a genuine process restart happened between them (verified by differing PIDs) and the first post-restart decision was the next slot; natural abstention with 0 signals, nothing forced",
+  "preflight_decisions_count_as_live": false,
+  "required_after_restart": 1,
+  "required_consecutive": 3,
+  "restart_boundary": {
+   "after_first_slot_ms": 1785134700000,
+   "after_process_id": 11424,
+   "before_last_slot_ms": 1785133800000,
+   "before_process_id": 22584,
+   "process_restart_verified": true
+  },
+  "selected_candidate": "C2_LARGER_TOP_K",
+  "status": "PASS"
+ },
+ "runtime_root": "C:\\Users\\israe\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b21_3_1",
+ "schema": "b21-3-1-live-demo-evidence-v1",
+ "stress": {
+  "artifact_sha256": "9b16c6d4759b81d1a87e177499ac6bf8d89da83bf7848cf5264bcc788a1200f3",
+  "events": 120000,
+  "status": "PASS"
+ }
+}
