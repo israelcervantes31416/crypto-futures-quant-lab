@@ -9,6 +9,21 @@
 
 ## Estado actual y siguiente frontera (B21.3 campaña Demo agresiva RUNNING; B21.2 preservado como rollback degradado; mainnet/dinero real bloqueados, 2026-07-25)
 
+- **B21.3.2 EN CURSO (2026-07-27).** Corrige el P0 de entrada ejecutada con
+  intención bloqueada y ocho P1 de la auditoría, más once defectos que nadie
+  había pedido arreglar y que se encontraron ejecutando: entre ellos un reinicio
+  que habría detenido el motor tras cualquier slot, una `LifecycleError` en la
+  primera reparación real de protección, un gate Demo que se invalidaba al
+  commitear un documento y un precio de entrada que podía quedar en cero y
+  colocar el stop protector en cero. Replay económico sobre TRAIN (30 días,
+  35 símbolos): **+33.63 USDT a costo base, +13.82 a ×2 y −5.99 a ×3**; el edge
+  es delgado y **no sobrevive el triple de costos**, lo que se registra como la
+  reserva dominante y como razón para **no** subir el apalancamiento. 29/29
+  mutaciones críticas detectadas. Ninguna afirmación de rentabilidad:
+  `profitable_strategy_demonstrated=false` y estado económico
+  `INSUFFICIENT_DEMO_SAMPLE`. Gate:
+  [`../gates/b21_3_2/B21_3_2_PROFIT_SEEKING_GATE.md`](../gates/b21_3_2/B21_3_2_PROFIT_SEEKING_GATE.md).
+  B21.3, B21.3.1, PR #63 y PR #64 quedan intactos y detenidos.
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
 - **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
 - **Track B (intradía automatizado): línea PRINCIPAL.**
