@@ -4651,16 +4651,44 @@ class Runtime:
             steps["entry_fill"] = executed > 0
             if executed <= 0:
                 raise RuntimeErrorB21("hold probe entry did not fill")
-            entry_price = float(entry_quote / executed)
+            # Average price first, quote/quantity second, and the exchange's own
+            # position entry price last: a real fill came back with an empty
+            # cumQuote, which made the price 0.0 and would have placed the
+            # protective stop at zero -- a position with no real protection.
+            entry_price = float(
+                (event or {}).get("average_price", 0)
+                or entry.get("avgPrice", 0) or 0)
+            if entry_price <= 0 and executed > 0:
+                entry_price = float(entry_quote / executed)
+            if entry_price <= 0:
+                entry_price = next((
+                    float(row.get("entryPrice", 0) or 0)
+                    for row in self.adapter.rest.positions()
+                    if row.get("symbol") == symbol
+                    and abs(float(row.get("positionAmt", 0) or 0)) > 1e-12), 0.0)
+            steps["entry_price_known"] = entry_price > 0
+            if entry_price <= 0:
+                raise RuntimeErrorB21(
+                    "hold probe could not establish a real entry price")
             details["entry"] = {
                 "client_order_id": entry_client,
                 "executed": str(executed), "price": entry_price}
-            self.lifecycle.transition(
-                trade_id, "FILLED",
-                exchange_event_id=f"{probe_id}-entry-fill",
-                payload={"filled_quantity": str(executed)})
+            # The authenticated stream may already have moved the record to
+            # FILLED; transitioning again is an illegal FILLED->FILLED.
+            if self.lifecycle.records[trade_id].state != "FILLED":
+                self.lifecycle.transition(
+                    trade_id, "FILLED",
+                    exchange_event_id=f"{probe_id}-entry-fill",
+                    payload={"filled_quantity": str(executed)})
 
             # A stop, and only a stop: the contract claims no strategic target.
+            # The intent to protect is declared BEFORE the order is sent, so a
+            # crash between the two leaves PROTECTION_PENDING in the journal
+            # rather than a filled position that never mentioned protection.
+            if self.lifecycle.records[trade_id].state != "PROTECTION_PENDING":
+                self.lifecycle.transition(
+                    trade_id, "PROTECTION_PENDING",
+                    exchange_event_id=f"{probe_id}-protection-intent")
             stop_price = entry_price * 0.97
             protection = self.adapter.protect_or_flatten(
                 self.lease, intent_id=probe_id, symbol=symbol, side="LONG",
@@ -4706,13 +4734,26 @@ class Runtime:
                 entry_price=entry_price, current_price=entry_price,
                 leverage_level=trade.leverage_level, adds=trade.adds)
             self._sync_position_records()
-            # Persist the protective identity through the same durable path the
-            # strategy uses, so the restart below claims it exactly as the
-            # strategy would -- not through a probe-only shortcut.
-            self._persist_protection_repair(
-                trade, protection, stop_price=stop_price)
+            # Persist the protective identity durably. This is the INITIAL
+            # install, not a repair, so it must not journal a coverage loss
+            # that never happened -- the repair path deliberately records one.
+            record = self.positions.records[symbol]
+            record.current_stop = float(stop_price)
+            record.initial_stop = float(stop_price)
+            record.protection_state = "PROTECTED"
+            self._journal_once(
+                "POSITION_ACTION",
+                f"protection-installed-{trade_id}-{stop_id}", {
+                    "trade_id": trade_id, "symbol": symbol,
+                    "action": "PROTECTION_INSTALLED",
+                    "reason": "TECHNICAL_HOLD_PROBE",
+                    "stop_client_algo_id": stop_id,
+                    "algo_id": (protection.get("stop") or {}).get("algoId"),
+                    "current_stop": float(stop_price),
+                    "protection_state": "PROTECTED",
+                    "model_version": RUNTIME_CONTRACT_VERSION})
             steps["protection_persisted_durably"] = (
-                self.positions.records[symbol].protection_state == "PROTECTED"
+                record.protection_state == "PROTECTED"
                 and self.ledger.open[symbol].stop_client_id == stop_id)
             self._checkpoint()
 
