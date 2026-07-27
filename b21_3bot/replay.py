@@ -17,9 +17,10 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 
-from .config import RUNTIME_CONTRACT_VERSION, canonical_json_bytes
+from .config import (
+    RUNTIME_CONTRACT, RUNTIME_CONTRACT_VERSION, canonical_json_bytes)
 from .intent import (
     DEFAULT_HORIZONS, EXIT_ACTIONS, HoldingHorizons, IntentResolver,
     PositionBook, PositionRecord, SafetyContext)
@@ -310,7 +311,9 @@ class EconomicReplay(LifecycleReplay):
     def __init__(self, *, symbols, filters: ExchangeFilters | None = None,
                  costs: CostModel | None = None,
                  equity: float = 5_000.0,
-                 partial_fill_fraction: float = 1.0, **kwargs) -> None:
+                 partial_fill_fraction: float = 1.0,
+                 drawdown_kill: float = 0.08,
+                 daily_loss_limit: float = 0.03, **kwargs) -> None:
         super().__init__(symbols=symbols, **kwargs)
         from .risk_analytics import PortfolioRiskAnalytics
         from .telemetry import EconomicLedger
@@ -324,8 +327,13 @@ class EconomicReplay(LifecycleReplay):
         self.ledger.current_equity = float(equity)
         self.ledger.peak_equity = float(equity)
         self.analytics = PortfolioRiskAnalytics()
+        self.drawdown_kill = float(drawdown_kill)
+        self.daily_loss_limit = float(daily_loss_limit)
         self.rejected: list[dict] = []
         self.stops_fired = 0
+        self.de_risk_slots = 0
+        self.partial_reductions = 0
+        self.partial_realised = 0.0
         self._trade_sequence = 0
         self._histories: dict = {}
 
@@ -535,17 +543,127 @@ class EconomicReplay(LifecycleReplay):
             fired.append({"symbol": symbol, "stop": float(stop)})
         return fired
 
+    def loss_state(self) -> dict:
+        """Drawdown and daily return from the replay's own equity path."""
+        peak = max(self.ledger.peak_equity or self.equity, self.equity)
+        current = float(self.ledger.current_equity or self.equity)
+        drawdown = max(0.0, (peak - current) / max(peak, 1e-12))
+        opening = float(
+            self.ledger.day_start_equity
+            or self.ledger.initial_equity or self.equity)
+        return {
+            "drawdown": drawdown,
+            "day_return": current / max(opening, 1e-12) - 1.0,
+        }
+
+    def de_risk_now(self) -> set:
+        """The same loss-state de-risk the runtime applies, or parity breaks.
+
+        The runtime reduces exposure once a loss reaches a declared fraction of
+        the lethal thresholds.  A replay that ignored that would report the
+        economics of a bot that never trims, which is not the bot that runs.
+        """
+        share = float(RUNTIME_CONTRACT["de_risk_threshold_fraction_of_kill"])
+        state = self.loss_state()
+        if (
+            state["drawdown"] >= self.drawdown_kill * share
+            or state["day_return"] <= -self.daily_loss_limit * share
+        ):
+            return set(self.ledger.open)
+        return set()
+
+    def settle_resizes(self, intent, *, slot_ms: int, latest: dict) -> list:
+        """Realise a partial de-risk economically, not just in the book.
+
+        ``PositionBook.apply_plan`` records RESIZE_DOWN but does not reduce the
+        quantity: the runtime's reduction happens when it sends the reduceOnly
+        order.  Consuming the plan without realising it would leave the replay
+        exiting the FULL size later, so the reduction would cost nothing and
+        protect nothing -- a silent overstatement in both directions.
+        """
+        realised = []
+        fraction = float(RUNTIME_CONTRACT["de_risk_reduce_fraction"])
+        for symbol, plan in sorted(intent.plans.items()):
+            if plan.action != "RESIZE_DOWN":
+                continue
+            trade = self.ledger.open.get(symbol)
+            record = self.book.records.get(symbol)
+            if trade is None or record is None:
+                continue
+            row = latest.get(symbol) or {}
+            price = float(
+                row.get("mark_price") or row.get("bid_price")
+                or trade.entry_price)
+            target = float(plan.target_quantity or 0.0) or (
+                float(trade.quantity) * (1.0 - fraction))
+            reduce_by = self.filters.quantize(
+                max(0.0, float(trade.quantity) - target))
+            remaining = self.filters.quantize(
+                float(trade.quantity) - reduce_by)
+            admissible, why = self.filters.admissible(remaining, price)
+            if reduce_by <= 0 or not admissible:
+                # Refusing is the runtime's behaviour too: a dust remainder is
+                # worse than no resize.
+                self.rejected.append({
+                    "symbol": symbol,
+                    "reason": f"RESIZE_REFUSED_{why or 'ZERO_REDUCTION'}"})
+                continue
+            sign = 1 if trade.side == "LONG" else -1
+            notional = reduce_by * price
+            gross = sign * (price - float(trade.entry_price)) * reduce_by
+            entry_share = (
+                float(trade.fees) * (reduce_by / max(float(trade.quantity),
+                                                     1e-12)))
+            costs = (
+                entry_share + self.costs.fee(notional)
+                + self.costs.slippage(notional))
+            net = gross - costs
+            self.partial_realised += net
+            self.partial_reductions += 1
+            # Compounding must see the realised result immediately, exactly as
+            # the exchange credits it.
+            self.ledger.current_equity = float(
+                self.ledger.current_equity or self.equity) + net
+            self.ledger.peak_equity = max(
+                float(self.ledger.peak_equity or 0.0),
+                float(self.ledger.current_equity))
+            scale = remaining / max(float(trade.quantity), 1e-12)
+            trade.quantity = remaining
+            trade.initial_risk_usdt = float(trade.initial_risk_usdt) * scale
+            trade.fees = float(trade.fees) * scale
+            trade.slippage = float(trade.slippage) * scale
+            record.current_quantity = remaining
+            record.current_risk_fraction = (
+                float(record.current_risk_fraction) * scale)
+            record.resize_count = int(record.resize_count) + 1
+            realised.append({
+                "symbol": symbol, "reduced_by": reduce_by,
+                "remaining": remaining, "net": net, "price": price})
+        return realised
+
     def step(self, *, slot_ms: int, histories: dict, latest: dict,
-             **kwargs) -> dict:
+             safety: SafetyContext | None = None, **kwargs) -> dict:
         # the sizer needs the same history window the decision saw
         self._histories = histories
         self.equity = float(
             self.ledger.current_equity or self.equity)
         stopped = self.settle_stops(slot_ms=slot_ms, latest=latest)
         self.stops_fired += len(stopped)
+        de_risk = self.de_risk_now()
+        if de_risk:
+            self.de_risk_slots += 1
+            base = safety or SafetyContext()
+            safety = replace(
+                base,
+                de_risk_symbols=tuple(sorted(
+                    set(base.de_risk_symbols) | de_risk)))
         result = super().step(
-            slot_ms=slot_ms, histories=histories, latest=latest, **kwargs)
+            slot_ms=slot_ms, histories=histories, latest=latest,
+            safety=safety, **kwargs)
         result["stops_fired"] = stopped
+        result["de_risk_symbols"] = sorted(de_risk)
+        result["resizes"] = self.settle_resizes(
+            result["intent"], slot_ms=slot_ms, latest=latest)
         return result
 
     @staticmethod
@@ -579,23 +697,31 @@ class EconomicReplay(LifecycleReplay):
         losses = [row for row in closed if row.net_pnl < 0]
         gross_wins = sum(row.net_pnl for row in wins)
         gross_losses = -sum(row.net_pnl for row in losses)
+        opening = float(
+            self.ledger.initial_equity
+            if self.ledger.initial_equity is not None else self.equity)
         equity_curve = []
-        running = self.equity
+        running = opening
         for row in closed:
             running += row.net_pnl
             equity_curve.append(running)
-        peak = self.equity
+        peak = opening
         drawdown = 0.0
         for value in equity_curve:
             peak = max(peak, value)
             drawdown = max(drawdown, (peak - value) / max(peak, 1e-12))
-        net = sum(row.net_pnl for row in closed)
+        # Money realised by partial de-risks is real money: omitting it would
+        # report a net that the account never had.
+        net = sum(row.net_pnl for row in closed) + self.partial_realised
         return {
             **report,
             "schema": "b21-3-2-economic-replay-v1",
             "runtime_contract_version": RUNTIME_CONTRACT_VERSION,
             "round_trips": len(closed),
             "net_pnl": net,
+            "net_pnl_from_round_trips": sum(row.net_pnl for row in closed),
+            "net_pnl_from_partial_de_risks": self.partial_realised,
+            "partial_reductions": self.partial_reductions,
             "expectancy": net / len(closed) if closed else 0.0,
             "profit_factor": (
                 gross_wins / gross_losses if gross_losses > 0
@@ -603,13 +729,16 @@ class EconomicReplay(LifecycleReplay):
             "win_rate": len(wins) / len(closed) if closed else 0.0,
             "max_drawdown_fraction": drawdown,
             "calmar": (
-                (net / self.equity) / drawdown if drawdown > 0 else 0.0),
+                (net / opening) / drawdown if drawdown > 0 else 0.0),
             "long_round_trips": sum(
                 1 for row in closed if row.side == "LONG"),
             "short_round_trips": sum(
                 1 for row in closed if row.side == "SHORT"),
             "rejected": list(self.rejected),
             "stops_fired": self.stops_fired,
+            "de_risk_slots": self.de_risk_slots,
+            "de_risk_threshold_fraction_of_kill": float(
+                RUNTIME_CONTRACT["de_risk_threshold_fraction_of_kill"]),
             "economic_parity_established": True,
             "economic_parity_basis": (
                 "the replay uses the runtime's own EconomicLedger and "
