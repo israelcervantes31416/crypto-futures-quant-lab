@@ -92,6 +92,13 @@ _ALLOWED = {
 }
 
 
+#: Read-only view of the legal transitions, so callers can ask what is legal
+#: instead of assuming.  Assuming produced a LifecycleError on the first real
+#: protection repair.
+LIFECYCLE_TRANSITIONS = {
+    state: frozenset(targets) for state, targets in _ALLOWED.items()}
+
+
 class LifecycleError(RuntimeError):
     pass
 

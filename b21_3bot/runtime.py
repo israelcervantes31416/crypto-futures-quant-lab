@@ -27,7 +27,7 @@ from .execution import (
 from .intent import (
     EXIT_ACTIONS, DEFAULT_HORIZONS, IntentResolver, PositionBook,
     PositionRecord, SafetyContext)
-from .lifecycle import LifecycleBook
+from .lifecycle import LIFECYCLE_TRANSITIONS, LifecycleBook
 from .market import (
     Kline, MarketError, MarketState, PublicRest, PublicWebSocket)
 from .safety import (
@@ -3804,8 +3804,22 @@ class Runtime:
         record = self.positions.records.get(trade.symbol)
         lifecycle = self.lifecycle.records.get(trade.trade_id)
         if lifecycle is not None and stop_client_algo_id:
-            if lifecycle.state in {"MANAGED", "PROTECTED",
-                                   "PROTECTION_FAILED"}:
+            # A repair means coverage was lost and then restored, and the
+            # lifecycle machine says so explicitly: neither MANAGED nor
+            # PROTECTED may jump straight back to PROTECTED, so the loss is
+            # recorded first.  Forcing the jump raised LifecycleError on the
+            # very first real repair, which would have propagated out of
+            # _manage_positions and stopped the engine while a position was
+            # open and unprotected -- the worst possible moment.
+            if lifecycle.state in {"MANAGED", "PROTECTED"}:
+                self.lifecycle.transition(
+                    trade.trade_id, "PROTECTION_FAILED",
+                    exchange_event_id=(
+                        f"protection-lost-{trade.trade_id}-"
+                        f"{stop_client_algo_id}"),
+                    payload={"reason": "PROTECTIVE_COVERAGE_FAILED"})
+            if "PROTECTED" in LIFECYCLE_TRANSITIONS.get(
+                    self.lifecycle.records[trade.trade_id].state, set()):
                 self.lifecycle.transition(
                     trade.trade_id, "PROTECTED",
                     exchange_event_id=(
@@ -4594,13 +4608,24 @@ class Runtime:
                 entry_price=entry_price, current_price=entry_price,
                 leverage_level=trade.leverage_level, adds=trade.adds)
             self._sync_position_records()
-            record = self.positions.records[symbol]
-            record.current_stop = stop_price
+            # Persist the protective identity through the same durable path the
+            # strategy uses, so the restart below claims it exactly as the
+            # strategy would -- not through a probe-only shortcut.
+            self._persist_protection_repair(
+                trade, protection, stop_price=stop_price)
+            steps["protection_persisted_durably"] = (
+                self.positions.records[symbol].protection_state == "PROTECTED"
+                and self.ledger.open[symbol].stop_client_id == stop_id)
             self._checkpoint()
 
             # ---- two real 15-minute closes, holding through both ----
             for index in (1, 2):
-                closed_at = self._await_real_close(self.now_ms())
+                # A close that is already seconds away proves nothing about
+                # holding, so never count one closer than 90s to the entry.
+                reference = self.now_ms()
+                if self._next_close_ms(reference) - reference < 90_000:
+                    reference += 90_000
+                closed_at = self._await_real_close(reference)
                 steps[f"real_close_{index}_observed"] = closed_at is not None
                 if closed_at is None:
                     raise RuntimeErrorB21(
