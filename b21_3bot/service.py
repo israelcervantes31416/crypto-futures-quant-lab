@@ -375,29 +375,57 @@ def supervise(*, mode="DEMO", root: Path | None = None,
             time.sleep(backoff[min(restarts - 1, len(backoff) - 1)])
 
 
+#: The autostart entry is named after the runtime contract, not after the
+#: family.  B21.3 and B21.3.1 shared one filename, so installing a successor
+#: silently replaced whatever the previous gate had left running on boot.  A
+#: distinct name per contract keeps each gate's autostart auditable, and an
+#: existing entry is preserved rather than overwritten.
+STARTUP_ENTRY_NAME = "B21_3_2AutonomousProfitSeekingRuntime.cmd"
+LAUNCHER_NAME = "b21-3-2-service.cmd"
+
+
 def install_service(*, mode="DEMO", start_now=True,
-                    root: Path | None = None) -> dict:
+                    root: Path | None = None,
+                    startup_directory: Path | None = None) -> dict:
     root = Path(root or runtime_root())
     root.mkdir(parents=True, exist_ok=True)
-    launcher = root / "b21-3-service.cmd"
+    launcher = root / LAUNCHER_NAME
     launcher.write_text(
         "@echo off\r\n"
         f"cd /d \"{ROOT}\"\r\n"
         f"\"{sys.executable}\" -m b21_3bot.cli supervise --mode {mode}\r\n",
         encoding="ascii", newline="")
-    startup = Path(os.environ["APPDATA"]) / (
-        "Microsoft/Windows/Start Menu/Programs/Startup/"
-        "B21_3AggressiveLiveDecisionRuntime.cmd")
+    startup_root = Path(startup_directory) if startup_directory else (
+        Path(os.environ["APPDATA"])
+        / "Microsoft/Windows/Start Menu/Programs/Startup")
+    startup = startup_root / STARTUP_ENTRY_NAME
     startup.parent.mkdir(parents=True, exist_ok=True)
-    startup.write_text(
+    body = (
         "@echo off\r\n"
-        f"start \"\" /min \"{launcher}\"\r\n",
-        encoding="ascii", newline="")
+        f"start \"\" /min \"{launcher}\"\r\n")
+    preserved = None
+    # Read without newline translation: read_text() would turn our own \r\n
+    # into \n and make every reinstall look like a foreign entry, accumulating
+    # a backup copy each time.
+    existing = None
+    if startup.is_file():
+        with startup.open("r", encoding="ascii", newline="") as handle:
+            existing = handle.read()
+    if existing is not None and existing != body:
+        preserved = startup.with_suffix(
+            startup.suffix + ".superseded-by-b21-3-2")
+        startup.replace(preserved)
+    startup.write_text(body, encoding="ascii", newline="")
     result = {
         "installed": True,
         "persistence": "WINDOWS_USER_STARTUP",
         "launcher": str(launcher),
         "startup_entry": str(startup),
+        "preserved_previous_entry": (
+            str(preserved) if preserved else None),
+        "reversal": (
+            f"delete {startup} to remove autostart; the runtime root and its "
+            "journal are untouched by that deletion"),
         "contains_secret": False,
         "mode": mode,
     }
