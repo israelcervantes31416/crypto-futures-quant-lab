@@ -3029,8 +3029,53 @@ class Runtime:
             return False
         return bool(self.auth_stream.health().get("connected"))
 
+    def _refresh_safety_state(self) -> None:
+        """Recompute the safety state from live signals.
+
+        Transporting a field into ``SafetyContext`` is not wiring it: a gate
+        whose input is only ever initialised can never fire, which is the same
+        defect as the correlation limit that was passed in and never evaluated.
+        Everything below is derived from state the runtime already measures.
+        """
+        # Kill switch: RiskBook.loss_guard is the authority on lethal loss.
+        self.kill_switch_active = self.risk.entries_blocked_reason in {
+            "DAILY_LOSS_KILL", "DRAWDOWN_KILL"}
+        # Clock: the same signal that drives DEGRADED_CLOCK_SYNC.
+        try:
+            self.clock_healthy = bool(self.clock.healthy(self.now_ms()))
+        except Exception:  # noqa: BLE001 - unmeasurable clock is unhealthy
+            self.clock_healthy = False
+        # Market data: a decision needs a fresh feed, and the scheduler's own
+        # freshness check is the measurement.
+        self.market_data_stale = not self._market_feed_healthy()
+        # Unknown symbols: reconciliation reports which positions it could not
+        # attribute to us. A count alone cannot say WHICH symbol to avoid.
+        self.unknown_symbols = set(
+            self.account.get("unknown_position_symbols") or ())
+        # Ambiguous orders: any lifecycle record whose outcome the exchange has
+        # not confirmed. Sending a second order beside one of these is how a
+        # single ambiguous response becomes two real positions.
+        ambiguous = {
+            "SUBMISSION_UNKNOWN", "PARTIAL_UNKNOWN", "EXIT_UNKNOWN"}
+        self.pending_ambiguous_orders = [
+            {"trade_id": trade_id, "symbol": record.symbol,
+             "state": record.state}
+            for trade_id, record in sorted(self.lifecycle.records.items())
+            if record.state in ambiguous]
+        # De-risk: a loss state may only ever REDUCE exposure, never add. The
+        # trigger is half the kill threshold, so the book is trimmed before it
+        # is frozen, and losses can only lower the leverage cap.
+        drawdown = float(self.account.get("drawdown") or 0.0)
+        day_return = float(self.account.get("day_return") or 0.0)
+        de_risking = (
+            drawdown >= self.risk.drawdown_kill / 2.0
+            or day_return <= -self.risk.daily_loss_limit / 2.0)
+        self.de_risk_symbols = (
+            set(self.ledger.open) if de_risking else set())
+
     def _safety_context(self) -> SafetyContext:
         """Every field is measured runtime state; none is decorative."""
+        self._refresh_safety_state()
         return SafetyContext(
             kill_switch=bool(self.kill_switch_active),
             reconciliation_state=str(
@@ -3924,6 +3969,11 @@ class Runtime:
             "algo_orders": result["algo_open_orders"],
             "unknown_positions": result["unknown_positions"],
             "unknown_orders": result["unknown_orders"],
+            # The identities, not only the tally: the safety gate has to know
+            # which symbol it must refuse to touch.
+            "unknown_position_symbols": sorted(
+                set(result.get("unknown_position_symbols") or ())
+                | set(result.get("unknown_order_symbols") or ())),
             "reconciliation": result["status"],
         })
         normal_orders = self.adapter.rest.open_orders()

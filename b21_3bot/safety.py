@@ -283,6 +283,13 @@ def reconcile_account(rest, local_positions: dict[str, dict]) -> dict:
         "unknown_normal_orders": len(unknown_normal_orders),
         "unknown_algo_orders": len(unknown_algo_orders),
         "unknown_positions": len(unknown_positions),
+        # A count cannot say WHICH symbol is unattributable, and a gate that
+        # must avoid a specific symbol needs the identity, not the tally.
+        "unknown_position_symbols": sorted(unknown_positions),
+        "unknown_order_symbols": sorted({
+            str(row.get("symbol", ""))
+            for row in (unknown_normal_orders + unknown_algo_orders)
+            if row.get("symbol")}),
         "position_mismatches": mismatches,
         "new_entries_allowed": status == "PASS",
         "safe_reduction_allowed": True,
