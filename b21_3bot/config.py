@@ -18,18 +18,27 @@ CONFIG_SHA256 = (
 SYSTEM_ID = "B21-3-AGGRESSIVE-LIVE-DECISION-RUNTIME-V1"
 # Operational (not economic) contract version for B21.3.1.  Bound into the
 # gate alongside the commit, config hash and runtime root.
-RUNTIME_CONTRACT_VERSION = "b21-3-1-autonomous-economic-runtime-v1"
+RUNTIME_CONTRACT_VERSION = "b21-3-2-autonomous-profitable-demo-runtime-v1"
 RUNTIME_CONTRACT = {
     "version": RUNTIME_CONTRACT_VERSION,
-    "intent_model": "b21-3-1-intent-v1",
-    "minimum_hold_hours": 2,
+    "intent_model": "b21-3-2-intent-v2",
+    # Duration is decided by evidence, not by a fixed clock.  The minimum is
+    # about one hour so a position is not churned by noise; everything beyond
+    # that is driven by remaining edge, risk and cost.
+    "minimum_hold_hours": 1,
     "central_review_hours": 4,
     "ordinary_maximum_hold_hours": 8,
     "hard_cap_hours": 23,
     "daily_forced_flat": True,
     "midnight_crossing_allowed": False,
     "resize_up_authorized": False,
+    "resize_down_implemented": True,
     "economic_freeze_unchanged_from_b21_3": True,
+    # The single authority that may open a position.  No alternative path.
+    "entry_authority": "intent.new_entries",
+    "aggregate_beta_hard_gate": True,
+    "correlation_hard_gate": True,
+    "maximum_correlated_factor_fraction": 0.45,
 }
 PUBLIC_REST = "https://fapi.binance.com"
 PUBLIC_WS = "wss://fstream.binance.com"
@@ -201,7 +210,7 @@ def runtime_root(*, create: bool = True) -> Path:
     contract (holding horizons and the intention model), carried by
     RUNTIME_CONTRACT_VERSION and journalled per action.
     """
-    root = Path.home().joinpath("TradingData", "crypto-futures-quant-lab-data", "track_b", "b21_3_1")
+    root = Path.home().joinpath("TradingData", "crypto-futures-quant-lab-data", "track_b", "b21_3_2")
     if ROOT.resolve() in root.resolve().parents or root.resolve() == ROOT.resolve():
         raise ConfigError("runtime root must stay outside repository")
     if create:
