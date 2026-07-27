@@ -1,0 +1,116 @@
+{
+ "artifact_sha256": "a4d713891e81a856292b927756c6b304d3b0f0e0d813fa8b00097dc7a968754f",
+ "base_commit": "0ba96aef84bcb5a6842aaa55e40d54ae9db2bea8",
+ "defect_id": "B21_3_1_P0_PREMATURE_CHAMPION_TARGET_EXIT",
+ "fixture": "historia determinista 2977 barras 15m; deriva intradia +3e-4/barra en el dia del slot; BTCUSDT senal, ETHUSDT control",
+ "mainnet_used": false,
+ "orders_transmitted_during_reproduction": 0,
+ "real_money_used": false,
+ "reproduction_test": "tests/test_b21_3_1_lifecycle_recovery.py::PrematureExitReproductionTests",
+ "root_cause": {
+  "defective_exit": "runtime.py:2676-2695 -> for symbol, trade in list(self.ledger.open.items()): if symbol not in decision.targets and mode == DEMO and adapter and lease: _confirmed_close(reason='CHAMPION_TARGET_EXIT')",
+  "signal_generation": "strategy.py:495 -> if closes_on_hour: raw = _frozen_raw_signals(...); en 16:15/30/45 no hay candidatos",
+  "summary": "Decision.targets solo se puebla con senales de ENTRADA nuevas, y la estrategia solo emite candidatos en cierres horarios (strategy.py: closes_on_hour). El runtime interpretaba la ausencia de un simbolo en targets como instruccion de salida.",
+  "targets_construction": "strategy.py:366-370 -> active = [] if forced_flat else selected; targets = {row.symbol: ... for row in active}",
+  "violated_contracts": [
+   "horizonte minimo ordinario 2h",
+   "revision central ~4h",
+   "horizonte ordinario maximo 8h",
+   "paridad investigacion <-> runtime"
+  ],
+  "why_persistence_did_not_help": "FrozenChampion.book se serializa y restaura pero NUNCA se asigna en ninguna ruta de codigo: es estado muerto, no persistencia de posiciones deseadas."
+ },
+ "schema": "b21-3-1-p0-reproduction-v1",
+ "secondary_defect": {
+  "corrected_to": "OUTSIDE_ENTRY_WINDOW",
+  "id": "B21_3_1_P2_FALSE_ABSTENTION_REASON",
+  "observed": "NO_POSITIVE_NET_EDGE_AT_FROZEN_THRESHOLD",
+  "problem": "en slots fuera de la ventana horaria no se evalua ningun candidato de entrada, por lo que afirmar que ningun net_edge fue positivo es una falsedad diagnostica"
+ },
+ "severity": "P0",
+ "slots": [
+  {
+   "abstained": false,
+   "abstention_reason": null,
+   "closes_on_hour": true,
+   "entry_signals": 1,
+   "signal_detail": [
+    {
+     "engine": "DAY_TSMOM",
+     "leverage": 4,
+     "leverage_level": 3,
+     "net_edge": 0.00286436,
+     "quality_score_heuristic_index": 0.776656,
+     "side": "LONG",
+     "symbol": "BTCUSDT",
+     "z_native_conviction": 4.114364
+    }
+   ],
+   "slot_label": "16:00",
+   "slot_ms": 1771257600000,
+   "targets_field_observed": {
+    "BTCUSDT": 0.225
+   }
+  },
+  {
+   "abstained": true,
+   "abstention_reason": "NO_POSITIVE_NET_EDGE_AT_FROZEN_THRESHOLD",
+   "closes_on_hour": false,
+   "entry_signals": 0,
+   "expected_action": "HOLD (ninguna salida)",
+   "local_position_before": "BTCUSDT LONG 0.01 @entry 16:00",
+   "measurement_note": "_confirmed_close fue interceptado para aislar la DECISION de cerrar de la mecanica de ejecucion; por eso el ledger local sigue mostrando la posicion. En produccion esta llamada cierra la posicion en Demo.",
+   "observed_action": "EXIT dispatched: CHAMPION_TARGET_EXIT",
+   "observed_exit_dispatched": [
+    {
+     "reason": "CHAMPION_TARGET_EXIT",
+     "reference_price": 101.81629763896987,
+     "symbol": "BTCUSDT"
+    }
+   ],
+   "slot_label": "16:15",
+   "slot_ms": 1771258500000,
+   "targets_field_observed": {}
+  },
+  {
+   "abstained": true,
+   "abstention_reason": "NO_POSITIVE_NET_EDGE_AT_FROZEN_THRESHOLD",
+   "closes_on_hour": false,
+   "entry_signals": 0,
+   "expected_action": "HOLD (ninguna salida)",
+   "local_position_before": "BTCUSDT LONG 0.01 @entry 16:00",
+   "measurement_note": "_confirmed_close fue interceptado para aislar la DECISION de cerrar de la mecanica de ejecucion; por eso el ledger local sigue mostrando la posicion. En produccion esta llamada cierra la posicion en Demo.",
+   "observed_action": "EXIT dispatched: CHAMPION_TARGET_EXIT",
+   "observed_exit_dispatched": [
+    {
+     "reason": "CHAMPION_TARGET_EXIT",
+     "reference_price": 101.84684711045318,
+     "symbol": "BTCUSDT"
+    }
+   ],
+   "slot_label": "16:30",
+   "slot_ms": 1771259400000,
+   "targets_field_observed": {}
+  },
+  {
+   "abstained": true,
+   "abstention_reason": "NO_POSITIVE_NET_EDGE_AT_FROZEN_THRESHOLD",
+   "closes_on_hour": false,
+   "entry_signals": 0,
+   "expected_action": "HOLD (ninguna salida)",
+   "local_position_before": "BTCUSDT LONG 0.01 @entry 16:00",
+   "measurement_note": "_confirmed_close fue interceptado para aislar la DECISION de cerrar de la mecanica de ejecucion; por eso el ledger local sigue mostrando la posicion. En produccion esta llamada cierra la posicion en Demo.",
+   "observed_action": "EXIT dispatched: CHAMPION_TARGET_EXIT",
+   "observed_exit_dispatched": [
+    {
+     "reason": "CHAMPION_TARGET_EXIT",
+     "reference_price": 101.87740574815271,
+     "symbol": "BTCUSDT"
+    }
+   ],
+   "slot_label": "16:45",
+   "slot_ms": 1771260300000,
+   "targets_field_observed": {}
+  }
+ ]
+}
