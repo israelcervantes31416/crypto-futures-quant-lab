@@ -1,0 +1,149 @@
+{
+  "schema": "b21-3-2-economic-replay-v1",
+  "generated_at_utc": "2026-07-27",
+  "branch": "bot/b21-3-2-autonomous-profitable-demo-runtime",
+  "policy": "B21_3_OPERATIONAL_CHAMPION / C2_LARGER_TOP_K (congelado, sin cambios)",
+  "data": {
+    "split": "TRAIN",
+    "source": "B10 dataset/train (abierto por el manifiesto B10)",
+    "in_sample": true,
+    "sealed_splits_opened": [],
+    "days": 30,
+    "slots": 2880,
+    "symbols": 35,
+    "universe_intact": true,
+    "scope_note": "Ventana temporal acotada y declarada. El panel completo de 372 dias cuesta unas 10 h por escenario al ritmo medido (~1.4 s por slot con 35 simbolos); se recorto el TIEMPO y nunca el universo, porque el campeon elige el top-3 de todo el universo y reducir simbolos cambiaria la seleccion, no solo el coste."
+  },
+  "scenarios": {
+    "baseline": {
+      "round_trips": 31,
+      "long_round_trips": 18,
+      "short_round_trips": 13,
+      "net_pnl": 33.628716282758724,
+      "net_pnl_from_round_trips": 33.628716282758724,
+      "net_pnl_from_partial_de_risks": 0.0,
+      "partial_reductions": 0,
+      "expectancy": 1.0847972994438297,
+      "profit_factor": 1.1861574898720695,
+      "win_rate": 0.3225806451612903,
+      "max_drawdown_fraction": 0.02279881952016962,
+      "calmar": 0.29500401328242565,
+      "stops_fired": 4,
+      "de_risk_slots": 0,
+      "slots_decided": 2880,
+      "symbols": 35,
+      "first_slot_ms": 1762560900000,
+      "last_slot_ms": 1765152000000,
+      "still_open_at_end": [],
+      "cost_model": {
+        "funding_rate_per_8h": 0.0001,
+        "slippage_bps_per_side": 1.5,
+        "taker_fee_rate": 0.0005
+      },
+      "rejected": {},
+      "wall_seconds": 9842.7
+    },
+    "stress_2x": {
+      "round_trips": 31,
+      "long_round_trips": 18,
+      "short_round_trips": 13,
+      "net_pnl": 13.820848116915501,
+      "net_pnl_from_round_trips": 13.820848116915501,
+      "net_pnl_from_partial_de_risks": 0.0,
+      "partial_reductions": 0,
+      "expectancy": 0.44583381022308066,
+      "profit_factor": 1.0715869672497007,
+      "win_rate": 0.2903225806451613,
+      "max_drawdown_fraction": 0.025128056792235558,
+      "calmar": 0.11000331805351597,
+      "stops_fired": 4,
+      "de_risk_slots": 0,
+      "slots_decided": 2880,
+      "symbols": 35,
+      "first_slot_ms": 1762560900000,
+      "last_slot_ms": 1765152000000,
+      "still_open_at_end": [],
+      "cost_model": {
+        "funding_rate_per_8h": 0.0002,
+        "slippage_bps_per_side": 3.0,
+        "taker_fee_rate": 0.001
+      },
+      "rejected": {},
+      "wall_seconds": 9804.6
+    },
+    "stress_3x": {
+      "round_trips": 31,
+      "long_round_trips": 18,
+      "short_round_trips": 13,
+      "net_pnl": -5.987020048927716,
+      "net_pnl_from_round_trips": -5.987020048927716,
+      "net_pnl_from_partial_de_risks": 0.0,
+      "partial_reductions": 0,
+      "expectancy": -0.19312967899766828,
+      "profit_factor": 0.9709603297144004,
+      "win_rate": 0.2903225806451613,
+      "max_drawdown_fraction": 0.027464561688263354,
+      "calmar": -0.043598147437293316,
+      "stops_fired": 4,
+      "de_risk_slots": 0,
+      "slots_decided": 2880,
+      "symbols": 35,
+      "first_slot_ms": 1762560900000,
+      "last_slot_ms": 1765152000000,
+      "still_open_at_end": [],
+      "cost_model": {
+        "funding_rate_per_8h": 0.00030000000000000003,
+        "slippage_bps_per_side": 4.5,
+        "taker_fee_rate": 0.0015
+      },
+      "rejected": {},
+      "wall_seconds": 9890.9
+    }
+  },
+  "lifecycle": {
+    "actions": {
+      "EXIT_FORCED_FLAT": 17,
+      "EXIT_MAX_HORIZON": 10,
+      "HOLD": 833,
+      "OPEN_LONG": 18,
+      "OPEN_SHORT": 13
+    },
+    "exit_reasons": {
+      "FROZEN_DAILY_FORCED_FLAT": 17,
+      "ORDINARY_MAXIMUM_HORIZON": 10
+    },
+    "observation": "Las salidas las dominan el plano forzado diario (17) y el horizonte ordinario maximo (10); 4 salieron por stop. En esta ventana NINGUNA salio por invalidacion explicita del edge, asi que la politica de salida efectiva es temporal, no de deterioro de senal. Es un hallazgo sobre la politica, no un defecto del runtime."
+  },
+  "finding": {
+    "headline": "El edge del campeon es delgado y sensible al costo: sobrevive el costo base y el doble, y NO sobrevive el triple.",
+    "net_pnl_by_multiplier": {
+      "x1": 33.628716282758724,
+      "x2": 13.820848116915501,
+      "x3": -5.987020048927716
+    },
+    "break_even_between": "x2 y x3",
+    "x1_5_interpolated_positive": true,
+    "x1_5_note": "El contrato exige costos x1.5 positivos para apalancamiento alto. Interpolando entre x1 y x2 el resultado a x1.5 es claramente positivo, pero es una INTERPOLACION, no un escenario ejecutado, y asi se declara.",
+    "activity": "31 round trips en 30 dias (~1 al dia) con maximo 3 posiciones simultaneas",
+    "direction_balance": "18 LONG / 13 SHORT: opera ambos lados, no es una apuesta direccional",
+    "win_rate_reading": "Acierto del 29-32% con profit factor por encima de 1 en base y x2: las ganancias medias superan a las perdidas medias, que es la asimetria buscada. Un acierto bajo no es un defecto si la expectativa es positiva.",
+    "drawdown": "2.3% a 2.8% segun costo, muy por debajo del umbral letal congelado de 8%"
+  },
+  "limits": [
+    "TRAIN es el split de DESARROLLO. Un resultado positivo aqui NO es evidencia fuera de muestra y no sostiene ninguna afirmacion de alpha.",
+    "Un resultado NEGATIVO si es informativo: a x3 el candidato no paga sus costos ni en su propio split de desarrollo.",
+    "31 round trips es muestra pequena. Ni la expectativa ni el profit factor tienen fuerza estadistica con esa n.",
+    "El modelo de libro usa 1 punto basico de spread por lado, optimista para los simbolos delgados. Por eso existen los escenarios estresados y por eso el resultado base no debe leerse solo.",
+    "de_risk_slots es 0 en los tres escenarios porque estas corridas usaron el codigo ANTERIOR a la correccion de la equity del ledger, con la que el estado de perdida no registraba drawdown y el overlay de de-risk quedaba inerte. La correccion esta commiteada y probada; su efecto economico NO esta medido en estas cifras. Se declara en lugar de insinuar que se midio.",
+    "La paridad economica es estructural (mismo EconomicLedger y mismo sizer del runtime), no una comparacion evento por evento contra una corrida Demo real.",
+    "No se afirma rentabilidad futura ni ausencia de defectos desconocidos."
+  ],
+  "conclusion": {
+    "economic_state": "INSUFFICIENT_DEMO_SAMPLE",
+    "profitable_strategy_demonstrated": false,
+    "alpha_claimed": false,
+    "supports_raising_leverage": false,
+    "supports_raising_leverage_reason": "Un edge que se rompe entre x2 y x3 de costo no justifica mas apalancamiento: el apalancamiento escala por igual el resultado y el drawdown, y no mejora la razon edge/costo.",
+    "campaign_decision": "Se procede a la campana Demo con la tabla de apalancamiento congelada sin cambios y con el hallazgo de sensibilidad al costo como reserva dominante."
+  }
+}
