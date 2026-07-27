@@ -1,6 +1,8 @@
 # B21.3.1 — Autonomous economic runtime recovery gate
 
-**Status:** TECHNICAL_HARDENING_COMPLETE — live phases pending
+**Status:** TECHNICAL_HARDENING_COMPLETE; Demo preflight, live real-slot
+observation and the order-lifecycle probe all PASS; the hold-across-real-closes
+probe with a live position and the natural campaign remain pending
 **Canonical for:** the B21.3.1 defect recovery, its evidence and the identity
 binding of any later gate.
 **Authority:** USER mandate 2026-07-25 (autonomous economic runtime recovery).
@@ -96,9 +98,28 @@ raised on `sorted(int)`.
 |---|---|
 | `evidence/B21_3_1_P0_REPRODUCTION.json` | P0 reproduction on the base HEAD, hashed |
 | `evidence/B21_3_1_MUTATION_VALIDATION.json` | 11/11 mutations killed; two coverage gaps found and closed |
-| `evidence/B21_3_1_LIVE_SLOT_OBSERVATION.json` | live consecutive real slots and restart (appended when the run completes) |
-| runtime root `evidence/preflight.json` | Demo preflight result |
+| `evidence/B21_3_1_VALIDATION_RESULT.json` | full-suite numbers and the triage of every failure |
+| `evidence/B21_3_1_LIVE_DEMO_EVIDENCE.json` | preflight, real-slot observation and probe summaries with artefact hashes |
+| runtime root `evidence/preflight.json` | Demo preflight, **PASS**, 0 orders |
+| runtime root `evidence/real-slot-preflight.json` | 3 consecutive real closes + verified restart, **PASS** |
+| runtime root `evidence/probe.json` | Demo order lifecycle probe, **PASS 23/23** |
 | runtime root `evidence/stress-120000.json` | 120,000-event stress, 0 orders |
+
+## Live Demo results
+
+| Item | Result |
+|---|---|
+| Preflight | **PASS**, zero failing checks, 0 orders sent |
+| Real-slot observation | **PASS** — 3 consecutive real 15-minute closes from exact closed bars, genuine process restart between them (PIDs 22584 → 11424), first post-restart decision was the next slot, natural abstention with 0 signals |
+| Order-lifecycle probe | **PASS 23/23** — ISOLATED margin, leverage 2x then 3x, entry ack and fill over the authenticated stream, stop and take-profit Algo orders, exchange-verified protective coverage, Algo adjustment, reduceOnly exit, sibling cancellation, position/orders zero, final reconciliation PASS, restart posterior |
+| Account | flat before and after; equity 4998.49917965 → 4998.45053902 USDT (probe fees 0.04864063, `strategy_pnl_credit=false`) |
+| Unknowns | 0 positions, 0 orders |
+
+What the probe does **not** cover: holding a live Demo position across
+consecutive real 15-minute closes. That specific property — the one the P0
+broke — is proven deterministically by the runtime tests (including restart
+mid-exit) and by replay parity, but not yet with a live position on the
+exchange.
 
 ## Validation
 
