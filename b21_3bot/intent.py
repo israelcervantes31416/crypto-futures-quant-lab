@@ -266,11 +266,16 @@ class SafetyContext:
     kill_switch: bool = False
     reconciliation_state: str = "PASS"
     unknown_position_count: int = 0
+    unknown_order_count: int = 0
     unknown_symbols: tuple[str, ...] = ()
     protective_coverage_failed: tuple[str, ...] = ()
     stale_market_data: bool = False
     entries_blocked_reason: str | None = None
     de_risk_symbols: tuple[str, ...] = ()
+    clock_healthy: bool = True
+    authenticated_stream_healthy: bool = True
+    market_feed_healthy: bool = True
+    pending_ambiguous_order_count: int = 0
 
     @property
     def reconciliation_failed(self) -> bool:
@@ -281,6 +286,12 @@ class SafetyContext:
         return str(self.reconciliation_state).upper() not in {"PASS", "FAIL"}
 
     def entries_allowed(self) -> tuple[bool, str | None]:
+        """Ordered hard safety gate for NEW exposure.
+
+        Order matters only for which reason is reported; any single failure
+        blocks.  Every condition here is measured runtime state, so a
+        condition that cannot be measured must not appear in this list.
+        """
         if self.kill_switch:
             return False, "KILL_SWITCH"
         if self.entries_blocked_reason:
@@ -291,6 +302,21 @@ class SafetyContext:
             return False, f"RECONCILIATION_{self.reconciliation_state}"
         if self.unknown_position_count > 0:
             return False, "UNKNOWN_POSITION_PRESENT"
+        if self.unknown_order_count > 0:
+            return False, "UNKNOWN_ORDER_PRESENT"
+        if self.pending_ambiguous_order_count > 0:
+            # An order whose outcome is unknown must never be joined by a new
+            # one: that is how a single ambiguous response becomes two.
+            return False, "PENDING_AMBIGUOUS_ORDER"
+        if self.protective_coverage_failed:
+            return False, "PROTECTIVE_COVERAGE_FAILED"
+        if not self.clock_healthy:
+            return False, "CLOCK_UNHEALTHY"
+        if not self.authenticated_stream_healthy:
+            # Without the user stream we cannot observe our own fills.
+            return False, "AUTHENTICATED_STREAM_UNHEALTHY"
+        if not self.market_feed_healthy:
+            return False, "MARKET_FEED_UNHEALTHY"
         if self.stale_market_data:
             return False, "STALE_MARKET_DATA"
         return True, None
