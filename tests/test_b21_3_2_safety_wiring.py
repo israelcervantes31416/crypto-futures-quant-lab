@@ -199,18 +199,59 @@ class DeRiskTests(unittest.TestCase):
         seed_open_position(runtime, values, initial_risk_usdt=0.01 * 2.0)
         return runtime
 
+    def _threshold(self, runtime):
+        from b21_3bot.config import RUNTIME_CONTRACT
+
+        return float(RUNTIME_CONTRACT["de_risk_threshold_fraction_of_kill"])
+
+    def test_the_trigger_is_declared_in_the_contract_not_hardcoded(self):
+        """A parameter I chose must be visible, with its honest provenance."""
+        from b21_3bot.config import RUNTIME_CONTRACT
+
+        self.assertGreater(
+            RUNTIME_CONTRACT["de_risk_threshold_fraction_of_kill"], 0.0)
+        self.assertLess(
+            RUNTIME_CONTRACT["de_risk_threshold_fraction_of_kill"], 1.0,
+            "de-risking must begin BEFORE the lethal threshold")
+        self.assertFalse(
+            RUNTIME_CONTRACT["de_risk_evaluated_by_replay"],
+            "no replay evaluated this trigger and the contract must say so")
+        self.assertTrue(RUNTIME_CONTRACT["de_risk_reason"])
+
     def test_a_loss_state_de_risks_open_positions(self):
         with tempfile.TemporaryDirectory() as directory:
             runtime = self._open(Path(directory))
-            runtime.account["drawdown"] = runtime.risk.drawdown_kill / 2.0
+            runtime.account["drawdown"] = (
+                runtime.risk.drawdown_kill * self._threshold(runtime))
             context = runtime._safety_context()
             self.assertIn("BTCUSDT", context.de_risk_symbols)
+
+    def test_just_below_the_trigger_does_not_de_risk(self):
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = self._open(Path(directory))
+            runtime.account["drawdown"] = (
+                runtime.risk.drawdown_kill * self._threshold(runtime) * 0.9)
+            self.assertEqual(
+                runtime._safety_context().de_risk_symbols, (),
+                "the trigger must be a threshold, not always-on")
+
+    def test_the_trigger_fires_before_the_kill_switch(self):
+        """Trim the book before freezing it, or the reduction never happens."""
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = self._open(Path(directory))
+            runtime.account["drawdown"] = (
+                runtime.risk.drawdown_kill * self._threshold(runtime))
+            context = runtime._safety_context()
+            self.assertIn("BTCUSDT", context.de_risk_symbols)
+            self.assertFalse(
+                context.kill_switch,
+                "de-risking must engage while trading is still permitted")
 
     def test_a_daily_loss_short_of_the_kill_also_de_risks(self):
         with tempfile.TemporaryDirectory() as directory:
             runtime = self._open(Path(directory))
             runtime.account["day_return"] = (
-                -runtime.risk.daily_loss_limit / 2.0)
+                -runtime.risk.daily_loss_limit * self._threshold(runtime))
             self.assertIn(
                 "BTCUSDT", runtime._safety_context().de_risk_symbols)
 

@@ -57,6 +57,23 @@ RUNTIME_CONTRACT = {
         "no replay has evaluated a take-profit level; a fixed target would "
         "change the economics the champion was selected on"),
     "protection_repair_is_durable": True,
+    # Loss-state de-risk.  B21.3.1 declared de_risk_symbols and RESIZE_DOWN but
+    # nothing ever populated the set, so the behaviour was dormant: wiring it
+    # activates a real reduction of exposure during a losing state.  The
+    # trigger is expressed as a FRACTION OF THE FROZEN KILL THRESHOLDS rather
+    # than as new absolute numbers, so the frozen risk config remains the only
+    # source for how much loss is lethal, and this contract only says how early
+    # the book is trimmed before it is frozen.
+    #
+    # Stated honestly: no replay has evaluated this trigger.  It is justified
+    # as risk reduction, not as an economic improvement, and it can only ever
+    # REDUCE exposure -- never add, never re-lever, never average down.
+    "de_risk_threshold_fraction_of_kill": 0.5,
+    "de_risk_reduce_fraction": 0.5,
+    "de_risk_evaluated_by_replay": False,
+    "de_risk_reason": (
+        "reduce exposure before the loss becomes lethal; reduction only, "
+        "never an addition, and never a leverage increase"),
 }
 PUBLIC_REST = "https://fapi.binance.com"
 PUBLIC_WS = "wss://fstream.binance.com"
