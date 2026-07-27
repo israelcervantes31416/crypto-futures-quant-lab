@@ -20,6 +20,17 @@ EVENT_KINDS = frozenset({
     # "journal lifecycle continuation lacks origin" on every restart that
     # followed a slot, halting the engine.
     "POSITION_ACTION",
+    # B21.3.3: contabilidad atribuida. ATTRIBUTION asigna cada resultado a su
+    # bucket, PARTIAL_REALIZATION registra el hecho economico completo de una
+    # reduccion parcial (precio de fill, comisiones y P&L realizado), y
+    # CAMPAIGN_BOUNDARY sella el baseline posterior a los probes.
+    #
+    # Sin PARTIAL_REALIZATION la mitad que un resize reduce en el exchange
+    # desaparece de la contabilidad: en B21.3.2 reaparecio como una diferencia
+    # de reconciliacion de -0.67375497 USDT que nadie podia explicar.
+    "ATTRIBUTION",
+    "PARTIAL_REALIZATION",
+    "CAMPAIGN_BOUNDARY",
 })
 CHECKPOINT_SCHEMA = "b21-3-checkpoint-v2"
 JOURNAL_SCHEMA = "b21-3-journal-v2"

@@ -34,6 +34,10 @@ class OpenTrade:
     adds: int = 0
     stop_client_id: str | None = None
     take_profit_client_id: str | None = None
+    #: P&L ya realizado por reducciones parciales de esta misma posición.
+    #: Sin este campo el tramo reducido no aparece en ningún sitio hasta el
+    #: cierre final, que es como B21.3.2 perdió media posición de vista.
+    realized_partial_pnl: float = 0.0
 
     def mark(self, price: float, now_ms: int) -> None:
         sign = 1 if self.side == "LONG" else -1
@@ -85,7 +89,24 @@ class ClosedTrade:
 
 
 class EconomicLedger:
-    def __init__(self) -> None:
+    """Ledger económico con una atribución **fija y vinculante**.
+
+    B21.3.2 metía el probe técnico en este mismo ledger y confiaba en un campo
+    ``strategy_pnl_credit=false`` para que no contara. Ese campo era
+    documentación, no un mecanismo: el probe acabó siendo un trade cerrado
+    estratégico con cero órdenes naturales, y su pérdida contaba como pérdida
+    estratégica, capaz de bajar el techo de apalancamiento de una estrategia que
+    no había operado.
+
+    Ahora la atribución se fija al construir el ledger y se comprueba en cada
+    apertura. Un ledger de estrategia **rechaza** material técnico en lugar de
+    aceptarlo y confiar en que alguien mire una bandera después.
+    """
+
+    def __init__(self, attribution: str | None = None) -> None:
+        from .accounting import STRATEGY_ATTRIBUTION
+
+        self.attribution = str(attribution or STRATEGY_ATTRIBUTION)
         self.open: dict[str, OpenTrade] = {}
         self.closed: list[ClosedTrade] = []
         self.order_count = 0
@@ -99,7 +120,21 @@ class EconomicLedger:
         self.day_start_equity: float | None = None
         self.last_exchange_reconciliation: dict | None = None
 
+    def assert_attribution(self, trade: OpenTrade) -> str:
+        """Niega la entrada a material de otra atribución. No la ignora."""
+        from .accounting import AccountingError, classify_attribution
+
+        actual = classify_attribution(
+            engine=trade.engine, regime=trade.entry_regime,
+            trade_id=trade.trade_id, decision_id=trade.decision_id)
+        if actual != self.attribution:
+            raise AccountingError(
+                f"ledger con atribucion {self.attribution} rechaza "
+                f"{trade.trade_id!r}, que es {actual}")
+        return actual
+
     def open_trade(self, trade: OpenTrade) -> None:
+        self.assert_attribution(trade)
         if trade.symbol in self.open:
             raise ValueError("one net position per symbol")
         self.open[trade.symbol] = trade
