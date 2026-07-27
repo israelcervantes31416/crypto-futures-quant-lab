@@ -183,7 +183,8 @@ class SchedulerTests(unittest.TestCase):
                 recovered.counters["abstentions"],
                 int(decision.abstained))
             self.assertEqual(
-                recovered.counters["signals"], len(decision.signals))
+                recovered.counters["signals"],
+                len(decision.entry_signals))
             recovered._process_decision(
                 slot, slot_context={"status": "PASS"},
                 allow_entries=False)

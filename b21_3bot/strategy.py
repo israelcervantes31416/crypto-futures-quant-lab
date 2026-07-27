@@ -59,23 +59,35 @@ class Opportunity:
 
 @dataclass(frozen=True)
 class Decision:
+    """Result of one slot evaluation.
+
+    ``entry_signals`` and ``entry_targets`` describe NEW entry candidates for
+    this slot only.  They are deliberately *not* a statement about which
+    positions should remain open: the frozen champion only emits entry
+    candidates on hourly closes, so an empty ``entry_targets`` at 16:15 means
+    "no new entry", never "close what is open".  Position maintenance lives in
+    ``b21_3bot.intent`` and is driven by durable records.
+    """
+
     decision_id: str
     slot_ms: int
     champion_id: str
     candidate_id: str
     regime: str
     ranking: tuple[Opportunity, ...]
-    signals: tuple[Signal, ...]
-    targets: dict[str, float]
+    entry_signals: tuple[Signal, ...]
+    entry_targets: dict[str, float]
     risk_fraction: dict[str, float]
     leverage_levels: dict[str, int]
     abstained: bool
     abstention_reason: str | None
+    entry_window_open: bool = False
+    entry_candidates: tuple[str, ...] = ()
 
     def payload(self) -> dict:
         value = asdict(self)
         value["ranking"] = [asdict(row) for row in self.ranking]
-        value["signals"] = [asdict(row) for row in self.signals]
+        value["entry_signals"] = [asdict(row) for row in self.entry_signals]
         return value
 
 
@@ -97,6 +109,70 @@ LEVERAGE_LEVELS = {
 }
 
 
+# Levels 4 (5x) and 5 (6x) are "high leverage": they additionally require a
+# positive lower confidence bound on the net edge, never a bare point estimate.
+HIGH_LEVERAGE_LEVEL = 4
+
+# Fraction of the modelled cost treated as cost-model error, plus the share of
+# the gross edge treated as signal estimation error.  Both erode the edge.
+COST_MODEL_ERROR_FRACTION = 0.25
+SIGNAL_ESTIMATION_ERROR_WEIGHT = 0.50
+
+
+def net_edge_lower_bound(*, gross_edge: float, estimated_cost: float,
+                         uncertainty: float,
+                         confidence_multiplier: float = 1.0) -> float:
+    """Conservative lower bound on the net edge.
+
+    ``quality_score`` is a heuristic index, not a calibrated probability, so
+    the bound is built from explicit error terms instead of a distributional
+    assumption: modelled costs may be understated, and the conviction that
+    produced ``gross_edge`` carries estimation error.
+    """
+    point = float(gross_edge) - float(estimated_cost)
+    error = (
+        float(estimated_cost) * COST_MODEL_ERROR_FRACTION
+        + float(gross_edge) * _clip(uncertainty)
+        * SIGNAL_ESTIMATION_ERROR_WEIGHT)
+    return point - float(confidence_multiplier) * error
+
+
+class LossDiscipline:
+    """Derives the maximum permitted leverage level from realised losses.
+
+    Losses may only ever reduce the cap.  This class is the single place that
+    answers "how much leverage is currently allowed", so the runtime cannot
+    silently keep offering level 5 after a drawdown.
+    """
+
+    def __init__(self, *, drawdown_step=0.02, daily_loss_step=0.01,
+                 consecutive_loss_step=2) -> None:
+        self.drawdown_step = float(drawdown_step)
+        self.daily_loss_step = float(daily_loss_step)
+        self.consecutive_loss_step = int(consecutive_loss_step)
+
+    def maximum_level(self, *, drawdown=0.0, daily_return=0.0,
+                      consecutive_losses=0, ceiling=5) -> dict:
+        reductions = {
+            "drawdown": int(
+                max(0.0, float(drawdown)) // max(self.drawdown_step, 1e-12)),
+            "daily_loss": int(
+                max(0.0, -float(daily_return))
+                // max(self.daily_loss_step, 1e-12)),
+            "consecutive_losses": int(
+                max(0, int(consecutive_losses))
+                // max(self.consecutive_loss_step, 1)),
+        }
+        total = sum(reductions.values())
+        level = max(0, int(ceiling) - total)
+        return {
+            "maximum_level_allowed": level,
+            "reductions": reductions,
+            "ceiling": int(ceiling),
+            "increase_after_loss_possible": False,
+        }
+
+
 class AdaptiveLeveragePolicy:
     """Maps quality to bounded leverage and only allows downward modifiers."""
 
@@ -114,7 +190,9 @@ class AdaptiveLeveragePolicy:
             depth_penalty=0.0, correlation_penalty=0.0,
             beta_penalty=0.0, expected_shortfall_penalty=0.0,
             loss_state=0.0, current_level: int | None = None,
-            adding_to_loser=False, level5_already_open=False) -> dict:
+            adding_to_loser=False, level5_already_open=False,
+            maximum_level_allowed: int | None = None,
+            net_edge_lower_bound: float | None = None) -> dict:
         raw_level = 0
         if float(net_edge) > 0:
             for threshold, level in self.thresholds:
@@ -143,12 +221,32 @@ class AdaptiveLeveragePolicy:
         if float(loss_state) < 0 and current_level is not None:
             # Losses may reduce exposure, never increase it.
             level = min(level, max(0, int(current_level)))
+        if maximum_level_allowed is not None:
+            capped = max(0, int(maximum_level_allowed))
+            if level > capped:
+                level = capped
+                blocks.append("LOSS_DISCIPLINE_LEVEL_CAP")
+        # Edge safety margin: high leverage demands a positive lower bound on
+        # the net edge, not merely a positive point estimate.
+        if (
+            level >= HIGH_LEVERAGE_LEVEL
+            and net_edge_lower_bound is not None
+            and float(net_edge_lower_bound) <= 0
+        ):
+            level = HIGH_LEVERAGE_LEVEL - 1
+            blocks.append("EDGE_LOWER_BOUND_NOT_POSITIVE")
         selected = LEVERAGE_LEVELS[level]
         return {
             **asdict(selected),
             "raw_level": raw_level,
             "penalties": penalties,
             "loss_state_used_for_increase": False,
+            "maximum_level_allowed": (
+                None if maximum_level_allowed is None
+                else int(maximum_level_allowed)),
+            "net_edge_lower_bound": (
+                None if net_edge_lower_bound is None
+                else float(net_edge_lower_bound)),
             "blocks": blocks,
         }
 
@@ -229,6 +327,7 @@ class FrozenChampion:
         self.symbol_index = {
             symbol: index for index, symbol in enumerate(symbol_order)}
         self.leverage_policy = AdaptiveLeveragePolicy()
+        self.loss_discipline = LossDiscipline()
 
     @staticmethod
     def classify_regime(histories: dict[str, list[Kline]]) -> str:
@@ -311,6 +410,16 @@ class FrozenChampion:
         open_levels = list(context.get("open_levels") or [])
         open_risks = list(context.get("open_risk_fractions") or [])
         level5_open = 5 in open_levels
+        # Real loss discipline: the cap can only ever be lowered by realised
+        # losses.  These values arrive from the live risk book (or the replay's
+        # identical book), never from defaults.
+        loss_discipline = self.loss_discipline.maximum_level(
+            drawdown=float(context.get("drawdown", 0.0)),
+            daily_return=float(context.get("daily_return", 0.0)),
+            consecutive_losses=int(context.get("consecutive_losses", 0)))
+        maximum_level_allowed = loss_discipline["maximum_level_allowed"]
+        loss_state = float(context.get("loss_state", 0.0))
+        losing_symbols = set(context.get("losing_symbols") or ())
         selected = []
         ordered_signals = sorted(
             signal_candidates,
@@ -322,6 +431,10 @@ class FrozenChampion:
             considered_by_side[signal.side] += 1
             if self.entered_day.get(signal.symbol) == day_id:
                 continue
+            lower_bound = net_edge_lower_bound(
+                gross_edge=signal.gross_edge,
+                estimated_cost=signal.estimated_cost,
+                uncertainty=signal.quality_components["uncertainty"])
             level_result = self.leverage_policy.select(
                 signal.quality_score,
                 net_edge=signal.net_edge,
@@ -334,7 +447,12 @@ class FrozenChampion:
                 beta_penalty=float(context.get("beta_penalty", 0)),
                 expected_shortfall_penalty=float(
                     context.get("expected_shortfall_penalty", 0)),
+                loss_state=loss_state,
+                current_level=context.get("current_level"),
+                adding_to_loser=signal.symbol in losing_symbols,
                 level5_already_open=level5_open,
+                maximum_level_allowed=maximum_level_allowed,
+                net_edge_lower_bound=lower_bound,
             )
             level = LEVERAGE_LEVELS[level_result["level"]]
             allowed, aggregate_blocks = (
@@ -370,12 +488,20 @@ class FrozenChampion:
             for row in active}
         risks = {row.symbol: row.risk_fraction for row in active}
         levels = {row.symbol: row.leverage_level for row in active}
+        # The frozen champion only evaluates entry candidates on hourly
+        # closes.  Reporting "no positive net edge" when nothing was even
+        # evaluated would be a diagnostic falsehood.
+        entry_window_open = int(slot_ms) % HOUR_MS == 0
         reason = None
         if not active:
             if forced_flat:
                 reason = "HISTORICAL_FORCED_FLAT"
             elif not ranking:
                 reason = "NO_ELIGIBLE_UNIVERSE"
+            elif not entry_window_open:
+                reason = "OUTSIDE_ENTRY_WINDOW"
+            elif not signal_candidates:
+                reason = "NO_ENTRY_CANDIDATE_IN_WINDOW"
             else:
                 reason = "NO_POSITIVE_NET_EDGE_AT_FROZEN_THRESHOLD"
         decision_id = _decision_id(slot_ms, active)
@@ -386,12 +512,15 @@ class FrozenChampion:
             candidate_id=SELECTED_CANDIDATE,
             regime=regime,
             ranking=tuple(ranking),
-            signals=tuple(active),
-            targets=targets,
+            entry_signals=tuple(active),
+            entry_targets=targets,
             risk_fraction=risks,
             leverage_levels=levels,
             abstained=not bool(active),
-            abstention_reason=reason)
+            abstention_reason=reason,
+            entry_window_open=entry_window_open,
+            entry_candidates=tuple(sorted({
+                row.symbol for row in signal_candidates})))
 
     def mark_entered(self, symbol: str, fill_time_ms: int) -> None:
         self.entered_day[symbol] = int(fill_time_ms) // DAY_MS
