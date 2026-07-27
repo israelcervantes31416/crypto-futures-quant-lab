@@ -4732,13 +4732,22 @@ class Runtime:
                 protection.get("take_profit") in (None, {}, []))
             if not steps["stop_installed"]:
                 raise RuntimeErrorB21("hold probe stop not installed")
+            # `client_algo_id` and `algo_id` are the keys LifecycleBook merges
+            # into algo_client_ids / algo_order_ids, and those lists are what a
+            # restarted worker uses to claim its own protective order. Recording
+            # only stop_client_algo_id left the list empty, so the restart saw
+            # our own live stop as an order with no durable identity and refused
+            # to start -- with the position open. Every other PROTECTED
+            # transition in this runtime passes both; this one did not.
+            stop_algo_id = (protection.get("stop") or {}).get("algoId")
             self.lifecycle.transition(
                 trade_id, "PROTECTED",
                 exchange_event_id=f"{probe_id}-protected",
                 payload={
+                    "client_algo_id": stop_id,
+                    "algo_id": stop_algo_id,
                     "stop_client_algo_id": stop_id,
-                    "stop_algo_id": (
-                        protection.get("stop") or {}).get("algoId")})
+                    "stop_algo_id": stop_algo_id})
             details["protection"] = {
                 "stop_client_algo_id": stop_id, "stop_price": stop_price}
 
