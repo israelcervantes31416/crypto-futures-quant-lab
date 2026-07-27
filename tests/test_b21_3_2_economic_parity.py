@@ -14,6 +14,7 @@ from __future__ import annotations
 import math
 import unittest
 
+from b21_3bot.config import RUNTIME_CONTRACT as _CONTRACT
 from b21_3bot.replay import (
     CostModel, EconomicReplay, ExchangeFilters, LifecycleReplay)
 from b21_3bot.risk_analytics import PortfolioRiskAnalytics
@@ -339,6 +340,162 @@ class ProtectiveStopTests(unittest.TestCase):
                                 "mark_price": 99.0}})
         engine.stops_fired += 1
         self.assertEqual(engine.economic_report()["stops_fired"], 1)
+
+
+class LossStateParityTests(unittest.TestCase):
+    """The replay must de-risk on the same trigger the runtime uses.
+
+    Wiring loss-state de-risk into the runtime made the runtime trim exposure
+    during a losing state.  A replay that ignored that would report the
+    economics of a bot that never trims — which is not the bot that runs.
+    """
+
+    def test_no_loss_means_no_de_risk(self):
+        engine = replay()
+        self.assertEqual(engine.de_risk_now(), set())
+
+    def test_a_drawdown_past_the_trigger_de_risks(self):
+        engine = replay(equity=5_000.0)
+        engine.ledger.peak_equity = 5_000.0
+        engine.ledger.current_equity = 5_000.0 * (
+            1 - engine.drawdown_kill
+            * float(_CONTRACT["de_risk_threshold_fraction_of_kill"]))
+        engine.ledger.open["BTCUSDT"] = OpenTrade(
+            trade_id="t", signal_event_id="s", decision_id="d",
+            symbol="BTCUSDT", side="LONG", engine="e", entry_regime="r",
+            entry_time_ms=SLOT, entry_price=100.0, quantity=1.0,
+            initial_risk_usdt=1.0, leverage_level=3, leverage=4,
+            risk_fraction=0.01, maximum_notional_fraction=0.2,
+            initial_margin_usdt=25.0)
+        self.assertIn("BTCUSDT", engine.de_risk_now())
+
+    def test_the_trigger_matches_the_runtime_contract(self):
+        engine = replay()
+        report = engine.economic_report()
+        self.assertEqual(
+            report["de_risk_threshold_fraction_of_kill"],
+            float(_CONTRACT["de_risk_threshold_fraction_of_kill"]),
+            "replay and runtime must read the same declared trigger")
+
+    def test_de_risk_is_reported_so_it_cannot_be_silent(self):
+        engine = replay()
+        self.assertEqual(engine.economic_report()["de_risk_slots"], 0)
+
+
+class PartialResizeRealisationTests(unittest.TestCase):
+    """A consumed RESIZE_DOWN plan must move money, not just a field.
+
+    PositionBook.apply_plan records the action but never reduces the quantity —
+    the runtime's reduction happens when it sends the reduceOnly order. A replay
+    that consumed the plan without realising it would keep the full size to the
+    exit, so the reduction would cost nothing and protect nothing.
+    """
+
+    class _Intent:
+        def __init__(self, plans):
+            self.plans = plans
+
+    class _Plan:
+        def __init__(self, symbol, target):
+            self.symbol = symbol
+            self.action = "RESIZE_DOWN"
+            self.target_quantity = target
+
+    def _engine_with_position(self, *, quantity=1.0, entry=100.0):
+        engine = EconomicReplay(
+            symbols=("BTCUSDT",), filters=ExchangeFilters(
+                step_size=0.001, minimum_quantity=0.001,
+                minimum_notional=5.0))
+        trade = OpenTrade(
+            trade_id="t1", signal_event_id="s", decision_id="d",
+            symbol="BTCUSDT", side="LONG", engine="e", entry_regime="r",
+            entry_time_ms=SLOT, entry_price=entry, quantity=quantity,
+            initial_risk_usdt=quantity * entry * 0.03,
+            leverage_level=3, leverage=4, risk_fraction=0.01,
+            maximum_notional_fraction=0.2,
+            initial_margin_usdt=quantity * entry / 4,
+            fees=engine.costs.fee(quantity * entry))
+        engine.ledger.open_trade(trade)
+        from b21_3bot.intent import PositionRecord
+
+        engine.book.open(PositionRecord(
+            trade_id="t1", symbol="BTCUSDT", side="LONG",
+            entry_intent_slot=SLOT, first_fill_ms=SLOT, last_fill_ms=SLOT,
+            average_entry_price=entry, original_quantity=quantity,
+            current_quantity=quantity, isolated_margin=quantity * entry / 4,
+            leverage=4, leverage_level=3, initial_risk_fraction=0.01,
+            current_risk_fraction=0.01, current_stop=entry * 0.97,
+            entry_regime="REPLAY", lifecycle_state="HELD",
+            last_action="OPEN_LONG"))
+        return engine
+
+    def _resize(self, engine, *, price, target=0.5):
+        return engine.settle_resizes(
+            self._Intent({"BTCUSDT": self._Plan("BTCUSDT", target)}),
+            slot_ms=SLOT + M15,
+            latest={"BTCUSDT": {"mark_price": price}})
+
+    def test_the_position_actually_shrinks(self):
+        engine = self._engine_with_position()
+        realised = self._resize(engine, price=101.0)
+        self.assertEqual(len(realised), 1)
+        self.assertAlmostEqual(
+            engine.ledger.open["BTCUSDT"].quantity, 0.5, places=6)
+        self.assertAlmostEqual(
+            engine.book.records["BTCUSDT"].current_quantity, 0.5, places=6)
+        self.assertEqual(engine.book.records["BTCUSDT"].resize_count, 1)
+
+    def test_a_profitable_reduction_credits_equity_after_costs(self):
+        engine = self._engine_with_position()
+        before = float(engine.ledger.current_equity)
+        realised = self._resize(engine, price=110.0)
+        self.assertGreater(realised[0]["net"], 0.0)
+        self.assertLess(
+            realised[0]["net"], 0.5 * (110.0 - 100.0),
+            "the realised amount must be net of costs, not gross")
+        self.assertAlmostEqual(
+            float(engine.ledger.current_equity),
+            before + realised[0]["net"], places=9)
+
+    def test_a_losing_reduction_debits_equity(self):
+        engine = self._engine_with_position()
+        before = float(engine.ledger.current_equity)
+        realised = self._resize(engine, price=99.0)
+        self.assertLess(realised[0]["net"], 0.0)
+        self.assertLess(float(engine.ledger.current_equity), before)
+
+    def test_the_realised_amount_is_reported_and_included_in_net(self):
+        engine = self._engine_with_position()
+        realised = self._resize(engine, price=110.0)
+        report = engine.economic_report()
+        self.assertEqual(report["partial_reductions"], 1)
+        self.assertAlmostEqual(
+            report["net_pnl_from_partial_de_risks"], realised[0]["net"],
+            places=9)
+        self.assertAlmostEqual(
+            report["net_pnl"],
+            report["net_pnl_from_round_trips"]
+            + report["net_pnl_from_partial_de_risks"], places=9)
+
+    def test_a_dust_remainder_is_refused_like_the_runtime_refuses_it(self):
+        engine = self._engine_with_position(quantity=0.002, entry=100.0)
+        realised = self._resize(engine, price=100.0, target=0.001)
+        self.assertEqual(
+            realised, [],
+            "a remainder below the exchange minimum is not a resize")
+        self.assertAlmostEqual(
+            engine.ledger.open["BTCUSDT"].quantity, 0.002, places=6)
+        self.assertTrue(
+            any("RESIZE_REFUSED" in row["reason"]
+                for row in engine.rejected))
+
+    def test_remaining_risk_scales_down_with_the_position(self):
+        engine = self._engine_with_position()
+        risk_before = float(engine.ledger.open["BTCUSDT"].initial_risk_usdt)
+        self._resize(engine, price=101.0)
+        self.assertAlmostEqual(
+            float(engine.ledger.open["BTCUSDT"].initial_risk_usdt),
+            risk_before * 0.5, places=9)
 
 
 class VolatilityParityTests(unittest.TestCase):
