@@ -485,6 +485,9 @@ class Runtime:
         self.unknown_symbols: set[str] = set()
         self.protective_coverage_failed: set[str] = set()
         self.de_risk_symbols: set[str] = set()
+        #: De-risk demanded by the loss state, kept apart from the set above so
+        #: recomputing one can never erase the other.
+        self.loss_de_risk_symbols: set[str] = set()
         self.pending_ambiguous_orders: list[dict] = []
         self.intent_blocked_entries = 0
         # LIFECYCLE actions journalled after the last checkpoint, awaiting
@@ -3070,7 +3073,10 @@ class Runtime:
         de_risking = (
             drawdown >= self.risk.drawdown_kill / 2.0
             or day_return <= -self.risk.daily_loss_limit / 2.0)
-        self.de_risk_symbols = (
+        # Written to its OWN set: assigning self.de_risk_symbols here would
+        # silently erase a de-risk flagged by anything else, and losing a
+        # de-risk instruction is strictly worse than keeping a stale one.
+        self.loss_de_risk_symbols = (
             set(self.ledger.open) if de_risking else set())
 
     def _safety_context(self) -> SafetyContext:
@@ -3090,7 +3096,8 @@ class Runtime:
             stale_market_data=bool(
                 self.market_data_stale or not self._market_feed_healthy()),
             entries_blocked_reason=self.risk.entries_blocked_reason,
-            de_risk_symbols=tuple(sorted(self.de_risk_symbols)),
+            de_risk_symbols=tuple(sorted(
+                set(self.de_risk_symbols) | set(self.loss_de_risk_symbols))),
             clock_healthy=bool(self.clock_healthy),
             authenticated_stream_healthy=self._authenticated_stream_healthy(),
             market_feed_healthy=self._market_feed_healthy(),

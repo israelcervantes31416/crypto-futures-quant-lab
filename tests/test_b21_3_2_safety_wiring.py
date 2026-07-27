@@ -214,6 +214,22 @@ class DeRiskTests(unittest.TestCase):
             self.assertIn(
                 "BTCUSDT", runtime._safety_context().de_risk_symbols)
 
+    def test_recomputing_never_erases_a_de_risk_set_elsewhere(self):
+        """Losing a de-risk instruction is worse than keeping a stale one."""
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = self._open(Path(directory))
+            runtime.de_risk_symbols.add("ETHUSDT")
+            runtime.account["drawdown"] = 0.0
+            runtime.account["day_return"] = 0.0
+            context = runtime._safety_context()
+            self.assertIn(
+                "ETHUSDT", context.de_risk_symbols,
+                "an externally flagged de-risk must survive the refresh")
+            runtime.account["drawdown"] = runtime.risk.drawdown_kill / 2.0
+            both = runtime._safety_context().de_risk_symbols
+            self.assertIn("ETHUSDT", both)
+            self.assertIn("BTCUSDT", both)
+
     def test_no_loss_means_no_de_risk(self):
         with tempfile.TemporaryDirectory() as directory:
             runtime = self._open(Path(directory))
@@ -260,7 +276,9 @@ class NoDecorativeFieldTests(unittest.TestCase):
             "stale_market_data": "market_data_stale",
             "unknown_symbols": "unknown_symbols",
             "pending_ambiguous_order_count": "pending_ambiguous_orders",
-            "de_risk_symbols": "de_risk_symbols",
+            # Kept in its own set so recomputing it cannot erase a de-risk
+            # flagged by anything else; the gate receives the union.
+            "de_risk_symbols": "loss_de_risk_symbols",
         }
         for field, attribute in driven.items():
             self.assertIn(
