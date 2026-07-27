@@ -318,7 +318,7 @@ class ProbeIsolationTests(unittest.TestCase):
             list(inspect.signature(DemoRest.positions).parameters),
             "the stub must mirror production exactly")
 
-    def test_failsafe_is_a_no_operation_without_ownership(self):
+    def test_failsafe_without_an_adapter_cannot_and_does_not_act(self):
         with tempfile.TemporaryDirectory() as directory:
             runtime, _ = make_runtime(Path(directory), SLOT_1615)
             runtime.adapter = None
@@ -326,6 +326,121 @@ class ProbeIsolationTests(unittest.TestCase):
             cleanup = runtime._hold_probe_failsafe("probe-id")
             self.assertFalse(cleanup["attempted"])
             self.assertEqual(cleanup["status"], "NOT_REQUIRED")
+
+
+class _OpenPositionRest(_Rest):
+    """Exchange holding one open position and its protective stop."""
+
+    def __init__(self):
+        super().__init__(
+            positions=[{"symbol": "BTCUSDT", "positionAmt": "0.0024",
+                        "entryPrice": "64965.5"}],
+            algo=[{"symbol": "BTCUSDT", "clientAlgoId": "b21-3-as-1",
+                   "algoId": 99, "type": "STOP_MARKET", "side": "SELL",
+                   "reduceOnly": True, "algoStatus": "NEW",
+                   "quantity": "0.0024"}])
+        self.queried = 0
+
+    def query_order(self, symbol, client_id):
+        self.queried += 1
+        return {"status": "FILLED", "executedQty": "0.0024"}
+
+
+class _FailsafeAdapter(_Adapter):
+    """Records the reduceOnly close and the sibling cancellations."""
+
+    def __init__(self):
+        super().__init__()
+        self.rest = _OpenPositionRest()
+        self.filters = {"BTCUSDT": {"LOT_SIZE": {"stepSize": "0.001"}}}
+        self.flattened: list[dict] = []
+        self.cancelled: list[str] = []
+        self.preflighted = 0
+
+    def preflight(self, local_positions):
+        self.preflighted += 1
+        return {"status": "PASS"}
+
+    def safe_flatten(self, lease, *, intent_id, symbol, side, quantity):
+        self.flattened.append({
+            "intent_id": intent_id, "symbol": symbol,
+            "side": side, "quantity": quantity,
+            "lease_id": lease.lease_id})
+        return {"clientOrderId": "b21-3-x-failsafe"}
+
+    def cancel_owned_algo(self, lease, *, client_algo_id_value):
+        self.cancelled.append(client_algo_id_value)
+        return {"status": "CANCELED"}
+
+
+class FailsafeWithoutLeaseTests(unittest.TestCase):
+    """The failsafe must close even when it holds no lease.
+
+    The restart leg of the real probe failed during bootstrap, so the recovered
+    runtime had no lease, the failsafe returned NOT_REQUIRED, and a real
+    protected position was left open on Binance Demo. Ownership cannot be
+    acquired normally in that state either: the position is unknown to a fresh
+    runtime, so reconciliation fails and acquisition is refused. A failsafe that
+    needs a lease it cannot obtain is not a failsafe.
+    """
+
+    def _runtime(self, directory: Path):
+        runtime, _ = make_runtime(directory, SLOT_1615)
+        runtime.adapter = _FailsafeAdapter()
+        runtime.lease = None
+        return runtime
+
+    def test_it_closes_the_position_it_finds(self):
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = self._runtime(Path(directory))
+            cleanup = runtime._hold_probe_failsafe("probe-id")
+            self.assertTrue(
+                cleanup["attempted"],
+                "a real open position must not be left behind")
+            self.assertEqual(len(runtime.adapter.flattened), 1)
+            sent = runtime.adapter.flattened[0]
+            self.assertEqual(sent["symbol"], "BTCUSDT")
+            self.assertEqual(sent["side"], "LONG")
+            self.assertAlmostEqual(sent["quantity"], 0.0024, places=8)
+
+    def test_it_issues_a_reduction_only_lease_and_says_so(self):
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = self._runtime(Path(directory))
+            cleanup = runtime._hold_probe_failsafe("probe-id")
+            self.assertEqual(
+                cleanup["lease"], "SELF_ISSUED_REDUCTION_ONLY",
+                "a self-issued lease must be declared, never silent")
+            self.assertIn(
+                "failsafe", runtime.adapter.flattened[0]["lease_id"])
+
+    def test_it_cancels_the_orphaned_protection(self):
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = self._runtime(Path(directory))
+            runtime._hold_probe_failsafe("probe-id")
+            self.assertEqual(runtime.adapter.cancelled, ["b21-3-as-1"])
+
+    def test_it_loads_exchange_filters_when_they_are_missing(self):
+        """Without filters quantize cannot run, so nothing could be closed."""
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = self._runtime(Path(directory))
+            runtime.adapter.filters = {}
+            runtime._hold_probe_failsafe("probe-id")
+            self.assertEqual(runtime.adapter.preflighted, 1)
+            self.assertEqual(len(runtime.adapter.flattened), 1)
+
+    def test_an_existing_lease_is_not_replaced(self):
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = self._runtime(Path(directory))
+            runtime.lease = _Lease(
+                lease_id="already-owned", owner_pid=1,
+                issued_ms=runtime.now_ms(),
+                expires_ms=runtime.now_ms() + 60_000,
+                authenticated_host="https://demo-fapi.binance.com",
+                account_reconciled=True, config_sha256="test")
+            cleanup = runtime._hold_probe_failsafe("probe-id")
+            self.assertNotIn("lease", cleanup)
+            self.assertEqual(
+                runtime.adapter.flattened[0]["lease_id"], "already-owned")
 
 
 if __name__ == "__main__":
