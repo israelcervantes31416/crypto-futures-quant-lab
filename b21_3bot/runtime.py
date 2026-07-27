@@ -3840,8 +3840,30 @@ class Runtime:
             side=exit_side, quantity=reduce_quantity,
             style="TAKER_MARKET", reduce_only=True, phase="EXIT",
             sequence=sequence)
-        filled = float(
-            response.get("executedQty") or reduce_quantity)
+        # A market ack routinely reports executedQty as the STRING "0", which is
+        # truthy, so `response.get("executedQty") or reduce_quantity` evaluated
+        # to 0.0 and the runtime recorded that it had reduced NOTHING while the
+        # exchange had really reduced the position.  Observed on Demo: the
+        # journal said reduced_by 0.0012 and target_quantity 0.0024 in the same
+        # record, risk and margin stayed at pre-resize size, and the later exit
+        # asked to close twice what was left -- saved only by reduceOnly.
+        #
+        # The fill is therefore confirmed, never assumed: the authenticated
+        # stream first, then the order itself, and finally the exchange position,
+        # which is the only authority on how much is actually left.
+        filled = self._confirmed_reduction(
+            symbol, response, requested=reduce_quantity, before=current)
+        if filled is None:
+            self._journal_once(
+                "RISK", f"resize-unconfirmed-{plan.slot_ms}-{symbol}", {
+                    "symbol": symbol, "reason": "REDUCTION_UNCONFIRMED",
+                    "requested": reduce_quantity,
+                    "client_order_id": response.get("clientOrderId"),
+                })
+            # Refusing to update local state on an unconfirmed reduction is the
+            # conservative side: risk stays overstated, never understated.
+            self.risk.entries_blocked_reason = "RESIZE_UNCONFIRMED"
+            return None
         new_quantity = max(0.0, current - filled)
         if new_quantity <= 0:
             # Never let a de-risk step invert or fully close silently.
@@ -3895,6 +3917,53 @@ class Runtime:
             int(self.counters.get("resize_downs", 0)) + 1)
         self._checkpoint()
         return payload
+
+    def _confirmed_reduction(self, symbol: str, response: dict, *,
+                             requested: float, before: float):
+        """How much a reduceOnly order really reduced, confirmed not assumed.
+
+        Returns ``None`` when it cannot be established, because acting on a
+        guess here mis-states risk, margin and every later exit size.
+        """
+        # A positive executedQty on the ack is already the exchange telling us
+        # what it filled; only a zero or absent value needs confirming, and it
+        # is exactly that case -- the STRING "0" -- that used to be read as
+        # "reduced nothing".
+        acked = float(response.get("executedQty", 0) or 0)
+        if acked > 0:
+            return min(acked, before)
+        client_id = str(response.get("clientOrderId") or "")
+        if client_id:
+            # Short window on purpose: a taker reduceOnly fills in well under a
+            # second, the ack fast path above covers the normal case, and the
+            # exchange position below is authoritative regardless.
+            event = self._wait_order_event(client_id, timeout_seconds=5)
+            if event and event.get("kind") == "FILLED":
+                quantity = float(event.get("cumulative_quantity", 0) or 0)
+                if quantity > 0:
+                    return min(quantity, before)
+            for _ in range(20):
+                try:
+                    current = self.adapter.rest.query_order(symbol, client_id)
+                except Exception:  # noqa: BLE001 - fall through to positions
+                    break
+                executed = float(current.get("executedQty", 0) or 0)
+                status = str(current.get("status", ""))
+                if status in {"FILLED", "CANCELED", "EXPIRED", "REJECTED"}:
+                    return min(executed, before) if executed > 0 else None
+                self.sleep(0.25)
+        # The exchange position is the final authority on what is left.
+        try:
+            remaining_on_exchange = next((
+                abs(float(row.get("positionAmt", 0) or 0))
+                for row in self.adapter.rest.positions()
+                if row.get("symbol") == symbol), None)
+        except Exception:  # noqa: BLE001 - unconfirmed is the honest answer
+            return None
+        if remaining_on_exchange is None:
+            return None
+        reduction = before - remaining_on_exchange
+        return reduction if reduction > 0 else None
 
     def _persist_protection_repair(self, trade, repaired: dict, *,
                                    stop_price: float) -> dict:

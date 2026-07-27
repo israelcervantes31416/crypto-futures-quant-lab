@@ -62,6 +62,29 @@ class _ResizeAdapter(_Adapter):
                 "take_profit": None}
 
 
+class _PositionRest:
+    """Exchange view used to confirm what a reduceOnly order really reduced."""
+
+    def __init__(self, *, remaining):
+        self.remaining = remaining
+
+    def query_order(self, symbol, client_id):
+        # Still working: the ack told us nothing, so the caller must look
+        # further rather than assume.
+        return {"status": "NEW", "executedQty": "0"}
+
+    def positions(self, *_args, **_kwargs):
+        if self.remaining is None:
+            return []
+        return [{"symbol": "BTCUSDT", "positionAmt": str(self.remaining)}]
+
+    def open_orders(self, symbol=None):
+        return []
+
+    def open_algo_orders(self, symbol=None):
+        return []
+
+
 def resize_runtime(root: Path, *, slot: int = SLOT_1615, quantity=0.1):
     runtime, values = make_runtime(root, slot)
     runtime.account["reconciliation"] = "PASS"
@@ -261,6 +284,90 @@ class ExecutionTests(unittest.TestCase):
             self.assertIsNone(runtime._execute_resize_down(plan))
             self.assertEqual(runtime.journal.verify()["status"], "PASS")
             self.assertEqual(adapter.sends, [])
+
+    def test_a_zero_string_ack_is_not_read_as_reduced_nothing(self):
+        """The defect that shipped to Demo, pinned.
+
+        A market ack routinely reports ``executedQty`` as the STRING "0", which
+        is truthy, so ``response.get("executedQty") or requested`` evaluated to
+        0.0 and the runtime recorded a reduction of nothing while the exchange
+        had really reduced the position. The journal then held
+        ``reduced_by 0.0012`` and ``target_quantity 0.0024`` in one record, risk
+        and margin stayed at pre-resize size, and the later exit asked to close
+        twice what was left.
+        """
+        with tempfile.TemporaryDirectory() as directory:
+            runtime, adapter = resize_runtime(Path(directory))
+            original_send = adapter.send
+
+            def zero_ack(*args, **kwargs):
+                response = original_send(*args, **kwargs)
+                response["executedQty"] = "0"
+                response["status"] = "NEW"
+                return response
+
+            adapter.send = zero_ack
+            # The exchange is the authority: it really holds the remainder.
+            adapter.rest = _PositionRest(remaining=0.05)
+            plan = type("P", (), {
+                "symbol": "BTCUSDT", "target_quantity": 0.05,
+                "slot_ms": SLOT_1615, "reason": "PORTFOLIO_DE_RISK",
+                "action": "RESIZE_DOWN"})()
+            payload = runtime._execute_resize_down(plan)
+            self.assertIsNotNone(
+                payload, "a confirmed reduction must be applied")
+            self.assertAlmostEqual(
+                payload["target_quantity"], 0.05, places=6,
+                msg="the recorded target must match what really remains")
+            self.assertAlmostEqual(
+                runtime.ledger.open["BTCUSDT"].quantity, 0.05, places=6)
+            self.assertAlmostEqual(
+                runtime.positions.records["BTCUSDT"].current_quantity, 0.05,
+                places=6)
+
+    def test_an_unconfirmable_reduction_refuses_and_blocks_entries(self):
+        """Unconfirmed must overstate risk, never understate it."""
+        with tempfile.TemporaryDirectory() as directory:
+            runtime, adapter = resize_runtime(Path(directory))
+            original_send = adapter.send
+
+            def zero_ack(*args, **kwargs):
+                response = original_send(*args, **kwargs)
+                response["executedQty"] = "0"
+                response["status"] = "NEW"
+                return response
+
+            adapter.send = zero_ack
+            # No position information at all: the reduction is unknowable.
+            adapter.rest = _PositionRest(remaining=None)
+            plan = type("P", (), {
+                "symbol": "BTCUSDT", "target_quantity": 0.05,
+                "slot_ms": SLOT_1615, "reason": "PORTFOLIO_DE_RISK",
+                "action": "RESIZE_DOWN"})()
+            self.assertIsNone(runtime._execute_resize_down(plan))
+            self.assertAlmostEqual(
+                runtime.ledger.open["BTCUSDT"].quantity, 0.1, places=6,
+                msg="local state must not move on an unconfirmed reduction")
+            self.assertEqual(
+                runtime.risk.entries_blocked_reason, "RESIZE_UNCONFIRMED")
+            refusals = [
+                row for row in runtime.journal.records()
+                if row["kind"] == "RISK"
+                and row["payload"].get("reason") == "REDUCTION_UNCONFIRMED"]
+            self.assertTrue(refusals, "the refusal must be auditable")
+
+    def test_the_journal_record_is_internally_consistent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            runtime, _ = resize_runtime(Path(directory))
+            plan = type("P", (), {
+                "symbol": "BTCUSDT", "target_quantity": 0.05,
+                "slot_ms": SLOT_1615, "reason": "PORTFOLIO_DE_RISK",
+                "action": "RESIZE_DOWN"})()
+            payload = runtime._execute_resize_down(plan)
+            self.assertAlmostEqual(
+                payload["reduced_by"] + payload["target_quantity"], 0.1,
+                places=6,
+                msg="reduced_by plus what remains must equal what there was")
 
     def test_resize_is_journalled_and_survives_restart(self):
         with tempfile.TemporaryDirectory() as directory:
