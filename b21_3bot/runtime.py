@@ -3987,16 +3987,51 @@ class Runtime:
             stop_price = (
                 float(trade.entry_price) - distance if trade.side == "LONG"
                 else float(trade.entry_price) + distance)
+        previous_stop_id = trade.stop_client_id
         try:
+            # Secuencia propia de este resize, de modo que el stop se instale de
+            # verdad para el remanente en lugar de encontrar el anterior y
+            # conservarlo a la cantidad previa. Se instala el nuevo ANTES de
+            # cancelar el viejo: una sobrecobertura momentanea entre dos ordenes
+            # reduceOnly es inocua, un hueco sin stop no lo es.
             repaired = self.adapter.protect_or_flatten(
                 self.lease, intent_id=trade.decision_id, symbol=symbol,
                 side=trade.side, quantity=new_quantity,
-                stop_price=float(stop_price), take_profit_price=None)
+                stop_price=float(stop_price), take_profit_price=None,
+                sequence=int(record.resize_count))
             self._persist_protection_repair(
                 trade, repaired, stop_price=float(stop_price))
-        except Exception:  # noqa: BLE001 - protection failure is fail-closed
+            new_stop_id = trade.stop_client_id
+            if previous_stop_id and previous_stop_id != new_stop_id:
+                try:
+                    self.adapter.cancel_owned_algo(
+                        self.lease, client_algo_id_value=previous_stop_id)
+                except ExecutionError:
+                    # El stop viejo sobrevive: es sobrecobertura reduceOnly, no
+                    # falta de proteccion, y queda registrado en lugar de
+                    # afirmar una reinstalacion limpia que no ocurrio.
+                    self._journal_once(
+                        "RISK",
+                        f"resize-stale-stop-{plan.slot_ms}-{symbol}", {
+                            "symbol": symbol,
+                            "reason": "PREVIOUS_STOP_NOT_CANCELLED",
+                            "previous_stop_client_algo_id": previous_stop_id,
+                            "new_stop_client_algo_id": new_stop_id,
+                            "consequence": "OVER_COVERAGE_NOT_UNDER_COVERAGE",
+                        })
+        except Exception as exc:  # noqa: BLE001 - fail closed, but say why
+            # Falla cerrado, pero deja el tipo de excepcion en el journal: un
+            # TypeError de programacion no puede parecer un problema del
+            # exchange, que es como se pierden horas buscando en el sitio
+            # equivocado.
             self.protective_coverage_failed.add(symbol)
             self.risk.entries_blocked_reason = "PROTECTION_FAILURE"
+            self._journal_once(
+                "RISK", f"resize-protection-failed-{plan.slot_ms}-{symbol}", {
+                    "symbol": symbol, "reason": "PROTECTION_FAILURE",
+                    "error_type": type(exc).__name__,
+                    "error": str(exc)[:200],
+                })
         payload = {
             "trade_id": trade.trade_id, "symbol": symbol,
             "slot_ms": plan.slot_ms, "action": "RESIZE_DOWN",

@@ -1095,12 +1095,18 @@ class DemoAdapter:
     def protect_or_flatten(self, lease: AccountLease, *, intent_id: str,
                            symbol: str, side: str, quantity: float,
                            stop_price: float,
-                           take_profit_price: float | None = None) -> dict:
+                           take_profit_price: float | None = None,
+                           sequence=0) -> dict:
+        # `sequence` viaja hasta ensure_protection porque el identificador del
+        # algo se deriva de (intent_id, fase, sequence). Sin propagarla, una
+        # reproteccion tras un resize encontraba el stop ANTERIOR y lo conservaba
+        # a la cantidad previa, de modo que la evidencia afirmaba haberlo
+        # reinstalado para el remanente y no era cierto.
         try:
             return self.ensure_protection(
                 lease, intent_id=intent_id, symbol=symbol, side=side,
                 quantity=quantity, stop_price=stop_price,
-                take_profit_price=take_profit_price)
+                take_profit_price=take_profit_price, sequence=sequence)
         except Exception:
             try:
                 self.safe_flatten(
