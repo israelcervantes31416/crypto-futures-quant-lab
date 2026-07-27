@@ -398,6 +398,7 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_b21_3_2_safety_wiring.py",
     "tests/test_b21_3_2_gate_binding.py",
     "tests/test_b21_3_2_checkpoint_material.py",
+    "tests/test_b21_3_3_contamination_reproduction.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
