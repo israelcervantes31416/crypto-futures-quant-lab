@@ -384,7 +384,8 @@ class RiskBook:
                  daily_loss_limit=0.03,
                  drawdown_kill=0.08,
                  maximum_beta=1.0,
-                 maximum_es=0.025) -> None:
+                 maximum_es=0.025,
+                 maximum_correlated_fraction=0.45) -> None:
         self.maximum_positions = int(maximum_positions)
         self.maximum_symbol_fraction = float(maximum_symbol_fraction)
         self.maximum_open_risk = float(maximum_open_risk)
@@ -392,6 +393,8 @@ class RiskBook:
         self.drawdown_kill = float(drawdown_kill)
         self.maximum_beta = float(maximum_beta)
         self.maximum_es = float(maximum_es)
+        self.maximum_correlated_fraction = float(
+            maximum_correlated_fraction)
         self.positions: dict[str, PositionRisk] = {}
         self.entries_blocked_reason: str | None = None
 
@@ -413,12 +416,25 @@ class RiskBook:
         if total_risk + risk_fraction > self.maximum_open_risk + 1e-12:
             reasons.append("OPEN_RISK")
         if abs(beta_after) > self.maximum_beta:
-            reasons.append("BETA")
+            reasons.append("AGGREGATE_BETA")
         if expected_shortfall_after > self.maximum_es:
             reasons.append("EXPECTED_SHORTFALL")
+        # Hard correlation limit.  A score or leverage penalty is NOT a gate:
+        # three individually-permitted positions in the same factor cluster
+        # would otherwise pass while the book is effectively one bet.
+        if (
+            float(correlated_factor_fraction_after)
+            > self.maximum_correlated_fraction + 1e-12
+        ):
+            reasons.append("CORRELATED_FACTOR_EXPOSURE")
         return {
             "allowed": not reasons,
             "reasons": reasons,
+            "aggregate_beta_after": float(beta_after),
+            "correlated_factor_fraction_after": float(
+                correlated_factor_fraction_after),
+            "maximum_correlated_fraction": self.maximum_correlated_fraction,
+            "expected_shortfall_after": float(expected_shortfall_after),
             "open_risk_after": total_risk + risk_fraction,
         }
 

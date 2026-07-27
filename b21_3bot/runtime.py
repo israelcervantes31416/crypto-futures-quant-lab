@@ -461,7 +461,9 @@ class Runtime:
                 self.config["risk"]["maximum_absolute_btc_beta"]),
             maximum_es=float(
                 self.config["risk"][
-                    "maximum_expected_shortfall_fraction"]))
+                    "maximum_expected_shortfall_fraction"]),
+            maximum_correlated_fraction=float(
+                RUNTIME_CONTRACT["maximum_correlated_factor_fraction"]))
         self.ttl = PositionTTL(23)
         # Durable holding horizons and the explicit intention resolver.  The
         # replay drives these very same objects, which is what makes the
@@ -3140,7 +3142,10 @@ class Runtime:
         permission = self.risk.permit_entry(
             symbol=signal.symbol, notional=notional,
             equity=equity, risk_fraction=risk_fraction,
-            beta_after=analytics["maximum_absolute_factor_beta"],
+            # AGGREGATE beta after adding the candidate, not the candidate's
+            # own beta: three individually-permitted positions must not be
+            # able to exceed the aggregate limit silently.
+            beta_after=analytics["maximum_absolute_aggregate_beta_after"],
             expected_shortfall_after=analytics[
                 "expected_shortfall_fraction"],
             correlated_factor_fraction_after=analytics[
