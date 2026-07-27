@@ -114,7 +114,11 @@ class LifecycleReplay:
         self.champion.mark_entered(plan.symbol, slot_ms)
 
     def _settle_exit(self, plan, *, latest: dict) -> None:
-        """Close the book record for an exit plan. Overridden for economics."""
+        """Close the book record for an exit plan.
+
+        ``latest`` is unused here on purpose: this base settles the lifecycle
+        only, and the economic subclass needs the bar to price the exit.
+        """
         record = self.book.close(plan.symbol, exit_reason=plan.exit_reason)
         self.trades.append({
             "symbol": record.symbol,
@@ -462,6 +466,12 @@ class EconomicReplay(LifecycleReplay):
             self.rejected.append({
                 "symbol": plan.symbol, "reason": "NO_PRICE"})
             return
+        # The caller's equity is the sizing basis, not a decoration: ignoring it
+        # while sizing from self.equity happened to agree only because the
+        # driver passes the same number, and relying on that is how a silently
+        # ignored parameter becomes a wrong position size.
+        if equity and equity > 0:
+            self.equity = float(equity)
         history = self._histories.get(plan.symbol) or []
         opened = self.open_economic(
             plan, price=price,
@@ -647,9 +657,11 @@ class EconomicReplay(LifecycleReplay):
             record.current_risk_fraction = (
                 float(record.current_risk_fraction) * scale)
             record.resize_count = int(record.resize_count) + 1
+            record.last_action_slot = int(slot_ms)
             realised.append({
-                "symbol": symbol, "reduced_by": reduce_by,
-                "remaining": remaining, "net": net, "price": price})
+                "symbol": symbol, "slot_ms": int(slot_ms),
+                "reduced_by": reduce_by, "remaining": remaining,
+                "net": net, "price": price})
         return realised
 
     def step(self, *, slot_ms: int, histories: dict, latest: dict,
