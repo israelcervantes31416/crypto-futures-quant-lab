@@ -230,6 +230,82 @@ class DurableProtectionRepairTests(unittest.TestCase):
                 runtime.ledger.open["BTCUSDT"].stop_client_id,
                 journalled[-1]["stop_client_algo_id"])
 
+    def _with_lifecycle(self, runtime, trade, state):
+        """Drive a real lifecycle record to ``state`` through legal steps."""
+        runtime.lifecycle.create(
+            trade_id=trade.trade_id, symbol=trade.symbol, side=trade.side,
+            exchange_event_id=f"seed-signal-{trade.trade_id}")
+        route = {
+            "PROTECTED": ("DECISION", "ORDER_INTENT", "ORDER_SUBMITTED",
+                          "FILLED", "PROTECTION_PENDING", "PROTECTED"),
+            "MANAGED": ("DECISION", "ORDER_INTENT", "ORDER_SUBMITTED",
+                        "FILLED", "PROTECTION_PENDING", "PROTECTED",
+                        "MANAGED"),
+            "PROTECTION_FAILED": ("DECISION", "ORDER_INTENT",
+                                  "ORDER_SUBMITTED", "FILLED",
+                                  "PROTECTION_PENDING", "PROTECTION_FAILED"),
+        }[state]
+        for index, target in enumerate(route):
+            runtime.lifecycle.transition(
+                trade.trade_id, target,
+                exchange_event_id=f"seed-{trade.trade_id}-{index}-{target}")
+        self.assertEqual(runtime.lifecycle.records[trade.trade_id].state,
+                         state)
+
+    def test_repair_is_legal_from_every_state_it_accepts(self):
+        """A repair must never raise, from any state it claims to handle.
+
+        Found by inspection, not by the suite: the original code jumped
+        straight to PROTECTED from MANAGED and from PROTECTED, and the
+        lifecycle machine allows neither.  Every repair test had no lifecycle
+        record at all, so the transition branch was dead in the tests and would
+        have raised LifecycleError on the first real repair -- propagating out
+        of _manage_positions with a position open and unprotected.
+        """
+        for state in ("PROTECTED", "MANAGED", "PROTECTION_FAILED"):
+            with self.subTest(state=state):
+                with tempfile.TemporaryDirectory() as directory:
+                    adapter = _RepairAdapter()
+                    runtime, _ = self._seeded(Path(directory), adapter)
+                    trade = runtime.ledger.open["BTCUSDT"]
+                    self._with_lifecycle(runtime, trade, state)
+                    payload = runtime._persist_protection_repair(
+                        trade, adapter.protect_or_flatten(
+                            runtime.lease, intent_id=trade.decision_id,
+                            symbol="BTCUSDT", side="LONG",
+                            quantity=trade.quantity, stop_price=98.0),
+                        stop_price=98.0)
+                    self.assertEqual(
+                        payload["protection_state"], "PROTECTED")
+                    self.assertEqual(
+                        runtime.lifecycle.records[trade.trade_id].state,
+                        "PROTECTED",
+                        "a successful repair must end PROTECTED")
+                    self.assertEqual(
+                        runtime.journal.verify()["status"], "PASS")
+
+    def test_repair_records_that_coverage_was_lost_before_it_was_restored(self):
+        """The history must show the loss, not a silent re-protection."""
+        with tempfile.TemporaryDirectory() as directory:
+            adapter = _RepairAdapter()
+            runtime, _ = self._seeded(Path(directory), adapter)
+            trade = runtime.ledger.open["BTCUSDT"]
+            self._with_lifecycle(runtime, trade, "PROTECTED")
+            runtime._persist_protection_repair(
+                trade, adapter.protect_or_flatten(
+                    runtime.lease, intent_id=trade.decision_id,
+                    symbol="BTCUSDT", side="LONG",
+                    quantity=trade.quantity, stop_price=98.0),
+                stop_price=98.0)
+            states = [
+                row["payload"]["to"] for row in runtime.journal.records()
+                if row["kind"] == "LIFECYCLE"
+                and row["payload"].get("trade_id") == trade.trade_id]
+            self.assertIn(
+                "PROTECTION_FAILED", states,
+                "losing coverage is an event, not something to paper over")
+            self.assertEqual(states[-1], "PROTECTED")
+
     def test_failed_repair_is_recorded_and_keeps_entries_blocked(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
