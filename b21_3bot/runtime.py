@@ -4567,9 +4567,13 @@ class Runtime:
             minimum_quantity = Decimal(
                 filters["LOT_SIZE"].get("minQty", str(step)))
             minimum_notional = self.adapter.minimum_notional(symbol)
+            # Each HALF must clear the exchange minimum on its own, because the
+            # de-risk step sends one half and leaves the other: a 1.15x margin
+            # would leave both sides within rounding distance of rejection, and
+            # discovering that after 45 minutes of real closes wastes the run.
             half = max(
                 minimum_quantity,
-                (minimum_notional * Decimal("1.15") / Decimal(str(price))
+                (minimum_notional * Decimal("1.5") / Decimal(str(price))
                  / step).to_integral_value(rounding=ROUND_UP) * step)
             quantity = half * 2
             details["sizing"] = {
