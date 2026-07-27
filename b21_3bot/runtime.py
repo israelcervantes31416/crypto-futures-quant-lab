@@ -486,6 +486,9 @@ class Runtime:
         self.de_risk_symbols: set[str] = set()
         self.pending_ambiguous_orders: list[dict] = []
         self.intent_blocked_entries = 0
+        # LIFECYCLE actions journalled after the last checkpoint, awaiting
+        # freshly rebuilt position records.  The journal is the authority.
+        self.pending_lifecycle_replay: dict[str, dict] = {}
         self.ledger = EconomicLedger()
         self.challengers = ChallengerSuite()
         self.drift = DriftDetector()
@@ -2035,6 +2038,70 @@ class Runtime:
             after_sequence=checkpoint_sequence)
         self._replay_runtime_records(records)
         self.lifecycle.replay(records)
+        self._replay_position_actions(records)
+
+    def _replay_position_actions(self, records: list[dict]) -> None:
+        """Rebuild holding state from LIFECYCLE actions after the checkpoint.
+
+        The durable order is: journal the action, mutate the book in memory,
+        transmit, checkpoint.  A crash between the journal write and the
+        checkpoint would otherwise lose EXIT_REQUESTED and let the next slot
+        re-plan the position as HOLD, silently abandoning an exit that may
+        already have been sent to the exchange.  The journal is the authority.
+        """
+        pending: dict[str, dict] = {}
+        for record in records:
+            if record.get("kind") != "POSITION_ACTION":
+                continue
+            payload = dict(record.get("payload") or {})
+            action = str(payload.get("action") or "")
+            symbol = str(payload.get("symbol") or "")
+            if not action or not symbol:
+                continue
+            previous = pending.get(symbol)
+            slot_ms = int(payload.get("slot_ms") or 0)
+            if previous and slot_ms < int(previous.get("slot_ms") or 0):
+                continue
+            pending[symbol] = payload
+        # Applied after records exist: a position opened AFTER the checkpoint
+        # has no record yet, and _sync_position_records rebuilds it from the
+        # ledger and the adopted exchange state before these are applied.
+        self.pending_lifecycle_replay = pending
+        if pending:
+            self.counters["lifecycle_actions_replayed"] = (
+                int(self.counters.get("lifecycle_actions_replayed", 0))
+                + len(pending))
+
+    def _apply_pending_lifecycle_replay(self) -> None:
+        """Fold journal-recovered actions into freshly rebuilt records."""
+        if not self.pending_lifecycle_replay:
+            return
+        for symbol, payload in list(self.pending_lifecycle_replay.items()):
+            position = self.positions.records.get(symbol)
+            if position is None:
+                continue
+            action = str(payload.get("action") or "")
+            slot_ms = int(payload.get("slot_ms") or 0)
+            position.last_action = action
+            if slot_ms:
+                position.last_action_slot = slot_ms
+            if action in EXIT_ACTIONS:
+                position.lifecycle_state = "EXIT_REQUESTED"
+                position.exit_reason = str(
+                    payload.get("exit_reason") or action)
+            elif action == "RESIZE_DOWN":
+                target = payload.get("target_quantity")
+                if target is not None:
+                    position.current_quantity = float(target)
+            if payload.get("protection_state"):
+                position.protection_state = str(payload["protection_state"])
+            if payload.get("stop_client_algo_id"):
+                position.protection_state = "PROTECTED"
+            if payload.get("current_stop") is not None:
+                position.current_stop = float(payload["current_stop"])
+            if payload.get("take_profit") is not None:
+                position.take_profit = float(payload["take_profit"])
+            self.pending_lifecycle_replay.pop(symbol, None)
 
     def _replay_runtime_records(self, records: list[dict]) -> None:
         """Recover durable real-decision effects written after a checkpoint."""
@@ -2927,6 +2994,9 @@ class Runtime:
         for symbol in list(self.positions.records):
             if symbol not in self.ledger.open:
                 self.positions.records.pop(symbol)
+        # Journal-recovered actions win over anything rebuilt from the ledger:
+        # the ledger cannot know that an exit was already requested.
+        self._apply_pending_lifecycle_replay()
         return self.positions.records
 
     @staticmethod
@@ -3014,7 +3084,7 @@ class Runtime:
                 f"intent-{intent.slot_ms}-{symbol}-{plan.action}")
             if event_id not in self.journal.event_ids:
                 self.journal.append(
-                    "LIFECYCLE", event_id, self.now_ms(), {
+                    "POSITION_ACTION", event_id, self.now_ms(), {
                         "trade_id": plan.trade_id,
                         "symbol": symbol,
                         "slot_ms": intent.slot_ms,
