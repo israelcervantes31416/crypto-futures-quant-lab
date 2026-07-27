@@ -498,6 +498,104 @@ class PartialResizeRealisationTests(unittest.TestCase):
             risk_before * 0.5, places=9)
 
 
+class StepDrivesSettlementTests(unittest.TestCase):
+    """The call sites in ``step``, not only the helpers they call.
+
+    Added after mutation testing: deleting the settle_stops and settle_resizes
+    calls from step left the suite green, because every test invoked those
+    helpers directly — the same blind spot as the protection-repair call site.
+    """
+
+    def _seeded(self, *, quantity=1.0, entry=100.0, stop=97.0, side="LONG"):
+        from b21_3bot.intent import PositionRecord
+
+        engine = EconomicReplay(
+            symbols=("BTCUSDT", "ETHUSDT"),
+            filters=ExchangeFilters(
+                step_size=0.001, minimum_quantity=0.001,
+                minimum_notional=5.0))
+        trade = OpenTrade(
+            trade_id="t1", signal_event_id="s", decision_id="d",
+            symbol="BTCUSDT", side=side, engine="e", entry_regime="r",
+            entry_time_ms=SLOT, entry_price=entry, quantity=quantity,
+            initial_risk_usdt=quantity * entry * 0.03,
+            leverage_level=3, leverage=4, risk_fraction=0.01,
+            maximum_notional_fraction=0.2,
+            initial_margin_usdt=quantity * entry / 4,
+            fees=engine.costs.fee(quantity * entry))
+        engine.ledger.open_trade(trade)
+        engine.book.open(PositionRecord(
+            trade_id="t1", symbol="BTCUSDT", side=side,
+            entry_intent_slot=SLOT, first_fill_ms=SLOT, last_fill_ms=SLOT,
+            average_entry_price=entry, original_quantity=quantity,
+            current_quantity=quantity, isolated_margin=quantity * entry / 4,
+            leverage=4, leverage_level=3, initial_risk_fraction=0.01,
+            current_risk_fraction=0.01, current_stop=stop,
+            entry_regime="REPLAY", lifecycle_state="HELD",
+            last_action="OPEN_LONG"))
+        return engine
+
+    def _bar(self, *, low, high, mark):
+        return {
+            "BTCUSDT": {"low_price": low, "high_price": high,
+                        "mark_price": mark, "bid_price": mark * 0.9999,
+                        "ask_price": mark * 1.0001,
+                        "bid_quantity": 100.0, "ask_quantity": 100.0,
+                        "funding_rate": 0.0},
+        }
+
+    def test_step_fires_a_breached_stop_without_being_asked(self):
+        engine = self._seeded()
+        result = engine.step(
+            slot_ms=SLOT + M15, histories={}, latest=self._bar(
+                low=96.0, high=101.0, mark=100.0),
+            eligible_symbols=set(), equity=engine.equity)
+        self.assertEqual(
+            [row["symbol"] for row in result["stops_fired"]], ["BTCUSDT"])
+        self.assertNotIn("BTCUSDT", engine.ledger.open)
+        self.assertEqual(
+            engine.ledger.closed[-1].exit_reason, "EXIT_STOP_HIT")
+        self.assertAlmostEqual(
+            engine.ledger.closed[-1].exit_price, 97.0, places=9)
+        self.assertEqual(engine.stops_fired, 1)
+
+    def test_step_leaves_an_untouched_stop_alone(self):
+        engine = self._seeded()
+        result = engine.step(
+            slot_ms=SLOT + M15, histories={}, latest=self._bar(
+                low=98.0, high=101.0, mark=100.0),
+            eligible_symbols=set(), equity=engine.equity)
+        self.assertEqual(result["stops_fired"], [])
+        self.assertIn("BTCUSDT", engine.ledger.open)
+
+    def test_step_realises_a_resize_the_resolver_asked_for(self):
+        engine = self._seeded(quantity=1.0)
+        # The resolver only asks once the loss state warrants it, so drive the
+        # loss state rather than hand-crafting a plan.
+        engine.ledger.peak_equity = 5_000.0
+        engine.ledger.current_equity = 5_000.0 * (
+            1 - engine.drawdown_kill
+            * float(_CONTRACT["de_risk_threshold_fraction_of_kill"]))
+        engine.book.records["BTCUSDT"].minimum_hold_until = SLOT
+        result = engine.step(
+            slot_ms=SLOT + 5 * HOUR, histories={}, latest=self._bar(
+                low=99.5, high=101.0, mark=100.0),
+            eligible_symbols=set(), equity=engine.equity)
+        self.assertIn("BTCUSDT", result["de_risk_symbols"])
+        plan = result["intent"].plan_for("BTCUSDT")
+        if plan is not None and plan.action == "RESIZE_DOWN":
+            self.assertEqual(
+                [row["symbol"] for row in result["resizes"]], ["BTCUSDT"],
+                "a RESIZE_DOWN the resolver asked for must move money")
+            self.assertLess(
+                engine.ledger.open["BTCUSDT"].quantity, 1.0)
+            self.assertEqual(engine.partial_reductions, 1)
+        else:  # pragma: no cover - guards the premise, never skips silently
+            self.fail(
+                "the loss state must make the resolver ask for RESIZE_DOWN; "
+                f"it asked for {plan.action if plan else None}")
+
+
 class VolatilityParityTests(unittest.TestCase):
     def test_replay_volatility_is_the_runtime_estimator(self):
         """Not a lookalike formula: the runtime's own one, or sizing diverges."""
