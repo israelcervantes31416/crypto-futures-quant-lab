@@ -345,6 +345,11 @@ class LifecycleBook:
                 trade_id = str(payload.get("trade_id", ""))
                 target = str(payload.get("to", ""))
                 source = payload.get("from")
+                if not target:
+                    # Not an order-state transition (B21.3.2 position actions
+                    # use their own POSITION_ACTION kind, but stay tolerant of
+                    # any LIFECYCLE record that carries no target state).
+                    continue
                 if target == "SIGNAL" and trade_id not in self.records:
                     self.records[trade_id] = LifecycleRecord(
                         trade_id=trade_id,

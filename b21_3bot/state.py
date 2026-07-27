@@ -14,6 +14,12 @@ EVENT_KINDS = frozenset({
     "FILL", "ACCOUNTING", "RECONCILIATION", "RISK", "SYSTEM",
     "CHALLENGER", "REPORT", "AUTHENTICATED", "LIFECYCLE",
     "ALGO", "PROBE", "GATE",
+    # B21.3.2: explicit per-position intent actions (HOLD / RESIZE / EXIT_*).
+    # These MUST NOT share the LIFECYCLE kind: LifecycleBook.replay() reads
+    # LIFECYCLE records as order state transitions and raised
+    # "journal lifecycle continuation lacks origin" on every restart that
+    # followed a slot, halting the engine.
+    "POSITION_ACTION",
 })
 CHECKPOINT_SCHEMA = "b21-3-checkpoint-v2"
 JOURNAL_SCHEMA = "b21-3-journal-v2"

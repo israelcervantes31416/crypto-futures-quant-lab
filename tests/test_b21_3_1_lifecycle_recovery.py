@@ -235,7 +235,7 @@ class PrematureExitReproductionTests(unittest.TestCase):
             kinds = [
                 record["payload"]
                 for record in runtime.journal.records()
-                if record["kind"] == "LIFECYCLE"
+                if record["kind"] == "POSITION_ACTION"
                 and record["payload"].get("action")]
             self.assertTrue(
                 any(row["action"] == "HOLD" for row in kinds),
@@ -404,7 +404,7 @@ class ExitDispatchTests(unittest.TestCase):
                 allow_entries=False)
             exits = [
                 record["payload"] for record in runtime.journal.records()
-                if record["kind"] == "LIFECYCLE"
+                if record["kind"] == "POSITION_ACTION"
                 and record["payload"].get("action") == "EXIT_HARD_CAP"]
             self.assertEqual(len(exits), 1)
             self.assertEqual(
