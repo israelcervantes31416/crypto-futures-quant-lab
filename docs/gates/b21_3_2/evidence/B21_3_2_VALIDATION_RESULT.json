@@ -10,8 +10,14 @@
       "detail": "57 BibTeX entries; 57 cited keys; 27 manifest downloads; 40 ADR; 6 P0 notes; 18 manual notes; 26 decision rows (26 resolved)",
       "note": "los seis modulos de prueba B21.3.2 quedaron registrados en EXPECTED_PYTHON_FILES"
     },
-    "compileall": {"status": "PASS", "scope": "b21_3bot tests"},
-    "git_diff_check": {"status": "PASS", "detail": "sin errores de espacios en blanco"},
+    "compileall": {
+      "status": "PASS",
+      "scope": "b21_3bot tests"
+    },
+    "git_diff_check": {
+      "status": "PASS",
+      "detail": "sin errores de espacios en blanco"
+    },
     "secret_scan": {
       "status": "PASS",
       "pattern_description": "asignaciones de credencial (clave de API, secreto, clave de escucha o portador) seguidas de un literal de 16 o mas caracteres alfanumericos. El patron literal no se transcribe aqui a proposito: el validador escanea tambien este documento y tiene razon en hacerlo.",
@@ -40,18 +46,36 @@
       "orders_sent_mainnet": 0,
       "classification": "SYNTHETIC_STRESS_NOT_ALPHA"
     },
-    "mutation_testing": {"status": "PASS", "detected": 18, "total": 18},
-    "b21_3_family_suites": {"status": "PASS", "tests": 242},
-    "b21_2_regression": {"status": "PASS", "tests": 37},
-    "b21_1_regression": {"status": "PASS", "tests": 62},
-    "b20_regression": {"status": "PASS", "tests": 54},
+    "mutation_testing": {
+      "status": "PASS",
+      "detected": 29,
+      "total": 29
+    },
+    "b21_3_family_suites": {
+      "status": "PASS",
+      "tests": 285
+    },
+    "b21_2_regression": {
+      "status": "PASS",
+      "tests": 37
+    },
+    "b21_1_regression": {
+      "status": "PASS",
+      "tests": 62
+    },
+    "b20_regression": {
+      "status": "PASS",
+      "tests": 54
+    },
     "full_suite": {
       "status": "FAILURES_PRESENT_ALL_CLASSIFIED_NOT_CAUSED_BY_B21_3_2",
-      "tests": 2251,
+      "tests": 2307,
       "failures": 5,
       "errors": 6,
       "skipped": 10,
-      "seconds": 402
+      "seconds": 378,
+      "run": "final, con la campana Demo ya corriendo",
+      "note": "Los mismos 11 fallos que en la corrida previa, uno a uno, ya reproducidos identicos en el worktree de rollback situado en el HEAD base. El conteo crecio de 2251 a 2307 por los 56 tests que anade esta rama."
     }
   },
   "full_suite_failure_classification": {
@@ -115,7 +139,7 @@
     }
   },
   "honest_limits": [
-    "Cero fallos atribuibles a B21.3.2 no significa ausencia de defectos desconocidos: significa que ninguno de los 2251 tests existentes detecta uno.",
+    "Cero fallos atribuibles a B21.3.2 sobre 2307 tests no significa ausencia de defectos desconocidos: significa que ninguno de los 2307 tests existentes detecta uno. De hecho diecisiete defectos de esta rama se encontraron EJECUTANDO contra Demo y leyendo el diff, no porque un test fallara.",
     "Los 11 fallos preexistentes o por datos locales ausentes NO se degradaron a warnings ni se silenciaron: se reprodujeron en el HEAD base y se dejan visibles.",
     "El stress de 120k eventos es sintetico y esta explicitamente marcado como no-alpha.",
     "No se abrieron datos VALIDATION, TEST ni OOS sellados en ningun momento."
