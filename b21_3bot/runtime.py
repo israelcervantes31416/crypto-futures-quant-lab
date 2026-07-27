@@ -1962,9 +1962,40 @@ class Runtime:
             raise RuntimeErrorB21(
                 "checkpoint is not anchored to journal chain")
         stored_hashes = checkpoint.get("operational_hashes")
-        if stored_hashes and stored_hashes != _operational_hashes():
-            raise RuntimeErrorB21(
-                "checkpoint operational material no longer matches")
+        if stored_hashes and (
+                _binding_hashes(stored_hashes)
+                != _binding_hashes(_operational_hashes())):
+            # The checkpoint was written by DIFFERENT CODE, which may have meant
+            # something else by the same fields, so it is not reused.  It is not
+            # deleted either: it is preserved beside the journal and the state is
+            # rebuilt from the journal, which this contract declares to be the
+            # durable authority.  Raising instead would turn every code upgrade
+            # with state on disk into a supervisor crash loop.
+            #
+            # Only CODE identity is compared. Comparing the whole dict included
+            # git_commit, so committing a document -- which cannot change a byte
+            # of executed code -- made the checkpoint unresumable. That is how a
+            # real Demo position ended up orphaned during the hold probe.
+            superseded = self.checkpoint.path.with_name(
+                f"{self.checkpoint.path.stem}"
+                f".superseded-{self.journal.sequence}.json")
+            try:
+                if not superseded.exists():
+                    superseded.write_bytes(self.checkpoint.path.read_bytes())
+            except OSError:
+                pass
+            self._journal_once(
+                "RISK", f"checkpoint-superseded-{self.journal.sequence}", {
+                    "reason": "OPERATIONAL_MATERIAL_CHANGED",
+                    "preserved_as": superseded.name,
+                    "stored": _binding_hashes(stored_hashes),
+                    "current": _binding_hashes(_operational_hashes()),
+                    "state_source": "JOURNAL",
+                })
+            records = self.journal.records()
+            self._replay_runtime_records(records)
+            self.lifecycle.replay(records)
+            return
         self.last_decision_slot = int(
             checkpoint.get("last_decision_slot", 0))
         self.pending_decision_slot = int(
