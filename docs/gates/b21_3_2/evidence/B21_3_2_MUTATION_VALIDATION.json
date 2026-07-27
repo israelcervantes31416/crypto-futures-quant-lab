@@ -1,0 +1,208 @@
+{
+  "schema": "b21-3-2-mutation-validation-v1",
+  "generated_at_utc": "2026-07-27",
+  "branch": "bot/b21-3-2-autonomous-profitable-demo-runtime",
+  "commit": "167f3adff99d14c1fa9275e0192fe0013ada29ee",
+  "purpose": "Demostrar que los tests de B21.3.2 son portantes: cada propiedad critica se rompe deliberadamente y la suite correspondiente debe fallar. Un test que sobrevive a la mutacion de la propiedad que afirma proteger no prueba nada.",
+  "method": {
+    "procedure": "Para cada mutacion se reemplaza textualmente el patron por su version rota, se ejecutan solo las suites que afirman cubrir esa propiedad, y se revierte con git checkout. Se exige returncode != 0 (mutacion detectada).",
+    "revert": "git checkout -- <archivo>",
+    "hard_precondition": "El arbol de trabajo debe estar limpio para todos los archivos a mutar antes de empezar. Revertir una mutacion con git checkout destruye cualquier edicion sin commitear en ese archivo; esto ocurrio una vez durante esta mision y costo trabajo real (la implementacion de EconomicReplay en b21_3bot/replay.py hubo que reescribirla). El arnes ahora aborta con codigo 2 si detecta trabajo sin commitear.",
+    "clean_suite_after_revert": "OK"
+  },
+  "result": {
+    "total": 18,
+    "detected": 18,
+    "survived": 0
+  },
+  "mutations": [
+    {
+      "id": "M01",
+      "property": "Solo intent.new_entries autoriza una entrada",
+      "file": "b21_3bot/runtime.py",
+      "needle": "authorised = set(intent.new_entries)",
+      "mutation": "authorised = {s.symbol for s in decision.entry_signals}",
+      "suites": ["tests.test_b21_3_2_intent_authority"],
+      "detected": true,
+      "observed": "FAILED (failures=11)"
+    },
+    {
+      "id": "M02",
+      "property": "Una reconciliacion FAIL bloquea entradas",
+      "file": "b21_3bot/intent.py",
+      "needle": "if self.reconciliation_failed: return False, RECONCILIATION_FAIL",
+      "mutation": "if False: ...",
+      "suites": ["tests.test_b21_3_2_intent_authority"],
+      "detected": true,
+      "observed": "FAILED (failures=1)"
+    },
+    {
+      "id": "M03",
+      "property": "Una orden ambigua pendiente bloquea entradas",
+      "file": "b21_3bot/intent.py",
+      "needle": "if self.pending_ambiguous_order_count > 0:",
+      "mutation": "if False and self.pending_ambiguous_order_count > 0:",
+      "suites": ["tests.test_b21_3_2_intent_authority"],
+      "detected": true,
+      "observed": "FAILED (failures=1)"
+    },
+    {
+      "id": "M04",
+      "property": "Sin user data stream sano no se abre nada",
+      "file": "b21_3bot/intent.py",
+      "needle": "if not self.authenticated_stream_healthy:",
+      "mutation": "if False and not self.authenticated_stream_healthy:",
+      "suites": ["tests.test_b21_3_2_intent_authority"],
+      "detected": true,
+      "observed": "FAILED (failures=1)"
+    },
+    {
+      "id": "M05",
+      "property": "El gate duro evalua beta AGREGADA, no la del candidato",
+      "file": "b21_3bot/runtime.py",
+      "needle": "beta_after=analytics[\"maximum_absolute_aggregate_beta_after\"],",
+      "mutation": "beta_after=analytics[\"maximum_absolute_factor_beta\"],",
+      "suites": ["tests.test_b21_3_2_risk_hard_gates"],
+      "detected": true,
+      "observed": "FAILED (failures=1)"
+    },
+    {
+      "id": "M06",
+      "property": "La correlacion es un limite duro, no telemetria",
+      "file": "b21_3bot/safety.py",
+      "needle": "reasons.append(\"CORRELATED_FACTOR_EXPOSURE\")",
+      "mutation": "pass",
+      "suites": ["tests.test_b21_3_2_risk_hard_gates"],
+      "detected": true,
+      "observed": "FAILED (failures=2)"
+    },
+    {
+      "id": "M07",
+      "property": "La beta agregada bloquea por si misma",
+      "file": "b21_3bot/safety.py",
+      "needle": "if abs(beta_after) > self.maximum_beta:",
+      "mutation": "if False and abs(beta_after) > self.maximum_beta:",
+      "suites": ["tests.test_b21_3_2_risk_hard_gates"],
+      "detected": true,
+      "observed": "FAILED (failures=3)"
+    },
+    {
+      "id": "M08",
+      "property": "Las acciones de posicion se releen del journal tras un crash",
+      "file": "b21_3bot/runtime.py",
+      "needle": "self._replay_position_actions(records)",
+      "mutation": "pass",
+      "suites": ["tests.test_b21_3_2_crash_window"],
+      "detected": true,
+      "observed": "FAILED (failures=1)"
+    },
+    {
+      "id": "M09",
+      "property": "Las acciones recuperadas se aplican al estado vivo",
+      "file": "b21_3bot/runtime.py",
+      "needle": "self._apply_pending_lifecycle_replay()",
+      "mutation": "eliminada la llamada",
+      "suites": ["tests.test_b21_3_2_crash_window"],
+      "detected": true,
+      "observed": "FAILED (failures=1)"
+    },
+    {
+      "id": "M10",
+      "property": "La reparacion de proteccion es durable en su punto de llamada real",
+      "file": "b21_3bot/runtime.py",
+      "needle": "self._persist_protection_repair(trade, repaired, stop_price=stop_price)",
+      "mutation": "pass",
+      "suites": ["tests.test_b21_3_2_protection"],
+      "detected": true,
+      "observed": "FAILED (failures=1)",
+      "note": "Esta mutacion SOBREVIVIO en la primera corrida: todas las pruebas invocaban el helper directamente, asi que borrar la llamada real en _manage_positions no rompia nada. Se anadio test_manage_positions_persists_the_repair_it_performs, que ejercita el verificador de cobertura real contra un exchange sin ordenes protectoras."
+    },
+    {
+      "id": "M11",
+      "property": "RESIZE_DOWN realmente se ejecuta",
+      "file": "b21_3bot/runtime.py",
+      "needle": "if plan.action == \"RESIZE_DOWN\": self._execute_resize_down(plan)",
+      "mutation": "if False: ...",
+      "suites": ["tests.test_b21_3_2_resize"],
+      "detected": true,
+      "observed": "FAILED (failures=1)"
+    },
+    {
+      "id": "M12",
+      "property": "Un resize nunca aumenta exposicion",
+      "file": "b21_3bot/runtime.py",
+      "needle": "if target <= 0 or target >= current: return None",
+      "mutation": "if False: return None",
+      "suites": ["tests.test_b21_3_2_resize"],
+      "detected": true,
+      "observed": "FAILED (failures=1)",
+      "note": "Esta mutacion SOBREVIVIO en la primera corrida: la prueba solo afirmaba que no se enviaba orden, y la cuantizacion de una reduccion negativa fallaba de todos modos. Ahora se afirma que el guard rechaza ANTES de cualquier interaccion con el exchange."
+    },
+    {
+      "id": "M13",
+      "property": "El modelo de costos cobra comisiones",
+      "file": "b21_3bot/replay.py",
+      "needle": "return abs(notional) * self.taker_fee_rate",
+      "mutation": "return 0.0",
+      "suites": ["tests.test_b21_3_2_economic_parity"],
+      "detected": true,
+      "observed": "FAILED (failures=1)"
+    },
+    {
+      "id": "M14",
+      "property": "La paridad economica se afirma solo si se sostiene",
+      "file": "b21_3bot/replay.py",
+      "needle": "\"economic_parity_established\": True,",
+      "mutation": "\"economic_parity_established\": False,",
+      "suites": ["tests.test_b21_3_2_economic_parity"],
+      "detected": true,
+      "observed": "FAILED (failures=1)"
+    },
+    {
+      "id": "M15",
+      "property": "El minimum hold no se puede eludir",
+      "file": "b21_3bot/intent.py",
+      "needle": "if slot_ms < record.minimum_hold_until: return None",
+      "mutation": "if False: return None",
+      "suites": ["tests.test_b21_3_1_adversarial_lifecycle", "tests.test_b21_3_1_lifecycle_recovery"],
+      "detected": true,
+      "observed": "FAILED (failures=1)"
+    },
+    {
+      "id": "M16",
+      "property": "desired_positions incluye lo mantenido, no solo lo nuevo",
+      "file": "b21_3bot/intent.py",
+      "needle": "desired = sorted(set(maintained) | set(new_entries))",
+      "mutation": "desired = sorted(set(new_entries))",
+      "suites": ["tests.test_b21_3_1_adversarial_lifecycle", "tests.test_b21_3_1_lifecycle_recovery"],
+      "detected": true,
+      "observed": "FAILED (failures=5)"
+    },
+    {
+      "id": "M17",
+      "property": "El status no hereda capacidades de un snapshot muerto",
+      "file": "b21_3bot/service.py",
+      "needle": "live = engine_alive and not heartbeat_stale",
+      "mutation": "live = True",
+      "suites": ["tests.test_b21_3_1_status_projection"],
+      "detected": true,
+      "observed": "FAILED (failures=1)"
+    },
+    {
+      "id": "M18",
+      "property": "Un host autenticado distinto de demo-fapi.binance.com es imposible",
+      "file": "b21_3bot/config.py",
+      "needle": "clausulas hostname != base.hostname Y netloc not in {hostname, hostname:443}",
+      "mutation": "ambas clausulas neutralizadas a False",
+      "suites": ["tests.test_b21_3_aggressive_runtime"],
+      "detected": true,
+      "observed": "FAILED (failures=1)",
+      "note": "Mutar SOLO la clausula hostname sobrevive, y eso es defensa en profundidad, no un hueco de prueba: la clausula netloc rechaza mainnet de forma independiente. Se verifico clausula por clausula (hostname=True, netloc=True para https://fapi.binance.com/fapi/v1/order) antes de convertir la mutacion en compuesta. La mutacion honesta retira ambas y entonces se detecta."
+    }
+  ],
+  "honest_limits": [
+    "18/18 detectadas no significa ausencia de defectos: significa que estas 18 propiedades concretas estan cubiertas por tests portantes. Una propiedad no mutada no queda demostrada.",
+    "Las mutaciones son textuales y de una sola linea (salvo M18, compuesta por redundancia real). No exploran interacciones entre defectos ni condiciones de carrera reales del exchange.",
+    "La paridad economica es estructural (el replay usa el propio EconomicLedger y el propio sizer del runtime), no una comparacion evento por evento contra una corrida Demo real; esa comparacion requiere muestra Demo suficiente y no se afirma aqui."
+  ]
+}

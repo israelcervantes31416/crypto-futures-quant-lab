@@ -6,7 +6,7 @@ import json
 
 from .runtime import (
     observe_real_slots, observe_real_slots_after_restart,
-    preflight, run_engine, run_probe)
+    preflight, run_engine, run_hold_probe, run_probe)
 from .service import install_service, start, status, stop, supervise
 from .stress import run_stress
 
@@ -34,6 +34,9 @@ def main(argv=None) -> int:
     commands.add_parser("status")
     commands.add_parser("stop")
     commands.add_parser("probe")
+    # B21.3.2: the probe that actually holds across real closes and survives a
+    # real worker restart with the position open.
+    commands.add_parser("hold-probe")
     stress = commands.add_parser("stress")
     stress.add_argument("--events", type=int, default=120_000)
     install = commands.add_parser("install-service")
@@ -73,6 +76,10 @@ def main(argv=None) -> int:
         _print(stop())
     elif args.command == "probe":
         result = run_probe()
+        _print(result)
+        return 0 if result["status"] == "PASS" else 2
+    elif args.command == "hold-probe":
+        result = run_hold_probe()
         _print(result)
         return 0 if result["status"] == "PASS" else 2
     elif args.command == "stress":

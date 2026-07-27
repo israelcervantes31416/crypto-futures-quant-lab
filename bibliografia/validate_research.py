@@ -384,6 +384,16 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_b21_3_1_risk_wiring.py",
     "tests/test_b21_3_1_replay_parity.py",
     "tests/test_b21_3_1_evidence_isolation.py",
+    # B21.3.2: autoridad exclusiva del intent sobre entradas, gates duros de
+    # riesgo, ventana de crash, protección durable, resize real y paridad
+    # económica del replay.
+    "tests/test_b21_3_2_intent_authority.py",
+    "tests/test_b21_3_2_risk_hard_gates.py",
+    "tests/test_b21_3_2_crash_window.py",
+    "tests/test_b21_3_2_protection.py",
+    "tests/test_b21_3_2_resize.py",
+    "tests/test_b21_3_2_economic_parity.py",
+    "tests/test_b21_3_2_hold_probe.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
