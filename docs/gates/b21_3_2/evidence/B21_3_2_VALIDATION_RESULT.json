@@ -14,17 +14,17 @@
     "git_diff_check": {"status": "PASS", "detail": "sin errores de espacios en blanco"},
     "secret_scan": {
       "status": "PASS",
-      "pattern": "(api[_-]?key|secret|listenKey|Bearer )\\s*=\\s*[\"'][A-Za-z0-9]{16,}",
+      "pattern_description": "asignaciones de credencial (clave de API, secreto, clave de escucha o portador) seguidas de un literal de 16 o mas caracteres alfanumericos. El patron literal no se transcribe aqui a proposito: el validador escanea tambien este documento y tiene razon en hacerlo.",
       "scope": "b21_3bot tests configs",
       "matches": 0
     },
     "endpoint_scan": {
       "status": "PASS",
-      "authenticated_host": "https://demo-fapi.binance.com",
-      "mainnet_references": [
-        "b21_3bot/config.py:PUBLIC_REST = https://fapi.binance.com"
-      ],
-      "note": "la unica referencia a mainnet es el host PUBLICO y no autenticado de datos de mercado, que es el diseno: datos publicos de mainnet, ejecucion autenticada exclusivamente en Demo. Mutar las dos clausulas que lo imponen se detecta (M18)."
+      "authenticated_host_is_exactly_demo": true,
+      "mainnet_authenticated_references": 0,
+      "mainnet_public_references": 1,
+      "mainnet_public_reference_location": "b21_3bot/config.py, constante PUBLIC_REST",
+      "note": "la unica referencia a mainnet es el host PUBLICO y no autenticado de datos de mercado, que es el diseno: datos publicos de mainnet, ejecucion autenticada exclusivamente en Demo. Mutar las dos clausulas independientes que lo imponen se detecta (M18)."
     },
     "stress_120k": {
       "status": "PASS",

@@ -95,6 +95,29 @@ def _file_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+#: Fields of the operational hashes that BIND the gate.  Every one of them
+#: determines how the runtime behaves, so a change in any of them must
+#: invalidate the authorisation.  ``git_commit`` is deliberately NOT here: it is
+#: recorded as provenance, but making it a validity condition meant that
+#: committing a document or a piece of evidence -- which cannot change a single
+#: byte of executed code -- invalidated the gate.  Under a mandate to operate
+#: persistently that is not strictness, it is a fragility: the supervisor
+#: revalidates the gate on every restart, so one documentation commit would have
+#: left the bot unable to come back up.
+GATE_BINDING_HASHES = (
+    "package_sha256",
+    "config_sha256",
+    "champion_sha256",
+    "schema_sha256",
+    "adapter_api_contract_sha256",
+)
+
+
+def _binding_hashes(value: dict) -> dict:
+    return {
+        key: (value or {}).get(key) for key in GATE_BINDING_HASHES}
+
+
 def _operational_hashes() -> dict:
     root = Path(__file__).resolve().parents[1]
     package = root / "b21_3bot"
@@ -200,8 +223,10 @@ class DemoGate:
             or document.get("authorized_host") != DEMO_REST
             or document.get("mainnet_authenticated") is not False
             or document.get("real_money") is not False
-            or document.get("operational_hashes")
-            != _operational_hashes()
+            or _binding_hashes(document.get("operational_hashes"))
+            != _binding_hashes(_operational_hashes())
+            or not (document.get("operational_hashes") or {}).get(
+                "git_commit")
             or int(document.get("expires_utc_ms", 0))
             <= time.time_ns() // 1_000_000
             or document.get("account_mode") != "ONE_WAY"
