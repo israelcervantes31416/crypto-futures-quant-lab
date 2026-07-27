@@ -225,6 +225,40 @@ frente a `required 0.0012`). Pero el contrato dice «reinstala el stop para el
 remanente», que es más fuerte que lo que hace el código. Se declara en lugar de
 dejar una afirmación sin respaldo.
 
+## Campaña — `B21_3_2_DEMO_PROFIT_SEEKING_CAMPAIGN_RUNNING`
+
+Servicio persistente instalado y corriendo en Binance Futures Demo:
+`evidence/B21_3_2_CAMPAIGN_START.json`.
+
+| Campo | Valor |
+|---|---|
+| Clasificación | `B21_3_2_DEMO_PROFIT_SEEKING_CAMPAIGN_RUNNING` |
+| Estado operativo | `RUNNING` |
+| Persistencia | arranque de usuario de Windows, entrada propia del contrato |
+| Entrada de arranque | `B21_3_2AutonomousProfitSeekingRuntime.cmd` |
+| Entrada de B21.3 | intacta y ya inhabilitada; no se destruyó ninguna ajena |
+| Reversión | borrar la entrada; la raíz del runtime y su journal quedan intactos |
+| Supervisor / engine | ambos vivos |
+| Reinicios del supervisor | 1 de 8 (benigno, ver abajo) |
+| Decisión natural posterior al arranque | slot `1785192300000` |
+| Régimen | `DIRECTIONAL` |
+| Abstención | natural, `OUTSIDE_ENTRY_WINDOW` |
+| Reloj | sano, offset −195 ms |
+| Universo | PASS, 37 elegibles por datos |
+| Stream autenticado | conectado, listen key activa, 0 eventos perdidos |
+| Reconciliación | PASS, 0 unknowns, cuenta plana |
+| Transmisión de órdenes | habilitada; `new_entries_allowed=false` por no haber señal |
+| Trades naturales cerrados | 0 |
+
+La abstención es **natural**: el campeón congelado sólo evalúa candidatos en
+cierres horarios, y ese slot no lo era. No se bajó ningún umbral, no se forzó
+actividad y no se creó ninguna operación artificial.
+
+El único reinicio fue benigno: el primer engine arrancó y salió 55 segundos
+después durante el bootstrap, sin registros `RISK` y con log vacío; el segundo
+tomó el relevo y está sano. Presupuesto de reinicios 8, consumido 1: no es un
+bucle de caídas.
+
 ## Límites que no se cruzan
 
 - No se afirma rentabilidad ni alpha. `profitable_strategy_demonstrated=false`.
