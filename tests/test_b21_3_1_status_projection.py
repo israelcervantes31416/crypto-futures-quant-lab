@@ -240,6 +240,54 @@ class StoppedProjectionTests(unittest.TestCase):
             self.assertEqual(account["unknown_positions"], 0)
 
 
+class LifecycleObservabilityTests(unittest.TestCase):
+    """Persisted lifecycle fields must reach an operator-visible surface.
+
+    Added during adversarial self-review: latest_intent and RUNTIME_CONTRACT
+    were written but had no consumer, and the per-position action never
+    reached status, so an operator could not distinguish HOLD from "nothing
+    happened" -- the blind spot that let the premature-exit P0 stay invisible.
+    """
+
+    def test_status_exposes_plans_schedule_and_contract(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            snapshot = stopped_snapshot(heartbeat_ms=NOW - 5_000)
+            snapshot["position_plans"] = {
+                "BTCUSDT": {"action": "HOLD", "reason": "NO_EXIT_CONDITION",
+                            "exit_reason": None, "held_ms": 3_600_000}}
+            snapshot["holding_schedule"] = {
+                "BTCUSDT": {"minimum_hold_until": NOW + 3_600_000,
+                            "lifecycle_state": "HELD",
+                            "last_action": "HOLD"}}
+            snapshot["runtime_contract"] = {
+                "version": "b21-3-1-autonomous-economic-runtime-v1",
+                "minimum_hold_hours": 2, "hard_cap_hours": 23}
+            write_root(root, state=snapshot)
+            with patch("b21_3bot.service.pid_alive", return_value=True), \
+                    patch("b21_3bot.service.time.time_ns",
+                          return_value=NOW * 1_000_000):
+                result = status(root=root)
+            self.assertEqual(
+                result["position_plans"]["BTCUSDT"]["action"], "HOLD")
+            self.assertEqual(
+                result["holding_schedule"]["BTCUSDT"]["lifecycle_state"],
+                "HELD")
+            self.assertEqual(
+                result["runtime_contract"]["hard_cap_hours"], 23)
+
+    def test_dashboard_exposes_the_lifecycle_view(self):
+        snapshot = stopped_snapshot(heartbeat_ms=NOW - 5_000)
+        snapshot["position_plans"] = {"BTCUSDT": {"action": "EXIT_STOP"}}
+        snapshot["holding_schedule"] = {"BTCUSDT": {"last_action": "EXIT_STOP"}}
+        snapshot["runtime_contract"] = {"minimum_hold_hours": 2}
+        view = required_view(snapshot, engine_alive=True, now_ms=NOW)
+        self.assertEqual(
+            view["position_plans"]["BTCUSDT"]["action"], "EXIT_STOP")
+        self.assertEqual(view["runtime_contract"]["minimum_hold_hours"], 2)
+        self.assertIn("holding_schedule", view)
+
+
 class DashboardProjectionTests(unittest.TestCase):
     def test_dashboard_does_not_render_a_dead_process_as_live(self):
         snapshot = stopped_snapshot()

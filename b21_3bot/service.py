@@ -245,6 +245,9 @@ def status(*, root: Path | None = None) -> dict:
         "last_decision_slot": int(
             state.get("last_decision_slot", 0)),
         "regime": state.get("regime"),
+        "runtime_contract": state.get("runtime_contract") or {},
+        "position_plans": state.get("position_plans") or {},
+        "holding_schedule": state.get("holding_schedule") or {},
         "configured_symbols": len(
             (state.get("universe") or {}).get(
                 "configured") or []),
