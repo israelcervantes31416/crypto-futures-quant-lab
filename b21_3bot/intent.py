@@ -424,6 +424,29 @@ class IntentResolver:
             opposite = bool(
                 signal is not None and signal.side != record.side)
 
+            if (
+                record.lifecycle_state == "EXIT_REQUESTED"
+                and record.exit_reason
+            ):
+                # An exit is already in flight.  Exit orders are exact-once
+                # per (decision, reason) downstream, so recomputing the reason
+                # could turn a retry into a SECOND, differently tagged exit
+                # order.  Repeat the original action and reason verbatim.
+                action = (
+                    record.last_action
+                    if record.last_action in EXIT_ACTIONS
+                    else "EXIT_SAFETY")
+                plans[symbol] = PositionPlan(
+                    symbol=symbol, action=action, slot_ms=slot,
+                    reason=record.exit_reason, side=record.side,
+                    exit_reason=record.exit_reason,
+                    trade_id=record.trade_id, target_quantity=0.0,
+                    held_ms=held_ms, leverage_level=record.leverage_level,
+                    leverage=record.leverage,
+                    blocks=("EXIT_ALREADY_REQUESTED",))
+                risk_exits.append(symbol)
+                continue
+
             decision = self._mandatory_exit(record, slot, safety=safety)
             if decision is None:
                 decision = self._protective_exit(record, mark=mark)
