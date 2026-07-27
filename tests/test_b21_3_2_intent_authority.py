@@ -45,6 +45,10 @@ def entry_runtime(directory: Path, *, slot: int = SLOT_1600):
     # explicitly instead of being defaulted to healthy in the runtime.
     runtime.authenticated_stream_healthy = True
     runtime.market.last_event_ms = runtime.now_ms()
+    # A never-synced exchange clock is correctly unhealthy and would block
+    # everything, which would make every guard below pass for the wrong
+    # reason. The live runtime syncs during bootstrap; this does the same.
+    runtime.clock.sync(lambda: runtime.now_ms())
     return runtime, values
 
 
@@ -134,19 +138,27 @@ class BlockedIntentNeverExecutesTests(unittest.TestCase):
             lambda runtime: runtime.account.update({"unknown_orders": 2}),
             expected_reason="UNKNOWN_ORDER_PRESENT")
 
+    # These three conditions are DERIVED from live signals, so injecting the
+    # field directly would prove nothing: _refresh_safety_state recomputes it.
+    # Each drives the real signal the production runtime would see.
     def test_stale_market_data_blocks_entry(self):
         self._blocked(
-            lambda runtime: setattr(runtime, "market_data_stale", True),
-            expected_reason="STALE_MARKET_DATA")
+            lambda runtime: setattr(
+                runtime.market, "last_event_ms",
+                runtime.now_ms() - 10 * 60_000),
+            expected_reason="MARKET_FEED_UNHEALTHY")
 
     def test_kill_switch_blocks_entry(self):
         self._blocked(
-            lambda runtime: setattr(runtime, "kill_switch_active", True),
+            lambda runtime: runtime.risk.loss_guard(
+                day_return=0.0,
+                drawdown_fraction=runtime.risk.drawdown_kill + 0.01),
             expected_reason="KILL_SWITCH")
 
     def test_unhealthy_clock_blocks_entry(self):
         self._blocked(
-            lambda runtime: setattr(runtime, "clock_healthy", False),
+            lambda runtime: setattr(
+                runtime.clock, "healthy", lambda *_a, **_k: False),
             expected_reason="CLOCK_UNHEALTHY")
 
     def test_authenticated_stream_down_blocks_entry(self):
@@ -156,9 +168,17 @@ class BlockedIntentNeverExecutesTests(unittest.TestCase):
             expected_reason="AUTHENTICATED_STREAM_UNHEALTHY")
 
     def test_pending_ambiguous_order_blocks_entry(self):
+        def unconfirmed_submission(runtime):
+            runtime.lifecycle.create(
+                trade_id="ambiguous", symbol="ETHUSDT", side="LONG",
+                exchange_event_id="amb-signal")
+            for target in ("DECISION", "ORDER_INTENT", "SUBMISSION_UNKNOWN"):
+                runtime.lifecycle.transition(
+                    "ambiguous", target,
+                    exchange_event_id=f"amb-{target}")
+
         self._blocked(
-            lambda runtime: runtime.pending_ambiguous_orders.append(
-                {"symbol": "ETHUSDT", "client_order_id": "x"}),
+            unconfirmed_submission,
             expected_reason="PENDING_AMBIGUOUS_ORDER")
 
     def test_protective_coverage_failure_blocks_entry(self):
@@ -240,13 +260,20 @@ class SafetyContextWiringTests(unittest.TestCase):
             allowed, reason = clean.entries_allowed()
             self.assertTrue(allowed, f"clean context blocked by {reason}")
 
-            runtime.market_data_stale = True
-            runtime.clock_healthy = False
+            # Derived conditions are driven through their real signals; the
+            # ones the runtime genuinely owns are set directly.
+            runtime.market.last_event_ms = runtime.now_ms() - 10 * 60_000
+            runtime.clock.healthy = lambda *_a, **_k: False
             runtime.authenticated_stream_healthy = False
             runtime.account.update({
                 "reconciliation": "FAIL", "unknown_positions": 3,
                 "unknown_orders": 4})
-            runtime.pending_ambiguous_orders.append({"symbol": "X"})
+            runtime.lifecycle.create(
+                trade_id="amb", symbol="XRPUSDT", side="LONG",
+                exchange_event_id="amb-signal")
+            for target in ("DECISION", "ORDER_INTENT", "SUBMISSION_UNKNOWN"):
+                runtime.lifecycle.transition(
+                    "amb", target, exchange_event_id=f"amb-{target}")
             runtime.protective_coverage_failed.add("Y")
             runtime.de_risk_symbols.add("Z")
             dirty = runtime._safety_context()
