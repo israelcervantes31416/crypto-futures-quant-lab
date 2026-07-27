@@ -175,9 +175,18 @@ class ExecutionTests(unittest.TestCase):
             self.assertAlmostEqual(
                 runtime.ledger.open["BTCUSDT"].quantity, 0.1, places=6)
 
-    def test_target_above_current_is_refused(self):
+    def test_target_above_current_is_refused_before_touching_the_adapter(self):
+        """The guard must reject up front, not rely on quantisation failing."""
         with tempfile.TemporaryDirectory() as directory:
             runtime, adapter = resize_runtime(Path(directory))
+            touched: list[str] = []
+            original_quantize = adapter.quantize
+
+            def watch_quantize(*args, **kwargs):
+                touched.append("quantize")
+                return original_quantize(*args, **kwargs)
+
+            adapter.quantize = watch_quantize
             plan = type("P", (), {
                 "symbol": "BTCUSDT", "target_quantity": 0.5,
                 "slot_ms": SLOT_1615, "reason": "PORTFOLIO_DE_RISK",
@@ -186,6 +195,12 @@ class ExecutionTests(unittest.TestCase):
             self.assertEqual(
                 adapter.sends, [],
                 "a resize must never increase exposure")
+            self.assertEqual(
+                touched, [],
+                "an increase must be refused by the guard before any "
+                "exchange interaction, not incidentally by quantisation")
+            self.assertAlmostEqual(
+                runtime.ledger.open["BTCUSDT"].quantity, 0.1, places=6)
 
     def test_dust_remainder_is_refused_and_journalled(self):
         with tempfile.TemporaryDirectory() as directory:
