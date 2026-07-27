@@ -22,6 +22,9 @@ from .config import (
 from .dashboard import DashboardServer
 from .execution import (
     CredentialProvider, DemoAdapter, ExecutionError, client_algo_id)
+from .intent import (
+    EXIT_ACTIONS, DEFAULT_HORIZONS, IntentResolver, PositionBook,
+    PositionRecord, SafetyContext)
 from .lifecycle import LifecycleBook
 from .market import (
     Kline, MarketError, MarketState, PublicRest, PublicWebSocket)
@@ -459,6 +462,15 @@ class Runtime:
                 self.config["risk"][
                     "maximum_expected_shortfall_fraction"]))
         self.ttl = PositionTTL(23)
+        # Durable holding horizons and the explicit intention resolver.  The
+        # replay drives these very same objects, which is what makes the
+        # lifecycle comparable transition by transition.
+        self.positions = PositionBook(horizons=DEFAULT_HORIZONS)
+        self.intents = IntentResolver(
+            horizons=DEFAULT_HORIZONS, resize_up_authorized=False)
+        self.latest_position_plans: dict = {}
+        self.latest_intent: dict = {}
+        self.kill_switch_active = False
         self.ledger = EconomicLedger()
         self.challengers = ChallengerSuite()
         self.drift = DriftDetector()
@@ -1075,7 +1087,7 @@ class Runtime:
                 "ranking": [
                     asdict(row) for row in decision.ranking],
                 "signals": [
-                    asdict(row) for row in decision.signals],
+                    asdict(row) for row in decision.entry_signals],
                 "abstained": decision.abstained,
                 "abstention_reason": decision.abstention_reason,
                 "operational_state": self.operational_state,
@@ -1516,7 +1528,7 @@ class Runtime:
                 self.config["operational_policy"]["selected_candidate"]
                 == "C2_LARGER_TOP_K"
                 and self.config["operational_policy"]["frozen"] is True),
-            "signal_cap_three": len(decision.signals) <= 3,
+            "signal_cap_three": len(decision.entry_signals) <= 3,
             "legacy_independence": independence["status"] == "PASS",
             "demo_account": account["status"] == "PASS",
             "demo_host_exact": account["host"] == DEMO_REST,
@@ -1728,7 +1740,7 @@ class Runtime:
                     "closed_bar_confirmation": confirmation,
                     "regime": decision.regime,
                     "ranking_count": len(decision.ranking),
-                    "signal_count": len(decision.signals),
+                    "signal_count": len(decision.entry_signals),
                     "abstained": decision.abstained,
                     "open_bars_used": False,
                 })
@@ -1981,6 +1993,10 @@ class Runtime:
                     leverage_level=trade.leverage_level,
                     adds=trade.adds)
         self.lifecycle.restore(checkpoint.get("lifecycle") or {})
+        # Durable holding horizons.  An older checkpoint has no holding book;
+        # _sync_position_records rebuilds it from the ledger's first fill, so
+        # a restart never loses a position and never resets its horizons.
+        self.positions.restore(checkpoint.get("holding_book") or {})
         self.user_processor.restore(
             checkpoint.get("authenticated_stream") or {})
         risk_state = checkpoint.get("risk_state") or {}
@@ -2018,7 +2034,12 @@ class Runtime:
                 raise RuntimeErrorB21(
                     "real decision journal identity is invalid")
             ranking = payload.get("ranking")
-            signals = payload.get("signals")
+            # B21.3.1 renamed the payload key to entry_signals so that no
+            # reader can mistake "no new entry" for "close everything".
+            # Journals written by B21.3 still carry the legacy key.
+            signals = payload.get("entry_signals")
+            if signals is None:
+                signals = payload.get("signals")
             if not isinstance(ranking, list) or not isinstance(signals, list):
                 raise RuntimeErrorB21(
                     "real decision journal payload is incomplete")
@@ -2584,6 +2605,7 @@ class Runtime:
                 for symbol, trade in self.ledger.open.items()},
             "ledger": self.ledger.snapshot(),
             "lifecycle": self.lifecycle.snapshot(),
+            "holding_book": self.positions.snapshot(),
             "authenticated_stream": self.user_processor.snapshot(),
             "listen_key_generation": (
                 self.auth_stream.generation
@@ -2653,11 +2675,11 @@ class Runtime:
                 self.counters["abstentions"] += 1
                 self.ledger.abstentions += 1
             else:
-                self.counters["signals"] += len(decision.signals)
+                self.counters["signals"] += len(decision.entry_signals)
         strengths = [
-            abs(row.native_conviction) for row in decision.signals]
+            abs(row.native_conviction) for row in decision.entry_signals]
         self.latest_drift = self.drift.update({
-            "signal_count": float(len(decision.signals)),
+            "signal_count": float(len(decision.entry_signals)),
             "mean_conviction": (
                 sum(strengths) / len(strengths)
                 if strengths else 0.0),
@@ -2673,27 +2695,9 @@ class Runtime:
             self.journal.append(
                 "REPORT", f"drift-{decision.decision_id}",
                 self.now_ms(), self.latest_drift)
-        for symbol, trade in list(self.ledger.open.items()):
-            if (
-                symbol not in decision.targets
-                and self.mode == "DEMO"
-                and self.adapter and self.lease
-            ):
-                price = float(
-                    self.market.latest.get(symbol, {}).get(
-                        "mark_price")
-                    or self.market.latest.get(symbol, {}).get(
-                        "bid_price")
-                    or trade.entry_price)
-                self._confirmed_close(
-                    trade,
-                    reason=(
-                        "HISTORICAL_FORCED_FLAT"
-                        if decision.abstention_reason
-                        == "HISTORICAL_FORCED_FLAT"
-                        else "CHAMPION_TARGET_EXIT"),
-                    reference_price=price)
-        for signal in decision.signals:
+        intent = self._resolve_intent(decision)
+        self._apply_intent(intent)
+        for signal in decision.entry_signals:
             challenger = self.challengers.observe({
                 "net_edge": signal.net_edge,
                 "liquidity": 1.0,
@@ -2723,6 +2727,150 @@ class Runtime:
                 self._execute_signal(decision, signal)
         self._checkpoint()
         return decision
+
+    # ------------------------------------------------------------ intents
+    def _stop_and_target(self, trade) -> tuple[float | None, float | None]:
+        """Reconstruct the protective levels implied by the entry risk."""
+        if trade.quantity <= 0 or trade.initial_risk_usdt <= 0:
+            return None, None
+        distance = trade.initial_risk_usdt / trade.quantity
+        if trade.side == "LONG":
+            return trade.entry_price - distance, None
+        return trade.entry_price + distance, None
+
+    def _sync_position_records(self) -> dict:
+        """Keep the durable holding book aligned with the economic ledger.
+
+        Self-healing by design: a checkpoint written before B21.3.1 has no
+        holding records, so they are rebuilt from the ledger's first fill.
+        """
+        for symbol, trade in self.ledger.open.items():
+            record = self.positions.records.get(symbol)
+            stop, take_profit = self._stop_and_target(trade)
+            if record is None:
+                record = PositionRecord(
+                    trade_id=trade.trade_id,
+                    symbol=symbol,
+                    side=trade.side,
+                    entry_intent_slot=int(trade.entry_time_ms),
+                    first_fill_ms=int(trade.entry_time_ms),
+                    last_fill_ms=int(trade.entry_time_ms),
+                    average_entry_price=float(trade.entry_price),
+                    original_quantity=float(trade.quantity),
+                    current_quantity=float(trade.quantity),
+                    isolated_margin=float(trade.initial_margin_usdt),
+                    leverage=int(trade.leverage),
+                    leverage_level=int(trade.leverage_level),
+                    initial_risk_fraction=float(trade.risk_fraction),
+                    current_risk_fraction=float(trade.risk_fraction),
+                    initial_stop=stop,
+                    current_stop=stop,
+                    take_profit=take_profit,
+                    entry_regime=trade.entry_regime,
+                    lifecycle_state="HELD",
+                    last_action=(
+                        "OPEN_LONG" if trade.side == "LONG"
+                        else "OPEN_SHORT"),
+                    protection_state=(
+                        "PROTECTED" if trade.stop_client_id
+                        else "UNPROTECTED"),
+                    reconciliation_state=str(
+                        self.account.get("reconciliation") or
+                        "UNRECONCILED"),
+                )
+                record.apply_schedule(self.positions.horizons)
+                self.positions.records[symbol] = record
+                continue
+            record.current_quantity = float(trade.quantity)
+            record.average_entry_price = float(trade.entry_price)
+            record.isolated_margin = float(trade.initial_margin_usdt)
+            record.current_risk_fraction = float(trade.risk_fraction)
+            record.leverage = int(trade.leverage)
+            record.leverage_level = int(trade.leverage_level)
+            if record.current_stop is None:
+                record.current_stop = stop
+            record.protection_state = (
+                "PROTECTED" if trade.stop_client_id else "UNPROTECTED")
+            record.reconciliation_state = str(
+                self.account.get("reconciliation") or "UNRECONCILED")
+            mark = self.market.latest.get(symbol, {}).get("mark_price")
+            if mark:
+                record.current_unrealized_pnl = record.unrealized(float(mark))
+        for symbol in list(self.positions.records):
+            if symbol not in self.ledger.open:
+                self.positions.records.pop(symbol)
+        return self.positions.records
+
+    def _safety_context(self) -> SafetyContext:
+        raw_unknown = self.account.get("unknown_positions") or 0
+        # The account snapshot reports a COUNT, not symbols; never assume it
+        # is iterable and never attribute it to a specific tracked symbol.
+        unknown_count = (
+            int(raw_unknown) if isinstance(raw_unknown, (int, float))
+            else len(raw_unknown))
+        return SafetyContext(
+            kill_switch=bool(self.kill_switch_active),
+            reconciliation_state=str(
+                self.account.get("reconciliation") or "NOT_RUN"),
+            unknown_position_count=unknown_count,
+            entries_blocked_reason=self.risk.entries_blocked_reason,
+        )
+
+    def _resolve_intent(self, decision):
+        """Explicit action for every open position and every new entry."""
+        records = self._sync_position_records()
+        marks = {
+            symbol: float(
+                self.market.latest.get(symbol, {}).get("mark_price")
+                or self.market.latest.get(symbol, {}).get("bid_price")
+                or trade.entry_price)
+            for symbol, trade in self.ledger.open.items()}
+        forced_flat = (
+            decision.abstention_reason == "HISTORICAL_FORCED_FLAT")
+        intent = self.intents.resolve(
+            slot_ms=decision.slot_ms,
+            records=records,
+            entry_signals=decision.entry_signals,
+            entry_candidates=decision.entry_candidates,
+            forced_flat=forced_flat,
+            marks=marks,
+            safety=self._safety_context())
+        self.latest_intent = intent.payload()
+        self.latest_position_plans = {
+            symbol: plan.payload()
+            for symbol, plan in intent.plans.items()}
+        return intent
+
+    def _apply_intent(self, intent) -> None:
+        """Act only on explicit exits; journal every action durably."""
+        for symbol, plan in sorted(intent.plans.items()):
+            event_id = (
+                f"intent-{intent.slot_ms}-{symbol}-{plan.action}")
+            if event_id not in self.journal.event_ids:
+                self.journal.append(
+                    "LIFECYCLE", event_id, self.now_ms(), {
+                        "trade_id": plan.trade_id,
+                        "symbol": symbol,
+                        "slot_ms": intent.slot_ms,
+                        "action": plan.action,
+                        "reason": plan.reason,
+                        "exit_reason": plan.exit_reason,
+                        "held_ms": plan.held_ms,
+                        "model_version": intent.model_version,
+                    })
+            self.positions.apply_plan(plan)
+        if self.mode != "DEMO" or not self.adapter or not self.lease:
+            return
+        for plan in intent.exits():
+            trade = self.ledger.open.get(plan.symbol)
+            if trade is None:
+                continue
+            price = float(
+                self.market.latest.get(plan.symbol, {}).get("mark_price")
+                or self.market.latest.get(plan.symbol, {}).get("bid_price")
+                or trade.entry_price)
+            self._confirmed_close(
+                trade, reason=plan.exit_reason, reference_price=price)
 
     def _execute_signal(self, decision, signal) -> None:
         if signal.symbol in self.ledger.open:
