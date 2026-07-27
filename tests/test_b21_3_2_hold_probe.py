@@ -22,18 +22,30 @@ M15 = 900_000
 
 
 class _Rest:
+    """Stub that mirrors DemoRest's signatures exactly.
+
+    An earlier version accepted ``positions(symbol)``, which production does
+    not: the probe called it with a symbol and the tests passed while the live
+    call would have raised TypeError.  A stub looser than production hides
+    exactly the failures it is supposed to surface.
+    """
+
     def __init__(self, *, algo=(), normal=(), positions=()):
         self._algo = list(algo)
         self._normal = list(normal)
         self._positions = list(positions)
 
-    def open_orders(self, symbol=None):
-        return list(self._normal)
+    def open_orders(self, symbol: str | None = None):
+        return [
+            row for row in self._normal
+            if symbol is None or row.get("symbol") == symbol]
 
-    def open_algo_orders(self, symbol=None):
-        return list(self._algo)
+    def open_algo_orders(self, symbol: str | None = None):
+        return [
+            row for row in self._algo
+            if symbol is None or row.get("symbol") == symbol]
 
-    def positions(self, symbol=None):
+    def positions(self):
         return list(self._positions)
 
 
@@ -198,6 +210,24 @@ class ProbeIsolationTests(unittest.TestCase):
         self.assertIn("B21_3_2_REAL_DEMO_HOLD_PROBE.json", body)
         self.assertNotIn("b21_3_1/evidence", body)
         self.assertNotIn("B21_3_1_REAL_DEMO_PROBE.json", body)
+
+    def test_probe_only_calls_rest_the_way_production_declares_it(self):
+        """Signature parity: a looser stub must not be able to hide a TypeError."""
+        import inspect
+
+        from b21_3bot.execution import DemoRest
+
+        self.assertEqual(
+            list(inspect.signature(DemoRest.positions).parameters),
+            ["self"],
+            "positions() takes no symbol; callers must filter themselves")
+        source = (Path(__file__).resolve().parents[1]
+                  / "b21_3bot" / "runtime.py").read_text(encoding="utf-8")
+        self.assertNotIn("rest.positions(symbol)", source)
+        self.assertEqual(
+            list(inspect.signature(_Rest.positions).parameters),
+            list(inspect.signature(DemoRest.positions).parameters),
+            "the stub must mirror production exactly")
 
     def test_failsafe_is_a_no_operation_without_ownership(self):
         with tempfile.TemporaryDirectory() as directory:

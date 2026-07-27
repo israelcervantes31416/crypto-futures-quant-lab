@@ -4415,8 +4415,9 @@ class Runtime:
             marks={symbol: mark}, safety=self._safety_context())
         plan = intent.plan_for(symbol)
         exchange = [
-            row for row in self.adapter.rest.positions(symbol)
-            if abs(float(row.get("positionAmt", 0) or 0)) > 1e-12]
+            row for row in self.adapter.rest.positions()
+            if row.get("symbol") == symbol
+            and abs(float(row.get("positionAmt", 0) or 0)) > 1e-12]
         algo = self.adapter.rest.open_algo_orders(symbol)
         coverage = verify_protective_coverage(
             {"symbol": symbol,
@@ -4716,8 +4717,9 @@ class Runtime:
             steps["resize_down_executed"] = resize is not None
             details["resize"] = resize
             exchange_after = [
-                row for row in recovered.adapter.rest.positions(symbol)
-                if abs(float(row.get("positionAmt", 0) or 0)) > 1e-12]
+                row for row in recovered.adapter.rest.positions()
+                if row.get("symbol") == symbol
+                and abs(float(row.get("positionAmt", 0) or 0)) > 1e-12]
             exchange_amount = (
                 abs(float(exchange_after[0]["positionAmt"]))
                 if exchange_after else 0.0)
