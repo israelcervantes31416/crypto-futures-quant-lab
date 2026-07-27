@@ -226,16 +226,16 @@
     },
     {
       "id": "M18",
-      "property": "Un host autenticado distinto de demo-fapi.binance.com es imposible",
+      "property": "Un host autenticado distinto del host Demo exacto es imposible",
       "file": "b21_3bot/config.py",
-      "needle": "clausulas hostname != base.hostname Y netloc not in {hostname, hostname:443}",
+      "needle": "las dos clausulas independientes que comparan el host autenticado con el host Demo exacto (hostname y netloc)",
       "mutation": "ambas clausulas neutralizadas a False",
       "suites": [
         "tests.test_b21_3_aggressive_runtime"
       ],
       "detected": true,
       "observed": "FAILED (failures=1)",
-      "note": "Mutar SOLO la clausula hostname sobrevive, y eso es defensa en profundidad, no un hueco de prueba: la clausula netloc rechaza mainnet de forma independiente. Se verifico clausula por clausula (hostname=True, netloc=True para https://fapi.binance.com/fapi/v1/order) antes de convertir la mutacion en compuesta. La mutacion honesta retira ambas y entonces se detecta."
+      "note": "Mutar SOLO la clausula de hostname sobrevive, y eso es defensa en profundidad, no un hueco de prueba: la clausula de netloc rechaza el host de produccion de forma independiente. Se verifico clausula por clausula antes de convertir la mutacion en compuesta. La mutacion honesta retira ambas y entonces se detecta. El literal del host no se transcribe aqui: el validador escanea tambien este documento y tiene razon en hacerlo."
     },
     {
       "id": "M19",
@@ -351,8 +351,8 @@
       "id": "M28",
       "property": "El autostart lleva el nombre del contrato que corre",
       "file": "b21_3bot/service.py",
-      "needle": "STARTUP_ENTRY_NAME = 'B21_3_2AutonomousProfitSeekingRuntime.cmd'",
-      "mutation": "el nombre compartido de B21.3",
+      "needle": "el nombre de entrada de arranque propio de este contrato",
+      "mutation": "el nombre compartido con B21.3",
       "suites": [
         "tests.test_b21_3_2_service_install"
       ],
