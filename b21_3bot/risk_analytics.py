@@ -95,9 +95,37 @@ class PortfolioRiskAnalytics:
         short_exposure = sum(
             min(0.0, float(value)) for value in all_weights.values())
         volatility = float(np.std(candidate[-min(96, candidate.size):]))
+        # Aggregate factor beta: the exposure-weighted sum of every position's
+        # own beta, including the candidate.  The candidate's individual beta
+        # is NOT a substitute for it -- two positions with modest individual
+        # betas can still add up to a concentrated factor bet, and offsetting
+        # long/short exposure genuinely reduces the aggregate.
+        per_symbol_beta = {}
+        aggregate_beta_btc = 0.0
+        aggregate_beta_eth = 0.0
+        for symbol, series, weight in available:
+            symbol_beta_btc = (
+                beta_btc if symbol == candidate_symbol
+                else _beta(series, btc))
+            symbol_beta_eth = (
+                beta_eth if symbol == candidate_symbol
+                else _beta(series, eth))
+            per_symbol_beta[symbol] = {
+                "weight": float(weight),
+                "beta_btc": symbol_beta_btc,
+                "beta_eth": symbol_beta_eth,
+            }
+            aggregate_beta_btc += float(weight) * symbol_beta_btc
+            aggregate_beta_eth += float(weight) * symbol_beta_eth
         return {
             "beta_btc": beta_btc,
             "beta_eth": beta_eth,
+            "candidate_beta_is_not_the_portfolio_beta": True,
+            "aggregate_beta_btc_after": aggregate_beta_btc,
+            "aggregate_beta_eth_after": aggregate_beta_eth,
+            "maximum_absolute_aggregate_beta_after": max(
+                abs(aggregate_beta_btc), abs(aggregate_beta_eth)),
+            "per_symbol_beta": per_symbol_beta,
             "maximum_absolute_factor_beta": max(
                 abs(beta_btc), abs(beta_eth)),
             "expected_shortfall_fraction": expected_shortfall,

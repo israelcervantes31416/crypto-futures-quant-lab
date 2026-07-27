@@ -35,7 +35,7 @@ from .safety import (
 from .state import Checkpoint, Journal, StateError
 from .strategy import (
     CHAMPION_CONFIG_SHA256, CHAMPION_ID, LEVERAGE_LEVELS,
-    FrozenChampion)
+    FrozenChampion, net_edge_lower_bound)
 from .telemetry import (
     ChallengerSuite, DriftDetector, EconomicLedger, OpenTrade)
 from .user_stream import AuthenticatedStream, UserEventProcessor
@@ -470,6 +470,7 @@ class Runtime:
             horizons=DEFAULT_HORIZONS, resize_up_authorized=False)
         self.latest_position_plans: dict = {}
         self.latest_intent: dict = {}
+        self.latest_risk_analytics: dict = {}
         self.kill_switch_active = False
         self.ledger = EconomicLedger()
         self.challengers = ChallengerSuite()
@@ -2650,14 +2651,7 @@ class Runtime:
             slot, self.now_ms())
         if self.execution_eligible_symbols is not None:
             eligible &= self.execution_eligible_symbols
-        portfolio_context = {
-            "open_levels": [
-                int(getattr(row, "leverage_level", 1))
-                for row in self.risk.positions.values()],
-            "open_risk_fractions": [
-                row.open_risk_fraction
-                for row in self.risk.positions.values()],
-        }
+        portfolio_context = self._portfolio_context()
         decision = self.champion.evaluate(
             self.histories, self.market.latest, slot,
             eligible_symbols=eligible,
@@ -2727,6 +2721,67 @@ class Runtime:
                 self._execute_signal(decision, signal)
         self._checkpoint()
         return decision
+
+    def _consecutive_losses(self) -> int:
+        streak = 0
+        for closed in reversed(self.ledger.closed):
+            if float(closed.net_pnl) < 0:
+                streak += 1
+                continue
+            break
+        return streak
+
+    def _portfolio_context(self) -> dict:
+        """Real risk state handed to the frozen policy.
+
+        Before B21.3.1 the champion received only open levels and open risk
+        fractions, so loss_state, current_level, adding_to_loser and the
+        beta / expected-shortfall penalties were dead parameters: the policy
+        implemented them but nobody ever supplied a value.  They are wired to
+        measured state here, and every path can only ever LOWER exposure.
+        """
+        positions = list(self.risk.positions.values())
+        open_levels = [
+            int(getattr(row, "leverage_level", 1)) for row in positions]
+        equity = float(self.account.get("equity") or 0.0) or None
+        day_start = float(self.day_start_equity or 0.0)
+        daily_return = (
+            equity / day_start - 1.0
+            if equity and day_start > 0 else 0.0)
+        drawdown = float(self.drawdown or 0.0)
+        consecutive_losses = self._consecutive_losses()
+        losing = sorted(
+            symbol for symbol, row in self.risk.positions.items()
+            if not row.winning)
+        # Penalties are normalised against the frozen risk limits: 1.0 means
+        # the limit is reached.  The policy treats >= 0.50 as one reduction.
+        analytics = self.latest_risk_analytics or {}
+        aggregate_beta = float(
+            analytics.get("maximum_absolute_aggregate_beta_after") or 0.0)
+        expected_shortfall = float(
+            analytics.get("expected_shortfall_fraction") or 0.0)
+        beta_penalty = (
+            min(1.0, aggregate_beta / self.risk.maximum_beta)
+            if self.risk.maximum_beta > 0 else 0.0)
+        shortfall_penalty = (
+            min(1.0, expected_shortfall / self.risk.maximum_es)
+            if self.risk.maximum_es > 0 else 0.0)
+        return {
+            "open_levels": open_levels,
+            "open_risk_fractions": [
+                row.open_risk_fraction for row in positions],
+            "current_level": max(open_levels) if open_levels else None,
+            "loss_state": min(
+                0.0, daily_return) - drawdown - 0.01 * consecutive_losses,
+            "drawdown": drawdown,
+            "daily_return": daily_return,
+            "consecutive_losses": consecutive_losses,
+            "losing_symbols": losing,
+            "beta_penalty": beta_penalty,
+            "expected_shortfall_penalty": shortfall_penalty,
+            "aggregate_beta_after": aggregate_beta,
+            "expected_shortfall_after": expected_shortfall,
+        }
 
     # ------------------------------------------------------------ intents
     def _stop_and_target(self, trade) -> tuple[float | None, float | None]:
@@ -2895,7 +2950,17 @@ class Runtime:
             self.histories, portfolio_weights,
             candidate_symbol=signal.symbol,
             candidate_weight=candidate_weight)
+        self.latest_risk_analytics = dict(analytics)
         risk_config = self.config["risk"]
+        context = self._portfolio_context()
+        discipline = self.champion.loss_discipline.maximum_level(
+            drawdown=context["drawdown"],
+            daily_return=context["daily_return"],
+            consecutive_losses=context["consecutive_losses"])
+        lower_bound = net_edge_lower_bound(
+            gross_edge=signal.gross_edge,
+            estimated_cost=signal.estimated_cost,
+            uncertainty=signal.quality_components["uncertainty"])
         adaptive = self.champion.leverage_policy.select(
             signal.quality_score,
             net_edge=signal.net_edge,
@@ -2911,8 +2976,10 @@ class Runtime:
                     risk_config[
                         "maximum_symbol_exposure_fraction"]),
                     1e-12)),
+            # AGGREGATE factor beta, not the candidate's own beta: two modest
+            # individual betas can still add up to a concentrated factor bet.
             beta_penalty=_clip01(
-                analytics["maximum_absolute_factor_beta"]
+                analytics["maximum_absolute_aggregate_beta_after"]
                 / max(float(
                     risk_config["maximum_absolute_btc_beta"]),
                     1e-12)),
@@ -2922,9 +2989,14 @@ class Runtime:
                     risk_config[
                         "maximum_expected_shortfall_fraction"]),
                     1e-12)),
+            loss_state=context["loss_state"],
+            current_level=context["current_level"],
+            adding_to_loser=signal.symbol in set(context["losing_symbols"]),
             level5_already_open=any(
                 row.leverage_level == 5
                 for row in self.risk.positions.values()),
+            maximum_level_allowed=discipline["maximum_level_allowed"],
+            net_edge_lower_bound=lower_bound,
         )
         effective_level_number = min(
             int(signal.leverage_level),
