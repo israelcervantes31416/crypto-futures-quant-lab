@@ -325,6 +325,7 @@ class EconomicReplay(LifecycleReplay):
         self.ledger.peak_equity = float(equity)
         self.analytics = PortfolioRiskAnalytics()
         self.rejected: list[dict] = []
+        self.stops_fired = 0
         self._trade_sequence = 0
         self._histories: dict = {}
 
@@ -493,27 +494,77 @@ class EconomicReplay(LifecycleReplay):
             exit_reason=plan.exit_reason)
         super()._settle_exit(plan, latest=latest)
 
-    def step(self, *, slot_ms: int, histories: dict, **kwargs) -> dict:
+    def settle_stops(self, *, slot_ms: int, latest: dict) -> list[dict]:
+        """Fire any protective stop this bar traded through, before deciding.
+
+        A stop is an exchange-side order: it fires intrabar, before the runtime
+        gets to make any decision at the close.  Checking stops only at the
+        slots where the resolver happens to choose an exit would silently hold
+        positions through their own stop and settle them later at a friendlier
+        price -- an optimism that would inflate every number in the report.
+        """
+        fired = []
+        for symbol in sorted(self.book.records):
+            record = self.book.records[symbol]
+            stop = record.current_stop
+            if not stop:
+                continue
+            row = latest.get(symbol) or {}
+            low = float(row.get("low_price") or 0.0)
+            high = float(row.get("high_price") or 0.0)
+            breached = (
+                (record.side == "LONG" and low and low <= stop)
+                or (record.side == "SHORT" and high and high >= stop))
+            if not breached:
+                continue
+            self.close_economic(
+                symbol, price=float(stop), slot_ms=slot_ms,
+                exit_reason="EXIT_STOP_HIT")
+            closed = self.book.close(symbol, exit_reason="EXIT_STOP_HIT")
+            self.trades.append({
+                "symbol": closed.symbol, "side": closed.side,
+                "trade_id": closed.trade_id,
+                "first_fill_ms": closed.first_fill_ms,
+                "exit_slot_ms": slot_ms,
+                "held_ms": max(0, int(slot_ms) - int(closed.first_fill_ms)),
+                "exit_reason": "EXIT_STOP_HIT",
+                "leverage": closed.leverage,
+                "leverage_level": closed.leverage_level,
+                "quantity": closed.original_quantity,
+            })
+            fired.append({"symbol": symbol, "stop": float(stop)})
+        return fired
+
+    def step(self, *, slot_ms: int, histories: dict, latest: dict,
+             **kwargs) -> dict:
         # the sizer needs the same history window the decision saw
         self._histories = histories
         self.equity = float(
             self.ledger.current_equity or self.equity)
-        return super().step(slot_ms=slot_ms, histories=histories, **kwargs)
+        stopped = self.settle_stops(slot_ms=slot_ms, latest=latest)
+        self.stops_fired += len(stopped)
+        result = super().step(
+            slot_ms=slot_ms, histories=histories, latest=latest, **kwargs)
+        result["stops_fired"] = stopped
+        return result
 
     @staticmethod
     def _volatility_from(history) -> float:
-        """Realised 15m volatility over the last 24h, as the runtime sizes on."""
-        closes = [float(bar.close) for bar in history[-97:]] if history else []
-        if len(closes) < 2:
+        """The runtime's own 15m volatility estimator, not a lookalike.
+
+        ``PortfolioRiskAnalytics.evaluate`` reports
+        ``np.std(_returns(rows)[-96:])``.  Reimplementing that here with a
+        different formula would silently size the replay differently from the
+        runtime, which is exactly the divergence this class exists to exclude.
+        """
+        import numpy as np
+
+        from .risk_analytics import _returns
+
+        values = _returns(history or [])
+        if values.size == 0:
             return 0.005
-        returns = [
-            (closes[i] / closes[i - 1]) - 1.0
-            for i in range(1, len(closes)) if closes[i - 1] > 0]
-        if not returns:
-            return 0.005
-        mean = sum(returns) / len(returns)
-        variance = sum((r - mean) ** 2 for r in returns) / len(returns)
-        return max(variance ** 0.5, 1e-6)
+        return max(float(np.std(values[-min(96, values.size):])), 1e-6)
 
     @staticmethod
     def _quote_volume_from(history) -> float:
@@ -558,6 +609,7 @@ class EconomicReplay(LifecycleReplay):
             "short_round_trips": sum(
                 1 for row in closed if row.side == "SHORT"),
             "rejected": list(self.rejected),
+            "stops_fired": self.stops_fired,
             "economic_parity_established": True,
             "economic_parity_basis": (
                 "the replay uses the runtime's own EconomicLedger and "
