@@ -112,6 +112,22 @@ class LifecycleReplay:
         self.book.open(record)
         self.champion.mark_entered(plan.symbol, slot_ms)
 
+    def _settle_exit(self, plan, *, latest: dict) -> None:
+        """Close the book record for an exit plan. Overridden for economics."""
+        record = self.book.close(plan.symbol, exit_reason=plan.exit_reason)
+        self.trades.append({
+            "symbol": record.symbol,
+            "side": record.side,
+            "trade_id": record.trade_id,
+            "first_fill_ms": record.first_fill_ms,
+            "exit_slot_ms": plan.slot_ms,
+            "held_ms": plan.held_ms,
+            "exit_reason": plan.exit_reason,
+            "leverage": record.leverage,
+            "leverage_level": record.leverage_level,
+            "quantity": record.original_quantity,
+        })
+
     # --------------------------------------------------------------- step
     def step(self, *, slot_ms: int, histories: dict, latest: dict,
              eligible_symbols=None, portfolio_context: dict | None = None,
@@ -140,20 +156,7 @@ class LifecycleReplay:
         # through the exchange, which is why economic parity needs the probe
         for plan in intent.exits():
             if plan.symbol in self.book.records:
-                record = self.book.close(
-                    plan.symbol, exit_reason=plan.exit_reason)
-                self.trades.append({
-                    "symbol": record.symbol,
-                    "side": record.side,
-                    "trade_id": record.trade_id,
-                    "first_fill_ms": record.first_fill_ms,
-                    "exit_slot_ms": plan.slot_ms,
-                    "held_ms": plan.held_ms,
-                    "exit_reason": plan.exit_reason,
-                    "leverage": record.leverage,
-                    "leverage_level": record.leverage_level,
-                    "quantity": record.original_quantity,
-                })
+                self._settle_exit(plan, latest=latest)
         for symbol in intent.new_entries:
             plan = intent.plans[symbol]
             self._open_from_plan(
@@ -323,6 +326,7 @@ class EconomicReplay(LifecycleReplay):
         self.analytics = PortfolioRiskAnalytics()
         self.rejected: list[dict] = []
         self._trade_sequence = 0
+        self._histories: dict = {}
 
     # ------------------------------------------------------------- sizing
     def size_for(self, plan, *, price: float, volatility: float,
@@ -417,6 +421,105 @@ class EconomicReplay(LifecycleReplay):
             funding=self.costs.funding(notional, held_ms),
             slippage=trade.slippage + self.costs.slippage(notional))
         return {"closed": closed, "held_ms": held_ms}
+
+    # ------------------------------------------------- step-loop overrides
+    def _open_from_plan(self, plan, *, latest: dict, slot_ms: int,
+                        equity: float) -> None:
+        """Open through the economic path so ``step`` drives real economics.
+
+        The base replay sized from ``target_notional_fraction`` alone, which
+        cannot express a rejected entry: below-minimum quantity, below-minimum
+        notional or a leverage bracket the exchange would refuse.  Here the
+        entry is sized by the runtime's own sizer, quantised, checked against
+        the exchange filters, and skipped with a recorded reason when the
+        exchange would not have accepted it.
+        """
+        row = latest.get(plan.symbol) or {}
+        price = float(
+            row.get("ask_price" if plan.side == "LONG" else "bid_price")
+            or row.get("mark_price") or 0.0)
+        if price <= 0:
+            self.rejected.append({
+                "symbol": plan.symbol, "reason": "NO_PRICE"})
+            return
+        history = self._histories.get(plan.symbol) or []
+        opened = self.open_economic(
+            plan, price=price,
+            volatility=self._volatility_from(history),
+            quote_volume=self._quote_volume_from(history),
+            slot_ms=slot_ms)
+        if opened is None:
+            return
+        trade = opened["trade"]
+        record = PositionRecord(
+            trade_id=trade.trade_id,
+            symbol=plan.symbol, side=plan.side,
+            entry_intent_slot=slot_ms,
+            first_fill_ms=slot_ms,
+            last_fill_ms=slot_ms,
+            average_entry_price=price,
+            original_quantity=trade.quantity,
+            current_quantity=trade.quantity,
+            isolated_margin=opened["sizing"]["isolated_margin"],
+            leverage=int(opened["sizing"]["leverage"]),
+            leverage_level=int(opened["sizing"]["leverage_level"]),
+            initial_risk_fraction=float(opened["sizing"]["risk_fraction"]),
+            current_risk_fraction=float(opened["sizing"]["risk_fraction"]),
+            current_stop=float(opened["sizing"]["stop_price"]),
+            entry_regime="REPLAY",
+            lifecycle_state="HELD",
+            last_action=plan.action)
+        self.book.open(record)
+        self.champion.mark_entered(plan.symbol, slot_ms)
+
+    def _settle_exit(self, plan, *, latest: dict) -> None:
+        row = latest.get(plan.symbol) or {}
+        record = self.book.records[plan.symbol]
+        price = float(
+            row.get("mark_price") or row.get("bid_price")
+            or record.average_entry_price)
+        # A stop is protective, not decorative: if this slot traded through
+        # the stop the fill happens there, not at the friendlier mark.
+        stop = record.current_stop
+        if stop:
+            low = float(row.get("low_price") or price)
+            high = float(row.get("high_price") or price)
+            if record.side == "LONG" and low <= stop:
+                price = float(stop)
+            elif record.side == "SHORT" and high >= stop:
+                price = float(stop)
+        self.close_economic(
+            plan.symbol, price=price, slot_ms=plan.slot_ms,
+            exit_reason=plan.exit_reason)
+        super()._settle_exit(plan, latest=latest)
+
+    def step(self, *, slot_ms: int, histories: dict, **kwargs) -> dict:
+        # the sizer needs the same history window the decision saw
+        self._histories = histories
+        self.equity = float(
+            self.ledger.current_equity or self.equity)
+        return super().step(slot_ms=slot_ms, histories=histories, **kwargs)
+
+    @staticmethod
+    def _volatility_from(history) -> float:
+        """Realised 15m volatility over the last 24h, as the runtime sizes on."""
+        closes = [float(bar.close) for bar in history[-97:]] if history else []
+        if len(closes) < 2:
+            return 0.005
+        returns = [
+            (closes[i] / closes[i - 1]) - 1.0
+            for i in range(1, len(closes)) if closes[i - 1] > 0]
+        if not returns:
+            return 0.005
+        mean = sum(returns) / len(returns)
+        variance = sum((r - mean) ** 2 for r in returns) / len(returns)
+        return max(variance ** 0.5, 1e-6)
+
+    @staticmethod
+    def _quote_volume_from(history) -> float:
+        if not history:
+            return 0.0
+        return float(history[-1].quote_volume)
 
     def economic_report(self) -> dict:
         report = self.ledger.report()

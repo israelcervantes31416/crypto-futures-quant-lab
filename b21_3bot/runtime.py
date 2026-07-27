@@ -15,6 +15,7 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 from decimal import Decimal, ROUND_UP
 from pathlib import Path
+from types import SimpleNamespace
 
 from .config import (
     CONFIG_SHA256, DEMO_REST, PUBLIC_REST, PUBLIC_WS, RUNTIME_CONTRACT,
@@ -4368,6 +4369,492 @@ class Runtime:
         _atomic_json(repository_evidence, result)
         return result
 
+    # ------------------------------------------------- B21.3.2 hold probe
+    def _next_close_ms(self, after_ms: int) -> int:
+        """The next real 15-minute close strictly after ``after_ms``."""
+        return ((int(after_ms) // M15_MS) + 1) * M15_MS
+
+    def _await_real_close(self, after_ms: int, *,
+                          settle_seconds: float = 20.0,
+                          timeout_seconds: float = 1_200.0) -> int | None:
+        """Block until a real 15-minute close has happened. No simulation."""
+        target = self._next_close_ms(after_ms)
+        deadline = time.monotonic() + timeout_seconds
+        while time.monotonic() < deadline:
+            if self.now_ms() >= target + int(settle_seconds * 1000):
+                return target
+            self.sleep(1.0)
+        return None
+
+    def _hold_verdict(self, symbol: str, slot_ms: int) -> dict:
+        """What the real resolver decides for this position at this close."""
+        self._sync_position_records()
+        record = self.positions.records.get(symbol)
+        if record is None:
+            return {"present": False}
+        latest = self.market.latest.get(symbol, {})
+        mark = float(
+            latest.get("mark_price") or latest.get("bid_price")
+            or record.average_entry_price)
+        intent = self.intents.resolve(
+            slot_ms=slot_ms, records=self.positions.records,
+            marks={symbol: mark}, safety=self._safety_context())
+        plan = intent.plan_for(symbol)
+        exchange = [
+            row for row in self.adapter.rest.positions(symbol)
+            if abs(float(row.get("positionAmt", 0) or 0)) > 1e-12]
+        algo = self.adapter.rest.open_algo_orders(symbol)
+        coverage = verify_protective_coverage(
+            {"symbol": symbol,
+             "positionAmt": str(record.current_quantity
+                                if record.side == "LONG"
+                                else -record.current_quantity)},
+            algo, self.adapter.rest.open_orders(symbol))
+        return {
+            "present": True,
+            "slot_ms": slot_ms,
+            "action": plan.action if plan else None,
+            "reason": plan.reason if plan else None,
+            "held_ms": plan.held_ms if plan else None,
+            "exchange_position_open": bool(exchange),
+            "exchange_position_amt": (
+                exchange[0].get("positionAmt") if exchange else "0"),
+            "protective_algos": len(algo),
+            "coverage_status": coverage["status"],
+            "current_stop": record.current_stop,
+            "lifecycle_state": record.lifecycle_state,
+        }
+
+    def run_hold_probe(self) -> dict:
+        """One real Demo lifecycle that actually HOLDS across real closes.
+
+        The B21.3.1 probe opened and closed inside a single slot, so it could
+        not have caught the premature-exit P0 and cannot demonstrate the
+        durable holding this runtime claims.  This probe crosses real
+        15-minute closes, is interrupted by a real worker restart while the
+        position is open, holds again afterwards, reduces exposure for real,
+        and only then closes reduceOnly.  It is technical: never strategy P&L.
+        """
+        if self.mode != "DEMO":
+            raise RuntimeErrorB21("hold probe requires DEMO mode")
+        evidence_path = self.root / "evidence" / "hold_probe.json"
+        if evidence_path.is_file():
+            prior = json.loads(evidence_path.read_text(encoding="utf-8"))
+            if prior.get("status") == "PASS":
+                return prior
+        started = self.now_ms()
+        probe_id = f"B21-3-2-HOLDPROBE-{started}"
+        symbol = "BTCUSDT"
+        steps: dict[str, bool] = {}
+        details: dict = {"closes": [], "probe_id": probe_id}
+        stop_id = None
+        trade_id = f"hold-probe-{started}"
+        try:
+            self.bootstrap()
+            auth_deadline = time.monotonic() + 20
+            while time.monotonic() < auth_deadline:
+                if self.auth_stream and self.auth_stream.health()["connected"]:
+                    break
+                self.sleep(0.05)
+            steps["authenticated_stream_ready"] = bool(
+                self.auth_stream and self.auth_stream.health()["connected"])
+            if not steps["authenticated_stream_ready"]:
+                raise RuntimeErrorB21("authenticated stream not ready")
+            clean = reconcile_account(self.adapter.rest, {})
+            steps["initial_flat_and_zero_unknowns"] = (
+                clean["status"] == "PASS"
+                and clean["exchange_positions"] == 0
+                and clean["open_orders"] == 0)
+            if not steps["initial_flat_and_zero_unknowns"]:
+                raise RuntimeErrorB21("account not clean before hold probe")
+            self.lease = self.owner.renew(clean, ttl_ms=3_600_000)
+            configuration = self.adapter.ensure_symbol_configuration(
+                symbol, leverage=2)
+            steps["isolated_and_leverage"] = (
+                configuration["status"] == "PASS"
+                and configuration["margin_type"] == "ISOLATED")
+            details["configuration"] = configuration
+
+            # Size for TWO admissible halves so the resize down is real: both
+            # the reduction and the remainder must clear minQty and minNotional.
+            ticker = self.rest.book_ticker(symbol)
+            price = (float(ticker["bidPrice"]) + float(ticker["askPrice"])) / 2
+            filters = self.adapter.filters[symbol]
+            step = Decimal(filters["LOT_SIZE"]["stepSize"])
+            minimum_quantity = Decimal(
+                filters["LOT_SIZE"].get("minQty", str(step)))
+            minimum_notional = self.adapter.minimum_notional(symbol)
+            half = max(
+                minimum_quantity,
+                (minimum_notional * Decimal("1.15") / Decimal(str(price))
+                 / step).to_integral_value(rounding=ROUND_UP) * step)
+            quantity = half * 2
+            details["sizing"] = {
+                "price": price, "half": str(half),
+                "quantity": str(quantity),
+                "minimum_notional": str(minimum_notional),
+                "minimum_quantity": str(minimum_quantity)}
+
+            self.lifecycle.create(
+                trade_id=trade_id, symbol=symbol, side="LONG",
+                exchange_event_id=f"{probe_id}-signal")
+            self.lifecycle.transition(
+                trade_id, "DECISION",
+                exchange_event_id=f"{probe_id}-decision",
+                payload={
+                    "decision_id": probe_id,
+                    "entry_regime": "TECHNICAL_HOLD_PROBE",
+                    "engine": "B21_3_2_TECHNICAL_PROBE"})
+            self.lifecycle.transition(
+                trade_id, "ORDER_INTENT",
+                exchange_event_id=f"{probe_id}-entry-intent",
+                payload={"active_intent_id": probe_id})
+            entry = self.adapter.send(
+                self.lease, intent_id=probe_id, symbol=symbol, side="BUY",
+                quantity=float(quantity), style="TAKER_MARKET",
+                technical_probe=True)
+            entry_client = str(entry.get("clientOrderId"))
+            self.lifecycle.transition(
+                trade_id, "ORDER_SUBMITTED",
+                exchange_event_id=f"{probe_id}-entry-submitted",
+                payload={
+                    "normal_client_id": entry_client,
+                    "normal_order_id": entry.get("orderId")})
+            event = self._wait_order_event(entry_client, timeout_seconds=20)
+            if not event or event.get("kind") != "FILLED":
+                for _ in range(40):
+                    entry = self.adapter.rest.query_order(
+                        symbol, entry_client)
+                    if entry.get("status") in {
+                            "FILLED", "CANCELED", "EXPIRED", "REJECTED"}:
+                        break
+                    self.sleep(0.25)
+                event = None
+            executed = Decimal(str(
+                event.get("cumulative_quantity") if event
+                else entry.get("executedQty", "0")))
+            entry_quote = Decimal(str(
+                event.get("cumulative_quote") if event
+                else entry.get("cumQuote", "0")))
+            steps["entry_fill"] = executed > 0
+            if executed <= 0:
+                raise RuntimeErrorB21("hold probe entry did not fill")
+            entry_price = float(entry_quote / executed)
+            details["entry"] = {
+                "client_order_id": entry_client,
+                "executed": str(executed), "price": entry_price}
+            self.lifecycle.transition(
+                trade_id, "FILLED",
+                exchange_event_id=f"{probe_id}-entry-fill",
+                payload={"filled_quantity": str(executed)})
+
+            # A stop, and only a stop: the contract claims no strategic target.
+            stop_price = entry_price * 0.97
+            protection = self.adapter.protect_or_flatten(
+                self.lease, intent_id=probe_id, symbol=symbol, side="LONG",
+                quantity=float(executed), stop_price=stop_price,
+                take_profit_price=None)
+            stop_id = str((protection.get("stop") or {}).get("clientAlgoId")
+                          or "")
+            steps["stop_installed"] = bool(stop_id)
+            steps["no_strategic_take_profit"] = (
+                protection.get("take_profit") in (None, {}, []))
+            if not steps["stop_installed"]:
+                raise RuntimeErrorB21("hold probe stop not installed")
+            self.lifecycle.transition(
+                trade_id, "PROTECTED",
+                exchange_event_id=f"{probe_id}-protected",
+                payload={
+                    "stop_client_algo_id": stop_id,
+                    "stop_algo_id": (
+                        protection.get("stop") or {}).get("algoId")})
+            details["protection"] = {
+                "stop_client_algo_id": stop_id, "stop_price": stop_price}
+
+            # Register the position in the runtime's own books so the resolver
+            # and the checkpoint see exactly what the strategy would see.
+            trade = OpenTrade(
+                trade_id=trade_id, signal_event_id=f"{probe_id}-signal",
+                decision_id=probe_id, symbol=symbol, side="LONG",
+                engine="B21_3_2_TECHNICAL_PROBE",
+                entry_regime="TECHNICAL_HOLD_PROBE",
+                entry_time_ms=self.now_ms(), entry_price=entry_price,
+                quantity=float(executed),
+                initial_risk_usdt=float(executed) * entry_price * 0.03,
+                leverage_level=1, leverage=2, risk_fraction=0.0,
+                maximum_notional_fraction=0.0,
+                initial_margin_usdt=float(executed) * entry_price / 2,
+                stop_client_id=stop_id)
+            self.ledger.open_trade(trade)
+            self.risk.positions[symbol] = PositionRisk(
+                symbol=symbol, side="LONG",
+                notional=float(executed) * entry_price,
+                open_risk_fraction=trade.risk_fraction,
+                first_fill_ms=trade.entry_time_ms,
+                entry_price=entry_price, current_price=entry_price,
+                leverage_level=trade.leverage_level, adds=trade.adds)
+            self._sync_position_records()
+            record = self.positions.records[symbol]
+            record.current_stop = stop_price
+            self._checkpoint()
+
+            # ---- two real 15-minute closes, holding through both ----
+            for index in (1, 2):
+                closed_at = self._await_real_close(self.now_ms())
+                steps[f"real_close_{index}_observed"] = closed_at is not None
+                if closed_at is None:
+                    raise RuntimeErrorB21(
+                        f"real close {index} did not arrive in time")
+                verdict = self._hold_verdict(symbol, closed_at)
+                details["closes"].append({"phase": "pre_restart", **verdict})
+                steps[f"hold_across_close_{index}"] = (
+                    verdict["present"]
+                    and verdict["action"] == "HOLD"
+                    and verdict["exchange_position_open"]
+                    and verdict["coverage_status"] == "PASS")
+                if not steps[f"hold_across_close_{index}"]:
+                    raise RuntimeErrorB21(
+                        f"position did not hold across close {index}")
+
+            details["pre_restart_lifecycle"] = (
+                self.lifecycle.records[trade_id].state)
+            steps["journal_before_restart"] = (
+                self.journal.verify()["status"] == "PASS")
+        except Exception as exc:
+            return self._hold_probe_failure(
+                started, probe_id, steps, details, exc,
+                evidence_path=evidence_path)
+
+        # ---- real worker restart WITH THE POSITION STILL OPEN ----
+        self._release_components()
+        recovered = Runtime(
+            mode="DEMO", root=self.root,
+            now_ms=self.now_ms, sleep=self.sleep)
+        try:
+            recovered.bootstrap()
+            auth_deadline = time.monotonic() + 20
+            while time.monotonic() < auth_deadline:
+                if (recovered.auth_stream
+                        and recovered.auth_stream.health()["connected"]):
+                    break
+                recovered.sleep(0.05)
+            # The claim set comes from what the restarted worker restored from
+            # its own checkpoint: if the position or the stop were not
+            # recovered, they show up here as UNKNOWN, which is the failure
+            # this probe exists to detect.
+            reconciled = reconcile_account(
+                recovered.adapter.rest, recovered._own_positions())
+            details["restart_reconciliation"] = reconciled
+            steps["restart_with_position_open"] = (
+                reconciled["exchange_positions"] == 1)
+            steps["restart_claims_position_not_unknown"] = (
+                int(reconciled.get("unknown_positions", 0) or 0) == 0)
+            steps["restart_claims_stop_not_unknown"] = (
+                int(reconciled.get("unknown_orders", 0) or 0) == 0
+                and reconciled["algo_open_orders"] >= 1)
+            steps["restart_reconciliation_pass"] = (
+                reconciled["status"] == "PASS")
+            recovered.lease = recovered.owner.renew(
+                reconciled, ttl_ms=3_600_000)
+            recovered._sync_position_records()
+            restored = recovered.positions.records.get(symbol)
+            steps["position_record_survived_restart"] = (
+                restored is not None
+                and abs(float(restored.current_quantity)
+                        - float(details["entry"]["executed"])) < 1e-12
+                and restored.current_stop is not None)
+            details["post_restart_record"] = (
+                asdict(restored) if restored is not None else None)
+
+            # ---- a third real close, held by the RESTARTED worker ----
+            closed_at = recovered._await_real_close(recovered.now_ms())
+            steps["real_close_3_observed"] = closed_at is not None
+            if closed_at is None:
+                raise RuntimeErrorB21("post-restart close did not arrive")
+            verdict = recovered._hold_verdict(symbol, closed_at)
+            details["closes"].append({"phase": "post_restart", **verdict})
+            steps["hold_after_restart"] = (
+                verdict["present"] and verdict["action"] == "HOLD"
+                and verdict["exchange_position_open"]
+                and verdict["coverage_status"] == "PASS")
+            if not steps["hold_after_restart"]:
+                raise RuntimeErrorB21("position did not hold after restart")
+
+            # ---- a real partial de-risk ----
+            trade_now = recovered.ledger.open[symbol]
+            before = float(trade_now.quantity)
+            plan = SimpleNamespace(
+                symbol=symbol, action="RESIZE_DOWN",
+                target_quantity=before / 2.0,
+                slot_ms=closed_at, reason="TECHNICAL_PROBE_DE_RISK")
+            resize = recovered._execute_resize_down(plan)
+            steps["resize_down_executed"] = resize is not None
+            details["resize"] = resize
+            exchange_after = [
+                row for row in recovered.adapter.rest.positions(symbol)
+                if abs(float(row.get("positionAmt", 0) or 0)) > 1e-12]
+            exchange_amount = (
+                abs(float(exchange_after[0]["positionAmt"]))
+                if exchange_after else 0.0)
+            steps["exchange_position_reduced"] = (
+                0 < exchange_amount < before - 1e-12)
+            algo_after = recovered.adapter.rest.open_algo_orders(symbol)
+            steps["stop_reinstalled_for_remainder"] = bool(algo_after)
+            coverage_after = verify_protective_coverage(
+                {"symbol": symbol, "positionAmt": str(exchange_amount)},
+                algo_after, recovered.adapter.rest.open_orders(symbol))
+            steps["coverage_pass_after_resize"] = (
+                coverage_after["status"] == "PASS")
+            details["post_resize"] = {
+                "exchange_amount": exchange_amount,
+                "protective_algos": len(algo_after),
+                "coverage": coverage_after}
+
+            # ---- reduceOnly close of the remainder, then siblings ----
+            remaining = float(recovered.ledger.open[symbol].quantity)
+            exit_order = recovered.adapter.close_position(
+                recovered.lease, intent_id=f"{probe_id}-EXIT",
+                symbol=symbol, side="LONG", quantity=remaining)
+            exit_client = str(exit_order.get("clientOrderId"))
+            exit_event = recovered._wait_order_event(
+                exit_client, timeout_seconds=20)
+            if not exit_event or exit_event.get("kind") != "FILLED":
+                exit_order = recovered.adapter.rest.query_order(
+                    symbol, exit_client)
+            exit_executed = Decimal(str(
+                exit_event.get("cumulative_quantity") if exit_event
+                else exit_order.get("executedQty", "0")))
+            steps["reduce_only_exit"] = (
+                float(exit_executed) + 1e-12 >= remaining)
+            details["exit"] = {
+                "client_order_id": exit_client,
+                "executed": str(exit_executed), "requested": remaining}
+            for row in recovered.adapter.rest.open_algo_orders(symbol):
+                identifier = str(row.get("clientAlgoId", ""))
+                if identifier.startswith("b21-3-"):
+                    try:
+                        recovered.adapter.cancel_owned_algo(
+                            recovered.lease,
+                            client_algo_id_value=identifier)
+                    except ExecutionError:
+                        pass
+            final = reconcile_account(recovered.adapter.rest, {})
+            details["final_reconciliation"] = final
+            steps["sibling_cancellation"] = final["algo_open_orders"] == 0
+            steps["position_zero"] = final["exchange_positions"] == 0
+            steps["final_reconciliation"] = final["status"] == "PASS"
+            trades = recovered.adapter.rest.user_trades(symbol, started)
+            fees = sum(abs(float(row.get("commission", 0))) for row in trades)
+            realized = sum(
+                float(row.get("realizedPnl", 0)) for row in trades)
+            steps["fees_observed"] = fees > 0 and bool(trades)
+            steps["pnl_observed"] = math.isfinite(realized)
+            details["economics"] = {
+                "fees": fees, "realized_pnl": realized,
+                "fills": len(trades),
+                "strategy_pnl_credit": False}
+            recovered.journal.append(
+                "PROBE", probe_id, recovered.now_ms(), {
+                    "classification": "TECHNICAL_DEMO_ONLY",
+                    "strategy_pnl_credit": False,
+                    "symbol": symbol, "steps": steps,
+                    "fees": fees, "realized_pnl": realized})
+            recovered._checkpoint()
+            steps["journal_after_restart"] = (
+                recovered.journal.verify()["status"] == "PASS")
+            status = "PASS" if all(steps.values()) else "FAIL"
+        except Exception as exc:
+            status = "FAIL"
+            details = {
+                **details,
+                "error_type": type(exc).__name__,
+                "error": str(exc)[:300]}
+            details["failsafe_cleanup"] = recovered._hold_probe_failsafe(
+                probe_id)
+        finally:
+            recovered._release_components()
+        result = self._hold_probe_result(
+            started, probe_id, status, steps, details)
+        _atomic_json(evidence_path, result)
+        _atomic_json(
+            self.root / "evidence"
+            / f"hold-probe-{started}-{status.lower()}.json", result)
+        _atomic_json(
+            Path(__file__).resolve().parents[1]
+            / "docs/gates/b21_3_2/evidence"
+            / "B21_3_2_REAL_DEMO_HOLD_PROBE.json", result)
+        return result
+
+    def _hold_probe_result(self, started, probe_id, status, steps,
+                           details) -> dict:
+        return {
+            "schema": "b21-3-2-real-demo-hold-probe-v1",
+            "status": status,
+            "classification": "TECHNICAL_DEMO_ONLY_NOT_STRATEGY",
+            "runtime_contract_version": RUNTIME_CONTRACT_VERSION,
+            "started_ms": started,
+            "completed_ms": self.now_ms(),
+            "probe_id": probe_id,
+            "steps": steps,
+            "details": details,
+            "strategy_pnl_credit": False,
+            "profitable_strategy_demonstrated": False,
+            "mainnet_authenticated": False,
+            "real_money": False,
+        }
+
+    def _hold_probe_failsafe(self, probe_id: str) -> dict:
+        """Leave no position and no orphan protection behind, ever."""
+        cleanup = {"attempted": False, "status": "NOT_REQUIRED"}
+        if not (self.adapter and self.lease):
+            return cleanup
+        try:
+            positions = [
+                row for row in self.adapter.rest.positions()
+                if abs(float(row.get("positionAmt", 0) or 0)) > 1e-12]
+            cleanup["attempted"] = bool(positions)
+            for row in positions:
+                amount = float(row["positionAmt"])
+                response = self.adapter.safe_flatten(
+                    self.lease, intent_id=f"{probe_id}-FAILSAFE",
+                    symbol=row["symbol"],
+                    side="LONG" if amount > 0 else "SHORT",
+                    quantity=abs(amount))
+                client_id = response.get("clientOrderId")
+                for _ in range(40):
+                    current = self.adapter.rest.query_order(
+                        row["symbol"], client_id)
+                    if current.get("status") == "FILLED":
+                        break
+                    self.sleep(0.25)
+            for row in self.adapter.rest.open_algo_orders():
+                identifier = str(row.get("clientAlgoId", ""))
+                if identifier.startswith("b21-3-"):
+                    self.adapter.cancel_owned_algo(
+                        self.lease, client_algo_id_value=identifier)
+            result = reconcile_account(self.adapter.rest, {})
+            cleanup["status"] = result["status"]
+            cleanup["reconciliation"] = result
+        except Exception as exc:  # noqa: BLE001 - report, never mask
+            cleanup["status"] = "FAIL"
+            cleanup["error_type"] = type(exc).__name__
+        return cleanup
+
+    def _hold_probe_failure(self, started, probe_id, steps, details, exc, *,
+                            evidence_path: Path) -> dict:
+        details = {
+            **details,
+            "error_type": type(exc).__name__,
+            "error": str(exc)[:300]}
+        details["failsafe_cleanup"] = self._hold_probe_failsafe(probe_id)
+        result = self._hold_probe_result(
+            started, probe_id, "FAIL", steps, details)
+        _atomic_json(evidence_path, result)
+        _atomic_json(
+            self.root / "evidence" / f"hold-probe-{started}-fail.json", result)
+        self._release_components()
+        return result
+
     def _release_components(self) -> None:
         if self.auth_stream:
             self.auth_stream.stop()
@@ -4482,6 +4969,10 @@ def preflight(*, root: Path | None = None, cycles=10,
 
 def run_probe(*, root: Path | None = None) -> dict:
     return Runtime(mode="DEMO", root=root).run_probe()
+
+
+def run_hold_probe(*, root: Path | None = None) -> dict:
+    return Runtime(mode="DEMO", root=root).run_hold_probe()
 
 
 def observe_real_slots(*, root: Path | None = None,
