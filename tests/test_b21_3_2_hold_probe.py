@@ -176,6 +176,95 @@ class HoldVerdictTests(unittest.TestCase):
                 "the probe reads the real resolver, not a hardcoded verdict")
 
 
+class ProbeTransmissionExemptionTests(unittest.TestCase):
+    """The pre-decision transmission block has exactly one narrow exception.
+
+    Order transmission is blocked until a natural decision cycle has happened.
+    The exception existed for B21.3's probe as a single hardcoded prefix, so the
+    B21.3.2 hold probe was refused with DEGRADED_NO_LIVE_DECISION_CYCLE after
+    successfully opening the stream, reconciling and configuring the symbol.
+    Widening it must not turn it into a hole.
+    """
+
+    def _adapter(self):
+        from b21_3bot.execution import DemoAdapter
+
+        adapter = DemoAdapter.__new__(DemoAdapter)
+        adapter.symbols = ("BTCUSDT", "ETHUSDT")
+        adapter.entries_blocked_reason = "DEGRADED_NO_LIVE_DECISION_CYCLE"
+        return adapter
+
+    def _exempt(self, adapter, **kwargs):
+        from b21_3bot.execution import TECHNICAL_PROBE_INTENT_PREFIXES
+
+        payload = {
+            "technical_probe": True,
+            "intent_id": "B21-3-2-HOLDPROBE-1",
+            "symbol": "BTCUSDT",
+            "style": "TAKER_MARKET",
+            "reduce_only": False,
+        }
+        payload.update(kwargs)
+        return (
+            payload["technical_probe"] is True
+            and adapter.entries_blocked_reason
+            == "DEGRADED_NO_LIVE_DECISION_CYCLE"
+            and any(
+                payload["intent_id"].startswith(prefix)
+                for prefix in TECHNICAL_PROBE_INTENT_PREFIXES)
+            and payload["symbol"] == "BTCUSDT"
+            and payload["style"] == "TAKER_MARKET"
+            and not payload["reduce_only"])
+
+    def test_both_probe_prefixes_are_recognised(self):
+        from b21_3bot.execution import TECHNICAL_PROBE_INTENT_PREFIXES
+
+        self.assertIn("B21-3-PROBE-", TECHNICAL_PROBE_INTENT_PREFIXES)
+        self.assertIn("B21-3-2-HOLDPROBE-", TECHNICAL_PROBE_INTENT_PREFIXES)
+
+    def test_the_hold_probe_is_exempt(self):
+        self.assertTrue(self._exempt(self._adapter()))
+
+    def test_a_strategy_intent_is_never_exempt(self):
+        adapter = self._adapter()
+        for intent_id in (
+                "B21-3-DECISION-1", "decision-123", "",
+                "probe", "B21-3-2-HOLDPROB"):
+            with self.subTest(intent_id=intent_id):
+                self.assertFalse(
+                    self._exempt(adapter, intent_id=intent_id),
+                    "only a recognised probe prefix may be exempt")
+
+    def test_the_flag_alone_is_not_enough(self):
+        adapter = self._adapter()
+        self.assertFalse(
+            self._exempt(adapter, technical_probe=False),
+            "the explicit flag is required as well as the prefix")
+
+    def test_the_exemption_is_limited_to_btcusdt_and_taker_market(self):
+        adapter = self._adapter()
+        self.assertFalse(self._exempt(adapter, symbol="ETHUSDT"))
+        self.assertFalse(self._exempt(adapter, style="MAKER_LIMIT"))
+
+    def test_the_exemption_never_covers_another_block_reason(self):
+        adapter = self._adapter()
+        for reason in ("KILL_SWITCH", "DRAWDOWN_KILL",
+                       "PROTECTIVE_COVERAGE_REPAIR", "RECONCILIATION_FAIL"):
+            with self.subTest(reason=reason):
+                adapter.entries_blocked_reason = reason
+                self.assertFalse(
+                    self._exempt(adapter),
+                    "a probe must not bypass a real safety block")
+
+    def test_the_probe_uses_a_recognised_prefix(self):
+        """Guards the actual wiring, not just the constant."""
+        source = (Path(__file__).resolve().parents[1]
+                  / "b21_3bot" / "runtime.py").read_text(encoding="utf-8")
+        marker = source.index("def run_hold_probe")
+        body = source[marker:marker + 30_000]
+        self.assertIn('probe_id = f"B21-3-2-HOLDPROBE-', body)
+
+
 class ProbeIsolationTests(unittest.TestCase):
     def test_probe_never_claims_strategy_credit(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -429,6 +429,17 @@ class EconomicReplay(LifecycleReplay):
             fees=trade.fees + self.costs.fee(notional),
             funding=self.costs.funding(notional, held_ms),
             slippage=trade.slippage + self.costs.slippage(notional))
+        # The live runtime learns its equity from the exchange through
+        # reconcile_equity; a replay has no exchange, so it must credit the
+        # result itself.  Without this the equity never moves, so the loss
+        # state never registers a drawdown and the de-risk overlay -- which the
+        # live runtime DOES apply -- stays inert, silently reporting the
+        # economics of a bot that never trims.
+        self.ledger.current_equity = float(
+            self.ledger.current_equity or self.equity) + closed.net_pnl
+        self.ledger.peak_equity = max(
+            float(self.ledger.peak_equity or 0.0),
+            float(self.ledger.current_equity))
         return {"closed": closed, "held_ms": held_ms}
 
     # ------------------------------------------------- step-loop overrides

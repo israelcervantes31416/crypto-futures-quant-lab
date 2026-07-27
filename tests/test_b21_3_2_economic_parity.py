@@ -342,6 +342,83 @@ class ProtectiveStopTests(unittest.TestCase):
         self.assertEqual(engine.economic_report()["stops_fired"], 1)
 
 
+class EquityTrackingTests(unittest.TestCase):
+    """A close must move the equity, or the loss state can never fire.
+
+    Found by reading a completed 30-day replay: 31 round trips had gone through
+    and ``final_equity`` was still exactly the starting balance.  The live
+    runtime learns its equity from the exchange via ``reconcile_equity``; a
+    replay has no exchange, so nothing was crediting the result. The
+    consequence was not cosmetic: the loss state never registered a drawdown,
+    so the de-risk overlay the live runtime DOES apply stayed inert and the
+    replay silently reported the economics of a bot that never trims.
+    """
+
+    def _closed(self, *, exit_price):
+        engine = replay()
+        opened = engine.open_economic(
+            _Plan("BTCUSDT", "LONG"), price=100.0, volatility=0.01,
+            quote_volume=50_000_000.0, slot_ms=SLOT)
+        self.assertIsNotNone(opened)
+        before = float(engine.ledger.current_equity)
+        result = engine.close_economic(
+            "BTCUSDT", price=exit_price, slot_ms=SLOT + 2 * HOUR,
+            exit_reason="EXIT_MAX_HORIZON")
+        return engine, before, result["closed"]
+
+    def test_a_winning_close_raises_equity_by_its_net(self):
+        engine, before, closed = self._closed(exit_price=110.0)
+        self.assertGreater(closed.net_pnl, 0.0)
+        self.assertAlmostEqual(
+            float(engine.ledger.current_equity), before + closed.net_pnl,
+            places=9)
+
+    def test_a_losing_close_lowers_equity_and_registers_drawdown(self):
+        engine, before, closed = self._closed(exit_price=90.0)
+        self.assertLess(closed.net_pnl, 0.0)
+        self.assertAlmostEqual(
+            float(engine.ledger.current_equity), before + closed.net_pnl,
+            places=9)
+        self.assertGreater(
+            engine.loss_state()["drawdown"], 0.0,
+            "a realised loss must be visible to the loss state")
+
+    def test_the_peak_only_ratchets_upward(self):
+        engine, _, _ = self._closed(exit_price=110.0)
+        peak = float(engine.ledger.peak_equity)
+        engine.open_economic(
+            _Plan("ETHUSDT", "LONG"), price=100.0, volatility=0.01,
+            quote_volume=50_000_000.0, slot_ms=SLOT + 3 * HOUR)
+        engine.close_economic(
+            "ETHUSDT", price=95.0, slot_ms=SLOT + 5 * HOUR,
+            exit_reason="EXIT_MAX_HORIZON")
+        self.assertAlmostEqual(
+            float(engine.ledger.peak_equity), peak, places=9,
+            msg="a loss must not lower the peak, or drawdown reads as zero")
+        self.assertGreater(engine.loss_state()["drawdown"], 0.0)
+
+    def test_a_large_realised_loss_activates_the_de_risk_overlay(self):
+        """The end-to-end consequence: equity moves, so de-risk can engage."""
+        engine = replay(equity=5_000.0)
+        engine.ledger.initial_equity = 5_000.0
+        engine.ledger.current_equity = 5_000.0
+        engine.ledger.peak_equity = 5_000.0
+        engine.ledger.open["BTCUSDT"] = OpenTrade(
+            trade_id="t", signal_event_id="s", decision_id="d",
+            symbol="BTCUSDT", side="LONG", engine="e", entry_regime="r",
+            entry_time_ms=SLOT, entry_price=100.0, quantity=1.0,
+            initial_risk_usdt=3.0, leverage_level=3, leverage=4,
+            risk_fraction=0.01, maximum_notional_fraction=0.2,
+            initial_margin_usdt=25.0)
+        self.assertEqual(engine.de_risk_now(), set())
+        threshold = engine.drawdown_kill * float(
+            _CONTRACT["de_risk_threshold_fraction_of_kill"])
+        engine.ledger.current_equity = 5_000.0 * (1 - threshold)
+        self.assertIn(
+            "BTCUSDT", engine.de_risk_now(),
+            "once the equity actually moves, the overlay must engage")
+
+
 class LossStateParityTests(unittest.TestCase):
     """The replay must de-risk on the same trigger the runtime uses.
 
