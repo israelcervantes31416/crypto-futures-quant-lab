@@ -373,6 +373,127 @@ class _FailsafeAdapter(_Adapter):
         return {"status": "CANCELED"}
 
 
+class ProtectiveIdentityClaimTests(unittest.TestCase):
+    """Every PROTECTED transition must register a claimable algo identity.
+
+    ``LifecycleBook`` merges ``client_algo_id`` into ``algo_client_ids``, and
+    that list is what a restarted worker uses to recognise its own protective
+    order.  The hold probe recorded only ``stop_client_algo_id``, so the list
+    stayed empty and the restart refused to start with the message
+    ``owned exchange order lacks durable lifecycle identity`` -- while a real
+    position was open on Demo. Every other PROTECTED transition passed both
+    keys; this test makes the omission impossible to reintroduce anywhere.
+    """
+
+    def test_the_merge_key_is_client_algo_id(self):
+        import re
+
+        lifecycle = (Path(__file__).resolve().parents[1]
+                     / "b21_3bot" / "lifecycle.py").read_text(encoding="utf-8")
+        self.assertRegex(
+            lifecycle,
+            r'"client_algo_id":\s*"algo_client_ids"',
+            "if this mapping changes, the assertion below must change with it")
+        self.assertTrue(re.search(
+            r"payload\.get\(\s*\n?\s*\"client_algo_id\"", lifecycle)
+            or 'payload.get("client_algo_id")' in lifecycle,
+            "replay must rebuild the claim from client_algo_id")
+
+    def test_every_protected_transition_registers_the_claim(self):
+        """AST, not text: `"PROTECTED"` also appears in state membership tests.
+
+        A text scan flagged `if record.state in {"PROTECTED", ...}` as an
+        offender. Matching the actual transition calls is the only way to make
+        this guard mean what it says.
+        """
+        import ast
+
+        path = (Path(__file__).resolve().parents[1]
+                / "b21_3bot" / "runtime.py")
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        checked = 0
+        offenders = []
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
+                continue
+            func = node.func
+            if not (isinstance(func, ast.Attribute)
+                    and func.attr == "transition"):
+                continue
+            target = next(
+                (a for a in node.args[1:2]
+                 if isinstance(a, ast.Constant) and a.value == "PROTECTED"),
+                None)
+            if target is None:
+                continue
+            checked += 1
+            payload = next(
+                (kw.value for kw in node.keywords if kw.arg == "payload"),
+                None)
+            keys = set()
+            if isinstance(payload, ast.Dict):
+                keys = {
+                    k.value for k in payload.keys
+                    if isinstance(k, ast.Constant)}
+            elif payload is not None:
+                continue  # built elsewhere; covered by its own tests
+            if "client_algo_id" not in keys:
+                offenders.append(node.lineno)
+        self.assertGreaterEqual(
+            checked, 3, "the scan must actually find the transitions")
+        self.assertEqual(
+            offenders, [],
+            "PROTECTED transitions at these lines record no claimable algo "
+            f"identity, so a restart cannot claim its own stop: {offenders}")
+
+    def test_a_probe_protected_transition_makes_the_stop_claimable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            runtime, _ = make_runtime(Path(directory), SLOT_1615)
+            runtime.lifecycle.create(
+                trade_id="t-claim", symbol="BTCUSDT", side="LONG",
+                exchange_event_id="claim-signal")
+            for target in ("DECISION", "ORDER_INTENT", "ORDER_SUBMITTED",
+                           "FILLED", "PROTECTION_PENDING"):
+                runtime.lifecycle.transition(
+                    "t-claim", target, exchange_event_id=f"claim-{target}")
+            runtime.lifecycle.transition(
+                "t-claim", "PROTECTED", exchange_event_id="claim-protected",
+                payload={
+                    "client_algo_id": "b21-3-as-claim",
+                    "algo_id": 4242,
+                    "stop_client_algo_id": "b21-3-as-claim",
+                    "stop_algo_id": 4242})
+            record = runtime.lifecycle.records["t-claim"]
+            self.assertIn(
+                "b21-3-as-claim", record.algo_client_ids,
+                "the stop must be claimable after a restart")
+            self.assertIn("4242", [str(v) for v in record.algo_order_ids])
+
+    def test_the_claim_survives_a_journal_replay(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            runtime, _ = make_runtime(root, SLOT_1615)
+            runtime.lifecycle.create(
+                trade_id="t-replay", symbol="BTCUSDT", side="LONG",
+                exchange_event_id="replay-signal")
+            for target in ("DECISION", "ORDER_INTENT", "ORDER_SUBMITTED",
+                           "FILLED", "PROTECTION_PENDING"):
+                runtime.lifecycle.transition(
+                    "t-replay", target, exchange_event_id=f"replay-{target}")
+            runtime.lifecycle.transition(
+                "t-replay", "PROTECTED", exchange_event_id="replay-protected",
+                payload={
+                    "client_algo_id": "b21-3-as-replay", "algo_id": 777,
+                    "stop_client_algo_id": "b21-3-as-replay",
+                    "stop_algo_id": 777})
+            fresh = Runtime(root=root, now_ms=lambda: SLOT_1615 + 60_000)
+            fresh.lifecycle.replay(fresh.journal.records())
+            self.assertIn(
+                "b21-3-as-replay",
+                fresh.lifecycle.records["t-replay"].algo_client_ids,
+                "the claim must be rebuildable from the journal alone")
+
+
 class FailsafeWithoutLeaseTests(unittest.TestCase):
     """The failsafe must close even when it holds no lease.
 
