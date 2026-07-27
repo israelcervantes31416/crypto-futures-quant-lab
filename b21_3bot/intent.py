@@ -146,6 +146,8 @@ class PositionRecord:
     protection_state: str = "UNPROTECTED"
     reconciliation_state: str = "UNRECONCILED"
     central_review_done: bool = False
+    #: Number of executed partial de-risk steps; also the exact-once sequence.
+    resize_count: int = 0
 
     def apply_schedule(self, horizons: HoldingHorizons) -> None:
         if self.first_fill_ms <= 0:
@@ -397,6 +399,9 @@ class IntentResolver:
         return None
 
     # ------------------------------------------------------------ resize
+    #: Fraction of the remaining position released by one de-risk step.
+    DE_RISK_REDUCE_FRACTION = 0.5
+
     def _resize(self, record: PositionRecord, slot_ms: int, *,
                 mark: float | None,
                 safety: SafetyContext) -> tuple[str, str, tuple[str, ...]] | None:
@@ -501,10 +506,16 @@ class IntentResolver:
             resized = self._resize(record, slot, mark=mark, safety=safety)
             if resized is not None:
                 action, reason, blocks = resized
+                if action == "RESIZE_DOWN":
+                    target = record.current_quantity * (
+                        1.0 - self.DE_RISK_REDUCE_FRACTION)
+                else:
+                    target = record.current_quantity
                 plans[symbol] = PositionPlan(
                     symbol=symbol, action=action, slot_ms=slot,
                     reason=reason, side=record.side,
                     trade_id=record.trade_id, held_ms=held_ms,
+                    target_quantity=target,
                     leverage_level=record.leverage_level,
                     leverage=record.leverage, blocks=blocks)
                 maintained.append(symbol)

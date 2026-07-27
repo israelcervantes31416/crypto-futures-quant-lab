@@ -3097,6 +3097,9 @@ class Runtime:
             self.positions.apply_plan(plan)
         if self.mode != "DEMO" or not self.adapter or not self.lease:
             return
+        for symbol, plan in sorted(intent.plans.items()):
+            if plan.action == "RESIZE_DOWN":
+                self._execute_resize_down(plan)
         for plan in intent.exits():
             trade = self.ledger.open.get(plan.symbol)
             if trade is None:
@@ -3680,6 +3683,111 @@ class Runtime:
                     trade, reason="TTL_FORCED_FLAT",
                     reference_price=price)
         self.account["positions"] = len(self.ledger.open)
+
+    def _execute_resize_down(self, plan) -> dict | None:
+        """Real partial de-risk: a reduceOnly order, never a reversal.
+
+        RESIZE_DOWN was declared by the intent model but only full exits were
+        ever transmitted, so a declared action was not executable.  Reducing
+        exposure can never create new risk, which is why it is implemented
+        rather than removed.
+        """
+        symbol = plan.symbol
+        trade = self.ledger.open.get(symbol)
+        record = self.positions.records.get(symbol)
+        if trade is None or record is None:
+            return None
+        current = float(trade.quantity)
+        target = float(plan.target_quantity or 0.0)
+        if target <= 0 or target >= current:
+            return None
+        reduce_by = current - target
+        try:
+            quantised, _ = self.adapter.quantize(
+                symbol, reduce_by, None, enforce_min_notional=False)
+            remaining_text, _ = self.adapter.quantize(
+                symbol, target, None, enforce_min_notional=False)
+        except Exception as exc:  # noqa: BLE001 - quantisation refusal
+            self.journal.append(
+                "RISK", f"resize-refused-{plan.slot_ms}-{symbol}",
+                self.now_ms(), {
+                    "symbol": symbol, "reason": "QUANTISATION_REFUSED",
+                    "detail": type(exc).__name__,
+                    "requested_reduction": reduce_by})
+            return None
+        reduce_quantity = float(quantised)
+        remaining = float(remaining_text)
+        if reduce_quantity <= 0 or remaining <= 0:
+            # A dust remainder is worse than no resize: refuse and keep the
+            # position whole so the ordinary exit path handles it.
+            self.journal.append(
+                "RISK", f"resize-dust-{plan.slot_ms}-{symbol}",
+                self.now_ms(), {
+                    "symbol": symbol, "reason": "REMAINDER_WOULD_BE_DUST",
+                    "current": current, "target": target})
+            return None
+        exit_side = "SELL" if trade.side == "LONG" else "BUY"
+        sequence = 900 + int(record.resize_count)
+        response = self.adapter.send(
+            self.lease, intent_id=trade.decision_id, symbol=symbol,
+            side=exit_side, quantity=reduce_quantity,
+            style="TAKER_MARKET", reduce_only=True, phase="EXIT",
+            sequence=sequence)
+        filled = float(
+            response.get("executedQty") or reduce_quantity)
+        new_quantity = max(0.0, current - filled)
+        if new_quantity <= 0:
+            # Never let a de-risk step invert or fully close silently.
+            new_quantity = remaining
+        scale = new_quantity / current if current > 0 else 0.0
+        trade.quantity = new_quantity
+        trade.initial_risk_usdt = float(trade.initial_risk_usdt) * scale
+        record.current_quantity = new_quantity
+        record.current_risk_fraction = (
+            float(record.current_risk_fraction) * scale)
+        record.isolated_margin = float(record.isolated_margin) * scale
+        record.resize_count = int(record.resize_count) + 1
+        position_risk = self.risk.positions.get(symbol)
+        if position_risk is not None:
+            position_risk.notional = new_quantity * float(trade.entry_price)
+            position_risk.open_risk_fraction = (
+                float(position_risk.open_risk_fraction) * scale)
+        # The protective stop must match the remaining position.
+        stop_price = record.current_stop
+        if stop_price is None:
+            distance = (
+                float(trade.initial_risk_usdt) / max(new_quantity, 1e-12))
+            stop_price = (
+                float(trade.entry_price) - distance if trade.side == "LONG"
+                else float(trade.entry_price) + distance)
+        try:
+            repaired = self.adapter.protect_or_flatten(
+                self.lease, intent_id=trade.decision_id, symbol=symbol,
+                side=trade.side, quantity=new_quantity,
+                stop_price=float(stop_price), take_profit_price=None)
+            self._persist_protection_repair(
+                trade, repaired, stop_price=float(stop_price))
+        except Exception:  # noqa: BLE001 - protection failure is fail-closed
+            self.protective_coverage_failed.add(symbol)
+            self.risk.entries_blocked_reason = "PROTECTION_FAILURE"
+        payload = {
+            "trade_id": trade.trade_id, "symbol": symbol,
+            "slot_ms": plan.slot_ms, "action": "RESIZE_DOWN",
+            "reason": plan.reason, "exit_reason": None,
+            "reduced_by": reduce_quantity,
+            "target_quantity": new_quantity,
+            "current_stop": float(stop_price),
+            "resize_count": record.resize_count,
+            "model_version": RUNTIME_CONTRACT_VERSION,
+        }
+        event_id = f"resize-{plan.slot_ms}-{symbol}-{record.resize_count}"
+        if event_id not in self.journal.event_ids:
+            self.journal.append(
+                "POSITION_ACTION", event_id, self.now_ms(), payload)
+        self.counters["resize_downs"] = (
+            int(self.counters.get("resize_downs", 0)) + 1)
+        self._checkpoint()
+        return payload
 
     def _persist_protection_repair(self, trade, repaired: dict, *,
                                    stop_price: float) -> dict:
