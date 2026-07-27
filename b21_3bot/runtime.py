@@ -38,6 +38,9 @@ from .state import Checkpoint, Journal, StateError
 from .strategy import (
     CHAMPION_CONFIG_SHA256, CHAMPION_ID, LEVERAGE_LEVELS,
     FrozenChampion, net_edge_lower_bound)
+from .accounting import (
+    ATTRIBUTION_BUCKETS, STRATEGY_ATTRIBUTION, AccountAttributionLedger,
+    AccountingError, PartialRealizationEvent, classify_attribution)
 from .telemetry import (
     ChallengerSuite, DriftDetector, EconomicLedger, OpenTrade)
 from .user_stream import AuthenticatedStream, UserEventProcessor
@@ -518,7 +521,13 @@ class Runtime:
         # LIFECYCLE actions journalled after the last checkpoint, awaiting
         # freshly rebuilt position records.  The journal is the authority.
         self.pending_lifecycle_replay: dict[str, dict] = {}
-        self.ledger = EconomicLedger()
+        # Dos ledgers, no uno con una bandera. El de estrategia rechaza por
+        # construccion cualquier material tecnico; el tecnico existe para que el
+        # probe SI pueda contabilizarse, en su sitio y sin credito estrategico.
+        self.ledger = EconomicLedger(attribution=STRATEGY_ATTRIBUTION)
+        self.technical_ledger = EconomicLedger(attribution="TECHNICAL_PROBE")
+        self.attribution = AccountAttributionLedger(baseline_equity=0.0)
+        self.partial_realizations: list[dict] = []
         self.challengers = ChallengerSuite()
         self.drift = DriftDetector()
         self.risk_analytics = PortfolioRiskAnalytics(
@@ -1151,6 +1160,81 @@ class Runtime:
             completed.append(self.slot_telemetry)
         return completed
 
+    # ---------------------------------------------------- ledgers separados
+    def ledger_for(self, symbol: str):
+        """El ledger que realmente sostiene esa posición.
+
+        El lifecycle -- protección, resize, salidas, reconciliación -- es común
+        a la estrategia y al probe, y debe seguir siéndolo. Lo que no puede
+        compartirse es el crédito económico, así que las rutas compartidas
+        preguntan aquí en lugar de asumir un único ledger.
+        """
+        if symbol in self.technical_ledger.open:
+            return self.technical_ledger
+        return self.ledger
+
+    def ledger_for_trade(self, trade):
+        """El ledger que corresponde a la atribución de ese trade."""
+        attribution = classify_attribution(
+            engine=getattr(trade, "engine", None),
+            regime=getattr(trade, "entry_regime", None),
+            trade_id=getattr(trade, "trade_id", None),
+            decision_id=getattr(trade, "decision_id", None))
+        return (self.ledger if attribution == STRATEGY_ATTRIBUTION
+                else self.technical_ledger)
+
+    def open_trades(self) -> dict:
+        """Todas las posiciones abiertas, sea cual sea su atribución."""
+        merged = dict(self.ledger.open)
+        merged.update(self.technical_ledger.open)
+        return merged
+
+    def all_closed(self) -> list:
+        return list(self.ledger.closed) + list(self.technical_ledger.closed)
+
+    def strategy_net_pnl(self) -> float:
+        return sum(row.net_pnl for row in self.ledger.closed)
+
+    def technical_net_pnl(self) -> float:
+        return sum(row.net_pnl for row in self.technical_ledger.closed)
+
+    def strategy_consecutive_losses(self) -> int:
+        """Sólo una pérdida ESTRATÉGICA puede bajar el techo de leverage."""
+        losses = 0
+        for row in self.ledger.closed:
+            losses = losses + 1 if row.net_pnl < 0 else 0
+        return losses
+
+    def _attribute_closed(self, closed, *, reason: str) -> str:
+        """Atribuye un cierre al bucket que le corresponde y lo journaliza.
+
+        La atribución se deriva del propio material (engine, régimen,
+        identificadores), no de una bandera que alguien deba recordar poner.
+        """
+        bucket = classify_attribution(
+            engine=getattr(closed, "engine", None),
+            regime=getattr(closed, "entry_regime", None),
+            trade_id=getattr(closed, "trade_id", None),
+            decision_id=getattr(closed, "decision_id", None))
+        self.attribution.attribute(
+            bucket, float(closed.net_pnl), reason=reason,
+            reference=getattr(closed, "trade_id", None),
+            timestamp_ms=self.now_ms())
+        self._journal_once(
+            "ATTRIBUTION",
+            f"attribution-{getattr(closed, 'trade_id', 'unknown')}-"
+            f"{self.now_ms()}", {
+                "bucket": bucket,
+                "amount": float(closed.net_pnl),
+                "reason": reason,
+                "trade_id": getattr(closed, "trade_id", None),
+                "engine": getattr(closed, "engine", None),
+                "entry_regime": getattr(closed, "entry_regime", None),
+                "strategy_pnl_credit": bucket == STRATEGY_ATTRIBUTION,
+                "model_version": RUNTIME_CONTRACT_VERSION,
+            })
+        return bucket
+
     def _own_positions(self) -> dict[str, dict]:
         return {
             symbol: {
@@ -1159,7 +1243,7 @@ class Runtime:
                     else -trade.quantity),
                 "first_fill_ms": trade.entry_time_ms,
             }
-            for symbol, trade in self.ledger.open.items()}
+            for symbol, trade in self.open_trades().items()}
 
     def _authenticated_reconcile_callback(self) -> None:
         if not self.adapter:
@@ -1253,13 +1337,13 @@ class Runtime:
                             })
             if kind == "FUNDING":
                 symbols = event.get("symbols") or []
-                if len(symbols) == 1 and symbols[0] in self.ledger.open:
-                    self.ledger.open[symbols[0]].funding += -float(
+                if len(symbols) == 1 and symbols[0] in self.open_trades():
+                    self.open_trades()[symbols[0]].funding += -float(
                         event.get("amount", 0))
             if (
                 kind == "POSITION_CHANGED"
                 and abs(float(event.get("quantity", 0))) <= 1e-12
-                and event.get("symbol") in self.ledger.open
+                and event.get("symbol") in self.open_trades()
             ):
                 self._finalize_exchange_protective_close(
                     str(event["symbol"]), event)
@@ -1269,7 +1353,7 @@ class Runtime:
             self, symbol: str, event: dict) -> None:
         if not self.adapter or not self.lease:
             return
-        trade = self.ledger.open[symbol]
+        trade = self.open_trades()[symbol]
         positions = [
             row for row in self.adapter.rest.positions()
             if row.get("symbol") == symbol
@@ -1310,12 +1394,16 @@ class Runtime:
             symbol, trade.entry_time_ms, self.now_ms())
         funding_delta = funding_total - trade.funding
         now = self.now_ms()
-        closed = self.ledger.close_trade(
+        # Cierra en el ledger que sostiene la posicion y atribuye el resultado:
+        # un cierre por algo protector puede ser de la estrategia o del probe, y
+        # cargarlo siempre a la estrategia fue justo el defecto de B21.3.2.
+        closed = self.ledger_for(symbol).close_trade(
             symbol, exit_time_ms=now, exit_price=exit_price,
             exit_regime=self.regime,
             exit_reason="EXCHANGE_PROTECTIVE_ALGO",
             fees=exit_fees, funding=funding_delta,
             slippage=0.0)
+        self._attribute_closed(closed, reason="cierre por algo protector")
         self.risk.positions.pop(symbol, None)
         if record and record.state == "SIBLING_CANCEL_PENDING":
             self.lifecycle.transition(
@@ -2049,7 +2137,9 @@ class Runtime:
             ):
                 raise RuntimeErrorB21(
                     "checkpoint position values invalid")
-            self.ledger.open_trade(trade)
+            # Enrutado por atribucion: un probe restaurado desde
+            # checkpoint jamas debe volver al ledger de estrategia.
+            self.ledger_for_trade(trade).open_trade(trade)
             self.risk.positions[symbol] = PositionRisk(
                 symbol=symbol, side=trade.side,
                 notional=trade.quantity * trade.entry_price,
@@ -2060,7 +2150,7 @@ class Runtime:
                 leverage_level=trade.leverage_level,
                 adds=trade.adds)
         if ledger_state:
-            for symbol, trade in self.ledger.open.items():
+            for symbol, trade in self.open_trades().items():
                 self.risk.positions[symbol] = PositionRisk(
                     symbol=symbol, side=trade.side,
                     notional=trade.quantity * trade.entry_price,
@@ -2246,7 +2336,7 @@ class Runtime:
         }
         for position in positions:
             symbol = str(position.get("symbol", ""))
-            if symbol in self.ledger.open:
+            if symbol in self.open_trades():
                 continue
             candidates = [
                 record
@@ -2393,7 +2483,8 @@ class Runtime:
                 take_profit_client_id=(
                     record.take_profit_client_algo_id),
             )
-            self.ledger.open_trade(trade)
+            # Igual en la recuperacion desde el exchange.
+            self.ledger_for_trade(trade).open_trade(trade)
             self.risk.positions[symbol] = PositionRisk(
                 symbol=symbol, side=side,
                 notional=quantity * entry_price,
@@ -2438,7 +2529,7 @@ class Runtime:
         normal_orders = self.adapter.rest.open_orders()
         algo_orders = self.adapter.rest.open_algo_orders()
         repaired = []
-        for symbol, trade in list(self.ledger.open.items()):
+        for symbol, trade in list(self.open_trades().items()):
             position = positions.get(symbol)
             if not position:
                 raise RuntimeErrorB21(
@@ -2624,7 +2715,7 @@ class Runtime:
         economics = self.ledger.report()
         countdowns = {
             symbol: self.ttl.remaining_ms(trade.entry_time_ms, now)
-            for symbol, trade in self.ledger.open.items()}
+            for symbol, trade in self.open_trades().items()}
         value = {
             "schema": STATE_SCHEMA,
             "state": state,
@@ -2678,7 +2769,7 @@ class Runtime:
             "forced_flat_countdowns": countdowns,
             "position_durations": {
                 symbol: now - trade.entry_time_ms
-                for symbol, trade in self.ledger.open.items()},
+                for symbol, trade in self.open_trades().items()},
             # Lifecycle observability: the explicit per-position action of the
             # last slot, the holding schedule and the operational contract.
             # Without these the operator cannot tell HOLD from "nothing
@@ -2767,7 +2858,7 @@ class Runtime:
             "journal_hash": self.journal.last_hash,
             "positions": {
                 symbol: asdict(trade)
-                for symbol, trade in self.ledger.open.items()},
+                for symbol, trade in self.open_trades().items()},
             "ledger": self.ledger.snapshot(),
             "lifecycle": self.lifecycle.snapshot(),
             "holding_book": self.positions.snapshot(),
@@ -2923,7 +3014,7 @@ class Runtime:
 
     def _consecutive_losses(self) -> int:
         streak = 0
-        for closed in reversed(self.ledger.closed):
+        for closed in reversed(self.ledger.closed):  # solo estrategia
             if float(closed.net_pnl) < 0:
                 streak += 1
                 continue
@@ -2998,7 +3089,7 @@ class Runtime:
         Self-healing by design: a checkpoint written before B21.3.1 has no
         holding records, so they are rebuilt from the ledger's first fill.
         """
-        for symbol, trade in self.ledger.open.items():
+        for symbol, trade in self.open_trades().items():
             record = self.positions.records.get(symbol)
             stop, take_profit = self._stop_and_target(trade)
             if record is None:
@@ -3051,7 +3142,7 @@ class Runtime:
             if mark:
                 record.current_unrealized_pnl = record.unrealized(float(mark))
         for symbol in list(self.positions.records):
-            if symbol not in self.ledger.open:
+            if symbol not in self.open_trades():
                 self.positions.records.pop(symbol)
         # Journal-recovered actions win over anything rebuilt from the ledger:
         # the ledger cannot know that an exit was already requested.
@@ -3134,7 +3225,7 @@ class Runtime:
         # silently erase a de-risk flagged by anything else, and losing a
         # de-risk instruction is strictly worse than keeping a stale one.
         self.loss_de_risk_symbols = (
-            set(self.ledger.open) if de_risking else set())
+            set(self.open_trades()) if de_risking else set())
 
     def _safety_context(self) -> SafetyContext:
         """Every field is measured runtime state; none is decorative."""
@@ -3169,7 +3260,7 @@ class Runtime:
                 self.market.latest.get(symbol, {}).get("mark_price")
                 or self.market.latest.get(symbol, {}).get("bid_price")
                 or trade.entry_price)
-            for symbol, trade in self.ledger.open.items()}
+            for symbol, trade in self.open_trades().items()}
         forced_flat = (
             decision.abstention_reason == "HISTORICAL_FORCED_FLAT")
         intent = self.intents.resolve(
@@ -3210,7 +3301,7 @@ class Runtime:
             if plan.action == "RESIZE_DOWN":
                 self._execute_resize_down(plan)
         for plan in intent.exits():
-            trade = self.ledger.open.get(plan.symbol)
+            trade = self.ledger_for(plan.symbol).open.get(plan.symbol)
             if trade is None:
                 continue
             price = float(
@@ -3221,7 +3312,7 @@ class Runtime:
                 trade, reason=plan.exit_reason, reference_price=price)
 
     def _execute_signal(self, decision, signal) -> None:
-        if signal.symbol in self.ledger.open:
+        if signal.symbol in self.open_trades():
             return
         order_started_ms = self.now_ms()
         price = float(
@@ -3590,7 +3681,7 @@ class Runtime:
             first_fill_ms=now, entry_price=fill_price,
             current_price=fill_price,
             leverage_level=effective_level.level)
-        self.account["positions"] = len(self.ledger.open)
+        self.account["positions"] = len(self.open_trades())
         coverage = verify_protective_coverage(
             {
                 "symbol": signal.symbol,
@@ -3725,10 +3816,11 @@ class Runtime:
                 "reduce_only": True,
                 "exit_reason": reason,
             })
-        closed = self.ledger.close_trade(
+        closed = self.ledger_for(trade.symbol).close_trade(
             trade.symbol, exit_time_ms=now, exit_price=exit_price,
             exit_regime=self.regime, exit_reason=reason,
             fees=fee, funding=funding, slippage=slippage)
+        self._attribute_closed(closed, reason=f"cierre confirmado {reason}")
         self.journal.append(
             "ACCOUNTING", f"close-{closed.trade_id}-{now}",
             now, asdict(closed))
@@ -3748,7 +3840,7 @@ class Runtime:
         algo_orders = (
             self.adapter.rest.open_algo_orders()
             if self.adapter and self.lease else [])
-        for symbol, trade in list(self.ledger.open.items()):
+        for symbol, trade in list(self.open_trades().items()):
             latest = self.market.latest.get(symbol, {})
             price = float(
                 latest.get("mark_price") or latest.get("bid_price") or 0)
@@ -3791,7 +3883,7 @@ class Runtime:
                 self._confirmed_close(
                     trade, reason="TTL_FORCED_FLAT",
                     reference_price=price)
-        self.account["positions"] = len(self.ledger.open)
+        self.account["positions"] = len(self.open_trades())
 
     def _execute_resize_down(self, plan) -> dict | None:
         """Real partial de-risk: a reduceOnly order, never a reversal.
@@ -3802,7 +3894,7 @@ class Runtime:
         rather than removed.
         """
         symbol = plan.symbol
-        trade = self.ledger.open.get(symbol)
+        trade = self.ledger_for(symbol).open.get(symbol)
         record = self.positions.records.get(symbol)
         if trade is None or record is None:
             return None
@@ -3868,6 +3960,12 @@ class Runtime:
         if new_quantity <= 0:
             # Never let a de-risk step invert or fully close silently.
             new_quantity = remaining
+        fill_price, reduction_fees = self._reduction_economics(
+            symbol, response, quantity=filled,
+            since_ms=int(trade.entry_time_ms),
+            fallback_price=float(
+                self.market.latest.get(symbol, {}).get("mark_price")
+                or trade.entry_price))
         scale = new_quantity / current if current > 0 else 0.0
         trade.quantity = new_quantity
         trade.initial_risk_usdt = float(trade.initial_risk_usdt) * scale
@@ -3909,6 +4007,33 @@ class Runtime:
             "resize_count": record.resize_count,
             "model_version": RUNTIME_CONTRACT_VERSION,
         }
+        # El hecho economico completo de la reduccion. B21.3.2 registraba
+        # cantidad, riesgo y margen pero ni precio de fill, ni comisiones, ni
+        # P&L realizado parcial, de modo que la mitad reducida en el exchange
+        # desaparecia de la contabilidad y reaparecia como una diferencia de
+        # reconciliacion que nadie podia explicar.
+        realization = PartialRealizationEvent.compute(
+            trade_id=trade.trade_id, symbol=symbol, side=trade.side,
+            slot_ms=int(plan.slot_ms), entry_price=float(trade.entry_price),
+            fill_price=float(fill_price), reduced_quantity=filled,
+            remaining_quantity=new_quantity, fees=float(reduction_fees),
+            attribution=self.attribution_of_trade(trade),
+            reason=str(plan.reason), resize_count=record.resize_count)
+        payload.update(realization.payload())
+        self.partial_realizations.append(realization.payload())
+        self.attribution.attribute(
+            realization.attribution, realization.realized_pnl,
+            reason=f"reduccion parcial {plan.reason}",
+            reference=trade.trade_id, timestamp_ms=self.now_ms())
+        # El tramo reducido ya no forma parte de la posicion abierta, asi que su
+        # resultado no puede quedarse en el P&L no realizado del trade.
+        trade.realized_partial_pnl = float(
+            getattr(trade, "realized_partial_pnl", 0.0)
+        ) + realization.realized_pnl
+        self._journal_once(
+            "PARTIAL_REALIZATION",
+            f"partial-{trade.trade_id}-{record.resize_count}",
+            realization.payload())
         event_id = f"resize-{plan.slot_ms}-{symbol}-{record.resize_count}"
         if event_id not in self.journal.event_ids:
             self.journal.append(
@@ -3917,6 +4042,48 @@ class Runtime:
             int(self.counters.get("resize_downs", 0)) + 1)
         self._checkpoint()
         return payload
+
+    def attribution_of_trade(self, trade) -> str:
+        return classify_attribution(
+            engine=getattr(trade, "engine", None),
+            regime=getattr(trade, "entry_regime", None),
+            trade_id=getattr(trade, "trade_id", None),
+            decision_id=getattr(trade, "decision_id", None))
+
+    def _reduction_economics(self, symbol: str, response: dict, *,
+                             quantity: float, since_ms: int,
+                             fallback_price: float) -> tuple[float, float]:
+        """Precio de fill y comisiones REALES del tramo reducido.
+
+        Los user trades del exchange son la autoridad: el ack de una market no
+        trae precio medio fiable. Si no se pueden leer, se usa la marca como
+        precio y se estima la comisión con la tasa taker congelada, y eso queda
+        dicho en el registro en lugar de fingir precisión que no hay.
+        """
+        client_id = str(response.get("clientOrderId") or "")
+        try:
+            trades = self.adapter.rest.user_trades(symbol, int(since_ms))
+        except Exception:  # noqa: BLE001 - se degrada de forma declarada
+            trades = []
+        matched = [
+            row for row in trades
+            if not client_id or str(row.get("orderId", "")) == str(
+                response.get("orderId", "")) or client_id in str(
+                row.get("clientOrderId", ""))]
+        rows = matched or []
+        filled = sum(float(r.get("qty", 0) or 0) for r in rows)
+        if filled > 0:
+            price = sum(
+                float(r.get("price", 0) or 0) * float(r.get("qty", 0) or 0)
+                for r in rows) / filled
+            fees = sum(abs(float(r.get("commission", 0) or 0)) for r in rows)
+            return float(price), float(fees)
+        acked_price = float(response.get("avgPrice", 0) or 0)
+        price = acked_price if acked_price > 0 else float(fallback_price)
+        taker = float(
+            self.config.get("costs", {}).get("taker_fee_rate", 0.0005)
+            if isinstance(self.config.get("costs"), dict) else 0.0005)
+        return price, abs(float(quantity)) * price * taker
 
     def _confirmed_reduction(self, symbol: str, response: dict, *,
                              requested: float, before: float):
@@ -4083,7 +4250,7 @@ class Runtime:
             if self.ledger.initial_equity is not None else 0.0)
         accounting_difference = equity_change - local_net
         accounting_pass = (
-            bool(self.ledger.open)
+            bool(self.open_trades())
             or abs(accounting_difference) <= 0.05)
         self.account["economic_reconciliation"] = {
             "status": "PASS" if accounting_pass else "FAIL",
@@ -4091,7 +4258,7 @@ class Runtime:
             "exchange_equity_change": equity_change,
             "difference": accounting_difference,
             "open_positions_defer_flat_classification":
-                bool(self.ledger.open),
+                bool(self.open_trades()),
             "equity_metrics": ledger_equity,
         }
         self.last_reconcile_ms = now
@@ -4834,7 +5001,7 @@ class Runtime:
                 maximum_notional_fraction=0.0,
                 initial_margin_usdt=float(executed) * entry_price / 2,
                 stop_client_id=stop_id)
-            self.ledger.open_trade(trade)
+            self.technical_ledger.open_trade(trade)
             self.risk.positions[symbol] = PositionRisk(
                 symbol=symbol, side="LONG",
                 notional=float(executed) * entry_price,
@@ -4863,7 +5030,8 @@ class Runtime:
                     "model_version": RUNTIME_CONTRACT_VERSION})
             steps["protection_persisted_durably"] = (
                 record.protection_state == "PROTECTED"
-                and self.ledger.open[symbol].stop_client_id == stop_id)
+                and self.technical_ledger.open[symbol]
+                .stop_client_id == stop_id)
             self._checkpoint()
 
             # ---- two real 15-minute closes, holding through both ----

@@ -80,15 +80,22 @@ class StrategyLedgerIsolationTests(unittest.TestCase):
     """
 
     def _closed_probe(self):
+        """Intenta insertar el probe en el ledger de ESTRATEGIA, como B21.3.2.
+
+        El ledger debe negarse. En B21.3.2 aceptaba y el probe terminaba como
+        trade cerrado estratégico, que es el defecto que se reproduce aquí.
+        """
+        from b21_3bot.accounting import AccountingError
+
         ledger = EconomicLedger()
         ledger.initial_equity = 4997.64814916
         ledger.current_equity = 4997.64814916
         ledger.peak_equity = 4997.64814916
-        ledger.open_trade(probe_trade(quantity=0.0012))
-        ledger.close_trade(
-            "BTCUSDT", exit_time_ms=SLOT + 2 * HOUR, exit_price=64703.1 - 500.0,
-            exit_regime="UNCLASSIFIED", exit_reason="EXCHANGE_PROTECTIVE_ALGO",
-            fees=0.06162566)
+        with self.assertRaises(
+                AccountingError,
+                msg="el ledger de estrategia debe RECHAZAR el probe, no "
+                    "aceptarlo y confiar en una bandera"):
+            ledger.open_trade(probe_trade(quantity=0.0012))
         return ledger
 
     def test_a_technical_probe_never_becomes_a_strategic_closed_trade(self):
@@ -101,6 +108,33 @@ class StrategyLedgerIsolationTests(unittest.TestCase):
             "un probe tecnico jamas debe figurar como trade estrategico; "
             "observado en la cuenta real: 1 trade cerrado con engine "
             f"{PROBE_ENGINE}")
+
+    def test_the_probe_is_bookable_only_in_a_technical_ledger(self):
+        """El aislamiento no puede impedir contabilizar el probe en su sitio."""
+        technical = EconomicLedger(attribution="TECHNICAL_PROBE")
+        technical.open_trade(probe_trade(quantity=0.0012))
+        closed = technical.close_trade(
+            "BTCUSDT", exit_time_ms=SLOT + 2 * HOUR,
+            exit_price=64703.1 - 500.0, exit_regime="UNCLASSIFIED",
+            exit_reason="EXCHANGE_PROTECTIVE_ALGO", fees=0.06162566)
+        self.assertEqual(len(technical.closed), 1)
+        self.assertLess(closed.net_pnl, 0.0)
+
+    def test_a_strategic_trade_is_refused_by_the_technical_ledger(self):
+        """La frontera corta en los dos sentidos, o no es una frontera."""
+        from b21_3bot.accounting import AccountingError
+
+        technical = EconomicLedger(attribution="TECHNICAL_PROBE")
+        natural = OpenTrade(
+            trade_id="b21-3-trade-natural", signal_event_id="s",
+            decision_id="b21-3-decision-natural", symbol="ETHUSDT",
+            side="LONG", engine="B21_3_OPERATIONAL_CHAMPION",
+            entry_regime="DIRECTIONAL", entry_time_ms=SLOT,
+            entry_price=3000.0, quantity=0.01, initial_risk_usdt=1.0,
+            leverage_level=3, leverage=4, risk_fraction=0.01,
+            maximum_notional_fraction=0.2, initial_margin_usdt=7.5)
+        with self.assertRaises(AccountingError):
+            technical.open_trade(natural)
 
     def test_zero_natural_orders_implies_zero_strategic_trades(self):
         ledger = self._closed_probe()
@@ -143,12 +177,50 @@ class ResizeAccountingTests(unittest.TestCase):
     )
 
     def test_the_journalled_resize_carries_the_realised_economics(self):
-        from b21_3bot.runtime import RESIZE_ECONOMIC_FIELDS
+        from b21_3bot.accounting import RESIZE_ECONOMIC_FIELDS
 
         for field in self.REQUIRED_FIELDS:
             self.assertIn(
                 field, RESIZE_ECONOMIC_FIELDS,
                 f"un RESIZE_DOWN sin {field} deja dinero real sin contabilizar")
+
+    def test_the_partial_realization_reproduces_the_omitted_half(self):
+        """Con el hecho completo, la mitad omitida deja de ser un misterio.
+
+        Reconstruye el tramo que B21.3.2 no contabilizó y comprueba que su P&L
+        realizado es del orden de la diferencia de reconciliación observada.
+        """
+        from b21_3bot.accounting import PartialRealizationEvent
+
+        event = PartialRealizationEvent.compute(
+            trade_id=PROBE_TRADE_ID, symbol="BTCUSDT", side="LONG",
+            slot_ms=1785192300000, entry_price=64703.1,
+            fill_price=64703.1 - 505.0, reduced_quantity=0.0012,
+            remaining_quantity=0.0012, fees=0.06212,
+            attribution="TECHNICAL_PROBE", reason="TECHNICAL_PROBE_DE_RISK",
+            resize_count=1)
+        for field in self.REQUIRED_FIELDS:
+            self.assertIn(field, event.payload())
+        self.assertLess(event.realized_pnl, 0.0)
+        self.assertAlmostEqual(
+            event.realized_pnl, RECONCILIATION_DIFFERENCE, places=1,
+            msg="el tramo reducido explica la diferencia de reconciliacion")
+        self.assertAlmostEqual(
+            event.realized_pnl, event.gross_pnl - event.fees, places=12,
+            msg="el realizado debe ser bruto menos costos, sin atajos")
+
+    def test_a_short_reduction_has_the_opposite_sign(self):
+        from b21_3bot.accounting import PartialRealizationEvent
+
+        common = dict(
+            trade_id="t", symbol="BTCUSDT", slot_ms=SLOT, entry_price=100.0,
+            fill_price=90.0, reduced_quantity=1.0, remaining_quantity=1.0,
+            fees=0.0, attribution="NATURAL_STRATEGY", reason="DE_RISK",
+            resize_count=1)
+        long_leg = PartialRealizationEvent.compute(side="LONG", **common)
+        short_leg = PartialRealizationEvent.compute(side="SHORT", **common)
+        self.assertAlmostEqual(long_leg.realized_pnl, -10.0, places=9)
+        self.assertAlmostEqual(short_leg.realized_pnl, 10.0, places=9)
 
     def test_the_observed_resize_record_lacked_every_economic_field(self):
         """Lo que realmente se journalizó en la cuenta Demo, como referencia."""
