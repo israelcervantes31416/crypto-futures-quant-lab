@@ -39,6 +39,24 @@ RUNTIME_CONTRACT = {
     "aggregate_beta_hard_gate": True,
     "correlation_hard_gate": True,
     "maximum_correlated_factor_fraction": 0.45,
+    # Exit policy, stated explicitly so no claim outruns the evidence.
+    #
+    # A protective stop is MANDATORY: an entry is not complete until it is
+    # protected.  There is deliberately NO strategic take-profit level,
+    # because no replay in this project has evaluated one; inventing a fixed
+    # target would be unbacked tuning that silently changes the economics the
+    # champion was selected on.  Profit is realised by the intent machine
+    # (explicit edge invalidation, ordinary maximum horizon, daily forced
+    # flat, hard cap), which is the researched policy.
+    #
+    # The technical probe may still install a take-profit: it is an execution
+    # test, explicitly excluded from strategy P&L, not a strategy claim.
+    "exit_policy": "MANDATORY_STOP_PLUS_INTENT_EXITS",
+    "strategic_take_profit": False,
+    "strategic_take_profit_reason": (
+        "no replay has evaluated a take-profit level; a fixed target would "
+        "change the economics the champion was selected on"),
+    "protection_repair_is_durable": True,
 }
 PUBLIC_REST = "https://fapi.binance.com"
 PUBLIC_WS = "wss://fstream.binance.com"

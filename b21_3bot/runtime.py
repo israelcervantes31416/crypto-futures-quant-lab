@@ -3655,6 +3655,7 @@ class Runtime:
             if coverage["status"] != "PASS" and self.adapter and self.lease:
                 self.risk.entries_blocked_reason = (
                     "PROTECTIVE_COVERAGE_REPAIR")
+                self.protective_coverage_failed.add(symbol)
                 stop_distance = (
                     trade.initial_risk_usdt
                     / max(trade.quantity, 1e-12))
@@ -3662,18 +3663,86 @@ class Runtime:
                     trade.entry_price - stop_distance
                     if trade.side == "LONG"
                     else trade.entry_price + stop_distance)
-                self.adapter.protect_or_flatten(
+                # The repaired protection identity MUST become durable, or a
+                # restart cannot recognise it: B21.3.1 discarded this response
+                # entirely, so a repaired stop looked like an unknown order.
+                repaired = self.adapter.protect_or_flatten(
                     self.lease, intent_id=trade.decision_id,
                     symbol=symbol, side=trade.side,
                     quantity=trade.quantity,
                     stop_price=stop_price,
                     take_profit_price=None)
+                self._persist_protection_repair(
+                    trade, repaired, stop_price=stop_price)
             forced = self.ttl.forced_flat(trade.entry_time_ms, now)
             if forced and self.adapter and self.lease:
                 self._confirmed_close(
                     trade, reason="TTL_FORCED_FLAT",
                     reference_price=price)
         self.account["positions"] = len(self.ledger.open)
+
+    def _persist_protection_repair(self, trade, repaired: dict, *,
+                                   stop_price: float) -> dict:
+        """Make a repaired stop durable: IDs, record, journal, checkpoint.
+
+        Without this the exchange holds a protective order the runtime cannot
+        claim after a restart, so reconciliation would classify our own stop as
+        an unknown order and the position would look unprotected.
+        """
+        stop = dict((repaired or {}).get("stop") or {})
+        stop_client_algo_id = str(stop.get("clientAlgoId") or "")
+        stop_algo_id = stop.get("algoId")
+        record = self.positions.records.get(trade.symbol)
+        lifecycle = self.lifecycle.records.get(trade.trade_id)
+        if lifecycle is not None and stop_client_algo_id:
+            if lifecycle.state in {"MANAGED", "PROTECTED",
+                                   "PROTECTION_FAILED"}:
+                self.lifecycle.transition(
+                    trade.trade_id, "PROTECTED",
+                    exchange_event_id=(
+                        f"protection-repair-{stop_client_algo_id}"),
+                    payload={
+                        "client_algo_id": stop_client_algo_id,
+                        "algo_id": stop_algo_id,
+                        "stop_client_algo_id": stop_client_algo_id,
+                    })
+        if stop_client_algo_id:
+            trade.stop_client_id = stop_client_algo_id
+        if record is not None:
+            record.current_stop = float(stop_price)
+            record.protection_state = (
+                "PROTECTED" if stop_client_algo_id else "PROTECTION_FAILED")
+        payload = {
+            "trade_id": trade.trade_id,
+            "symbol": trade.symbol,
+            "slot_ms": int(self.last_decision_slot or 0),
+            "action": "PROTECTION_REPAIRED",
+            "reason": "PROTECTIVE_COVERAGE_REPAIR",
+            "exit_reason": None,
+            "stop_client_algo_id": stop_client_algo_id or None,
+            "algo_id": stop_algo_id,
+            "current_stop": float(stop_price),
+            "protection_state": (
+                "PROTECTED" if stop_client_algo_id else "PROTECTION_FAILED"),
+            "model_version": RUNTIME_CONTRACT_VERSION,
+        }
+        event_id = (
+            f"protection-repair-{trade.trade_id}-{stop_client_algo_id}"
+            if stop_client_algo_id
+            else f"protection-repair-failed-{trade.trade_id}-{self.now_ms()}")
+        if event_id not in self.journal.event_ids:
+            self.journal.append(
+                "POSITION_ACTION", event_id, self.now_ms(), payload)
+        if stop_client_algo_id:
+            # Coverage is restored; clear the block that the repair raised.
+            self.protective_coverage_failed.discard(trade.symbol)
+            if self.risk.entries_blocked_reason == (
+                    "PROTECTIVE_COVERAGE_REPAIR"):
+                self.risk.entries_blocked_reason = None
+        else:
+            self.protective_coverage_failed.add(trade.symbol)
+        self._checkpoint()
+        return payload
 
     def _reconcile(self) -> None:
         if not self.adapter or not self.owner or not self.lease:
