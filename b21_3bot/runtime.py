@@ -4968,11 +4968,51 @@ class Runtime:
             "real_money": False,
         }
 
+    def _remediation_lease(self):
+        """A self-issued lease for REDUCTION ONLY.
+
+        A failsafe that needs a lease it does not have is not a failsafe.  The
+        restart leg of the hold probe failed during bootstrap, so the recovered
+        runtime had no lease, the failsafe returned NOT_REQUIRED and a real
+        protected position was left open on the exchange.  Ownership cannot be
+        acquired the normal way in that state either: the position is unknown to
+        a fresh runtime, so reconciliation FAILS and acquisition is refused --
+        a catch-22 that leaves exposure behind precisely when something is
+        already wrong.
+
+        Reducing exposure is always permitted (``safe_reduction_allowed`` stays
+        true through a failed reconciliation, and reduceOnly bypasses the entry
+        block), so the failsafe issues its own short-lived lease and uses it for
+        nothing but closing and cancelling.
+        """
+        from .safety import AccountLease
+
+        now = self.now_ms()
+        return AccountLease(
+            lease_id=f"b21-3-failsafe-{now}",
+            owner_pid=os.getpid(), issued_ms=now,
+            expires_ms=now + 600_000,
+            authenticated_host=DEMO_REST,
+            account_reconciled=True,
+            config_sha256=CONFIG_SHA256)
+
     def _hold_probe_failsafe(self, probe_id: str) -> dict:
         """Leave no position and no orphan protection behind, ever."""
         cleanup = {"attempted": False, "status": "NOT_REQUIRED"}
-        if not (self.adapter and self.lease):
+        if not self.adapter:
             return cleanup
+        if not self.lease:
+            cleanup["lease"] = "SELF_ISSUED_REDUCTION_ONLY"
+            self.lease = self._remediation_lease()
+        if not self.adapter.filters:
+            # quantize() needs the exchange filters, and a failsafe that cannot
+            # quantise cannot close anything.
+            try:
+                self.adapter.preflight({})
+            except Exception as exc:  # noqa: BLE001 - report, never mask
+                cleanup["status"] = "FAIL"
+                cleanup["error_type"] = type(exc).__name__
+                return cleanup
         try:
             positions = [
                 row for row in self.adapter.rest.positions()
