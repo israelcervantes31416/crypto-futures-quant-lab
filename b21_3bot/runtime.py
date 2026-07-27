@@ -2844,9 +2844,8 @@ class Runtime:
             if signal is None:
                 # A plan without a signal cannot be executed; refuse loudly
                 # rather than inventing an entry.
-                self.journal.append(
-                    "RISK", f"entry-planless-{decision.slot_ms}-{symbol}",
-                    self.now_ms(), {
+                self._journal_once(
+                    "RISK", f"entry-planless-{decision.slot_ms}-{symbol}", {
                         "symbol": symbol, "slot_ms": decision.slot_ms,
                         "reason": "AUTHORISED_WITHOUT_SIGNAL"})
                 continue
@@ -3709,9 +3708,8 @@ class Runtime:
             remaining_text, _ = self.adapter.quantize(
                 symbol, target, None, enforce_min_notional=False)
         except Exception as exc:  # noqa: BLE001 - quantisation refusal
-            self.journal.append(
-                "RISK", f"resize-refused-{plan.slot_ms}-{symbol}",
-                self.now_ms(), {
+            self._journal_once(
+                "RISK", f"resize-refused-{plan.slot_ms}-{symbol}", {
                     "symbol": symbol, "reason": "QUANTISATION_REFUSED",
                     "detail": type(exc).__name__,
                     "requested_reduction": reduce_by})
@@ -3721,9 +3719,8 @@ class Runtime:
         if reduce_quantity <= 0 or remaining <= 0:
             # A dust remainder is worse than no resize: refuse and keep the
             # position whole so the ordinary exit path handles it.
-            self.journal.append(
-                "RISK", f"resize-dust-{plan.slot_ms}-{symbol}",
-                self.now_ms(), {
+            self._journal_once(
+                "RISK", f"resize-dust-{plan.slot_ms}-{symbol}", {
                     "symbol": symbol, "reason": "REMAINDER_WOULD_BE_DUST",
                     "current": current, "target": target})
             return None
@@ -4384,6 +4381,19 @@ class Runtime:
         return result
 
     # ------------------------------------------------- B21.3.2 hold probe
+    def _journal_once(self, kind: str, event_id: str, payload: dict) -> bool:
+        """Append unless already present. Journal.append RAISES on duplicates.
+
+        Refusal branches fire precisely when the runtime is already in an
+        anomalous state, and the same slot can be processed again after a
+        restart.  An unguarded append there turns a handled anomaly into a
+        StateError, so every refusal goes through here.
+        """
+        if event_id in self.journal.event_ids:
+            return False
+        self.journal.append(kind, event_id, self.now_ms(), payload)
+        return True
+
     def _next_close_ms(self, after_ms: int) -> int:
         """The next real 15-minute close strictly after ``after_ms``."""
         return ((int(after_ms) // M15_MS) + 1) * M15_MS

@@ -218,6 +218,50 @@ class ExecutionTests(unittest.TestCase):
                 and "resize" in row["event_id"]]
             self.assertTrue(refusals, "the refusal must be auditable")
 
+    def test_a_refusal_repeated_on_the_same_slot_does_not_raise(self):
+        """Journal.append RAISES on a duplicate id, so refusals must be guarded.
+
+        Refusal branches fire exactly when the runtime is already in an
+        anomalous state, and the same slot is reprocessed after a restart. An
+        unguarded append there would turn a handled anomaly into a StateError.
+        """
+        with tempfile.TemporaryDirectory() as directory:
+            runtime, adapter = resize_runtime(
+                Path(directory), quantity=0.001)
+            plan = type("P", (), {
+                "symbol": "BTCUSDT", "target_quantity": 0.0005,
+                "slot_ms": SLOT_1615, "reason": "PORTFOLIO_DE_RISK",
+                "action": "RESIZE_DOWN"})()
+            self.assertIsNone(runtime._execute_resize_down(plan))
+            self.assertIsNone(
+                runtime._execute_resize_down(plan),
+                "the same refusal must be idempotent, not fatal")
+            refusals = [
+                row for row in runtime.journal.records()
+                if row["kind"] == "RISK" and "resize" in row["event_id"]]
+            self.assertEqual(
+                len(refusals), 1,
+                "the refusal is recorded once, not once per attempt")
+            self.assertEqual(adapter.sends, [])
+            self.assertEqual(runtime.journal.verify()["status"], "PASS")
+
+    def test_quantisation_refusal_is_also_guarded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            runtime, adapter = resize_runtime(Path(directory))
+
+            def refuse(*_args, **_kwargs):
+                raise RuntimeError("exchange refused the quantisation")
+
+            adapter.quantize = refuse
+            plan = type("P", (), {
+                "symbol": "BTCUSDT", "target_quantity": 0.05,
+                "slot_ms": SLOT_1615, "reason": "PORTFOLIO_DE_RISK",
+                "action": "RESIZE_DOWN"})()
+            self.assertIsNone(runtime._execute_resize_down(plan))
+            self.assertIsNone(runtime._execute_resize_down(plan))
+            self.assertEqual(runtime.journal.verify()["status"], "PASS")
+            self.assertEqual(adapter.sends, [])
+
     def test_resize_is_journalled_and_survives_restart(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
