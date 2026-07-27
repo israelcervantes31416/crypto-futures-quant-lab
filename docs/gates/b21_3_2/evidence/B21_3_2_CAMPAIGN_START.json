@@ -1,0 +1,79 @@
+{
+  "schema": "b21-3-2-campaign-start-v1",
+  "generated_at_utc": "2026-07-27",
+  "status": "B21_3_2_DEMO_PROFIT_SEEKING_CAMPAIGN_RUNNING",
+  "authority": "mandato USER 2026-07-27 (autonomous profit-seeking Demo trading runtime)",
+  "identity": {
+    "worktree": "C:\\Users\\israe\\OneDrive\\Escritorio\\Trading-b21-3-2",
+    "branch": "bot/b21-3-2-autonomous-profitable-demo-runtime",
+    "runtime_root": "C:\\Users\\israe\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b21_3_2",
+    "runtime_contract_version": "b21-3-2-autonomous-profitable-demo-runtime-v1"
+  },
+  "service": {
+    "persistence": "WINDOWS_USER_STARTUP",
+    "launcher": "C:\\Users\\israe\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b21_3_2\\b21-3-2-service.cmd",
+    "startup_entry_name": "B21_3_2AutonomousProfitSeekingRuntime.cmd",
+    "startup_entry_is_contract_specific": true,
+    "preserved_previous_entry": null,
+    "b21_3_autostart_left_disabled": "B21_3AggressiveLiveDecisionRuntime.cmd.disabled-by-b21-3-1",
+    "reversal": "borrar la entrada de arranque; la raiz del runtime y su journal quedan intactos",
+    "contains_secret": false,
+    "supervisor_pid": 20160,
+    "engine_pid": 25768,
+    "supervisor_restarts": 1,
+    "restart_note": "El primer engine arranco y salio 55 s despues durante el bootstrap, sin registros RISK y con log vacio; el segundo tomo el relevo y esta sano. Presupuesto de reinicios 8, consumido 1: no es un bucle de caidas."
+  },
+  "natural_decision": {
+    "count_since_boot": 1,
+    "slot_ms": 1785192300000,
+    "decision_id": "b21-3-decision-0bba5d08e7957db8f2ee",
+    "regime": "DIRECTIONAL",
+    "abstained": true,
+    "abstention_reason": "OUTSIDE_ENTRY_WINDOW",
+    "forced": false,
+    "note": "Abstencion NATURAL fuera de la ventana de entrada del campeon congelado, que solo evalua candidatos en cierres horarios. No se bajo ningun umbral ni se forzo actividad."
+  },
+  "counters": {
+    "decisions": 1,
+    "decision_cycles": 1,
+    "closed_bar_sync_cycles": 1,
+    "abstentions": 1,
+    "signals": 0,
+    "orders": 0,
+    "fills": 0
+  },
+  "health": {
+    "operational_state": "RUNNING",
+    "clock_healthy": true,
+    "clock_offset_ms": -196,
+    "universe_status": "PASS",
+    "universe_data_eligible": 37,
+    "authenticated_stream_connected": true,
+    "listen_key_active": true,
+    "dropped_authenticated_events": 0,
+    "reconciliation": "PASS",
+    "protective_coverage": "PASS",
+    "unknown_positions": 0,
+    "unknown_orders": 0,
+    "positions": 0,
+    "equity_usdt": 4996.30112853
+  },
+  "execution_capability": {
+    "order_transmission": true,
+    "new_entries_allowed": false,
+    "authenticated_stream_connected": true,
+    "listen_key_active": true,
+    "authenticated_host": "https://demo-fapi.binance.com",
+    "mainnet_authenticated": false,
+    "real_money": false
+  },
+  "claims": {
+    "profitable_strategy_demonstrated": false,
+    "economic_state": "INSUFFICIENT_DEMO_SAMPLE",
+    "natural_trades_closed": 0,
+    "alpha_claimed": false,
+    "mainnet_authenticated": false,
+    "real_money": false,
+    "note": "La campana acaba de arrancar. Cero trades naturales cerrados, de modo que no existe ninguna base para afirmar rentabilidad. El estado economico solo puede avanzar a DEMO_ECONOMIC_EARLY con al menos 10 trades naturales cerrados y reconciliados."
+  }
+}

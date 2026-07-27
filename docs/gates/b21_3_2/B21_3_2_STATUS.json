@@ -1,7 +1,7 @@
 {
   "schema": "b21-3-2-status-v1",
   "generated_at_utc": "2026-07-27",
-  "status": "TECHNICAL_HARDENING_COMPLETE_PROBE_AND_CUTOVER_IN_PROGRESS",
+  "status": "B21_3_2_DEMO_PROFIT_SEEKING_CAMPAIGN_RUNNING",
   "canonical_for": "estado legible por maquina del gate B21.3.2",
   "authority": "mandato USER 2026-07-27 (autonomous profit-seeking Demo trading runtime)",
   "identity": {
@@ -58,6 +58,28 @@
       "pre_existing": 5,
       "missing_local_data": 6
     }
+  },
+  "real_demo_lifecycle_probe": {
+    "status": "PASS",
+    "steps": 31,
+    "unmet": 0,
+    "attempts": 7,
+    "attempts_preserved": true,
+    "real_closes_held": [1785190500000, 1785191400000, 1785192300000],
+    "worker_restart_with_position_open": true,
+    "restart_claimed_position_and_stop": true,
+    "partial_reduce_only_executed": true,
+    "strategy_pnl_credit": false
+  },
+  "campaign": {
+    "status": "B21_3_2_DEMO_PROFIT_SEEKING_CAMPAIGN_RUNNING",
+    "persistent_service": "WINDOWS_USER_STARTUP",
+    "startup_entry": "B21_3_2AutonomousProfitSeekingRuntime.cmd",
+    "natural_decision_after_startup": true,
+    "natural_decision_slot_ms": 1785192300000,
+    "natural_abstention_reason": "OUTSIDE_ENTRY_WINDOW",
+    "natural_trades_closed": 0,
+    "forced_activity": false
   },
   "claims": {
     "profitable_strategy_demonstrated": false,
