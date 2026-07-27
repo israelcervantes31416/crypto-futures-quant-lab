@@ -383,6 +383,7 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_b21_3_1_adversarial_lifecycle.py",
     "tests/test_b21_3_1_risk_wiring.py",
     "tests/test_b21_3_1_replay_parity.py",
+    "tests/test_b21_3_1_evidence_isolation.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",

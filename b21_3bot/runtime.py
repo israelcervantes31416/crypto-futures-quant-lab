@@ -4019,10 +4019,15 @@ class Runtime:
                 f"probe-{started}-{status.lower()}.json"
             ),
             result)
+        # B21.3.1 writes its own probe evidence.  The B21.3 path was
+        # hardcoded, so running a probe here silently OVERWROTE B21.3's
+        # committed evidence with a different run -- evidence corruption
+        # across a preserved rollback gate.  The B21.3 artefact is now
+        # read-only from this runtime.
         repository_evidence = (
             Path(__file__).resolve().parents[1]
-            / "docs/gates/b21_3/evidence/"
-            "B21_3_REAL_DEMO_PROBE_2026-07-25.json")
+            / "docs/gates/b21_3_1/evidence/"
+            "B21_3_1_REAL_DEMO_PROBE.json")
         _atomic_json(repository_evidence, result)
         return result
 
