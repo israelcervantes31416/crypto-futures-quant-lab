@@ -16,6 +16,21 @@ SCHEMA_PATH = (
 CONFIG_SHA256 = (
     "0fbdfad70e23c6a61204652fb5a7409ce69364687346181f0b8c6478b98208aa")
 SYSTEM_ID = "B21-3-AGGRESSIVE-LIVE-DECISION-RUNTIME-V1"
+# Operational (not economic) contract version for B21.3.1.  Bound into the
+# gate alongside the commit, config hash and runtime root.
+RUNTIME_CONTRACT_VERSION = "b21-3-1-autonomous-economic-runtime-v1"
+RUNTIME_CONTRACT = {
+    "version": RUNTIME_CONTRACT_VERSION,
+    "intent_model": "b21-3-1-intent-v1",
+    "minimum_hold_hours": 2,
+    "central_review_hours": 4,
+    "ordinary_maximum_hold_hours": 8,
+    "hard_cap_hours": 23,
+    "daily_forced_flat": True,
+    "midnight_crossing_allowed": False,
+    "resize_up_authorized": False,
+    "economic_freeze_unchanged_from_b21_3": True,
+}
 PUBLIC_REST = "https://fapi.binance.com"
 PUBLIC_WS = "wss://fstream.binance.com"
 DEMO_REST = "https://demo-fapi.binance.com"
@@ -177,12 +192,26 @@ def assert_safety(document: dict) -> None:
 
 
 def runtime_root(*, create: bool = True) -> Path:
-    root = Path.home().joinpath("TradingData", "crypto-futures-quant-lab-data", "track_b", "b21_3")
+    """B21.3.1 runs in its own root; the B21.3 root is preserved untouched.
+
+    The frozen economic config and SYSTEM_ID are deliberately unchanged: the
+    champion, candidate, leverage table and universe are byte-identical to
+    B21.3, so any economic difference would come from the runtime, not from a
+    quietly retuned policy.  What B21.3.1 versions is the *operational*
+    contract (holding horizons and the intention model), carried by
+    RUNTIME_CONTRACT_VERSION and journalled per action.
+    """
+    root = Path.home().joinpath("TradingData", "crypto-futures-quant-lab-data", "track_b", "b21_3_1")
     if ROOT.resolve() in root.resolve().parents or root.resolve() == ROOT.resolve():
         raise ConfigError("runtime root must stay outside repository")
     if create:
         root.mkdir(parents=True, exist_ok=True)
     return root
+
+
+def legacy_b21_3_runtime_root() -> Path:
+    """The preserved B21.3 root; read-only for provenance, never written."""
+    return Path.home().joinpath("TradingData", "crypto-futures-quant-lab-data", "track_b", "b21_3")
 
 
 def _assert_authority(url: str, expected: str, paths: frozenset[str]) -> None:
