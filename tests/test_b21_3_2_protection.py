@@ -57,6 +57,16 @@ class ExitPolicyCoherenceTests(unittest.TestCase):
                 "no strategic take profit is claimed by the contract")
 
 
+class _Rest:
+    """Exchange view with no protective orders at all — coverage must fail."""
+
+    def open_orders(self):
+        return []
+
+    def open_algo_orders(self):
+        return []
+
+
 class _RepairAdapter(_Adapter):
     """Adapter whose protection repair returns a concrete algo identity."""
 
@@ -65,6 +75,7 @@ class _RepairAdapter(_Adapter):
         self.client_algo_id = client_algo_id
         self.algo_id = algo_id
         self.calls: list[dict] = []
+        self.rest = _Rest()
 
     def protect_or_flatten(self, lease, *, intent_id, symbol, side,
                            quantity, stop_price, take_profit_price=None):
@@ -183,6 +194,41 @@ class DurableProtectionRepairTests(unittest.TestCase):
             self.assertEqual(
                 len(journalled), 1,
                 "the same repaired identity must be journalled exactly once")
+
+    def test_manage_positions_persists_the_repair_it_performs(self):
+        """Drives the real repair call site, not the persistence helper.
+
+        Added after mutation testing: deleting the _persist_protection_repair
+        call from _manage_positions left the suite green, because every test
+        invoked the helper directly. The call site itself must be covered.
+        """
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            adapter = _RepairAdapter()
+            runtime, _ = self._seeded(root, adapter)
+            trade = runtime.ledger.open["BTCUSDT"]
+            price = float(trade.entry_price)
+            runtime.market.latest["BTCUSDT"]["mark_price"] = price
+            # the exchange holds no protective order, so the real coverage
+            # verifier fails and _manage_positions must repair for itself
+            runtime._manage_positions()
+
+            self.assertTrue(
+                adapter.calls,
+                "the repair itself must have been attempted")
+            journalled = [
+                row["payload"] for row in runtime.journal.records()
+                if row["kind"] == "POSITION_ACTION"
+                and row["payload"].get("action") == "PROTECTION_REPAIRED"]
+            self.assertTrue(
+                journalled,
+                "the repair performed by _manage_positions must be durable")
+            self.assertEqual(
+                runtime.positions.records["BTCUSDT"].protection_state,
+                "PROTECTED")
+            self.assertEqual(
+                runtime.ledger.open["BTCUSDT"].stop_client_id,
+                journalled[-1]["stop_client_algo_id"])
 
     def test_failed_repair_is_recorded_and_keeps_entries_blocked(self):
         with tempfile.TemporaryDirectory() as directory:

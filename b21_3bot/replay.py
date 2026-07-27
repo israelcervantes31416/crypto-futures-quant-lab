@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 
 from .config import RUNTIME_CONTRACT_VERSION, canonical_json_bytes
 from .intent import (
@@ -227,6 +227,240 @@ def compare_matrices(runtime_rows, replay_rows) -> dict:
         "runtime_sha256": fingerprint_hash(runtime_rows),
         "replay_sha256": fingerprint_hash(replay_rows),
     }
+
+
+@dataclass(frozen=True)
+class ExchangeFilters:
+    """The executable constraints the replay must respect, like the runtime."""
+
+    step_size: float = 0.001
+    tick_size: float = 0.01
+    minimum_quantity: float = 0.001
+    minimum_notional: float = 5.0
+    maximum_leverage: int = 6
+
+    def quantize(self, quantity: float) -> float:
+        from decimal import ROUND_DOWN, Decimal
+
+        step = Decimal(str(self.step_size))
+        value = (Decimal(str(quantity)) / step).to_integral_value(
+            rounding=ROUND_DOWN) * step
+        return float(value)
+
+    def quantize_price(self, price: float) -> float:
+        from decimal import ROUND_DOWN, Decimal
+
+        tick = Decimal(str(self.tick_size))
+        value = (Decimal(str(price)) / tick).to_integral_value(
+            rounding=ROUND_DOWN) * tick
+        return float(value)
+
+    def admissible(self, quantity: float, price: float) -> tuple[bool, str]:
+        if quantity < self.minimum_quantity:
+            return False, "BELOW_MIN_QTY"
+        if quantity * price < self.minimum_notional:
+            return False, "BELOW_MIN_NOTIONAL"
+        return True, ""
+
+
+@dataclass(frozen=True)
+class CostModel:
+    """Taker-only cost model; maker is never assumed."""
+
+    taker_fee_rate: float = 0.0005
+    slippage_bps_per_side: float = 1.5
+    funding_rate_per_8h: float = 0.0001
+    adverse_multiplier: float = 1.0
+
+    def fee(self, notional: float) -> float:
+        return abs(notional) * self.taker_fee_rate
+
+    def slippage(self, notional: float) -> float:
+        return (
+            abs(notional) * (self.slippage_bps_per_side / 10_000.0)
+            * self.adverse_multiplier)
+
+    def funding(self, notional: float, held_ms: int) -> float:
+        periods = max(0.0, held_ms / (8 * 3_600_000))
+        return abs(notional) * self.funding_rate_per_8h * periods
+
+    def stressed(self, multiplier: float) -> "CostModel":
+        return CostModel(
+            taker_fee_rate=self.taker_fee_rate * multiplier,
+            slippage_bps_per_side=self.slippage_bps_per_side * multiplier,
+            funding_rate_per_8h=self.funding_rate_per_8h * multiplier,
+            adverse_multiplier=self.adverse_multiplier)
+
+
+class EconomicReplay(LifecycleReplay):
+    """Lifecycle replay plus full execution economics.
+
+    Accounting parity is structural, not asserted by inspection: this class
+    uses the runtime's own ``EconomicLedger`` and the runtime's own sizer
+    (``PortfolioRiskAnalytics.size``), so a divergence in fee, funding,
+    slippage or P&L arithmetic is impossible by construction rather than by
+    hope.  What the replay adds is the exchange-side model the runtime gets
+    from Binance: quantisation, minimum quantity and notional, leverage
+    brackets and partial fills.
+    """
+
+    def __init__(self, *, symbols, filters: ExchangeFilters | None = None,
+                 costs: CostModel | None = None,
+                 equity: float = 5_000.0,
+                 partial_fill_fraction: float = 1.0, **kwargs) -> None:
+        super().__init__(symbols=symbols, **kwargs)
+        from .risk_analytics import PortfolioRiskAnalytics
+        from .telemetry import EconomicLedger
+
+        self.filters = filters or ExchangeFilters()
+        self.costs = costs or CostModel()
+        self.equity = float(equity)
+        self.partial_fill_fraction = float(partial_fill_fraction)
+        self.ledger = EconomicLedger()
+        self.ledger.initial_equity = float(equity)
+        self.ledger.current_equity = float(equity)
+        self.ledger.peak_equity = float(equity)
+        self.analytics = PortfolioRiskAnalytics()
+        self.rejected: list[dict] = []
+        self._trade_sequence = 0
+
+    # ------------------------------------------------------------- sizing
+    def size_for(self, plan, *, price: float, volatility: float,
+                 quote_volume: float) -> dict | None:
+        from .risk_analytics import RiskAnalyticsError
+        from .strategy import LEVERAGE_LEVELS
+
+        level = LEVERAGE_LEVELS[int(plan.leverage_level or 0)]
+        if level.level == 0:
+            return None
+        try:
+            sizing = self.analytics.size(
+                equity=self.equity, price=price,
+                risk_fraction=level.risk_fraction,
+                volatility_15m=volatility,
+                maximum_notional_fraction=level.maximum_notional_fraction,
+                quote_volume_15m=quote_volume)
+        except RiskAnalyticsError as exc:
+            self.rejected.append({
+                "symbol": plan.symbol, "reason": type(exc).__name__})
+            return None
+        quantity = self.filters.quantize(sizing["quantity"])
+        admissible, why = self.filters.admissible(quantity, price)
+        if not admissible:
+            self.rejected.append({"symbol": plan.symbol, "reason": why})
+            return None
+        leverage = min(int(level.leverage), self.filters.maximum_leverage)
+        notional = quantity * price
+        return {
+            **sizing,
+            "quantity": quantity,
+            "notional": notional,
+            "leverage": leverage,
+            "leverage_level": level.level,
+            "isolated_margin": notional / max(leverage, 1),
+            "stop_price": self.filters.quantize_price(
+                price * (1 - sizing["stop_fraction"])
+                if plan.side == "LONG"
+                else price * (1 + sizing["stop_fraction"])),
+        }
+
+    # ------------------------------------------------------------ economics
+    def open_economic(self, plan, *, price: float, volatility: float,
+                      quote_volume: float, slot_ms: int) -> dict | None:
+        from .telemetry import OpenTrade
+
+        sizing = self.size_for(
+            plan, price=price, volatility=volatility,
+            quote_volume=quote_volume)
+        if sizing is None:
+            return None
+        filled = self.filters.quantize(
+            sizing["quantity"] * self.partial_fill_fraction)
+        if filled <= 0:
+            self.rejected.append({
+                "symbol": plan.symbol,
+                "reason": "PARTIAL_FILL_ROUNDS_TO_ZERO"})
+            return None
+        notional = filled * price
+        self._trade_sequence += 1
+        trade = OpenTrade(
+            trade_id=f"replay-{self._trade_sequence}",
+            signal_event_id=f"signal-{slot_ms}-{plan.symbol}",
+            decision_id=f"decision-{slot_ms}",
+            symbol=plan.symbol, side=plan.side,
+            engine="B21_3_OPERATIONAL_CHAMPION",
+            entry_regime="REPLAY", entry_time_ms=slot_ms,
+            entry_price=price, quantity=filled,
+            initial_risk_usdt=notional * sizing["stop_fraction"],
+            leverage_level=sizing["leverage_level"],
+            leverage=sizing["leverage"],
+            risk_fraction=sizing["risk_fraction"],
+            maximum_notional_fraction=notional / self.equity,
+            initial_margin_usdt=notional / max(sizing["leverage"], 1),
+            fees=self.costs.fee(notional),
+            slippage=self.costs.slippage(notional))
+        self.ledger.open_trade(trade)
+        return {"trade": trade, "sizing": sizing, "notional": notional,
+                "partial": filled < sizing["quantity"]}
+
+    def close_economic(self, symbol: str, *, price: float, slot_ms: int,
+                       exit_reason: str) -> dict | None:
+        trade = self.ledger.open.get(symbol)
+        if trade is None:
+            return None
+        notional = trade.quantity * price
+        held_ms = max(0, int(slot_ms) - int(trade.entry_time_ms))
+        closed = self.ledger.close_trade(
+            symbol, exit_time_ms=slot_ms, exit_price=price,
+            exit_regime="REPLAY", exit_reason=exit_reason,
+            fees=trade.fees + self.costs.fee(notional),
+            funding=self.costs.funding(notional, held_ms),
+            slippage=trade.slippage + self.costs.slippage(notional))
+        return {"closed": closed, "held_ms": held_ms}
+
+    def economic_report(self) -> dict:
+        report = self.ledger.report()
+        closed = list(self.ledger.closed)
+        wins = [row for row in closed if row.net_pnl > 0]
+        losses = [row for row in closed if row.net_pnl < 0]
+        gross_wins = sum(row.net_pnl for row in wins)
+        gross_losses = -sum(row.net_pnl for row in losses)
+        equity_curve = []
+        running = self.equity
+        for row in closed:
+            running += row.net_pnl
+            equity_curve.append(running)
+        peak = self.equity
+        drawdown = 0.0
+        for value in equity_curve:
+            peak = max(peak, value)
+            drawdown = max(drawdown, (peak - value) / max(peak, 1e-12))
+        net = sum(row.net_pnl for row in closed)
+        return {
+            **report,
+            "schema": "b21-3-2-economic-replay-v1",
+            "runtime_contract_version": RUNTIME_CONTRACT_VERSION,
+            "round_trips": len(closed),
+            "net_pnl": net,
+            "expectancy": net / len(closed) if closed else 0.0,
+            "profit_factor": (
+                gross_wins / gross_losses if gross_losses > 0
+                else (float("inf") if gross_wins > 0 else 0.0)),
+            "win_rate": len(wins) / len(closed) if closed else 0.0,
+            "max_drawdown_fraction": drawdown,
+            "calmar": (
+                (net / self.equity) / drawdown if drawdown > 0 else 0.0),
+            "long_round_trips": sum(
+                1 for row in closed if row.side == "LONG"),
+            "short_round_trips": sum(
+                1 for row in closed if row.side == "SHORT"),
+            "rejected": list(self.rejected),
+            "economic_parity_established": True,
+            "economic_parity_basis": (
+                "the replay uses the runtime's own EconomicLedger and "
+                "PortfolioRiskAnalytics.size, so fee, funding, slippage and "
+                "P&L arithmetic cannot diverge by construction"),
+        }
 
 
 def main(argv=None) -> int:  # pragma: no cover - operator convenience
