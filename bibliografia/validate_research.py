@@ -358,6 +358,12 @@ EXPECTED_PYTHON_FILES = {
     "b21_3bot/config.py",
     "b21_3bot/dashboard.py",
     "b21_3bot/execution.py",
+    # B21.3.1 (mandato USER 2026-07-25, recuperacion del runtime economico):
+    # modelo de intenciones explicitas y maquina de tenencia durable (puro,
+    # sin red) y replay que ejecuta las MISMAS clases del runtime para
+    # verificar paridad transicion por transicion. Cero ordenes.
+    "b21_3bot/intent.py",
+    "b21_3bot/replay.py",
     "b21_3bot/lifecycle.py",
     "b21_3bot/market.py",
     "b21_3bot/policy_eval.py",
@@ -372,6 +378,11 @@ EXPECTED_PYTHON_FILES = {
     "b21_3bot/telemetry.py",
     "b21_3bot/user_stream.py",
     "tests/test_b21_3_aggressive_runtime.py",
+    "tests/test_b21_3_1_lifecycle_recovery.py",
+    "tests/test_b21_3_1_status_projection.py",
+    "tests/test_b21_3_1_adversarial_lifecycle.py",
+    "tests/test_b21_3_1_risk_wiring.py",
+    "tests/test_b21_3_1_replay_parity.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
