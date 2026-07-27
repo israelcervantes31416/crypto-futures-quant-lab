@@ -18,7 +18,8 @@ from b21_3bot.safety import (
     AccountLease, PositionRisk, RiskBook, default_process_probe)
 from b21_3bot.scheduler import (
     M15_MS, ClosedBarScheduler, ExchangeClock, consecutive_slots)
-from b21_3bot.service import status
+from b21_3bot.service import (
+    CAMPAIGN_RUNNING, RUNNING_CLASSIFICATIONS, status)
 from b21_3bot.state import Journal
 from b21_3bot.strategy import (
     LEVERAGE_LEVELS, AdaptiveLeveragePolicy, FrozenChampion,
@@ -748,9 +749,16 @@ class ConfigAndWatchdogTests(unittest.TestCase):
                     "abstentions": 1,
                 }), encoding="utf-8")
                 running = status(root=root)
-            self.assertEqual(
-                running["classification"],
-                "B21_3_DEMO_AGGRESSIVE_CAMPAIGN_RUNNING")
+            # The running classification names the contract that is actually
+            # running: B21.3.2 must not report a campaign under B21.3's name.
+            self.assertEqual(running["classification"], CAMPAIGN_RUNNING)
+            self.assertIn(
+                CAMPAIGN_RUNNING, RUNNING_CLASSIFICATIONS)
+            self.assertIn(
+                "B21_3_DEMO_AGGRESSIVE_CAMPAIGN_RUNNING",
+                RUNNING_CLASSIFICATIONS,
+                "B21.3's committed evidence is written in the legacy name and "
+                "is preserved, not rewritten")
 
 
 if __name__ == "__main__":

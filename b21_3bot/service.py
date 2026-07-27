@@ -35,6 +35,15 @@ def _read(path: Path) -> dict:
 HEARTBEAT_STALE_SECONDS = 45
 AUTHENTICATED_STALE_SECONDS = 90
 
+#: The running classification names the contract that is actually running, so a
+#: campaign cannot be reported under a predecessor's name.  The legacy string is
+#: kept as an alias because B21.3's committed evidence is written in it and that
+#: evidence is preserved, not rewritten.
+CAMPAIGN_RUNNING = "B21_3_2_DEMO_PROFIT_SEEKING_CAMPAIGN_RUNNING"
+LEGACY_CAMPAIGN_RUNNING = "B21_3_DEMO_AGGRESSIVE_CAMPAIGN_RUNNING"
+RUNNING_CLASSIFICATIONS = frozenset({
+    CAMPAIGN_RUNNING, LEGACY_CAMPAIGN_RUNNING})
+
 
 def status(*, root: Path | None = None) -> dict:
     """Honest operational projection.
@@ -197,7 +206,7 @@ def status(*, root: Path | None = None) -> dict:
     return {
         **projection,
         "classification": (
-            "B21_3_DEMO_AGGRESSIVE_CAMPAIGN_RUNNING"
+            CAMPAIGN_RUNNING
             if campaign_running
             else (
                 operational
@@ -297,10 +306,7 @@ def start(*, mode="DEMO", root: Path | None = None) -> dict:
         if (
             current["supervisor_alive"]
             and current["classification"]
-            in {
-                "B21_3_DEMO_AGGRESSIVE_CAMPAIGN_RUNNING",
-                "DEGRADED_NO_LIVE_DECISION_CYCLE",
-            }
+            in (RUNNING_CLASSIFICATIONS | {"DEGRADED_NO_LIVE_DECISION_CYCLE"})
         ):
             return {**current, "start": "STARTED"}
         if process.poll() is not None:
