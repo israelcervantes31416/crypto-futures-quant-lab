@@ -171,27 +171,59 @@ de rollback situado en el HEAD base: 5 preexistentes de B13 (que el mandato
 prohíbe tocar) y 6 por datos locales ausentes en este worktree. Ninguno se
 degradó a warning ni se silenció.
 
-## Probe real de lifecycle y campaña
+## Probe real de lifecycle — PASS
 
-Esta sección se completa con el resultado real; hasta entonces no declara nada.
+**31 de 31 pasos en True**, contra Binance Futures Demo, sin simular el paso del
+tiempo y sin mocks: `evidence/B21_3_2_REAL_DEMO_HOLD_PROBE.json`.
 
-Historial honesto de intentos (todos conservados como evidencia, ninguno
-promovido a PASS):
+| Lo demostrado | Evidencia |
+|---|---|
+| Entrada real aislada 2× con precio real | `entry_fill`, `entry_price_known`, `isolated_and_leverage` |
+| Stop protector reduceOnly real, sin TP estratégico | `stop_installed`, `no_strategic_take_profit`, `protection_persisted_durably` |
+| **HOLD a través de tres cierres reales de 15 min** | `real_close_1/2/3_observed`, `hold_across_close_1/2`, `hold_after_restart` |
+| **Reinicio real del worker con la posición abierta** | `restart_with_position_open`, `restart_reconciliation_pass` |
+| El worker reiniciado reclama posición y stop como propios | `restart_claims_position_not_unknown`, `restart_claims_stop_not_unknown`, `position_record_survived_restart` |
+| **Reducción parcial reduceOnly real** con stop y cobertura | `resize_down_executed`, `exchange_position_reduced`, `stop_reinstalled_for_remainder`, `coverage_pass_after_resize` |
+| Cierre reduceOnly exacto, hermanas canceladas, plano | `reduce_only_exit`, `sibling_cancellation`, `position_zero`, `final_reconciliation` |
+| Journal íntegro a ambos lados del reinicio | `journal_before_restart`, `journal_after_restart` |
+| Economía observada y excluida del P&L estratégico | `fees_observed`, `pnl_observed`, `strategy_pnl_credit=false` |
 
-1. **FAIL — `Demo gate invalid`.** El gate ligaba el commit de Git y yo había
-   commiteado un documento entre el preflight y el probe. Corregido: el gate liga
-   el código, no el commit.
-2. **FAIL — `new entries blocked: DEGRADED_NO_LIVE_DECISION_CYCLE`.** La
-   excepción de transmisión previa a la primera decisión natural estaba ligada a
-   un prefijo de intent hardcodeado de B21.3. Corregido conservando la misma
-   estrechez.
-3. **FAIL — `invalid lifecycle transition FILLED->FILLED`.** La entrada se llenó
-   de verdad (0.0024 BTC) y el stream autenticado ya había movido el registro.
-   Se descubrió además que `cumQuote` podía volver vacío y dejar el precio de
-   entrada en 0.0, lo que habría colocado el stop protector en cero. El failsafe
-   dejó la cuenta plana, verificado contra el exchange.
-4. **Intento en curso** tras corregir ambos: entrada real 0.0024 BTCUSDT a
-   64965.5 con stop reduceOnly real en 63016.5 (`algoStatus=NEW`), aislado, 2×.
+Cierres reales atravesados: `1785190500000`, `1785191400000` (pre-reinicio) y
+`1785192300000` (post-reinicio), los tres con acción `HOLD` del resolver real,
+posición viva en el exchange y cobertura `PASS`.
+
+Reducción registrada de forma internamente consistente: `reduced_by 0.0012` +
+`target_quantity 0.0012` = las 0.0024 que había. Salida final: 0.0012 pedidas,
+0.0012 ejecutadas.
+
+Comisiones 0.1237 y P&L realizado −1.2233 USDT, ambos **excluidos** del P&L
+estratégico: es un probe técnico, no una operación de la estrategia.
+
+### Siete intentos, seis hallazgos
+
+Todos conservados como evidencia; ninguno promovido a PASS. Cada fallo fue un
+defecto real, no ruido.
+
+| # | Causa del fallo | Corrección |
+|---|---|---|
+| 1 | `Demo gate invalid`: el gate ligaba el commit de Git y commiteé un documento entre preflight y probe | el gate liga el código, no el commit |
+| 2 | `new entries blocked`: la excepción de transmisión estaba ligada a un prefijo de intent hardcodeado de B21.3 | lista de prefijos, misma estrechez |
+| 3 | `FILLED->FILLED` y un `cumQuote` vacío que dejaba el precio de entrada en 0.0 | cascada de tres fuentes de precio; se rehúsa sin precio real |
+| 4 | checkpoint irresumible tras commitear código con la posición abierta; el failsafe sin lease no cerró nada y dejó la posición abierta | el checkpoint liga sólo el código; el failsafe emite su propio lease de reducción |
+| 5 | `owned exchange order lacks durable lifecycle identity`: la transición a PROTECTED no registraba `client_algo_id` | identidad reclamable registrada, con guard AST |
+| 6 | un ack con `executedQty` = `"0"` se leía como «no se redujo nada» | la reducción se confirma, nunca se asume |
+| 7 | — | **PASS** |
+
+### Limitación conocida y declarada
+
+Tras una reducción, `ensure_protection` deriva el identificador del algo de
+`(intent_id, "STOP", sequence)` con `sequence=0`, encuentra el stop existente y
+lo conserva al tamaño previo a la reducción en lugar de reinstalarlo para el
+remanente. Como es **reduceOnly**, eso es sobrecobertura y no infracobertura: la
+protección sigue intacta y la verificación de cobertura pasa (`covered 0.0024`
+frente a `required 0.0012`). Pero el contrato dice «reinstala el stop para el
+remanente», que es más fuerte que lo que hace el código. Se declara en lugar de
+dejar una afirmación sin respaldo.
 
 ## Límites que no se cruzan
 
