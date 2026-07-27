@@ -26,6 +26,17 @@ CONFIRM_NAME = "DEMO_ORDER_CONFIRMATION"
 CONFIRM_VALUE = "TESTNET_ONLY_NO_REAL_MONEY"
 AMBIGUOUS_NAMES = frozenset({"BINANCE_API_KEY", "BINANCE_API_SECRET"})
 
+#: Order transmission is blocked until a natural decision cycle has happened,
+#: and the ONLY exception is a dedicated technical probe.  The exception stays
+#: as narrow as it was -- explicit flag, recognised prefix, BTCUSDT, taker
+#: market, never reduceOnly -- and is widened only by adding a prefix here, so
+#: no strategy path can reach it by accident.  B21.3.2's hold probe needed its
+#: own prefix because the list was a single hardcoded string.
+TECHNICAL_PROBE_INTENT_PREFIXES = (
+    "B21-3-PROBE-",
+    "B21-3-2-HOLDPROBE-",
+)
+
 
 class ExecutionError(RuntimeError):
     pass
@@ -791,7 +802,9 @@ class DemoAdapter:
             technical_probe is True
             and self.entries_blocked_reason
             == "DEGRADED_NO_LIVE_DECISION_CYCLE"
-            and intent_id.startswith("B21-3-PROBE-")
+            and any(
+                intent_id.startswith(prefix)
+                for prefix in TECHNICAL_PROBE_INTENT_PREFIXES)
             and symbol == "BTCUSDT"
             and style == "TAKER_MARKET"
             and not reduce_only
