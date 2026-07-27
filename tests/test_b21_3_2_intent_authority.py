@@ -40,6 +40,11 @@ def entry_runtime(directory: Path, *, slot: int = SLOT_1600):
     runtime.operational_state = "RUNNING"
     runtime.market.eligible_symbols = (
         lambda *_args, **_kwargs: {"BTCUSDT", "ETHUSDT"})
+    # A unit test has no live user stream and no live feed. Both are genuine
+    # production blockers, which is why they must be declared healthy here
+    # explicitly instead of being defaulted to healthy in the runtime.
+    runtime.authenticated_stream_healthy = True
+    runtime.market.last_event_ms = runtime.now_ms()
     return runtime, values
 
 

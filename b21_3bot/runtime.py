@@ -473,6 +473,17 @@ class Runtime:
         self.latest_intent: dict = {}
         self.latest_risk_analytics: dict = {}
         self.kill_switch_active = False
+        # Safety inputs measured by the runtime and consumed by the resolver.
+        # These exist because B21.3.1 declared them in SafetyContext but had
+        # nowhere to read them from.
+        self.market_data_stale = False
+        self.clock_healthy = True
+        self.authenticated_stream_healthy: bool | None = None
+        self.unknown_symbols: set[str] = set()
+        self.protective_coverage_failed: set[str] = set()
+        self.de_risk_symbols: set[str] = set()
+        self.pending_ambiguous_orders: list[dict] = []
+        self.intent_blocked_entries = 0
         self.ledger = EconomicLedger()
         self.challengers = ChallengerSuite()
         self.drift = DriftDetector()
@@ -2715,6 +2726,14 @@ class Runtime:
                 self.now_ms(), self.latest_drift)
         intent = self._resolve_intent(decision)
         self._apply_intent(intent)
+        # The intent resolver is the ONLY authority that may open a position.
+        # B21.3.1 iterated decision.entry_signals here and consulted just
+        # risk.entries_blocked_reason, so a FLAT_NO_POSITION plan issued for a
+        # safety reason did not stop the entry.  Signals are now observed for
+        # telemetry, and execution is driven exclusively by intent.new_entries.
+        authorised = set(intent.new_entries)
+        signals_by_symbol = {
+            signal.symbol: signal for signal in decision.entry_signals}
         for signal in decision.entry_signals:
             challenger = self.challengers.observe({
                 "net_edge": signal.net_edge,
@@ -2733,6 +2752,34 @@ class Runtime:
                 self.journal.append(
                     "CHALLENGER", challenger_id,
                     self.now_ms(), challenger)
+            if signal.symbol not in authorised:
+                self.intent_blocked_entries += 1
+                plan = intent.plan_for(signal.symbol)
+                block_id = (
+                    f"entry-blocked-{decision.slot_ms}-{signal.symbol}")
+                if block_id not in self.journal.event_ids:
+                    self.journal.append(
+                        "RISK", block_id, self.now_ms(), {
+                            "symbol": signal.symbol,
+                            "slot_ms": decision.slot_ms,
+                            "entry_signal_present": True,
+                            "authorised_by_intent": False,
+                            "plan_action": (
+                                plan.action if plan else "NO_PLAN"),
+                            "plan_reason": (
+                                plan.reason if plan else "NO_PLAN"),
+                        })
+        for symbol in sorted(authorised):
+            signal = signals_by_symbol.get(symbol)
+            if signal is None:
+                # A plan without a signal cannot be executed; refuse loudly
+                # rather than inventing an entry.
+                self.journal.append(
+                    "RISK", f"entry-planless-{decision.slot_ms}-{symbol}",
+                    self.now_ms(), {
+                        "symbol": symbol, "slot_ms": decision.slot_ms,
+                        "reason": "AUTHORISED_WITHOUT_SIGNAL"})
+                continue
             if (
                 allow_entries
                 and not already_persisted
@@ -2880,19 +2927,57 @@ class Runtime:
                 self.positions.records.pop(symbol)
         return self.positions.records
 
+    @staticmethod
+    def _as_count(value) -> int:
+        """The account snapshot reports COUNTS, not symbol collections."""
+        if isinstance(value, bool):
+            return int(value)
+        if isinstance(value, (int, float)):
+            return int(value)
+        try:
+            return len(value)
+        except TypeError:
+            return 0
+
+    def _market_feed_healthy(self) -> bool:
+        age_ms = self.now_ms() - int(self.market.last_event_ms or 0)
+        return bool(self.market.last_event_ms) and age_ms <= 180_000
+
+    def _authenticated_stream_healthy(self) -> bool:
+        """None means "measure it"; an explicit bool is authoritative.
+
+        Measured from the stream itself in DEMO, because without the user data
+        stream the runtime cannot observe its own fills and must not open.
+        """
+        if isinstance(self.authenticated_stream_healthy, bool):
+            return self.authenticated_stream_healthy
+        if self.mode != "DEMO":
+            return True
+        if not self.auth_stream:
+            return False
+        return bool(self.auth_stream.health().get("connected"))
+
     def _safety_context(self) -> SafetyContext:
-        raw_unknown = self.account.get("unknown_positions") or 0
-        # The account snapshot reports a COUNT, not symbols; never assume it
-        # is iterable and never attribute it to a specific tracked symbol.
-        unknown_count = (
-            int(raw_unknown) if isinstance(raw_unknown, (int, float))
-            else len(raw_unknown))
+        """Every field is measured runtime state; none is decorative."""
         return SafetyContext(
             kill_switch=bool(self.kill_switch_active),
             reconciliation_state=str(
                 self.account.get("reconciliation") or "NOT_RUN"),
-            unknown_position_count=unknown_count,
+            unknown_position_count=self._as_count(
+                self.account.get("unknown_positions")),
+            unknown_order_count=self._as_count(
+                self.account.get("unknown_orders")),
+            unknown_symbols=tuple(sorted(self.unknown_symbols)),
+            protective_coverage_failed=tuple(
+                sorted(self.protective_coverage_failed)),
+            stale_market_data=bool(
+                self.market_data_stale or not self._market_feed_healthy()),
             entries_blocked_reason=self.risk.entries_blocked_reason,
+            de_risk_symbols=tuple(sorted(self.de_risk_symbols)),
+            clock_healthy=bool(self.clock_healthy),
+            authenticated_stream_healthy=self._authenticated_stream_healthy(),
+            market_feed_healthy=self._market_feed_healthy(),
+            pending_ambiguous_order_count=len(self.pending_ambiguous_orders),
         )
 
     def _resolve_intent(self, decision):
