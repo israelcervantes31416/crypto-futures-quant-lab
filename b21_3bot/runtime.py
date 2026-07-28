@@ -39,8 +39,10 @@ from .strategy import (
     CHAMPION_CONFIG_SHA256, CHAMPION_ID, LEVERAGE_LEVELS,
     FrozenChampion, net_edge_lower_bound)
 from .accounting import (
-    ATTRIBUTION_BUCKETS, STRATEGY_ATTRIBUTION, AccountAttributionLedger,
-    AccountingError, PartialRealizationEvent, classify_attribution)
+    ATTRIBUTION_BUCKETS, RECONCILIATION_LATCH_REASONS, STRATEGY_ATTRIBUTION,
+    AccountAttributionLedger, AccountingError, CampaignBoundary,
+    PartialRealizationEvent, ReconciliationLatch, classify_attribution,
+    dual_reconciliation)
 from .telemetry import (
     ChallengerSuite, DriftDetector, EconomicLedger, OpenTrade)
 from .user_stream import AuthenticatedStream, UserEventProcessor
@@ -528,6 +530,12 @@ class Runtime:
         self.technical_ledger = EconomicLedger(attribution="TECHNICAL_PROBE")
         self.attribution = AccountAttributionLedger(baseline_equity=0.0)
         self.partial_realizations: list[dict] = []
+        #: Identidades ya contabilizadas, para que una realizacion parcial se
+        #: cuente EXACTAMENTE una vez pese a reinicios, replay del journal,
+        #: respuestas ambiguas o el user stream llegando antes que el REST.
+        self.recorded_partials: set[str] = set()
+        self.campaign_boundary = None
+        self.reconciliation_latch = ReconciliationLatch()
         self.challengers = ChallengerSuite()
         self.drift = DriftDetector()
         self.risk_analytics = PortfolioRiskAnalytics(
@@ -1204,6 +1212,175 @@ class Runtime:
         for row in self.ledger.closed:
             losses = losses + 1 if row.net_pnl < 0 else 0
         return losses
+
+    def _observe_reconciliation(self, dual: dict, *, result: dict,
+                                now: int) -> dict:
+        """Alimenta el contador de PASS y decide si procede desbloquear.
+
+        El desbloqueo exige TODAS las precondiciones, no sólo la racha: si la
+        cuenta cuadra pero la estrategia no, o quedan unknowns, o la posición no
+        está explicada, o el journal no verifica, no se levanta nada. Y levanta
+        únicamente el bloqueo de reconciliación: cualquier otro kill switch
+        sobrevive, porque una reconciliación recuperada no dice nada sobre una
+        pérdida letal ni sobre una cobertura protectora ausente.
+        """
+        blocked = self.risk.entries_blocked_reason
+        if blocked in RECONCILIATION_LATCH_REASONS and (
+                self.reconciliation_latch.latched_reason != blocked):
+            self.reconciliation_latch.latch(blocked)
+            self._journal_once(
+                "GATE", f"reconciliation-latched-{now}", {
+                    "reason": blocked, "action": "LATCH",
+                    "model_version": RUNTIME_CONTRACT_VERSION,
+                })
+        observation = self.reconciliation_latch.observe(dual["status"])
+        journal_healthy = self.journal.verify()["status"] == "PASS"
+        checkpoint_healthy = self.checkpoint.load() is not None
+        flat_or_explained = (
+            int(result.get("exchange_positions", 0)) == 0
+            or not result.get("position_mismatches"))
+        preconditions = {
+            "consecutive_pass": observation["consecutive_pass"],
+            "streak_required": observation["streak_required"],
+            "streak_met": observation["consecutive_pass"]
+            >= observation["streak_required"],
+            "account_attribution_pass":
+                dual["account"]["status"] == "PASS",
+            "strategy_attribution_pass":
+                dual["strategy"]["status"] == "PASS",
+            "unattributed_within_tolerance": abs(float(
+                dual["account"]["unattributed"] or 0.0)
+            ) <= self.attribution.tolerance,
+            "zero_unknowns": (
+                int(result.get("unknown_positions", 0)) == 0
+                and int(result.get("unknown_orders", 0)) == 0),
+            "flat_or_fully_explained": flat_or_explained,
+            "journal_healthy": journal_healthy,
+            "checkpoint_healthy": checkpoint_healthy,
+        }
+        self.account["reconciliation_unlock"] = preconditions
+        may_unlock = all(
+            value for key, value in preconditions.items()
+            if key not in ("consecutive_pass", "streak_required"))
+        latched = self.reconciliation_latch.latched_reason
+        if latched and may_unlock and self.reconciliation_latch.clear(
+                reason=latched):
+            # Sólo el suyo. Se comprueba el motivo vigente antes de tocarlo para
+            # no borrar un kill switch distinto que haya llegado después.
+            if self.risk.entries_blocked_reason in (
+                    RECONCILIATION_LATCH_REASONS):
+                self.risk.entries_blocked_reason = None
+                if self.adapter:
+                    self.adapter.entries_blocked_reason = None
+            self._journal_once(
+                "GATE", f"reconciliation-unlatched-{now}", {
+                    "reason": latched, "action": "UNLATCH",
+                    "preconditions": preconditions,
+                    "cleared_only": latched,
+                    "other_kill_switches_untouched": True,
+                    "model_version": RUNTIME_CONTRACT_VERSION,
+                })
+        elif latched:
+            self._journal_once(
+                "GATE", f"reconciliation-still-latched-{now}", {
+                    "reason": latched, "action": "HOLD",
+                    "preconditions": preconditions,
+                })
+        return preconditions
+
+    def seal_campaign_boundary(self, *, exchange_equity: float,
+                               campaign_id: str | None = None,
+                               after_probe: str | None = None) -> dict:
+        """Cierra formalmente la etapa de probes y abre la campaña natural.
+
+        Preserva toda la historia técnica: no borra ni altera las pérdidas del
+        exchange. Lo que hace es fijar el baseline en el equity REAL observado
+        ahora, de modo que la campaña natural empiece en cero y la pérdida
+        técnica anterior quede fuera de ella, atribuida al probe.
+        """
+        now = self.now_ms()
+        campaign_id = campaign_id or f"b21-3-3-campaign-{now}"
+        probe_net = self.technical_net_pnl()
+        self.campaign_boundary = CampaignBoundary.seal(
+            campaign_id=campaign_id, exchange_equity=float(exchange_equity),
+            now_ms=now, after_probe=after_probe, probe_net_before=probe_net)
+        # La atribución arranca de cero en el nuevo baseline: los buckets
+        # anteriores pertenecen a la etapa de probes, no a la campaña.
+        self.attribution = AccountAttributionLedger(
+            baseline_equity=float(exchange_equity))
+        # La estrategia empieza literalmente en cero, con su propio ledger nuevo.
+        self.ledger = EconomicLedger(attribution=STRATEGY_ATTRIBUTION)
+        self.ledger.initial_equity = float(exchange_equity)
+        self.ledger.current_equity = float(exchange_equity)
+        self.ledger.peak_equity = float(exchange_equity)
+        self.ledger.day_start_equity = float(exchange_equity)
+        payload = {
+            **self.campaign_boundary.payload(),
+            "technical_net_preserved": probe_net,
+            "technical_closed_trades_preserved": len(
+                self.technical_ledger.closed),
+            "strategy_starts_at_zero": True,
+            "history_preserved": True,
+            "model_version": RUNTIME_CONTRACT_VERSION,
+        }
+        self._journal_once(
+            "CAMPAIGN_BOUNDARY", f"campaign-boundary-{campaign_id}", payload)
+        self._checkpoint()
+        return payload
+
+    def strategy_zero_state(self) -> dict:
+        """Prueba comprobable de que la estrategia arranca en cero."""
+        return {
+            "natural_orders": int(self.ledger.order_count),
+            "natural_fills": int(self.ledger.fill_count),
+            "strategy_closed_trades": len(self.ledger.closed),
+            "strategy_net_pnl": self.strategy_net_pnl(),
+            "strategy_expectancy": (
+                self.strategy_net_pnl() / len(self.ledger.closed)
+                if self.ledger.closed else 0.0),
+            "strategy_consecutive_losses":
+                self.strategy_consecutive_losses(),
+            "strategy_drawdown": 0.0 if not self.ledger.closed else max(
+                0.0, (float(self.ledger.peak_equity or 0.0)
+                      - float(self.ledger.current_equity or 0.0))
+                / max(float(self.ledger.peak_equity or 1.0), 1e-12)),
+            "technical_net_preserved": self.technical_net_pnl(),
+        }
+
+    def economic_campaign_state(self) -> dict:
+        """Estado económico de la campaña, separado del estado de proceso.
+
+        Un proceso vivo con las entradas bloqueadas **no** es una campaña
+        profit-seeking activa. B21.3.2 podía anunciar
+        ``CAMPAIGN_RUNNING`` mientras el bloqueo de reconciliación seguía
+        pegado, lo que es una afirmación falsa sobre lo que el bot puede hacer.
+        """
+        blocked_reason = self.risk.entries_blocked_reason
+        latched = self.reconciliation_latch.latched_reason
+        dual = getattr(self, "latest_dual_reconciliation", None)
+        dual_pass = bool(dual and dual.get("status") == "PASS")
+        boundary = self.campaign_boundary
+        reasons = []
+        if blocked_reason:
+            reasons.append(blocked_reason)
+        if latched:
+            reasons.append(f"LATCHED:{latched}")
+        if boundary is None:
+            reasons.append("NO_CAMPAIGN_BOUNDARY")
+        if dual is not None and not dual_pass:
+            reasons.append("DUAL_RECONCILIATION_FAIL")
+        state = "ACTIVE" if not reasons else "BLOCKED"
+        return {
+            "economic_campaign_state": state,
+            "new_entries_allowed": state == "ACTIVE",
+            "block_reason": reasons[0] if reasons else None,
+            "block_reasons": reasons,
+            "campaign_id": boundary.campaign_id if boundary else None,
+            "baseline_equity": (
+                boundary.baseline_equity if boundary else None),
+            "dual_reconciliation_status": (
+                dual.get("status") if dual else None),
+        }
 
     def _attribute_closed(self, closed, *, reason: str) -> str:
         """Atribuye un cierre al bucket que le corresponde y lo journaliza.
@@ -2122,6 +2299,27 @@ class Runtime:
         ledger_state = checkpoint.get("ledger")
         if ledger_state:
             self.ledger.restore(ledger_state)
+        # Contabilidad B21.3.3: se restaura ANTES de reproducir el journal, de
+        # modo que las realizaciones parciales ya contabilizadas no se cuenten
+        # dos veces al releer los registros posteriores al checkpoint.
+        technical_state = checkpoint.get("technical_ledger")
+        if technical_state:
+            self.technical_ledger.restore(technical_state)
+        attribution_state = checkpoint.get("attribution")
+        if attribution_state:
+            self.attribution = AccountAttributionLedger.restore(
+                attribution_state)
+        boundary_state = checkpoint.get("campaign_boundary")
+        if boundary_state:
+            self.campaign_boundary = CampaignBoundary.restore(boundary_state)
+        latch_state = checkpoint.get("reconciliation_latch")
+        if latch_state:
+            self.reconciliation_latch = ReconciliationLatch.restore(latch_state)
+        self.partial_realizations = list(
+            checkpoint.get("partial_realizations") or [])
+        self.recorded_partials = {
+            f"{row.get('trade_id')}::{row.get('resize_count')}"
+            for row in self.partial_realizations}
         for symbol, row in (
                 {} if ledger_state else (
                     checkpoint.get("positions") or {})).items():
@@ -2758,6 +2956,25 @@ class Runtime:
                     "mode": "SHADOW_NOT_REQUIRED",
                 }),
             "economics": economics,
+            # Contabilidad B21.3.3 proyectada al estado observable: el status no
+            # puede afirmar que una campana esta operando si las entradas estan
+            # bloqueadas, y para saberlo necesita ver esto.
+            "economic_campaign": self.economic_campaign_state(),
+            "strategy_economics": {
+                "closed_trades": len(self.ledger.closed),
+                "net_pnl": self.strategy_net_pnl(),
+                "consecutive_losses": self.strategy_consecutive_losses(),
+                "natural_orders": int(self.ledger.order_count),
+                "natural_fills": int(self.ledger.fill_count),
+            },
+            "technical_economics": {
+                "closed_trades": len(self.technical_ledger.closed),
+                "net_pnl": self.technical_net_pnl(),
+                "strategy_pnl_credit": False,
+            },
+            "attribution_buckets": self.attribution.buckets(),
+            "partial_realizations": len(self.partial_realizations),
+            "reconciliation_latch": self.reconciliation_latch.snapshot(),
             **self.counters,
             "ranking": self.latest_ranking,
             "regime": self.regime,
@@ -2845,6 +3062,17 @@ class Runtime:
 
     def _checkpoint(self) -> None:
         self.checkpoint.write({
+            # Contabilidad B21.3.3. Sin esto en el checkpoint, un reinicio
+            # perderia la atribucion y la frontera de campana, y la
+            # reconciliacion volveria a no poder cuadrar.
+            "attribution": self.attribution.snapshot(),
+            "economic_campaign": self.economic_campaign_state(),
+            "technical_ledger": self.technical_ledger.snapshot(),
+            "campaign_boundary": (
+                self.campaign_boundary.snapshot()
+                if self.campaign_boundary else None),
+            "reconciliation_latch": self.reconciliation_latch.snapshot(),
+            "partial_realizations": list(self.partial_realizations),
             "last_decision_slot": self.last_decision_slot,
             "pending_decision_slot": self.pending_decision_slot,
             "last_decision_completed_ms":
@@ -4055,20 +4283,40 @@ class Runtime:
             attribution=self.attribution_of_trade(trade),
             reason=str(plan.reason), resize_count=record.resize_count)
         payload.update(realization.payload())
-        self.partial_realizations.append(realization.payload())
-        self.attribution.attribute(
-            realization.attribution, realization.realized_pnl,
-            reason=f"reduccion parcial {plan.reason}",
-            reference=trade.trade_id, timestamp_ms=self.now_ms())
-        # El tramo reducido ya no forma parte de la posicion abierta, asi que su
-        # resultado no puede quedarse en el P&L no realizado del trade.
-        trade.realized_partial_pnl = float(
-            getattr(trade, "realized_partial_pnl", 0.0)
-        ) + realization.realized_pnl
-        self._journal_once(
-            "PARTIAL_REALIZATION",
-            f"partial-{trade.trade_id}-{record.resize_count}",
-            realization.payload())
+        # EXACTAMENTE una vez. La identidad es (trade, numero de resize), asi que
+        # un reinicio, un replay del journal, una respuesta ambigua o el user
+        # stream llegando antes que el REST no pueden contabilizar dos veces el
+        # mismo tramo. Contabilizar dos veces una reduccion es tan grave como no
+        # contabilizarla: la primera falsea el P&L y la segunda lo duplica.
+        # EXACTAMENTE una vez. La identidad es (trade, numero de resize), asi que
+        # un reinicio, un replay del journal, una respuesta ambigua o el user
+        # stream llegando antes que el REST no pueden contabilizar dos veces el
+        # mismo tramo. Duplicar una reduccion es tan grave como omitirla: la
+        # omision falsea el P&L y la duplicacion lo falsea al doble.
+        identity = f"{trade.trade_id}::{record.resize_count}"
+        if identity in self.recorded_partials:
+            self._journal_once(
+                "RISK", f"partial-duplicate-refused-{identity}", {
+                    "trade_id": trade.trade_id,
+                    "resize_count": record.resize_count,
+                    "reason": "PARTIAL_ALREADY_RECORDED",
+                })
+        else:
+            self.recorded_partials.add(identity)
+            self.partial_realizations.append(realization.payload())
+            self.attribution.attribute(
+                realization.attribution, realization.realized_pnl,
+                reason=f"reduccion parcial {plan.reason}",
+                reference=trade.trade_id, timestamp_ms=self.now_ms())
+            # El tramo reducido ya no forma parte de la posicion abierta, asi
+            # que su resultado no puede seguir viviendo en el P&L no realizado.
+            trade.realized_partial_pnl = float(
+                getattr(trade, "realized_partial_pnl", 0.0)
+            ) + realization.realized_pnl
+            self._journal_once(
+                "PARTIAL_REALIZATION",
+                f"partial-{trade.trade_id}-{record.resize_count}",
+                realization.payload())
         event_id = f"resize-{plan.slot_ms}-{symbol}-{record.resize_count}"
         if event_id not in self.journal.event_ids:
             self.journal.append(
@@ -4287,15 +4535,45 @@ class Runtime:
         accounting_pass = (
             bool(self.open_trades())
             or abs(accounting_difference) <= 0.05)
+        # Reconciliacion DUAL y vinculante. Son dos preguntas distintas y
+        # B21.3.2 las confundia en una: la cuenta pregunta si toda la variacion
+        # de equity esta explicada, y la estrategia pregunta si su P&L se
+        # corresponde con la actividad natural que realmente tuvo. Una PASS de
+        # cuenta no puede tapar una FAIL de estrategia ni al contrario.
+        if self.campaign_boundary is not None:
+            self.attribution.baseline_equity = float(
+                self.campaign_boundary.baseline_equity)
+        account_report = self.attribution.reconcile(
+            exchange_equity=float(equity), timestamp_ms=now)
+        dual = dual_reconciliation(
+            account_report=account_report,
+            strategy_net=self.strategy_net_pnl(),
+            strategy_closed_trades=len(self.ledger.closed),
+            natural_orders=int(self.ledger.order_count),
+            natural_fills=int(self.ledger.fill_count),
+            boundary=self.campaign_boundary)
+        self.latest_dual_reconciliation = dual
+        self.account["dual_reconciliation"] = dual
+        self.account["attribution_buckets"] = account_report["buckets"]
+        self.account["unattributed"] = account_report["unattributed"]
+        self.account["strategy_net_pnl"] = dual["strategy"]["net_pnl"]
+        self.account["technical_probe_net_pnl"] = self.technical_net_pnl()
         self.account["economic_reconciliation"] = {
-            "status": "PASS" if accounting_pass else "FAIL",
+            "status": "PASS" if (
+                accounting_pass and dual["status"] == "PASS") else "FAIL",
+            "account_status": account_report["status"],
+            "strategy_status": dual["strategy"]["status"],
+            "strategy_reasons": dual["strategy"]["reasons"],
             "local_closed_net_pnl": local_net,
             "exchange_equity_change": equity_change,
             "difference": accounting_difference,
+            "unattributed": account_report["unattributed"],
             "open_positions_defer_flat_classification":
                 bool(self.open_trades()),
             "equity_metrics": ledger_equity,
         }
+        self._observe_reconciliation(
+            dual, result=result, now=now)
         self.last_reconcile_ms = now
         self.account.update({
             "positions": result["exchange_positions"],
