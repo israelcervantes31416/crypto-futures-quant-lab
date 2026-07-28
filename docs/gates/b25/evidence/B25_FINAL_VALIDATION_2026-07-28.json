@@ -1,0 +1,124 @@
+{
+  "schema": "b25-final-validation-v1",
+  "mission": "B25-INTRADAY-STOCHASTIC-ALPHA-ENGINE",
+  "recorded_utc": "2026-07-28T22:05:00Z",
+  "focal_tests": {
+    "tests/test_b25_phase1_repair.py": {"tests": 28, "result": "OK"},
+    "tests/test_b25_phase234_models.py": {"tests": 18, "result": "OK"},
+    "tests/test_b25_properties.py": {"tests": 5, "result": "OK"},
+    "tests/test_b25_sentinels.py": {"tests": 7, "result": "OK"},
+    "b25_total": 58
+  },
+  "full_suite": {
+    "command": "python -m unittest discover -s tests",
+    "run_once_at_the_end": true,
+    "tests_run": 2552,
+    "failures": 5,
+    "errors": 6,
+    "skipped": 10,
+    "caused_by_b25": 0,
+    "verification_method": "the identical command was run in the untouched B24 worktree at the exact base commit 243db20775fcc2c4807f3712bb4bb6f45897d36e and produced the byte-identical set of failing test ids",
+    "preexisting_failures_at_base": [
+      "ERROR: setUpClass (test_b6_replay_e2e.PublicTrainGuardTests)",
+      "ERROR: setUpClass (test_b6_replay_e2e.ScenarioRunnerTests)",
+      "ERROR: test_all_v21_schemas_are_machine_readable_and_closed (test_g5_v21_protocol_guards.FrozenSemanticsTests)",
+      "ERROR: test_committed_evidence_matches_a_fresh_run (test_b6_replay_e2e.EvidenceDocumentTests)",
+      "ERROR: test_exact_physically_segregated_bundle_and_eligibility_are_sealed (test_g5_v21_protocol_guards.FrozenSemanticsTests)",
+      "ERROR: test_incident_reproduction_old_zero_new_fifteen (test_g6_evaluability.JitterCausalCoverageTests)",
+      "FAIL: test_daily_loss_breach_flattens_and_kills (test_b13_demo72.TestCampaign)",
+      "FAIL: test_max_three_simultaneous_positions (test_b13_demo72.TestCampaign)",
+      "FAIL: test_open_close_round_trip_reduce_only (test_b13_demo72.TestCampaign)",
+      "FAIL: test_partial_fill_then_filled (test_b13_demo72.TestCampaign)",
+      "FAIL: test_rejection_counted_not_fatal (test_b13_demo72.TestCampaign)"
+    ],
+    "inherited_tests_modified_to_hide_a_regression": false
+  },
+  "validators": {
+    "bibliografia/validate_research.py --mode repo": "PASS",
+    "bibliografia/validate_research.py --mode local-full": {
+      "verdict": "FAIL",
+      "caused_by_b25": false,
+      "reason": "the worktree does not contain the user's local-only private material (course image, five historical backup trees) and the Hull provenance confirmation is still pending",
+      "verification_method": "the identical command in the untouched B24 worktree at the base commit produces the same FAIL with the same item list",
+      "note": "not downgraded to a warning; reported as the environmental FAIL it is"
+    },
+    "git diff --check": "clean",
+    "python -m compileall b25engine tests": "clean",
+    "tests/test_canonical_docs.py": "OK after the B25 manifest entries were added"
+  },
+  "canonical_registration": {
+    "expected_python_files_allowlist_updated": true,
+    "new_python_files_registered": 30,
+    "canonical_manifest_entries_added": 7,
+    "docs_index_rows_added": 14,
+    "current_state_updated": true,
+    "decision_registers_touched": [],
+    "d20_d21_d22_unchanged": true,
+    "g2_g3_state_unchanged": true,
+    "agents_claude_readme_unchanged": true
+  },
+  "scans": {
+    "endpoint_scan_over_b25engine_and_b25_tests": {
+      "pattern": "https?://|fapi|binance|api_key|apiKey|secret|token|Bearer|wss://",
+      "matches": 0,
+      "note": "the research package contains no host, no credential and no order path"
+    },
+    "secret_scan_over_b25_docs": {
+      "pattern": "api_key|apiKey|secret=|token=|Bearer|BINANCE_API",
+      "matches": 0
+    },
+    "private_binaries_versioned": 0
+  },
+  "mutation_suite": {
+    "mutations_defined": 6,
+    "mutations_detected": 6,
+    "switches": [
+      "mutation_propagate_kill_across_folds",
+      "mutation_participation_as_equity_fraction",
+      "mutation_skip_funding_in_gaps",
+      "mutation_freeze_clock_in_gaps",
+      "mutation_close_to_close_execution",
+      "mutation_relax_quantization"
+    ]
+  },
+  "determinism": {
+    "same_configuration_same_ledger_hash": true,
+    "randomness_sources": "seeded numpy Generators and a blake2b keyed draw for the maker fill; no global RNG"
+  },
+  "protocol_integrity": {
+    "protocol_sha256": "f8ca9b713dd660b0fbcb050dd34d79ffc7d3e743890198785262ccd4e1bc6348",
+    "frozen_source_files": 21,
+    "code_hashes_match_working_tree": true,
+    "frozen_before_candidate_results": true,
+    "discarded_freezes": 2,
+    "discarded_freezes_with_observed_results": 0,
+    "threshold_changes_after_results": 0
+  },
+  "ledger_audit": {
+    "all_six_trials_valid": true,
+    "maximum_net_recomputation_error_usdt": 0.0,
+    "maximum_fee_recomputation_error_usdt": 0.0,
+    "maximum_execution_recomputation_error_usdt": 0.0,
+    "maximum_funding_recomputation_error_usdt": 0.0,
+    "maximum_participation_recomputation_error": 0.0,
+    "maximum_ledger_identity_error_usdt": 1.09e-11,
+    "recomputed_from": "panel primitives, not from the replay's own net field"
+  },
+  "containment": {
+    "b21_3_4_head": "ba79b8b8dc43254f81bae61b9edee792eb18a88c",
+    "b21_3_4_modified": false,
+    "b21_3_4_running": false,
+    "b24_head": "243db20775fcc2c4807f3712bb4bb6f45897d36e",
+    "b24_modified": false,
+    "demo_campaign_started": false,
+    "demo_account_flat": true,
+    "new_worktrees_created": 1,
+    "new_branches_created": 1,
+    "merged": false
+  },
+  "sealed_splits_opened": [],
+  "mainnet_authenticated": false,
+  "real_money": false,
+  "profitable_strategy_demonstrated": false,
+  "classification": "B25_TRAIN_NO_PASS"
+}

@@ -5500,6 +5500,90 @@
    "last_reviewed": "2026-07-28",
    "gate": "B24",
    "validation_ids": ["B24-023", "B24-030"]
+  },
+  {
+   "path": "docs/specs/INTRADAY_B25_STOCHASTIC_ALPHA_CONTRACT.md",
+   "title": "B25 intraday stochastic alpha contract",
+   "canonical_for": "B25 intraday horizon, cost/participation pipeline, executable labels, separated uncertainty, stochastic processes, action-value policy, risk limits and two-mode evaluation",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER B25 mandate 2026-07-28",
+   "required_for_tasks": ["b25", "research", "implementation", "validation"],
+   "supersedes": ["B24 contract for the intraday engine"],
+   "last_reviewed": "2026-07-28",
+   "gate": "B25",
+   "validation_ids": ["B25-001", "B25-040"]
+  },
+  {
+   "path": "docs/gates/b25/B25_ARCHITECTURE.md",
+   "title": "B25 repair verification and engine architecture",
+   "canonical_for": "in-code verification of the nine audited B24 defects plus three found by B25, and the hierarchical decision architecture",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "direct reading of b24alpha and the b25engine implementation",
+   "required_for_tasks": ["b25", "audit", "implementation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-28",
+   "gate": "B25",
+   "validation_ids": ["B25-001", "B25-012"]
+  },
+  {
+   "path": "docs/gates/b25/B25_LIMITATIONS.md",
+   "title": "B25 declared limits and unbuilt scope",
+   "canonical_for": "absent ENHANCED feeds, models not built and why, declared approximations and design costs accepted for validity",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B25 implementation scope",
+   "required_for_tasks": ["b25", "audit", "operations"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-28",
+   "gate": "B25",
+   "validation_ids": ["B25-012"]
+  },
+  {
+   "path": "docs/gates/b25/B25_REQUIREMENT_TEST_MAP.json",
+   "title": "B25 defect to module to test to mutation map",
+   "canonical_for": "Phase 1 repair traceability",
+   "status": "ACTIVE_RULES",
+   "authority": "B25 architecture and test suite",
+   "required_for_tasks": ["b25", "tests", "audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-28",
+   "gate": "B25",
+   "validation_ids": ["B25-001", "B25-012"]
+  },
+  {
+   "path": "docs/gates/b25/evidence/B25_PROTOCOL_FREEZE.json",
+   "title": "B25 pre-result protocol freeze",
+   "canonical_for": "B25 candidates, ablations, sentinels, execution scenarios, nested folds and the numeric TRAIN gate thresholds",
+   "status": "ACTIVE_RULES",
+   "authority": "frozen before the first candidate result existed",
+   "required_for_tasks": ["b25", "results", "validation"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-28",
+   "gate": "B25",
+   "validation_ids": ["B25-020", "B25-030"]
+  },
+  {
+   "path": "docs/gates/b25/decisions/B25_DISCARDED_PROTOCOL_FREEZE_2026-07-28.md",
+   "title": "B25 discarded protocol freezes",
+   "canonical_for": "two freezes discarded with no observed economic result, the verifiable reason for each, and the smoke-mode measure that prevents recurrence",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "unit-test failure and the aborted-run traces",
+   "required_for_tasks": ["b25", "audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-28",
+   "gate": "B25",
+   "validation_ids": ["B25-020"]
+  },
+  {
+   "path": "docs/gates/b25/decisions/B25_TRAIN_CLOSEOUT_2026-07-28.md",
+   "title": "B25 exact-once TRAIN closeout",
+   "canonical_for": "B25 TRAIN classification and the promotion boundary that follows from it",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B25 frozen protocol and exact-once TRAIN result",
+   "required_for_tasks": ["b25", "results", "validation", "operations"],
+   "supersedes": ["B25 protocol-frozen train-not-consumed state"],
+   "last_reviewed": "2026-07-28",
+   "gate": "B25",
+   "validation_ids": ["B25-030", "B25-040"]
   }
  ]
 }

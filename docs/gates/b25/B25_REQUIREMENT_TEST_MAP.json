@@ -1,0 +1,192 @@
+{
+  "schema": "b25-requirement-test-map-v1",
+  "mission": "B25-INTRADAY-STOCHASTIC-ALPHA-ENGINE",
+  "note": "Each audited B24 defect maps to the module that repairs it and to the test that fails if the repair is reverted.",
+  "repairs": [
+    {
+      "defect": "kill switch persisted across folds, contaminating fold independence",
+      "verified_in_b24_at": "b24alpha/replay.py:197 (killed initialised once outside the fold loop)",
+      "repaired_in": "b25engine/replay.py (EvaluationMode, AccountState.fresh, per-fold reset)",
+      "tests": [
+        "tests/test_b25_phase1_repair.py::FoldIsolationTest::test_kill_in_fold_zero_does_not_silence_fold_one",
+        "tests/test_b25_phase1_repair.py::FoldIsolationTest::test_every_isolated_fold_starts_from_the_same_equity",
+        "tests/test_b25_phase1_repair.py::FoldIsolationTest::test_continuous_mode_carries_capital_forward",
+        "tests/test_b25_phase1_repair.py::LedgerAuditTest::test_audit_rejects_kill_propagation_in_isolated_mode"
+      ],
+      "mutation": "ReplayConfig.mutation_propagate_kill_across_folds"
+    },
+    {
+      "defect": "market participation replaced by a fraction of equity in the pre-trade cost",
+      "verified_in_b24_at": "b24alpha/replay.py:523 (participation = config.maximum_notional_fraction)",
+      "repaired_in": "b25engine/costs.py (participation_of, plan_size)",
+      "tests": [
+        "tests/test_b25_phase1_repair.py::CostDimensionTest::test_participation_rejects_an_equity_fraction",
+        "tests/test_b25_phase1_repair.py::CostDimensionTest::test_participation_is_notional_over_quote_volume",
+        "tests/test_b25_phase1_repair.py::CostDimensionTest::test_sizing_pipeline_orders_the_constraints",
+        "tests/test_b25_phase1_repair.py::CostDimensionTest::test_liquidity_can_bind_before_exposure",
+        "tests/test_b25_phase1_repair.py::CostDimensionTest::test_pretrade_and_fill_costs_agree_within_estimation_error",
+        "tests/test_b25_phase1_repair.py::LedgerAuditTest::test_audit_rejects_equity_fraction_participation"
+      ],
+      "mutation": "ReplayConfig.mutation_participation_as_equity_fraction"
+    },
+    {
+      "defect": "predictive lower bound was not calibrated",
+      "verified_in_b24_at": "b24alpha/forecast.py:258-262 (ensemble MAD plus RMSE/sqrt(n))",
+      "repaired_in": "b25engine/distribution.py (MeanModel cluster-robust se_mu, ScaleModel, ResidualLaw)",
+      "tests": [
+        "tests/test_b25_phase234_models.py::UncertaintyTest::test_cluster_robust_error_exceeds_the_iid_error_under_clustering",
+        "tests/test_b25_phase234_models.py::UncertaintyTest::test_rmse_over_sqrt_n_cannot_bound_a_return_outcome",
+        "tests/test_b25_phase234_models.py::UncertaintyTest::test_conformal_law_delivers_its_nominal_coverage",
+        "tests/test_b25_phase234_models.py::UncertaintyTest::test_probability_above_is_calibrated",
+        "tests/test_b25_phase234_models.py::UncertaintyTest::test_shrinkage_pulls_a_noisy_mean_toward_zero"
+      ],
+      "mutation": null
+    },
+    {
+      "defect": "labels were close-to-close while the executable economics is next-open",
+      "verified_in_b24_at": "b24alpha/forecast.py:52 (forward_return over close)",
+      "repaired_in": "b25engine/labels.py, b25engine/model.py::forward_open_return",
+      "tests": [
+        "tests/test_b25_phase234_models.py::ExecutableLabelTest::test_label_measures_open_to_open_not_close_to_close",
+        "tests/test_b25_phase234_models.py::ExecutableLabelTest::test_path_labels_are_taken_from_the_holding_window",
+        "tests/test_b25_phase234_models.py::ExecutableLabelTest::test_stop_hit_label_fires_only_when_the_barrier_is_touched",
+        "tests/test_b25_phase1_repair.py::LedgerAuditTest::test_audit_rejects_close_to_close_execution"
+      ],
+      "mutation": "ReplayConfig.mutation_close_to_close_execution"
+    },
+    {
+      "defect": "hard cap could be exceeded when the exit bar was missing",
+      "verified_in_b24_at": "b24alpha/replay.py:281 (exit intent dropped when open is NaN)",
+      "repaired_in": "b25engine/clock.py::age_ms, b25engine/replay.py (mandatory retry plus unconditional backstop)",
+      "tests": [
+        "tests/test_b25_phase1_repair.py::ExchangeClockTest::test_no_position_outlives_the_23_hour_cap_across_a_gap",
+        "tests/test_b25_phase1_repair.py::ExchangeClockTest::test_frozen_clock_would_have_violated_the_cap"
+      ],
+      "mutation": "ReplayConfig.mutation_freeze_clock_in_gaps"
+    },
+    {
+      "defect": "funding omitted for settlements landing inside an OHLC gap",
+      "verified_in_b24_at": "b24alpha/replay.py:385-406 (accrual inside the isfinite(high)&isfinite(low) guard)",
+      "repaired_in": "b25engine/replay.py (funding charged before the observed-bar guard)",
+      "tests": [
+        "tests/test_b25_phase1_repair.py::ExchangeClockTest::test_funding_settles_inside_a_blackout",
+        "tests/test_b25_phase1_repair.py::LedgerAuditTest::test_audit_rejects_funding_skipped_in_gaps"
+      ],
+      "mutation": "ReplayConfig.mutation_skip_funding_in_gaps"
+    },
+    {
+      "defect": "quantization check produced a false positive and, more seriously, a scale-dependent false negative",
+      "verified_in_b24_at": "b24alpha/audit.py:90-96 (re-floor plus np.isclose default rtol=1e-5)",
+      "repaired_in": "b25engine/costs.py::quantize_down, b25engine/costs.py::steps_off_grid",
+      "tests": [
+        "tests/test_b25_phase1_repair.py::QuantizationTest::test_b24_check_false_positives_on_a_legal_quantity",
+        "tests/test_b25_phase1_repair.py::QuantizationTest::test_b24_check_false_negatives_on_a_real_violation",
+        "tests/test_b25_phase1_repair.py::QuantizationTest::test_repaired_check_is_scale_free_over_the_whole_grid",
+        "tests/test_b25_phase1_repair.py::LedgerAuditTest::test_audit_rejects_relaxed_quantization"
+      ],
+      "mutation": "ReplayConfig.mutation_relax_quantization"
+    },
+    {
+      "defect": "a leave-one-fold-out selection rank was reported in a field named probability of backtest overfitting",
+      "verified_in_b24_at": "b24alpha/metrics.py:267-310",
+      "repaired_in": "b25engine/stats.py (cscv_pbo, deflated_sharpe_ratio, reality_check)",
+      "tests": [
+        "tests/test_b25_phase1_repair.py::MultiplicityTest::test_cscv_refuses_a_single_trial",
+        "tests/test_b25_phase1_repair.py::MultiplicityTest::test_cscv_refuses_an_odd_number_of_slices",
+        "tests/test_b25_phase1_repair.py::MultiplicityTest::test_cscv_reports_high_overfitting_for_pure_noise",
+        "tests/test_b25_phase1_repair.py::MultiplicityTest::test_cscv_reports_low_overfitting_for_a_dominant_trial",
+        "tests/test_b25_phase1_repair.py::MultiplicityTest::test_deflated_sharpe_penalises_many_trials"
+      ],
+      "mutation": null
+    },
+    {
+      "defect": "the dynamic-factor candidate was a 30-day rolling OLS beta",
+      "verified_in_b24_at": "b24alpha/features.py:152 (rolling_beta over 2880 bars)",
+      "repaired_in": "b25engine/statespace.py (switching dynamic linear model)",
+      "tests": [
+        "tests/test_b25_phase234_models.py::StateSpaceTest::test_kalman_tracks_a_beta_break_faster_than_rolling_ols",
+        "tests/test_b25_phase234_models.py::StateSpaceTest::test_state_uncertainty_grows_when_a_symbol_stops_trading",
+        "tests/test_b25_phase234_models.py::StateSpaceTest::test_turbulent_posterior_reacts_to_a_variance_burst"
+      ],
+      "mutation": null
+    },
+    {
+      "defect": "the accounting identity was tautological (net and identity were the same expression)",
+      "verified_in_b24_at": "b24alpha/replay.py:228-229",
+      "found_by": "B25, not present in the received audit list",
+      "repaired_in": "b25engine/audit.py (recomputation from panel primitives)",
+      "tests": [
+        "tests/test_b25_phase1_repair.py::LedgerAuditTest::test_audit_recomputes_from_primitives_and_passes"
+      ],
+      "mutation": null
+    },
+    {
+      "defect": "the entry price was never checked against the declared open[t+1] contract, so a close-to-close fill hid behind a correct index",
+      "found_by": "B25, when the close_to_close mutation survived the first audit implementation",
+      "repaired_in": "b25engine/audit.py (entry_price_contract_mismatches, exit_price_contract_mismatches)",
+      "tests": [
+        "tests/test_b25_phase1_repair.py::LedgerAuditTest::test_audit_rejects_close_to_close_execution"
+      ],
+      "mutation": "ReplayConfig.mutation_close_to_close_execution"
+    },
+    {
+      "defect": "the daily loss limit never released, making it a drawdown limit under another name",
+      "found_by": "B25",
+      "repaired_in": "b25engine/replay.py (daily kill and loss-streak cooldown expire at the UTC rollover; only the drawdown kill is terminal)",
+      "tests": [],
+      "mutation": null
+    },
+    {
+      "defect": "the conditional scale model omitted the E[log chi-square] offset, understating sigma by about 47 percent",
+      "found_by": "B25, by unit test, before any evaluation result existed",
+      "repaired_in": "b25engine/distribution.py::fit_scale_model (correction set so standardised residuals have unit variance)",
+      "tests": [
+        "tests/test_b25_phase234_models.py::ConditionalScaleTest::test_har_scale_beats_a_constant_scale_under_volatility_clustering"
+      ],
+      "mutation": null
+    },
+    {
+      "defect": "funding for the exit bar was charged to stop exits and not to discretionary exits, because accrual was per bar and therefore order dependent",
+      "found_by": "B25, by the independent audit on real data; it was the only component that did not reconcile",
+      "repaired_in": "b25engine/replay.py::accrue_funding (one half-open slice [entry, exit) computed at close time), b25engine/audit.py (same window)",
+      "tests": [
+        "tests/test_b25_phase1_repair.py::ExchangeClockTest::test_funding_settles_inside_a_blackout",
+        "tests/test_b25_phase1_repair.py::LedgerAuditTest::test_audit_rejects_funding_skipped_in_gaps",
+        "tests/test_b25_properties.py::ReplayInvariantTest::test_no_position_ever_outlives_the_cap_and_the_ledger_always_closes"
+      ],
+      "mutation": "ReplayConfig.mutation_skip_funding_in_gaps"
+    },
+    {
+      "defect": "quantize_down was not idempotent at large step counts and, with a looser relative budget, could round a quantity UP above the caller's budget",
+      "found_by": "B25 property tests over 50,000 randomised (value, step) pairs",
+      "repaired_in": "b25engine/costs.py::_unit_tolerance, quantize_down, on_step_grid",
+      "tests": [
+        "tests/test_b25_properties.py::SizingInvariantTest::test_quantize_down_is_idempotent_and_never_rounds_up",
+        "tests/test_b25_properties.py::SizingInvariantTest::test_plan_never_breaches_any_of_the_three_caps"
+      ],
+      "mutation": "ReplayConfig.mutation_relax_quantization"
+    },
+    {
+      "defect": "the last fold's closing equity was read before the terminal forced flat, so the ledger identity was short by exactly the terminal trades",
+      "found_by": "B25 property tests on panels with adversarial blackouts at the end of the span",
+      "repaired_in": "b25engine/replay.py (force_close_all before recording fold equity; last curve sample corrected)",
+      "tests": [
+        "tests/test_b25_properties.py::ReplayInvariantTest::test_no_position_ever_outlives_the_cap_and_the_ledger_always_closes"
+      ],
+      "mutation": null
+    }
+  ],
+  "property_tests": [
+    "tests/test_b25_properties.py::SizingInvariantTest::test_plan_never_breaches_any_of_the_three_caps",
+    "tests/test_b25_properties.py::SizingInvariantTest::test_quantize_down_is_idempotent_and_never_rounds_up",
+    "tests/test_b25_properties.py::SizingInvariantTest::test_participation_is_monotone_in_notional",
+    "tests/test_b25_properties.py::ReplayInvariantTest::test_no_position_ever_outlives_the_cap_and_the_ledger_always_closes",
+    "tests/test_b25_properties.py::ReplayInvariantTest::test_isolated_folds_are_independent_of_what_happened_before"
+  ],
+  "determinism": [
+    "tests/test_b25_phase1_repair.py::DeterminismTest::test_same_configuration_gives_an_identical_ledger"
+  ],
+  "sealed_split_guard": "b25engine/data.py::assert_split_accessible",
+  "mainnet_authenticated": false,
+  "real_money": false
+}
