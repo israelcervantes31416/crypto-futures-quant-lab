@@ -12,6 +12,7 @@ from .campaign import run_train_campaign
 from .costs import build_cost_surface
 from .inventory import build_inventory
 from .protocol import build_protocol
+from .result_audit import audit_train_result
 
 
 def _atomic_json(path: Path, value: dict) -> None:
@@ -46,6 +47,10 @@ def main(argv=None) -> int:
     campaign = commands.add_parser("run-train")
     campaign.add_argument("--output", type=Path, action="append")
     campaign.add_argument("--ledger-root", type=Path, required=True)
+    result_audit = commands.add_parser("audit-train-result")
+    result_audit.add_argument("--result", type=Path, required=True)
+    result_audit.add_argument("--ledger-root", type=Path, required=True)
+    result_audit.add_argument("--output", type=Path, action="append")
     args = parser.parse_args(argv)
     if args.command == "audit-b22":
         result = run_b22_audit()
@@ -69,6 +74,8 @@ def main(argv=None) -> int:
         args.ledger_root.mkdir(parents=True, exist_ok=True)
         for name, ledger in ledgers.items():
             _atomic_json(args.ledger_root / f"{name}.json", ledger)
+    elif args.command == "audit-train-result":
+        result = audit_train_result(args.result, args.ledger_root)
     else:
         return 2
     for output in args.output or ():

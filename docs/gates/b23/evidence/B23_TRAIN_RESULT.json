@@ -1,0 +1,1241 @@
+{
+  "all_train_criteria_passed": false,
+  "base_variants": {
+    "ABLATION_NO_RESIDUAL_FEATURES": {
+      "abstention_share": 0.7879464285714286,
+      "abstentions": 16944,
+      "active_days": 230,
+      "average_loss_usdt": -4.385429727303898,
+      "average_win_usdt": 3.396597750144736,
+      "best_month": "2025-10",
+      "best_symbol": "TRUMPUSDT",
+      "calmar": -1.3179903372631394,
+      "decisions": 21504,
+      "downside_deviation": 0.00031278183358622564,
+      "entry_reason_counts": {
+        "ABLATION_NO_RESIDUAL_FEATURES": 690
+      },
+      "evaluated_bars": 21504,
+      "evaluated_days": 224.0,
+      "exit_reason_counts": {
+        "EDGE_BELOW_EXIT_COST": 628,
+        "EDGE_SIGN_FLIP": 39,
+        "FORECAST_HORIZON": 2,
+        "STOP": 21
+      },
+      "expectancy_usdt": -0.4831376878876262,
+      "expected_shortfall_fraction": 0.0009557411751190124,
+      "fees_usdt": 151.37115981835518,
+      "fold_positive_share": 0.125,
+      "folds": 8,
+      "funding_usdt": -1.9265454119354142,
+      "gross_usdt": -135.56953286596064,
+      "long_net_pnl_usdt": 26.091757365732516,
+      "long_round_trips": 249,
+      "maximum_drawdown_fraction": 0.08242949190353839,
+      "mean_duration_hours": 6.580797101449275,
+      "mean_mae_fraction": -0.02219382109398025,
+      "mean_mfe_fraction": 0.019913221751889663,
+      "median_duration_hours": 6.75,
+      "net_by_month": {
+        "2025-04": -123.43879985357411,
+        "2025-05": -5.036447974021082,
+        "2025-06": 2.402577993344069,
+        "2025-07": -95.92945193402065,
+        "2025-08": -8.159715864063909,
+        "2025-09": -55.626662905002625,
+        "2025-10": 20.71890786918034,
+        "2025-11": -68.29541197430417
+      },
+      "net_by_symbol": {
+        "1000BONKUSDT": 3.481255318661014,
+        "1000PEPEUSDT": -32.61178404894899,
+        "AAVEUSDT": -17.343590285617456,
+        "ADAUSDT": 19.367996053785465,
+        "AUCTIONUSDT": 5.860765417699089,
+        "AVAXUSDT": 13.801852894669068,
+        "BNBUSDT": -32.1816768925573,
+        "BTCUSDT": -46.98043908819775,
+        "DOGEUSDT": -24.04950880656899,
+        "ENAUSDT": 32.16695652945686,
+        "ETHUSDT": -21.409175563133182,
+        "FARTCOINUSDT": -157.86472849866382,
+        "HYPEUSDT": 2.761001984237557,
+        "LINKUSDT": 14.837450545827558,
+        "MOODENGUSDT": 13.364710029726739,
+        "PENGUUSDT": 3.491720133294402,
+        "PNUTUSDT": -44.16652819915239,
+        "SOLUSDT": -25.613136007314193,
+        "SUIUSDT": -70.18862028836158,
+        "TRUMPUSDT": 33.538081014742374,
+        "UNIUSDT": 22.130216313947482,
+        "WIFUSDT": -21.526885218569664,
+        "XRPUSDT": 8.344754231091562,
+        "ZECUSDT": -12.575692212516019
+      },
+      "net_identity_error": 1.1368683772161603e-13,
+      "net_pnl_usdt": -333.36500464246205,
+      "net_without_best_month": -354.0839125116424,
+      "net_without_best_symbol": -366.90308565720443,
+      "payoff_ratio": 0.7745187955007815,
+      "per_fold": {
+        "0": {
+          "net_pnl_usdt": -123.4387998535741,
+          "round_trips": 86
+        },
+        "1": {
+          "net_pnl_usdt": -4.199566628628722,
+          "round_trips": 83
+        },
+        "2": {
+          "net_pnl_usdt": -1.3279008787806033,
+          "round_trips": 86
+        },
+        "3": {
+          "net_pnl_usdt": -103.14392826838959,
+          "round_trips": 87
+        },
+        "4": {
+          "net_pnl_usdt": -22.825266900876848,
+          "round_trips": 87
+        },
+        "5": {
+          "net_pnl_usdt": -21.486919814654243,
+          "round_trips": 87
+        },
+        "6": {
+          "net_pnl_usdt": 12.41429119515739,
+          "round_trips": 87
+        },
+        "7": {
+          "net_pnl_usdt": -69.35691349271544,
+          "round_trips": 87
+        }
+      },
+      "profit_factor": 0.779021811753693,
+      "rejected": {
+        "ALREADY_OPEN_OR_PENDING": 181,
+        "ENTRY_BUDGET": 4240
+      },
+      "round_trips": 690,
+      "sharpe_informative": -2.179624578655521,
+      "short_net_pnl_usdt": -359.4567620081947,
+      "short_round_trips": 441,
+      "slippage_usdt": 48.350857370081734,
+      "symbol_concentration_hhi": 0.12506941553596715,
+      "total_costs_usdt": 197.7954717765015,
+      "turnover_notional": 151215.6926386028,
+      "win_rate": 0.5014492753623189
+    },
+    "ABLATION_NO_SIGN_STABILITY": {
+      "abstention_share": 0.7519066220238095,
+      "abstentions": 16169,
+      "active_days": 231,
+      "average_loss_usdt": -4.267398396783243,
+      "average_win_usdt": 3.4473284210362167,
+      "best_month": "2025-08",
+      "best_symbol": "ENAUSDT",
+      "calmar": -1.4377839227664604,
+      "decisions": 21504,
+      "downside_deviation": 0.0003435237437760183,
+      "entry_reason_counts": {
+        "ABLATION_NO_SIGN_STABILITY": 696
+      },
+      "evaluated_bars": 21504,
+      "evaluated_days": 224.0,
+      "exit_reason_counts": {
+        "EDGE_BELOW_EXIT_COST": 658,
+        "EDGE_SIGN_FLIP": 17,
+        "STOP": 21
+      },
+      "expectancy_usdt": -0.6428069177215137,
+      "expected_shortfall_fraction": 0.0010185748236381032,
+      "fees_usdt": 178.77689476932505,
+      "fold_positive_share": 0.125,
+      "folds": 8,
+      "funding_usdt": 3.381735256256523,
+      "gross_usdt": -208.4905482077462,
+      "long_net_pnl_usdt": -68.87013448291553,
+      "long_round_trips": 321,
+      "maximum_drawdown_fraction": 0.10140771576625371,
+      "mean_duration_hours": 7.5513649425287355,
+      "mean_mae_fraction": -0.020410679392568555,
+      "mean_mfe_fraction": 0.018558596812021457,
+      "median_duration_hours": 8.5,
+      "net_by_month": {
+        "2025-04": -39.01824666091985,
+        "2025-05": -73.37432343350943,
+        "2025-06": -80.67868558198336,
+        "2025-07": -88.09823499671042,
+        "2025-08": 36.54913804383885,
+        "2025-09": -57.663812455675185,
+        "2025-10": -83.62904345243214,
+        "2025-11": -61.48040619678188
+      },
+      "net_by_symbol": {
+        "1000BONKUSDT": 26.792773525583016,
+        "1000PEPEUSDT": -0.05283668667747943,
+        "AAVEUSDT": -6.065688619010997,
+        "ADAUSDT": 0.1032057308711457,
+        "AUCTIONUSDT": -3.3745214208997956,
+        "AVAXUSDT": -11.27515414089696,
+        "BNBUSDT": 5.474593835983118,
+        "BTCUSDT": -54.697057124003805,
+        "DOGEUSDT": -32.80625962409776,
+        "ENAUSDT": 28.921969250463256,
+        "ETHUSDT": -70.81370732682784,
+        "FARTCOINUSDT": -90.12166256261798,
+        "HYPEUSDT": 3.4728428989031856,
+        "LINKUSDT": 8.581221469086689,
+        "MOODENGUSDT": 15.821334115613242,
+        "PENGUUSDT": -6.568736080504576,
+        "PNUTUSDT": 8.334273229320067,
+        "SOLUSDT": -33.308167723717204,
+        "SUIUSDT": -50.833898380434846,
+        "TRUMPUSDT": 18.328166478731077,
+        "UNIUSDT": -16.183141010262588,
+        "WIFUSDT": -46.59169251112207,
+        "XRPUSDT": -95.81494779247846,
+        "ZECUSDT": -44.71652426517591
+      },
+      "net_identity_error": 5.684341886080802e-14,
+      "net_pnl_usdt": -447.3936147341735,
+      "net_without_best_month": -483.9427527780124,
+      "net_without_best_symbol": -476.31558398463676,
+      "payoff_ratio": 0.8078290566061999,
+      "per_fold": {
+        "0": {
+          "net_pnl_usdt": -39.01824666091985,
+          "round_trips": 87
+        },
+        "1": {
+          "net_pnl_usdt": -71.82981555118869,
+          "round_trips": 87
+        },
+        "2": {
+          "net_pnl_usdt": -82.22319346430413,
+          "round_trips": 87
+        },
+        "3": {
+          "net_pnl_usdt": -76.43210598050118,
+          "round_trips": 87
+        },
+        "4": {
+          "net_pnl_usdt": 13.134313825966741,
+          "round_trips": 87
+        },
+        "5": {
+          "net_pnl_usdt": -49.06501865574218,
+          "round_trips": 87
+        },
+        "6": {
+          "net_pnl_usdt": -53.924388572110765,
+          "round_trips": 87
+        },
+        "7": {
+          "net_pnl_usdt": -88.03515967537344,
+          "round_trips": 87
+        }
+      },
+      "profit_factor": 0.7158810339030551,
+      "rejected": {
+        "ALREADY_OPEN_OR_PENDING": 71,
+        "ENTRY_BUDGET": 5266
+      },
+      "round_trips": 696,
+      "sharpe_informative": -2.7985264461627333,
+      "short_net_pnl_usdt": -378.5234802512579,
+      "short_round_trips": 375,
+      "slippage_usdt": 56.744436500845694,
+      "symbol_concentration_hhi": 0.17334465514425812,
+      "total_costs_usdt": 238.90306652642727,
+      "turnover_notional": 178638.2712358328,
+      "win_rate": 0.4698275862068966
+    },
+    "B23_STABLE_COST_AWARE_RESIDUAL_TREND": {
+      "abstention_share": 0.7561383928571429,
+      "abstentions": 16260,
+      "active_days": 231,
+      "average_loss_usdt": -4.10158950421193,
+      "average_win_usdt": 3.8248092213810265,
+      "best_month": "2025-08",
+      "best_symbol": "ENAUSDT",
+      "calmar": -1.331922153614123,
+      "decisions": 21504,
+      "downside_deviation": 0.00031774647779372385,
+      "entry_reason_counts": {
+        "B23_STABLE_COST_AWARE_RESIDUAL_TREND": 696
+      },
+      "evaluated_bars": 21504,
+      "evaluated_days": 224.0,
+      "exit_reason_counts": {
+        "EDGE_BELOW_EXIT_COST": 653,
+        "EDGE_SIGN_FLIP": 25,
+        "STOP": 18
+      },
+      "expectancy_usdt": -0.480045258897907,
+      "expected_shortfall_fraction": 0.0009596476950892861,
+      "fees_usdt": 179.2513724679834,
+      "fold_positive_share": 0.125,
+      "folds": 8,
+      "funding_usdt": 0.007787038499483036,
+      "gross_usdt": -97.95625146638703,
+      "long_net_pnl_usdt": -6.351549938767372,
+      "long_round_trips": 296,
+      "maximum_drawdown_fraction": 0.08174993644088749,
+      "mean_duration_hours": 7.599856321839081,
+      "mean_mae_fraction": -0.01984769837454743,
+      "mean_mfe_fraction": 0.017941070017580052,
+      "median_duration_hours": 8.5,
+      "net_by_month": {
+        "2025-04": 7.414991427682175,
+        "2025-05": -56.2951193506482,
+        "2025-06": -13.936960240283037,
+        "2025-07": -164.40380968285024,
+        "2025-08": 29.83958937155753,
+        "2025-09": -33.81537154418263,
+        "2025-10": -40.79761620521201,
+        "2025-11": -62.11720396900695
+      },
+      "net_by_symbol": {
+        "1000BONKUSDT": 13.05743254915108,
+        "1000PEPEUSDT": 27.715824559587652,
+        "AAVEUSDT": -23.8286735684104,
+        "ADAUSDT": -10.02471227354946,
+        "AUCTIONUSDT": -3.8604142751278374,
+        "AVAXUSDT": -18.734922939264305,
+        "BNBUSDT": 9.341675358241199,
+        "BTCUSDT": -19.477706136137712,
+        "DOGEUSDT": 29.487782655238355,
+        "ENAUSDT": 51.118574707905516,
+        "ETHUSDT": -65.593804034927,
+        "FARTCOINUSDT": -69.22838788299244,
+        "HYPEUSDT": 6.063362265250654,
+        "LINKUSDT": -8.000188786624442,
+        "MOODENGUSDT": 27.99591168489635,
+        "PENGUUSDT": -15.380803132825289,
+        "PNUTUSDT": 23.72581533118082,
+        "SOLUSDT": -43.140229805089035,
+        "SUIUSDT": -57.66555807104849,
+        "TRUMPUSDT": -6.705479712818195,
+        "UNIUSDT": -16.930821247856727,
+        "WIFUSDT": -51.8092247742623,
+        "XRPUSDT": -67.47869322510442,
+        "ZECUSDT": -44.75825943835689
+      },
+      "net_identity_error": 5.684341886080802e-14,
+      "net_pnl_usdt": -334.11150019294325,
+      "net_without_best_month": -363.95108956450076,
+      "net_without_best_symbol": -385.23007490084876,
+      "payoff_ratio": 0.932518775331691,
+      "per_fold": {
+        "0": {
+          "net_pnl_usdt": 7.4149914276821765,
+          "round_trips": 87
+        },
+        "1": {
+          "net_pnl_usdt": -54.18605465852213,
+          "round_trips": 87
+        },
+        "2": {
+          "net_pnl_usdt": -16.046024932409093,
+          "round_trips": 87
+        },
+        "3": {
+          "net_pnl_usdt": -154.99078749467125,
+          "round_trips": 87
+        },
+        "4": {
+          "net_pnl_usdt": -8.13985661936399,
+          "round_trips": 87
+        },
+        "5": {
+          "net_pnl_usdt": -1.0962012360133022,
+          "round_trips": 87
+        },
+        "6": {
+          "net_pnl_usdt": -35.14028517034711,
+          "round_trips": 87
+        },
+        "7": {
+          "net_pnl_usdt": -71.92728150929858,
+          "round_trips": 87
+        }
+      },
+      "profit_factor": 0.7844999221044384,
+      "rejected": {
+        "ALREADY_OPEN_OR_PENDING": 80,
+        "ENTRY_BUDGET": 5143
+      },
+      "round_trips": 696,
+      "sharpe_informative": -2.1501911155319324,
+      "short_net_pnl_usdt": -327.7599502541759,
+      "short_round_trips": 400,
+      "slippage_usdt": 56.896089220073385,
+      "symbol_concentration_hhi": 0.16581047803125146,
+      "total_costs_usdt": 236.15524872655627,
+      "turnover_notional": 179110.8181026357,
+      "win_rate": 0.45689655172413796
+    },
+    "BASELINE_24H_CROSS_SECTIONAL_MOMENTUM": {
+      "abstention_share": 0.9892113095238095,
+      "abstentions": 21272,
+      "active_days": 224,
+      "average_loss_usdt": -5.411842605511491,
+      "average_win_usdt": 5.6059575780438,
+      "best_month": "2025-06",
+      "best_symbol": "1000PEPEUSDT",
+      "calmar": -1.106408402136832,
+      "decisions": 21504,
+      "downside_deviation": 0.00035200159451771946,
+      "entry_reason_counts": {
+        "BASELINE_24H_CROSS_SECTIONAL_MOMENTUM": 672
+      },
+      "evaluated_bars": 21504,
+      "evaluated_days": 224.0,
+      "exit_reason_counts": {
+        "BASELINE_HORIZON": 661,
+        "STOP": 11
+      },
+      "expectancy_usdt": -0.4439952013191505,
+      "expected_shortfall_fraction": 0.001185236434352544,
+      "fees_usdt": 134.2450028634804,
+      "fold_positive_share": 0.25,
+      "folds": 8,
+      "funding_usdt": 4.6647955734461455,
+      "gross_usdt": -116.64202550223241,
+      "long_net_pnl_usdt": -87.24197415193494,
+      "long_round_trips": 344,
+      "maximum_drawdown_fraction": 0.0878834152932153,
+      "mean_duration_hours": 12.139136904761905,
+      "mean_mae_fraction": -0.028937841260467285,
+      "mean_mfe_fraction": 0.031619684782879166,
+      "median_duration_hours": 12.25,
+      "net_by_month": {
+        "2025-04": -64.5884708491137,
+        "2025-05": -112.0401365256204,
+        "2025-06": 105.52562154059139,
+        "2025-07": -12.81518125853581,
+        "2025-08": -72.92146237860987,
+        "2025-09": -6.47182834695333,
+        "2025-10": -137.44522522854433,
+        "2025-11": 2.391907760317008
+      },
+      "net_by_symbol": {
+        "1000BONKUSDT": -0.8663737465757118,
+        "1000PEPEUSDT": 60.195546493064185,
+        "AAVEUSDT": 4.527055481051423,
+        "ADAUSDT": -41.51732319425373,
+        "AUCTIONUSDT": 10.24662845451305,
+        "AVAXUSDT": -32.733066447956226,
+        "BNBUSDT": -6.436227620036993,
+        "BTCUSDT": -5.6878536651033595,
+        "DOGEUSDT": 38.27478076303113,
+        "ENAUSDT": -25.69988899159491,
+        "ETHUSDT": -13.78986140575475,
+        "FARTCOINUSDT": -63.64480227955414,
+        "HYPEUSDT": -1.4920715289113247,
+        "LINKUSDT": -94.84184519111064,
+        "MOODENGUSDT": 9.63861229458635,
+        "PENGUUSDT": -28.392531142681342,
+        "PNUTUSDT": -28.96558105268243,
+        "SOLUSDT": -36.7084043203235,
+        "SUIUSDT": 60.10910805656727,
+        "TRUMPUSDT": -16.516865248665347,
+        "UNIUSDT": -20.556686273716114,
+        "WIFUSDT": 9.762133675602376,
+        "XRPUSDT": -53.75402606162414,
+        "ZECUSDT": -19.5152323343402
+      },
+      "net_identity_error": 0.0,
+      "net_pnl_usdt": -298.3647752864691,
+      "net_without_best_month": -403.8903968270605,
+      "net_without_best_symbol": -358.5603217795333,
+      "payoff_ratio": 1.035868554701613,
+      "per_fold": {
+        "0": {
+          "net_pnl_usdt": -64.58847084911372,
+          "round_trips": 84
+        },
+        "1": {
+          "net_pnl_usdt": -112.04013652562041,
+          "round_trips": 84
+        },
+        "2": {
+          "net_pnl_usdt": 105.52562154059142,
+          "round_trips": 84
+        },
+        "3": {
+          "net_pnl_usdt": -1.584339582108612,
+          "round_trips": 84
+        },
+        "4": {
+          "net_pnl_usdt": -45.85433444342458,
+          "round_trips": 84
+        },
+        "5": {
+          "net_pnl_usdt": -44.16914665683153,
+          "round_trips": 84
+        },
+        "6": {
+          "net_pnl_usdt": -160.0893645847917,
+          "round_trips": 84
+        },
+        "7": {
+          "net_pnl_usdt": 24.43539581483004,
+          "round_trips": 84
+        }
+      },
+      "profit_factor": 0.8505912522346577,
+      "rejected": {
+        "ENTRY_BUDGET": 8
+      },
+      "round_trips": 672,
+      "sharpe_informative": -1.4178220470826528,
+      "short_net_pnl_usdt": -211.12280113453414,
+      "short_round_trips": 328,
+      "slippage_usdt": 42.81295134731012,
+      "symbol_concentration_hhi": 0.24264532770815855,
+      "total_costs_usdt": 181.7227497842367,
+      "turnover_notional": 134178.1950671165,
+      "win_rate": 0.45089285714285715
+    }
+  },
+  "criteria": {
+    "both_ablations_do_not_dominate_main": false,
+    "both_parameter_neighbors_positive": false,
+    "costs_x1_5_positive": false,
+    "costs_x2_minimum_fraction_of_base": false,
+    "expectancy_strictly_positive": false,
+    "gross_positive": false,
+    "ledger_reconciled": true,
+    "main_beats_simple_baseline": false,
+    "maximum_drawdown_fraction": false,
+    "maximum_round_trips": true,
+    "minimum_positive_fold_share": false,
+    "minimum_round_trips": true,
+    "net_base_positive": false,
+    "net_without_best_month_positive": false,
+    "net_without_best_symbol_positive": false,
+    "pbo_maximum": false,
+    "permuted_labels_not_positive": true,
+    "profit_factor_strictly_above": false,
+    "symbol_concentration_hhi_maximum": true,
+    "zero_causal_or_governance_violations": true
+  },
+  "dataset": {
+    "bars": 35712,
+    "dataset_id": "b10_multiasset_6d0133d5494d6aa2a3a0",
+    "folds": 8,
+    "manifest_sha256": "46e1bc1f874cd633cf8eb4c5d5a074ed556de266427155c0e2d8f40dcdda846d"
+  },
+  "demo_created": false,
+  "freeze": {
+    "cost_surface_file_sha256": "c2dbac6d1981c6009df9ecaf95570c89ccb74349f02f2336b009a0dd52e147bb",
+    "cost_surface_sha256": "1a87cade41f7e70668af70ba0562992c8b8fbcaadbc5ea84c892330bcc42805a",
+    "preregistration_commit": "84d340d",
+    "protocol_file_sha256": "9e799b934a19d0c3d0000bb32422cf67e585b3da5869a0f95071146a7247ad40",
+    "protocol_sha256": "d49679d9ed95c74399fc16df5bcbcb9daf149919bf19c3490ec407103dd79368"
+  },
+  "generated_at_utc": "2026-07-28T17:04:10.243831+00:00",
+  "mainnet_authenticated": false,
+  "pbo": {
+    "method": "LEAVE_ONE_FOLD_OUT_SELECTION_RANK",
+    "probability_of_backtest_overfitting_proxy": 1.0,
+    "trials": [
+      {
+        "below_or_equal_median": true,
+        "held_out_fold": 0,
+        "held_out_median": -51.80335875501679,
+        "selected": "ABLATION_NO_RESIDUAL_FEATURES",
+        "selected_held_out_net": -123.4387998535741,
+        "selected_train_net": -209.92620478888804
+      },
+      {
+        "below_or_equal_median": true,
+        "held_out_fold": 1,
+        "held_out_median": -63.007935104855406,
+        "selected": "BASELINE_24H_CROSS_SECTIONAL_MOMENTUM",
+        "selected_held_out_net": -112.04013652562041,
+        "selected_train_net": -186.32463876084867
+      },
+      {
+        "below_or_equal_median": true,
+        "held_out_fold": 2,
+        "held_out_median": -8.686962905594848,
+        "selected": "B23_STABLE_COST_AWARE_RESIDUAL_TREND",
+        "selected_held_out_net": -16.046024932409093,
+        "selected_train_net": -318.0654752605342
+      },
+      {
+        "below_or_equal_median": true,
+        "held_out_fold": 3,
+        "held_out_median": -89.78801712444539,
+        "selected": "B23_STABLE_COST_AWARE_RESIDUAL_TREND",
+        "selected_held_out_net": -154.99078749467125,
+        "selected_train_net": -179.12071269827203
+      },
+      {
+        "below_or_equal_median": true,
+        "held_out_fold": 4,
+        "held_out_median": -15.482561760120419,
+        "selected": "BASELINE_24H_CROSS_SECTIONAL_MOMENTUM",
+        "selected_held_out_net": -45.85433444342458,
+        "selected_train_net": -252.5104408430445
+      },
+      {
+        "below_or_equal_median": true,
+        "held_out_fold": 5,
+        "held_out_median": -32.828033235742886,
+        "selected": "BASELINE_24H_CROSS_SECTIONAL_MOMENTUM",
+        "selected_held_out_net": -44.16914665683153,
+        "selected_train_net": -254.19562862963755
+      },
+      {
+        "below_or_equal_median": true,
+        "held_out_fold": 6,
+        "held_out_median": -44.532336871228935,
+        "selected": "BASELINE_24H_CROSS_SECTIONAL_MOMENTUM",
+        "selected_held_out_net": -160.0893645847917,
+        "selected_train_net": -138.2754107016774
+      },
+      {
+        "below_or_equal_median": true,
+        "held_out_fold": 7,
+        "held_out_median": -70.64209750100702,
+        "selected": "B23_STABLE_COST_AWARE_RESIDUAL_TREND",
+        "selected_held_out_net": -71.92728150929858,
+        "selected_train_net": -262.1842186836447
+      }
+    ]
+  },
+  "profitable_strategy_demonstrated": false,
+  "real_money": false,
+  "scenarios": {
+    "costs_x1_5": {
+      "abstention_share": 0.7561383928571429,
+      "abstentions": 16260,
+      "active_days": 231,
+      "average_loss_usdt": -4.118037554586649,
+      "average_win_usdt": 3.7321183654121284,
+      "best_month": "2025-08",
+      "best_symbol": "ENAUSDT",
+      "calmar": -1.4255947791750658,
+      "decisions": 21504,
+      "downside_deviation": 0.0003176620026184795,
+      "entry_reason_counts": {
+        "B23_STABLE_COST_AWARE_RESIDUAL_TREND": 696
+      },
+      "evaluated_bars": 21504,
+      "evaluated_days": 224.0,
+      "exit_reason_counts": {
+        "EDGE_BELOW_EXIT_COST": 653,
+        "EDGE_SIGN_FLIP": 25,
+        "STOP": 18
+      },
+      "expectancy_usdt": -0.6441179807940861,
+      "expected_shortfall_fraction": 0.0009639776368693385,
+      "fees_usdt": 266.0189768911216,
+      "fold_positive_share": 0.0,
+      "folds": 8,
+      "funding_usdt": -0.021541257298175326,
+      "gross_usdt": -97.89759176474375,
+      "long_net_pnl_usdt": -52.96612969435229,
+      "long_round_trips": 296,
+      "maximum_drawdown_fraction": 0.10248337234848788,
+      "mean_duration_hours": 7.599856321839081,
+      "mean_mae_fraction": -0.01984769837454743,
+      "mean_mfe_fraction": 0.017941070017580052,
+      "median_duration_hours": 8.5,
+      "net_by_month": {
+        "2025-04": -5.720125085402076,
+        "2025-05": -72.37881210099877,
+        "2025-06": -28.774155837252472,
+        "2025-07": -178.08911744660395,
+        "2025-08": 12.902721353725507,
+        "2025-09": -50.81309238450318,
+        "2025-10": -54.734834351441016,
+        "2025-11": -70.6986987802081
+      },
+      "net_by_symbol": {
+        "1000BONKUSDT": 12.391812467025858,
+        "1000PEPEUSDT": 19.79084960609498,
+        "AAVEUSDT": -25.1175530584169,
+        "ADAUSDT": -17.522127992749393,
+        "AUCTIONUSDT": -4.31170799747581,
+        "AVAXUSDT": -20.05356777419315,
+        "BNBUSDT": 1.1660977982077607,
+        "BTCUSDT": -40.91637477805671,
+        "DOGEUSDT": 22.668016924016346,
+        "ENAUSDT": 46.80874520552265,
+        "ETHUSDT": -79.14064075985242,
+        "FARTCOINUSDT": -75.0108192250855,
+        "HYPEUSDT": 5.362191184477987,
+        "LINKUSDT": -11.732425640575908,
+        "MOODENGUSDT": 27.004038242436305,
+        "PENGUUSDT": -15.872984817819281,
+        "PNUTUSDT": 22.390271304964834,
+        "SOLUSDT": -50.71214306820283,
+        "SUIUSDT": -64.41423584808737,
+        "TRUMPUSDT": -8.852435719483921,
+        "UNIUSDT": -17.5940309233212,
+        "WIFUSDT": -52.819686079123215,
+        "XRPUSDT": -76.22126332152926,
+        "ZECUSDT": -45.59614036145781
+      },
+      "net_identity_error": 5.684341886080802e-14,
+      "net_pnl_usdt": -448.30611463268394,
+      "net_without_best_month": -461.20883598640944,
+      "net_without_best_symbol": -495.1148598382066,
+      "payoff_ratio": 0.9062856557136819,
+      "per_fold": {
+        "0": {
+          "net_pnl_usdt": -5.720125085402057,
+          "round_trips": 87
+        },
+        "1": {
+          "net_pnl_usdt": -70.11084393892321,
+          "round_trips": 87
+        },
+        "2": {
+          "net_pnl_usdt": -31.04212399932804,
+          "round_trips": 87
+        },
+        "3": {
+          "net_pnl_usdt": -167.84911807068727,
+          "round_trips": 87
+        },
+        "4": {
+          "net_pnl_usdt": -24.023831454294776,
+          "round_trips": 87
+        },
+        "5": {
+          "net_pnl_usdt": -18.09984191220889,
+          "round_trips": 87
+        },
+        "6": {
+          "net_pnl_usdt": -49.076669336519345,
+          "round_trips": 87
+        },
+        "7": {
+          "net_pnl_usdt": -82.38356083532041,
+          "round_trips": 87
+        }
+      },
+      "profit_factor": 0.7194226339170465,
+      "rejected": {
+        "ALREADY_OPEN_OR_PENDING": 80,
+        "ENTRY_BUDGET": 5143
+      },
+      "round_trips": 696,
+      "sharpe_informative": -2.92505547029789,
+      "short_net_pnl_usdt": -395.3399849383317,
+      "short_round_trips": 400,
+      "slippage_usdt": 84.4110872341168,
+      "symbol_concentration_hhi": 0.18165151889570727,
+      "total_costs_usdt": 350.40852286794023,
+      "turnover_notional": 177205.4445521476,
+      "win_rate": 0.4425287356321839
+    },
+    "costs_x2": {
+      "abstention_share": 0.7561383928571429,
+      "abstentions": 16260,
+      "active_days": 231,
+      "average_loss_usdt": -4.1360522892038105,
+      "average_win_usdt": 3.6274641970404042,
+      "best_month": "2025-08",
+      "best_symbol": "ENAUSDT",
+      "calmar": -1.4745097150348225,
+      "decisions": 21504,
+      "downside_deviation": 0.00031768308907898895,
+      "entry_reason_counts": {
+        "B23_STABLE_COST_AWARE_RESIDUAL_TREND": 696
+      },
+      "evaluated_bars": 21504,
+      "evaluated_days": 224.0,
+      "exit_reason_counts": {
+        "EDGE_BELOW_EXIT_COST": 653,
+        "EDGE_SIGN_FLIP": 25,
+        "STOP": 18
+      },
+      "expectancy_usdt": -0.7897089761675109,
+      "expected_shortfall_fraction": 0.0009682181549667407,
+      "fees_usdt": 349.74680414677414,
+      "fold_positive_share": 0.0,
+      "folds": 8,
+      "funding_usdt": -0.04305717873158188,
+      "gross_usdt": -88.97992768053058,
+      "long_net_pnl_usdt": -94.97496275049144,
+      "long_round_trips": 296,
+      "maximum_drawdown_fraction": 0.12147964594846011,
+      "mean_duration_hours": 7.599856321839081,
+      "mean_mae_fraction": -0.01984769837454743,
+      "mean_mfe_fraction": 0.017941070017580052,
+      "median_duration_hours": 8.5,
+      "net_by_month": {
+        "2025-04": -18.832423676264007,
+        "2025-05": -88.5283743124047,
+        "2025-06": -43.465693533391544,
+        "2025-07": -188.9314128943749,
+        "2025-08": 1.0870103808867815,
+        "2025-09": -66.50110928064542,
+        "2025-10": -65.3150912045528,
+        "2025-11": -79.15035289184098
+      },
+      "net_by_symbol": {
+        "1000BONKUSDT": 11.759088217968493,
+        "1000PEPEUSDT": 12.028457100457125,
+        "AAVEUSDT": -26.367982580947857,
+        "ADAUSDT": -24.843446138124474,
+        "AUCTIONUSDT": -4.7626988558023164,
+        "AVAXUSDT": -21.343935663592152,
+        "BNBUSDT": -6.839026819650838,
+        "BTCUSDT": -51.23420317651384,
+        "DOGEUSDT": 16.010970173773437,
+        "ENAUSDT": 42.70853050103652,
+        "ETHUSDT": -92.61739394261198,
+        "FARTCOINUSDT": -80.73445937490966,
+        "HYPEUSDT": 4.702644891065491,
+        "LINKUSDT": -15.384180577645553,
+        "MOODENGUSDT": 26.024270123912864,
+        "PENGUUSDT": -16.358945239548962,
+        "PNUTUSDT": 21.05851657911765,
+        "SOLUSDT": -58.151762321108514,
+        "SUIUSDT": -71.03646134008657,
+        "TRUMPUSDT": -10.966792574750095,
+        "UNIUSDT": -18.240510153562408,
+        "WIFUSDT": -53.816609493882424,
+        "XRPUSDT": -84.79573087995297,
+        "ZECUSDT": -46.43578586722856
+      },
+      "net_identity_error": 0.0,
+      "net_pnl_usdt": -549.6374474125876,
+      "net_without_best_month": -550.7244577934744,
+      "net_without_best_symbol": -592.3459779136241,
+      "payoff_ratio": 0.877035381421324,
+      "per_fold": {
+        "0": {
+          "net_pnl_usdt": -18.832423676264007,
+          "round_trips": 87
+        },
+        "1": {
+          "net_pnl_usdt": -86.10358075902242,
+          "round_trips": 87
+        },
+        "2": {
+          "net_pnl_usdt": -45.890487086773845,
+          "round_trips": 87
+        },
+        "3": {
+          "net_pnl_usdt": -177.87758204889283,
+          "round_trips": 87
+        },
+        "4": {
+          "net_pnl_usdt": -34.84906898870998,
+          "round_trips": 87
+        },
+        "5": {
+          "net_pnl_usdt": -33.810044144792144,
+          "round_trips": 87
+        },
+        "6": {
+          "net_pnl_usdt": -62.797766871707005,
+          "round_trips": 87
+        },
+        "7": {
+          "net_pnl_usdt": -89.47649383642535,
+          "round_trips": 87
+        }
+      },
+      "profit_factor": 0.6644207435010031,
+      "rejected": {
+        "ALREADY_OPEN_OR_PENDING": 80,
+        "ENTRY_BUDGET": 5143
+      },
+      "round_trips": 696,
+      "sharpe_informative": -3.6254841854119513,
+      "short_net_pnl_usdt": -454.6624846620961,
+      "short_round_trips": 400,
+      "slippage_usdt": 110.95377276401445,
+      "symbol_concentration_hhi": 0.19441482862920173,
+      "total_costs_usdt": 460.657519732057,
+      "turnover_notional": 174734.3746043402,
+      "win_rate": 0.43103448275862066
+    },
+    "neighbor_edge_minus20pct": {
+      "abstention_share": 0.7559058779761905,
+      "abstentions": 16255,
+      "active_days": 231,
+      "average_loss_usdt": -4.102243232065155,
+      "average_win_usdt": 3.7758698911110455,
+      "best_month": "2025-08",
+      "best_symbol": "ENAUSDT",
+      "calmar": -1.3380010843312249,
+      "decisions": 21504,
+      "downside_deviation": 0.0003177362359077565,
+      "entry_reason_counts": {
+        "B23_STABLE_COST_AWARE_RESIDUAL_TREND": 696
+      },
+      "evaluated_bars": 21504,
+      "evaluated_days": 224.0,
+      "exit_reason_counts": {
+        "EDGE_BELOW_EXIT_COST": 653,
+        "EDGE_SIGN_FLIP": 25,
+        "STOP": 18
+      },
+      "expectancy_usdt": -0.49144138394273,
+      "expected_shortfall_fraction": 0.0009597599622334989,
+      "fees_usdt": 178.6395936615234,
+      "fold_positive_share": 0.25,
+      "folds": 8,
+      "funding_usdt": -0.010295014730052714,
+      "gross_usdt": -106.71643705081678,
+      "long_net_pnl_usdt": -17.50454007930885,
+      "long_round_trips": 298,
+      "maximum_drawdown_fraction": 0.08331042333999743,
+      "mean_duration_hours": 7.585847701149425,
+      "mean_mae_fraction": -0.01985998809946341,
+      "mean_mfe_fraction": 0.017906994702975788,
+      "median_duration_hours": 8.5,
+      "net_by_month": {
+        "2025-04": 7.414991427682175,
+        "2025-05": -72.79841861684359,
+        "2025-06": -13.903879404518316,
+        "2025-07": -163.86121151734318,
+        "2025-08": 30.573087145449996,
+        "2025-09": -27.44312271448601,
+        "2025-10": -39.98194176472532,
+        "2025-11": -62.04270777935584
+      },
+      "net_by_symbol": {
+        "1000BONKUSDT": 13.015824228022629,
+        "1000PEPEUSDT": 28.26552602662295,
+        "AAVEUSDT": -23.75574517542476,
+        "ADAUSDT": -7.487859923432142,
+        "AUCTIONUSDT": -3.8604142751278374,
+        "AVAXUSDT": -18.70240054781918,
+        "BNBUSDT": 9.351769632339268,
+        "BTCUSDT": -19.477706136137712,
+        "DOGEUSDT": 30.091336559784242,
+        "ENAUSDT": 49.48638291657208,
+        "ETHUSDT": -82.47598244221747,
+        "FARTCOINUSDT": -69.01445983604938,
+        "HYPEUSDT": 6.051791196926465,
+        "LINKUSDT": -7.978070739797716,
+        "MOODENGUSDT": 27.90253099090179,
+        "PENGUUSDT": -15.332454117054167,
+        "PNUTUSDT": 23.72581533118082,
+        "SOLUSDT": -36.83790716591991,
+        "SUIUSDT": -57.602411356161404,
+        "TRUMPUSDT": -6.7084777556625275,
+        "UNIUSDT": -16.874153971154833,
+        "WIFUSDT": -51.636316273331744,
+        "XRPUSDT": -67.44128302551334,
+        "ZECUSDT": -44.74853736568623
+      },
+      "net_identity_error": 5.684341886080802e-14,
+      "net_pnl_usdt": -342.0432032241401,
+      "net_without_best_month": -372.6162903695901,
+      "net_without_best_symbol": -391.5295861407122,
+      "payoff_ratio": 0.9204402756026228,
+      "per_fold": {
+        "0": {
+          "net_pnl_usdt": 7.4149914276821765,
+          "round_trips": 87
+        },
+        "1": {
+          "net_pnl_usdt": -70.6963865322079,
+          "round_trips": 87
+        },
+        "2": {
+          "net_pnl_usdt": -16.005911489154,
+          "round_trips": 87
+        },
+        "3": {
+          "net_pnl_usdt": -154.47529736691575,
+          "round_trips": 87
+        },
+        "4": {
+          "net_pnl_usdt": -7.303402152880464,
+          "round_trips": 87
+        },
+        "5": {
+          "net_pnl_usdt": 5.144495554498854,
+          "round_trips": 87
+        },
+        "6": {
+          "net_pnl_usdt": -34.278392439351016,
+          "round_trips": 87
+        },
+        "7": {
+          "net_pnl_usdt": -71.84330022581197,
+          "round_trips": 87
+        }
+      },
+      "profit_factor": 0.7788340793560655,
+      "rejected": {
+        "ALREADY_OPEN_OR_PENDING": 77,
+        "ENTRY_BUDGET": 5149
+      },
+      "round_trips": 696,
+      "sharpe_informative": -2.2028201184174114,
+      "short_net_pnl_usdt": -324.5386631448312,
+      "short_round_trips": 398,
+      "slippage_usdt": 56.697467526529906,
+      "symbol_concentration_hhi": 0.16396012933101403,
+      "total_costs_usdt": 235.32676617332328,
+      "turnover_notional": 178505.869416778,
+      "win_rate": 0.4583333333333333
+    },
+    "neighbor_edge_plus20pct": {
+      "abstention_share": 0.7565569196428571,
+      "abstentions": 16269,
+      "active_days": 231,
+      "average_loss_usdt": -4.100057503558503,
+      "average_win_usdt": 3.834018867419103,
+      "best_month": "2025-08",
+      "best_symbol": "ENAUSDT",
+      "calmar": -1.34144322892036,
+      "decisions": 21504,
+      "downside_deviation": 0.00031831206115200415,
+      "entry_reason_counts": {
+        "B23_STABLE_COST_AWARE_RESIDUAL_TREND": 696
+      },
+      "evaluated_bars": 21504,
+      "evaluated_days": 224.0,
+      "exit_reason_counts": {
+        "EDGE_BELOW_EXIT_COST": 653,
+        "EDGE_SIGN_FLIP": 25,
+        "STOP": 18
+      },
+      "expectancy_usdt": -0.486404903558645,
+      "expected_shortfall_fraction": 0.000961069978739215,
+      "fees_usdt": 179.2230171503147,
+      "fold_positive_share": 0.125,
+      "folds": 8,
+      "funding_usdt": 0.007275925342029842,
+      "gross_usdt": -102.42332257837833,
+      "long_net_pnl_usdt": -8.730330332882295,
+      "long_round_trips": 296,
+      "maximum_drawdown_fraction": 0.08224504228786099,
+      "mean_duration_hours": 7.596264367816092,
+      "mean_mae_fraction": -0.019877366681364854,
+      "mean_mfe_fraction": 0.017926245292775932,
+      "median_duration_hours": 8.5,
+      "net_by_month": {
+        "2025-04": 5.352022952054849,
+        "2025-05": -56.26058886114819,
+        "2025-06": -16.60847843090023,
+        "2025-07": -164.22399341667798,
+        "2025-08": 29.745500663718175,
+        "2025-09": -33.7278118960281,
+        "2025-10": -40.75347593709322,
+        "2025-11": -62.06098795074223
+      },
+      "net_by_symbol": {
+        "1000BONKUSDT": 13.044899135323202,
+        "1000PEPEUSDT": 27.722863960061535,
+        "AAVEUSDT": -23.802741075881347,
+        "ADAUSDT": -10.018533285225969,
+        "AUCTIONUSDT": -3.8604142751278374,
+        "AVAXUSDT": -18.717349908942047,
+        "BNBUSDT": 9.374095840512856,
+        "BTCUSDT": -19.85073919036006,
+        "DOGEUSDT": 29.468104183238935,
+        "ENAUSDT": 51.06938340918777,
+        "ETHUSDT": -65.55323473373942,
+        "FARTCOINUSDT": -69.15416962451012,
+        "HYPEUSDT": 6.0570185726647425,
+        "LINKUSDT": -7.992297045512121,
+        "MOODENGUSDT": 27.981071390235996,
+        "PENGUUSDT": -15.366263695456405,
+        "PNUTUSDT": 23.72369406245131,
+        "SOLUSDT": -47.42825958617176,
+        "SUIUSDT": -57.62786265174006,
+        "TRUMPUSDT": -6.71128536013634,
+        "UNIUSDT": -16.914833732214802,
+        "WIFUSDT": -51.76384972772118,
+        "XRPUSDT": -67.4505208726418,
+        "ZECUSDT": -44.76658866511197
+      },
+      "net_identity_error": 0.0,
+      "net_pnl_usdt": -338.53781287681693,
+      "net_without_best_month": -368.2833135405351,
+      "net_without_best_symbol": -389.6071962860047,
+      "payoff_ratio": 0.9351134378216645,
+      "per_fold": {
+        "0": {
+          "net_pnl_usdt": 5.35202295205485,
+          "round_trips": 87
+        },
+        "1": {
+          "net_pnl_usdt": -54.152392176039456,
+          "round_trips": 87
+        },
+        "2": {
+          "net_pnl_usdt": -18.716675116008982,
+          "round_trips": 87
+        },
+        "3": {
+          "net_pnl_usdt": -154.81767601695765,
+          "round_trips": 87
+        },
+        "4": {
+          "net_pnl_usdt": -8.204294141644995,
+          "round_trips": 87
+        },
+        "5": {
+          "net_pnl_usdt": -1.0961204989349957,
+          "round_trips": 87
+        },
+        "6": {
+          "net_pnl_usdt": -35.037004554082834,
+          "round_trips": 87
+        },
+        "7": {
+          "net_pnl_usdt": -71.86567332520285,
+          "round_trips": 87
+        }
+      },
+      "profit_factor": 0.7821397355922629,
+      "rejected": {
+        "ALREADY_OPEN_OR_PENDING": 81,
+        "ENTRY_BUDGET": 5133
+      },
+      "round_trips": 696,
+      "sharpe_informative": -2.179002437437916,
+      "short_net_pnl_usdt": -329.8074825439346,
+      "short_round_trips": 400,
+      "slippage_usdt": 56.88419722278185,
+      "symbol_concentration_hhi": 0.16574156396230774,
+      "total_costs_usdt": 236.11449029843857,
+      "turnover_notional": 179082.5548871953,
+      "win_rate": 0.45545977011494254
+    },
+    "permuted_labels": {
+      "abstention_share": 0.9538225446428571,
+      "abstentions": 20511,
+      "active_days": 69,
+      "average_loss_usdt": -4.967077531966392,
+      "average_win_usdt": 5.058507151051609,
+      "best_month": "2025-11",
+      "best_symbol": "ZECUSDT",
+      "calmar": -0.06420382437172915,
+      "decisions": 21504,
+      "downside_deviation": 0.0004387107852823684,
+      "entry_reason_counts": {
+        "PLACEBO_PERMUTED_LABELS": 181
+      },
+      "evaluated_bars": 21504,
+      "evaluated_days": 224.0,
+      "exit_reason_counts": {
+        "EDGE_BELOW_EXIT_COST": 172,
+        "EDGE_SIGN_FLIP": 2,
+        "STOP": 7
+      },
+      "expectancy_usdt": -0.03737014639400469,
+      "expected_shortfall_fraction": 0.0006035569223744471,
+      "fees_usdt": 40.81775452314818,
+      "fold_positive_share": 0.375,
+      "folds": 8,
+      "funding_usdt": -2.016575492094752,
+      "gross_usdt": 45.01846884864432,
+      "long_net_pnl_usdt": 99.20175504854805,
+      "long_round_trips": 44,
+      "maximum_drawdown_fraction": 0.034333439881267414,
+      "mean_duration_hours": 6.085635359116022,
+      "mean_mae_fraction": -0.02726356221482707,
+      "mean_mfe_fraction": 0.02759572639426054,
+      "median_duration_hours": 7.0,
+      "net_by_month": {
+        "2025-04": -102.93708792028109,
+        "2025-05": 4.095147720181011,
+        "2025-06": -11.962204836275756,
+        "2025-08": 47.76567977761151,
+        "2025-10": -15.769801744119333,
+        "2025-11": 72.0442705055688
+      },
+      "net_by_symbol": {
+        "1000PEPEUSDT": -7.153001684897065,
+        "ADAUSDT": 10.329058218439753,
+        "AUCTIONUSDT": -7.549872086059296,
+        "AVAXUSDT": -17.495092505110723,
+        "BNBUSDT": -4.821406420610398,
+        "BTCUSDT": -17.957407813838515,
+        "DOGEUSDT": -1.1221999352344012,
+        "ENAUSDT": -5.139077508114033,
+        "ETHUSDT": 0.29895567617608765,
+        "FARTCOINUSDT": 25.016691956813208,
+        "LINKUSDT": 0.15983975732728517,
+        "MOODENGUSDT": -1.7749271786175074,
+        "PENGUUSDT": -1.9820987736771842,
+        "PNUTUSDT": -2.756117143928872,
+        "SOLUSDT": -24.400703866104863,
+        "SUIUSDT": -0.8214734100125716,
+        "TRUMPUSDT": 1.1229973440895766,
+        "XRPUSDT": -22.76243162952415,
+        "ZECUSDT": 72.0442705055688
+      },
+      "net_identity_error": 2.1316282072803006e-14,
+      "net_pnl_usdt": -6.763996497314849,
+      "net_without_best_month": -78.80826700288365,
+      "net_without_best_symbol": -78.80826700288365,
+      "payoff_ratio": 1.0184071254166678,
+      "per_fold": {
+        "0": {
+          "net_pnl_usdt": -102.9370879202811,
+          "round_trips": 87
+        },
+        "1": {
+          "net_pnl_usdt": 4.0951477201810125,
+          "round_trips": 48
+        },
+        "2": {
+          "net_pnl_usdt": -11.962204836275756,
+          "round_trips": 3
+        },
+        "3": {
+          "net_pnl_usdt": 0.0,
+          "round_trips": 0
+        },
+        "4": {
+          "net_pnl_usdt": 47.7656797776115,
+          "round_trips": 13
+        },
+        "5": {
+          "net_pnl_usdt": 0.0,
+          "round_trips": 0
+        },
+        "6": {
+          "net_pnl_usdt": -15.769801744119338,
+          "round_trips": 10
+        },
+        "7": {
+          "net_pnl_usdt": 72.04427050556879,
+          "round_trips": 20
+        }
+      },
+      "profit_factor": 0.9851981974139502,
+      "rejected": {
+        "ALREADY_OPEN_OR_PENDING": 132,
+        "ENTRY_BUDGET": 807
+      },
+      "round_trips": 181,
+      "sharpe_informative": -0.04999215303209376,
+      "short_net_pnl_usdt": -105.96575154586294,
+      "short_round_trips": 137,
+      "slippage_usdt": 12.981286314905764,
+      "symbol_concentration_hhi": 0.4988925520473841,
+      "total_costs_usdt": 51.78246534595919,
+      "turnover_notional": 40736.6853728346,
+      "win_rate": 0.49171270718232046
+    }
+  },
+  "schema": "b23-train-campaign-v1",
+  "scope": "TRAIN_ONLY",
+  "sealed_splits_opened": [],
+  "shadow_created": false,
+  "state": "B23_NO_PASS",
+  "test_opened": false,
+  "validation_opened": false
+}
