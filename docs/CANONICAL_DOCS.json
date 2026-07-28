@@ -5488,6 +5488,18 @@
    "last_reviewed": "2026-07-28",
    "gate": "B24",
    "validation_ids": ["B24-001", "B24-030"]
+  },
+  {
+   "path": "docs/gates/b24/decisions/B24_TRAIN_CLOSEOUT_2026-07-28.md",
+   "title": "B24 exact-once TRAIN closeout",
+   "canonical_for": "B24_NO_PASS classification and blocked promotion boundary",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "B24 frozen protocol and exact-once TRAIN result",
+   "required_for_tasks": ["b24", "results", "validation", "operations"],
+   "supersedes": ["B24 protocol-frozen train-not-consumed state"],
+   "last_reviewed": "2026-07-28",
+   "gate": "B24",
+   "validation_ids": ["B24-023", "B24-030"]
   }
  ]
 }

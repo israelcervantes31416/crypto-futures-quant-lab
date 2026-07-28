@@ -1,0 +1,100 @@
+{
+  "schema": "b24-post-result-audit-v1",
+  "classification": "B24_NO_PASS",
+  "external_artifacts": {
+    "exact_once_claim_sha256": "9859475c3934d5826f030b95c70697667369d58974e35f8c19d33d5d52bba374",
+    "result_bytes": 515263,
+    "result_path": "~/TradingData/crypto-futures-quant-lab-data/track_b/b24/train/B24_TRAIN_RESULT.json",
+    "result_sha256": "c899aefeff52428eb9062e4a5f558e22c8874a3b48ba469c54d00decec969c8c"
+  },
+  "frozen_bindings": {
+    "dataset_id": "b24_multiyear_c5837d35e1ebe8836e05",
+    "dataset_manifest_sha256": "4d93e958c87da057b83f4d500de9fa41399c6260da55be8cfbfb586a01250aa2",
+    "protocol_sha256": "115b2f01a897a2a58ea2481088ce88e50941c1f61a55df0837f748fdb7c45b82"
+  },
+  "replay_audits": {
+    "B24-A-REGULARIZED-STATISTICAL": {
+      "deterministic_replay_matches_campaign": true,
+      "deterministic_replay_sha256": "d95c8fc1ff72f1003a99610875c98dc43bb3d91fbb41b794697980170634265f",
+      "hard_cap_breach": {
+        "duration_bars": 292,
+        "entry_index": 87260,
+        "exit_index": 87552,
+        "exit_reason": "HARD_CAP",
+        "symbol": "FTMUSDT",
+        "trade_index": 1555
+      },
+      "maximum_fee_recalculation_error": 1.1102230246251565e-16,
+      "maximum_funding_recalculation_error": 0.40726760104934406,
+      "maximum_net_identity_error": 0.0,
+      "maximum_quantity_grid_residual_steps": 2.3283064365386963e-10,
+      "maximum_slippage_recalculation_error": 0.0,
+      "metrics_match_campaign": true
+    },
+    "B24-B-DYNAMIC-FACTOR-RESIDUAL": {
+      "deterministic_replay_matches_campaign": true,
+      "deterministic_replay_sha256": "6fa809326e56a94b567779920c44b5d31a560657a1ddf261b9659423729d852a",
+      "hard_cap_breach": {
+        "duration_bars": 332,
+        "entry_index": 87220,
+        "exit_index": 87552,
+        "exit_reason": "HARD_CAP",
+        "symbol": "FILUSDT",
+        "trade_index": 1545
+      },
+      "maximum_fee_recalculation_error": 1.1102230246251565e-16,
+      "maximum_funding_recalculation_error": 0.08511227467995,
+      "maximum_net_identity_error": 0.0,
+      "maximum_quantity_grid_residual_steps": 9.313225746154785e-10,
+      "maximum_slippage_recalculation_error": 0.0,
+      "metrics_match_campaign": true
+    },
+    "B24-C-CAUSAL-REGIME-SELECTOR": {
+      "deterministic_replay_matches_campaign": true,
+      "deterministic_replay_sha256": "7e51c594de0796a2c69d5f3889c426358bb6fefa65a9621446ae1e6766677672",
+      "hard_cap_breach": {
+        "duration_bars": 328,
+        "entry_index": 87224,
+        "exit_index": 87552,
+        "exit_reason": "HARD_CAP",
+        "symbol": "FILUSDT",
+        "trade_index": 1480
+      },
+      "maximum_fee_recalculation_error": 1.1102230246251565e-16,
+      "maximum_funding_recalculation_error": 0.08348682224890003,
+      "maximum_net_identity_error": 0.0,
+      "maximum_quantity_grid_residual_steps": 2.3283064365386963e-10,
+      "maximum_slippage_recalculation_error": 0.0,
+      "metrics_match_campaign": true
+    }
+  },
+  "findings": [
+    {
+      "id": "B24-AUDIT-001",
+      "severity": "P1",
+      "status": "OPEN_TERMINAL_NO_RERUN",
+      "finding": "A pending hard-cap exit can remain unfilled across missing OHLC/open data; one trade in each candidate remained open for 292-332 bars, beyond the frozen 92-bar cap."
+    },
+    {
+      "id": "B24-AUDIT-002",
+      "severity": "P1",
+      "status": "OPEN_TERMINAL_NO_RERUN",
+      "finding": "The replay skips settled funding whenever high or low is missing because the intrabar loop continues before funding accrual. The same hard-cap-breach trades therefore under-accrue funding."
+    },
+    {
+      "id": "B24-AUDIT-003",
+      "severity": "P2",
+      "status": "OPEN_TERMINAL_NO_RERUN",
+      "finding": "The embedded quantity auditor uses floor-based binary-float comparison and reports 4-5 false failures; deterministic recheck found maximum grid residual below 1e-9 steps."
+    }
+  ],
+  "gate_effect": {
+    "accounting_and_governance_gate_pass": false,
+    "candidate_passers": [],
+    "result_changed": false,
+    "validation_may_open": false
+  },
+  "sealed_splits_opened": [],
+  "mainnet_authenticated": false,
+  "real_money": false
+}
