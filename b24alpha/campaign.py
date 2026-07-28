@@ -14,6 +14,7 @@ from .audit import audit_replay
 from .costs import (
     ADVERSE_EXECUTABLE,
     BASE_EXECUTABLE,
+    MAKER_DIAGNOSTIC,
     OPTIMISTIC_EXECUTABLE,
 )
 from .features import build_features, feature_registry_sha256
@@ -254,6 +255,10 @@ def _stress_suite(
         ),
         "ADVERSE_EXECUTABLE": (
             ADVERSE_EXECUTABLE,
+            ReplayConfig(),
+        ),
+        "MAKER_DIAGNOSTIC_NON_PROMOTIONAL": (
+            MAKER_DIAGNOSTIC,
             ReplayConfig(),
         ),
         "COSTS_X1_5": (
