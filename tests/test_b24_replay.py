@@ -4,9 +4,10 @@ import unittest
 import numpy as np
 
 from b24alpha.audit import audit_replay
-from b24alpha.costs import BASE_EXECUTABLE
+from b24alpha.costs import BASE_EXECUTABLE, OPTIMISTIC_EXECUTABLE
 from b24alpha.decision import entry_is_admissible, hold_should_exit
 from b24alpha.forecast import Fold, ForecastBundle
+from b24alpha.metrics import compute_metrics
 from b24alpha.panel import FIELDS, M15_MS, Panel
 from b24alpha.replay import ReplayConfig, run_replay
 
@@ -194,6 +195,44 @@ class B24ReplayTests(unittest.TestCase):
         self.assertGreater(
             audit["maximum_funding_recalculation_error"], 0.0
         )
+
+    def test_reduced_cost_mutation_is_detected(self):
+        panel = synthetic_panel()
+        config = replace(ReplayConfig(), hard_cap_bars=4)
+        result = run_replay(
+            panel,
+            synthetic_bundle(panel),
+            candidate_id="SYNTHETIC",
+            config=config,
+        )
+        audit = audit_replay(
+            result, panel, cost=OPTIMISTIC_EXECUTABLE, config=config
+        )
+        self.assertFalse(audit["valid"])
+        self.assertGreater(audit["maximum_fee_recalculation_error"], 0.0)
+
+    def test_economic_breakdowns_cover_required_dimensions(self):
+        panel = synthetic_panel()
+        config = replace(ReplayConfig(), hard_cap_bars=4)
+        result = run_replay(
+            panel,
+            synthetic_bundle(panel),
+            candidate_id="SYNTHETIC",
+            config=config,
+        )
+        metrics = compute_metrics(result, panel, result.trades and (
+            Fold(0, 0, 40, 50, 200, 4),
+        ) or ())
+        for key in (
+            "net_by_quarter",
+            "net_by_week",
+            "net_by_entry_hour_utc",
+            "net_by_market_regime",
+            "net_by_volatility_bucket",
+            "net_by_liquidity_bucket",
+            "net_by_funding_bucket",
+        ):
+            self.assertTrue(metrics[key], key)
 
 
 if __name__ == "__main__":

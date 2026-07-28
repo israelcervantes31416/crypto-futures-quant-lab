@@ -242,6 +242,7 @@ def protocol_payload(panel: Panel, feature_registry: dict) -> dict:
         },
         "mandatory_stress": [
             "BASE_EXECUTABLE",
+            "MAKER_DIAGNOSTIC_NON_PROMOTIONAL",
             "COSTS_X1_5",
             "COSTS_X2",
             "DELAYED_ENTRY_ONE_EXTRA_BAR",

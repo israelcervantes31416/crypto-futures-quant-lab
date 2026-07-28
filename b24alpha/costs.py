@@ -99,6 +99,18 @@ ADVERSE_EXECUTABLE = CostModel(
     missed_fill_modulus=13,
 )
 
+MAKER_DIAGNOSTIC = CostModel(
+    name="MAKER_DIAGNOSTIC_NON_PROMOTIONAL",
+    taker_fee_bps_per_side=2.0,
+    minimum_slippage_bps_per_side=0.5,
+    impact_coefficient_bps=8.0,
+    spread_multiplier=0.35,
+    liquidity_participation_cap=0.0005,
+    fill_capacity_multiplier=0.50,
+    missed_fill_modulus=3,
+    maker_assumed=True,
+)
+
 
 def spread_bps_proxy(
     high: np.ndarray,
@@ -137,6 +149,7 @@ def cost_contract() -> dict:
                 OPTIMISTIC_EXECUTABLE,
                 BASE_EXECUTABLE,
                 ADVERSE_EXECUTABLE,
+                MAKER_DIAGNOSTIC,
             )
         },
         "spread_proxy": (
@@ -150,4 +163,11 @@ def cost_contract() -> dict:
         ),
         "maker_fill_assumed": False,
         "maker_can_justify_pass": False,
+        "maker_diagnostic": (
+            "non-promotional; deterministic two-thirds missed fills plus "
+            "50% fill-capacity haircut"
+        ),
+        "cancellation": (
+            "unfilled diagnostic/adverse intents expire without a trade"
+        ),
     }
