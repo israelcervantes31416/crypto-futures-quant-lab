@@ -7,18 +7,22 @@
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, artefactos íntegros de resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B24 TRAIN congelado y no consumido; incumbent Demo contenido; VALIDATION/TEST/mainnet/dinero real bloqueados, 2026-07-28)
+## Estado actual y siguiente frontera (B24_NO_PASS; incumbent Demo contenido; VALIDATION/TEST/mainnet/dinero real bloqueados, 2026-07-28)
 
-- **B24 `PROTOCOL_FROZEN_TRAIN_NOT_CONSUMED` (2026-07-28).** Único worktree
+- **B24 `B24_NO_PASS` (2026-07-28).** Único worktree
   `Trading-b24`, rama `research/b24-multiyear-robust-alpha`, base exacta
   B21.3.4 `ba79b8b…18a88c`. La adquisición pública CORE verificó 14,046
   artefactos únicos oficiales para 40 símbolos; el panel causal externo
   `b24_multiyear_c5837d35e1ebe8836e05` cubre TRAIN 2020–2024 sin historia
-  sintética. El protocolo TRAIN quedó congelado antes de resultados con hash
-  `115b2f01…b7c45b82`, siete folds, máximo tres familias, ejecución next-open,
-  costos ejecutables, stress, PBO y concentración. El claim exact-once todavía
-  no existe: ningún candidato fue ejecutado. VALIDATION y TEST permanecen
-  sellados; no hay shadow ni Demo B24. Contrato:
+  sintética. El protocolo TRAIN se congeló antes de resultados con hash
+  `115b2f01…b7c45b82` y consumió exactamente A, B y C. Los tres mostraron
+  bruto positivo, pero neto negativo (`-208.32`, `-186.94`, `-341.07` USDT),
+  PF `<1`, sólo 1/7 folds positivo y PBO `0.8571`; además falló la auditoría
+  operativa por una salida hard-cap demorada sobre un hueco y funding omitido
+  en ese tramo. `passers=[]`. VALIDATION y TEST permanecen sellados; no hay
+  shadow ni Demo B24. Dictamen:
+  [`../gates/b24/decisions/B24_TRAIN_CLOSEOUT_2026-07-28.md`](../gates/b24/decisions/B24_TRAIN_CLOSEOUT_2026-07-28.md).
+  Contrato:
   [`../specs/INTRADAY_B24_MULTIYEAR_ROBUST_ALPHA_CONTRACT.md`](../specs/INTRADAY_B24_MULTIYEAR_ROBUST_ALPHA_CONTRACT.md).
 - **B21.3.4 `CONTAINED_FOR_B24` (2026-07-28).**
   Cutover no destructivo completado desde el journal B21.3.3/B21.3.2 al root
