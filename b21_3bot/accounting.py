@@ -148,6 +148,17 @@ class PartialRealizationEvent:
     #: registra porque sin ella un replay no puede reconstruir el reparto de
     #: comisiones y la identidad parcial + final = total se rompe al reiniciar.
     entry_fee_share: float = 0.0
+    #: De donde salieron el precio y la comision: ``USER_TRADES`` cuando los
+    #: midio el exchange, ``ESTIMATED_FROM_MARK`` cuando hubo que estimarlos.
+    #: Una cifra estimada no puede journalizarse igual que una medida: es
+    #: exactamente asi como una reconstruccion termina citada como medicion.
+    economics_source: str = "USER_TRADES"
+    #: Identidad del fill del exchange que YA quedo contabilizado en este
+    #: parcial. El cierre final la usa para excluirlo: sin ella promediaba el
+    #: precio de la reduccion con el de la salida y cerraba el tramo remanente a
+    #: un precio que nunca existio.
+    order_id: str = ""
+    client_order_id: str = ""
 
     @classmethod
     def compute(cls, *, trade_id: str, symbol: str, side: str, slot_ms: int,
@@ -155,7 +166,9 @@ class PartialRealizationEvent:
                 reduced_quantity: float, remaining_quantity: float,
                 fees: float, attribution: str, reason: str,
                 resize_count: int, funding: float = 0.0,
-                entry_fee_share: float = 0.0
+                entry_fee_share: float = 0.0,
+                economics_source: str = "USER_TRADES",
+                order_id: str = "", client_order_id: str = ""
                 ) -> "PartialRealizationEvent":
         """Calcula el P&L realizado del tramo reducido, con su signo correcto."""
         sign = 1.0 if str(side).upper() == "LONG" else -1.0
@@ -170,7 +183,9 @@ class PartialRealizationEvent:
             entry_price=float(entry_price), fees=float(fees),
             realized_pnl=realized, attribution=attribution, reason=reason,
             resize_count=int(resize_count), funding=float(funding),
-            entry_fee_share=float(entry_fee_share))
+            entry_fee_share=float(entry_fee_share),
+            economics_source=str(economics_source),
+            order_id=str(order_id), client_order_id=str(client_order_id))
 
     @property
     def gross_pnl(self) -> float:
@@ -196,6 +211,10 @@ class PartialRealizationEvent:
             "reason": self.reason,
             "resize_count": self.resize_count,
             "entry_fee_share": self.entry_fee_share,
+            "economics_source": self.economics_source,
+            "measured_by_exchange": self.economics_source == "USER_TRADES",
+            "order_id": self.order_id,
+            "client_order_id": self.client_order_id,
         }
 
 

@@ -105,7 +105,9 @@ def migrate_journal(journal_path: Path, *, baseline_equity: float,
                    if b != "UNATTRIBUTED")
     residual = change - measured
     residual_attributed_to = None
+    derived_residual = 0.0
     if residual_bucket and abs(residual) > tolerance:
+        derived_residual = residual
         buckets[residual_bucket] += residual
         residual_attributed_to = residual_bucket
         facts.append({
@@ -132,6 +134,16 @@ def migrate_journal(journal_path: Path, *, baseline_equity: float,
         "measured": measured,
         "residual_attributed_to": residual_attributed_to,
         "residual_reason": residual_reason,
+        # Visible AL NIVEL EN QUE SE LEE LA CIFRA, no sólo dentro del hecho: un
+        # bucket que contiene una parte reconstruida y otra medida se lee igual
+        # que uno enteramente medido, y esa confusión es la que hace que una
+        # reconstrucción termine citada como si fuera una medición.
+        "derived_not_measured": bool(residual_attributed_to),
+        "derived_residual": derived_residual,
+        "measured_residual_split": {
+            "measured": measured,
+            "derived": derived_residual,
+        },
         "baseline_equity": float(baseline_equity),
         "final_equity": float(final_equity),
         "exchange_equity_change": change,

@@ -402,8 +402,18 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_b21_3_3_campaign_integrity.py",
     "tests/test_b21_3_3_migration.py",
     "tests/test_b21_3_3_runtime_wiring.py",
+    "tests/test_b21_3_3_dual_binding.py",
+    "tests/test_b21_3_3_partial_identity.py",
+    "tests/test_b21_3_3_partial_exactly_once.py",
+    "tests/test_b21_3_3_resize_close_identity.py",
+    "tests/test_b21_3_3_stop_after_resize.py",
+    "tests/test_b21_3_3_de_risk_decision.py",
+    "tests/test_b21_3_3_migration_restart.py",
     "b21_3bot/accounting.py",
     "b21_3bot/migration.py",
+    # Herramienta de mutación contable: prueba que las pruebas sostienen algo.
+    # No es código de trading; no toca red, exchange ni datos sellados.
+    "tools/b21_3_3_accounting_mutations.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",

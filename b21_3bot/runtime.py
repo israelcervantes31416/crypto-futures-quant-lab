@@ -1527,6 +1527,23 @@ class Runtime:
                     str(event["symbol"]), event)
         return events
 
+    def booked_fill_identities(self) -> set:
+        """Fills del exchange ya contabilizados en una realizacion parcial.
+
+        El cierre final tiene que excluirlos. Sin esto sumaba TODOS los fills
+        del lado de salida desde la entrada -- incluida la reduccion reduceOnly
+        -- y cerraba el tramo remanente a un precio promediado con el de la
+        reduccion: un precio al que nadie opero nunca. Las comisiones ya estaban
+        aisladas por fees_booked; al precio le faltaba el mismo cuidado.
+        """
+        identities = set()
+        for row in self.partial_realizations:
+            for key in ("order_id", "client_order_id"):
+                value = str(row.get(key) or "")
+                if value:
+                    identities.add(value)
+        return identities
+
     def _finalize_exchange_protective_close(
             self, symbol: str, event: dict) -> None:
         if not self.adapter or not self.lease:
@@ -1552,10 +1569,13 @@ class Runtime:
         trades = self.adapter.rest.user_trades(
             symbol, trade.entry_time_ms)
         exit_side = "SELL" if trade.side == "LONG" else "BUY"
+        booked = self.booked_fill_identities()
         exits = [
             row for row in trades
             if row.get("side") == exit_side
             and float(row.get("qty", 0)) > 0
+            and str(row.get("orderId") or "") not in booked
+            and str(row.get("clientOrderId") or "") not in booked
         ]
         quantity = sum(float(row.get("qty", 0)) for row in exits)
         if quantity <= 0:
@@ -4258,7 +4278,7 @@ class Runtime:
         if new_quantity <= 0:
             # Never let a de-risk step invert or fully close silently.
             new_quantity = remaining
-        fill_price, reduction_fees = self._reduction_economics(
+        fill_price, reduction_fees, economics_source = self._reduction_economics(
             symbol, response, quantity=filled,
             since_ms=int(trade.entry_time_ms),
             fallback_price=float(
@@ -4357,13 +4377,27 @@ class Runtime:
             remaining_quantity=new_quantity, fees=realization_fees,
             attribution=self.attribution_of_trade(trade),
             reason=str(plan.reason), resize_count=record.resize_count,
-            entry_fee_share=entry_fee_share)
+            entry_fee_share=entry_fee_share,
+            economics_source=economics_source,
+            order_id=str(response.get("orderId") or ""),
+            client_order_id=str(response.get("clientOrderId") or ""))
         payload.update(realization.payload())
         # EXACTAMENTE una vez. La identidad es (trade, numero de resize), asi que
         # un reinicio, un replay del journal, una respuesta ambigua o el user
         # stream llegando antes que el REST no pueden contabilizar dos veces el
         # mismo tramo. Duplicar una reduccion es tan grave como omitirla: la
         # omision falsea el P&L y la duplicacion lo falsea al doble.
+        if economics_source != "USER_TRADES":
+            # La reduccion YA se ejecuto, asi que no se puede deshacer: lo que
+            # se puede es no fingir que la cifra es exacta. La reconciliacion
+            # vera la diferencia y cerrara entradas, que es el lado seguro.
+            self._journal_once(
+                "RISK", f"resize-economics-estimated-{plan.slot_ms}-{symbol}", {
+                    "symbol": symbol, "trade_id": trade.trade_id,
+                    "reason": "REDUCTION_ECONOMICS_NOT_MEASURED",
+                    "economics_source": economics_source,
+                    "consequence": "PARTIAL_FEES_AND_PRICE_ARE_ESTIMATES",
+                })
         identity = f"{trade.trade_id}::{record.resize_count}"
         if identity in self.recorded_partials:
             self._journal_once(
@@ -4409,7 +4443,8 @@ class Runtime:
 
     def _reduction_economics(self, symbol: str, response: dict, *,
                              quantity: float, since_ms: int,
-                             fallback_price: float) -> tuple[float, float]:
+                             fallback_price: float
+                             ) -> tuple[float, float, str]:
         """Precio de fill y comisiones REALES del tramo reducido.
 
         Los user trades del exchange son la autoridad: el ack de una market no
@@ -4434,13 +4469,19 @@ class Runtime:
                 float(r.get("price", 0) or 0) * float(r.get("qty", 0) or 0)
                 for r in rows) / filled
             fees = sum(abs(float(r.get("commission", 0) or 0)) for r in rows)
-            return float(price), float(fees)
+            return float(price), float(fees), "USER_TRADES"
         acked_price = float(response.get("avgPrice", 0) or 0)
         price = acked_price if acked_price > 0 else float(fallback_price)
         taker = float(
             self.config.get("costs", {}).get("taker_fee_rate", 0.0005)
             if isinstance(self.config.get("costs"), dict) else 0.0005)
-        return price, abs(float(quantity)) * price * taker
+        # Estimado, y dicho. Sin este marcador una comision inventada entraba
+        # en el journal indistinguible de una medida por el exchange, y la
+        # identidad parcial + final = total dejaba de cuadrar sin que nada lo
+        # explicara.
+        return (
+            price, abs(float(quantity)) * price * taker,
+            "ESTIMATED_FROM_MARK")
 
     def _confirmed_reduction(self, symbol: str, response: dict, *,
                              requested: float, before: float):
