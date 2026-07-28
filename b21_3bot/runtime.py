@@ -2220,6 +2220,7 @@ class Runtime:
             records = self.journal.records()
             self._replay_runtime_records(records)
             self.lifecycle.replay(records)
+            self._replay_partial_realizations(records)
             return
         checkpoint_sequence = int(
             checkpoint.get("journal_sequence", self.journal.sequence))
@@ -2266,6 +2267,7 @@ class Runtime:
             records = self.journal.records()
             self._replay_runtime_records(records)
             self.lifecycle.replay(records)
+            self._replay_partial_realizations(records)
             return
         self.last_decision_slot = int(
             checkpoint.get("last_decision_slot", 0))
@@ -2393,6 +2395,60 @@ class Runtime:
         self._replay_runtime_records(records)
         self.lifecycle.replay(records)
         self._replay_position_actions(records)
+        self._replay_partial_realizations(records)
+
+    def _replay_partial_realizations(self, records: list[dict]) -> None:
+        """Recupera reducciones parciales journalizadas y no checkpointeadas.
+
+        El journal es la autoridad. La ventana peligrosa es la que va del
+        ``append`` al ``_checkpoint``: si el proceso muere ahi, el exchange YA
+        ejecuto la reduccion -- cobro su comision y realizo su P&L -- mientras
+        el checkpoint no la conoce. Reconstruir el indice de exactly-once solo
+        desde el checkpoint hacia que ese dinero desapareciera de la
+        contabilidad local y reapareciera como diferencia sin explicar, que es
+        exactamente la clase de defecto que esta mision existe para erradicar.
+
+        Es idempotente por identidad ``(trade, numero de resize)``: los
+        registros anteriores al checkpoint ya estan aplicados y no se vuelven a
+        contar; solo se aplican los que el checkpoint no alcanzo a ver.
+        """
+        for record in records:
+            if record.get("kind") != "PARTIAL_REALIZATION":
+                continue
+            payload = dict(record.get("payload") or {})
+            trade_id = str(payload.get("trade_id") or "")
+            if not trade_id:
+                continue
+            identity = f"{trade_id}::{payload.get('resize_count')}"
+            if identity in self.recorded_partials:
+                continue
+            realized = float(payload.get("realized_pnl") or 0.0)
+            self.recorded_partials.add(identity)
+            self.partial_realizations.append(payload)
+            self.attribution.attribute(
+                str(payload.get("attribution") or STRATEGY_ATTRIBUTION),
+                realized,
+                reason="reduccion parcial recuperada del journal",
+                reference=trade_id,
+                timestamp_ms=int(record.get("timestamp_ms") or 0) or None)
+            symbol = str(payload.get("symbol") or "")
+            trade = self.open_trades().get(symbol)
+            if trade is None or trade.trade_id != trade_id:
+                # La posicion ya no esta abierta: el resultado sigue atribuido
+                # en la cuenta, que es donde la reconciliacion lo busca.
+                continue
+            # El tramo reducido no puede seguir viviendo en el P&L no realizado
+            # ni volver a pagar su comision en el cierre final.
+            trade.realized_partial_pnl = float(
+                getattr(trade, "realized_partial_pnl", 0.0)) + realized
+            trade.fees_booked = float(
+                getattr(trade, "fees_booked", 0.0)) + float(
+                    payload.get("fees") or 0.0)
+            trade.fees = float(trade.fees) - float(
+                payload.get("entry_fee_share") or 0.0)
+            self.counters["partials_recovered_from_journal"] = (
+                int(self.counters.get(
+                    "partials_recovered_from_journal", 0)) + 1)
 
     def _replay_position_actions(self, records: list[dict]) -> None:
         """Rebuild holding state from LIFECYCLE actions after the checkpoint.
@@ -2447,6 +2503,12 @@ class Runtime:
                 target = payload.get("target_quantity")
                 if target is not None:
                     position.current_quantity = float(target)
+                recovered_count = payload.get("resize_count")
+                if recovered_count is not None:
+                    # Sin esto el contador volveria a empezar y el mismo tramo
+                    # tendria una identidad distinta: doble contabilizacion.
+                    position.resize_count = max(
+                        int(position.resize_count), int(recovered_count))
             if payload.get("protection_state"):
                 position.protection_state = str(payload["protection_state"])
             if payload.get("stop_client_algo_id"):
@@ -4292,13 +4354,9 @@ class Runtime:
             fill_price=float(fill_price), reduced_quantity=filled,
             remaining_quantity=new_quantity, fees=realization_fees,
             attribution=self.attribution_of_trade(trade),
-            reason=str(plan.reason), resize_count=record.resize_count)
+            reason=str(plan.reason), resize_count=record.resize_count,
+            entry_fee_share=entry_fee_share)
         payload.update(realization.payload())
-        # EXACTAMENTE una vez. La identidad es (trade, numero de resize), asi que
-        # un reinicio, un replay del journal, una respuesta ambigua o el user
-        # stream llegando antes que el REST no pueden contabilizar dos veces el
-        # mismo tramo. Contabilizar dos veces una reduccion es tan grave como no
-        # contabilizarla: la primera falsea el P&L y la segunda lo duplica.
         # EXACTAMENTE una vez. La identidad es (trade, numero de resize), asi que
         # un reinicio, un replay del journal, una respuesta ambigua o el user
         # stream llegando antes que el REST no pueden contabilizar dos veces el
