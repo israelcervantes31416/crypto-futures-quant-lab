@@ -50,8 +50,9 @@ multianual.
   SHORT `+293.21`; bull `+495.50`, bear `-484.01`, lateral `-352.56`.
 - A/B/C fallan costos ×1.5 y ×2, ambos vecinos del safety margin, exclusión
   del mejor símbolo/mes/año y concentración anual.
-- El diagnóstico maker no promocional fue positivo, pero presupone muchos
-  missed fills y no puede justificar PASS. Incluso
+- El diagnóstico maker no promocional fue positivo, pero no puede justificar
+  PASS. Su implementación omite un tercio de los intents y reduce 50% la
+  capacidad; el texto congelado dice por error “dos tercios” omitidos. Incluso
   `OPTIMISTIC_EXECUTABLE` fue negativo en los tres candidatos.
 - Label permutation y placebo de 30 días fueron negativos. El future-shift
   sentinel cambió la información y el IC permutado colapsó como se esperaba.

@@ -86,6 +86,12 @@
       "severity": "P2",
       "status": "OPEN_TERMINAL_NO_RERUN",
       "finding": "The embedded quantity auditor uses floor-based binary-float comparison and reports 4-5 false failures; deterministic recheck found maximum grid residual below 1e-9 steps."
+    },
+    {
+      "id": "B24-AUDIT-004",
+      "severity": "P2",
+      "status": "OPEN_TERMINAL_NO_RERUN",
+      "finding": "The frozen maker diagnostic narrative says two-thirds missed fills, while missed_fill_modulus=3 actually rejects one-third of eligible intents. Maker is non-promotional, so this mismatch cannot change any gate."
     }
   ],
   "gate_effect": {
