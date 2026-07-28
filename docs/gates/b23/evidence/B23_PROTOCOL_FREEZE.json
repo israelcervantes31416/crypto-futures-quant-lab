@@ -1,0 +1,210 @@
+{
+  "attempt_budget": {
+    "ablations": 2,
+    "main_hypotheses": 1,
+    "post_result_retuning_allowed": false,
+    "simple_baselines": 1,
+    "total_executions": 4
+  },
+  "comparators": [
+    {
+      "id": "BASELINE_24H_CROSS_SECTIONAL_MOMENTUM",
+      "kind": "SIMPLE_BASELINE"
+    },
+    {
+      "id": "ABLATION_NO_RESIDUAL_FEATURES",
+      "kind": "ABLATION"
+    },
+    {
+      "id": "ABLATION_NO_SIGN_STABILITY",
+      "kind": "ABLATION"
+    }
+  ],
+  "conditional_next_steps": {
+    "create_demo_only_if_shadow_passes": true,
+    "create_shadow_only_if_validation_and_test_pass": true,
+    "open_test_only_if_validation_passes": true,
+    "open_validation_only_if_all_train_criteria_pass": true
+  },
+  "cost_surface_sha256": "1a87cade41f7e70668af70ba0562992c8b8fbcaadbc5ea84c892330bcc42805a",
+  "dataset": {
+    "bars": 35712,
+    "dataset_id": "b10_multiasset_6d0133d5494d6aa2a3a0",
+    "manifest_sha256": "46e1bc1f874cd633cf8eb4c5d5a074ed556de266427155c0e2d8f40dcdda846d",
+    "sealed_from_ms": 1765152000000
+  },
+  "execution": {
+    "decision_information_cutoff": "confirmed close t",
+    "dynamic_taker_base_is_primary": true,
+    "entry_delay_bars": 1,
+    "entry_fill": "open t+1",
+    "exit_fill": "open t+1 except intrabar protective stop",
+    "fees_slippage_funding_required": true,
+    "maker_is_diagnostic_only": true
+  },
+  "folds": [
+    {
+      "calibration_bars": 11616,
+      "calibration_end": 11616,
+      "calibration_start": 0,
+      "evaluation_bars": 2688,
+      "evaluation_end": 14396,
+      "evaluation_start": 11708,
+      "index": 0,
+      "purge_bars": 92
+    },
+    {
+      "calibration_bars": 14492,
+      "calibration_end": 14492,
+      "calibration_start": 0,
+      "evaluation_bars": 2688,
+      "evaluation_end": 17272,
+      "evaluation_start": 14584,
+      "index": 1,
+      "purge_bars": 92
+    },
+    {
+      "calibration_bars": 17368,
+      "calibration_end": 17368,
+      "calibration_start": 0,
+      "evaluation_bars": 2688,
+      "evaluation_end": 20148,
+      "evaluation_start": 17460,
+      "index": 2,
+      "purge_bars": 92
+    },
+    {
+      "calibration_bars": 20244,
+      "calibration_end": 20244,
+      "calibration_start": 0,
+      "evaluation_bars": 2688,
+      "evaluation_end": 23024,
+      "evaluation_start": 20336,
+      "index": 3,
+      "purge_bars": 92
+    },
+    {
+      "calibration_bars": 23120,
+      "calibration_end": 23120,
+      "calibration_start": 0,
+      "evaluation_bars": 2688,
+      "evaluation_end": 25900,
+      "evaluation_start": 23212,
+      "index": 4,
+      "purge_bars": 92
+    },
+    {
+      "calibration_bars": 25996,
+      "calibration_end": 25996,
+      "calibration_start": 0,
+      "evaluation_bars": 2688,
+      "evaluation_end": 28776,
+      "evaluation_start": 26088,
+      "index": 5,
+      "purge_bars": 92
+    },
+    {
+      "calibration_bars": 28872,
+      "calibration_end": 28872,
+      "calibration_start": 0,
+      "evaluation_bars": 2688,
+      "evaluation_end": 31652,
+      "evaluation_start": 28964,
+      "index": 6,
+      "purge_bars": 92
+    },
+    {
+      "calibration_bars": 31748,
+      "calibration_end": 31748,
+      "calibration_start": 0,
+      "evaluation_bars": 2688,
+      "evaluation_end": 34528,
+      "evaluation_start": 31840,
+      "index": 7,
+      "purge_bars": 92
+    }
+  ],
+  "frozen_before_observing_b23_candidate_results": true,
+  "mainnet_authenticated": false,
+  "profitable_strategy_demonstrated": false,
+  "promotion_criteria": {
+    "both_ablations_do_not_dominate_main": true,
+    "both_parameter_neighbors_positive": true,
+    "costs_x1_5_positive": true,
+    "costs_x2_minimum_fraction_of_base": -0.25,
+    "expectancy_strictly_positive": true,
+    "gross_positive": true,
+    "ledger_reconciled": true,
+    "main_beats_simple_baseline": true,
+    "maximum_drawdown_fraction": 0.08,
+    "maximum_round_trips": 2000,
+    "minimum_positive_fold_share": 0.6,
+    "minimum_round_trips": 60,
+    "net_base_positive": true,
+    "net_without_best_month_positive": true,
+    "net_without_best_symbol_positive": true,
+    "pbo_maximum": 0.5,
+    "permuted_labels_not_positive": true,
+    "profit_factor_strictly_above": 1.0,
+    "symbol_concentration_hhi_maximum": 0.4,
+    "zero_causal_or_governance_violations": true
+  },
+  "protocol_sha256": "ce6ab9c68709cabd5f8c904b915571e2ad093d319cb300e51da9274dffdbffae",
+  "real_money": false,
+  "registered_hypothesis": {
+    "calibration_subwindows": 3,
+    "economic_rationale": "only persistent residual trend whose conservative forecast clears the full executable cost should be traded; unstable fold-local signs and low-margin forecasts abstain",
+    "features": [
+      "return_4h",
+      "return_12h",
+      "return_24h",
+      "residual_z_4h",
+      "residual_z_24h",
+      "flow_imbalance_4h",
+      "funding_mean_24h",
+      "basis_mark_index",
+      "vol_compression_ratio",
+      "log_adv_usd"
+    ],
+    "forecast_horizon_bars": 48,
+    "id": "B23_STABLE_COST_AWARE_RESIDUAL_TREND",
+    "maximum_entries_per_day": 3,
+    "minimum_expected_net_edge_bps": 4.0,
+    "minimum_sign_stability": 0.67,
+    "model": "ridge linear forecast with fold-local standardization",
+    "ridge": 10.0
+  },
+  "required_scenarios": [
+    "base_dynamic_taker",
+    "costs_x1_5",
+    "costs_x2",
+    "neighbor_edge_minus20pct",
+    "neighbor_edge_plus20pct",
+    "best_symbol_excluded",
+    "best_month_excluded",
+    "permuted_labels"
+  ],
+  "risk": {
+    "add_to_loser": false,
+    "hard_cap_bars": 92,
+    "initial_equity_usdt": 5000.0,
+    "liquidity_participation_cap": 0.001,
+    "martingale": false,
+    "maximum_leverage": 2,
+    "maximum_notional_fraction": 0.125,
+    "maximum_open_risk_fraction": 0.04,
+    "maximum_positions": 3,
+    "one_position_per_symbol": true,
+    "production_sizer": "b21_3bot.risk_analytics.PortfolioRiskAnalytics",
+    "risk_fraction_per_position": 0.0035
+  },
+  "same_evaluation_windows_for_every_variant": true,
+  "schema": "b23-protocol-v1",
+  "scope": "TRAIN_ONLY",
+  "sealed_splits": [
+    "VALIDATION",
+    "TEST",
+    "OOS"
+  ],
+  "sealed_splits_opened": []
+}
