@@ -12,6 +12,29 @@ class SchedulerError(RuntimeError):
 
 
 @dataclass(frozen=True)
+class GapRecoveryPlan:
+    first_missing_slot: int
+    latest_closed_slot: int
+    missing_slots: int
+    previous_completed_slot: int
+
+    def payload(self) -> dict:
+        return {
+            "first_missing_slot": self.first_missing_slot,
+            "latest_closed_slot": self.latest_closed_slot,
+            "missing_slots": self.missing_slots,
+            "previous_completed_slot": self.previous_completed_slot,
+        }
+
+
+class ClosedBarGap(SchedulerError):
+    def __init__(self, plan: GapRecoveryPlan) -> None:
+        super().__init__(
+            f"closed-bar gap requires recovery: {plan.missing_slots} slots")
+        self.plan = plan
+
+
+@dataclass(frozen=True)
 class SlotReservation:
     slot_ms: int
     reserved_ms: int
@@ -102,6 +125,8 @@ class ClosedBarScheduler:
         self.maximum_catchup_slots = int(maximum_catchup_slots)
         self.last_completed_slot = 0
         self.pending_slot = 0
+        self.skipped_slots_total = 0
+        self.last_gap_recovery: dict = {}
 
     def latest_closed_slot(self, exchange_now_ms: int) -> int:
         adjusted = int(exchange_now_ms) - self.close_tolerance_ms
@@ -122,8 +147,42 @@ class ClosedBarScheduler:
             latest + 1,
             M15_MS))
         if len(values) > self.maximum_catchup_slots:
-            values = values[-self.maximum_catchup_slots:]
+            # Silently taking only the tail lets the runtime decide at t while
+            # pretending the omitted interval never existed.  A gap is a
+            # distinct recovery state: the runtime must refresh complete closed
+            # history, record that no historical orders were emitted, and only
+            # then resume on the latest closed bar.
+            raise ClosedBarGap(GapRecoveryPlan(
+                first_missing_slot=values[0],
+                latest_closed_slot=values[-1],
+                missing_slots=len(values),
+                previous_completed_slot=self.last_completed_slot))
         return values
+
+    def recover_gap(self, plan: GapRecoveryPlan, *, verified_complete: bool,
+                    recovered_ms: int) -> dict:
+        if not verified_complete:
+            raise SchedulerError("closed-bar gap was not fully verified")
+        if self.pending_slot:
+            raise SchedulerError("cannot recover a gap with a pending slot")
+        if int(plan.previous_completed_slot) != self.last_completed_slot:
+            raise SchedulerError("closed-bar gap recovery anchor changed")
+        # Historical decisions are intentionally not replayed: they could only
+        # fill at prices that no longer exist.  The latest slot remains due and
+        # will be evaluated once, against refreshed closed history.
+        skipped = max(0, int(plan.missing_slots) - 1)
+        self.skipped_slots_total += skipped
+        self.last_completed_slot = max(
+            self.last_completed_slot,
+            int(plan.latest_closed_slot) - M15_MS)
+        self.last_gap_recovery = {
+            **plan.payload(),
+            "skipped_historical_decisions": skipped,
+            "latest_slot_left_due": int(plan.latest_closed_slot),
+            "verified_complete": True,
+            "recovered_ms": int(recovered_ms),
+        }
+        return dict(self.last_gap_recovery)
 
     def reserve(self, slot_ms: int, now_ms: int) -> SlotReservation:
         slot = int(slot_ms)
@@ -147,12 +206,18 @@ class ClosedBarScheduler:
             "pending_slot": self.pending_slot,
             "close_tolerance_ms": self.close_tolerance_ms,
             "maximum_catchup_slots": self.maximum_catchup_slots,
+            "skipped_slots_total": self.skipped_slots_total,
+            "last_gap_recovery": dict(self.last_gap_recovery),
         }
 
     def restore(self, value: dict) -> None:
         self.last_completed_slot = max(
             0, int(value.get("last_completed_slot", 0)))
         self.pending_slot = max(0, int(value.get("pending_slot", 0)))
+        self.skipped_slots_total = max(
+            0, int(value.get("skipped_slots_total", 0)))
+        self.last_gap_recovery = dict(
+            value.get("last_gap_recovery") or {})
         if (
             self.pending_slot
             and self.pending_slot <= self.last_completed_slot

@@ -16,9 +16,10 @@ SCHEMA_PATH = (
 CONFIG_SHA256 = (
     "0fbdfad70e23c6a61204652fb5a7409ce69364687346181f0b8c6478b98208aa")
 SYSTEM_ID = "B21-3-AGGRESSIVE-LIVE-DECISION-RUNTIME-V1"
-# Operational (not economic) contract version for B21.3.1.  Bound into the
-# gate alongside the commit, config hash and runtime root.
-RUNTIME_CONTRACT_VERSION = "b21-3-2-autonomous-profitable-demo-runtime-v1"
+# Operational (not economic) contract version for B21.3.4.  The economic
+# config, champion and intent model below remain frozen; this identity covers
+# single-writer ownership and recovery semantics only.
+RUNTIME_CONTRACT_VERSION = "b21-3-4-single-writer-recovery-v1"
 RUNTIME_CONTRACT = {
     "version": RUNTIME_CONTRACT_VERSION,
     "intent_model": "b21-3-2-intent-v2",
@@ -258,7 +259,7 @@ def assert_safety(document: dict) -> None:
 
 
 def runtime_root(*, create: bool = True) -> Path:
-    """B21.3.1 runs in its own root; the B21.3 root is preserved untouched.
+    """B21.3.4 runs in its own root; predecessor roots stay untouched.
 
     The frozen economic config and SYSTEM_ID are deliberately unchanged: the
     champion, candidate, leverage table and universe are byte-identical to
@@ -267,7 +268,7 @@ def runtime_root(*, create: bool = True) -> Path:
     contract (holding horizons and the intention model), carried by
     RUNTIME_CONTRACT_VERSION and journalled per action.
     """
-    root = Path.home().joinpath("TradingData", "crypto-futures-quant-lab-data", "track_b", "b21_3_2")
+    root = Path.home().joinpath("TradingData", "crypto-futures-quant-lab-data", "track_b", "b21_3_4")
     if ROOT.resolve() in root.resolve().parents or root.resolve() == ROOT.resolve():
         raise ConfigError("runtime root must stay outside repository")
     if create:

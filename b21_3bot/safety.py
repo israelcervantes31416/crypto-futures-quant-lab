@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import json
 import os
+import socket
 import subprocess
+import sys
 import time
 import uuid
 from dataclasses import asdict, dataclass
@@ -44,52 +46,262 @@ def pid_alive(pid: int) -> bool:
         return False
 
 
+def process_started_ms(pid: int) -> int | None:
+    """Return the OS process creation time, not a PID-file timestamp.
+
+    A PID can be reused.  Treating ``pid_alive(pid)`` as identity can therefore
+    make a dead writer look alive or, worse, make an unrelated process look
+    like the owner of the trading runtime.  Windows exposes creation time in
+    ``GetProcessTimes``; other platforms keep the conservative ``None``
+    fallback and still rely on the kernel-held file lock for exclusivity.
+    """
+    if int(pid) <= 0:
+        return None
+    if os.name != "nt":
+        return None
+    import ctypes
+    from ctypes import wintypes
+
+    handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, int(pid))
+    if not handle:
+        return None
+    created = wintypes.FILETIME()
+    exited = wintypes.FILETIME()
+    kernel = wintypes.FILETIME()
+    user = wintypes.FILETIME()
+    try:
+        ok = ctypes.windll.kernel32.GetProcessTimes(
+            handle, ctypes.byref(created), ctypes.byref(exited),
+            ctypes.byref(kernel), ctypes.byref(user))
+        if not ok:
+            return None
+        ticks = (int(created.dwHighDateTime) << 32) | int(
+            created.dwLowDateTime)
+        return int((ticks - 116_444_736_000_000_000) // 10_000)
+    finally:
+        ctypes.windll.kernel32.CloseHandle(handle)
+
+
+def process_identity_matches(owner: dict) -> bool:
+    """Verify PID and creation time when the platform can provide both."""
+    try:
+        pid = int((owner or {}).get("pid", -1))
+    except (TypeError, ValueError):
+        return False
+    if not pid_alive(pid):
+        return False
+    claimed = (owner or {}).get("process_started_ms")
+    measured = process_started_ms(pid)
+    if claimed is None or measured is None:
+        return True
+    try:
+        return abs(int(claimed) - int(measured)) <= 1_000
+    except (TypeError, ValueError):
+        return False
+
+
+def _durable_json(path: Path, value: dict) -> None:
+    """Atomic replace with file fsync; the old complete value survives a crash."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(
+        f"{path.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp")
+    descriptor = os.open(
+        temporary, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    try:
+        encoded = canonical_json_bytes(value) + b"\n"
+        written = 0
+        while written < len(encoded):
+            written += os.write(descriptor, encoded[written:])
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+    os.replace(temporary, path)
+
+
+def _try_os_lock(descriptor: int) -> bool:
+    os.lseek(descriptor, 0, os.SEEK_SET)
+    if os.name == "nt":
+        import msvcrt
+
+        try:
+            msvcrt.locking(descriptor, msvcrt.LK_NBLCK, 1)
+            return True
+        except OSError:
+            return False
+    import fcntl
+
+    try:
+        fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return True
+    except OSError:
+        return False
+
+
+def _unlock_os(descriptor: int) -> None:
+    os.lseek(descriptor, 0, os.SEEK_SET)
+    if os.name == "nt":
+        import msvcrt
+
+        msvcrt.locking(descriptor, msvcrt.LK_UNLCK, 1)
+        return
+    import fcntl
+
+    fcntl.flock(descriptor, fcntl.LOCK_UN)
+
+
 class ProcessLock:
-    def __init__(self, path: Path, *, pid=None, now=None) -> None:
+    """Kernel-held exclusive lock plus durable, attributable owner lease.
+
+    The old implementation used ``O_EXCL`` and later deleted a stale PID file.
+    Two starters could both decide that the file was stale and create separate
+    writers.  This implementation never guesses: the kernel lock is authority,
+    remains held through the descriptor lifetime, and is released by the OS
+    after a crash.  The JSON files are evidence, never the locking primitive.
+    """
+
+    def __init__(
+            self, path: Path, *, pid=None, now=None,
+            lease_path: Path | None = None, role="process",
+            runtime_root: Path | None = None, command=None) -> None:
         self.path = Path(path)
         self.pid = int(pid or os.getpid())
         self.now = now or time.time
+        self.lease_path = Path(
+            lease_path or self.path.with_suffix(
+                self.path.suffix + ".lease.json"))
+        self.role = str(role)
+        self.runtime_root = Path(
+            runtime_root or self.path.parent).resolve()
+        self.command = list(command or [sys.executable, *sys.argv])
         self.acquired = False
+        self.descriptor: int | None = None
+        self.lease_id: str | None = None
+        self.owner: dict = {}
+
+    @staticmethod
+    def inspect(path: Path, *, lease_path: Path | None = None) -> dict:
+        """Project current kernel ownership without trusting stale metadata."""
+        path = Path(path)
+        lease_path = Path(
+            lease_path or path.with_suffix(path.suffix + ".lease.json"))
+        owner = {}
+        lease = {}
+        try:
+            owner = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, ValueError):
+            pass
+        try:
+            lease = json.loads(lease_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, ValueError):
+            pass
+        held = False
+        if path.is_file():
+            try:
+                descriptor = os.open(path, os.O_RDWR)
+            except OSError:
+                held = True
+            else:
+                try:
+                    held = not _try_os_lock(descriptor)
+                    if not held:
+                        _unlock_os(descriptor)
+                finally:
+                    os.close(descriptor)
+        identity = lease or owner
+        return {
+            "held": held,
+            "owner": owner,
+            "lease": lease,
+            "identity_matches": (
+                held and process_identity_matches(identity)),
+        }
+
+    def _write_owner(self, value: dict) -> None:
+        if self.descriptor is None:
+            raise SafetyError("process lock descriptor is absent")
+        encoded = canonical_json_bytes(value) + b"\n"
+        os.lseek(self.descriptor, 0, os.SEEK_SET)
+        os.ftruncate(self.descriptor, 0)
+        written = 0
+        while written < len(encoded):
+            written += os.write(self.descriptor, encoded[written:])
+        os.fsync(self.descriptor)
 
     def acquire(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        payload = canonical_json_bytes({
-            "pid": self.pid,
-            "created_utc_epoch": float(self.now()),
-        })
-        try:
-            descriptor = os.open(
-                self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        except FileExistsError:
-            try:
-                current = json.loads(self.path.read_text(encoding="utf-8"))
-                holder = int(current.get("pid", -1))
-            except (OSError, ValueError, TypeError):
-                raise AccountBusy("process lock exists and is unreadable") from None
-            if pid_alive(holder):
-                raise AccountBusy(f"process lock held by pid {holder}")
-            if self.path.resolve().parent != self.path.parent.resolve():
-                raise SafetyError("unsafe stale lock path")
-            self.path.unlink()
-            descriptor = os.open(
-                self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        try:
-            os.write(descriptor, payload)
+        descriptor = os.open(self.path, os.O_CREAT | os.O_RDWR, 0o600)
+        if os.fstat(descriptor).st_size == 0:
+            os.write(descriptor, b"\n")
             os.fsync(descriptor)
-        finally:
+        if not _try_os_lock(descriptor):
             os.close(descriptor)
+            current = self.inspect(self.path, lease_path=self.lease_path)
+            identity = current.get("lease") or current.get("owner") or {}
+            holder = identity.get("pid", "unknown")
+            role = identity.get("role", self.role)
+            raise AccountBusy(
+                f"kernel process lock held for {role} by pid {holder}")
+        self.descriptor = descriptor
+        acquired_ms = int(float(self.now()) * 1000)
+        self.lease_id = f"b21-3-4-{self.role}-{uuid.uuid4().hex}"
+        self.owner = {
+            "schema": "b21-3-4-process-owner-v1",
+            "state": "HELD",
+            "role": self.role,
+            "lease_id": self.lease_id,
+            "pid": self.pid,
+            "process_started_ms": process_started_ms(self.pid),
+            "acquired_ms": acquired_ms,
+            "heartbeat_ms": acquired_ms,
+            "command": self.command,
+            "executable": sys.executable,
+            "runtime_root": str(self.runtime_root),
+            "host": socket.gethostname(),
+            "lock_path": str(self.path.resolve()),
+        }
+        try:
+            self._write_owner(self.owner)
+            _durable_json(self.lease_path, self.owner)
+        except Exception:
+            _unlock_os(descriptor)
+            os.close(descriptor)
+            self.descriptor = None
+            raise
         self.acquired = True
+
+    def heartbeat(self, **extra) -> dict:
+        if not self.acquired or self.descriptor is None:
+            raise SafetyError("cannot heartbeat an unowned process lock")
+        self.owner = {
+            **self.owner,
+            **extra,
+            "state": "HELD",
+            "heartbeat_ms": int(float(self.now()) * 1000),
+        }
+        _durable_json(self.lease_path, self.owner)
+        return dict(self.owner)
 
     def release(self) -> None:
         if not self.acquired:
             return
+        descriptor = self.descriptor
         try:
-            record = json.loads(self.path.read_text(encoding="utf-8"))
-            if int(record.get("pid", -1)) != self.pid:
-                raise SafetyError("process lock ownership changed")
-            self.path.unlink()
+            if descriptor is None:
+                raise SafetyError("process lock descriptor disappeared")
+            released = {
+                **self.owner,
+                "state": "RELEASED",
+                "released_ms": int(float(self.now()) * 1000),
+                "heartbeat_ms": int(float(self.now()) * 1000),
+            }
+            _durable_json(self.lease_path, released)
+            _unlock_os(descriptor)
         finally:
             self.acquired = False
+            self.descriptor = None
+            if descriptor is not None:
+                os.close(descriptor)
 
     def __enter__(self):
         self.acquire()
@@ -219,10 +431,7 @@ class AccountOwner:
         return lease
 
     def _write(self, lease: AccountLease) -> None:
-        self.lease_path.parent.mkdir(parents=True, exist_ok=True)
-        temp = self.lease_path.with_suffix(".tmp")
-        temp.write_bytes(canonical_json_bytes(asdict(lease)) + b"\n")
-        os.replace(temp, self.lease_path)
+        _durable_json(self.lease_path, asdict(lease))
 
     def release(self) -> None:
         if self.current and self.lease_path.is_file():

@@ -5,9 +5,11 @@ import hashlib
 import json
 import os
 import threading
+import uuid
 from pathlib import Path
 
 from .config import CONFIG_SHA256, SYSTEM_ID, canonical_json_bytes
+from .safety import ProcessLock
 
 EVENT_KINDS = frozenset({
     "PUBLIC_MARKET", "DECISION", "ORDER_INTENT", "ORDER_ACK",
@@ -46,12 +48,42 @@ class Journal:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.RLock()
+        self._writer = ProcessLock(
+            self.path.parent / "journal.writer.lock",
+            lease_path=self.path.parent / "journal.writer.lease.json",
+            role="journal-writer", runtime_root=self.path.parent)
+        self._writer_session = False
         self.sequence = 0
         self.last_hash = GENESIS_HASH
         self.event_ids: set[str] = set()
         self.sequence_hashes: dict[int, str] = {0: GENESIS_HASH}
         if self.path.exists():
             self._recover()
+
+    def _ensure_writer(self) -> None:
+        if self._writer.acquired:
+            return
+        self._writer.acquire()
+        # Another process may have appended between object construction and
+        # acquisition.  Recover again while the kernel lock is held.
+        if self.path.exists():
+            self._recover()
+
+    def close(self) -> None:
+        with self._lock:
+            self._writer_session = False
+            self._writer.release()
+
+    def begin_writer_session(self) -> None:
+        with self._lock:
+            self._ensure_writer()
+            self._writer_session = True
+
+    def __del__(self):
+        try:
+            self.close()
+        except Exception:
+            pass
 
     def _recover(self) -> None:
         previous = GENESIS_HASH
@@ -93,37 +125,46 @@ class Journal:
     def append(self, kind: str, event_id: str, timestamp_ms: int,
                payload: dict) -> dict:
         with self._lock:
-            if kind not in EVENT_KINDS:
-                raise StateError(
-                    f"unsupported B21.3 event kind: {kind}")
-            if not event_id or event_id in self.event_ids:
-                raise StateError("duplicate or empty B21.3 event id")
-            record = {
-                "schema": JOURNAL_SCHEMA,
-                "system_id": SYSTEM_ID,
-                "sequence": self.sequence + 1,
-                "previous_hash": self.last_hash,
-                "kind": kind,
-                "event_id": str(event_id),
-                "timestamp_ms": int(timestamp_ms),
-                "payload": payload,
-            }
-            record_hash = hashlib.sha256(
-                canonical_json_bytes(record)).hexdigest()
-            record["record_hash"] = record_hash
-            encoded = canonical_json_bytes(record) + b"\n"
+            self._ensure_writer()
             try:
-                with self.path.open("ab", buffering=0) as handle:
-                    handle.write(encoded)
-                    os.fsync(handle.fileno())
-            except OSError as exc:
-                raise StateError(
-                    "B21.3 journal append failed") from exc
-            self.sequence += 1
-            self.last_hash = record_hash
-            self.sequence_hashes[self.sequence] = record_hash
-            self.event_ids.add(str(event_id))
-            return record
+                if kind not in EVENT_KINDS:
+                    raise StateError(
+                        f"unsupported B21.3 event kind: {kind}")
+                if not event_id or event_id in self.event_ids:
+                    raise StateError("duplicate or empty B21.3 event id")
+                record = {
+                    "schema": JOURNAL_SCHEMA,
+                    "system_id": SYSTEM_ID,
+                    "sequence": self.sequence + 1,
+                    "previous_hash": self.last_hash,
+                    "kind": kind,
+                    "event_id": str(event_id),
+                    "timestamp_ms": int(timestamp_ms),
+                    "payload": payload,
+                }
+                record_hash = hashlib.sha256(
+                    canonical_json_bytes(record)).hexdigest()
+                record["record_hash"] = record_hash
+                encoded = canonical_json_bytes(record) + b"\n"
+                try:
+                    with self.path.open("ab", buffering=0) as handle:
+                        handle.write(encoded)
+                        os.fsync(handle.fileno())
+                except OSError as exc:
+                    raise StateError(
+                        "B21.3 journal append failed") from exc
+                self.sequence += 1
+                self.last_hash = record_hash
+                self.sequence_hashes[self.sequence] = record_hash
+                self.event_ids.add(str(event_id))
+                self._writer.heartbeat(
+                    journal_sequence=self.sequence,
+                    journal_hash=self.last_hash,
+                    journal_path=str(self.path.resolve()))
+                return record
+            finally:
+                if not self._writer_session:
+                    self._writer.release()
 
     def hash_at(self, sequence: int) -> str | None:
         with self._lock:
@@ -163,7 +204,8 @@ class Journal:
     @staticmethod
     def repair_concurrent_chain(
             path: Path, *, expected_sha256: str,
-            backup_path: Path, evidence_path: Path) -> dict:
+            backup_path: Path, evidence_path: Path,
+            runtime_root: Path) -> dict:
         """Repair only a verified concurrent sequence/previous-hash race.
 
         Every source record must be valid JSON with an independently valid
@@ -174,6 +216,19 @@ class Journal:
         path = Path(path)
         backup_path = Path(backup_path)
         evidence_path = Path(evidence_path)
+        runtime_root = Path(runtime_root)
+        if path.resolve().parent != runtime_root.resolve():
+            raise StateError("journal repair path is outside runtime root")
+        for lock_name, lease_name in (
+                ("engine.lock", "engine.lease.json"),
+                ("supervisor.lock", "supervisor.lease.json"),
+                ("journal.writer.lock", "journal.writer.lease.json")):
+            inspected = ProcessLock.inspect(
+                runtime_root / lock_name,
+                lease_path=runtime_root / lease_name)
+            if inspected["held"]:
+                raise StateError(
+                    f"journal repair refused while {lock_name} is held")
         original = path.read_bytes()
         source_sha256 = hashlib.sha256(original).hexdigest()
         if source_sha256.lower() != str(expected_sha256).lower():
@@ -242,7 +297,8 @@ class Journal:
             canonical_json_bytes(record) + b"\n"
             for record in records)
         repaired_sha256 = hashlib.sha256(repaired).hexdigest()
-        temp = path.with_suffix(path.suffix + ".repair.tmp")
+        temp = path.with_name(
+            f"{path.name}.{os.getpid()}.{uuid.uuid4().hex}.repair.tmp")
         with temp.open("xb", buffering=0) as handle:
             handle.write(repaired)
             os.fsync(handle.fileno())
@@ -262,7 +318,8 @@ class Journal:
             "verified": verified,
         }
         evidence_path.parent.mkdir(parents=True, exist_ok=True)
-        evidence_temp = evidence_path.with_suffix(".tmp")
+        evidence_temp = evidence_path.with_name(
+            f"{evidence_path.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp")
         with evidence_temp.open("wb") as handle:
             handle.write(canonical_json_bytes(evidence) + b"\n")
             handle.flush()
@@ -286,7 +343,8 @@ class Checkpoint:
         }
         digest = hashlib.sha256(canonical_json_bytes(document)).hexdigest()
         document["checkpoint_sha256"] = digest
-        temp = self.path.with_suffix(".tmp")
+        temp = self.path.with_name(
+            f"{self.path.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp")
         try:
             with temp.open("wb") as handle:
                 handle.write(canonical_json_bytes(document) + b"\n")

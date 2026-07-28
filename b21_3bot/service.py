@@ -5,11 +5,12 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
 from .config import ROOT, runtime_root
-from .safety import ProcessLock, pid_alive
+from .safety import AccountBusy, ProcessLock, pid_alive
 
 
 class ServiceError(RuntimeError):
@@ -18,11 +19,19 @@ class ServiceError(RuntimeError):
 
 def _atomic_write(path: Path, value: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(".tmp")
-    temporary.write_text(
-        json.dumps(value, sort_keys=True) + "\n",
-        encoding="utf-8")
-    os.replace(temporary, path)
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
+    temporary = Path(temporary_name)
+    try:
+        with os.fdopen(descriptor, "wb") as handle:
+            handle.write(
+                json.dumps(value, sort_keys=True).encode("utf-8") + b"\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, path)
+    finally:
+        if temporary.is_file():
+            temporary.unlink()
 
 
 def _read(path: Path) -> dict:
@@ -39,7 +48,7 @@ AUTHENTICATED_STALE_SECONDS = 90
 #: campaign cannot be reported under a predecessor's name.  The legacy string is
 #: kept as an alias because B21.3's committed evidence is written in it and that
 #: evidence is preserved, not rewritten.
-CAMPAIGN_RUNNING = "B21_3_2_DEMO_PROFIT_SEEKING_CAMPAIGN_RUNNING"
+CAMPAIGN_RUNNING = "B21_3_4_DEMO_CAMPAIGN_RUNNING"
 #: Procesos vivos, campana economicamente bloqueada. B21.3.2 podia anunciar una
 #: campana profit-seeking activa mientras el bloqueo de reconciliacion seguia
 #: pegado y no podia abrir nada: eso es una afirmacion falsa sobre lo que el bot
@@ -48,6 +57,13 @@ ECONOMIC_CAMPAIGN_BLOCKED = "ECONOMIC_CAMPAIGN_BLOCKED"
 LEGACY_CAMPAIGN_RUNNING = "B21_3_DEMO_AGGRESSIVE_CAMPAIGN_RUNNING"
 RUNNING_CLASSIFICATIONS = frozenset({
     CAMPAIGN_RUNNING, LEGACY_CAMPAIGN_RUNNING})
+
+STARTED = "STARTED"
+ALREADY_RUNNING = "ALREADY_RUNNING"
+START_REFUSED_IN_PROGRESS = "START_REFUSED_IN_PROGRESS"
+START_REFUSED_UNATTRIBUTED_LOCK = "START_REFUSED_UNATTRIBUTED_LOCK"
+START_FAILED_SUPERVISOR_EXIT = "START_FAILED_SUPERVISOR_EXIT"
+START_TIMEOUT = "START_TIMEOUT"
 
 
 def status(*, root: Path | None = None) -> dict:
@@ -63,12 +79,33 @@ def status(*, root: Path | None = None) -> dict:
     """
     root = Path(root or runtime_root())
     state = _read(root / "state.json")
-    engine_lock = _read(root / "engine.lock")
-    supervisor = _read(root / "supervisor.json")
-    engine_pid = int(engine_lock.get("pid", -1))
-    supervisor_pid = int(supervisor.get("pid", -1))
-    engine_alive = pid_alive(engine_pid)
-    supervisor_alive = pid_alive(supervisor_pid)
+    engine_ownership = ProcessLock.inspect(
+        root / "engine.lock",
+        lease_path=root / "engine.lease.json")
+    supervisor_ownership = ProcessLock.inspect(
+        root / "supervisor.lock",
+        lease_path=root / "supervisor.lease.json")
+    supervisor_snapshot = _read(root / "supervisor.json")
+    engine_identity = (
+        engine_ownership["lease"] or engine_ownership["owner"] or {})
+    supervisor_identity = (
+        supervisor_ownership["lease"]
+        or supervisor_ownership["owner"]
+        or supervisor_snapshot or {})
+    engine_pid = int(engine_identity.get("pid", -1))
+    supervisor_pid = int(supervisor_identity.get("pid", -1))
+    engine_v4 = engine_identity.get("schema") == (
+        "b21-3-4-process-owner-v1")
+    supervisor_v4 = supervisor_identity.get("schema") == (
+        "b21-3-4-process-owner-v1")
+    engine_alive = bool(
+        engine_ownership["held"]
+        and engine_ownership["identity_matches"]
+        if engine_v4 else pid_alive(engine_pid))
+    supervisor_alive = bool(
+        supervisor_ownership["held"]
+        and supervisor_ownership["identity_matches"]
+        if supervisor_v4 else pid_alive(supervisor_pid))
     heartbeat = int(state.get("heartbeat_ms", 0))
     market_heartbeat = int(
         (state.get("market") or {}).get("heartbeat_ms", 0))
@@ -181,6 +218,20 @@ def status(*, root: Path | None = None) -> dict:
             "supervisor_pid_at_snapshot": supervisor_pid,
             "supervisor_alive": supervisor_alive,
             "any_alive": engine_alive or supervisor_alive,
+            "engine_kernel_lock_held": engine_ownership["held"],
+            "engine_owner_identity_matches":
+                engine_ownership["identity_matches"],
+            "supervisor_kernel_lock_held":
+                supervisor_ownership["held"],
+            "supervisor_owner_identity_matches":
+                supervisor_ownership["identity_matches"],
+        },
+        "single_writer": {
+            "engine": engine_ownership,
+            "supervisor": supervisor_ownership,
+            "journal": ProcessLock.inspect(
+                root / "journal.writer.lock",
+                lease_path=root / "journal.writer.lease.json"),
         },
         # 5. the account as last measured
         "account_state": {
@@ -245,8 +296,9 @@ def status(*, root: Path | None = None) -> dict:
                     "DEGRADED_NO_LIVE_DECISION_CYCLE",
                     "DEGRADED_UNIVERSE_INCOMPLETE",
                     "DEGRADED_CLOCK_SYNC",
+                    "DEGRADED_GAP_RECOVERY",
                 }
-                and pid_alive(engine_pid)
+                and engine_alive
                 else "B21_3_STOPPED_OR_STALE"
             )),
         "operational_state": current_operational_state,
@@ -320,30 +372,71 @@ def _popen(command: list[str], log_path: Path):
 
 def start(*, mode="DEMO", root: Path | None = None) -> dict:
     root = Path(root or runtime_root())
-    current = status(root=root)
-    if current["supervisor_alive"] or current["engine_alive"]:
-        return {**current, "start": "ALREADY_RUNNING"}
-    for name in ("stop.request", "supervisor.stop"):
-        path = root / name
-        if path.is_file():
-            path.unlink()
-    process = _popen(
-        [sys.executable, "-m", "b21_3bot.cli", "supervise",
-         "--mode", mode],
-        root / "logs" / "supervisor-launch.log")
-    deadline = time.monotonic() + 90
-    while time.monotonic() < deadline:
+    root.mkdir(parents=True, exist_ok=True)
+    guard = ProcessLock(
+        root / "start.lock",
+        lease_path=root / "start.lease.json",
+        role="start", runtime_root=root,
+        command=[sys.executable, "-m", "b21_3bot.cli",
+                 "start", "--mode", mode])
+    try:
+        guard.acquire()
+    except AccountBusy:
         current = status(root=root)
+        classification = (
+            ALREADY_RUNNING
+            if current["supervisor_alive"] or current["engine_alive"]
+            else START_REFUSED_IN_PROGRESS)
+        return {**current, "start": classification}
+    try:
+        current = status(root=root)
+        if current["supervisor_alive"] or current["engine_alive"]:
+            return {**current, "start": ALREADY_RUNNING}
+        locks = current["single_writer"]
         if (
-            current["supervisor_alive"]
-            and current["classification"]
-            in (RUNNING_CLASSIFICATIONS | {"DEGRADED_NO_LIVE_DECISION_CYCLE"})
+            locks["engine"]["held"]
+            or locks["supervisor"]["held"]
+            or locks["journal"]["held"]
         ):
-            return {**current, "start": "STARTED"}
-        if process.poll() is not None:
-            raise ServiceError("B21.3 supervisor exited during start")
-        time.sleep(0.25)
-    raise ServiceError("B21.3 service start timeout")
+            return {
+                **current,
+                "start": START_REFUSED_UNATTRIBUTED_LOCK,
+            }
+        for name in ("stop.request", "supervisor.stop"):
+            path = root / name
+            if path.is_file():
+                path.unlink()
+        process = _popen(
+            [sys.executable, "-m", "b21_3bot.cli", "supervise",
+             "--mode", mode],
+            root / "logs" / "supervisor-launch.log")
+        deadline = time.monotonic() + 90
+        while time.monotonic() < deadline:
+            current = status(root=root)
+            if (
+                current["supervisor_alive"]
+                and current["engine_alive"]
+                and current["classification"]
+                in (
+                    RUNNING_CLASSIFICATIONS
+                    | {"DEGRADED_NO_LIVE_DECISION_CYCLE",
+                       "DEGRADED_GAP_RECOVERY"})
+            ):
+                return {**current, "start": STARTED}
+            if process.poll() is not None:
+                return {
+                    **current,
+                    "start": START_FAILED_SUPERVISOR_EXIT,
+                    "supervisor_returncode": process.returncode,
+                }
+            guard.heartbeat(
+                state="STARTING",
+                child_pid=process.pid,
+                mode=mode)
+            time.sleep(0.25)
+        return {**status(root=root), "start": START_TIMEOUT}
+    finally:
+        guard.release()
 
 
 def stop(*, root: Path | None = None, timeout=30) -> dict:
@@ -364,7 +457,12 @@ def supervise(*, mode="DEMO", root: Path | None = None,
               maximum_restarts=8) -> None:
     root = Path(root or runtime_root())
     root.mkdir(parents=True, exist_ok=True)
-    lock = ProcessLock(root / "supervisor.lock")
+    lock = ProcessLock(
+        root / "supervisor.lock",
+        lease_path=root / "supervisor.lease.json",
+        role="supervisor", runtime_root=root,
+        command=[sys.executable, "-m", "b21_3bot.cli",
+                 "supervise", "--mode", mode])
     with lock:
         restarts = 0
         backoff = [1, 5, 15, 60]
@@ -376,6 +474,9 @@ def supervise(*, mode="DEMO", root: Path | None = None,
                 "heartbeat_ms": time.time_ns() // 1_000_000,
             }
             _atomic_write(root / "supervisor.json", supervisor)
+            lock.heartbeat(
+                mode=mode, restarts=restarts,
+                operational_state="STARTING_ENGINE")
             child = _popen(
                 [sys.executable, "-m", "b21_3bot.cli", "run-engine",
                  "--mode", mode],
@@ -393,6 +494,10 @@ def supervise(*, mode="DEMO", root: Path | None = None,
                 supervisor["heartbeat_ms"] = (
                     time.time_ns() // 1_000_000)
                 _atomic_write(root / "supervisor.json", supervisor)
+                lock.heartbeat(
+                    mode=mode, restarts=restarts,
+                    child_pid=child.pid,
+                    operational_state="SUPERVISING")
                 time.sleep(2)
             try:
                 child.wait(timeout=30)
@@ -417,8 +522,46 @@ def supervise(*, mode="DEMO", root: Path | None = None,
 #: silently replaced whatever the previous gate had left running on boot.  A
 #: distinct name per contract keeps each gate's autostart auditable, and an
 #: existing entry is preserved rather than overwritten.
-STARTUP_ENTRY_NAME = "B21_3_2AutonomousProfitSeekingRuntime.cmd"
-LAUNCHER_NAME = "b21-3-2-service.cmd"
+STARTUP_ENTRY_NAME = "B21_3_4SingleWriterRecoveryRuntime.cmd"
+LAUNCHER_NAME = "b21-3-4-service.cmd"
+PREDECESSOR_STARTUP_ENTRY_NAMES = (
+    "B21_3_2AutonomousProfitSeekingRuntime.cmd",
+)
+
+
+def _preserve_startup_entry(path: Path) -> Path:
+    """Move one autostart entry aside without overwriting prior evidence."""
+    base = path.with_suffix(
+        path.suffix + ".superseded-by-b21-3-4")
+    candidate = base
+    sequence = 0
+    while candidate.exists():
+        sequence += 1
+        candidate = base.with_name(f"{base.name}.{sequence}")
+    path.replace(candidate)
+    return candidate
+
+
+def _rollback_startup_cutover(
+    *, startup: Path, body: str,
+    preserved_current: Path | None,
+    preserved_predecessors: list[tuple[Path, Path]],
+) -> list[str]:
+    """Restore the exact pre-install Startup state after a failed start."""
+    restored = []
+    if startup.is_file():
+        with startup.open("r", encoding="ascii", newline="") as handle:
+            installed_body = handle.read()
+        if installed_body == body:
+            startup.unlink()
+    if preserved_current is not None and not startup.exists():
+        preserved_current.replace(startup)
+        restored.append(str(startup))
+    for predecessor, preserved in reversed(preserved_predecessors):
+        if preserved.is_file() and not predecessor.exists():
+            preserved.replace(predecessor)
+            restored.append(str(predecessor))
+    return restored
 
 
 def install_service(*, mode="DEMO", start_now=True,
@@ -449,23 +592,46 @@ def install_service(*, mode="DEMO", start_now=True,
         with startup.open("r", encoding="ascii", newline="") as handle:
             existing = handle.read()
     if existing is not None and existing != body:
-        preserved = startup.with_suffix(
-            startup.suffix + ".superseded-by-b21-3-2")
-        startup.replace(preserved)
+        preserved = _preserve_startup_entry(startup)
     startup.write_text(body, encoding="ascii", newline="")
+    preserved_predecessors = []
+    for name in PREDECESSOR_STARTUP_ENTRY_NAMES:
+        predecessor = startup_root / name
+        if predecessor.is_file():
+            preserved_predecessors.append(
+                (predecessor, _preserve_startup_entry(predecessor)))
     result = {
         "installed": True,
+        "persistence_cutover_committed": True,
         "persistence": "WINDOWS_USER_STARTUP",
         "launcher": str(launcher),
         "startup_entry": str(startup),
         "preserved_previous_entry": (
             str(preserved) if preserved else None),
+        "preserved_predecessor_entries": [
+            str(kept) for _, kept in preserved_predecessors],
         "reversal": (
-            f"delete {startup} to remove autostart; the runtime root and its "
-            "journal are untouched by that deletion"),
+            f"delete {startup} and restore each preserved predecessor entry; "
+            "the runtime root and its journal are untouched by that reversal"),
         "contains_secret": False,
         "mode": mode,
     }
     if start_now:
-        result["runtime"] = start(mode=mode, root=root)
+        try:
+            runtime_result = start(mode=mode, root=root)
+        except Exception:
+            _rollback_startup_cutover(
+                startup=startup, body=body,
+                preserved_current=preserved,
+                preserved_predecessors=preserved_predecessors)
+            raise
+        result["runtime"] = runtime_result
+        if runtime_result.get("start") not in {STARTED, ALREADY_RUNNING}:
+            result["installed"] = False
+            result["persistence_cutover_committed"] = False
+            result["rollback_restored_entries"] = (
+                _rollback_startup_cutover(
+                    startup=startup, body=body,
+                    preserved_current=preserved,
+                    preserved_predecessors=preserved_predecessors))
     return result
