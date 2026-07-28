@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import asdict, replace
+from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
@@ -25,10 +26,28 @@ from .replay import ReplayConfig, ReplayResult, run_replay
 
 RUN_ROOT = B24_RESEARCH_ROOT / "train"
 RESULT_PATH = RUN_ROOT / "B24_TRAIN_RESULT.json"
+CLAIM_PATH = RUN_ROOT / "TRAIN_EXACT_ONCE_CLAIM.json"
 
 
 class B24CampaignError(RuntimeError):
     pass
+
+
+def claim_train_attempt(path: Path, payload: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    claim = {
+        "schema": "b24-train-exact-once-claim-v1",
+        "claimed_utc": datetime.now(timezone.utc).isoformat(),
+        **payload,
+    }
+    try:
+        with path.open("x", encoding="utf-8") as stream:
+            json.dump(claim, stream, indent=2, sort_keys=True)
+            stream.write("\n")
+    except FileExistsError as exc:
+        raise B24CampaignError(
+            "B24 TRAIN attempt already claimed; rerun/retuning forbidden"
+        ) from exc
 
 
 def _canonical_bytes(value: object) -> bytes:
@@ -471,7 +490,7 @@ def _gate(
 
 
 def run_train_campaign() -> dict:
-    if RESULT_PATH.exists():
+    if RESULT_PATH.exists() or CLAIM_PATH.exists():
         raise B24CampaignError(
             "B24 TRAIN already consumed; rerun/retuning forbidden"
         )
@@ -485,6 +504,13 @@ def run_train_campaign() -> dict:
         "feature_registry_sha256"
     ]:
         raise B24CampaignError("feature registry differs from freeze")
+    claim_train_attempt(CLAIM_PATH, {
+        "protocol_sha256": protocol["protocol_sha256"],
+        "dataset_id": panel.dataset_id,
+        "dataset_manifest_sha256": panel.manifest_sha256,
+        "candidate_budget_maximum": 3,
+        "sealed_splits_opened": [],
+    })
     records = {}
     bundles = {}
     base_results = {}

@@ -1,7 +1,11 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
 import numpy as np
 
+from b24alpha.campaign import B24CampaignError, claim_train_attempt
 from b24alpha.forecast import build_folds, forward_return
 from b24alpha.panel import Panel
 from b24alpha.protocol import (
@@ -80,6 +84,23 @@ class B24ProtocolTests(unittest.TestCase):
         payload["code_hashes"]["features.py"] = "0" * 64
         with self.assertRaisesRegex(ValueError, "code hash mismatch"):
             verify_frozen_code_hashes(payload)
+
+    def test_train_claim_is_exclusive_and_durable(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "claim.json"
+            payload = {
+                "protocol_sha256": "a" * 64,
+                "dataset_id": "dataset",
+            }
+            claim_train_attempt(path, payload)
+            observed = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(
+                observed["protocol_sha256"], payload["protocol_sha256"]
+            )
+            with self.assertRaisesRegex(
+                B24CampaignError, "already claimed"
+            ):
+                claim_train_attempt(path, payload)
 
 
 if __name__ == "__main__":
