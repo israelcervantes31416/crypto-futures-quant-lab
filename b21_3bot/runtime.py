@@ -49,7 +49,8 @@ from .telemetry import (
 from .user_stream import AuthenticatedStream, UserEventProcessor
 from .risk_analytics import PortfolioRiskAnalytics
 from .scheduler import (
-    M15_MS, ClosedBarScheduler, ExchangeClock, consecutive_slots)
+    M15_MS, ClosedBarGap, ClosedBarScheduler, ExchangeClock,
+    consecutive_slots)
 
 GATE_SCHEMA = "b21-3-demo-gate-v1"
 STATE_SCHEMA = "b21-3-runtime-state-v1"
@@ -476,6 +477,8 @@ class Runtime:
                 market_config["closed_bar_tolerance_seconds"] * 1000),
             maximum_catchup_slots=int(
                 market_config["maximum_catchup_slots"]))
+        self.gap_recovery_blocked = False
+        self.gap_recovery_state: dict = {}
         self.risk = RiskBook(
             maximum_positions=int(
                 self.config["risk"]["maximum_positions"]),
@@ -536,6 +539,7 @@ class Runtime:
         #: respuestas ambiguas o el user stream llegando antes que el REST.
         self.recorded_partials: set[str] = set()
         self.campaign_boundary = None
+        self.campaign_boundary_recovery: dict = {}
         self.reconciliation_latch = ReconciliationLatch()
         self.challengers = ChallengerSuite()
         self.drift = DriftDetector()
@@ -722,6 +726,7 @@ class Runtime:
             if minimum < 2977:
                 cache_loaded = False
             else:
+                gap_symbols = []
                 for symbol, rows in self.market.klines_15m.items():
                     if symbol not in self.active_symbols:
                         continue
@@ -730,29 +735,37 @@ class Runtime:
                         right.open_time_ms - left.open_time_ms != 900_000
                         for left, right in zip(values, values[1:])
                     ):
-                        raise RuntimeErrorB21(
-                            f"cache backfill gap for {symbol}")
-                document = {
-                    "schema": HISTORY_SCHEMA,
-                    "config_sha256": CONFIG_SHA256,
-                    "decision_time_ms": now,
-                    "histories": histories,
-                }
-                temp = path.with_suffix(".tmp")
-                with gzip.open(temp, "wt", encoding="utf-8") as handle:
-                    json.dump(
-                        document, handle, sort_keys=True,
-                        separators=(",", ":"))
-                os.replace(temp, path)
-                universe = self._update_universe_state()
-                return {
-                    "status": "PASS",
-                    "source": "OWN_CACHE_PLUS_CAUSAL_BACKFILL",
-                    "symbols": len(histories),
-                    "minimum_bars": minimum,
-                    "backfill_validated": True,
-                    "universe": universe,
-                }
+                        gap_symbols.append(symbol)
+                if gap_symbols:
+                    # A laptop may resume after longer than the incremental REST
+                    # window.  Appending that tail to an old cache leaves a hole
+                    # and formerly caused every supervisor restart to fail in
+                    # the same place.  Discard the derived cache view and fetch
+                    # one complete recent window instead; the old cache file is
+                    # replaced only after the complete window validates.
+                    cache_loaded = False
+                else:
+                    document = {
+                        "schema": HISTORY_SCHEMA,
+                        "config_sha256": CONFIG_SHA256,
+                        "decision_time_ms": now,
+                        "histories": histories,
+                    }
+                    temp = path.with_suffix(".tmp")
+                    with gzip.open(temp, "wt", encoding="utf-8") as handle:
+                        json.dump(
+                            document, handle, sort_keys=True,
+                            separators=(",", ":"))
+                    os.replace(temp, path)
+                    universe = self._update_universe_state()
+                    return {
+                        "status": "PASS",
+                        "source": "OWN_CACHE_PLUS_CAUSAL_BACKFILL",
+                        "symbols": len(histories),
+                        "minimum_bars": minimum,
+                        "backfill_validated": True,
+                        "universe": universe,
+                    }
         info = self.rest.exchange_info()
         trading = {
             row.get("symbol") for row in info.get("symbols", [])
@@ -1066,7 +1079,9 @@ class Runtime:
 
     def _watchdog_operational_state(self) -> str:
         now = self.now_ms()
-        if not self.clock.healthy(now):
+        if self.gap_recovery_blocked:
+            state = "DEGRADED_GAP_RECOVERY"
+        elif not self.clock.healthy(now):
             state = "DEGRADED_CLOCK_SYNC"
         elif self.universe_state.get("status") != "PASS":
             state = "DEGRADED_UNIVERSE_INCOMPLETE"
@@ -1101,21 +1116,89 @@ class Runtime:
             "DEGRADED_NO_LIVE_DECISION_CYCLE",
             "DEGRADED_UNIVERSE_INCOMPLETE",
             "DEGRADED_CLOCK_SYNC",
+            "DEGRADED_GAP_RECOVERY",
         }:
             self.risk.entries_blocked_reason = None
             if self.adapter and self.adapter.entries_blocked_reason in {
                 "DEGRADED_NO_LIVE_DECISION_CYCLE",
                 "DEGRADED_UNIVERSE_INCOMPLETE",
                 "DEGRADED_CLOCK_SYNC",
+                "DEGRADED_GAP_RECOVERY",
             }:
                 self.adapter.entries_blocked_reason = None
         return state
 
+    def _recover_closed_bar_gap(self, gap: ClosedBarGap) -> bool:
+        """Refresh complete history and resume without retroactive orders."""
+        plan = gap.plan
+        event_id = (
+            f"closed-bar-gap-{plan.previous_completed_slot}-"
+            f"{plan.latest_closed_slot}")
+        try:
+            history = self.seed_history(force=True)
+            confirmation = self._confirm_closed_slot(
+                plan.latest_closed_slot)
+            complete = (
+                history.get("status") == "PASS"
+                and confirmation.get("status") == "PASS"
+                and confirmation.get("open_bars_used") is False)
+        except (MarketError, RuntimeErrorB21, StateError) as exc:
+            history = {
+                "status": "FAIL",
+                "error_type": type(exc).__name__,
+            }
+            confirmation = {"status": "FAIL", "open_bars_used": False}
+            complete = False
+        if not complete:
+            self.gap_recovery_blocked = True
+            self.gap_recovery_state = {
+                **plan.payload(),
+                "status": "DEGRADED_GAP_RECOVERY",
+                "history": history,
+                "closed_bar_confirmation": confirmation,
+                "historical_decisions_emitted": 0,
+                "open_bars_used": False,
+            }
+            self.risk.entries_blocked_reason = "DEGRADED_GAP_RECOVERY"
+            if self.adapter:
+                self.adapter.entries_blocked_reason = (
+                    "DEGRADED_GAP_RECOVERY")
+            self._journal_once(
+                "GATE", f"{event_id}-blocked",
+                self.gap_recovery_state)
+            self._checkpoint()
+            return False
+        recovered = self.scheduler.recover_gap(
+            plan, verified_complete=True, recovered_ms=self.now_ms())
+        self.gap_recovery_blocked = False
+        self.gap_recovery_state = {
+            **recovered,
+            "status": "PASS",
+            "history": history,
+            "closed_bar_confirmation": confirmation,
+            "historical_decisions_emitted": 0,
+            "open_bars_used": False,
+            "resume_policy": "LATEST_CLOSED_SLOT_ONLY",
+        }
+        self._journal_once(
+            "GATE", f"{event_id}-recovered",
+            self.gap_recovery_state)
+        self._checkpoint()
+        return True
+
     def _run_due_decisions(self) -> list[dict]:
         self._sync_exchange_clock()
         completed = []
-        for slot in self.scheduler.due_slots(
-                self.clock.exchange_now_ms()):
+        try:
+            due = self.scheduler.due_slots(
+                self.clock.exchange_now_ms())
+        except ClosedBarGap as gap:
+            if not self._recover_closed_bar_gap(gap):
+                self._watchdog_operational_state()
+                return completed
+            due = self.scheduler.due_slots(
+                self.clock.exchange_now_ms())
+        for slot in due:
             confirmation = self._confirm_closed_slot(slot)
             self.universe_state = {
                 **self.universe_state,
@@ -2272,9 +2355,71 @@ class Runtime:
         _atomic_json(evidence_path, result)
         return result
 
+    def _recover_campaign_boundary_from_journal(
+            self, records: list[dict], *,
+            checkpoint_sequence: int | None) -> None:
+        """Make the journal authoritative for the campaign boundary.
+
+        A checkpoint is an acceleration structure.  Deleting it, or restoring
+        one written immediately before the boundary, must not erase the
+        campaign ID and baseline that the append-only journal already sealed.
+        """
+        boundaries = [
+            record for record in records
+            if record.get("kind") == "CAMPAIGN_BOUNDARY"]
+        if not boundaries:
+            return
+        source = boundaries[-1]
+        payload = dict(source.get("payload") or {})
+        recovered = CampaignBoundary.restore(payload)
+        if (
+            recovered is None
+            or not recovered.campaign_id
+            or recovered.baseline_equity <= 0
+            or recovered.sealed_at_ms <= 0
+            or recovered.natural_only is not True
+        ):
+            raise RuntimeErrorB21(
+                "journal campaign boundary is incomplete")
+        source_sequence = int(source.get("sequence", 0))
+        current = (
+            self.campaign_boundary.snapshot()
+            if self.campaign_boundary else None)
+        expected = recovered.snapshot()
+        reset_economics = (
+            checkpoint_sequence is None
+            or source_sequence > int(checkpoint_sequence))
+        if current != expected:
+            if reset_economics and self.open_trades():
+                raise RuntimeErrorB21(
+                    "campaign boundary after checkpoint is not flat")
+            self.campaign_boundary = recovered
+            if reset_economics:
+                self.attribution = AccountAttributionLedger(
+                    baseline_equity=recovered.baseline_equity)
+                self.ledger = EconomicLedger(
+                    attribution=STRATEGY_ATTRIBUTION)
+                self.ledger.initial_equity = recovered.baseline_equity
+                self.ledger.current_equity = recovered.baseline_equity
+                self.ledger.peak_equity = recovered.baseline_equity
+                self.ledger.day_start_equity = recovered.baseline_equity
+        self.campaign_boundary_recovery = {
+            "status": "PASS",
+            "source": "JOURNAL",
+            "source_sequence": source_sequence,
+            "source_record_hash": source.get("record_hash"),
+            "campaign_id": recovered.campaign_id,
+            "baseline_equity": recovered.baseline_equity,
+            "checkpoint_sequence": checkpoint_sequence,
+            "checkpoint_matched": current == expected,
+            "economics_reset_at_boundary": reset_economics,
+        }
+
     def _restore_checkpoint(self, checkpoint: dict | None) -> None:
         if not checkpoint:
             records = self.journal.records()
+            self._recover_campaign_boundary_from_journal(
+                records, checkpoint_sequence=None)
             self._replay_runtime_records(records)
             self.lifecycle.replay(records)
             self._replay_partial_realizations(records)
@@ -2337,6 +2482,11 @@ class Runtime:
             "pending_slot": self.pending_decision_slot,
         }
         self.scheduler.restore(scheduler_state)
+        self.gap_recovery_state = dict(
+            checkpoint.get("gap_recovery_state") or {})
+        self.gap_recovery_blocked = (
+            self.gap_recovery_state.get("status")
+            == "DEGRADED_GAP_RECOVERY")
         self.clock.restore(checkpoint.get("clock") or {})
         self.slot_telemetry = dict(
             checkpoint.get("slot_telemetry") or {})
@@ -2447,6 +2597,9 @@ class Runtime:
             int(raw_day) if raw_day is not None else None)
         self.recovered_auth_generation = max(
             0, int(checkpoint.get("listen_key_generation", 0)))
+        all_records = self.journal.records()
+        self._recover_campaign_boundary_from_journal(
+            all_records, checkpoint_sequence=checkpoint_sequence)
         records = self.journal.records(
             after_sequence=checkpoint_sequence)
         self._replay_runtime_records(records)
@@ -3196,6 +3349,8 @@ class Runtime:
             "campaign_boundary": (
                 self.campaign_boundary.snapshot()
                 if self.campaign_boundary else None),
+            "campaign_boundary_recovery":
+                dict(self.campaign_boundary_recovery),
             "reconciliation_latch": self.reconciliation_latch.snapshot(),
             "partial_realizations": list(self.partial_realizations),
             "last_decision_slot": self.last_decision_slot,
@@ -3203,6 +3358,7 @@ class Runtime:
             "last_decision_completed_ms":
                 self.last_decision_completed_ms,
             "scheduler": self.scheduler.snapshot(),
+            "gap_recovery_state": dict(self.gap_recovery_state),
             "clock": self.clock.snapshot(),
             "slot_telemetry": self.slot_telemetry,
             "universe_state": self.universe_state,
@@ -5902,17 +6058,43 @@ class Runtime:
             self.owner.release()
             self.owner = None
             self.lease = None
+        self.journal.close()
 
     def run(self, *, maximum_events: int | None = None) -> None:
-        engine_lock = ProcessLock(self.root / "engine.lock")
+        engine_lock = ProcessLock(
+            self.root / "engine.lock",
+            lease_path=self.root / "engine.lease.json",
+            role="engine", runtime_root=self.root,
+            command=[sys.executable, "-m", "b21_3bot.cli",
+                     "run-engine", "--mode", self.mode])
         with engine_lock:
-            self.bootstrap()
+            engine_lock.heartbeat(
+                operational_state="BOOTSTRAPPING",
+                mode=self.mode)
+            self.journal.begin_writer_session()
+            try:
+                self.bootstrap()
+            except Exception:
+                self._release_components()
+                raise
+            engine_lock.heartbeat(
+                operational_state="RUNNING",
+                mode=self.mode,
+                journal_sequence=self.journal.sequence)
             processed = 0
             attempt = 0
+            last_lock_heartbeat = time.monotonic()
             try:
                 while True:
                     if (self.root / "stop.request").is_file():
                         break
+                    if time.monotonic() - last_lock_heartbeat >= 2:
+                        engine_lock.heartbeat(
+                            operational_state=self.operational_state,
+                            mode=self.mode,
+                            journal_sequence=self.journal.sequence,
+                            last_decision_slot=self.last_decision_slot)
+                        last_lock_heartbeat = time.monotonic()
                     try:
                         self._run_due_decisions()
                     except (MarketError, RuntimeErrorB21) as exc:
@@ -5991,6 +6173,11 @@ class Runtime:
                     if maximum_events and processed >= maximum_events:
                         break
             finally:
+                engine_lock.heartbeat(
+                    operational_state="STOPPING",
+                    mode=self.mode,
+                    journal_sequence=self.journal.sequence,
+                    last_decision_slot=self.last_decision_slot)
                 self._checkpoint()
                 self._write_state("STOPPED")
                 self._release_components()
