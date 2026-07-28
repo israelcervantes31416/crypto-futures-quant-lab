@@ -64,6 +64,12 @@ class B23FreezeTests(unittest.TestCase):
         self.assertEqual(protocol["sealed_splits_opened"], [])
         self.assertEqual(protocol["execution"]["entry_fill"], "open t+1")
         self.assertEqual(protocol["execution"]["entry_delay_bars"], 1)
+        self.assertIn(
+            "hourly",
+            protocol["registered_hypothesis"]["decision_grid"])
+        self.assertEqual(
+            protocol["registered_hypothesis"]["label"],
+            "close[t+48] / close[t] - 1")
         self.assertEqual(protocol["attempt_budget"]["main_hypotheses"], 1)
         self.assertEqual(protocol["attempt_budget"]["ablations"], 2)
         self.assertFalse(
