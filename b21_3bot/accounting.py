@@ -144,13 +144,18 @@ class PartialRealizationEvent:
     reason: str
     resize_count: int
     funding: float = 0.0
+    #: Parte de la comision de ENTRADA que corresponde al tramo cerrado. Se
+    #: registra porque sin ella un replay no puede reconstruir el reparto de
+    #: comisiones y la identidad parcial + final = total se rompe al reiniciar.
+    entry_fee_share: float = 0.0
 
     @classmethod
     def compute(cls, *, trade_id: str, symbol: str, side: str, slot_ms: int,
                 entry_price: float, fill_price: float,
                 reduced_quantity: float, remaining_quantity: float,
                 fees: float, attribution: str, reason: str,
-                resize_count: int, funding: float = 0.0
+                resize_count: int, funding: float = 0.0,
+                entry_fee_share: float = 0.0
                 ) -> "PartialRealizationEvent":
         """Calcula el P&L realizado del tramo reducido, con su signo correcto."""
         sign = 1.0 if str(side).upper() == "LONG" else -1.0
@@ -164,7 +169,8 @@ class PartialRealizationEvent:
             remaining_quantity=float(remaining_quantity),
             entry_price=float(entry_price), fees=float(fees),
             realized_pnl=realized, attribution=attribution, reason=reason,
-            resize_count=int(resize_count), funding=float(funding))
+            resize_count=int(resize_count), funding=float(funding),
+            entry_fee_share=float(entry_fee_share))
 
     @property
     def gross_pnl(self) -> float:
@@ -189,6 +195,7 @@ class PartialRealizationEvent:
             "attribution": self.attribution,
             "reason": self.reason,
             "resize_count": self.resize_count,
+            "entry_fee_share": self.entry_fee_share,
         }
 
 
