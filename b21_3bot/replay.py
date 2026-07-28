@@ -586,6 +586,11 @@ class EconomicReplay(LifecycleReplay):
         the lethal thresholds.  A replay that ignored that would report the
         economics of a bot that never trims, which is not the bot that runs.
         """
+        if not RUNTIME_CONTRACT["de_risk_enabled"]:
+            # Desactivado en los dos motores por la MISMA condicion: si el
+            # replay siguiera recortando, informaria la economia de un bot que
+            # no es el que corre, que es justo lo que la paridad evita.
+            return set()
         share = float(RUNTIME_CONTRACT["de_risk_threshold_fraction_of_kill"])
         state = self.loss_state()
         if (

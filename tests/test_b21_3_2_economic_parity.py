@@ -11,6 +11,7 @@ resulting economics are computed the way the reported metrics claim.
 """
 from __future__ import annotations
 
+import contextlib
 import math
 import unittest
 
@@ -23,6 +24,25 @@ from b21_3bot.telemetry import EconomicLedger, OpenTrade
 SLOT = 20_500 * 86_400_000 + 64 * 900_000
 M15 = 900_000
 HOUR = 3_600_000
+
+
+#: B21.3.3 desactivo el de-risk de la campana natural: su utilidad economica no
+#: esta evaluada y cada reduccion paga una comision taker. Estas pruebas siguen
+#: siendo valiosas y no se borran: verifican el MECANISMO -- aritmetica del
+#: disparo, realizacion economica en el replay, no borrar un de-risk fijado por
+#: otro -- con el interruptor puesto explicitamente. Asi, el dia que se evalue y
+#: se reactive, el mecanismo ya esta probado; y la decision de tenerlo apagado
+#: por defecto se prueba aparte, en test_b21_3_3_de_risk_decision.py.
+@contextlib.contextmanager
+def de_risk_enabled():
+    from b21_3bot.config import RUNTIME_CONTRACT
+
+    previous = RUNTIME_CONTRACT["de_risk_enabled"]
+    RUNTIME_CONTRACT["de_risk_enabled"] = True
+    try:
+        yield
+    finally:
+        RUNTIME_CONTRACT["de_risk_enabled"] = previous
 
 
 class _Plan:
@@ -412,24 +432,25 @@ class EquityTrackingTests(unittest.TestCase):
 
     def test_a_large_realised_loss_activates_the_de_risk_overlay(self):
         """The end-to-end consequence: equity moves, so de-risk can engage."""
-        engine = replay(equity=5_000.0)
-        engine.ledger.initial_equity = 5_000.0
-        engine.ledger.current_equity = 5_000.0
-        engine.ledger.peak_equity = 5_000.0
-        engine.ledger.open["BTCUSDT"] = OpenTrade(
-            trade_id="t", signal_event_id="s", decision_id="d",
-            symbol="BTCUSDT", side="LONG", engine="e", entry_regime="r",
-            entry_time_ms=SLOT, entry_price=100.0, quantity=1.0,
-            initial_risk_usdt=3.0, leverage_level=3, leverage=4,
-            risk_fraction=0.01, maximum_notional_fraction=0.2,
-            initial_margin_usdt=25.0)
-        self.assertEqual(engine.de_risk_now(), set())
-        threshold = engine.drawdown_kill * float(
-            _CONTRACT["de_risk_threshold_fraction_of_kill"])
-        engine.ledger.current_equity = 5_000.0 * (1 - threshold)
-        self.assertIn(
-            "BTCUSDT", engine.de_risk_now(),
-            "once the equity actually moves, the overlay must engage")
+        with de_risk_enabled():
+            engine = replay(equity=5_000.0)
+            engine.ledger.initial_equity = 5_000.0
+            engine.ledger.current_equity = 5_000.0
+            engine.ledger.peak_equity = 5_000.0
+            engine.ledger.open["BTCUSDT"] = OpenTrade(
+                trade_id="t", signal_event_id="s", decision_id="d",
+                symbol="BTCUSDT", side="LONG", engine="e", entry_regime="r",
+                entry_time_ms=SLOT, entry_price=100.0, quantity=1.0,
+                initial_risk_usdt=3.0, leverage_level=3, leverage=4,
+                risk_fraction=0.01, maximum_notional_fraction=0.2,
+                initial_margin_usdt=25.0)
+            self.assertEqual(engine.de_risk_now(), set())
+            threshold = engine.drawdown_kill * float(
+                _CONTRACT["de_risk_threshold_fraction_of_kill"])
+            engine.ledger.current_equity = 5_000.0 * (1 - threshold)
+            self.assertIn(
+                "BTCUSDT", engine.de_risk_now(),
+                "once the equity actually moves, the overlay must engage")
 
 
 class LossStateParityTests(unittest.TestCase):
@@ -445,19 +466,20 @@ class LossStateParityTests(unittest.TestCase):
         self.assertEqual(engine.de_risk_now(), set())
 
     def test_a_drawdown_past_the_trigger_de_risks(self):
-        engine = replay(equity=5_000.0)
-        engine.ledger.peak_equity = 5_000.0
-        engine.ledger.current_equity = 5_000.0 * (
-            1 - engine.drawdown_kill
-            * float(_CONTRACT["de_risk_threshold_fraction_of_kill"]))
-        engine.ledger.open["BTCUSDT"] = OpenTrade(
-            trade_id="t", signal_event_id="s", decision_id="d",
-            symbol="BTCUSDT", side="LONG", engine="e", entry_regime="r",
-            entry_time_ms=SLOT, entry_price=100.0, quantity=1.0,
-            initial_risk_usdt=1.0, leverage_level=3, leverage=4,
-            risk_fraction=0.01, maximum_notional_fraction=0.2,
-            initial_margin_usdt=25.0)
-        self.assertIn("BTCUSDT", engine.de_risk_now())
+        with de_risk_enabled():
+            engine = replay(equity=5_000.0)
+            engine.ledger.peak_equity = 5_000.0
+            engine.ledger.current_equity = 5_000.0 * (
+                1 - engine.drawdown_kill
+                * float(_CONTRACT["de_risk_threshold_fraction_of_kill"]))
+            engine.ledger.open["BTCUSDT"] = OpenTrade(
+                trade_id="t", signal_event_id="s", decision_id="d",
+                symbol="BTCUSDT", side="LONG", engine="e", entry_regime="r",
+                entry_time_ms=SLOT, entry_price=100.0, quantity=1.0,
+                initial_risk_usdt=1.0, leverage_level=3, leverage=4,
+                risk_fraction=0.01, maximum_notional_fraction=0.2,
+                initial_margin_usdt=25.0)
+            self.assertIn("BTCUSDT", engine.de_risk_now())
 
     def test_the_trigger_matches_the_runtime_contract(self):
         engine = replay()
@@ -667,31 +689,32 @@ class StepDrivesSettlementTests(unittest.TestCase):
         self.assertIn("BTCUSDT", engine.ledger.open)
 
     def test_step_realises_a_resize_the_resolver_asked_for(self):
-        engine = self._seeded(quantity=1.0)
-        # The resolver only asks once the loss state warrants it, so drive the
-        # loss state rather than hand-crafting a plan.
-        engine.ledger.peak_equity = 5_000.0
-        engine.ledger.current_equity = 5_000.0 * (
-            1 - engine.drawdown_kill
-            * float(_CONTRACT["de_risk_threshold_fraction_of_kill"]))
-        engine.book.records["BTCUSDT"].minimum_hold_until = SLOT
-        result = engine.step(
-            slot_ms=SLOT + 5 * HOUR, histories={}, latest=self._bar(
-                low=99.5, high=101.0, mark=100.0),
-            eligible_symbols=set(), equity=engine.equity)
-        self.assertIn("BTCUSDT", result["de_risk_symbols"])
-        plan = result["intent"].plan_for("BTCUSDT")
-        if plan is not None and plan.action == "RESIZE_DOWN":
-            self.assertEqual(
-                [row["symbol"] for row in result["resizes"]], ["BTCUSDT"],
-                "a RESIZE_DOWN the resolver asked for must move money")
-            self.assertLess(
-                engine.ledger.open["BTCUSDT"].quantity, 1.0)
-            self.assertEqual(engine.partial_reductions, 1)
-        else:  # pragma: no cover - guards the premise, never skips silently
-            self.fail(
-                "the loss state must make the resolver ask for RESIZE_DOWN; "
-                f"it asked for {plan.action if plan else None}")
+        with de_risk_enabled():
+            engine = self._seeded(quantity=1.0)
+            # The resolver only asks once the loss state warrants it, so drive the
+            # loss state rather than hand-crafting a plan.
+            engine.ledger.peak_equity = 5_000.0
+            engine.ledger.current_equity = 5_000.0 * (
+                1 - engine.drawdown_kill
+                * float(_CONTRACT["de_risk_threshold_fraction_of_kill"]))
+            engine.book.records["BTCUSDT"].minimum_hold_until = SLOT
+            result = engine.step(
+                slot_ms=SLOT + 5 * HOUR, histories={}, latest=self._bar(
+                    low=99.5, high=101.0, mark=100.0),
+                eligible_symbols=set(), equity=engine.equity)
+            self.assertIn("BTCUSDT", result["de_risk_symbols"])
+            plan = result["intent"].plan_for("BTCUSDT")
+            if plan is not None and plan.action == "RESIZE_DOWN":
+                self.assertEqual(
+                    [row["symbol"] for row in result["resizes"]], ["BTCUSDT"],
+                    "a RESIZE_DOWN the resolver asked for must move money")
+                self.assertLess(
+                    engine.ledger.open["BTCUSDT"].quantity, 1.0)
+                self.assertEqual(engine.partial_reductions, 1)
+            else:  # pragma: no cover - guards the premise, never skips silently
+                self.fail(
+                    "the loss state must make the resolver ask for RESIZE_DOWN; "
+                    f"it asked for {plan.action if plan else None}")
 
 
 class VolatilityParityTests(unittest.TestCase):
