@@ -1,0 +1,365 @@
+{
+  "candidate_budget": {
+    "candidate_c_condition": "only if A or B has positive gross edge and failures are localized; otherwise C is not built",
+    "candidate_c_template": {
+      "absolute_dynamic_beta_maximum": 2.0,
+      "id": "B24-C-CAUSAL-REGIME-SELECTOR",
+      "new_model_fit": false,
+      "source": "better positive-gross forecast among A/B",
+      "volatility_ratio_maximum": 1.5,
+      "volatility_ratio_minimum": 0.75
+    },
+    "fourth_family": false,
+    "maximum_complete_attempts": 3,
+    "maximum_families": 3,
+    "post_result_retuning": false,
+    "registered_now": 2
+  },
+  "candidates": [
+    {
+      "calibration_windows_days": [
+        180,
+        365,
+        "expanding"
+      ],
+      "candidate_id": "B24-A-REGULARIZED-STATISTICAL",
+      "economic_hypothesis": "persistent multi-horizon return, flow and basis information can forecast a real 4h/8h/12h return large enough to clear executable taker costs without high turnover",
+      "entry": "one-sided 80% coefficient-stability LCB clears full cost+safety",
+      "exit": "forecast deterioration, stop, risk, or 23h hard cap",
+      "family": "BASELINE_STATISTICAL",
+      "features": [
+        "return_1h",
+        "return_4h",
+        "return_8h",
+        "return_12h",
+        "return_24h",
+        "return_72h",
+        "ewma_vol_4h",
+        "ewma_vol_24h",
+        "realised_vol_7d",
+        "flow_imbalance_4h",
+        "flow_imbalance_12h",
+        "range_mean_4h",
+        "basis_mark_index",
+        "premium_close",
+        "funding_mean_24h",
+        "log_quote_mean_24h"
+      ],
+      "horizons_bars": [
+        16,
+        32,
+        48
+      ],
+      "model": "pooled winsorized standardized ridge ensemble",
+      "rejection": "any mandatory TRAIN criterion fails",
+      "ridge": 25.0,
+      "sizing": "0.35% equity risk; <=12.5% equity notional; no resize-up"
+    },
+    {
+      "ablations": [
+        {
+          "id": "B24-B-ABLATION-NO-RESIDUAL",
+          "purpose": "factor/residual layer must improve net economics",
+          "remove": [
+            "beta_common_30d",
+            "residual_return_4h",
+            "residual_return_12h",
+            "residual_return_24h"
+          ]
+        }
+      ],
+      "calibration_windows_days": [
+        180,
+        365,
+        "expanding"
+      ],
+      "candidate_id": "B24-B-DYNAMIC-FACTOR-RESIDUAL",
+      "economic_hypothesis": "a causal 30-day BTC/ETH common-factor beta separates persistent idiosyncratic returns from market motion, improving executable multi-horizon forecasts and temporal stability",
+      "entry": "one-sided 80% coefficient-stability LCB clears full cost+safety",
+      "exit": "forecast deterioration, stop, risk, or 23h hard cap",
+      "family": "DYNAMIC_FACTOR",
+      "features": [
+        "return_1h",
+        "return_4h",
+        "return_8h",
+        "return_12h",
+        "return_24h",
+        "common_return_4h",
+        "common_return_12h",
+        "common_return_24h",
+        "beta_common_30d",
+        "residual_return_4h",
+        "residual_return_12h",
+        "residual_return_24h",
+        "ewma_vol_4h",
+        "ewma_vol_24h",
+        "realised_vol_7d",
+        "flow_imbalance_4h",
+        "flow_imbalance_12h",
+        "basis_mark_index",
+        "premium_close",
+        "funding_mean_24h",
+        "funding_mean_7d",
+        "log_quote_mean_24h",
+        "relative_return_4h",
+        "relative_return_24h"
+      ],
+      "horizons_bars": [
+        16,
+        32,
+        48
+      ],
+      "model": "dynamic-factor pooled ridge ensemble",
+      "rejection": "any mandatory TRAIN criterion fails",
+      "ridge": 50.0,
+      "sizing": "0.35% equity risk; <=12.5% equity notional; no resize-up"
+    }
+  ],
+  "code_hashes": {
+    "audit.py": "3dc67c7f5da4ba21a12c76f7c86c7d4b0f0cf0f71bddace4318ec4b0ec0ac21e",
+    "campaign.py": "c6ab27fe1175da9d47eed49e77100449eff6334aa63368a81bbf52584487afe3",
+    "costs.py": "ff145960f1a7d94377fcfbf5cc8d074efbde5286652393f64290a4fdb22f67b4",
+    "decision.py": "b28abc572fcdebf386ae3814a606da04161b7a8761683ac189bd8c411ccb131a",
+    "features.py": "a99f4be1a505fdcddbd40a6deaaac650ae42ad2a815688f9bd8ab9a4505041c0",
+    "forecast.py": "7f8879878c0b501f3503f8d042d068c6bffa9b0e96f814add0b9bf8b157b43a5",
+    "gates.py": "179dc7699e14adbefa4d406fb166c81cfbd9ae453a1deca59310418f75fb7fd3",
+    "metrics.py": "5699e63bcebf2dc3bcf3708c0e77dc6522cebe6e70b4c5dc643ebeeba7b102e0",
+    "protocol.py": "4b683fa7f8ba41e37ecad35698df620691a64e07658209a5b46bb268a6828c5c",
+    "replay.py": "2f753a6b05962b6764b197a66e5e0bd4957ff9a557c63ba2756521560eef2d3e",
+    "safety.py": "a256ce7327368b2f01799cdd247037609cee9f79ff9b488f01e7205adc4d1a71"
+  },
+  "conditional_next_steps": {
+    "demo_only_if_shadow_and_parity_pass": true,
+    "open_test_only_if_validation_pass": true,
+    "open_validation_only_if_train_pass": true,
+    "shadow_only_if_test_pass": true
+  },
+  "costs": {
+    "cancellation": "unfilled diagnostic/adverse intents expire without a trade",
+    "impact": "coefficient_bps * sqrt(participation) per side",
+    "maker_can_justify_pass": false,
+    "maker_diagnostic": "non-promotional; deterministic two-thirds missed fills plus 50% fill-capacity haircut",
+    "maker_fill_assumed": false,
+    "partial_fill": "executed notional=min(desired notional,quote_volume_15m*participation_cap*capacity_multiplier)",
+    "scenarios": {
+      "ADVERSE_EXECUTABLE": {
+        "cost_multiplier": 1.0,
+        "fill_capacity_multiplier": 0.75,
+        "impact_coefficient_bps": 25.0,
+        "liquidity_participation_cap": 0.0005,
+        "maker_assumed": false,
+        "minimum_slippage_bps_per_side": 3.0,
+        "missed_fill_modulus": 13,
+        "name": "ADVERSE_EXECUTABLE",
+        "spread_multiplier": 1.5,
+        "taker_fee_bps_per_side": 5.5
+      },
+      "BASE_EXECUTABLE": {
+        "cost_multiplier": 1.0,
+        "fill_capacity_multiplier": 1.0,
+        "impact_coefficient_bps": 15.0,
+        "liquidity_participation_cap": 0.001,
+        "maker_assumed": false,
+        "minimum_slippage_bps_per_side": 1.5,
+        "missed_fill_modulus": null,
+        "name": "BASE_EXECUTABLE",
+        "spread_multiplier": 1.0,
+        "taker_fee_bps_per_side": 5.0
+      },
+      "MAKER_DIAGNOSTIC_NON_PROMOTIONAL": {
+        "cost_multiplier": 1.0,
+        "fill_capacity_multiplier": 0.5,
+        "impact_coefficient_bps": 8.0,
+        "liquidity_participation_cap": 0.0005,
+        "maker_assumed": true,
+        "minimum_slippage_bps_per_side": 0.5,
+        "missed_fill_modulus": 3,
+        "name": "MAKER_DIAGNOSTIC_NON_PROMOTIONAL",
+        "spread_multiplier": 0.35,
+        "taker_fee_bps_per_side": 2.0
+      },
+      "OPTIMISTIC_EXECUTABLE": {
+        "cost_multiplier": 1.0,
+        "fill_capacity_multiplier": 1.0,
+        "impact_coefficient_bps": 10.0,
+        "liquidity_participation_cap": 0.001,
+        "maker_assumed": false,
+        "minimum_slippage_bps_per_side": 1.0,
+        "missed_fill_modulus": null,
+        "name": "OPTIMISTIC_EXECUTABLE",
+        "spread_multiplier": 0.8,
+        "taker_fee_bps_per_side": 4.0
+      }
+    },
+    "spread_proxy": "clip((high-low)/close/sqrt(max(trade_count,1))*10000,0.5,25) bps"
+  },
+  "created_utc": "2026-07-28T19:12:33.166444+00:00",
+  "data_config_sha256": "f483a28f06b3f8c518bf72e936e1e31595a04238f820b3cf9c88778ead36d103",
+  "dataset": {
+    "bars_including_warmup": 187104,
+    "dataset_id": "b24_multiyear_c5837d35e1ebe8836e05",
+    "manifest_sha256": "4d93e958c87da057b83f4d500de9fa41399c6260da55be8cfbfb586a01250aa2",
+    "sealed_splits": [
+      "VALIDATION",
+      "TEST"
+    ],
+    "sealed_splits_opened": [],
+    "split": "WARMUP+TRAIN",
+    "symbols": 40
+  },
+  "decision_grid": "hourly at confirmed 15m close where index%4==3",
+  "execution": {
+    "discretionary_exit_fill": "open[t+1]",
+    "entry_delay_bars": 1,
+    "entry_fill": "open[t+1]",
+    "funding": "observed settlement applied after the held bar",
+    "minimum_notional_usdt": 100.0,
+    "missed_fills_in_adverse": true,
+    "partial_fills": true,
+    "protective_stop": "intrabar adverse-or-equal stop with gap risk",
+    "quantity_step": 0.001,
+    "same_close_execution": false
+  },
+  "feature_registry_sha256": "f1d6f7de45c9be96548aec9226dcb360e6bacd8c35576ecbcbad6c38ad74e45f",
+  "folds": [
+    {
+      "calibration_end": 64132,
+      "calibration_start": 11712,
+      "embargo_bars": 8,
+      "evaluation_end": 81888,
+      "evaluation_start": 64224,
+      "index": 0,
+      "purge_bars": 92
+    },
+    {
+      "calibration_end": 81796,
+      "calibration_start": 11712,
+      "embargo_bars": 8,
+      "evaluation_end": 99264,
+      "evaluation_start": 81888,
+      "index": 1,
+      "purge_bars": 92
+    },
+    {
+      "calibration_end": 99172,
+      "calibration_start": 11712,
+      "embargo_bars": 8,
+      "evaluation_end": 116928,
+      "evaluation_start": 99264,
+      "index": 2,
+      "purge_bars": 92
+    },
+    {
+      "calibration_end": 116836,
+      "calibration_start": 11712,
+      "embargo_bars": 8,
+      "evaluation_end": 134304,
+      "evaluation_start": 116928,
+      "index": 3,
+      "purge_bars": 92
+    },
+    {
+      "calibration_end": 134212,
+      "calibration_start": 11712,
+      "embargo_bars": 8,
+      "evaluation_end": 151968,
+      "evaluation_start": 134304,
+      "index": 4,
+      "purge_bars": 92
+    },
+    {
+      "calibration_end": 151876,
+      "calibration_start": 11712,
+      "embargo_bars": 8,
+      "evaluation_end": 169440,
+      "evaluation_start": 151968,
+      "index": 5,
+      "purge_bars": 92
+    },
+    {
+      "calibration_end": 169348,
+      "calibration_start": 11712,
+      "embargo_bars": 8,
+      "evaluation_end": 187104,
+      "evaluation_start": 169440,
+      "index": 6,
+      "purge_bars": 92
+    }
+  ],
+  "frozen_before_candidate_results": true,
+  "mainnet_authenticated": false,
+  "mandatory_stress": [
+    "BASE_EXECUTABLE",
+    "MAKER_DIAGNOSTIC_NON_PROMOTIONAL",
+    "COSTS_X1_5",
+    "COSTS_X2",
+    "DELAYED_ENTRY_ONE_EXTRA_BAR",
+    "ADVERSE_EXECUTABLE",
+    "PARTIAL_AND_MISSED_FILLS",
+    "EXCLUDE_BEST_SYMBOL",
+    "EXCLUDE_BEST_MONTH",
+    "EXCLUDE_BEST_YEAR",
+    "SAFETY_MARGIN_MINUS20PCT",
+    "SAFETY_MARGIN_PLUS20PCT",
+    "REDUCED_UNIVERSE_TOP10",
+    "ABLATIONS",
+    "LABEL_PERMUTATION",
+    "FUTURE_SHIFT_SENTINEL",
+    "PLACEBO_30D_SHIFT"
+  ],
+  "mission": "B24",
+  "profitable_strategy_demonstrated": false,
+  "promotion_criteria": {
+    "accounting_error_maximum": 1e-09,
+    "both_safety_margin_neighbors_net_positive": true,
+    "costs_x1_5_net_strictly_positive": true,
+    "costs_x2_net_minimum_usdt": -100.0,
+    "expectancy_strictly_positive": true,
+    "gross_pnl_strictly_positive": true,
+    "maximum_drawdown_fraction": 0.2,
+    "maximum_hard_cap_exit_share": 0.35,
+    "maximum_month_absolute_share": 0.3,
+    "maximum_symbol_absolute_share": 0.35,
+    "maximum_symbol_hhi": 0.25,
+    "maximum_turnover_equity_units": 300.0,
+    "maximum_year_absolute_share": 0.5,
+    "median_fold_net_strictly_positive": true,
+    "minimum_active_days": 120,
+    "minimum_each_direction_trade_share": 0.15,
+    "minimum_round_trips": 120,
+    "net_base_strictly_positive": true,
+    "net_without_best_month_positive": true,
+    "net_without_best_symbol_positive": true,
+    "net_without_best_year_positive": true,
+    "pbo_maximum": 0.5,
+    "positive_fold_share_minimum": 0.6,
+    "profit_factor_minimum": 1.1,
+    "zero_leakage_or_governance_violations": true
+  },
+  "protocol_sha256": "115b2f01a897a2a58ea2481088ce88e50941c1f61a55df0837f748fdb7c45b82",
+  "real_money": false,
+  "risk": {
+    "add_to_loser": false,
+    "daily_loss_limit_fraction": 0.04,
+    "demo_maximum_leverage_if_authorized": 2.0,
+    "economic_leverage_primary": 1.0,
+    "hard_cap_bars": 92,
+    "hard_cap_hours": 23,
+    "isolated": true,
+    "leverage_3x_enabled": false,
+    "leverage_5x_enabled": false,
+    "leverage_6x_enabled": false,
+    "martingale": false,
+    "maximum_drawdown_fraction": 0.2,
+    "maximum_notional_fraction": 0.125,
+    "maximum_positions": 3,
+    "maximum_same_direction": 2,
+    "minimum_hold_bars": 4,
+    "operational_leverage_diagnostic": 2.0,
+    "resize_up": false,
+    "risk_fraction_per_position": 0.0035,
+    "stop_required": true
+  },
+  "schema": "b24-protocol-freeze-v1",
+  "scope": "TRAIN_ONLY"
+}
