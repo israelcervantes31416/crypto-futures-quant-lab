@@ -57,6 +57,8 @@ machine-readable es
 [`../../configs/track_b/b24_data_v1.0.json`](../../configs/track_b/b24_data_v1.0.json).
 La fuente pública y sus límites están documentados en
 [`../gates/b24/evidence/B24_PUBLIC_ARCHIVE_SOURCES_2026-07-28.md`](../gates/b24/evidence/B24_PUBLIC_ARCHIVE_SOURCES_2026-07-28.md).
+El resumen versionado de cobertura, hashes, ausencias y universo está en
+[`../gates/b24/evidence/B24_DATASET_INVENTORY_SUMMARY.json`](../gates/b24/evidence/B24_DATASET_INVENTORY_SUMMARY.json).
 
 ## B24-013…020 — replay, forecast y costos
 

@@ -1,0 +1,116 @@
+{
+  "archive_hashes_valid": true,
+  "dataset_id": "b24_multiyear_c5837d35e1ebe8836e05",
+  "dataset_manifest_sha256": "4d93e958c87da057b83f4d500de9fa41399c6260da55be8cfbfb586a01250aa2",
+  "external_inventory_journal_sha256": "b8be5a0c3649c58276059c7b30346a845d5aaf6e183752bd86e1cdd9d955ef9e",
+  "feeds": {
+    "fundingRate": {
+      "bytes_total": 2408917,
+      "first_month": "2020-01",
+      "invalid_hash_months": 0,
+      "last_month": "2026-06",
+      "months_observed_total": 2790,
+      "symbols_configured": 40,
+      "symbols_observed": 40,
+      "synthetic_observations": 0
+    },
+    "indexPriceKlines": {
+      "bytes_total": 210198129,
+      "first_month": "2020-01",
+      "invalid_hash_months": 0,
+      "last_month": "2026-06",
+      "months_observed_total": 2802,
+      "symbols_configured": 40,
+      "symbols_observed": 40,
+      "synthetic_observations": 0
+    },
+    "klines": {
+      "bytes_total": 332171074,
+      "first_month": "2020-01",
+      "invalid_hash_months": 0,
+      "last_month": "2026-06",
+      "months_observed_total": 2835,
+      "symbols_configured": 40,
+      "symbols_observed": 40,
+      "synthetic_observations": 0
+    },
+    "markPriceKlines": {
+      "bytes_total": 188589753,
+      "first_month": "2020-01",
+      "invalid_hash_months": 0,
+      "last_month": "2026-06",
+      "months_observed_total": 2835,
+      "symbols_configured": 40,
+      "symbols_observed": 40,
+      "synthetic_observations": 0
+    },
+    "premiumIndexKlines": {
+      "bytes_total": 158863634,
+      "first_month": "2020-01",
+      "invalid_hash_months": 0,
+      "last_month": "2026-06",
+      "months_observed_total": 2784,
+      "symbols_configured": 40,
+      "symbols_observed": 40,
+      "synthetic_observations": 0
+    }
+  },
+  "journal_duplicate_keys_identical": 223,
+  "journal_duplicate_note": "Preserved append-only evidence from a contained duplicate downloader; each materialized key resolves to one official-hash-verified artifact.",
+  "journal_rows": 14269,
+  "journal_unique_keys": 14046,
+  "mainnet_authenticated": false,
+  "missing_official_archive_keys": 574,
+  "quality_coverage_fraction": {
+    "close": {
+      "maximum": 0.9511022044088177,
+      "median": 0.8598029392117568,
+      "minimum": 0.18637274549098196
+    },
+    "index_close": {
+      "maximum": 0.9494906479625919,
+      "median": 0.8590284736138944,
+      "minimum": 0.20681362725450902
+    },
+    "mark_close": {
+      "maximum": 0.9498914495657983,
+      "median": 0.8588572979291917,
+      "minimum": 0.195937708750835
+    },
+    "premium_close": {
+      "maximum": 0.9478623914495657,
+      "median": 0.855565297261189,
+      "minimum": 0.19387107548430194
+    },
+    "quote_volume": {
+      "maximum": 0.9511022044088177,
+      "median": 0.8598029392117568,
+      "minimum": 0.18637274549098196
+    }
+  },
+  "real_money": false,
+  "research_artifacts_hash_verified": 80,
+  "schema": "b24-versioned-data-summary-v1",
+  "sealed_artifacts_count_metadata_only": 80,
+  "sealed_splits": [
+    "VALIDATION",
+    "TEST"
+  ],
+  "sealed_splits_opened": [],
+  "synthetic_history": false,
+  "train_panel": {
+    "bars_including_warmup": 187104,
+    "economic_end_exclusive_utc": "2025-01-01T00:00:00Z",
+    "economic_start_utc": "2020-01-01T00:00:00Z",
+    "symbols": 40,
+    "warmup_start_utc": "2019-09-01T00:00:00Z"
+  },
+  "universe": {
+    "active_symbols_maximum": 20,
+    "active_symbols_median": 20,
+    "active_symbols_minimum_including_initial_eligibility_warmup": 0,
+    "future_exchange_status_used": false,
+    "point_in_time": true,
+    "train_months": 60
+  }
+}
