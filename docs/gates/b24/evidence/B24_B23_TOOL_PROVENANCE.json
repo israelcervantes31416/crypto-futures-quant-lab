@@ -1,0 +1,106 @@
+{
+  "schema": "b24-b23-tool-provenance-v1",
+  "source_worktree": "C:\\Users\\israe\\OneDrive\\Escritorio\\Trading-b23",
+  "source_head": "da5bc108a7c519ba886502c0420d70959038d8de",
+  "source_state_verified": "B23_NO_PASS_AUDIT_CONFIRMED",
+  "source_result_sha256": "5e3970042a706d094c7653baa0bd570d1bc020d408f5d58c719b39ff94fb6289",
+  "source_metrics_verified": {
+    "gross_pnl_usdt": -97.96,
+    "net_pnl_usdt": -334.11,
+    "profit_factor": 0.7845,
+    "expectancy_usdt": -0.48,
+    "pbo": 1.0,
+    "all_ledgers_valid": true,
+    "validation_opened": false,
+    "test_opened": false
+  },
+  "reused_tools": [
+    {
+      "source_path": "b23lab/inventory.py",
+      "source_sha256": "76708c73ea2a4336218ad894a7baef51f0e350ffb7ab006df4f713a2febfe70c",
+      "destination_paths": [
+        "b24alpha/archive.py",
+        "b24alpha/panel.py"
+      ],
+      "reused_concepts": [
+        "read-only external inventory",
+        "hash lineage",
+        "CORE versus ENHANCED disclosure"
+      ],
+      "changes": "official monthly archives, official checksums, multiyear coverage, observed missingness and delisted retention"
+    },
+    {
+      "source_path": "b23lab/costs.py",
+      "source_sha256": "3d3d27b1710e34911e2dd921e830b7a108e66b431d4c3cce7cc9f9df18b989b7",
+      "destination_path": "b24alpha/costs.py",
+      "reused_concepts": [
+        "declared spread proxy",
+        "taker promotion floor",
+        "maker cannot justify PASS"
+      ],
+      "changes": "three executable scenarios, impact, liquidity-capped partial fills and missed-fill stress"
+    },
+    {
+      "source_path": "b23lab/backtest.py",
+      "source_sha256": "d7f96fe4769b22cca127c101ae9add05afc4efa89356451735bffd6449c90f31",
+      "destination_paths": [
+        "b24alpha/replay.py",
+        "b24alpha/decision.py"
+      ],
+      "reused_concepts": [
+        "chronological event replay",
+        "next-open discretionary execution",
+        "mandatory stop",
+        "fees, slippage and funding ledger"
+      ],
+      "changes": "shared pure decisions, real return forecasts, HOLD economics, partial fills, hard cap 23h and candidate-independent replay"
+    },
+    {
+      "source_path": "b23lab/audit.py",
+      "source_sha256": "f6b9aea21c29b30474fa0a4c99b69d246dd5ebdfa97ef3efba38d8284651ecc7",
+      "destination_paths": [
+        "b24alpha/audit.py",
+        "b24alpha/metrics.py"
+      ],
+      "reused_concepts": [
+        "independent ledger recomputation",
+        "PBO proxy",
+        "concentration analysis",
+        "leakage sentinels"
+      ],
+      "changes": "multiyear folds, year/month/symbol stress and explicit fee/funding mutation detection"
+    },
+    {
+      "source_path": "b23lab/result_audit.py",
+      "source_sha256": "f5439ea562acfc75c8518eded0a9de9207c43fff5bc0b10af806ad4d899588f4",
+      "destination_path": "b24alpha/audit.py",
+      "reused_concepts": [
+        "post-result evidence verification",
+        "next-bar and cost identity checks"
+      ],
+      "changes": "B24 shared replay structures and scenario-specific cost recalculation"
+    },
+    {
+      "source_path": "b23lab/protocol.py",
+      "source_sha256": "b847a3d8ed4e0f7e6ff2f58e37cf188d62f61d2d033740ee4b1fab6fe79df87d",
+      "destination_path": "b24alpha/protocol.py",
+      "reused_concepts": [
+        "pre-result hash freeze",
+        "candidate budget",
+        "sealed next-step guards"
+      ],
+      "changes": "maximum three families, multiyear folds, stricter PF/PBO/stress/concentration gates"
+    }
+  ],
+  "rejected_content_not_imported": [
+    "B23_STABLE_COST_AWARE_RESIDUAL_TREND policy",
+    "B23 thresholds",
+    "B21/B22/B23 signals",
+    "constant-rescaled z-score alpha",
+    "negative-gross incumbent logic",
+    "clock-dominant exits"
+  ],
+  "b23_merged_into_b24": false,
+  "mainnet_authenticated": false,
+  "real_money": false
+}

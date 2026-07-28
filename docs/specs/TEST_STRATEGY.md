@@ -163,3 +163,19 @@ autoriza Demo. El stress final determinista cubre 120,000 eventos y exige al
 menos 10,000 fuera de orden, además de exact-once, recovery, partial,
 cancel/replace, 429/418, clock skew, stale, unknown orders, forced-flat, hard
 stops y colisión de cuenta.
+
+## Track B24 — multiyear robust alpha
+
+La autoridad exacta es
+`../gates/b24/B24_REQUIREMENT_TEST_MAP.json`. Los requisitos `B24-001…030`
+cubren contención del incumbent, procedencia B23, checksums y universo
+point-in-time, causalidad, forecasts de retorno, LCB, costos/funding/fills,
+riesgo, folds, presupuesto de candidatos y gates exact-once.
+
+Las suites focales `tests/test_b24_*.py` MUST matar al menos estas mutaciones:
+futuro visible, universo futuro, fee/funding omitido, ejecución al mismo cierre,
+LCB no positivo permitido, shadow con órdenes, host mainnet, VALIDATION sin
+TRAIN PASS y reutilización de VALIDATION/TEST. La campaña añade replay
+determinista, label permutation, future shift, placebo, ablations y stress
+económico. Sólo el resultado TRAIN real decide promoción; mocks y tests nunca
+demuestran rentabilidad.

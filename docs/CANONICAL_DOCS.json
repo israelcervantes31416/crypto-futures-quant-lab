@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0",
- "last_reviewed": "2026-07-25",
+ "last_reviewed": "2026-07-28",
  "documents": [
   {
    "path": "AGENTS.md",
@@ -5452,6 +5452,42 @@
    "last_reviewed": "2026-07-25",
    "gate": "B21.3",
    "validation_ids": ["B21.3-006", "B21.3-020"]
+  },
+  {
+   "path": "docs/specs/INTRADAY_B24_MULTIYEAR_ROBUST_ALPHA_CONTRACT.md",
+   "title": "B24 multiyear robust alpha contract",
+   "canonical_for": "B24 data, replay, candidate budget, TRAIN and exact-once promotion gates",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER B24 mandate 2026-07-28",
+   "required_for_tasks": ["b24", "research", "implementation", "validation"],
+   "supersedes": ["rejected B21/B22/B23 alpha policies"],
+   "last_reviewed": "2026-07-28",
+   "gate": "B24",
+   "validation_ids": ["B24-001", "B24-030"]
+  },
+  {
+   "path": "configs/track_b/b24_data_v1.0.json",
+   "title": "B24 multiyear data contract",
+   "canonical_for": "B24 public sources, external root, configured universe and sealed split windows",
+   "status": "ACTIVE_RULES",
+   "authority": "B24 contract",
+   "required_for_tasks": ["b24", "data", "panel"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-28",
+   "gate": "B24",
+   "validation_ids": ["B24-007", "B24-012"]
+  },
+  {
+   "path": "docs/gates/b24/B24_REQUIREMENT_TEST_MAP.json",
+   "title": "B24 requirement to test map",
+   "canonical_for": "B24-001 through B24-030 traceability",
+   "status": "ACTIVE_RULES",
+   "authority": "B24 contract",
+   "required_for_tasks": ["b24", "tests", "audit"],
+   "supersedes": [],
+   "last_reviewed": "2026-07-28",
+   "gate": "B24",
+   "validation_ids": ["B24-001", "B24-030"]
   }
  ]
 }
