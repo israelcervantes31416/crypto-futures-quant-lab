@@ -9,7 +9,28 @@
 
 ## Estado actual y siguiente frontera (B21.3 campaña Demo agresiva RUNNING; B21.2 preservado como rollback degradado; mainnet/dinero real bloqueados, 2026-07-25)
 
-- **B21.3.2 EN CURSO (2026-07-27).** Corrige el P0 de entrada ejecutada con
+- **B21.3.3 EN CURSO (2026-07-27) — recuperación contable y frontera de
+  campaña.** B21.3.2 metía el probe técnico en el ledger de la estrategia y
+  confiaba en un campo `strategy_pnl_credit=false` que nadie miraba: una pérdida
+  de **−1.34702063 USDT** sin una sola orden natural contaba como pérdida
+  estratégica, y **media** de ella (−0.67375497) ni siquiera estaba
+  contabilizada, porque el RESIZE_DOWN registraba cantidad pero no precio,
+  comisiones ni P&L realizado. Las tres cifras se reprodujeron **antes** de
+  corregir nada. Ahora el aislamiento es estructural —el ledger de estrategia
+  **rechaza** material técnico en lugar de marcarlo—, la reducción parcial es un
+  hecho económico completo y **exactly-once** bajo los siete escenarios
+  exigidos, la reconciliación es **dual y vinculante** (una PASS de cuenta ya no
+  tapa una FAIL de estrategia), y la campaña natural arranca desde una frontera
+  **post-probe** sellada sobre una cuenta verificada limpia. **De-risk
+  desactivado y declarado**: su utilidad económica no está evaluada y cada
+  reducción paga comisión taker; `de_risk_evaluated_by_replay` sigue en `false`
+  porque sigue siendo cierto. Campaña Demo `B21_3_3_NATURAL_CAMPAIGN_1`
+  operando desde baseline 4996.30112853 con la estrategia demostrablemente en
+  cero, 3 reconciliaciones PASS consecutivas y decisión natural de abstención
+  que no crea trades ni P&L. 432/432 tests; 10/10 mutaciones contables muertas.
+  Ninguna afirmación de rentabilidad. Decisión de de-risk:
+  [`../gates/b21_3_3/decisions/B21_3_3_DE_RISK_DISABLED_2026-07-27.md`](../gates/b21_3_3/decisions/B21_3_3_DE_RISK_DISABLED_2026-07-27.md).
+- **B21.3.2 (2026-07-27).** Corrige el P0 de entrada ejecutada con
   intención bloqueada y ocho P1 de la auditoría, más once defectos que nadie
   había pedido arreglar y que se encontraron ejecutando: entre ellos un reinicio
   que habría detenido el motor tras cualquier slot, una `LifecycleError` en la
