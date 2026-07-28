@@ -401,6 +401,7 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_b21_3_3_contamination_reproduction.py",
     "tests/test_b21_3_3_campaign_integrity.py",
     "tests/test_b21_3_3_migration.py",
+    "tests/test_b21_3_3_runtime_wiring.py",
     "b21_3bot/accounting.py",
     "b21_3bot/migration.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.

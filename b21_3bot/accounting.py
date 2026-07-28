@@ -350,29 +350,46 @@ class ReconciliationLatch:
         self.history.append(f"LATCH:{reason}")
 
     def observe(self, status: str) -> dict:
-        """Registra una reconciliación y decide si procede desbloquear."""
+        """Cuenta la racha. **No** desbloquea: sólo informa si podría.
+
+        La clase cuenta y el runtime decide, porque la racha es una condición
+        necesaria y no suficiente: sólo el runtime sabe si quedan unknowns, si
+        la posición está explicada y si el journal y el checkpoint están sanos.
+        Cuando esta clase se desbloqueaba a sí misma, el runtime encontraba el
+        bloqueo ya retirado y su propia comprobación de precondiciones no servía
+        para nada, que es exactamente el fallo que este diseño evita.
+        """
         passed = str(status).upper() == "PASS"
         if passed:
             self.consecutive_pass += 1
         else:
             self.consecutive_pass = 0
         self.history.append(f"{'PASS' if passed else status}")
-        may_clear = bool(
-            self.latched_reason
-            and self.latched_reason in RECONCILIATION_LATCH_REASONS
-            and self.consecutive_pass >= self.streak_required)
-        cleared = None
-        if may_clear:
-            cleared = self.latched_reason
-            self.latched_reason = None
-            self.history.append(f"UNLATCH:{cleared}")
         return {
             "consecutive_pass": self.consecutive_pass,
             "streak_required": self.streak_required,
             "latched_reason": self.latched_reason,
-            "cleared": cleared,
-            "may_clear": may_clear,
+            "streak_met": self.consecutive_pass >= self.streak_required,
+            "may_clear": self.may_clear(),
         }
+
+    def may_clear(self) -> bool:
+        """La racha se cumplió y el motivo es de los que este latch levanta."""
+        return bool(
+            self.latched_reason
+            and self.latched_reason in RECONCILIATION_LATCH_REASONS
+            and self.consecutive_pass >= self.streak_required)
+
+    def clear(self, *, reason: str | None = None) -> str | None:
+        """Retira el bloqueo. Sólo el runtime, y sólo tras comprobar todo."""
+        if not self.may_clear():
+            return None
+        cleared = self.latched_reason
+        if reason and reason != cleared:
+            return None
+        self.latched_reason = None
+        self.history.append(f"UNLATCH:{cleared}")
+        return cleared
 
     def snapshot(self) -> dict:
         return {

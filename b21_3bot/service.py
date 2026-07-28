@@ -40,6 +40,11 @@ AUTHENTICATED_STALE_SECONDS = 90
 #: kept as an alias because B21.3's committed evidence is written in it and that
 #: evidence is preserved, not rewritten.
 CAMPAIGN_RUNNING = "B21_3_2_DEMO_PROFIT_SEEKING_CAMPAIGN_RUNNING"
+#: Procesos vivos, campana economicamente bloqueada. B21.3.2 podia anunciar una
+#: campana profit-seeking activa mientras el bloqueo de reconciliacion seguia
+#: pegado y no podia abrir nada: eso es una afirmacion falsa sobre lo que el bot
+#: es capaz de hacer, y esta clasificacion existe para no volver a hacerla.
+ECONOMIC_CAMPAIGN_BLOCKED = "ECONOMIC_CAMPAIGN_BLOCKED"
 LEGACY_CAMPAIGN_RUNNING = "B21_3_DEMO_AGGRESSIVE_CAMPAIGN_RUNNING"
 RUNNING_CLASSIFICATIONS = frozenset({
     CAMPAIGN_RUNNING, LEGACY_CAMPAIGN_RUNNING})
@@ -96,6 +101,10 @@ def status(*, root: Path | None = None) -> dict:
         and live and not authenticated_stale)
     listen_key_live = bool(
         authenticated.get("listen_key_present") is True and stream_live)
+    economic_campaign = state.get("economic_campaign") or {}
+    economically_blocked = bool(
+        economic_campaign
+        and economic_campaign.get("economic_campaign_state") != "ACTIVE")
     campaign_running = (
         state.get("mode") == "DEMO"
         and operational == "RUNNING"
@@ -205,8 +214,25 @@ def status(*, root: Path | None = None) -> dict:
         live = False
     return {
         **projection,
+        "process_state": "RUNNING" if (
+            engine_alive and supervisor_alive) else "STOPPED",
+        "economic_campaign_state": economic_campaign.get(
+            "economic_campaign_state",
+            "UNKNOWN" if live else "STOPPED"),
+        "block_reason": economic_campaign.get("block_reason"),
+        "block_reasons": economic_campaign.get("block_reasons") or [],
+        "campaign_id": economic_campaign.get("campaign_id"),
+        "baseline_equity": economic_campaign.get("baseline_equity"),
+        "strategy_economics": state.get("strategy_economics"),
+        "technical_economics": state.get("technical_economics"),
+        "attribution_buckets": state.get("attribution_buckets"),
+        "dual_reconciliation": (state.get("account") or {}).get(
+            "dual_reconciliation"),
         "classification": (
-            CAMPAIGN_RUNNING
+            # Procesos vivos pero sin poder operar NO es una campana activa.
+            ECONOMIC_CAMPAIGN_BLOCKED
+            if (live and economically_blocked)
+            else CAMPAIGN_RUNNING
             if campaign_running
             else (
                 operational

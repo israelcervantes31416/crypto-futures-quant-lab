@@ -24,20 +24,38 @@ PROBE_NET = -1.34702063
 
 
 class ReconciliationLatchTests(unittest.TestCase):
-    def test_a_single_pass_does_not_unlatch(self):
+    def test_the_latch_counts_but_never_unlocks_itself(self):
+        """La racha es necesaria y no suficiente, así que la clase sólo cuenta.
+
+        Cuando esta clase se desbloqueaba a sí misma, el runtime encontraba el
+        bloqueo ya retirado y su comprobación de precondiciones -- unknowns,
+        posición explicada, journal y checkpoint sanos -- no servía para nada.
+        """
+        latch = ReconciliationLatch()
+        latch.latch("RECONCILIATION_FAILURE")
+        for _ in range(10):
+            latch.observe("PASS")
+        self.assertEqual(
+            latch.latched_reason, "RECONCILIATION_FAILURE",
+            "sólo el runtime puede decidir el desbloqueo")
+        self.assertTrue(latch.may_clear())
+
+    def test_a_single_pass_does_not_permit_unlocking(self):
         latch = ReconciliationLatch()
         latch.latch("RECONCILIATION_FAILURE")
         result = latch.observe("PASS")
-        self.assertIsNone(result["cleared"])
-        self.assertEqual(latch.latched_reason, "RECONCILIATION_FAILURE")
+        self.assertFalse(result["may_clear"])
+        self.assertFalse(result["streak_met"])
+        self.assertIsNone(latch.clear())
 
-    def test_three_consecutive_pass_unlatch(self):
+    def test_three_consecutive_pass_permit_unlocking(self):
         latch = ReconciliationLatch()
         latch.latch("RECONCILIATION_FAILURE")
         for _ in range(RECONCILIATION_UNLATCH_STREAK - 1):
             latch.observe("PASS")
         final = latch.observe("PASS")
-        self.assertEqual(final["cleared"], "RECONCILIATION_FAILURE")
+        self.assertTrue(final["may_clear"])
+        self.assertEqual(latch.clear(), "RECONCILIATION_FAILURE")
         self.assertIsNone(latch.latched_reason)
 
     def test_a_failure_resets_the_streak(self):
@@ -48,8 +66,8 @@ class ReconciliationLatchTests(unittest.TestCase):
         latch.observe("FAIL")
         self.assertEqual(latch.consecutive_pass, 0)
         result = latch.observe("PASS")
-        self.assertIsNone(
-            result["cleared"], "la racha debe empezar de nuevo tras un fallo")
+        self.assertFalse(
+            result["may_clear"], "la racha debe empezar de nuevo tras un fallo")
 
     def test_it_never_clears_another_kill_switch(self):
         """Un fallo de reconciliación recuperado no dice nada sobre lo demás."""
@@ -61,9 +79,21 @@ class ReconciliationLatchTests(unittest.TestCase):
                 latch.latch(reason)
                 for _ in range(10):
                     latch.observe("PASS")
+                self.assertFalse(latch.may_clear())
+                self.assertIsNone(latch.clear())
                 self.assertEqual(
                     latch.latched_reason, reason,
                     "este desbloqueo sólo puede levantar el suyo")
+
+    def test_clearing_a_different_reason_is_refused(self):
+        latch = ReconciliationLatch()
+        latch.latch("RECONCILIATION_FAILURE")
+        for _ in range(RECONCILIATION_UNLATCH_STREAK):
+            latch.observe("PASS")
+        self.assertIsNone(
+            latch.clear(reason="DRAWDOWN_KILL"),
+            "no se puede levantar un motivo distinto del vigente")
+        self.assertEqual(latch.latched_reason, "RECONCILIATION_FAILURE")
 
     def test_the_unlatchable_reasons_are_frozen_and_narrow(self):
         self.assertIn("RECONCILIATION_FAILURE", RECONCILIATION_LATCH_REASONS)
@@ -77,11 +107,9 @@ class ReconciliationLatchTests(unittest.TestCase):
         latch.observe("PASS")
         restored = ReconciliationLatch.restore(latch.snapshot())
         self.assertEqual(restored.consecutive_pass, 2)
-        self.assertEqual(restored.cleared_reason if hasattr(
-            restored, "cleared_reason") else restored.latched_reason,
-            "RECONCILIATION_FAILURE")
-        self.assertEqual(
-            restored.observe("PASS")["cleared"], "RECONCILIATION_FAILURE",
+        self.assertEqual(restored.latched_reason, "RECONCILIATION_FAILURE")
+        self.assertTrue(
+            restored.observe("PASS")["may_clear"],
             "un reinicio no puede perder la racha ya conseguida")
 
 
