@@ -1,0 +1,579 @@
+{
+  "schema": "b22-protocol-freeze-v1",
+  "frozen_before_observing_candidate_results": true,
+  "protocol_sha256": "8384c86da874d0cd38914944a2481c0ca43d0904023f028236b4d02c84053d01",
+  "protocol": {
+    "schema": "b22-protocol-v1",
+    "label_horizon_maximum_bars": 92,
+    "purge_bars": 92,
+    "embargo_bars": 96,
+    "initial_calibration_days": 90,
+    "evaluation_block_days": 28,
+    "minimum_folds": 6,
+    "folds": [
+      {
+        "index": 0,
+        "calibration_start": 0,
+        "calibration_end": 11616,
+        "evaluation_start": 11708,
+        "evaluation_end": 14396,
+        "purge_bars": 92,
+        "calibration_bars": 11616,
+        "evaluation_bars": 2688
+      },
+      {
+        "index": 1,
+        "calibration_start": 0,
+        "calibration_end": 14492,
+        "evaluation_start": 14584,
+        "evaluation_end": 17272,
+        "purge_bars": 92,
+        "calibration_bars": 14492,
+        "evaluation_bars": 2688
+      },
+      {
+        "index": 2,
+        "calibration_start": 0,
+        "calibration_end": 17368,
+        "evaluation_start": 17460,
+        "evaluation_end": 20148,
+        "purge_bars": 92,
+        "calibration_bars": 17368,
+        "evaluation_bars": 2688
+      },
+      {
+        "index": 3,
+        "calibration_start": 0,
+        "calibration_end": 20244,
+        "evaluation_start": 20336,
+        "evaluation_end": 23024,
+        "purge_bars": 92,
+        "calibration_bars": 20244,
+        "evaluation_bars": 2688
+      },
+      {
+        "index": 4,
+        "calibration_start": 0,
+        "calibration_end": 23120,
+        "evaluation_start": 23212,
+        "evaluation_end": 25900,
+        "purge_bars": 92,
+        "calibration_bars": 23120,
+        "evaluation_bars": 2688
+      },
+      {
+        "index": 5,
+        "calibration_start": 0,
+        "calibration_end": 25996,
+        "evaluation_start": 26088,
+        "evaluation_end": 28776,
+        "purge_bars": 92,
+        "calibration_bars": 25996,
+        "evaluation_bars": 2688
+      },
+      {
+        "index": 6,
+        "calibration_start": 0,
+        "calibration_end": 28872,
+        "evaluation_start": 28964,
+        "evaluation_end": 31652,
+        "purge_bars": 92,
+        "calibration_bars": 28872,
+        "evaluation_bars": 2688
+      },
+      {
+        "index": 7,
+        "calibration_start": 0,
+        "calibration_end": 31748,
+        "evaluation_start": 31840,
+        "evaluation_end": 34528,
+        "purge_bars": 92,
+        "calibration_bars": 31748,
+        "evaluation_bars": 2688
+      }
+    ],
+    "primary_metrics": [
+      "net_pnl_usdt",
+      "calmar",
+      "expectancy_usdt",
+      "profit_factor",
+      "maximum_drawdown_fraction"
+    ],
+    "secondary_metrics": [
+      "sharpe_informative",
+      "downside_deviation",
+      "expected_shortfall_fraction",
+      "turnover_notional",
+      "fees_usdt",
+      "funding_usdt",
+      "slippage_usdt",
+      "round_trips",
+      "active_days",
+      "median_duration_hours",
+      "mean_duration_hours",
+      "win_rate",
+      "average_win_usdt",
+      "average_loss_usdt",
+      "payoff_ratio",
+      "mean_mae_fraction",
+      "mean_mfe_fraction",
+      "long_net_pnl_usdt",
+      "short_net_pnl_usdt",
+      "symbol_concentration_hhi",
+      "fold_positive_share",
+      "aggregate_beta_mean"
+    ],
+    "adverse_scenarios": [
+      "base",
+      "costs_x1_5",
+      "costs_x2",
+      "costs_x3",
+      "delayed_entry_one_bar",
+      "adverse_slippage",
+      "partial_fill_half",
+      "worst_symbol_excluded",
+      "best_symbol_excluded",
+      "best_month_excluded"
+    ],
+    "promotion_criteria": {
+      "material_improvement": {
+        "rule": "net_pnl_usdt >= 1.25x el del incumbent en el mismo protocolo, O calmar >= incumbent_calmar + 0.50, y en ambos casos la otra metrica no puede empeorar mas de un 10 por ciento relativo",
+        "net_pnl_ratio_minimum": 1.25,
+        "calmar_absolute_gain_minimum": 0.5,
+        "other_metric_maximum_relative_degradation": 0.1,
+        "why": "un 25 por ciento no se consigue por ruido de un fold, y exigir que la otra metrica no se hunda evita comprar P&L con drawdown"
+      },
+      "expectancy_positive": {
+        "minimum": 0.0,
+        "strict": true
+      },
+      "profit_factor_minimum": {
+        "minimum": 1.0,
+        "strict": true
+      },
+      "positive_at_base_and_x1_5": {
+        "rule": "net_pnl_usdt > 0 en base y en costos x1.5",
+        "why": "el incumbent ya muere entre x2 y x3; un candidato que no aguante x1.5 es mas fragil que lo que pretende sustituir"
+      },
+      "no_collapse_at_x2": {
+        "rule": "net_pnl_usdt en costos x2 >= 0",
+        "why": "no se exige que gane a x2, se exige que no destruya capital; el colapso a x2 fue la reserva dominante de B21.3.2"
+      },
+      "drawdown_ceiling": {
+        "maximum_drawdown_fraction": 0.08,
+        "why": "0.08 es el kill switch de drawdown del contrato vigente: un candidato que lo supera en TRAIN moriria en produccion"
+      },
+      "fold_consistency": {
+        "minimum_positive_fold_share": 0.6,
+        "why": "mayoria clara de folds positivos; con 6 folds significa al menos 4, que no se consigue con un unico tramo afortunado"
+      },
+      "symbol_independence": {
+        "rule": "net_pnl_usdt > 0 excluyendo el mejor simbolo",
+        "maximum_symbol_concentration_hhi": 0.4,
+        "why": "una estrategia que es un simbolo disfrazado no es una estrategia"
+      },
+      "month_independence": {
+        "rule": "net_pnl_usdt > 0 excluyendo el mejor mes",
+        "why": "un mes extraordinario no es una ventaja repetible"
+      },
+      "sufficient_activity": {
+        "minimum_round_trips": 60,
+        "minimum_active_day_share": 0.2,
+        "why": "menos de 60 round trips en 341 dias no permite distinguir ventaja de suerte, y menos de un 20 por ciento de dias activos es una estrategia que casi no existe"
+      },
+      "not_overtrading": {
+        "maximum_round_trips": 3000,
+        "why": "por encima de eso el resultado lo domina la ejecucion y no la hipotesis, y el modelo de costos deja de ser creible"
+      },
+      "direction_balance": {
+        "rule": "LONG y SHORT positivos, o la asimetria justificada con una razon economica registrada antes de verla",
+        "why": "un resultado que solo existe en una direccion suele ser la deriva del mercado en la muestra, no una ventaja"
+      },
+      "ablation_survival": {
+        "rule": "quitar cualquier bloque de features no puede convertir el resultado en negativo, y quitar el bloque mas importante no puede mejorarlo",
+        "why": "si mejora al quitar algo, ese algo era ruido ajustado; si muere al quitar cualquier cosa, la ventaja era una feature fragil"
+      },
+      "perturbation_survival": {
+        "parameter_relative_perturbation": 0.2,
+        "rule": "net_pnl_usdt > 0 bajo perturbacion del 20 por ciento",
+        "why": "un optimo que se cae al 20 por ciento es un pico de ruido"
+      },
+      "beats_trivial_baselines": {
+        "rule": "supera a FLAT y a LONG constante en el mismo protocolo, y supera a la version mas simple de su propia hipotesis",
+        "why": "la complejidad tiene que pagarse a si misma; si la version simple iguala, se promueve la simple"
+      },
+      "placebo_and_permutation": {
+        "rule": "con etiquetas permutadas el resultado no puede ser positivo de forma significativa, y desplazar las features hacia el futuro debe MEJORAR el resultado (si no, hay algo mal cableado)",
+        "why": "detecta fuga y detecta un backtest que no mide lo que dice"
+      },
+      "multiple_testing": {
+        "maximum_hypotheses_registered": 12,
+        "probability_of_backtest_overfitting_maximum": 0.5,
+        "why": "pocas hipotesis de verdad distintas y una medida explicita de sobreajuste por seleccion; PBO por encima de 0.5 significa que el ganador probablemente no es el mejor fuera de muestra"
+      }
+    },
+    "rejection_rules": [
+      "cualquier uso de VALIDATION, TEST u OOS durante la generacion",
+      "cualquier feature sin disponibilidad causal demostrada",
+      "cualquier etiqueta que use informacion posterior a la decision",
+      "net_pnl_usdt <= 0 en base",
+      "drawdown > 0.08",
+      "profit_factor <= 1",
+      "dependencia de un unico simbolo o de un unico mes",
+      "resultado positivo con etiquetas permutadas",
+      "un modelo complejo que no mejora a su version simple",
+      "criterios modificados despues de observar resultados"
+    ],
+    "complexity_criterion": {
+      "rule": "cada capa adicional (regime router, multi-horizonte, incertidumbre, action-value, rotacion) debe aportar por si sola una mejora incremental de al menos un 10 por ciento en net_pnl_usdt O de 0.25 en calmar frente a la arquitectura sin esa capa, medida en el mismo protocolo",
+      "minimum_incremental_net_pnl_ratio": 1.1,
+      "minimum_incremental_calmar_gain": 0.25,
+      "why": "sin esta regla la arquitectura crece hasta que el sobreajuste es inevitable y nadie sabe que pieza aporta"
+    },
+    "sealed_splits": [
+      "VALIDATION",
+      "TEST",
+      "OOS"
+    ],
+    "generation_data": "TRAIN_ONLY"
+  },
+  "dataset": {
+    "dataset_id": "b10_multiasset_6d0133d5494d6aa2a3a0",
+    "manifest_sha256": "46e1bc1f874cd633cf8eb4c5d5a074ed556de266427155c0e2d8f40dcdda846d",
+    "symbols_in_panel": 35,
+    "bars": 35712,
+    "evaluation_days": 341.0,
+    "warmup_days": 31.0,
+    "point_in_time_universe_per_month": 12,
+    "distinct_symbols_ever_eligible": 26,
+    "sealed_from_utc": "2025-12-08T00:00:00+00:00",
+    "split_used": "TRAIN_ONLY"
+  },
+  "feature_registry": [
+    {
+      "name": "return_1h",
+      "definition": "retorno simple de las ultimas 1 horas",
+      "source": "close",
+      "warmup_bars": 4,
+      "consumers": [
+        "momentum",
+        "reversion",
+        "forecast"
+      ],
+      "causal_note": "usa solo cierres hasta t inclusive"
+    },
+    {
+      "name": "return_4h",
+      "definition": "retorno simple de las ultimas 4 horas",
+      "source": "close",
+      "warmup_bars": 16,
+      "consumers": [
+        "momentum",
+        "reversion",
+        "forecast"
+      ],
+      "causal_note": "usa solo cierres hasta t inclusive"
+    },
+    {
+      "name": "return_12h",
+      "definition": "retorno simple de las ultimas 12 horas",
+      "source": "close",
+      "warmup_bars": 48,
+      "consumers": [
+        "momentum",
+        "reversion",
+        "forecast"
+      ],
+      "causal_note": "usa solo cierres hasta t inclusive"
+    },
+    {
+      "name": "return_24h",
+      "definition": "retorno simple de las ultimas 24 horas",
+      "source": "close",
+      "warmup_bars": 96,
+      "consumers": [
+        "momentum",
+        "reversion",
+        "forecast"
+      ],
+      "causal_note": "usa solo cierres hasta t inclusive"
+    },
+    {
+      "name": "realised_vol_24h",
+      "definition": "desviacion tipica de los retornos de 15m de 24 horas",
+      "source": "close",
+      "warmup_bars": 97,
+      "consumers": [
+        "regime",
+        "sizing",
+        "forecast",
+        "breakout"
+      ],
+      "causal_note": "ventana cerrada en t"
+    },
+    {
+      "name": "realised_vol_30d_mean",
+      "definition": "media de 30 dias de la volatilidad realizada de 24h",
+      "source": "realised_vol_24h",
+      "warmup_bars": 2976,
+      "consumers": [
+        "regime",
+        "breakout",
+        "forecast"
+      ],
+      "causal_note": "requiere el warmup de un mes que el panel reserva"
+    },
+    {
+      "name": "vol_compression_ratio",
+      "definition": "vol de 24h dividida por su media de 30 dias",
+      "source": "derivada",
+      "warmup_bars": 2976,
+      "consumers": [
+        "breakout",
+        "regime",
+        "forecast"
+      ],
+      "causal_note": "cociente de dos ventanas cerradas en t"
+    },
+    {
+      "name": "vol_of_vol_7d",
+      "definition": "desviacion tipica de la vol de 24h en 7 dias",
+      "source": "realised_vol_24h",
+      "warmup_bars": 3648,
+      "consumers": [
+        "regime",
+        "uncertainty"
+      ],
+      "causal_note": "ventana cerrada en t"
+    },
+    {
+      "name": "breakout_up_z",
+      "definition": "exceso del cierre sobre el maximo de 24h previo, en vol",
+      "source": "high/close",
+      "warmup_bars": 192,
+      "consumers": [
+        "breakout",
+        "forecast"
+      ],
+      "causal_note": "el maximo EXCLUYE la barra actual"
+    },
+    {
+      "name": "breakout_down_z",
+      "definition": "defecto del cierre bajo el minimo de 24h previo, en vol",
+      "source": "low/close",
+      "warmup_bars": 192,
+      "consumers": [
+        "breakout",
+        "forecast"
+      ],
+      "causal_note": "el minimo EXCLUYE la barra actual"
+    },
+    {
+      "name": "flow_imbalance_15m",
+      "definition": "fraccion compradora agresiva reescalada a [-1, 1]",
+      "source": "taker_buy_quote/quote",
+      "warmup_bars": 1,
+      "consumers": [
+        "flow",
+        "forecast"
+      ],
+      "causal_note": "agregado de la propia barra cerrada, sin libro de ordenes"
+    },
+    {
+      "name": "flow_imbalance_1h",
+      "definition": "desequilibrio de flujo medio de 1 horas",
+      "source": "flow_imbalance_15m",
+      "warmup_bars": 4,
+      "consumers": [
+        "flow",
+        "forecast"
+      ],
+      "causal_note": "ventana cerrada en t"
+    },
+    {
+      "name": "flow_imbalance_4h",
+      "definition": "desequilibrio de flujo medio de 4 horas",
+      "source": "flow_imbalance_15m",
+      "warmup_bars": 16,
+      "consumers": [
+        "flow",
+        "forecast"
+      ],
+      "causal_note": "ventana cerrada en t"
+    },
+    {
+      "name": "flow_imbalance_24h",
+      "definition": "desequilibrio de flujo medio de 24 horas",
+      "source": "flow_imbalance_15m",
+      "warmup_bars": 96,
+      "consumers": [
+        "flow",
+        "forecast"
+      ],
+      "causal_note": "ventana cerrada en t"
+    },
+    {
+      "name": "volume_surprise",
+      "definition": "log del volumen frente a su media de 7 dias",
+      "source": "quote",
+      "warmup_bars": 672,
+      "consumers": [
+        "breakout",
+        "flow",
+        "forecast"
+      ],
+      "causal_note": "ventana cerrada en t"
+    },
+    {
+      "name": "funding_rate_applied",
+      "definition": "tasa de funding aplicada en la barra",
+      "source": "funding_applied",
+      "warmup_bars": 1,
+      "consumers": [
+        "carry",
+        "costs",
+        "forecast"
+      ],
+      "causal_note": "dato del exchange en la propia barra"
+    },
+    {
+      "name": "funding_mean_24h",
+      "definition": "funding medio de 24 horas",
+      "source": "funding_applied",
+      "warmup_bars": 96,
+      "consumers": [
+        "carry",
+        "forecast"
+      ],
+      "causal_note": "ventana cerrada en t"
+    },
+    {
+      "name": "basis_mark_index",
+      "definition": "prima del mark sobre el index, en fraccion",
+      "source": "mark_close/index_close",
+      "warmup_bars": 1,
+      "consumers": [
+        "carry",
+        "forecast"
+      ],
+      "causal_note": "ambos son cierres de la propia barra"
+    },
+    {
+      "name": "premium_close",
+      "definition": "premium index publicado por el exchange",
+      "source": "premium_close",
+      "warmup_bars": 1,
+      "consumers": [
+        "carry",
+        "forecast"
+      ],
+      "causal_note": "dato de la propia barra"
+    },
+    {
+      "name": "log_adv_usd",
+      "definition": "log del volumen medio diario en dolares",
+      "source": "adv_usd",
+      "warmup_bars": 1,
+      "consumers": [
+        "sizing",
+        "costs",
+        "eligibility"
+      ],
+      "causal_note": "dato point-in-time del manifiesto"
+    },
+    {
+      "name": "beta_market_7d",
+      "definition": "beta de 7 dias frente al retorno medio de BTC y ETH",
+      "source": "derivada",
+      "warmup_bars": 673,
+      "consumers": [
+        "risk",
+        "residual",
+        "forecast"
+      ],
+      "causal_note": "regresion sobre ventana cerrada en t"
+    },
+    {
+      "name": "residual_return_15m",
+      "definition": "retorno de 15m con el componente de mercado retirado",
+      "source": "derivada",
+      "warmup_bars": 673,
+      "consumers": [
+        "residual",
+        "reversion",
+        "forecast"
+      ],
+      "causal_note": "usa la beta estimada con datos hasta t"
+    },
+    {
+      "name": "residual_z_4h",
+      "definition": "residuo acumulado de 4h normalizado por su vol",
+      "source": "residual_return_15m",
+      "warmup_bars": 768,
+      "consumers": [
+        "reversion",
+        "forecast"
+      ],
+      "causal_note": "ventanas cerradas en t"
+    },
+    {
+      "name": "residual_z_24h",
+      "definition": "residuo acumulado de 24h normalizado por su vol",
+      "source": "residual_return_15m",
+      "warmup_bars": 768,
+      "consumers": [
+        "reversion",
+        "forecast"
+      ],
+      "causal_note": "ventanas cerradas en t"
+    },
+    {
+      "name": "cross_sectional_dispersion",
+      "definition": "dispersion transversal de los retornos de 15m",
+      "source": "derivada",
+      "warmup_bars": 2,
+      "consumers": [
+        "regime",
+        "reversion",
+        "forecast"
+      ],
+      "causal_note": "calculada con la seccion transversal de la propia barra"
+    },
+    {
+      "name": "market_breadth",
+      "definition": "fraccion neta de simbolos al alza en la barra",
+      "source": "derivada",
+      "warmup_bars": 2,
+      "consumers": [
+        "regime",
+        "momentum",
+        "forecast"
+      ],
+      "causal_note": "seccion transversal de la propia barra"
+    },
+    {
+      "name": "market_return_15m",
+      "definition": "retorno medio de los controles BTC y ETH",
+      "source": "derivada",
+      "warmup_bars": 2,
+      "consumers": [
+        "residual",
+        "regime",
+        "risk"
+      ],
+      "causal_note": "controles de la propia barra"
+    },
+    {
+      "name": "hour_utc",
+      "definition": "hora UTC del cierre de la barra",
+      "source": "opens",
+      "warmup_bars": 0,
+      "consumers": [
+        "regime",
+        "forecast",
+        "eligibility"
+      ],
+      "causal_note": "determinista, sin informacion de mercado"
+    }
+  ]
+}

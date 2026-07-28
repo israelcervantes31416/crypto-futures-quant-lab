@@ -1,0 +1,90 @@
+{
+  "schema": "b22-adversarial-audit-v1",
+  "verdict": "B22_NO_PASS",
+  "checks": {
+    "leakage_label_alignment": {
+      "status": "PASS",
+      "how": "forward_return deja NaN donde el futuro no existe; test fija que devolver cero seria inventar dato"
+    },
+    "leakage_feature_causality": {
+      "status": "PASS",
+      "how": "truncar el panel no altera ninguna de las 28 features ya calculadas; la prueba falla si alguna no tiene valores comparables, para no pasar en vacio"
+    },
+    "leakage_future_shift_adversarial": {
+      "status": "PASS",
+      "how": "features desplazadas 1 hora al futuro producen +479414 USDT e IC 0.30; la informacion ilegal SI cambia el resultado, luego la version causal no la esta usando"
+    },
+    "placebo_label_permutation": {
+      "status": "PASS",
+      "how": "con etiquetas permutadas: 0 operaciones y P&L 0.00; verificado que la negativa es por limite inferior insuficiente y no por ausencia de datos"
+    },
+    "sealed_data_untouched": {
+      "status": "PASS",
+      "how": "b22lab.data solo carga TRAIN y aborta si el panel alcanza el primer milisegundo sellado; no se llamo a load_known_history, que concatena VALIDATION y TEST"
+    },
+    "survivorship_and_future_universe": {
+      "status": "PASS",
+      "how": "universo point-in-time mensual de 12 simbolos, 26 distintos en el ano, rotacion 1-3 por mes; nunca se usa el universo final hacia atras"
+    },
+    "omitted_cost_or_funding": {
+      "status": "PASS",
+      "how": "funding real por simbolo y barra con signo (ingreso o costo), no la constante de 1 bps/8h del incumbent; comisiones y slippage con piso de media horquilla"
+    },
+    "impossible_fill_or_stop": {
+      "status": "PARTIAL",
+      "how": "el stop se rellena en su precio y el sizing respeta step, minNotional y un tope de participacion del 0.1 por ciento del volumen de la barra",
+      "limitation": "no se modela maker con probabilidad de no ejecucion; todo es taker, que es el lado conservador"
+    },
+    "spread_is_a_proxy_not_a_measurement": {
+      "status": "DECLARED",
+      "how": "el panel no tiene libro de ordenes; el spread se estima con rango y numero de trades y se acota entre 0.5 y 25 bps",
+      "consequence": "el escenario de slippage adverso multiplica por 3 para que ninguna ventaja dependa del spread optimista"
+    },
+    "pnl_duplicated_or_omitted": {
+      "status": "PASS",
+      "how": "el reduce parcial descuenta su parte proporcional de comision y slippage de entrada, y el cierre final ya no la vuelve a cobrar"
+    },
+    "feature_without_consumer": {
+      "status": "PASS",
+      "how": "las 28 features declaran consumidores y nota causal; el test falla si alguna no lo hace"
+    },
+    "decorative_field": {
+      "status": "PASS",
+      "how": "el contrato del laboratorio se comprueba en test, no solo se documenta; los modulos no pueden importar superficie de ejecucion ni credenciales"
+    },
+    "p_hacking_and_criteria_stability": {
+      "status": "PASS",
+      "how": "criterios congelados con hash antes de ejecutar candidatos; el test comprueba que mover un umbral cambia el hash. Ningun criterio se relajo cuando los cuatro fallaron"
+    },
+    "complex_model_not_better_than_simple": {
+      "status": "N/A",
+      "how": "no se llego a comparar arquitecturas porque la linea base simple (ridge) ya falla los criterios; anadir capacidad habria ajustado ruido con mas conviccion"
+    },
+    "false_pass_detected": {
+      "status": "CAUGHT",
+      "how": "H3_CARRY_AND_BASIS tiene IC fuera de fold NEGATIVO (-0.027) y P&L +155.49. Era el mejor candidato de la tabla y su resultado no proviene de su hipotesis. El criterio forecast_is_informative lo detecta"
+    },
+    "own_implementation_defect_found": {
+      "status": "FIXED",
+      "how": "entrada y permanencia compartian umbral, de modo que la posicion se cerraba en la barra siguiente: una estrategia de 45 minutos presentada como prueba de horizontes de 8 a 23 horas. No med\u00eda su propia hipotesis"
+    },
+    "optimistic_shadow": {
+      "status": "N/A",
+      "how": "no se despliega shadow: el mandato solo lo autoriza con un candidato congelado que supere los gates, y ninguno lo hace"
+    }
+  },
+  "attempts_to_destroy_the_favourite": {
+    "favourite": "H1_MULTI_HORIZON_FORECAST_LCB",
+    "why_it_looked_best": "unico con IC positivo en los tres horizontes, actividad suficiente (188 trades) y el mayor fold_positive_share (0.500)",
+    "how_it_died": [
+      "quitando el mejor simbolo: -10.36 USDT",
+      "quitando el mejor mes: -7.54 USDT",
+      "fold_positive_share 0.500 por debajo del 0.60 congelado",
+      "lado corto negativo (-12.97)",
+      "margen a costos x1.5 de +6.79 USDT en 224 dias, economicamente indistinguible de cero"
+    ],
+    "survived": false
+  },
+  "probability_of_backtest_overfitting_proxy": 0.75,
+  "pbo_interpretation": "en 6 de 8 pruebas leave-one-fold-out el candidato elegido con los demas folds queda por debajo de la mediana en el fold retenido: la seleccion no generaliza"
+}
