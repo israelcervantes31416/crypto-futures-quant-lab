@@ -39,7 +39,7 @@ from .strategy import (
     CHAMPION_CONFIG_SHA256, CHAMPION_ID, LEVERAGE_LEVELS,
     FrozenChampion, net_edge_lower_bound)
 from .accounting import (
-    ACCOUNTING_ATTRIBUTION_FAILURE,
+    ACCOUNTING_ATTRIBUTION_FAILURE, is_economic_block,
     ATTRIBUTION_BUCKETS, RECONCILIATION_LATCH_REASONS, STRATEGY_ATTRIBUTION,
     AccountAttributionLedger, AccountingError, CampaignBoundary,
     PartialRealizationEvent, ReconciliationLatch, classify_attribution,
@@ -1336,7 +1336,8 @@ class Runtime:
             "model_version": RUNTIME_CONTRACT_VERSION,
         }
         self._journal_once(
-            "CAMPAIGN_BOUNDARY", f"campaign-boundary-{campaign_id}", payload)
+            "CAMPAIGN_BOUNDARY", f"campaign-boundary-{campaign_id}-{now}",
+            payload)
         self._checkpoint()
         return payload
 
@@ -1399,8 +1400,16 @@ class Runtime:
         if dual is not None and not dual_pass:
             reasons.append("DUAL_RECONCILIATION_FAIL")
         state = "ACTIVE" if not reasons else "BLOCKED"
+        economic = [
+            reason for reason in reasons if is_economic_block(reason)]
         return {
             "economic_campaign_state": state,
+            # Que clase de bloqueo es, para no llamar problema contable a un
+            # arranque que todavia no ha completado su primer ciclo.
+            "block_kind": (
+                None if not reasons
+                else "ECONOMIC" if economic else "OPERATIONAL"),
+            "economic_block_reasons": economic,
             "new_entries_allowed": state == "ACTIVE",
             "block_reason": reasons[0] if reasons else None,
             "block_reasons": reasons,
@@ -4777,6 +4786,8 @@ class Runtime:
                 "protective_coverage": coverages,
                 "economic_reconciliation":
                     self.account["economic_reconciliation"],
+                "dual_reconciliation": dual,
+                "attribution_buckets": account_report["buckets"],
             })
         self.counters["reconciliation_cycles"] += 1
         self._checkpoint()

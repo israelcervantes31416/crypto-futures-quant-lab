@@ -167,6 +167,34 @@ class SealSuccessTests(unittest.TestCase):
             if record["kind"] == "CAMPAIGN_BOUNDARY"]
         self.assertTrue(sealed, "el acto de sellar es un hecho durable")
 
+    def test_resealing_supersedes_instead_of_being_discarded(self):
+        """Un segundo sellado es un hecho nuevo, no un duplicado a descartar.
+
+        Con el identificador derivado solo del campaign_id, un re-sellado con
+        datos corregidos se descartaba por repetido: el checkpoint guardaba la
+        frontera buena y el journal -- que es la autoridad -- conservaba la
+        vieja. Dos fuentes discrepando sobre que perdidas pertenecen a la
+        campana es exactamente lo que esta mision existe para impedir.
+        """
+        self.runtime.seal_campaign(campaign_id="c1")
+        self.runtime.now_ms = lambda: 1785200600000
+        self.runtime.seal_campaign(
+            campaign_id="c1", probe_net_before=PROBE_NET,
+            probe_net_source="informe-de-migracion")
+        sealed = [
+            record for record in self.runtime.journal.records()
+            if record["kind"] == "CAMPAIGN_BOUNDARY"]
+        self.assertEqual(
+            len(sealed), 2, "el segundo sellado tiene que quedar registrado")
+        last = sealed[-1]["payload"]
+        self.assertAlmostEqual(
+            last["probe_net_before_boundary"], PROBE_NET, places=8)
+        self.assertEqual(last["probe_net_source"], "informe-de-migracion")
+        self.assertAlmostEqual(
+            self.runtime.campaign_boundary.probe_net_before_boundary,
+            PROBE_NET, places=8,
+            msg="journal y estado en memoria tienen que decir lo mismo")
+
 
 if __name__ == "__main__":
     unittest.main()
