@@ -2,12 +2,27 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** estado global operativo actual (Track B principal; Track A pausado) y snapshot histórico de gates de Track A
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1, cierre científico B5/B5.1, B6 paper local, auditoría/release final B6, apertura/freeze/cierre B7, mandato/cierre B8 realtime shadow + Demo ready 2026-07-22 (USER), cierres B9/B10 y freeze B11 + mandato/cierre B11-A 2026-07-23 (USER), mandato/cierre técnico B20 2026-07-24, mandato/freeze/selección/cierre técnico B21, mandatos B21.1/B21.2 y mandato B21.3 de decisión live + leverage adaptativo Demo 2026-07-24/2026-07-25 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
-**Última revisión:** 2026-07-25
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1, cierre científico B5/B5.1, B6 paper local, auditoría/release final B6, apertura/freeze/cierre B7, mandato/cierre B8 realtime shadow + Demo ready 2026-07-22 (USER), cierres B9/B10 y freeze B11 + mandato/cierre B11-A 2026-07-23 (USER), mandato/cierre técnico B20 2026-07-24, mandato/freeze/selección/cierre técnico B21, mandatos B21.1/B21.2/B21.3, auditoría B22 y mandato/freeze/cierre TRAIN B23 2026-07-28 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
+**Última revisión:** 2026-07-28
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, artefactos íntegros de resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B21.3 campaña Demo agresiva RUNNING; B21.2 preservado como rollback degradado; mainnet/dinero real bloqueados, 2026-07-25)
+## Estado actual y siguiente frontera (B23 `NO_PASS`; B21.3.3 Demo RUNNING; mainnet/dinero real bloqueados, 2026-07-28)
+
+- **B23 CERRADO: `B23_NO_PASS` (2026-07-28).** La auditoría
+  independiente reproduce la aritmética B22 pero invalida su comparabilidad:
+  el incumbent usó 1,316 barras extra entre folds, el escenario base ejecutaba
+  en el mismo cierre y varios criterios congelados no se aplicaban por
+  candidata. B23 congeló antes de resultados una sola hipótesis, un baseline,
+  dos ablations, costos dinámicos y ejecución obligatoria `open[t+1]`. La
+  corrida única TRAIN produjo bruto **−97.96 USDT**, neto **−334.11**, PF
+  **0.7845**, 696 round trips, 1/8 folds positivo, drawdown **8.175 %** y PBO
+  **1.00**. Fallan 14 gates. La auditoría posterior reconcilia los nueve
+  ledgers y confirma `B23_NO_PASS_AUDIT_CONFIRMED`. VALIDATION, TEST, shadow y
+  Demo no se abrieron; no existe retuning ni siguiente acción económica sin
+  mandato humano nuevo. Decisión:
+  [`../gates/b23/decisions/B23_NO_PASS_2026-07-28.md`](../gates/b23/decisions/B23_NO_PASS_2026-07-28.md).
+  `profitable_strategy_demonstrated=false`.
 
 - **B21.3.3 EN CURSO (2026-07-27) — recuperación contable y frontera de
   campaña.** B21.3.2 metía el probe técnico en el ledger de la estrategia y

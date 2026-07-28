@@ -444,9 +444,11 @@ EXPECTED_PYTHON_FILES = {
     "b23lab/models.py",
     "b23lab/paths.py",
     "b23lab/protocol.py",
+    "b23lab/result_audit.py",
     "tests/test_b23_audit.py",
     "tests/test_b23_engine.py",
     "tests/test_b23_freezes.py",
+    "tests/test_b23_result.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
