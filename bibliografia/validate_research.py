@@ -416,6 +416,30 @@ EXPECTED_PYTHON_FILES = {
     # Herramienta de mutación contable: prueba que las pruebas sostienen algo.
     # No es código de trading; no toca red, exchange ni datos sellados.
     "tools/b21_3_3_accounting_mutations.py",
+    # B24 (mandato USER 2026-07-28): laboratorio multianual causal. El único
+    # acceso de red es adquisición GET de archivos públicos y exchangeInfo.
+    "b24alpha/__init__.py",
+    "b24alpha/__main__.py",
+    "b24alpha/archive.py",
+    "b24alpha/audit.py",
+    "b24alpha/campaign.py",
+    "b24alpha/cli.py",
+    "b24alpha/costs.py",
+    "b24alpha/decision.py",
+    "b24alpha/features.py",
+    "b24alpha/forecast.py",
+    "b24alpha/gates.py",
+    "b24alpha/metrics.py",
+    "b24alpha/panel.py",
+    "b24alpha/paths.py",
+    "b24alpha/protocol.py",
+    "b24alpha/replay.py",
+    "b24alpha/safety.py",
+    "tests/test_b24_data.py",
+    "tests/test_b24_features.py",
+    "tests/test_b24_protocol.py",
+    "tests/test_b24_replay.py",
+    "tests/test_b24_safety.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
@@ -716,6 +740,22 @@ def is_b21_3_network_path(relative_path: str) -> bool:
     return relative_path.startswith(B21_3_NETWORK_ALLOWED_PREFIXES)
 
 
+# B24 (mandato USER 2026-07-28): descarga reproducible de archivos públicos
+# Data Vision y exchangeInfo público. safety.py y su prueba citan los hosts
+# Demo/mainnet únicamente para imponer el guard ejecutable de no-mainnet.
+B24_NETWORK_ALLOWED_PREFIXES = (
+    "b24alpha/",
+    "configs/track_b/b24_",
+    "docs/gates/b24/",
+    "docs/specs/INTRADAY_B24_",
+    "tests/test_b24_",
+)
+
+
+def is_b24_network_path(relative_path: str) -> bool:
+    return relative_path.startswith(B24_NETWORK_ALLOWED_PREFIXES)
+
+
 def is_readonly_live_endpoint_allowed(relative_path: str) -> bool:
     return (
         relative_path.startswith(G3_READONLY_ALLOWED_PREFIXES)
@@ -728,6 +768,7 @@ def is_readonly_live_endpoint_allowed(relative_path: str) -> bool:
         or is_b21_1_network_path(relative_path)
         or is_b21_2_network_path(relative_path)
         or is_b21_3_network_path(relative_path)
+        or is_b24_network_path(relative_path)
         # B10: descargador de datos públicos (GET sin credenciales, allowlist
         # interna de paths fapi públicos; misma clase read-only que b2data)
         or relative_path == "b10alpha/download.py"

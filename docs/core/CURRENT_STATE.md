@@ -2,14 +2,22 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** estado global operativo actual (Track B principal; Track A pausado) y snapshot histórico de gates de Track A
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1, cierre científico B5/B5.1, B6 paper local, auditoría/release final B6, apertura/freeze/cierre B7, mandato/cierre B8 realtime shadow + Demo ready 2026-07-22 (USER), cierres B9/B10 y freeze B11 + mandato/cierre B11-A 2026-07-23 (USER), mandato/cierre técnico B20 2026-07-24, mandato/freeze/selección/cierre técnico B21, mandatos B21.1/B21.2, mandato B21.3 de decisión live + leverage adaptativo Demo 2026-07-24/2026-07-25 y mandato B21.3.4 de endurecimiento técnico 2026-07-28 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1, cierre científico B5/B5.1, B6 paper local, auditoría/release final B6, apertura/freeze/cierre B7, mandato/cierre B8 realtime shadow + Demo ready 2026-07-22 (USER), cierres B9/B10 y freeze B11 + mandato/cierre B11-A 2026-07-23 (USER), mandato/cierre técnico B20 2026-07-24, mandato/freeze/selección/cierre técnico B21, mandatos B21.1/B21.2, mandato B21.3 de decisión live + leverage adaptativo Demo 2026-07-24/2026-07-25, mandato B21.3.4 de endurecimiento técnico y mandato B24 multiyear robust alpha 2026-07-28 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
 **Última revisión:** 2026-07-28
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, artefactos íntegros de resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B21.3.4 campaña Demo RUNNING; B21.3.2 preservado como rollback; mainnet/dinero real bloqueados, 2026-07-28)
+## Estado actual y siguiente frontera (B24 TRAIN en preparación; incumbent Demo contenido; VALIDATION/TEST/mainnet/dinero real bloqueados, 2026-07-28)
 
-- **B21.3.4 `B21_3_4_TECHNICAL_HARDENING_COMPLETE` (2026-07-28).**
+- **B24 `ACTIVE_PREREGISTERED_TRAIN` (2026-07-28).** Único worktree
+  `archived-worktree-b24`, rama `research/b24-multiyear-robust-alpha`, base exacta
+  B21.3.4 `ba79b8b…18a88c`. La adquisición pública multianual CORE y el panel
+  causal point-in-time se preparan en el root externo `track_b/b24`; el
+  protocolo exige máximo tres familias, ejecución next-open, costos
+  ejecutables, stress, PBO y concentración. VALIDATION y TEST permanecen
+  sellados; no hay shadow ni Demo B24. Contrato:
+  [`../specs/INTRADAY_B24_MULTIYEAR_ROBUST_ALPHA_CONTRACT.md`](../specs/INTRADAY_B24_MULTIYEAR_ROBUST_ALPHA_CONTRACT.md).
+- **B21.3.4 `CONTAINED_FOR_B24` (2026-07-28).**
   Cutover no destructivo completado desde el journal B21.3.3/B21.3.2 al root
   externo `track_b/b21_3_4`: el prefijo de 7,806,435 bytes coincide en SHA-256
   (`761ca076…e9a88f6b`) y el root anterior permanece como rollback. La campaña
@@ -20,7 +28,13 @@
   Startup anterior está preservada pero desactivada. El preflight ligado al
   commit de implementación `35449fd` pasó con cero órdenes y el runtime alcanzó
   `B21_3_4_DEMO_CAMPAIGN_RUNNING` mediante una abstención natural, sin forzar
-  trades. 444/444 pruebas B21.3 focales PASS; validador `repo` PASS;
+  trades. Antes de B24 se confirmó nuevamente cuenta flat, cero órdenes
+  normales/Algo/unknowns, protección y reconciliación dual PASS; engine y
+  supervisor se detuvieron con gracia, los tres locks quedaron libres y la
+  entrada Startup se preservó desactivada con hash idéntico. Journal,
+  checkpoint, campaign id y baseline permanecen íntegros. Evidencia:
+  [`../gates/b24/evidence/B24_INCUMBENT_CONTAINMENT_2026-07-28.json`](../gates/b24/evidence/B24_INCUMBENT_CONTAINMENT_2026-07-28.json).
+  444/444 pruebas B21.3 focales PASS; validador `repo` PASS;
   `local-full` sigue FAIL por material local y respaldos ausentes y no se
   degrada. No cambia campeón, señal, sizing, leverage, costos ni riesgo; no
   demuestra rentabilidad y no autoriza mainnet/dinero real. Estado:
