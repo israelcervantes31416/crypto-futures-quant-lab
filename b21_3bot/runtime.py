@@ -3515,8 +3515,10 @@ class Runtime:
         day_return = float(self.account.get("day_return") or 0.0)
         share = float(RUNTIME_CONTRACT["de_risk_threshold_fraction_of_kill"])
         de_risking = (
-            drawdown >= self.risk.drawdown_kill * share
-            or day_return <= -self.risk.daily_loss_limit * share)
+            bool(RUNTIME_CONTRACT["de_risk_enabled"])
+            and (
+                drawdown >= self.risk.drawdown_kill * share
+                or day_return <= -self.risk.daily_loss_limit * share))
         # Written to its OWN set: assigning self.de_risk_symbols here would
         # silently erase a de-risk flagged by anything else, and losing a
         # de-risk instruction is strictly worse than keeping a stale one.

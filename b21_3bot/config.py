@@ -71,6 +71,28 @@ RUNTIME_CONTRACT = {
     "de_risk_threshold_fraction_of_kill": 0.5,
     "de_risk_reduce_fraction": 0.5,
     "de_risk_evaluated_by_replay": False,
+    # DESACTIVADO en la campana natural, y declarado en lugar de disimulado.
+    #
+    # Hay dos preguntas distintas y el claim de arriba solo responde a una. El
+    # MECANISMO tiene paridad entre replay y runtime: la misma aritmetica de
+    # cantidad reducida, precio, reparto de comisiones, P&L realizado y riesgo
+    # remanente (fijado en tests/test_b21_3_3_de_risk_decision.py). La UTILIDAD
+    # ECONOMICA no la ha medido nadie, y medirla exige evaluaciones nuevas sobre
+    # datos historicos, es decir presupuesto que esta mision no tiene mandato
+    # para consumir.
+    #
+    # Con el borde muriendo entre x2 y x3 de costos -- hallazgo de B21.3.2 --,
+    # una politica que paga una comision taker por cada reduccion y cuya
+    # utilidad nadie ha demostrado no se sostiene en una campana que busca
+    # rentabilidad neta. Se desactiva la accion, no la contabilidad: la
+    # maquinaria de realizacion parcial se conserva entera y probada, porque el
+    # exchange puede reducir una posicion por reparacion de cobertura y porque
+    # el dia que el de-risk se evalue, la contabilidad ya estara correcta.
+    "de_risk_enabled": False,
+    "de_risk_disabled_reason": (
+        "utilidad economica no evaluada; el stop instalado y los kill switches "
+        "de drawdown y perdida diaria siguen siendo la proteccion, y el "
+        "de-risk solo recortaba antes, a la mitad del umbral letal"),
     "de_risk_reason": (
         "reduce exposure before the loss becomes lethal; reduction only, "
         "never an addition, and never a leverage increase"),

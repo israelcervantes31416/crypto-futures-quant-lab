@@ -9,6 +9,7 @@ signal and asserts the gate reacts.
 """
 from __future__ import annotations
 
+import contextlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -29,6 +30,25 @@ def healthy(directory: Path):
     # synced here rather than left in its fail-closed initial state.
     runtime.clock.sync(lambda: runtime.now_ms())
     return runtime, values
+
+
+#: B21.3.3 desactivo el de-risk de la campana natural: su utilidad economica no
+#: esta evaluada y cada reduccion paga una comision taker. Estas pruebas siguen
+#: siendo valiosas y no se borran: verifican el MECANISMO -- aritmetica del
+#: disparo, realizacion economica en el replay, no borrar un de-risk fijado por
+#: otro -- con el interruptor puesto explicitamente. Asi, el dia que se evalue y
+#: se reactive, el mecanismo ya esta probado; y la decision de tenerlo apagado
+#: por defecto se prueba aparte, en test_b21_3_3_de_risk_decision.py.
+@contextlib.contextmanager
+def de_risk_enabled():
+    from b21_3bot.config import RUNTIME_CONTRACT
+
+    previous = RUNTIME_CONTRACT["de_risk_enabled"]
+    RUNTIME_CONTRACT["de_risk_enabled"] = True
+    try:
+        yield
+    finally:
+        RUNTIME_CONTRACT["de_risk_enabled"] = previous
 
 
 class _Rest:
@@ -219,12 +239,13 @@ class DeRiskTests(unittest.TestCase):
         self.assertTrue(RUNTIME_CONTRACT["de_risk_reason"])
 
     def test_a_loss_state_de_risks_open_positions(self):
-        with tempfile.TemporaryDirectory() as directory:
-            runtime = self._open(Path(directory))
-            runtime.account["drawdown"] = (
-                runtime.risk.drawdown_kill * self._threshold(runtime))
-            context = runtime._safety_context()
-            self.assertIn("BTCUSDT", context.de_risk_symbols)
+        with de_risk_enabled():
+            with tempfile.TemporaryDirectory() as directory:
+                runtime = self._open(Path(directory))
+                runtime.account["drawdown"] = (
+                    runtime.risk.drawdown_kill * self._threshold(runtime))
+                context = runtime._safety_context()
+                self.assertIn("BTCUSDT", context.de_risk_symbols)
 
     def test_just_below_the_trigger_does_not_de_risk(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -237,39 +258,42 @@ class DeRiskTests(unittest.TestCase):
 
     def test_the_trigger_fires_before_the_kill_switch(self):
         """Trim the book before freezing it, or the reduction never happens."""
-        with tempfile.TemporaryDirectory() as directory:
-            runtime = self._open(Path(directory))
-            runtime.account["drawdown"] = (
-                runtime.risk.drawdown_kill * self._threshold(runtime))
-            context = runtime._safety_context()
-            self.assertIn("BTCUSDT", context.de_risk_symbols)
-            self.assertFalse(
-                context.kill_switch,
-                "de-risking must engage while trading is still permitted")
+        with de_risk_enabled():
+            with tempfile.TemporaryDirectory() as directory:
+                runtime = self._open(Path(directory))
+                runtime.account["drawdown"] = (
+                    runtime.risk.drawdown_kill * self._threshold(runtime))
+                context = runtime._safety_context()
+                self.assertIn("BTCUSDT", context.de_risk_symbols)
+                self.assertFalse(
+                    context.kill_switch,
+                    "de-risking must engage while trading is still permitted")
 
     def test_a_daily_loss_short_of_the_kill_also_de_risks(self):
-        with tempfile.TemporaryDirectory() as directory:
-            runtime = self._open(Path(directory))
-            runtime.account["day_return"] = (
-                -runtime.risk.daily_loss_limit * self._threshold(runtime))
-            self.assertIn(
-                "BTCUSDT", runtime._safety_context().de_risk_symbols)
+        with de_risk_enabled():
+            with tempfile.TemporaryDirectory() as directory:
+                runtime = self._open(Path(directory))
+                runtime.account["day_return"] = (
+                    -runtime.risk.daily_loss_limit * self._threshold(runtime))
+                self.assertIn(
+                    "BTCUSDT", runtime._safety_context().de_risk_symbols)
 
     def test_recomputing_never_erases_a_de_risk_set_elsewhere(self):
         """Losing a de-risk instruction is worse than keeping a stale one."""
-        with tempfile.TemporaryDirectory() as directory:
-            runtime = self._open(Path(directory))
-            runtime.de_risk_symbols.add("ETHUSDT")
-            runtime.account["drawdown"] = 0.0
-            runtime.account["day_return"] = 0.0
-            context = runtime._safety_context()
-            self.assertIn(
-                "ETHUSDT", context.de_risk_symbols,
-                "an externally flagged de-risk must survive the refresh")
-            runtime.account["drawdown"] = runtime.risk.drawdown_kill / 2.0
-            both = runtime._safety_context().de_risk_symbols
-            self.assertIn("ETHUSDT", both)
-            self.assertIn("BTCUSDT", both)
+        with de_risk_enabled():
+            with tempfile.TemporaryDirectory() as directory:
+                runtime = self._open(Path(directory))
+                runtime.de_risk_symbols.add("ETHUSDT")
+                runtime.account["drawdown"] = 0.0
+                runtime.account["day_return"] = 0.0
+                context = runtime._safety_context()
+                self.assertIn(
+                    "ETHUSDT", context.de_risk_symbols,
+                    "an externally flagged de-risk must survive the refresh")
+                runtime.account["drawdown"] = runtime.risk.drawdown_kill / 2.0
+                both = runtime._safety_context().de_risk_symbols
+                self.assertIn("ETHUSDT", both)
+                self.assertIn("BTCUSDT", both)
 
     def test_no_loss_means_no_de_risk(self):
         with tempfile.TemporaryDirectory() as directory:
