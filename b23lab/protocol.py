@@ -69,25 +69,59 @@ def build_protocol(cost_surface: dict) -> dict:
                 "log_adv_usd",
             ],
             "forecast_horizon_bars": 48,
+            "label": "close[t+48] / close[t] - 1",
+            "decision_grid": (
+                "hourly on 15m bars whose open index is 3 modulo 4; "
+                "information is available only after that bar closes"
+            ),
             "model": "ridge linear forecast with fold-local standardization",
             "ridge": 10.0,
+            "ensemble": (
+                "median prediction of three expanding calibration endpoints "
+                "at one-third, two-thirds and full fold-local history"
+            ),
             "minimum_expected_net_edge_bps": 4.0,
             "minimum_sign_stability": 0.67,
             "calibration_subwindows": 3,
             "maximum_entries_per_day": 3,
+            "entry_rule": (
+                "abs(median forecast) in bps must exceed the dynamic taker "
+                "round-trip estimate plus minimum_expected_net_edge_bps; "
+                "rank by surplus edge and schedule at most remaining capacity"
+            ),
+            "management_grid": "every confirmed 15m close",
+            "minimum_hold_bars_before_edge_exit": 4,
+            "edge_exit_rule": (
+                "schedule exit at next open after a forecast sign flip or "
+                "when forecast edge scaled by remaining horizon no longer "
+                "covers one-way dynamic taker exit cost plus 2 bps"
+            ),
         },
         "comparators": [
             {
                 "id": "BASELINE_24H_CROSS_SECTIONAL_MOMENTUM",
                 "kind": "SIMPLE_BASELINE",
+                "rule": (
+                    "at the first hourly decision of each UTC day rank causal "
+                    "24h returns by absolute value and schedule at most three "
+                    "positions in their sign for the same 48-bar horizon"
+                ),
             },
             {
                 "id": "ABLATION_NO_RESIDUAL_FEATURES",
                 "kind": "ABLATION",
+                "rule": (
+                    "main hypothesis with residual_z_4h and residual_z_24h "
+                    "removed; every other parameter unchanged"
+                ),
             },
             {
                 "id": "ABLATION_NO_SIGN_STABILITY",
                 "kind": "ABLATION",
+                "rule": (
+                    "main hypothesis using only the full-history ridge "
+                    "prediction and no sign-stability veto"
+                ),
             },
         ],
         "attempt_budget": {
@@ -107,6 +141,19 @@ def build_protocol(cost_surface: dict) -> dict:
             "best_month_excluded",
             "permuted_labels",
         ],
+        "scenario_mechanics": {
+            "costs_x1_5": "multiply fee and execution slippage by 1.5",
+            "costs_x2": "multiply fee and execution slippage by 2.0",
+            "neighbor_edge_minus20pct": (
+                "minimum_expected_net_edge_bps = 3.2"),
+            "neighbor_edge_plus20pct": (
+                "minimum_expected_net_edge_bps = 4.8"),
+            "permuted_labels": (
+                "seed 20260728; permute finite fold-local calibration labels "
+                "before fitting, retain real out-of-fold labels for diagnosis"
+            ),
+            "pbo": "leave-one-fold-out selection rank over four registered variants",
+        },
         "promotion_criteria": {
             "gross_positive": True,
             "net_base_positive": True,
@@ -154,4 +201,3 @@ def protocol_sha256(payload: dict) -> str:
     if claimed is not None and claimed != actual:
         raise ValueError("protocol hash mismatch")
     return actual
-
