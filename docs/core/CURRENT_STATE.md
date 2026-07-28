@@ -7,8 +7,41 @@
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, artefactos íntegros de resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B24_NO_PASS; incumbent Demo contenido; VALIDATION/TEST/mainnet/dinero real bloqueados, 2026-07-28)
+## Estado actual y siguiente frontera (B25_TRAIN_NO_PASS; incumbent Demo contenido; VALIDATION/TEST/mainnet/dinero real bloqueados, 2026-07-28)
 
+- **B25 `B25_TRAIN_NO_PASS` (2026-07-28).** Único worktree `Trading-b25`, rama
+  `research/b25-intraday-stochastic-alpha-engine`, base exacta B24
+  `243db20…97d36e`. B21.3.4 y B24 quedan congelados y sin modificar.
+  Los nueve hallazgos de la auditoría de B24 se verificaron **en el código** y se
+  repararon; el de cuantización resultó peor de lo reportado (además del falso
+  positivo, la `rtol` por defecto de `np.isclose` tragaba hasta 100 pasos en
+  cantidades grandes). B25 encontró además tres defectos no listados: identidad
+  contable tautológica, precio de entrada nunca verificado contra `open[t+1]`, y
+  un límite de pérdida diaria que nunca se liberaba. Cuatro defectos propios de
+  las reparaciones se hallaron por prueba antes de existir cualquier resultado, a
+  costa de **dos congelamientos descartados sin resultado observado**
+  ([registro](../gates/b25/decisions/B25_DISCARDED_PROTOCOL_FREEZE_2026-07-28.md)).
+  El protocolo definitivo se congeló con hash
+  `f8ca9b71…e1bc6348` y consumió exactamente cuatro candidatos, dos ablaciones y
+  dos centinelas. Candidato seleccionado por regla congelada
+  `B25-H4-HIERARCHICAL-FULL`: bruto **+12.91 bps del notional**, costo ejecutable
+  **12.52 bps**, neto **+0.40 bps** (+46.31 USDT en 3.5 años), PF `1.0039`,
+  3/7 folds positivos, mediana por fold `-41.43`, CSCV PBO `0.757`, DSR `0.271`,
+  Reality Check `p=0.829`, costos ×1.5 `-736.54`, capital continuo `-12.56`.
+  La calibración **sí** pasó (cobertura central 90 % = `0.8984`, ECE `0.042`,
+  IC `0.0391`, `se_mu`≈41 bps frente a `sigma`≈437 bps) y los dos centinelas se
+  comportaron como exige el protocolo (permutación `-331.13` sin superar
+  criterios núcleo; desplazamiento futuro `+34 693.55`, prueba de que el arnés ve
+  un edge cuando existe). `passers=[]`. VALIDATION y TEST permanecen sellados; no
+  hay shadow ni Demo B25. Defecto abierto registrado: la capa de régimen nunca
+  activa tendencia por un error de escala y actuó sólo como filtro de
+  `TRANSITION`/`UNKNOWN`; **no se corrige ni se reejecuta** por prohibición de
+  retuning posterior al resultado. Dictamen:
+  [`../gates/b25/decisions/B25_TRAIN_CLOSEOUT_2026-07-28.md`](../gates/b25/decisions/B25_TRAIN_CLOSEOUT_2026-07-28.md).
+  Contrato:
+  [`../specs/INTRADAY_B25_STOCHASTIC_ALPHA_CONTRACT.md`](../specs/INTRADAY_B25_STOCHASTIC_ALPHA_CONTRACT.md).
+  Límites declarados:
+  [`../gates/b25/B25_LIMITATIONS.md`](../gates/b25/B25_LIMITATIONS.md).
 - **B24 `B24_NO_PASS` (2026-07-28).** Único worktree
   `Trading-b24`, rama `research/b24-multiyear-robust-alpha`, base exacta
   B21.3.4 `ba79b8b…18a88c`. La adquisición pública CORE verificó 14,046
