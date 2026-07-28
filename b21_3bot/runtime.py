@@ -1291,7 +1291,9 @@ class Runtime:
 
     def seal_campaign_boundary(self, *, exchange_equity: float,
                                campaign_id: str | None = None,
-                               after_probe: str | None = None) -> dict:
+                               after_probe: str | None = None,
+                               probe_net_before: float | None = None,
+                               probe_net_source: str | None = None) -> dict:
         """Cierra formalmente la etapa de probes y abre la campaña natural.
 
         Preserva toda la historia técnica: no borra ni altera las pérdidas del
@@ -1301,10 +1303,19 @@ class Runtime:
         """
         now = self.now_ms()
         campaign_id = campaign_id or f"b21-3-3-campaign-{now}"
-        probe_net = self.technical_net_pnl()
+        # Lo tecnico de ESTE proceso, y ademas lo declarado desde fuera: la
+        # perdida del probe de B21.3.2 vive en el journal historico, no en el
+        # ledger de este proceso, asi que sin declararla un cero se leeria como
+        # "no hubo perdida tecnica".
+        in_process = self.technical_net_pnl()
+        probe_net = (
+            float(probe_net_before) if probe_net_before is not None
+            else in_process)
         self.campaign_boundary = CampaignBoundary.seal(
             campaign_id=campaign_id, exchange_equity=float(exchange_equity),
-            now_ms=now, after_probe=after_probe, probe_net_before=probe_net)
+            now_ms=now, after_probe=after_probe, probe_net_before=probe_net,
+            probe_net_source=(
+                probe_net_source or "IN_PROCESS_TECHNICAL_LEDGER"))
         # La atribución arranca de cero en el nuevo baseline: los buckets
         # anteriores pertenecen a la etapa de probes, no a la campaña.
         self.attribution = AccountAttributionLedger(
@@ -1330,8 +1341,25 @@ class Runtime:
         return payload
 
     def strategy_zero_state(self) -> dict:
-        """Prueba comprobable de que la estrategia arranca en cero."""
+        """Prueba comprobable de que la estrategia arranca en cero.
+
+        El invariante no negociable de la mision, escrito como una sola
+        conjuncion: cero ordenes naturales y cero fills naturales implican cero
+        trades estrategicos, cero P&L estrategico y cero perdidas consecutivas.
+        Se calcula, no se afirma, y por eso puede comprobarse desde fuera.
+        """
+        starts_at_zero = (
+            int(self.ledger.order_count) == 0
+            and int(self.ledger.fill_count) == 0
+            and len(self.ledger.closed) == 0
+            and abs(self.strategy_net_pnl()) < 1e-12
+            and int(self.strategy_consecutive_losses()) == 0)
         return {
+            "strategy_starts_at_zero": bool(starts_at_zero),
+            # Sinonimos cortos para leer el estado sin conocer el prefijo.
+            "closed_trades": len(self.ledger.closed),
+            "net_pnl": self.strategy_net_pnl(),
+            "consecutive_losses": self.strategy_consecutive_losses(),
             "natural_orders": int(self.ledger.order_count),
             "natural_fills": int(self.ledger.fill_count),
             "strategy_closed_trades": len(self.ledger.closed),
@@ -4753,6 +4781,76 @@ class Runtime:
         self.counters["reconciliation_cycles"] += 1
         self._checkpoint()
 
+    def seal_campaign(self, *, campaign_id: str | None = None,
+                      after_probe: str | None = None,
+                      probe_net_before: float | None = None,
+                      probe_net_source: str | None = None) -> dict:
+        """Cierra la etapa de probes y abre la campana natural, si procede.
+
+        Sella SOLO con la cuenta realmente limpia: cero posiciones, cero
+        ordenes, cero algo y cero desconocidos, verificado contra el exchange en
+        este momento y no contra memoria local. El baseline es el equity REAL
+        observado ahora, de modo que la perdida tecnica anterior queda fuera de
+        la campana y la estrategia empieza en cero de verdad.
+
+        No borra nada: la historia tecnica sigue en el journal y en su bucket.
+        """
+        if self.mode != "DEMO":
+            raise RuntimeErrorB21("sealing a campaign requires DEMO mode")
+        self.bootstrap()
+        checks: dict = {}
+        clean = reconcile_account(self.adapter.rest, {})
+        checks["exchange_positions"] = int(clean["exchange_positions"])
+        checks["open_orders"] = int(clean["open_orders"])
+        checks["normal_open_orders"] = int(clean["normal_open_orders"])
+        checks["algo_open_orders"] = int(clean["algo_open_orders"])
+        checks["unknown_positions"] = int(clean["unknown_positions"])
+        checks["unknown_orders"] = int(clean["unknown_orders"])
+        checks["reconciliation"] = clean["status"]
+        flat = (
+            clean["status"] == "PASS"
+            and not any(
+                checks[name] for name in (
+                    "exchange_positions", "open_orders", "normal_open_orders",
+                    "algo_open_orders", "unknown_positions", "unknown_orders")))
+        account = self.adapter.rest.account()
+        equity = float(account.get("totalMarginBalance", 0) or 0)
+        checks["equity"] = equity
+        if not flat or equity <= 0:
+            # Sellar sobre una cuenta sucia fijaria el baseline encima de una
+            # posicion viva y volveria a mezclar lo tecnico con lo natural.
+            self._journal_once(
+                "GATE", f"campaign-seal-refused-{self.now_ms()}", {
+                    "reason": "ACCOUNT_NOT_FLAT", "checks": checks,
+                })
+            return {"status": "REFUSED", "reason": "ACCOUNT_NOT_FLAT",
+                    "checks": checks}
+        # Lo tecnico ANTERIOR a la frontera no vive en el ledger de este
+        # proceso: vive en el journal historico y esta atribuido en el informe
+        # de migracion. Si no se declara aqui, un cero se leeria como "no hubo
+        # perdida tecnica", que es falso y es justo la confusion a evitar.
+        technical_before = self.technical_net_pnl()
+        declared_before = (
+            float(probe_net_before) if probe_net_before is not None
+            else technical_before)
+        sealed = self.seal_campaign_boundary(
+            exchange_equity=equity, campaign_id=campaign_id,
+            after_probe=after_probe, probe_net_before=declared_before,
+            probe_net_source=probe_net_source)
+        zero = self.strategy_zero_state()
+        self._checkpoint()
+        return {
+            "status": "PASS" if zero["strategy_starts_at_zero"] else "FAIL",
+            "checks": checks,
+            "boundary": sealed,
+            "strategy_zero_state": zero,
+            "technical_net_in_process_ledger": technical_before,
+            "technical_net_before_boundary": declared_before,
+            "technical_net_before_boundary_source": (
+                probe_net_source or "IN_PROCESS_TECHNICAL_LEDGER"),
+            "host": clean["host"],
+        }
+
     def run_probe(self) -> dict:
         """One real, minimum-size Demo lifecycle; never strategy P&L."""
         if self.mode != "DEMO":
@@ -5891,6 +5989,16 @@ def preflight(*, root: Path | None = None, cycles=10,
               force_history=False) -> dict:
     return Runtime(root=root).preflight(
         cycles=cycles, force_history=force_history)
+
+
+def seal_campaign(*, root: Path | None = None,
+                  campaign_id: str | None = None,
+                  after_probe: str | None = None,
+                  probe_net_before: float | None = None,
+                  probe_net_source: str | None = None) -> dict:
+    return Runtime(mode="DEMO", root=root).seal_campaign(
+        campaign_id=campaign_id, after_probe=after_probe,
+        probe_net_before=probe_net_before, probe_net_source=probe_net_source)
 
 
 def run_probe(*, root: Path | None = None) -> dict:
