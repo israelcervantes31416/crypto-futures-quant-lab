@@ -6,7 +6,7 @@ import json
 
 from .runtime import (
     observe_real_slots, observe_real_slots_after_restart,
-    preflight, run_engine, run_hold_probe, run_probe)
+    preflight, run_engine, run_hold_probe, run_probe, seal_campaign)
 from .service import install_service, start, status, stop, supervise
 from .stress import run_stress
 
@@ -34,6 +34,11 @@ def main(argv=None) -> int:
     commands.add_parser("status")
     commands.add_parser("stop")
     commands.add_parser("probe")
+    seal = commands.add_parser("seal-campaign")
+    seal.add_argument("--campaign-id", default=None)
+    seal.add_argument("--after-probe", default=None)
+    seal.add_argument("--probe-net-before", type=float, default=None)
+    seal.add_argument("--probe-net-source", default=None)
     # B21.3.2: the probe that actually holds across real closes and survives a
     # real worker restart with the position open.
     commands.add_parser("hold-probe")
@@ -51,6 +56,13 @@ def main(argv=None) -> int:
     supervisor.add_argument(
         "--mode", choices=("SHADOW", "DEMO"), default="DEMO")
     args = parser.parse_args(argv)
+    if args.command == "seal-campaign":
+        result = seal_campaign(
+            campaign_id=args.campaign_id, after_probe=args.after_probe,
+            probe_net_before=args.probe_net_before,
+            probe_net_source=args.probe_net_source)
+        _print(result)
+        return 0 if result["status"] == "PASS" else 2
     if args.command == "preflight":
         result = preflight(
             cycles=args.cycles, force_history=args.force_history)

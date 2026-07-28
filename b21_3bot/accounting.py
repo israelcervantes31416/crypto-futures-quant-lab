@@ -463,18 +463,23 @@ class CampaignBoundary:
     sealed_at_ms: int
     sealed_after_probe: str | None = None
     probe_net_before_boundary: float = 0.0
+    #: De donde sale esa cifra. Un numero sin procedencia en un registro que
+    #: decide que perdidas pertenecen a quien no es evidencia, es una creencia.
+    probe_net_source: str | None = None
     natural_only: bool = True
 
     @classmethod
     def seal(cls, *, campaign_id: str, exchange_equity: float,
              now_ms: int, after_probe: str | None = None,
-             probe_net_before: float = 0.0) -> "CampaignBoundary":
+             probe_net_before: float = 0.0,
+             probe_net_source: str | None = None) -> "CampaignBoundary":
         return cls(
             campaign_id=campaign_id,
             baseline_equity=float(exchange_equity),
             sealed_at_ms=int(now_ms),
             sealed_after_probe=after_probe,
-            probe_net_before_boundary=float(probe_net_before))
+            probe_net_before_boundary=float(probe_net_before),
+            probe_net_source=probe_net_source)
 
     def contains(self, timestamp_ms: int) -> bool:
         """¿Ese hecho ocurrió dentro de la campaña, o antes de la frontera?"""
@@ -487,6 +492,7 @@ class CampaignBoundary:
             "sealed_at_ms": self.sealed_at_ms,
             "sealed_after_probe": self.sealed_after_probe,
             "probe_net_before_boundary": self.probe_net_before_boundary,
+            "probe_net_source": self.probe_net_source,
             "natural_only": self.natural_only,
         }
 
@@ -503,6 +509,7 @@ class CampaignBoundary:
             sealed_after_probe=value.get("sealed_after_probe"),
             probe_net_before_boundary=float(
                 value.get("probe_net_before_boundary", 0.0)),
+            probe_net_source=value.get("probe_net_source"),
             natural_only=bool(value.get("natural_only", True)))
 
 
