@@ -357,6 +357,28 @@ RECONCILIATION_UNLATCH_STREAK = 3
 #: detectarla.
 ACCOUNTING_ATTRIBUTION_FAILURE = "ACCOUNTING_ATTRIBUTION_FAILURE"
 
+#: Motivos de bloqueo que son ECONOMICOS. El resto -- arranque sin ciclo de
+#: decision, degradaciones operativas, fallos de proteccion -- tambien impide
+#: entrar, pero llamarlos "campana economica bloqueada" afirma de mas: describe
+#: un problema de contabilidad donde solo hay un proceso calentando. Un estado
+#: que exagera el diagnostico se ignora igual que uno que lo esconde.
+ECONOMIC_BLOCK_REASONS = frozenset({
+    "ACCOUNTING_ATTRIBUTION_FAILURE",
+    "RECONCILIATION_FAILURE",
+    "AUTHENTICATED_RECONNECT_RECONCILIATION_FAILURE",
+    "NO_CAMPAIGN_BOUNDARY",
+    "DUAL_RECONCILIATION_FAIL",
+})
+
+
+def is_economic_block(reason) -> bool:
+    """Un motivo es economico si lo es el, o si es un latch de uno economico."""
+    text = str(reason or "")
+    if text.startswith("LATCHED:"):
+        text = text.split(":", 1)[1]
+    return text in ECONOMIC_BLOCK_REASONS
+
+
 RECONCILIATION_LATCH_REASONS = frozenset({
     "RECONCILIATION_FAILURE",
     "AUTHENTICATED_RECONNECT_RECONCILIATION_FAILURE",

@@ -265,3 +265,62 @@ class RuntimeBlocksOnDualFailureTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BlockKindTests(unittest.TestCase):
+    """Un arranque no es un problema de contabilidad.
+
+    El estado decía ``ECONOMIC_CAMPAIGN_BLOCKED`` porque el proceso aún no había
+    completado su primer ciclo de decisión. Las entradas sí estaban cerradas,
+    así que el bloqueo era real; lo que era falso era el diagnóstico. Un estado
+    que exagera se acaba ignorando igual que uno que esconde, y entonces el
+    bloqueo que sí importa pasa desapercibido.
+    """
+
+    def test_an_accounting_failure_is_economic(self):
+        from b21_3bot.accounting import is_economic_block
+
+        self.assertTrue(is_economic_block(ACCOUNTING_ATTRIBUTION_FAILURE))
+        self.assertTrue(is_economic_block("RECONCILIATION_FAILURE"))
+        self.assertTrue(is_economic_block("DUAL_RECONCILIATION_FAIL"))
+        self.assertTrue(is_economic_block("NO_CAMPAIGN_BOUNDARY"))
+
+    def test_a_latched_economic_reason_is_still_economic(self):
+        from b21_3bot.accounting import is_economic_block
+
+        self.assertTrue(
+            is_economic_block(f"LATCHED:{ACCOUNTING_ATTRIBUTION_FAILURE}"))
+
+    def test_an_operational_degradation_is_not_economic(self):
+        from b21_3bot.accounting import is_economic_block
+
+        for reason in ("DEGRADED_NO_LIVE_DECISION_CYCLE",
+                       "DEGRADED_UNIVERSE_INCOMPLETE", "PROTECTION_FAILURE",
+                       "RESIZE_UNCONFIRMED", "DRAWDOWN_KILL"):
+            with self.subTest(reason=reason):
+                self.assertFalse(is_economic_block(reason))
+
+    def test_the_runtime_labels_the_kind_of_block(self):
+        import tempfile
+        from pathlib import Path
+
+        from b21_3bot.runtime import Runtime
+
+        with tempfile.TemporaryDirectory() as tmp:
+            runtime = Runtime(root=Path(tmp), now_ms=lambda: 1785200000000)
+            runtime.campaign_boundary = CampaignBoundary.seal(
+                campaign_id="c1", exchange_equity=BASELINE,
+                now_ms=1785199000000)
+            runtime.risk.entries_blocked_reason = (
+                "DEGRADED_NO_LIVE_DECISION_CYCLE")
+            state = runtime.economic_campaign_state()
+            self.assertEqual(state["economic_campaign_state"], "BLOCKED")
+            self.assertEqual(state["block_kind"], "OPERATIONAL")
+            self.assertEqual(state["economic_block_reasons"], [])
+            runtime.risk.entries_blocked_reason = (
+                ACCOUNTING_ATTRIBUTION_FAILURE)
+            economic = runtime.economic_campaign_state()
+            self.assertEqual(economic["block_kind"], "ECONOMIC")
+            self.assertIn(
+                ACCOUNTING_ATTRIBUTION_FAILURE,
+                economic["economic_block_reasons"])

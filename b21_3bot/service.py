@@ -102,9 +102,13 @@ def status(*, root: Path | None = None) -> dict:
     listen_key_live = bool(
         authenticated.get("listen_key_present") is True and stream_live)
     economic_campaign = state.get("economic_campaign") or {}
+    # Solo un bloqueo ECONOMICO se anuncia como campana economica bloqueada:
+    # un proceso calentando no tiene un problema de contabilidad, y decir que lo
+    # tiene entrena a quien lee el estado a no creerselo.
     economically_blocked = bool(
         economic_campaign
-        and economic_campaign.get("economic_campaign_state") != "ACTIVE")
+        and economic_campaign.get("economic_campaign_state") != "ACTIVE"
+        and economic_campaign.get("block_kind") == "ECONOMIC")
     campaign_running = (
         state.get("mode") == "DEMO"
         and operational == "RUNNING"
@@ -220,6 +224,7 @@ def status(*, root: Path | None = None) -> dict:
             "economic_campaign_state",
             "UNKNOWN" if live else "STOPPED"),
         "block_reason": economic_campaign.get("block_reason"),
+        "block_kind": economic_campaign.get("block_kind"),
         "block_reasons": economic_campaign.get("block_reasons") or [],
         "campaign_id": economic_campaign.get("campaign_id"),
         "baseline_equity": economic_campaign.get("baseline_equity"),
