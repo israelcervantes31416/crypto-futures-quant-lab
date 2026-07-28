@@ -409,6 +409,7 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_b21_3_3_stop_after_resize.py",
     "tests/test_b21_3_3_de_risk_decision.py",
     "tests/test_b21_3_3_migration_restart.py",
+    "tests/test_b21_3_3_seal_campaign.py",
     "b21_3bot/accounting.py",
     "b21_3bot/migration.py",
     # Herramienta de mutación contable: prueba que las pruebas sostienen algo.
