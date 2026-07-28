@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 
 from .audit import run_b22_audit
+from .campaign import run_train_campaign
 from .costs import build_cost_surface
 from .inventory import build_inventory
 from .protocol import build_protocol
@@ -42,6 +43,9 @@ def main(argv=None) -> int:
     protocol = commands.add_parser("freeze-protocol")
     protocol.add_argument("--cost-surface", type=Path, required=True)
     protocol.add_argument("--output", type=Path, action="append")
+    campaign = commands.add_parser("run-train")
+    campaign.add_argument("--output", type=Path, action="append")
+    campaign.add_argument("--ledger-root", type=Path, required=True)
     args = parser.parse_args(argv)
     if args.command == "audit-b22":
         result = run_b22_audit()
@@ -60,6 +64,11 @@ def main(argv=None) -> int:
         cost_surface = json.loads(
             args.cost_surface.read_text(encoding="utf-8"))
         result = build_protocol(cost_surface)
+    elif args.command == "run-train":
+        result, ledgers = run_train_campaign()
+        args.ledger_root.mkdir(parents=True, exist_ok=True)
+        for name, ledger in ledgers.items():
+            _atomic_json(args.ledger_root / f"{name}.json", ledger)
     else:
         return 2
     for output in args.output or ():
