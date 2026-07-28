@@ -2,13 +2,29 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** estado global operativo actual (Track B principal; Track A pausado) y snapshot histórico de gates de Track A
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1, cierre científico B5/B5.1, B6 paper local, auditoría/release final B6, apertura/freeze/cierre B7, mandato/cierre B8 realtime shadow + Demo ready 2026-07-22 (USER), cierres B9/B10 y freeze B11 + mandato/cierre B11-A 2026-07-23 (USER), mandato/cierre técnico B20 2026-07-24, mandato/freeze/selección/cierre técnico B21, mandatos B21.1/B21.2 y mandato B21.3 de decisión live + leverage adaptativo Demo 2026-07-24/2026-07-25 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
-**Última revisión:** 2026-07-25
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1, cierre científico B5/B5.1, B6 paper local, auditoría/release final B6, apertura/freeze/cierre B7, mandato/cierre B8 realtime shadow + Demo ready 2026-07-22 (USER), cierres B9/B10 y freeze B11 + mandato/cierre B11-A 2026-07-23 (USER), mandato/cierre técnico B20 2026-07-24, mandato/freeze/selección/cierre técnico B21, mandatos B21.1/B21.2, mandato B21.3 de decisión live + leverage adaptativo Demo 2026-07-24/2026-07-25 y mandato B21.3.4 de endurecimiento técnico 2026-07-28 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
+**Última revisión:** 2026-07-28
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, artefactos íntegros de resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B21.3 campaña Demo agresiva RUNNING; B21.2 preservado como rollback degradado; mainnet/dinero real bloqueados, 2026-07-25)
+## Estado actual y siguiente frontera (B21.3.4 campaña Demo RUNNING; B21.3.2 preservado como rollback; mainnet/dinero real bloqueados, 2026-07-28)
 
+- **B21.3.4 `B21_3_4_TECHNICAL_HARDENING_COMPLETE` (2026-07-28).**
+  Cutover no destructivo completado desde el journal B21.3.3/B21.3.2 al root
+  externo `track_b/b21_3_4`: el prefijo de 7,806,435 bytes coincide en SHA-256
+  (`761ca076…e9a88f6b`) y el root anterior permanece como rollback. La campaña
+  sigue siendo `B21_3_3_NATURAL_CAMPAIGN_1`, con baseline y equity Demo
+  **4996.30112853**, estrategia en cero, cuenta flat, cero órdenes normales o
+  Algo y reconciliación dual PASS. Engine, supervisor y journal writer poseen
+  locks exclusivos del kernel con identidad de proceso verificada; la entrada
+  Startup anterior está preservada pero desactivada. El preflight ligado al
+  commit de implementación `35449fd` pasó con cero órdenes y el runtime alcanzó
+  `B21_3_4_DEMO_CAMPAIGN_RUNNING` mediante una abstención natural, sin forzar
+  trades. 444/444 pruebas B21.3 focales PASS; validador `repo` PASS;
+  `local-full` sigue FAIL por material local y respaldos ausentes y no se
+  degrada. No cambia campeón, señal, sizing, leverage, costos ni riesgo; no
+  demuestra rentabilidad y no autoriza mainnet/dinero real. Estado:
+  [`../gates/b21_3_4/B21_3_4_STATUS.json`](../gates/b21_3_4/B21_3_4_STATUS.json).
 - **B21.3.3 EN CURSO (2026-07-27) — recuperación contable y frontera de
   campaña.** B21.3.2 metía el probe técnico en el ledger de la estrategia y
   confiaba en un campo `strategy_pnl_credit=false` que nadie miraba: una pérdida

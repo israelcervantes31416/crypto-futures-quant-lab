@@ -1,0 +1,56 @@
+{
+  "schema": "b21-3-4-status-v1",
+  "mission": "B21.3.4",
+  "state": "B21_3_4_TECHNICAL_HARDENING_COMPLETE",
+  "observed_at_ms": 1785259351416,
+  "implementation_commit": "35449fd8caa20a1cd9dd8a3a83a1250e76e8c53d",
+  "runtime": {
+    "classification": "B21_3_4_DEMO_CAMPAIGN_RUNNING",
+    "process_state": "RUNNING",
+    "runtime_root": "track_b/b21_3_4",
+    "engine_pid_at_observation": 16860,
+    "supervisor_pid_at_observation": 24796,
+    "single_writer": {
+      "engine_lock_held": true,
+      "engine_identity_matches": true,
+      "supervisor_lock_held": true,
+      "supervisor_identity_matches": true,
+      "journal_lock_held": true,
+      "journal_identity_matches": true
+    }
+  },
+  "campaign": {
+    "campaign_id": "B21_3_3_NATURAL_CAMPAIGN_1",
+    "baseline_equity": 4996.30112853,
+    "observed_equity": 4996.30112853,
+    "economic_campaign_state": "ACTIVE",
+    "dual_reconciliation": "PASS",
+    "natural_orders": 0,
+    "natural_fills": 0,
+    "strategy_net_pnl": 0.0,
+    "preserved": true
+  },
+  "account": {
+    "exchange_positions": 0,
+    "normal_open_orders": 0,
+    "algo_open_orders": 0,
+    "unknown_positions": 0,
+    "unknown_orders": 0,
+    "reconciliation": "PASS"
+  },
+  "cutover": {
+    "journal_prefix_preserved": true,
+    "predecessor_runtime_root_preserved": true,
+    "predecessor_worktree_clean": true,
+    "predecessor_startup_active": false,
+    "predecessor_startup_preserved": true,
+    "successor_startup_active": true,
+    "rollback_documented": true
+  },
+  "economic_freeze_unchanged": true,
+  "orders_forced": 0,
+  "mainnet_authenticated": false,
+  "real_money": false,
+  "profitable_strategy_demonstrated": false,
+  "next_action": "continue natural Demo observation without forced entries"
+}
