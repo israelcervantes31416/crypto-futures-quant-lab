@@ -323,9 +323,21 @@ RECONCILIATION_UNLATCH_STREAK = 3
 #: El único motivo de bloqueo que este desbloqueo puede levantar. Cualquier otro
 #: kill switch sobrevive: un fallo de reconciliación recuperado no dice nada
 #: sobre una pérdida letal ni sobre una cobertura protectora ausente.
+#: Bloqueo por fallo de ATRIBUCION, distinto del fallo de reconciliacion de
+#: cuenta. Existe porque el veredicto dual tiene que ser vinculante: si la
+#: estrategia declara P&L o trades sin actividad natural que los respalde, o si
+#: queda variacion de equity sin explicar, las entradas se cierran. B21.3.2
+#: detectaba la contaminacion y seguia operando, que es lo mismo que no
+#: detectarla.
+ACCOUNTING_ATTRIBUTION_FAILURE = "ACCOUNTING_ATTRIBUTION_FAILURE"
+
 RECONCILIATION_LATCH_REASONS = frozenset({
     "RECONCILIATION_FAILURE",
     "AUTHENTICATED_RECONNECT_RECONCILIATION_FAILURE",
+    # Se recupera con las mismas precondiciones que ya exigen
+    # strategy_attribution_pass y unattributed_within_tolerance, de modo que no
+    # puede levantarse sin que la contabilidad realmente haya cuadrado.
+    ACCOUNTING_ATTRIBUTION_FAILURE,
 })
 
 
@@ -527,7 +539,9 @@ class StrategyLedger:
         if ledger is None:
             from .telemetry import EconomicLedger
 
-            ledger = EconomicLedger()
+            # Explicito a proposito: la contaminacion original nacio de una
+            # atribucion implicita que nadie miraba.
+            ledger = EconomicLedger(attribution=STRATEGY_ATTRIBUTION)
         self.ledger = ledger
         self.refused: list[dict] = []
 
