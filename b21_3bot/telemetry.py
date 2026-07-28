@@ -38,6 +38,11 @@ class OpenTrade:
     #: Sin este campo el tramo reducido no aparece en ningún sitio hasta el
     #: cierre final, que es como B21.3.2 perdió media posición de vista.
     realized_partial_pnl: float = 0.0
+    #: Comisiones YA incluidas en un resultado realizado (parciales). El cierre
+    #: final las resta del total del exchange para no cobrarlas dos veces: sin
+    #: esto, la comisión del resize entraba otra vez en el cierre y rompía la
+    #: identidad parcial + final = total.
+    fees_booked: float = 0.0
 
     def mark(self, price: float, now_ms: int) -> None:
         sign = 1 if self.side == "LONG" else -1

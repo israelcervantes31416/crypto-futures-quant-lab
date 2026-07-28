@@ -326,7 +326,9 @@ class EconomicReplay(LifecycleReplay):
         self.costs = costs or CostModel()
         self.equity = float(equity)
         self.partial_fill_fraction = float(partial_fill_fraction)
-        self.ledger = EconomicLedger()
+        # El replay solo modela la ESTRATEGIA: si algun dia recibiera material
+        # tecnico, el ledger debe negarse en lugar de mezclarlo.
+        self.ledger = EconomicLedger(attribution="NATURAL_STRATEGY")
         self.ledger.initial_equity = float(equity)
         self.ledger.current_equity = float(equity)
         self.ledger.peak_equity = float(equity)

@@ -39,6 +39,7 @@ from .strategy import (
     CHAMPION_CONFIG_SHA256, CHAMPION_ID, LEVERAGE_LEVELS,
     FrozenChampion, net_edge_lower_bound)
 from .accounting import (
+    ACCOUNTING_ATTRIBUTION_FAILURE,
     ATTRIBUTION_BUCKETS, RECONCILIATION_LATCH_REASONS, STRATEGY_ATTRIBUTION,
     AccountAttributionLedger, AccountingError, CampaignBoundary,
     PartialRealizationEvent, ReconciliationLatch, classify_attribution,
@@ -1566,7 +1567,12 @@ class Runtime:
             for row in exits) / quantity
         all_fees = sum(
             abs(float(row.get("commission", 0))) for row in trades)
-        exit_fees = max(0.0, all_fees - trade.fees)
+        # Las comisiones ya incluidas en una realizacion parcial NO se vuelven a
+        # cobrar aqui: sin este descuento la comision del resize entraba dos
+        # veces y rompia la identidad parcial + final = total.
+        exit_fees = max(
+            0.0, all_fees - trade.fees - float(
+                getattr(trade, "fees_booked", 0.0)))
         funding_total = self.adapter.funding_cost(
             symbol, trade.entry_time_ms, self.now_ms())
         funding_delta = funding_total - trade.funding
@@ -4195,6 +4201,11 @@ class Runtime:
                 self.market.latest.get(symbol, {}).get("mark_price")
                 or trade.entry_price))
         scale = new_quantity / current if current > 0 else 0.0
+        # La comision de entrada se reparte: la parte del tramo reducido se
+        # realiza con el, y solo la del remanente sigue viva en el trade. Asi la
+        # suma de comisiones parciales y finales es exactamente la del exchange.
+        entry_fee_share = float(trade.fees) * (1.0 - scale)
+        realization_fees = float(reduction_fees) + entry_fee_share
         trade.quantity = new_quantity
         trade.initial_risk_usdt = float(trade.initial_risk_usdt) * scale
         record.current_quantity = new_quantity
@@ -4279,7 +4290,7 @@ class Runtime:
             trade_id=trade.trade_id, symbol=symbol, side=trade.side,
             slot_ms=int(plan.slot_ms), entry_price=float(trade.entry_price),
             fill_price=float(fill_price), reduced_quantity=filled,
-            remaining_quantity=new_quantity, fees=float(reduction_fees),
+            remaining_quantity=new_quantity, fees=realization_fees,
             attribution=self.attribution_of_trade(trade),
             reason=str(plan.reason), resize_count=record.resize_count)
         payload.update(realization.payload())
@@ -4313,6 +4324,9 @@ class Runtime:
             trade.realized_partial_pnl = float(
                 getattr(trade, "realized_partial_pnl", 0.0)
             ) + realization.realized_pnl
+            trade.fees_booked = float(
+                getattr(trade, "fees_booked", 0.0)) + realization_fees
+            trade.fees = float(trade.fees) - entry_fee_share
             self._journal_once(
                 "PARTIAL_REALIZATION",
                 f"partial-{trade.trade_id}-{record.resize_count}",
@@ -4532,9 +4546,10 @@ class Runtime:
             equity - self.ledger.initial_equity
             if self.ledger.initial_equity is not None else 0.0)
         accounting_difference = equity_change - local_net
-        accounting_pass = (
+        legacy_accounting_pass = (
             bool(self.open_trades())
             or abs(accounting_difference) <= 0.05)
+        accounting_anchored = self.campaign_boundary is not None
         # Reconciliacion DUAL y vinculante. Son dos preguntas distintas y
         # B21.3.2 las confundia en una: la cuenta pregunta si toda la variacion
         # de equity esta explicada, y la estrategia pregunta si su P&L se
@@ -4560,7 +4575,12 @@ class Runtime:
         self.account["technical_probe_net_pnl"] = self.technical_net_pnl()
         self.account["economic_reconciliation"] = {
             "status": "PASS" if (
-                accounting_pass and dual["status"] == "PASS") else "FAIL",
+                (accounting_anchored or legacy_accounting_pass)
+                and dual["status"] == "PASS") else "FAIL",
+            "binding_check": (
+                "ATTRIBUTION_IDENTITY" if accounting_anchored
+                else "LEGACY_EQUITY_DIFFERENCE"),
+            "legacy_accounting_pass": legacy_accounting_pass,
             "account_status": account_report["status"],
             "strategy_status": dual["strategy"]["status"],
             "strategy_reasons": dual["strategy"]["reasons"],
@@ -4572,8 +4592,6 @@ class Runtime:
                 bool(self.open_trades()),
             "equity_metrics": ledger_equity,
         }
-        self._observe_reconciliation(
-            dual, result=result, now=now)
         self.last_reconcile_ms = now
         self.account.update({
             "positions": result["exchange_positions"],
@@ -4605,12 +4623,24 @@ class Runtime:
         if (
             result["status"] != "PASS"
             or not coverage_pass
-            or not accounting_pass
+            or (not accounting_anchored and not legacy_accounting_pass)
         ):
             self.risk.entries_blocked_reason = "RECONCILIATION_FAILURE"
             self.adapter.entries_blocked_reason = "RECONCILIATION_FAILURE"
+        elif dual["status"] != "PASS":
+            # Vinculante, no informativo. La comprobacion heredada de arriba
+            # pasa incondicionalmente mientras haya posicion abierta y tolera
+            # 0.05 USDT, asi que jamas habria visto la contaminacion de
+            # B21.3.2: probe acreditado a la estrategia con cero ordenes
+            # naturales y la cuenta cuadrando perfectamente.
+            self.risk.entries_blocked_reason = ACCOUNTING_ATTRIBUTION_FAILURE
+            self.adapter.entries_blocked_reason = (
+                ACCOUNTING_ATTRIBUTION_FAILURE)
         else:
             self.lease = self.owner.renew(result)
+        # Despues de decidir, no antes: el enganche tiene que ver el bloqueo del
+        # ciclo en curso, no el del anterior.
+        self._observe_reconciliation(dual, result=result, now=now)
         self.journal.append(
             "RECONCILIATION", f"reconcile-{now}",
             now, {
