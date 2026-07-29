@@ -139,6 +139,62 @@ class B25B26AttributionTests(unittest.TestCase):
                 path.resolve(),
             )
 
+    def test_b25_reproduction_accepts_only_protocol_metadata_drift(self):
+        report = {
+            "verdict": "B25_REPRODUCED_WITH_DIFFERENCES",
+            "difference_count": 1,
+            "differences": [
+                {
+                    "path": "protocol_sha256",
+                    "canonical": "a",
+                    "reproduced": "b",
+                }
+            ],
+            "terminal_evidence": {"unchanged": True},
+        }
+        payload = {"selected_candidate": "B25-H4-HIERARCHICAL-FULL"}
+        with patch.object(
+            attribution.subprocess,
+            "run",
+        ), patch.object(
+            attribution,
+            "_load_json",
+            side_effect=(report, payload),
+        ):
+            accepted, observed = attribution._run_b25_reproduction(
+                Path("unused"), label="synthetic"
+            )
+        self.assertIs(observed, payload)
+        self.assertTrue(
+            accepted["attribution_acceptance"]["accepted"]
+        )
+
+    def test_b25_reproduction_rejects_any_economic_difference(self):
+        report = {
+            "verdict": "B25_REPRODUCED_WITH_DIFFERENCES",
+            "difference_count": 1,
+            "differences": [
+                {
+                    "path": "trials.B25.isolated.net_pnl_usdt",
+                    "canonical": 1.0,
+                    "reproduced": 2.0,
+                }
+            ],
+            "terminal_evidence": {"unchanged": True},
+        }
+        with patch.object(
+            attribution.subprocess,
+            "run",
+        ), patch.object(
+            attribution,
+            "_load_json",
+            side_effect=(report, {}),
+        ):
+            with self.assertRaises(attribution.AttributionError):
+                attribution._run_b25_reproduction(
+                    Path("unused"), label="synthetic"
+                )
+
 
 if __name__ == "__main__":
     unittest.main()
