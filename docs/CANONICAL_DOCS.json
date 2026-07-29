@@ -5048,6 +5048,86 @@
    "last_reviewed": "2026-07-23",
    "gate": "B13",
    "validation_ids": []
+  },
+  {
+   "path": "docs/gates/b13/decisions/B13_ACCELERATED_FORWARD_GATE_OVERRIDE_2026-07-24.md",
+   "title": "B13 accelerated forward gate override",
+   "canonical_for": "b13 28d gate superseded by user accelerated 72h gate; deadlines and consequences",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER accelerated mandate 2026-07-24",
+   "required_for_tasks": [
+    "b13",
+    "gate",
+    "shadow"
+   ],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B13",
+   "validation_ids": []
+  },
+  {
+   "path": "docs/gates/b13/evidence/B13_FORWARD_PROTOCOL_MIGRATION_2026-07-24.jsonl",
+   "title": "B13 forward protocol migration",
+   "canonical_for": "b13 formal migration of the official run across commits (halt + resume, no economic changes)",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER accelerated mandate 2026-07-24",
+   "required_for_tasks": [
+    "b13",
+    "shadow",
+    "evidence"
+   ],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B13",
+   "validation_ids": []
+  },
+  {
+   "path": "configs/track_b/b13_demo_accelerated_72h_v1.0.json",
+   "title": "B13 demo accelerated 72h campaign frozen config",
+   "canonical_for": "b13 demo campaign hard limits, sizing, overnight/final gates and prohibitions",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "USER accelerated mandate 2026-07-24",
+   "required_for_tasks": [
+    "b13",
+    "demo",
+    "gate"
+   ],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B13",
+   "validation_ids": []
+  },
+  {
+   "path": "docs/gates/b13/evidence/B13_DEMO_ACCELERATED_CONSUMPTION.jsonl",
+   "title": "B13 demo accelerated campaign exact-once marker",
+   "canonical_for": "b13 demo 72h campaign consumption state (opened/completed, separate from b8)",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "campaign config + USER mandate",
+   "required_for_tasks": [
+    "b13",
+    "demo",
+    "evidence"
+   ],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B13",
+   "validation_ids": []
+  },
+  {
+   "path": "docs/gates/b13/evidence/B13_STRESS_RESULT_2026-07-24.json",
+   "title": "B13 local stress harness result",
+   "canonical_for": "b13 massive local stress evidence (exact-once, bit-exact pnl, 429/418, monthly refresh)",
+   "status": "ACTIVE_CANONICAL",
+   "authority": "b13bot/stress.py harness",
+   "required_for_tasks": [
+    "b13",
+    "stress",
+    "evidence"
+   ],
+   "supersedes": [],
+   "last_reviewed": "2026-07-24",
+   "gate": "B13",
+   "validation_ids": []
   }
  ]
 }

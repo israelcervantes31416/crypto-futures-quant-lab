@@ -51,6 +51,17 @@ class RiskEngine13:
         self.losing_days_streak = 0
         self.alerts: list[dict] = []
 
+    def snapshot(self) -> dict:
+        return {"day_turnover": self.day_turnover, "current_day": self.current_day,
+                "losing_days_streak": self.losing_days_streak,
+                "alerts": list(self.alerts)}
+
+    def restore(self, snapshot: dict) -> None:
+        self.day_turnover = float(snapshot.get("day_turnover", 0.0))
+        self.current_day = snapshot.get("current_day")
+        self.losing_days_streak = int(snapshot.get("losing_days_streak", 0))
+        self.alerts = list(snapshot.get("alerts", []))
+
     def new_day(self, day: int, prev_day_net: float | None) -> None:
         if self.current_day is not None and prev_day_net is not None:
             if prev_day_net < 0:

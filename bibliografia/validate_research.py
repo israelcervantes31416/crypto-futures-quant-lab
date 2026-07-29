@@ -239,6 +239,12 @@ EXPECTED_PYTHON_FILES = {
     "b13bot/cli.py",
     "tests/test_b13_bot.py",
     "tests/test_b13_engine_parity.py",
+    # Gate acelerado 72h (mandato USER 2026-07-24): estres local masivo y
+    # campana Demo predictiva exact-once (ordenes SOLO en Binance Demo, 1x,
+    # ISOLATED, limites duros); mainnet imposible por allowlist.
+    "b13bot/stress.py",
+    "b13bot/demo72.py",
+    "tests/test_b13_demo72.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
@@ -3210,7 +3216,11 @@ def check_security_and_tracked_files(results: Results, tracked: set[str]) -> Non
                 and rel not in G3_ENDPOINT_ENFORCEMENT_FILES
                 and rel not in B2_ENDPOINT_ENFORCEMENT_FILES
                 and rel not in B13_ENDPOINT_ENFORCEMENT_FILES
-                and not is_b8_network_path(rel)):
+                and not is_b8_network_path(rel)
+                # b13bot/demo72.py y su test son la capa de ejecución Demo
+                # autorizada (mandato USER 2026-07-24), misma clase que
+                # b8realtime/demo_orders.py: host Demo congelado, sin mainnet.
+                and not is_b13_network_path(rel)):
             results.failures.append(f"forbidden trading/private endpoint token in {rel}")
         if any(pattern.search(text) for pattern in live_endpoint_patterns):
             # Hosts públicos read-only permitidos únicamente dentro de los paquetes
