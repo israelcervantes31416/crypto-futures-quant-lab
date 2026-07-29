@@ -4,7 +4,7 @@ type: log
 status: ACTIVE
 authority: derived
 created: 2026-07-28
-updated: 2026-07-28
+updated: 2026-07-29
 sources: []
 related: ["01_KNOWLEDGE/INDEX.md"]
 tags: ["log", "entrypoint"]
@@ -33,3 +33,28 @@ Registro append-only. Las entradas nuevas se añaden al final.
 - `.obsidian/`: ignorado por `.gitignore`; Codex no escribió su configuración.
   `workspace.json` cambió concurrentemente por un proceso local y se conservó.
 - Rutas canónicas/operativas: sin movimientos ni cambios detectados.
+
+## [2026-07-29] gate | Allowlist canónica de Python reparada
+
+- Rama: `maintenance/knowledge-validator-allowlist`; PR #75; merge `69e3491`.
+- Causa: `scripts/validate_knowledge.py` entró en PR #74 sin registrarse en
+  `EXPECTED_PYTHON_FILES`, único motivo de FAIL en `--mode repo`.
+- Resultado: `validate_research.py --mode repo` PASS; sin tocar decisiones,
+  gates ni superficie económica.
+
+## [2026-07-29] mission | Misión intradía integrada, no ejecutada
+
+- Rama: `docs/mission-intraday-alpha-discovery`; commit base `69e3491`;
+  commit `d1a5fd4`; PR #76.
+- Canon: [`docs/NEXT_MISSION.md`](../docs/NEXT_MISSION.md) pasa a
+  `ECONOMIC_MISSION_MANDATED_NOT_STARTED` y enruta el mandato USER
+  [`docs/missions/INTRADAY_ALPHA_DISCOVERY.md`](../docs/missions/INTRADAY_ALPHA_DISCOVERY.md).
+- Consumidores actualizados por enlace: `docs/CURRENT_STATE.md`,
+  `docs/DOCS_INDEX.md`, `docs/START_HERE.md`, `AGENTS.md`, `CLAUDE.md`.
+- Wiki derivada actualizada: `INDEX.md`, `40_research/RESEARCH_INDEX.md`,
+  `20_wiki/authority/CURRENT_PROJECT_STATE.md`.
+- Ejecución económica: no iniciada. Ninguna fase de la misión se ejecutó y
+  VALIDATION/TEST no se abrieron.
+- Validación: `validate_research.py --mode repo` PASS;
+  `unittest tests.test_canonical_docs` OK; `validate_knowledge.py` PASS;
+  `git diff --check` limpio.

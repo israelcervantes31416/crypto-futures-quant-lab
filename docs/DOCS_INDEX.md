@@ -8,6 +8,8 @@
 - `START_HERE.md` — única lectura inicial.
 - `CURRENT_STATE.md` — estado vinculante.
 - `NEXT_MISSION.md` — alcance siguiente.
+- `missions/INTRADAY_ALPHA_DISCOVERY.md` — mandato USER de la misión vigente;
+  no es autoridad de alcance, se enruta desde `NEXT_MISSION.md`.
 - `../README.md`, `../AGENTS.md`, `../CLAUDE.md` — entradas breves.
 
 ## Capacidades y código

@@ -24,7 +24,8 @@ automatización intradía, sin afirmar alpha ni rentabilidad.
 
 MUST NOT:
 
-- ejecutar TRAIN, backtests, búsqueda o tuning;
+- ejecutar TRAIN, backtests, búsqueda o tuning fuera del alcance vigente
+  declarado en `docs/NEXT_MISSION.md`;
 - abrir/reutilizar VALIDATION/TEST/OOS;
 - ejecutar shadow de estrategia o Demo;
 - transmitir órdenes, usar margen/apalancamiento o dinero real;
@@ -35,6 +36,7 @@ MUST NOT:
 
 ## Cambios permitidos
 
+- trabajo dentro del alcance vigente de `docs/NEXT_MISSION.md`;
 - mantenimiento y pruebas focales;
 - documentación/procedencia;
 - colector público B26 sin credenciales ni órdenes;
