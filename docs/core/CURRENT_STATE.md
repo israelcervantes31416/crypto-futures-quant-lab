@@ -7,10 +7,10 @@
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, artefactos íntegros de resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (recuperación B26 pre-Confirmación 2; colector público activo; VALIDATION/TEST/mainnet/dinero real bloqueados, 2026-07-28)
+## Estado actual y siguiente frontera (Confirmación 2 congelada y aún no ejecutada; colector público activo; VALIDATION/TEST/mainnet/dinero real bloqueados, 2026-07-28)
 
-- **B26 Confirmación 1 `B26_CONFIRMATION_1_TECHNICAL_ABORT`; recuperación
-  controlada pre-Confirmación 2 (2026-07-28).** Único
+- **B26 Confirmación 1 `B26_CONFIRMATION_1_TECHNICAL_ABORT`; Confirmación 2
+  congelada, sin claim y aún no ejecutada (2026-07-28).** Único
   worktree `Trading-b26`, rama
   `research/b26-orthogonal-regime-moe-intraday-alpha`, base exacta B25
   `d642cb2…083b`. B21.3.4 y B25 fueron verificados y permanecen congelados.
@@ -31,6 +31,9 @@
   exactamente una Confirmación 2 con economía idéntica; no autoriza una
   tercera. La reparación formaliza next-open causal, máscaras independientes
   4/8/12/23 h, forced-flat terminal y persistencia durable STAGE_0–STAGE_8.
+  La Confirmación 2 quedó congelada antes de observar resultados con protocolo
+  `cc1ff507…14750`, código agregado `9199d353…a0ec` y paridad canónica
+  verificada en 17/17 campos económicos. Su claim exact-once todavía no existe.
   VALIDATION y TEST siguen sellados; no hay shadow trading ni Demo B26.
   El colector público BTC/ETH/SOL/BNB continúa como
   `B26_MICROSTRUCTURE_COLLECTION_RUNNING`, sin credenciales ni órdenes.

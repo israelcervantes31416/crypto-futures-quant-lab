@@ -1,0 +1,1006 @@
+{
+  "aggregate_code_sha256": "9199d353731e922b3c0636d2b2a594fb9cef716b143d62a9044db10acb06a0ec",
+  "authorised_failure_states": [
+    "B26_CONFIRMATION_2_TECHNICAL_ABORT",
+    "B26_TRAIN_NO_PASS"
+  ],
+  "code_hashes": {
+    "b25engine/audit.py": "8e6a3c1c73ca0fea0b2714194713bb841b74453827d7d7679a65d282edc8f524",
+    "b25engine/calibration.py": "da536cb0b6c3c0bf6489d0697baff474f2ae08edeb28c4a7b60e73682702bdd2",
+    "b25engine/clock.py": "976e6aa6b670c518bc2b2b97040c2d0e79eaf58ba8a37a74289dc9411c207ab5",
+    "b25engine/costs.py": "b6226cc697f95fd19769994fef484b6e938c638b8564e752c6816ee3398859c9",
+    "b25engine/data.py": "f9762e8d4dd764fbf18307e74177d90a1c0b392a8a87a9abbe16f767ea5d5fd7",
+    "b25engine/distribution.py": "46a11ca509749596344eb29fdb6561be03a223a33af36a8ab8ca5cb1f43f3fbc",
+    "b25engine/features.py": "af30920174b90d284db555742c1d497fc19b49d9dfe2217d90b278490a373427",
+    "b25engine/folds.py": "5674bea5c599c18752565123e99c37da0e504b86140679267b7e0f6aa16ad81b",
+    "b25engine/labels.py": "34943178977d34889c61b4860d8a06faf1da7456aa3010a639f7036572863a34",
+    "b25engine/metrics.py": "075b577fabe5a3b2531e9ec3243faa35f3d431cfc0f9f3b08cb55b837c7808ad",
+    "b25engine/policy.py": "654d9a15fb36dc11ccd8f67edb8b9eea3b4a66ea4346c2d18145fa05fe88eb2f",
+    "b25engine/regime.py": "e5ec1d495974aa46fefb055766233535e227be25f19b6c3693ca182ab580d789",
+    "b25engine/replay.py": "15627fbd9e30c35d70fb1427aeb228e3885af57a42e51776d93cacd27c3d6fdb",
+    "b25engine/statespace.py": "aafb470faac18b1e6c6a3c3b39b28a0dedbc9519c477b442c89951bc85e8dfd4",
+    "b25engine/stats.py": "d9219ddac0865ada62424a9f9e3efc348924e93a1c2f9a4f10366182c599be35",
+    "b25engine/volatility.py": "0ac47df90ef9d89eb1c64093e1828a9343b42b08634116058a6d8d319f36c9e5",
+    "b26engine/acquisition.py": "6a43346ac47fc23b7eea6e964287b647ae45b5ebd15a1600ca7962298b55ad1e",
+    "b26engine/campaign.py": "d44955bcec8e5959769c0448df51d1ba2c1373274b67afe81969f3bb1b3d5e14",
+    "b26engine/campaign2.py": "337b66c7ab4675c7bec569b36bc7648409a571f9e35b2a0c153cb90d21a4a8fc",
+    "b26engine/durable.py": "e488a84a8a80024587327790c0c68296b8965d072110fdf0a1e45c7c0655fa05",
+    "b26engine/evaluation.py": "9600e355fd272797f5104e202eb83c91a9866d7ae6df70e14f624dabb8c5d8f4",
+    "b26engine/features.py": "09ca0d21074af60fefc00a658c0d626db6955dcec8da6cc67dfcf71c45d7a483",
+    "b26engine/gate.py": "44f842e839730f00e422a14095fcb9a0550679e60c83e63e6f3c0f5260e5997a",
+    "b26engine/governance.py": "830bd49728f01e75b1d3971a41202d475b19c351dfbb609d1d6ae1fbb86ff5b9",
+    "b26engine/model.py": "d3946f8aa377bc56d5476310a900816bdc3059c0246ab54911cc7e1885436c1c",
+    "b26engine/paths.py": "27cdf399b6dddfff62656328755b1089b486544839b3597ddee45ba20aa04a16",
+    "b26engine/pipeline.py": "4b783a6916fe068c369dfe5be394eb903024326d29807af435e1e9a433c3d007",
+    "b26engine/portfolio.py": "a6b3084473942e43a1fa8e3e8b765e0541c035608c862c179aeec749bb33383c",
+    "b26engine/protocol.py": "8b3e3b7547ca410b0919efa5668c2c9eb2610b638a0b572bb2f400c2b96f6f85",
+    "b26engine/regime.py": "abde6a27fa2fd5354ca543bee19f673c9485625e389fe79dac58a083d3378912",
+    "b26engine/router.py": "64b51fcf61307b0b554da03f1dd23ef6f2bc6bddf0b9fe5f3c213e7521cee8e8",
+    "b26engine/stats.py": "b34694da43eaa0ed79927aa448a2b0d056dcaa0e536aef3a87c61d2ee2f945fd",
+    "b26engine/survival.py": "8cdc496b26ddf94452d091ed246362651eefa8b7c5eabc84d8fc8ab6f9b8aff7",
+    "b26engine/terminal.py": "0c44a8cc98405624f8afc6100c79a82ca641a59a171dfa4a4ccf64199a0cef45"
+  },
+  "conditional_next_steps": {
+    "demo_only_after_shadow_and_parity_pass": true,
+    "open_test_only_if_validation_pass": true,
+    "open_validation_only_if_train_pass": true,
+    "shadow_trading_only_if_test_pass": true
+  },
+  "confirmation_attempt_limit": 1,
+  "confirmation_candidate": "B26-C4-ORTHOGONAL-REGIME-MOE",
+  "confirmation_number": 2,
+  "created_utc": "2026-07-29T00:58:31.376728+00:00",
+  "dataset": {
+    "b24_dataset_id": "b24_multiyear_c5837d35e1ebe8836e05",
+    "b24_manifest_sha256": "4d93e958c87da057b83f4d500de9fa41399c6260da55be8cfbfb586a01250aa2",
+    "b26_data_contract_sha256": "a4dba0a4a2568dfdc812c284d159d378673c7c027e28939820f17fc2e5e775cd",
+    "bars_including_warmup": 187104,
+    "causal_availability_enforced": true,
+    "normalized_inventory": {
+      "created_utc": "2026-07-28T23:19:29.054080+00:00",
+      "normalized_rows": 1448215,
+      "schema": "b26-orthogonal-normalized-inventory-v1",
+      "sealed_splits_opened": [],
+      "stream_count": 14,
+      "streams": [
+        {
+          "bytes": 4864554,
+          "causal_publication_guard": true,
+          "duplicate_timestamps": 2,
+          "first_timestamp_ms": 1638316800000,
+          "last_timestamp_ms": 1735688700000,
+          "normalized_rows": 108151,
+          "product": "FUTURES_UM_METRICS",
+          "raw_archives": 1127,
+          "raw_rows": 324439,
+          "relative_path": "normalized/futures_um_metrics/ADAUSDT_15m.jsonl.gz",
+          "sha256": "6c7400bf264298ff55e499067cd2d6fe8185986e92a7ac64c7391b818e525acc",
+          "symbol": "ADAUSDT",
+          "synthetic_observations": 0
+        },
+        {
+          "bytes": 4711449,
+          "causal_publication_guard": true,
+          "duplicate_timestamps": 0,
+          "first_timestamp_ms": 1638316800000,
+          "last_timestamp_ms": 1735688700000,
+          "normalized_rows": 108149,
+          "product": "FUTURES_UM_METRICS",
+          "raw_archives": 1127,
+          "raw_rows": 324380,
+          "relative_path": "normalized/futures_um_metrics/AVAXUSDT_15m.jsonl.gz",
+          "sha256": "dc7a9fc33a77b175e81c191a39d2d4caf5b03547b147158a0f40e4b9496f2313",
+          "symbol": "AVAXUSDT",
+          "synthetic_observations": 0
+        },
+        {
+          "bytes": 4932574,
+          "causal_publication_guard": true,
+          "duplicate_timestamps": 2,
+          "first_timestamp_ms": 1638316800000,
+          "last_timestamp_ms": 1735688700000,
+          "normalized_rows": 108151,
+          "product": "FUTURES_UM_METRICS",
+          "raw_archives": 1127,
+          "raw_rows": 324402,
+          "relative_path": "normalized/futures_um_metrics/BCHUSDT_15m.jsonl.gz",
+          "sha256": "6d2b7bc0c4ee5547d901481e69f03ceae9d0b8f1d82940efaa2c9b36af062037",
+          "symbol": "BCHUSDT",
+          "synthetic_observations": 0
+        },
+        {
+          "bytes": 4858645,
+          "causal_publication_guard": true,
+          "duplicate_timestamps": 2,
+          "first_timestamp_ms": 1638316800000,
+          "last_timestamp_ms": 1735688700000,
+          "normalized_rows": 108151,
+          "product": "FUTURES_UM_METRICS",
+          "raw_archives": 1127,
+          "raw_rows": 324439,
+          "relative_path": "normalized/futures_um_metrics/BNBUSDT_15m.jsonl.gz",
+          "sha256": "40a989eb18b47b642649e42129cf3d44273a9ce68f5bfc9ec33ada19b6e43002",
+          "symbol": "BNBUSDT",
+          "synthetic_observations": 0
+        },
+        {
+          "bytes": 6951017,
+          "causal_publication_guard": true,
+          "duplicate_timestamps": 75257,
+          "first_timestamp_ms": 1598918400000,
+          "last_timestamp_ms": 1735688700000,
+          "normalized_rows": 151826,
+          "product": "FUTURES_UM_METRICS",
+          "raw_archives": 1583,
+          "raw_rows": 530528,
+          "relative_path": "normalized/futures_um_metrics/BTCUSDT_15m.jsonl.gz",
+          "sha256": "00f70a69d3a082323eca4b2a01279299f53fe9f5dec08b6c4e0cb3956d90f809",
+          "symbol": "BTCUSDT",
+          "synthetic_observations": 0
+        },
+        {
+          "bytes": 4990491,
+          "causal_publication_guard": true,
+          "duplicate_timestamps": 2,
+          "first_timestamp_ms": 1638316800000,
+          "last_timestamp_ms": 1735688700000,
+          "normalized_rows": 108151,
+          "product": "FUTURES_UM_METRICS",
+          "raw_archives": 1127,
+          "raw_rows": 324439,
+          "relative_path": "normalized/futures_um_metrics/DOGEUSDT_15m.jsonl.gz",
+          "sha256": "1308658c9c8e46965007b068312faabd0413f0503278e4f3ef32189f18a98bc6",
+          "symbol": "DOGEUSDT",
+          "synthetic_observations": 0
+        },
+        {
+          "bytes": 4837954,
+          "causal_publication_guard": true,
+          "duplicate_timestamps": 0,
+          "first_timestamp_ms": 1638316800000,
+          "last_timestamp_ms": 1735688700000,
+          "normalized_rows": 108151,
+          "product": "FUTURES_UM_METRICS",
+          "raw_archives": 1127,
+          "raw_rows": 324439,
+          "relative_path": "normalized/futures_um_metrics/DOTUSDT_15m.jsonl.gz",
+          "sha256": "825b69124490e05a5ddd8120e5391db0ee232142447dbc56d8d46932d4cc4c84",
+          "symbol": "DOTUSDT",
+          "synthetic_observations": 0
+        },
+        {
+          "bytes": 5033961,
+          "causal_publication_guard": true,
+          "duplicate_timestamps": 2,
+          "first_timestamp_ms": 1638316800000,
+          "last_timestamp_ms": 1735688700000,
+          "normalized_rows": 108151,
+          "product": "FUTURES_UM_METRICS",
+          "raw_archives": 1127,
+          "raw_rows": 324439,
+          "relative_path": "normalized/futures_um_metrics/ETHUSDT_15m.jsonl.gz",
+          "sha256": "b89bf0c0e35884adce09a2bdae108a576e3f0da36ff492bb0537b17a98b3a10b",
+          "symbol": "ETHUSDT",
+          "synthetic_observations": 0
+        },
+        {
+          "bytes": 4961767,
+          "causal_publication_guard": true,
+          "duplicate_timestamps": 0,
+          "first_timestamp_ms": 1638316800000,
+          "last_timestamp_ms": 1735688700000,
+          "normalized_rows": 108151,
+          "product": "FUTURES_UM_METRICS",
+          "raw_archives": 1127,
+          "raw_rows": 324439,
+          "relative_path": "normalized/futures_um_metrics/LINKUSDT_15m.jsonl.gz",
+          "sha256": "7902520bd5288e7ec95c6497c9bfa83b3b10dbd2ca1171f0db20cddc49d6e2d7",
+          "symbol": "LINKUSDT",
+          "synthetic_observations": 0
+        },
+        {
+          "bytes": 4999381,
+          "causal_publication_guard": true,
+          "duplicate_timestamps": 2,
+          "first_timestamp_ms": 1638316800000,
+          "last_timestamp_ms": 1735688700000,
+          "normalized_rows": 108151,
+          "product": "FUTURES_UM_METRICS",
+          "raw_archives": 1127,
+          "raw_rows": 324396,
+          "relative_path": "normalized/futures_um_metrics/LTCUSDT_15m.jsonl.gz",
+          "sha256": "5b8b866109dbbdcb7547c3b989b46e6252339db3ea07d16d9c8a0bcac081286f",
+          "symbol": "LTCUSDT",
+          "synthetic_observations": 0
+        },
+        {
+          "bytes": 4760246,
+          "causal_publication_guard": true,
+          "duplicate_timestamps": 3,
+          "first_timestamp_ms": 1638316800000,
+          "last_timestamp_ms": 1735688700000,
+          "normalized_rows": 108147,
+          "product": "FUTURES_UM_METRICS",
+          "raw_archives": 1127,
+          "raw_rows": 324422,
+          "relative_path": "normalized/futures_um_metrics/SOLUSDT_15m.jsonl.gz",
+          "sha256": "c92a7288d2305d6f3c822249eb2bc7f3d6e59468e58e49aa824d75c26972928b",
+          "symbol": "SOLUSDT",
+          "synthetic_observations": 0
+        },
+        {
+          "bytes": 5000079,
+          "causal_publication_guard": true,
+          "duplicate_timestamps": 0,
+          "first_timestamp_ms": 1638316800000,
+          "last_timestamp_ms": 1735688700000,
+          "normalized_rows": 108151,
+          "product": "FUTURES_UM_METRICS",
+          "raw_archives": 1127,
+          "raw_rows": 324438,
+          "relative_path": "normalized/futures_um_metrics/XRPUSDT_15m.jsonl.gz",
+          "sha256": "4d558e48fda4441682a44520f84fbf484bc4f6aaea1acb9aeb836fd07b1d5265",
+          "symbol": "XRPUSDT",
+          "synthetic_observations": 0
+        },
+        {
+          "bytes": 1166593,
+          "causal_publication_guard": true,
+          "duplicate_timestamps": 0,
+          "first_timestamp_ms": 1687219200000,
+          "last_timestamp_ms": 1735688700000,
+          "normalized_rows": 53368,
+          "product": "OPTION_BVOL",
+          "raw_archives": 556,
+          "raw_rows": 47976074,
+          "relative_path": "normalized/option_bvol/BTCBVOLUSDT_15m.jsonl.gz",
+          "sha256": "11cf205f72ccf5bd1cbf2ec45bde07c181b8c1985e00a9f55d25bb2af7badfd6",
+          "symbol": "BTCBVOLUSDT",
+          "synthetic_observations": 0
+        },
+        {
+          "bytes": 1175971,
+          "causal_publication_guard": true,
+          "duplicate_timestamps": 0,
+          "first_timestamp_ms": 1687219200000,
+          "last_timestamp_ms": 1735688700000,
+          "normalized_rows": 53366,
+          "product": "OPTION_BVOL",
+          "raw_archives": 556,
+          "raw_rows": 47946704,
+          "relative_path": "normalized/option_bvol/ETHBVOLUSDT_15m.jsonl.gz",
+          "sha256": "15b2f7edd564fba7fcaeee70d1f12ad5680b69582527fa3f4b3f4bede5eecb59",
+          "symbol": "ETHBVOLUSDT",
+          "synthetic_observations": 0
+        }
+      ],
+      "synthetic_observations": 0
+    },
+    "orthogonal_acquisition": {
+      "bytes": 649728885,
+      "counts": {
+        "CACHED": 15092,
+        "MISSING_CACHED": 5026
+      },
+      "created_utc": "2026-07-28T23:12:10.794779+00:00",
+      "credentials_used": false,
+      "jobs": 20118,
+      "missing_entries": 5026,
+      "products": [
+        "FUTURES_UM_METRICS",
+        "OPTION_BVOL"
+      ],
+      "public_only": true,
+      "schema": "b26-public-archive-acquisition-v1",
+      "synthetic_observations": 0,
+      "verified_entries": 15092
+    },
+    "sealed_splits": [
+      "VALIDATION",
+      "TEST"
+    ],
+    "sealed_splits_opened": [],
+    "split": "WARMUP+TRAIN",
+    "symbols": 40,
+    "synthetic_observations": false
+  },
+  "distribution": {
+    "calibration_groups": [
+      "fold",
+      "year",
+      "regime",
+      "asset",
+      "dominant horizon",
+      "LONG/SHORT",
+      "volatility tercile",
+      "liquidity tercile"
+    ],
+    "horizons_bars": [
+      16,
+      32,
+      48,
+      92
+    ],
+    "law": "fold-specific empirical scaled residual law",
+    "mean_uncertainty": "cluster-robust sandwich",
+    "predictive_dispersion": "inner-validation HAR residual scale",
+    "single_horizon_selected_per_fold": false
+  },
+  "execution": {
+    "adverse": "ADVERSE_EXECUTABLE",
+    "cost_contract": {
+      "fill_liquidity": "observed quote volume of the execution bar",
+      "impact": "impact_coefficient_bps * sqrt(participation) per side",
+      "maker_can_justify_promotion": false,
+      "participation_definition": "executed quote notional / bar quote volume (never equity fraction)",
+      "pre_trade_and_fill_share_function": true,
+      "pre_trade_liquidity": "trailing 24h median quote volume at or before t",
+      "promotional_scenario": "BASE_TAKER_EXECUTABLE",
+      "quantization": "floor onto quantity step with binary-float repair",
+      "scenarios": {
+        "ADVERSE_EXECUTABLE": {
+          "cost_multiplier": 1.0,
+          "fill_capacity_multiplier": 0.75,
+          "impact_coefficient_bps": 25.0,
+          "liquidity_participation_cap": 0.0005,
+          "maker_adverse_selection_bps": 0.0,
+          "maker_attempt": false,
+          "maker_fee_bps_per_side": 2.0,
+          "maker_fill_probability": 0.0,
+          "maker_timeout_bars": 2,
+          "minimum_slippage_bps_per_side": 3.0,
+          "missed_fill_modulus": 13,
+          "name": "ADVERSE_EXECUTABLE",
+          "promotional": false,
+          "spread_multiplier": 1.5,
+          "taker_fee_bps_per_side": 5.5
+        },
+        "BASE_TAKER_EXECUTABLE": {
+          "cost_multiplier": 1.0,
+          "fill_capacity_multiplier": 1.0,
+          "impact_coefficient_bps": 15.0,
+          "liquidity_participation_cap": 0.001,
+          "maker_adverse_selection_bps": 0.0,
+          "maker_attempt": false,
+          "maker_fee_bps_per_side": 2.0,
+          "maker_fill_probability": 0.0,
+          "maker_timeout_bars": 2,
+          "minimum_slippage_bps_per_side": 1.5,
+          "missed_fill_modulus": null,
+          "name": "BASE_TAKER_EXECUTABLE",
+          "promotional": true,
+          "spread_multiplier": 1.0,
+          "taker_fee_bps_per_side": 5.0
+        },
+        "HYBRID_MAKER_TAKER_EXECUTABLE": {
+          "cost_multiplier": 1.0,
+          "fill_capacity_multiplier": 0.75,
+          "impact_coefficient_bps": 15.0,
+          "liquidity_participation_cap": 0.001,
+          "maker_adverse_selection_bps": 2.5,
+          "maker_attempt": true,
+          "maker_fee_bps_per_side": 2.0,
+          "maker_fill_probability": 0.45,
+          "maker_timeout_bars": 2,
+          "minimum_slippage_bps_per_side": 1.5,
+          "missed_fill_modulus": null,
+          "name": "HYBRID_MAKER_TAKER_EXECUTABLE",
+          "promotional": false,
+          "spread_multiplier": 1.0,
+          "taker_fee_bps_per_side": 5.0
+        }
+      },
+      "spread_proxy": "clip((high-low)/close/sqrt(max(trade_count,1))*10000, 0.5, 25) bps"
+    },
+    "entry": "confirmed close t -> open t+1",
+    "funding": "every settlement inside half-open holding interval",
+    "hybrid": "non-promotional stress because queue history is insufficient",
+    "promotional": "BASE_TAKER_EXECUTABLE"
+  },
+  "experts_and_router": {
+    "compatibility": [
+      [
+        0.8,
+        1.0,
+        0.2,
+        0.7,
+        0.7,
+        0.6,
+        0.8,
+        0.4
+      ],
+      [
+        0.8,
+        1.0,
+        0.2,
+        0.7,
+        0.7,
+        0.6,
+        0.8,
+        0.4
+      ],
+      [
+        0.7,
+        0.2,
+        1.0,
+        0.7,
+        0.8,
+        0.7,
+        0.7,
+        0.5
+      ],
+      [
+        0.8,
+        1.0,
+        0.1,
+        1.0,
+        0.9,
+        0.7,
+        0.8,
+        0.8
+      ],
+      [
+        0.7,
+        0.8,
+        0.2,
+        0.8,
+        0.7,
+        0.8,
+        0.6,
+        1.0
+      ],
+      [
+        0.2,
+        0.2,
+        0.0,
+        0.4,
+        0.2,
+        0.3,
+        0.2,
+        0.8
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "experts": [
+      {
+        "availability": "CORE_MULTIYEAR",
+        "expert_id": "E1_STOCHASTIC_STATE_SPACE",
+        "family": "STOCHASTIC_STATE_SPACE",
+        "features": [
+          "idiosyncratic_drift_24h",
+          "idiosyncratic_drift_uncertainty",
+          "innovation_z",
+          "beta_state_uncertainty",
+          "residual_momentum_4h",
+          "residual_momentum_12h",
+          "ewma_vol_24h"
+        ],
+        "mechanism": "filtered idiosyncratic drift and dynamic factor uncertainty",
+        "notes": "",
+        "own_oof_predictions": true,
+        "promoted": true,
+        "ridge": 100.0
+      },
+      {
+        "availability": "CORE_MULTIYEAR",
+        "expert_id": "E2_TREND_BREAKOUT",
+        "family": "TREND_BREAKOUT",
+        "features": [
+          "return_4h",
+          "return_8h",
+          "return_12h",
+          "return_24h",
+          "directional_efficiency_4h",
+          "directional_efficiency_12h",
+          "directional_efficiency_24h",
+          "return_acceleration_4h_12h",
+          "range_expansion_z",
+          "break_intensity"
+        ],
+        "mechanism": "same-horizon directional persistence plus expansion and breakout",
+        "notes": "",
+        "own_oof_predictions": true,
+        "promoted": true,
+        "ridge": 120.0
+      },
+      {
+        "availability": "CORE_MULTIYEAR",
+        "expert_id": "E3_MEAN_REVERSION",
+        "family": "MEAN_REVERSION",
+        "features": [
+          "innovation_z",
+          "xs_innovation_z",
+          "xs_residual_momentum_4h",
+          "xs_residual_momentum_12h",
+          "vol_compression",
+          "sign_entropy_24h",
+          "range_mean_4h"
+        ],
+        "mechanism": "extreme factor residuals and innovations revert toward local equilibrium",
+        "notes": "",
+        "own_oof_predictions": true,
+        "promoted": true,
+        "ridge": 100.0
+      },
+      {
+        "availability": "CORE_MULTIYEAR_ORTHOGONAL_FROM_2020_09_WHERE_OBSERVED",
+        "expert_id": "E4_DERIVATIVES_POSITIONING",
+        "family": "DERIVATIVES_POSITIONING",
+        "features": [
+          "oi_change_4h",
+          "oi_change_24h",
+          "oi_price_divergence_4h",
+          "oi_value_surprise",
+          "top_account_positioning_z",
+          "top_position_positioning_z",
+          "global_positioning_z",
+          "taker_ratio_z",
+          "funding_mean_24h",
+          "basis_mark_index"
+        ],
+        "mechanism": "price/OI divergence, positioning crowding, funding and basis identify new risk, covering and squeeze pressure",
+        "notes": "",
+        "own_oof_predictions": true,
+        "promoted": true,
+        "ridge": 180.0
+      },
+      {
+        "availability": "CORE_MULTIYEAR_AGGREGATE_ONLY",
+        "expert_id": "E5_ORDER_FLOW_PROXY",
+        "family": "ORDER_FLOW",
+        "features": [
+          "flow_imbalance_4h",
+          "flow_imbalance_12h",
+          "flow_persistence",
+          "xs_flow_imbalance_4h",
+          "quote_surprise",
+          "liquidity_deterioration",
+          "range_mean_4h"
+        ],
+        "mechanism": "aggregate taker-flow persistence and liquidity shocks proxy pressure; book/queue features remain out of historical domain",
+        "notes": "",
+        "own_oof_predictions": true,
+        "promoted": true,
+        "ridge": 100.0
+      },
+      {
+        "availability": "MIXED_CORE_AND_ORTHOGONAL",
+        "expert_id": "E6_NONLINEAR_TABULAR",
+        "family": "NONLINEAR_TABULAR",
+        "features": [
+          "innovation_z",
+          "oi_price_divergence_4h",
+          "taker_ratio_z",
+          "range_expansion_z",
+          "tanh_innovation_z",
+          "tanh_xs_residual_momentum_12h",
+          "tanh_oi_price_divergence_4h",
+          "tanh_taker_ratio_z",
+          "tanh_range_expansion_z"
+        ],
+        "mechanism": "fixed bounded nonlinear basis captures saturation without a hidden hyperparameter search",
+        "notes": "",
+        "own_oof_predictions": true,
+        "promoted": true,
+        "ridge": 220.0
+      },
+      {
+        "availability": "CORE_MULTIYEAR",
+        "expert_id": "E7_CROSS_ASSET_FACTOR",
+        "family": "CROSS_ASSET_DYNAMIC_FACTOR",
+        "features": [
+          "beta_btc_dynamic",
+          "beta_eth_dynamic",
+          "beta_state_uncertainty",
+          "xs_residual_momentum_4h",
+          "xs_residual_momentum_12h",
+          "xs_residual_momentum_24h",
+          "xs_vol_compression"
+        ],
+        "mechanism": "dynamic BTC/ETH betas and cross-sectional residual strength isolate relative rather than market-wide movement",
+        "notes": "",
+        "own_oof_predictions": true,
+        "promoted": true,
+        "ridge": 140.0
+      },
+      {
+        "availability": "ENHANCED_HISTORICAL_FROM_2023_06_20",
+        "expert_id": "E8_OPTIONS_VOLATILITY",
+        "family": "OPTIONS_IMPLIED_VOLATILITY",
+        "features": [
+          "btc_bvol_z",
+          "eth_bvol_z",
+          "vol_compression",
+          "vol_of_vol",
+          "range_expansion_z",
+          "down_up_semivariance_ratio_24h"
+        ],
+        "mechanism": "implied-volatility repricing conditions continuation and tail risk",
+        "notes": "",
+        "own_oof_predictions": true,
+        "promoted": true,
+        "ridge": 140.0
+      }
+    ],
+    "horizons_bars": [
+      16,
+      32,
+      48,
+      92
+    ],
+    "microstructure_book_model": {
+      "promoted": false,
+      "reason": "realtime collection began in B26 and has no multiyear historical queue/depth coverage"
+    },
+    "neural_graph_model": {
+      "promoted": false,
+      "reason": "dynamic-factor baseline must first demonstrate incremental value; no graph neural model was fitted"
+    },
+    "regimes": [
+      "TREND_UP",
+      "TREND_DOWN",
+      "RANGE",
+      "BREAKOUT",
+      "VOLATILITY_EXPANSION",
+      "STRESS",
+      "TRANSITION",
+      "UNKNOWN"
+    ],
+    "router": {
+      "entropy_regularization": true,
+      "inner_validation_oof_only": true,
+      "out_of_domain_weight": 0.0,
+      "outer_fold_performance_used_for_weights": false,
+      "shrinkage_to_uniform": 0.2
+    },
+    "sequential_deep_model": {
+      "promoted": false,
+      "reason": "no causal incremental evidence over ridge/state-space baselines and insufficient trial budget for a defensible nested search"
+    }
+  },
+  "feature_registry_sha256": "c480f0f61450026ea7ced649be455485fbb060aa7368f9eb0986a970e470d4d0",
+  "folds": [
+    {
+      "embargo_bars": 8,
+      "evaluation": [
+        "2021-07-01T00:00:00.000",
+        "2022-01-01T00:00:00.000"
+      ],
+      "index": 0,
+      "inner_fit_end": "2021-02-28T22:00:00.000",
+      "inner_validation": [
+        "2021-03-01T23:00:00.000",
+        "2021-06-29T23:00:00.000"
+      ],
+      "outer_fit": [
+        "2020-01-01T00:00:00.000",
+        "2021-06-29T23:00:00.000"
+      ],
+      "purge_bars": 100
+    },
+    {
+      "embargo_bars": 8,
+      "evaluation": [
+        "2022-01-01T00:00:00.000",
+        "2022-07-01T00:00:00.000"
+      ],
+      "index": 1,
+      "inner_fit_end": "2021-08-31T22:00:00.000",
+      "inner_validation": [
+        "2021-09-01T23:00:00.000",
+        "2021-12-30T23:00:00.000"
+      ],
+      "outer_fit": [
+        "2020-01-01T00:00:00.000",
+        "2021-12-30T23:00:00.000"
+      ],
+      "purge_bars": 100
+    },
+    {
+      "embargo_bars": 8,
+      "evaluation": [
+        "2022-07-01T00:00:00.000",
+        "2023-01-01T00:00:00.000"
+      ],
+      "index": 2,
+      "inner_fit_end": "2022-02-28T22:00:00.000",
+      "inner_validation": [
+        "2022-03-01T23:00:00.000",
+        "2022-06-29T23:00:00.000"
+      ],
+      "outer_fit": [
+        "2020-01-01T00:00:00.000",
+        "2022-06-29T23:00:00.000"
+      ],
+      "purge_bars": 100
+    },
+    {
+      "embargo_bars": 8,
+      "evaluation": [
+        "2023-01-01T00:00:00.000",
+        "2023-07-01T00:00:00.000"
+      ],
+      "index": 3,
+      "inner_fit_end": "2022-08-31T22:00:00.000",
+      "inner_validation": [
+        "2022-09-01T23:00:00.000",
+        "2022-12-30T23:00:00.000"
+      ],
+      "outer_fit": [
+        "2020-01-01T00:00:00.000",
+        "2022-12-30T23:00:00.000"
+      ],
+      "purge_bars": 100
+    },
+    {
+      "embargo_bars": 8,
+      "evaluation": [
+        "2023-07-01T00:00:00.000",
+        "2024-01-01T00:00:00.000"
+      ],
+      "index": 4,
+      "inner_fit_end": "2023-02-28T22:00:00.000",
+      "inner_validation": [
+        "2023-03-01T23:00:00.000",
+        "2023-06-29T23:00:00.000"
+      ],
+      "outer_fit": [
+        "2020-01-01T00:00:00.000",
+        "2023-06-29T23:00:00.000"
+      ],
+      "purge_bars": 100
+    },
+    {
+      "embargo_bars": 8,
+      "evaluation": [
+        "2024-01-01T00:00:00.000",
+        "2024-07-01T00:00:00.000"
+      ],
+      "index": 5,
+      "inner_fit_end": "2023-08-31T22:00:00.000",
+      "inner_validation": [
+        "2023-09-01T23:00:00.000",
+        "2023-12-30T23:00:00.000"
+      ],
+      "outer_fit": [
+        "2020-01-01T00:00:00.000",
+        "2023-12-30T23:00:00.000"
+      ],
+      "purge_bars": 100
+    },
+    {
+      "embargo_bars": 8,
+      "evaluation": [
+        "2024-07-01T00:00:00.000",
+        "2025-01-01T00:00:00.000"
+      ],
+      "index": 6,
+      "inner_fit_end": "2024-02-29T22:00:00.000",
+      "inner_validation": [
+        "2024-03-01T23:00:00.000",
+        "2024-06-29T23:00:00.000"
+      ],
+      "outer_fit": [
+        "2020-01-01T00:00:00.000",
+        "2024-06-29T23:00:00.000"
+      ],
+      "purge_bars": 100
+    }
+  ],
+  "frozen_before_confirmation_results": true,
+  "hypothesis_definitions_sha256": "08aa728c6a7acd6aa922871fc22aa5653a02702501b7f965fb737076db6a474e",
+  "mainnet_authenticated": false,
+  "mandatory_metrics": [
+    "gross/net/expectancy/PF/Calmar/Sharpe",
+    "DSR/PBO/White Reality Check/SPA",
+    "drawdown/duration/CVaR/expected shortfall",
+    "turnover/costs/funding/slippage",
+    "hit rate/payoff/active days/round trips/MAE/MFE",
+    "calibration/coverage/concentration/stability"
+  ],
+  "mandatory_stress": [
+    "costs x1.5",
+    "costs x2",
+    "adverse executable",
+    "hybrid maker/taker non-promotional",
+    "delayed entry",
+    "maker misses/fallback/partial-fill capacity",
+    "exclude best symbol/month/year/regime",
+    "parameter neighbours",
+    "feature/orthogonal/expert/router ablation",
+    "universe reduction",
+    "regime perturbation",
+    "label permutation",
+    "future shift",
+    "placebo",
+    "temporal bootstrap"
+  ],
+  "mission": "B26_CONFIRMATION_2_TECHNICAL_RECOVERY",
+  "nesting": {
+    "embargo_bars": 8,
+    "expert_fit": "inner-fit only",
+    "inner": "120-day validation strictly inside each fit span",
+    "outer": "seven six-month rolling-origin TRAIN folds",
+    "outer_results_used_for_any_weight_or_parameter": false,
+    "purge_bars": 100,
+    "router_fit": "inner-validation OOF predictions only"
+  },
+  "parent_confirmation": {
+    "classification": "B26_CONFIRMATION_1_TECHNICAL_ABORT",
+    "number": 1,
+    "original_commit": "dea328a77976eb6463866e9ec40a0cc88f334fd2",
+    "protocol_file_sha256": "595fe67219c089c5866de2225a26f2e2c9f5e6746f7b16d7febd72cde79ac587",
+    "protocol_sha256": "8052b26279c6562ca525c8b4e4f6d669867d63517bbacc2ee9556a5e2b82bdc2",
+    "reason": "OOF predictions and replay ledgers were not persisted",
+    "resume_permitted": false
+  },
+  "portfolio": {
+    "challenger": "exact robust mean-CVaR subset enumeration",
+    "full_kelly": false,
+    "incumbent": "B25 greedy maximum three positions",
+    "maximum_positions": 3,
+    "promotion_rule": "only if inner OOF economics beat greedy"
+  },
+  "preconfirmation_registry_sha256": "0037e850f9d980170e3f2c016304e645d8b715d2bfa861aad40fbd90b6f569ee",
+  "profitable_strategy_demonstrated": false,
+  "promotion_criteria": {
+    "adverse_net_minimum_usdt": -150.0,
+    "central_90_coverage_maximum": 0.96,
+    "central_90_coverage_minimum": 0.82,
+    "confirmation_candidate": "B26-C4-ORTHOGONAL-REGIME-MOE",
+    "costs_x2_net_minimum_usdt": -150.0,
+    "cscv_pbo_maximum": 0.5,
+    "deflated_sharpe_ratio_minimum": 0.9,
+    "delayed_entry_net_minimum_usdt": -100.0,
+    "expected_calibration_error_maximum": 0.06,
+    "gross_edge_bps_minimum": 20.0,
+    "maximum_drawdown_fraction": 0.2,
+    "maximum_hard_cap_exit_share": 0.35,
+    "maximum_regime_absolute_share": 0.5,
+    "maximum_symbol_absolute_share": 0.35,
+    "maximum_turnover_equity_units": 300.0,
+    "maximum_year_absolute_share": 0.5,
+    "minimum_active_days": 150,
+    "minimum_each_direction_trade_share": 0.15,
+    "minimum_gross_bps_improvement_over_b25": 5.0,
+    "minimum_net_improvement_over_b25_usdt": 200.0,
+    "minimum_round_trips": 150,
+    "net_edge_bps_minimum": 5.0,
+    "net_pnl_usdt_minimum": 250.0,
+    "parameter_neighbor_net_minimum_usdt": -100.0,
+    "positive_fold_share_minimum": 0.7142857142857143,
+    "positive_year_share_minimum": 0.75,
+    "profit_factor_minimum": 1.1,
+    "promotional_scenario": "BASE_TAKER_EXECUTABLE",
+    "reality_check_p_value_maximum": 0.1,
+    "selection_rule": "candidate fixed structurally before outer-fold results; no selection by maximum confirmation PnL",
+    "spa_p_value_maximum": 0.1,
+    "worst_year_net_minimum_usdt": -150.0
+  },
+  "protocol_sha256": "cc1ff5071d7afb2374ac08c14a9bd36c83bcf4a5368ae84315a31c0510f14750",
+  "real_money": false,
+  "regime": {
+    "dimensionless_inputs": true,
+    "persistence": 0.975,
+    "states": [
+      "TREND_UP",
+      "TREND_DOWN",
+      "RANGE",
+      "BREAKOUT",
+      "VOLATILITY_EXPANSION",
+      "STRESS",
+      "TRANSITION",
+      "UNKNOWN"
+    ],
+    "stress_transition_unknown_nontradable": true,
+    "trend_and_volatility_same_horizon": true,
+    "trend_horizon_bars": 384
+  },
+  "registered_comparisons": [
+    "B26-C1-BEST-FIXED-EXPERT",
+    "B26-C2-SIMPLE-AVERAGE-MOE",
+    "B26-C3-REGIME-MOE-CORE",
+    "B26-C4-ORTHOGONAL-REGIME-MOE",
+    "B26-A1-WITHOUT-INNER-BEST-EXPERT"
+  ],
+  "risk": {
+    "add_to_losers": false,
+    "averaging_down": false,
+    "leverage_economic": 1.0,
+    "martingale": false,
+    "maximum_demo_leverage_if_later_authorised": 2.0,
+    "maximum_drawdown_fraction": 0.2,
+    "maximum_notional_fraction": 0.125,
+    "resize_up": false,
+    "risk_fraction_per_position": 0.0035,
+    "stop_required": true
+  },
+  "schema": "b26-train-protocol-freeze-v2",
+  "scope": "WARMUP_AND_TRAIN_ONLY",
+  "survival_and_actions": {
+    "clock_primary_exit": false,
+    "competing_events": [
+      "STOP_FIRST",
+      "EDGE_DECAY_FIRST",
+      "REGIME_BREAK_FIRST",
+      "LIQUIDITY_BREAK_FIRST",
+      "TIME_CAP_FIRST"
+    ],
+    "hard_cap_hours": 23.0,
+    "policy": {
+      "actions": [
+        "FLAT",
+        "OPEN_LONG",
+        "OPEN_SHORT",
+        "HOLD",
+        "REDUCE",
+        "EXIT"
+      ],
+      "entry_confidence_z": 1.0,
+      "entry_requires_all_of": [
+        "lower confidence bound on conditional mean net return > 0",
+        "calibrated P(net return > 0) > minimum_probability_net_positive",
+        "utility(OPEN) > utility(FLAT) = 0",
+        "stop probability <= maximum_stop_probability",
+        "regime is tradable (not TRANSITION or UNKNOWN)"
+      ],
+      "maximum_break_intensity": 0.55,
+      "maximum_stop_probability": 0.55,
+      "maximum_turbulent_posterior": 0.85,
+      "minimum_hold_bars": 4,
+      "minimum_probability_net_positive": 0.52,
+      "point_forecast_alone_can_open": false,
+      "safety_margin_bps": 2.0,
+      "shortfall_aversion": 0.06,
+      "shortfall_probability": 0.05,
+      "shrinkage": "empirical Bayes toward zero by signal-to-noise",
+      "thresholds_frozen_before_results": true,
+      "utility": "expected net return - shortfall_aversion * max(0, -ES)"
+    }
+  },
+  "technical_recovery": {
+    "authority": "USER B26 RECOVERY 2026-07-28",
+    "change_manifest_path": "docs/gates/b26/evidence/confirmation_2/B26_CONFIRMATION_2_CHANGE_MANIFEST.json",
+    "change_manifest_sha256": "a2e93659f9a88ac000e5d923f2911aab326eef0c303ad0ebf73901647dc3759e",
+    "durable_stages": [
+      "STAGE_0_FREEZE_VERIFIED",
+      "STAGE_1_MODELS_FIT",
+      "STAGE_2_OOF_PREDICTIONS_PERSISTED",
+      "STAGE_3_REPLAYS_PERSISTED",
+      "STAGE_4_CALIBRATION_PERSISTED",
+      "STAGE_5_STRESS_PERSISTED",
+      "STAGE_6_MULTIPLICITY_PERSISTED",
+      "STAGE_7_GATE_PERSISTED",
+      "STAGE_8_CONFIRMATION_COMPLETE"
+    ],
+    "horizon_masks": [
+      "executable_4h",
+      "executable_8h",
+      "executable_12h",
+      "executable_23h"
+    ],
+    "reason": "terminal calibration boundary defect before economic gate",
+    "source_commit": "4b9be7d1556bf236e490477e476ed9d5e9ef3a2d",
+    "terminal_semantics": "close[t] requires real executable open[t+1]"
+  },
+  "third_confirmation_authorised": false
+}
