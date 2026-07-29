@@ -49,8 +49,15 @@ def git_blob(commit: str, relative: str) -> bytes:
     return completed.stdout
 
 
-def materialise_frozen_package(workspace: Path, frozen_hashes: dict[str, str]) -> dict:
-    """Copy ``b25engine`` into the workspace with frozen economic sources."""
+def materialise_frozen_package(
+    workspace: Path, frozen_hashes: dict[str, str], *, restore_drift: bool = True
+) -> dict:
+    """Copy ``b25engine`` into the workspace with frozen economic sources.
+
+    ``restore_drift=False`` keeps whatever ``main`` currently has.  That is the
+    treatment arm of an attribution: identical dataset, folds, configuration and
+    cost policy, with only the drifted sources left at HEAD.
+    """
     package = workspace / "b25engine"
     if package.exists():
         shutil.rmtree(package)
@@ -60,6 +67,16 @@ def materialise_frozen_package(workspace: Path, frozen_hashes: dict[str, str]) -
     for name, expected in sorted(frozen_hashes.items()):
         current = sha256_bytes((REPO_ROOT / "b25engine" / name).read_bytes())
         if current == expected:
+            continue
+        if not restore_drift:
+            drift.append(
+                {
+                    "source": name,
+                    "frozen_sha256": expected,
+                    "head_sha256": current,
+                    "restored_from": None,
+                }
+            )
             continue
         restored = git_blob(BASELINE_COMMIT, f"b25engine/{name}")
         restored_hash = sha256_bytes(restored)
@@ -85,9 +102,20 @@ def materialise_frozen_package(workspace: Path, frozen_hashes: dict[str, str]) -
     mismatched = sorted(
         name for name, value in verified.items() if value != frozen_hashes[name]
     )
-    if mismatched:
+    if restore_drift and mismatched:
         raise SystemExit(f"workspace still drifts from the freeze: {mismatched}")
-    return {"drifted_sources": drift, "verified_sources": len(verified)}
+    expected_mismatch = sorted(item["source"] for item in drift)
+    if not restore_drift and mismatched != expected_mismatch:
+        raise SystemExit(
+            f"treatment inventory is not the declared drift: {mismatched} "
+            f"vs {expected_mismatch}"
+        )
+    return {
+        "arm": "CONTROL_FROZEN" if restore_drift else "TREATMENT_HEAD",
+        "drifted_sources": drift,
+        "verified_sources": len(verified),
+        "sources_at_head": expected_mismatch if not restore_drift else [],
+    }
 
 
 def load_campaign(workspace: Path):
@@ -150,6 +178,112 @@ def compare(canonical: object, reproduced: object, path: str = "") -> list[dict]
     ]
 
 
+#: Magnitudes the attribution reports, per replay mode.
+ATTRIBUTION_SCALARS = (
+    "round_trips",
+    "decisions",
+    "abstentions",
+    "gross_pnl_usdt",
+    "fees_usdt",
+    "execution_cost_usdt",
+    "funding_usdt",
+    "total_cost_usdt",
+    "net_pnl_usdt",
+    "profit_factor",
+    "turnover_equity_units",
+    "maximum_drawdown_fraction",
+    "maximum_drawdown_duration_bars",
+    "positive_fold_share",
+    "median_fold_net_usdt",
+    "hard_cap_exit_share",
+    "mean_duration_hours",
+)
+#: Counter dictionaries compared key by key.
+ATTRIBUTION_COUNTERS = ("exit_reasons", "rejected", "net_by_fold", "trades_by_fold")
+
+
+def _delta(control, treatment) -> dict:
+    row = {"control": control, "treatment": treatment}
+    if isinstance(control, (int, float)) and isinstance(treatment, (int, float)):
+        row["delta"] = float(treatment) - float(control)
+    return row
+
+
+def attribution(control: dict, treatment: dict, candidate: str) -> dict:
+    """Delta of one candidate between two arms of the same protocol."""
+    result: dict = {"candidate": candidate, "modes": {}}
+    for mode in ("isolated", "continuous"):
+        left = control["trials"][candidate][mode]
+        right = treatment["trials"][candidate][mode]
+        block: dict = {
+            name: _delta(left.get(name), right.get(name))
+            for name in ATTRIBUTION_SCALARS
+            if name in left or name in right
+        }
+        for name in ATTRIBUTION_COUNTERS:
+            keys = sorted(set(left.get(name, {})) | set(right.get(name, {})))
+            block[name] = {
+                key: _delta(left.get(name, {}).get(key, 0), right.get(name, {}).get(key, 0))
+                for key in keys
+            }
+        diagnostics_keys = sorted(
+            set(left.get("diagnostics", {})) | set(right.get("diagnostics", {}))
+        )
+        block["diagnostics"] = {
+            key: _delta(
+                left.get("diagnostics", {}).get(key),
+                right.get("diagnostics", {}).get(key),
+            )
+            for key in diagnostics_keys
+            if left.get("diagnostics", {}).get(key)
+            != right.get("diagnostics", {}).get(key)
+        }
+        result["modes"][mode] = block
+    left_audit = control["trials"][candidate]["audit"]
+    right_audit = treatment["trials"][candidate]["audit"]
+    result["ledger"] = {
+        "differences": compare(left_audit, right_audit, "audit"),
+        "control_fold_isolation_valid": left_audit.get("fold_isolation_valid"),
+        "treatment_fold_isolation_valid": right_audit.get("fold_isolation_valid"),
+    }
+    result["campaign"] = {
+        "classification": _delta(
+            control["classification"], treatment["classification"]
+        ),
+        "selected_candidate": _delta(
+            control["selected_candidate"], treatment["selected_candidate"]
+        ),
+        "baseline_net_usdt": _delta(
+            control["baseline_net_usdt"], treatment["baseline_net_usdt"]
+        ),
+    }
+    control_gate = gate_table(control)
+    treatment_gate = gate_table(treatment)
+    result["gate"] = {
+        criterion: _delta(row["observed"], treatment_gate[criterion]["observed"])
+        for criterion, row in control_gate.items()
+        if criterion in treatment_gate
+        and row["observed"] != treatment_gate[criterion]["observed"]
+    }
+    result["gate_pass_flips"] = {
+        criterion: {
+            "control": row["passed"],
+            "treatment": treatment_gate[criterion]["passed"],
+        }
+        for criterion, row in control_gate.items()
+        if criterion in treatment_gate
+        and row["passed"] != treatment_gate[criterion]["passed"]
+    }
+    result["net_by_candidate"] = {
+        key: _delta(
+            control["trials"][key]["isolated"]["net_pnl_usdt"],
+            treatment["trials"].get(key, {}).get("isolated", {}).get("net_pnl_usdt"),
+        )
+        for key in sorted(control["trials"])
+    }
+    return result
+
+
 def gate_table(payload: dict) -> dict[str, dict]:
     return {
         check["criterion"]: {"observed": check["observed"], "passed": check["passed"]}
@@ -159,15 +293,55 @@ def gate_table(payload: dict) -> dict[str, dict]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="b25_reproduce")
-    parser.add_argument("--workspace", required=True)
+    parser.add_argument("--workspace")
     parser.add_argument("--report", required=True)
-    parser.add_argument("--payload", required=True, help="full reproduced payload")
+    parser.add_argument("--payload", help="full reproduced payload")
     parser.add_argument(
         "--preflight-only",
         action="store_true",
         help="verify the frozen inventory and the protocol hash, fit nothing",
     )
+    parser.add_argument(
+        "--treatment",
+        action="store_true",
+        help="leave drifted economic sources at HEAD (attribution treatment arm)",
+    )
+    parser.add_argument(
+        "--compare",
+        nargs=2,
+        metavar=("CONTROL", "TREATMENT"),
+        help="compare two payloads instead of running a campaign",
+    )
+    parser.add_argument(
+        "--candidate",
+        default="B25-H4-HIERARCHICAL-FULL",
+        help="candidate compared by --compare",
+    )
     args = parser.parse_args(argv)
+
+    if args.compare:
+        control = json.loads(Path(args.compare[0]).read_text(encoding="utf-8"))
+        treatment = json.loads(Path(args.compare[1]).read_text(encoding="utf-8"))
+        delta = {
+            "schema": "b25-attribution-v1",
+            "control_payload": args.compare[0],
+            "treatment_payload": args.compare[1],
+            "control_protocol_sha256": control["protocol_sha256"],
+            "treatment_protocol_sha256": treatment["protocol_sha256"],
+            "dataset_identical": control["dataset_id"] == treatment["dataset_id"],
+            "feature_registry_identical": control["feature_registry_sha256"]
+            == treatment["feature_registry_sha256"],
+            "attribution": attribution(control, treatment, args.candidate),
+        }
+        Path(args.report).write_text(
+            json.dumps(delta, indent=2, sort_keys=True, default=float) + "\n",
+            encoding="utf-8",
+        )
+        print("attribution written", flush=True)
+        return 0
+
+    if not args.workspace or not args.payload:
+        parser.error("--workspace and --payload are required unless --compare is used")
 
     workspace = Path(args.workspace).resolve()
     workspace.mkdir(parents=True, exist_ok=True)
@@ -178,7 +352,9 @@ def main(argv: list[str] | None = None) -> int:
         str(path.relative_to(REPO_ROOT).as_posix()): sha256_bytes(path.read_bytes())
         for path in (FREEZE_PATH, CANONICAL_RESULT_PATH)
     }
-    inventory = materialise_frozen_package(workspace, freeze["code_hashes"])
+    inventory = materialise_frozen_package(
+        workspace, freeze["code_hashes"], restore_drift=not args.treatment
+    )
     campaign, protocol = load_campaign(workspace)
     # Held before the redirect below: the integrity check must follow the
     # canonical path, not whatever the campaign was pointed at.
@@ -278,9 +454,12 @@ def main(argv: list[str] | None = None) -> int:
         report["terminal_evidence"]["sha256_before"]
         == report["terminal_evidence"]["sha256_after"]
     )
-    report["verdict"] = (
-        "B25_REPRODUCED" if not differences else "B25_REPRODUCED_WITH_DIFFERENCES"
-    )
+    if args.treatment:
+        report["verdict"] = "TREATMENT_MEASURED"
+    else:
+        report["verdict"] = (
+            "B25_REPRODUCED" if not differences else "B25_REPRODUCED_WITH_DIFFERENCES"
+        )
     Path(args.report).write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )

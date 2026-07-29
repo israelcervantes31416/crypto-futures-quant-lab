@@ -24,6 +24,8 @@ Unidades ejecutadas de la misión:
 
 - [reproducción de B25 (FASE 2)](B25_REPRODUCTION.md) —
   `B25_REPRODUCED_WITH_EXPLAINED_DIFFERENCES`.
+- [semánticas terminales B25 vs B26](B25_B26_TERMINAL_SEMANTICS.md) — Δ = 0 en el
+  modo que decide el gate; recomendación: aislar en B26.
 
 Conocimiento preservado que enruta esta página:
 
