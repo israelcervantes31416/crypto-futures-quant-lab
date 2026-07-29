@@ -679,6 +679,10 @@ EXPECTED_PYTHON_FILES = {
     # código económico congelado en un workspace aislado. Sin red, sin órdenes,
     # sin splits sellados y sin reescribir evidencia terminal.
     "scripts/b25_reproduce.py",
+    # Atribución B25->B26 preregistrada y TRAIN-only. Crea routers diagnósticos
+    # sólo en memoria, exige auto-tests delta cero y escribe fuera del repo.
+    "scripts/b25_b26_attribution.py",
+    "tests/test_b25_b26_attribution.py",
     # Identidad determinista de contenido de un protocolo, separada de
     # `created_utc`, y guards contra mutación de fuentes congeladas.
     "scripts/protocol_identity.py",

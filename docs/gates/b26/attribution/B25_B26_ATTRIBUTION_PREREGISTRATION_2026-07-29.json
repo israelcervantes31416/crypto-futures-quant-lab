@@ -1,0 +1,252 @@
+{
+  "schema": "b25-b26-economic-attribution-preregistration-v1",
+  "created_utc": "2026-07-29T19:32:37.658016Z",
+  "mission": "INTRADAY_ALPHA_DISCOVERY",
+  "base_commit": "0088c79f1d4c3e7e7dd38c8d0dc4079f3dc5f691",
+  "scope": {
+    "split": "TRAIN",
+    "warmup_allowed_for_causal_features": true,
+    "validation_opened": false,
+    "test_opened": false,
+    "oos_opened": false,
+    "shadow_trading": false,
+    "demo": false,
+    "order_transmission": false,
+    "real_money": false,
+    "new_models": false,
+    "new_sleeves": false
+  },
+  "endpoint_contract": {
+    "control": "B25-H4-HIERARCHICAL-FULL reproduced from the frozen B25 package",
+    "treatment": "B26-C4-ORTHOGONAL-REGIME-MOE from terminal Confirmation 2",
+    "dataset_id": "b24_multiyear_c5837d35e1ebe8836e05",
+    "b26_data_contract_sha256": "a4dba0a4a2568dfdc812c284d159d378673c7c027e28939820f17fc2e5e775cd",
+    "b24_manifest_sha256": "4d93e958c87da057b83f4d500de9fa41399c6260da55be8cfbfb586a01250aa2",
+    "b25_feature_registry_sha256": "e9a534e0cc61512b17d82b37758f7802ed2ca1fbad74c37e745ada8ec1edd000",
+    "b26_feature_registry_sha256": "c480f0f61450026ea7ced649be455485fbb060aa7368f9eb0986a970e470d4d0",
+    "fold_contract_sha256": "9e82f04163812ed447a4661ab731fce871310e406581f2376368936431853b5b",
+    "fold_count": 7,
+    "symbol_count": 40,
+    "bars_including_warmup": 187104
+  },
+  "fixed_economic_contract": {
+    "replay_config_sha256": "1f55a4e53d6793b45dd5aa26c157ad97930f61927cda861bda6d3f6489b85e01",
+    "policy_sha256": "c3021aea15d6d5702edb383816babdb1be8e8e27cf2970fcbdc4ec4a591ee4a9",
+    "execution_scenario_sha256": "c519219837a57763f2aa30adacdd3edb14cf32f54611414251429a68474a4c29",
+    "execution_scenario": "BASE_TAKER_EXECUTABLE",
+    "initial_equity_usdt": 5000.0,
+    "risk_fraction_per_position": 0.0035,
+    "maximum_notional_fraction": 0.125,
+    "maximum_positions": 3,
+    "taker_fee_bps_per_side": 5.0,
+    "minimum_slippage_bps_per_side": 1.5,
+    "impact_coefficient_bps": 15.0,
+    "randomness": {
+      "expert_fit": "deterministic",
+      "router_fit": "deterministic",
+      "label_permutation_seed_not_used": 20260728,
+      "reality_check_seed": "engine frozen default",
+      "spa_seed": "engine frozen default",
+      "bootstrap_resamples": 2000,
+      "bootstrap_block_days": 20
+    }
+  },
+  "economic_source_sha256": {
+    "b25engine/audit.py": "8e6a3c1c73ca0fea0b2714194713bb841b74453827d7d7679a65d282edc8f524",
+    "b25engine/calibration.py": "da536cb0b6c3c0bf6489d0697baff474f2ae08edeb28c4a7b60e73682702bdd2",
+    "b25engine/campaign.py": "59bd01dd5c2b778dd31ec133971506375549a31f46406e867653c7bb9be7bc30",
+    "b25engine/clock.py": "976e6aa6b670c518bc2b2b97040c2d0e79eaf58ba8a37a74289dc9411c207ab5",
+    "b25engine/costs.py": "b6226cc697f95fd19769994fef484b6e938c638b8564e752c6816ee3398859c9",
+    "b25engine/data.py": "f9762e8d4dd764fbf18307e74177d90a1c0b392a8a87a9abbe16f767ea5d5fd7",
+    "b25engine/distribution.py": "46a11ca509749596344eb29fdb6561be03a223a33af36a8ab8ca5cb1f43f3fbc",
+    "b25engine/features.py": "af30920174b90d284db555742c1d497fc19b49d9dfe2217d90b278490a373427",
+    "b25engine/folds.py": "5674bea5c599c18752565123e99c37da0e504b86140679267b7e0f6aa16ad81b",
+    "b25engine/gate.py": "1a83ea2d9aee2492de941a1efd547973690f07da93ae0346e997c5cc4fdd9ec5",
+    "b25engine/labels.py": "34943178977d34889c61b4860d8a06faf1da7456aa3010a639f7036572863a34",
+    "b25engine/metrics.py": "075b577fabe5a3b2531e9ec3243faa35f3d431cfc0f9f3b08cb55b837c7808ad",
+    "b25engine/model.py": "b10a202d78c15f258365d3529c20604fea5b40d3696be02e6481288ad8c123ae",
+    "b25engine/pipeline.py": "ad0067ec40885b965956377eb9f01f5531894ad70f08e80ee462ffa25d266cd4",
+    "b25engine/policy.py": "654d9a15fb36dc11ccd8f67edb8b9eea3b4a66ea4346c2d18145fa05fe88eb2f",
+    "b25engine/protocol.py": "95166a52fc6a272c6ae5e5643e051a645927820966710a8703a0aa071925e0ef",
+    "b25engine/regime.py": "e5ec1d495974aa46fefb055766233535e227be25f19b6c3693ca182ab580d789",
+    "b25engine/replay.py": "7cd67e2978bf8dac8301216093675c68a6d3560dac1abbf24a18d719d4dca3af",
+    "b25engine/statespace.py": "aafb470faac18b1e6c6a3c3b39b28a0dedbc9519c477b442c89951bc85e8dfd4",
+    "b25engine/stats.py": "d9219ddac0865ada62424a9f9e3efc348924e93a1c2f9a4f10366182c599be35",
+    "b25engine/volatility.py": "0ac47df90ef9d89eb1c64093e1828a9343b42b08634116058a6d8d319f36c9e5",
+    "b26engine/acquisition.py": "6a43346ac47fc23b7eea6e964287b647ae45b5ebd15a1600ca7962298b55ad1e",
+    "b26engine/campaign.py": "2c191c4df84b7d42065d1d7874fcd206fd5d947f0838fd23ef7f0704a1a633c3",
+    "b26engine/campaign2.py": "337b66c7ab4675c7bec569b36bc7648409a571f9e35b2a0c153cb90d21a4a8fc",
+    "b26engine/durable.py": "e488a84a8a80024587327790c0c68296b8965d072110fdf0a1e45c7c0655fa05",
+    "b26engine/evaluation.py": "9600e355fd272797f5104e202eb83c91a9866d7ae6df70e14f624dabb8c5d8f4",
+    "b26engine/features.py": "09ca0d21074af60fefc00a658c0d626db6955dcec8da6cc67dfcf71c45d7a483",
+    "b26engine/gate.py": "44f842e839730f00e422a14095fcb9a0550679e60c83e63e6f3c0f5260e5997a",
+    "b26engine/governance.py": "830bd49728f01e75b1d3971a41202d475b19c351dfbb609d1d6ae1fbb86ff5b9",
+    "b26engine/model.py": "d3946f8aa377bc56d5476310a900816bdc3059c0246ab54911cc7e1885436c1c",
+    "b26engine/paths.py": "27cdf399b6dddfff62656328755b1089b486544839b3597ddee45ba20aa04a16",
+    "b26engine/pipeline.py": "4b783a6916fe068c369dfe5be394eb903024326d29807af435e1e9a433c3d007",
+    "b26engine/portfolio.py": "a6b3084473942e43a1fa8e3e8b765e0541c035608c862c179aeec749bb33383c",
+    "b26engine/protocol.py": "8b3e3b7547ca410b0919efa5668c2c9eb2610b638a0b572bb2f400c2b96f6f85",
+    "b26engine/regime.py": "abde6a27fa2fd5354ca543bee19f673c9485625e389fe79dac58a083d3378912",
+    "b26engine/replay.py": "3aa808af60b3237e336170251764102cc52857598cf9e042c84d2be2109974ed",
+    "b26engine/router.py": "64b51fcf61307b0b554da03f1dd23ef6f2bc6bddf0b9fe5f3c213e7521cee8e8",
+    "b26engine/stats.py": "b34694da43eaa0ed79927aa448a2b0d056dcaa0e536aef3a87c61d2ee2f945fd",
+    "b26engine/survival.py": "8cdc496b26ddf94452d091ed246362651eefa8b7c5eabc84d8fc8ab6f9b8aff7",
+    "b26engine/terminal.py": "0c44a8cc98405624f8afc6100c79a82ca641a59a171dfa4a4ccf64199a0cef45"
+  },
+  "tooling_source_sha256": {
+    "scripts/b25_reproduce.py": "68738c5ca021a139e2d22456154f758214c1da0388d26bc2652ff7d0e2fb76de"
+  },
+  "evidence_source_sha256": {
+    "docs/gates/b25/evidence/B25_PROTOCOL_FREEZE.json": "20bb9c78627dce9ac73d0006d4ddb97a7bb4acea3a847946f35a0f3a788dea92",
+    "docs/gates/b25/evidence/B25_TRAIN_RESULT.json": "286ac92ccc52b67b265b227c3f8a90e1614678c4e4a39a49dd3346848d90bc1a",
+    "docs/gates/b26/evidence/confirmation_2/B26_PROTOCOL_FREEZE.json": "31b06f4bf30f43f429f2df89f751b85dcd032e109aa0c4493af78a3a980a5b95",
+    "docs/gates/b26/evidence/confirmation_2/B26_CONFIRMATION_2_TRAIN_RESULT.json": "211f98cf81f906f0a5c8d54dab8ed5848ad87760e7e0225012b79e94d055a581"
+  },
+  "diagnostic_arms": [
+    {
+      "arm": "B25_CONTROL",
+      "definition": "fresh isolated reproduction of frozen B25-H4-HIERARCHICAL-FULL"
+    },
+    {
+      "arm": "B26_C1_BEST_FIXED",
+      "definition": "frozen B26 best fixed expert"
+    },
+    {
+      "arm": "B26_C2_FULL_SIMPLE",
+      "definition": "frozen B26 full structural simple-average MoE"
+    },
+    {
+      "arm": "B26_C3_CORE_LEARNED",
+      "definition": "frozen B26 learned router excluding E4 and E8"
+    },
+    {
+      "arm": "B26_C4_FULL_LEARNED",
+      "definition": "frozen terminal B26 learned router"
+    },
+    {
+      "arm": "B26_A1_WITHOUT_INNER_BEST",
+      "definition": "frozen structural average excluding the inner-best expert"
+    },
+    {
+      "arm": "ATTR_CORE_SIMPLE",
+      "definition": "diagnostic structural average excluding E4 and E8"
+    },
+    {
+      "arm": "ATTR_FLAT",
+      "definition": "zero-mean no-entry diagnostic control"
+    },
+    {
+      "arm": "ATTR_EXPERT_E1_TO_E8",
+      "definition": "eight single-expert structural-router diagnostics"
+    },
+    {
+      "arm": "ATTR_E1_H16_H32_H48_H92",
+      "definition": "four single-horizon diagnostics with E1 fixed"
+    },
+    {
+      "arm": "ATTR_C4_HAZARDS_OFF",
+      "definition": "terminal C4 rebuilt with survival fixed to one"
+    },
+    {
+      "arm": "ATTR_C4_REGIME_ELIGIBILITY_OFF",
+      "definition": "terminal C4 signals with only the replay tradable-regime mask relaxed to the inherited universe"
+    },
+    {
+      "arm": "ATTR_C4_ZERO_EXECUTION_COST",
+      "definition": "terminal C4 under an otherwise identical zero-fee, zero-spread/slippage and zero-impact scenario"
+    }
+  ],
+  "comparisons": [
+    {
+      "comparison": "TOTAL_ENDPOINT",
+      "control": "B25_CONTROL",
+      "treatment": "B26_C4_FULL_LEARNED",
+      "only_modified_factor_or_block": "entire frozen B26 treatment package",
+      "causal_interpretation": "descriptive endpoint gap only"
+    },
+    {
+      "comparison": "ORTHOGONAL_BLOCK_STRUCTURAL",
+      "control": "ATTR_CORE_SIMPLE",
+      "treatment": "B26_C2_FULL_SIMPLE",
+      "only_modified_factor_or_block": "activation of E4 derivatives and E8 BVOL experts under the same structural router"
+    },
+    {
+      "comparison": "LEARNED_ROUTER_CORE",
+      "control": "ATTR_CORE_SIMPLE",
+      "treatment": "B26_C3_CORE_LEARNED",
+      "only_modified_factor_or_block": "inner-validation learned core router in place of structural core averaging"
+    },
+    {
+      "comparison": "ORTHOGONAL_ROUTER_INTERACTION",
+      "control": "B26_C3_CORE_LEARNED",
+      "treatment": "B26_C4_FULL_LEARNED",
+      "only_modified_factor_or_block": "activation of E4 and E8 inside the learned router"
+    },
+    {
+      "comparison": "INNER_BEST_SELECTION",
+      "control": "B26_C2_FULL_SIMPLE",
+      "treatment": "B26_A1_WITHOUT_INNER_BEST",
+      "only_modified_factor_or_block": "exclusion of each fold's inner-best expert"
+    },
+    {
+      "comparison": "FIXED_VERSUS_AVERAGE",
+      "control": "B26_C1_BEST_FIXED",
+      "treatment": "B26_C2_FULL_SIMPLE",
+      "only_modified_factor_or_block": "structural expert aggregation instead of the inner-best fixed expert"
+    },
+    {
+      "comparison": "TARGET_HORIZON_AGGREGATION",
+      "control": "ATTR_E1_H92",
+      "treatment": "ATTR_EXPERT_E1",
+      "only_modified_factor_or_block": "equal multi-horizon target aggregation in place of the 92-bar target"
+    },
+    {
+      "comparison": "EXPERT_E1_TO_E8",
+      "control": "ATTR_FLAT",
+      "treatment": "each ATTR_EXPERT_E1 through ATTR_EXPERT_E8 independently",
+      "only_modified_factor_or_block": "activation of exactly one preregistered expert feature/model block"
+    },
+    {
+      "comparison": "COMPETING_HAZARDS",
+      "control": "ATTR_C4_HAZARDS_OFF",
+      "treatment": "B26_C4_FULL_LEARNED",
+      "only_modified_factor_or_block": "competing-hazard survival shrinkage"
+    },
+    {
+      "comparison": "REGIME_ELIGIBILITY",
+      "control": "ATTR_C4_REGIME_ELIGIBILITY_OFF",
+      "treatment": "B26_C4_FULL_LEARNED",
+      "only_modified_factor_or_block": "B26 replay tradable-regime eligibility mask"
+    },
+    {
+      "comparison": "EXECUTION_COSTS",
+      "control": "ATTR_C4_ZERO_EXECUTION_COST",
+      "treatment": "B26_C4_FULL_LEARNED",
+      "only_modified_factor_or_block": "fees, spread/slippage and impact execution scenario"
+    },
+    {
+      "comparison": "CAPITAL_ACCOUNTING",
+      "control": "B26_C4_FULL_LEARNED fold-isolated",
+      "treatment": "B26_C4_FULL_LEARNED continuous-capital",
+      "only_modified_factor_or_block": "capital continuity across outer folds"
+    }
+  ],
+  "self_test": {
+    "rule": "Before an economic delta is accepted, rerun its control with identical sources, data, folds, configuration, policy, costs, seed contract and mode.",
+    "pass_condition": "exact equality of the selected economic metric signature and ledger SHA-256; B25 uses the selected-trial metric signature and ledger audit identity because its frozen campaign does not persist a raw ledger.",
+    "failure_action": "abort attribution and emit B25_B26_ATTRIBUTION_BLOCKED"
+  },
+  "classification_rule": {
+    "metric": "net_pnl_usdt",
+    "neutral_absolute_usdt": 0.01,
+    "ECONOMICALLY_HELPFUL": "delta_net_usdt > 0.01 with no ledger/audit invalidity",
+    "ECONOMICALLY_HARMFUL": "delta_net_usdt < -0.01 with no ledger/audit invalidity",
+    "ECONOMICALLY_NEUTRAL": "absolute delta_net_usdt <= 0.01 or exact contract identity",
+    "INTERACTION_DEPENDENT": "sign or materiality changes across the registered structural and learned-router contrasts",
+    "INCONCLUSIVE": "arm cannot isolate the block, fails self-test, or is not in the executed path"
+  },
+  "stopping_rule": {
+    "complete": "all prerequisite checks, self-tests, registered arms, endpoint reconciliation, audits and required statistics complete without sealed-split access",
+    "blocked": "any source/config/data drift, non-zero control self-test, ledger failure, terminal-evidence mutation, or inability to isolate a required block"
+  }
+}
