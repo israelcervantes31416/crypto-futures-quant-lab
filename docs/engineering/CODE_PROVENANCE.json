@@ -1,0 +1,85 @@
+{
+  "schema": "code-provenance-v1",
+  "observed_date": "2026-07-28",
+  "attribution_note": "Claude Code attribution follows mission/branch provenance; Git author metadata remains the repository owner's identity.",
+  "capabilities": [
+    {
+      "id": "B21_3_1_LIFECYCLE",
+      "commit_range": "01704900fe5df4239f2d85d968579942574f12a9..1241f14389fdb03e0efd02228e02647e9896b130",
+      "files": ["b21_3bot/intent.py", "b21_3bot/replay.py", "b21_3bot/runtime.py", "b21_3bot/risk_analytics.py"],
+      "functions": ["IntentResolver.resolve", "PositionBook.apply_plan", "LifecycleReplay.step", "compare_matrices"],
+      "tests": ["tests/test_b21_3_1_adversarial_lifecycle.py", "tests/test_b21_3_1_lifecycle_recovery.py", "tests/test_b21_3_1_replay_parity.py", "tests/test_b21_3_1_risk_wiring.py", "tests/test_b21_3_1_status_projection.py"],
+      "evidence": ["docs/gates/b21_3_1/evidence/"],
+      "dependencies": ["b21_3bot base"],
+      "status": "PRESERVED_TECHNICAL",
+      "recovery_tag": "archive/claude-b21-3-1-lifecycle"
+    },
+    {
+      "id": "B21_3_2_AUTONOMOUS_RUNTIME",
+      "commit_range": "625169dabfe48a2b0e8531bac968e8d9fcdaf83a..3c0f6d16d65b8f5e9696eafa00e1b873406a41e1",
+      "key_commits": ["879145d02d49cce1fc44bd7d8a997e828ff932e1", "49d048952ad45f9a8557f5c3afb3ef469488bfe3", "e8276d8cc16e9f7fbf58050d7e43a6e1a6f02c52"],
+      "files": ["b21_3bot/execution.py", "b21_3bot/lifecycle.py", "b21_3bot/intent.py", "b21_3bot/replay.py", "b21_3bot/runtime.py", "b21_3bot/safety.py", "b21_3bot/state.py"],
+      "functions": ["LifecycleBook.apply_cumulative_fill", "FillTracker.apply", "DemoAdapter.resolve_unknown", "Runtime.run_hold_probe", "EconomicReplay.settle_resizes"],
+      "tests": ["tests/test_b21_3_2_intent_authority.py", "tests/test_b21_3_2_crash_window.py", "tests/test_b21_3_2_economic_parity.py", "tests/test_b21_3_2_hold_probe.py", "tests/test_b21_3_2_resize.py", "tests/test_b21_3_2_safety_wiring.py"],
+      "evidence": ["docs/gates/b21_3_2/evidence/"],
+      "dependencies": ["B21_3_1_LIFECYCLE"],
+      "status": "PRESERVED_TECHNICAL_INACTIVE",
+      "recovery_tag": "archive/claude-b21-3-2-autonomous-runtime"
+    },
+    {
+      "id": "B21_3_3_ACCOUNTING",
+      "commit_range": "5a611f0a5f7c1b6d6a373d859107acdb4680d510..24b9384b6efaf043c93b4966a526596420d447a2",
+      "files": ["b21_3bot/accounting.py", "b21_3bot/migration.py", "b21_3bot/runtime.py", "b21_3bot/state.py", "b21_3bot/telemetry.py"],
+      "functions": ["AccountAttributionLedger.reconcile", "PartialRealizationEvent.compute", "CampaignBoundary.seal", "dual_reconciliation", "migrate_journal"],
+      "tests": ["tests/test_b21_3_3_campaign_integrity.py", "tests/test_b21_3_3_dual_binding.py", "tests/test_b21_3_3_migration.py", "tests/test_b21_3_3_partial_exactly_once.py", "tests/test_b21_3_3_runtime_wiring.py"],
+      "evidence": ["docs/gates/b21_3_3/evidence/"],
+      "dependencies": ["B21_3_2_AUTONOMOUS_RUNTIME"],
+      "status": "PRESERVED_TECHNICAL",
+      "recovery_tag": "archive/claude-b21-3-3-accounting"
+    },
+    {
+      "id": "B21_3_4_RESILIENCE",
+      "commit": "ba79b8b8dc43254f81bae61b9edee792eb18a88c",
+      "files": ["b21_3bot/runtime.py", "b21_3bot/safety.py", "b21_3bot/scheduler.py", "b21_3bot/service.py", "b21_3bot/state.py"],
+      "functions": ["ProcessLock.acquire", "Journal.begin_writer_session", "ClosedBarScheduler.reserve", "service.supervise"],
+      "tests": ["tests/test_b21_3_4_single_writer_recovery.py"],
+      "evidence": ["docs/gates/b21_3_4/"],
+      "dependencies": ["B21_3_3_ACCOUNTING", "b21_2bot", "b20bot", "b13bot", "b8realtime"],
+      "status": "CANONICAL_TECHNICAL_RUNTIME_BASELINE",
+      "recovery_tag": "archive/claude-b21-3-4-resilience"
+    },
+    {
+      "id": "B22_RESEARCH_TOOLING",
+      "commit": "8aa4ef21aec260a0309a0431918774dc5496c5f3",
+      "files": ["b22lab/"],
+      "functions": ["load_train_panel", "build_folds", "build_features", "fit_forecast", "run_backtest", "compute_metrics"],
+      "tests": ["tests/test_b22_laboratory.py"],
+      "evidence": ["docs/gates/b22/"],
+      "dependencies": ["b21_3bot.risk_analytics"],
+      "status": "HISTORICAL_TOOLING_NO_PASS",
+      "recovery_tag": "archive/claude-b22-research-tooling"
+    },
+    {
+      "id": "B25_STATISTICAL_ENGINE",
+      "commit": "d642cb2cffa6dcb1145f1a86255febac7cab083b",
+      "files": ["b25engine/"],
+      "functions": ["run_replay", "cscv_pbo", "deflated_sharpe_ratio", "reality_check", "block_bootstrap_interval", "run_switching_dlm"],
+      "tests": ["tests/test_b25_phase1_repair.py", "tests/test_b25_phase234_models.py", "tests/test_b25_properties.py", "tests/test_b25_sentinels.py"],
+      "evidence": ["docs/gates/b25/evidence/B25_TRAIN_RESULT.json"],
+      "dependencies": ["B24 multiyear data contract"],
+      "status": "CANONICAL_STATISTICAL_RESEARCH_BASELINE_NO_PASS",
+      "recovery_tag": "archive/claude-b25-statistical-engine"
+    },
+    {
+      "id": "B26_COLLECTOR_DURABILITY",
+      "commit": "4b9be7d1556bf236e490477e476ed9d5e9ef3a2d",
+      "files": ["b26engine/collector.py", "b26engine/durable.py", "b26engine/paths.py", "b26engine/cli.py"],
+      "functions": ["ProcessLock.acquire", "SegmentWriter.close", "MicrostructureCollector.request_stop", "MicrostructureCollector.run", "atomic_write", "append_durable", "StageStore.resume"],
+      "tests": ["tests/test_b26_data_collector.py", "tests/test_b26_durable_recovery.py"],
+      "evidence": ["docs/gates/b26/evidence/B26_COLLECTOR_RECOVERY_2026-07-28.json"],
+      "dependencies": [],
+      "status": "DATA_COLLECTOR_AND_DURABILITY_BASELINE",
+      "recovery_tag": "archive/b26-data-collector-durability"
+    }
+  ]
+}

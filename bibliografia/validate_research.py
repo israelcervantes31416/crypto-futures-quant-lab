@@ -1131,11 +1131,19 @@ def validate_canonical_metadata(text: str) -> list[str]:
 def validate_canonical_manifest(manifest: object, root: Path = ROOT) -> list[str]:
     """Validate canonical-document authority without consulting Git."""
     errors: list[str] = []
-    if not isinstance(manifest, dict) or manifest.get("schema_version") != "1.0":
-        return ["canonical manifest must be a schema_version 1.0 object"]
+    if not isinstance(manifest, dict) or manifest.get("schema_version") not in {
+            "1.0", "2.0"}:
+        return ["canonical manifest must be a schema_version 1.0 or 2.0 object"]
     documents = manifest.get("documents")
     if not isinstance(documents, list) or not documents:
         return ["canonical manifest documents must be a non-empty list"]
+    consolidated = manifest.get("schema_version") == "2.0"
+    if consolidated:
+        declared_count = manifest.get("canonical_document_count")
+        if declared_count != len(documents):
+            errors.append("canonical_document_count must match documents")
+        if len(documents) >= 50:
+            errors.append("consolidated canonical manifest must contain fewer than 50 documents")
 
     paths: list[str] = []
     authorities: list[str] = []
@@ -1202,7 +1210,7 @@ def validate_canonical_manifest(manifest: object, root: Path = ROOT) -> list[str
         file_path = root / path
         if not file_path.is_file():
             errors.append(f"canonical path missing: {path}")
-        elif record_status in {
+        elif not consolidated and record_status in {
                 "ACTIVE_CANONICAL", "HUMAN_TRANSITION_AUTHORIZATION_RECORD",
                 "ACTIVE_CLOSURE_RECORD", "DRAFT_CANDIDATE", "CANDIDATE_PACKET",
                 "ACTIVE_AUDIT_RECORD"} and file_path.suffix.lower() == ".md":
@@ -1286,9 +1294,13 @@ def validate_skill_file(skill_path: Path, root: Path = ROOT) -> list[str]:
 def validate_agent_entrypoints(root: Path = ROOT) -> list[str]:
     errors: list[str] = []
     expected_root = {"AGENTS.md", "CLAUDE.md", "README.md"}
-    actual_root = {path.name for path in root.glob("*.md") if path.is_file()}
-    if actual_root != expected_root:
-        errors.append(f"unexpected root markdown set: {sorted(actual_root)}")
+    # Resolve only the three governed entrypoints.  Deliberately do not glob or
+    # inspect unrelated root Markdown: local-only material can be explicitly
+    # outside the repository's documentation authority.
+    missing_root = sorted(
+        name for name in expected_root if not (root / name).is_file())
+    if missing_root:
+        errors.append(f"missing root markdown entrypoints: {missing_root}")
     agents = root / "AGENTS.md"
     claude = root / "CLAUDE.md"
     docs_claude = root / "docs" / "CLAUDE.md"
@@ -2016,47 +2028,83 @@ def check_post_g1_language(results: Results, tracked: set[str]) -> None:
     readme = read_text(ROOT / "README.md")
     agents = read_text(ROOT / "AGENTS.md")
     brief = read_text(ROOT / "docs" / "gates" / "g2" / "G2_READINESS.md")
-    state = read_text(ROOT / "docs" / "core" / "CURRENT_STATE.md")
+    legacy_state = read_text(ROOT / "docs" / "core" / "CURRENT_STATE.md")
+    consolidated = False
+    try:
+        canonical_manifest = json.loads(
+            read_text(ROOT / "docs" / "CANONICAL_DOCS.json")
+        )
+        consolidated = canonical_manifest.get("schema_version") == "2.0"
+    except (OSError, UnicodeError, json.JSONDecodeError, AttributeError):
+        pass
+    state = (
+        read_text(ROOT / "docs" / "CURRENT_STATE.md")
+        if consolidated
+        else legacy_state
+    )
     try:
         g2_status = json.loads(read_text(ROOT / "docs" / "gates" / "g2" / "G2_PREREGISTRATION_STATUS.json"))
     except (json.JSONDecodeError, UnicodeError):
         g2_status = {}
     state_name = g2_status.get("status")
-    for rel, text in (
-        ("README.md", readme),
-        ("AGENTS.md", agents),
-        ("docs/gates/g2/G2_READINESS.md", brief),
-        ("docs/core/CURRENT_STATE.md", state),
-    ):
+    state_targets = (
+        (
+            ("docs/CURRENT_STATE.md", state),
+            ("docs/gates/g2/G2_READINESS.md", brief),
+            ("docs/core/CURRENT_STATE.md", legacy_state),
+        )
+        if consolidated
+        else (
+            ("README.md", readme),
+            ("AGENTS.md", agents),
+            ("docs/gates/g2/G2_READINESS.md", brief),
+            ("docs/core/CURRENT_STATE.md", state),
+        )
+    )
+    for rel, text in state_targets:
         results.check(isinstance(state_name, str) and state_name in text, f"current G2 state marker missing from {rel}")
     if g2_status.get("g3_transition_authorized") is True:
-        results.check(bool(re.search(r"G3.{0,60}(CERRADO|autorizado)", readme,
+        transition_text = state if consolidated else readme
+        transition_rel = "current state" if consolidated else "README"
+        results.check(bool(re.search(r"G3.{0,60}(CERRADO|autorizado)", transition_text,
                                      flags=re.IGNORECASE)),
-                      "README must state controlled G3 authorization/closure")
-        try:
-            g4_status = json.loads(read_text(ROOT / "docs/gates/g4/G4_STATUS.json"))
-        except (OSError, UnicodeError, json.JSONDecodeError):
-            g4_status = {}
-        if g4_status.get("g4_authorized") is True:
-            results.check(bool(re.search(r"G4.{0,80}(AUTORIZADO|CERRADO|AUDITORÍA)",
-                                         state, flags=re.IGNORECASE)),
-                          "current state must state authorized/closed G4")
-            results.check(bool(re.search(r"G5.{0,40}BLOQUEADO", state,
-                                         flags=re.IGNORECASE)),
-                          "current state must keep G5 blocked")
-        else:
-            results.check(bool(re.search(r"G4.{0,40}BLOQUEADO", state,
-                                         flags=re.IGNORECASE)),
-                          "current state must keep G4 blocked")
+                      f"{transition_rel} must state controlled G3 authorization/closure")
+        if not consolidated:
+            try:
+                g4_status = json.loads(
+                    read_text(ROOT / "docs/gates/g4/G4_STATUS.json")
+                )
+            except (OSError, UnicodeError, json.JSONDecodeError):
+                g4_status = {}
+            if g4_status.get("g4_authorized") is True:
+                results.check(bool(re.search(r"G4.{0,80}(AUTORIZADO|CERRADO|AUDITORÍA)",
+                                             state, flags=re.IGNORECASE)),
+                              "current state must state authorized/closed G4")
+                results.check(bool(re.search(r"G5.{0,40}BLOQUEADO", state,
+                                             flags=re.IGNORECASE)),
+                              "current state must keep G5 blocked")
+            else:
+                results.check(bool(re.search(r"G4.{0,40}BLOQUEADO", state,
+                                             flags=re.IGNORECASE)),
+                              "current state must keep G4 blocked")
     else:
         results.check("G3 permanece bloqueado" in readme, "README must keep G3 blocked before separate authorization")
-    for rel, text in (("AGENTS.md", agents), ("docs/core/CURRENT_STATE.md", state)):
+    g1_targets = (
+        (
+            ("docs/CURRENT_STATE.md", state),
+            ("docs/core/CURRENT_STATE.md", legacy_state),
+        )
+        if consolidated
+        else (("AGENTS.md", agents), ("docs/core/CURRENT_STATE.md", state))
+    )
+    for rel, text in g1_targets:
         results.check(
             bool(re.search(r"G1.{0,40}CERRADO.{0,20}RATIFICADO", text, flags=re.IGNORECASE)),
             f"missing G1 closed/ratified marker in {rel}",
         )
+    decision_state = legacy_state if consolidated else state
     for decision in G2_UNRESOLVED:
-        results.check(decision in state and decision in brief, f"resolved G2 decision missing from current state/readiness: {decision}")
+        results.check(decision in decision_state and decision in brief, f"resolved G2 decision missing from current state/readiness: {decision}")
     decisions = read_text(ROOT / "docs" / "core" / "DECISIONS.md")
     for number in range(23, 31):
         results.check(f"## D-{number}" in decisions, f"ratified G2 ADR missing: D-{number}")

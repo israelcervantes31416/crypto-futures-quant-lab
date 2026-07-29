@@ -1,0 +1,122 @@
+{
+  "schema": "worktree-disposition-v1",
+  "observed_date": "2026-07-28",
+  "all_upstreams_synchronized_at_inventory": true,
+  "common_valuable_ignored_roots": ["bibliografia/user_provided (policy-protected; never consolidated)", "external runtime/data roots under ~/TradingData"],
+  "worktrees": [
+    {
+      "path": "~/OneDrive/Escritorio/Trading",
+      "branch": "bot/autonomous-forward-production-candidate",
+      "head_at_inventory": "a9be6cd370cad3d6be6acb1f147ac3e33848ec16",
+      "published_preservation_head": "3b3ecfb989e73adc8279dc210c36770c6e20cc6a",
+      "upstream": "origin/bot/autonomous-forward-production-candidate",
+      "ahead": 0,
+      "behind": 0,
+      "inventory_state": "DIRTY_9_TRACKED_8_UNTRACKED",
+      "unique_material": true,
+      "pr": 57,
+      "genealogy": "ancestor of B26 plus a later divergent unpublished intermediate snapshot",
+      "capability": "B13 forward/runtime predecessor",
+      "disposition": "PRESERVED_BY_COMMIT_TAG_AND_BUNDLE; switch this existing worktree to main after merge; never delete root",
+      "recovery": "archive/b13-unpublished-snapshot-2026-07-28"
+    },
+    {
+      "path": "~/OneDrive/Escritorio/Trading-b13a",
+      "branch": "bot/b13a-aggressive-demo",
+      "head_at_inventory": "76f651c091520d0aa48397e647eba123eb0416ce",
+      "upstream": "origin/bot/b13a-aggressive-demo", "ahead": 0, "behind": 0, "inventory_state": "CLEAN",
+      "pr": 58, "genealogy": "ancestor of B26", "capability": "hardened B13 successor", "disposition": "REMOVE_AFTER_MAIN_REACHABILITY"
+    },
+    {
+      "path": "~/OneDrive/Escritorio/archived-worktree-b20",
+      "branch": "bot/b20-autonomous-market-intelligence", "head_at_inventory": "76f9b41433be9c26dad21bd2b52cd84baf8f833d",
+      "upstream": "origin/bot/b20-autonomous-market-intelligence", "ahead": 0, "behind": 0, "inventory_state": "CLEAN",
+      "pr": 59, "genealogy": "ancestor of B26", "capability": "runtime dependency", "disposition": "REMOVE_AFTER_MAIN_REACHABILITY"
+    },
+    {
+      "path": "~/OneDrive/Escritorio/archived-worktree-b21",
+      "branch": "bot/b21-ambitious-autonomous-economic-champion", "head_at_inventory": "0a5c91d9f5d7051deea2faa5db1dfeb42acd5e24",
+      "upstream": "origin/bot/b21-ambitious-autonomous-economic-champion", "ahead": 0, "behind": 0, "inventory_state": "CLEAN",
+      "pr": 60, "genealogy": "ancestor of B26", "capability": "runtime predecessor", "disposition": "REMOVE_AFTER_MAIN_REACHABILITY"
+    },
+    {
+      "path": "~/OneDrive/Escritorio/archived-worktree-b21-1",
+      "branch": "bot/b21-1-self-contained-intraday-demo-runtime", "head_at_inventory": "fcdf664943b629ddf583440b038081c03e8d3f65",
+      "upstream": "origin/bot/b21-1-self-contained-intraday-demo-runtime", "ahead": 0, "behind": 0, "inventory_state": "CLEAN",
+      "pr": 61, "genealogy": "ancestor of B26", "capability": "runtime predecessor", "disposition": "REMOVE_AFTER_MAIN_REACHABILITY"
+    },
+    {
+      "path": "~/OneDrive/Escritorio/archived-worktree-b21-2",
+      "branch": "bot/b21-2-demo-execution-parity-campaign", "head_at_inventory": "695f76ff95bf60e7004dca26c2f43652a4de15a0",
+      "upstream": "origin/bot/b21-2-demo-execution-parity-campaign", "ahead": 0, "behind": 0, "inventory_state": "CLEAN",
+      "pr": 62, "genealogy": "ancestor of B26", "capability": "runtime dependency", "disposition": "REMOVE_AFTER_MAIN_REACHABILITY"
+    },
+    {
+      "path": "~/OneDrive/Escritorio/archived-worktree-b21-3",
+      "branch": "bot/b21-3-aggressive-live-decision-runtime", "head_at_inventory": "0ba96aef84bcb5a6842aaa55e40d54ae9db2bea8",
+      "upstream": "origin/bot/b21-3-aggressive-live-decision-runtime", "ahead": 0, "behind": 0, "inventory_state": "CLEAN",
+      "pr": 63, "genealogy": "ancestor of B26", "capability": "scheduler/runtime base", "disposition": "REMOVE_AFTER_MAIN_REACHABILITY"
+    },
+    {
+      "path": "~/OneDrive/Escritorio/archived-worktree-b21-3-1",
+      "branch": "bot/b21-3-1-autonomous-economic-runtime", "head_at_inventory": "1241f14389fdb03e0efd02228e02647e9896b130",
+      "upstream": "origin/bot/b21-3-1-autonomous-economic-runtime", "ahead": 0, "behind": 0, "inventory_state": "CLEAN",
+      "pr": 64, "genealogy": "ancestor of B26", "capability": "lifecycle", "disposition": "REMOVE_AFTER_MAIN_REACHABILITY", "recovery": "archive/claude-b21-3-1-lifecycle"
+    },
+    {
+      "path": "~/OneDrive/Escritorio/archived-worktree-b21-3-2",
+      "branch": "bot/b21-3-2-autonomous-profitable-demo-runtime", "head_at_inventory": "3c0f6d16d65b8f5e9696eafa00e1b873406a41e1",
+      "upstream": "origin/bot/b21-3-2-autonomous-profitable-demo-runtime", "ahead": 0, "behind": 0, "inventory_state": "CLEAN",
+      "pr": 65, "genealogy": "ancestor of B26", "capability": "autonomous runtime/fill durability", "disposition": "REMOVE_AFTER_MAIN_REACHABILITY", "recovery": "archive/claude-b21-3-2-autonomous-runtime"
+    },
+    {
+      "path": "~/OneDrive/Escritorio/archived-worktree-b21-3-3",
+      "branch": "bot/b21-3-3-economic-accounting-integrity", "head_at_inventory": "24b9384b6efaf043c93b4966a526596420d447a2",
+      "upstream": "origin/bot/b21-3-3-economic-accounting-integrity", "ahead": 0, "behind": 0, "inventory_state": "CLEAN",
+      "pr": 66, "genealogy": "ancestor of B26", "capability": "accounting/campaign", "disposition": "REMOVE_AFTER_MAIN_REACHABILITY", "recovery": "archive/claude-b21-3-3-accounting"
+    },
+    {
+      "path": "~/OneDrive/Escritorio/archived-worktree-b21-3-4",
+      "branch": "bot/b21-3-4-single-writer-recovery", "head_at_inventory": "ba79b8b8dc43254f81bae61b9edee792eb18a88c",
+      "upstream": "origin/bot/b21-3-4-single-writer-recovery", "ahead": 0, "behind": 0, "inventory_state": "CLEAN",
+      "pr": 68, "genealogy": "ancestor of B26", "capability": "canonical technical runtime baseline", "disposition": "REMOVE_AFTER_MAIN_REACHABILITY", "recovery": "archive/claude-b21-3-4-resilience"
+    },
+    {
+      "path": "~/OneDrive/Escritorio/archived-worktree-b22",
+      "branch": "research/b22-autonomous-alpha-laboratory", "head_at_inventory": "8aa4ef21aec260a0309a0431918774dc5496c5f3",
+      "upstream": "origin/research/b22-autonomous-alpha-laboratory", "ahead": 0, "behind": 0, "inventory_state": "CLEAN",
+      "pr": 67, "genealogy": "side branch from B21.3.3", "capability": "historical tooling NO_PASS", "disposition": "REMOVE_AFTER_TAG_AND_BUNDLE", "recovery": "archive/claude-b22-research-tooling"
+    },
+    {
+      "path": "~/OneDrive/Escritorio/archived-worktree-b23",
+      "branch": "research/b23-cost-aware-robust-alpha", "head_at_inventory": "da5bc108a7c519ba886502c0420d70959038d8de",
+      "upstream": "origin/research/b23-cost-aware-robust-alpha", "ahead": 0, "behind": 0, "inventory_state": "CLEAN",
+      "pr": 69, "genealogy": "side branch from B22", "capability": "historical b23lab NO_PASS", "disposition": "REMOVE_AFTER_BUNDLE; retain PR head in bundle"
+    },
+    {
+      "path": "~/OneDrive/Escritorio/archived-worktree-b24",
+      "branch": "research/b24-multiyear-robust-alpha", "head_at_inventory": "243db20775fcc2c4807f3712bb4bb6f45897d36e",
+      "upstream": "origin/research/b24-multiyear-robust-alpha", "ahead": 0, "behind": 0, "inventory_state": "CLEAN",
+      "pr": 70, "genealogy": "ancestor of B26 from B21.3.4", "capability": "multiyear NO_PASS", "disposition": "REMOVE_AFTER_MAIN_REACHABILITY", "recovery": "archive/b24-multiyear"
+    },
+    {
+      "path": "~/OneDrive/Escritorio/archived-worktree-b25",
+      "branch": "research/b25-intraday-stochastic-alpha-engine", "head_at_inventory": "d642cb2cffa6dcb1145f1a86255febac7cab083b",
+      "upstream": "origin/research/b25-intraday-stochastic-alpha-engine", "ahead": 0, "behind": 0, "inventory_state": "CLEAN",
+      "pr": 71, "genealogy": "ancestor of B26", "capability": "canonical statistical baseline NO_PASS", "disposition": "REMOVE_AFTER_MAIN_REACHABILITY", "recovery": "archive/claude-b25-statistical-engine"
+    },
+    {
+      "path": "~/OneDrive/Escritorio/archived-worktree-b26",
+      "branch": "research/b26-orthogonal-regime-moe-intraday-alpha", "head_at_inventory": "b3654a02d5ceea51c42040001ac7abe694f45cfc",
+      "upstream": "origin/research/b26-orthogonal-regime-moe-intraday-alpha", "ahead": 0, "behind": 0, "inventory_state": "CLEAN",
+      "pr": 72, "genealogy": "integration branch", "capability": "collector/durability baseline plus rejected economics", "disposition": "REMOVE_LAST_AFTER_PR72_MERGE_AND_MAIN_REACHABILITY", "recovery": "archive/intraday-pre-consolidation-2026-07-28"
+    }
+  ],
+  "external_legacy_snapshots": {
+    "path": "~/OneDrive/Escritorio/Trading_legacy_snapshots_20260717",
+    "git_repository": false,
+    "files": 143,
+    "bytes": 42283245,
+    "disposition": "PRESERVE_EXTERNAL_UNCHANGED; DO_NOT_DELETE"
+  }
+}
