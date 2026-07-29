@@ -1,8 +1,20 @@
 {
   "schema": "code-provenance-v1",
-  "observed_date": "2026-07-28",
+  "observed_date": "2026-07-29",
   "attribution_note": "Claude Code attribution follows mission/branch provenance; Git author metadata remains the repository owner's identity.",
   "capabilities": [
+    {
+      "id": "B21_3_SCHEDULER_RUNTIME_BASE",
+      "commit": "0ba96aef84bcb5a6842aaa55e40d54ae9db2bea8",
+      "tag": "archive/claude-b21-3-scheduler-runtime-base",
+      "files": ["b21_3bot/scheduler.py", "b21_3bot/runtime.py", "b21_3bot/service.py", "b21_3bot/state.py", "b21_3bot/market.py", "b21_3bot/execution.py", "b21_3bot/safety.py"],
+      "functions": ["ClosedBarScheduler.reserve", "ClosedBarScheduler.complete", "ClosedBarScheduler.recover_gap", "ExchangeClock.sync", "Runtime.run", "start", "stop", "supervise", "Journal.append", "Journal.verify", "Checkpoint.write", "Checkpoint.load", "reconcile_account"],
+      "tests": ["tests/test_b21_3_aggressive_runtime.py"],
+      "evidence": ["docs/gates/b21_3/"],
+      "dependencies": ["b21_2bot", "b20bot", "b13bot", "b8realtime"],
+      "economic_state": "TECHNICAL_RUNTIME_BASE_ONLY_NO_PROFITABILITY_CLAIM",
+      "current_classification": "ACTIVE_RUNTIME_CANONICAL_TECHNICAL_BASELINE_INACTIVE"
+    },
     {
       "id": "B21_3_1_LIFECYCLE",
       "commit_range": "01704900fe5df4239f2d85d968579942574f12a9..1241f14389fdb03e0efd02228e02647e9896b130",
@@ -58,6 +70,18 @@
       "dependencies": ["b21_3bot.risk_analytics"],
       "status": "PRESERVED_HISTORICAL_TOOLING_NO_PASS_REACHABLE",
       "recovery_tag": "archive/claude-b22-research-tooling"
+    },
+    {
+      "id": "B24_MULTIYEAR_DATA_FOUNDATION",
+      "commit": "243db20775fcc2c4807f3712bb4bb6f45897d36e",
+      "tag": "archive/b24-multiyear",
+      "files": ["b24alpha/archive.py", "b24alpha/panel.py", "b24alpha/features.py", "b24alpha/forecast.py", "b24alpha/replay.py", "b24alpha/protocol.py", "b24alpha/paths.py"],
+      "functions": ["acquire", "download_one", "snapshot_exchange_info", "build_dataset", "load_train_panel", "build_inventory", "build_features", "build_folds", "build_forecasts", "run_replay", "verify_protocol"],
+      "tests": ["tests/test_b24_data.py", "tests/test_b24_features.py", "tests/test_b24_protocol.py", "tests/test_b24_replay.py", "tests/test_b24_safety.py"],
+      "evidence": ["docs/gates/b24/evidence/", "docs/gates/b24/decisions/B24_TRAIN_CLOSEOUT_2026-07-28.md"],
+      "dependencies": ["official public archive contract", "B23 tooling provenance record"],
+      "economic_state": "B24_TRAIN_NO_PASS",
+      "current_classification": "HISTORICAL_RESEARCH_PRESERVED_MULTIYEAR_DATA_FOUNDATION"
     },
     {
       "id": "B25_STATISTICAL_ENGINE",

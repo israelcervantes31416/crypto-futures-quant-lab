@@ -3,7 +3,7 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** qué se versiona, qué es local y cómo se restaura
 **Autoridad:** realineación intradía 2026-07-17 + `.gitignore`
-**Última revisión:** 2026-07-17
+**Última revisión:** 2026-07-29
 **Sustituye:** ninguno
 **No contiene:** valores de secretos ni rutas de datos activas modificadas
 
@@ -36,11 +36,29 @@
 - La evidencia del intento G6 invalidado se conserva versionada como registro
   histórico (no es resultado científico válido; ver errata).
 
+## Raíz externa canónica local
+
+- Datos mutables del antiguo `data/`:
+  `~\TradingData\repository-local\data`.
+- Artefactos locales G5:
+  `~\TradingData\repository-local\artifacts\g5`.
+- Evidencia local:
+  `~\TradingData\repository-local\evidence_local`.
+- No se montan junctions dentro del repo: `Path.resolve()` debe conservar los
+  límites de confinamiento. Las tareas autorizadas deben recibir la raíz
+  externa por configuración o argumento explícito; rutas ausentes fallan
+  cerradas.
+- El inventario mecánico está en
+  `~\TradingData\repository-local\externalization_manifest.json`.
+- Secretos reales, si aparecen, deben moverse sin lectura a
+  `~\TradingSecrets`; en el repo sólo se admite el ejemplo
+  sanitizado rastreado.
+
 ## Restauración
 
 - Datos G3: regenerar con el pipeline `g3data` y verificar byte-hash.
-- Snapshots legacy: `~\OneDrive\Escritorio\Trading_legacy_snapshots_20260717`
-  (manifiesto `SNAPSHOT_MANIFEST_20260717.txt`).
+- Snapshot legacy 2026-07-17: retirado tras deduplicación; contenido local
+  único en `~\TradingData\archives\legacy_local_20260717` y
+  manifest en
+  `~\TradingData\archives\legacy_local_20260717_manifest.json`.
 - Estado del repo: tag `pre-intraday-realignment-20260717`.
-
-Esta tarea **no** cambió rutas de datos activas ni el `.gitignore`.
