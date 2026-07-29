@@ -430,6 +430,26 @@ def _one_horizon_router(model, horizon_index: int):
     )
 
 
+def _diagnostic_samples(
+    inner,
+    outcomes: np.ndarray | None,
+    *,
+    expert_index: int,
+    horizon_index: int | None = None,
+) -> int:
+    if inner is None or outcomes is None:
+        return sys.maxsize
+    if horizon_index is None:
+        prediction = np.isfinite(inner.mu[:, expert_index, :]).any(axis=0)
+        target = np.isfinite(outcomes).any(axis=0)
+    else:
+        prediction = np.isfinite(
+            inner.mu[horizon_index, expert_index, :]
+        )
+        target = np.isfinite(outcomes[horizon_index])
+    return int((prediction & target).sum())
+
+
 @contextmanager
 def _diagnostic_router_scope(model) -> Iterator[None]:
     original_ids = model.VARIANT_IDS
@@ -442,17 +462,44 @@ def _diagnostic_router_scope(model) -> Iterator[None]:
         core_compatibility = model.COMPATIBILITY.copy()
         core_compatibility[:, [3, 7]] = 0.0
         variants[CORE_SIMPLE] = model._simple_router(core_compatibility)
+        samples: dict[str, int] = {}
+        skipped: dict[str, str] = {}
         for index, variant in enumerate(EXPERT_VARIANTS):
-            variants[variant] = model._simple_router(
-                model.COMPATIBILITY, one_expert=index
+            count = _diagnostic_samples(
+                inner,
+                outcomes,
+                expert_index=index,
             )
+            samples[variant] = count
+            if count >= 2_500:
+                variants[variant] = model._simple_router(
+                    model.COMPATIBILITY, one_expert=index
+                )
+            else:
+                skipped[variant] = (
+                    f"insufficient causal inner OOF/target samples: {count}"
+                )
         for index, variant in enumerate(HORIZON_VARIANTS):
-            variants[variant] = _one_horizon_router(model, index)
+            count = _diagnostic_samples(
+                inner,
+                outcomes,
+                expert_index=0,
+                horizon_index=index,
+            )
+            samples[variant] = count
+            if count >= 2_500:
+                variants[variant] = _one_horizon_router(model, index)
+            else:
+                skipped[variant] = (
+                    f"insufficient causal inner OOF/target samples: {count}"
+                )
         return variants, {
             **diagnostics,
             "attribution_diagnostic_variants": list(
                 DIAGNOSTIC_MODEL_VARIANTS
             ),
+            "attribution_diagnostic_samples": samples,
+            "attribution_diagnostic_skipped": skipped,
         }
 
     model.VARIANT_IDS = (*original_ids, *DIAGNOSTIC_MODEL_VARIANTS)

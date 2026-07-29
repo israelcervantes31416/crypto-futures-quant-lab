@@ -86,6 +86,41 @@ class B25B26AttributionTests(unittest.TestCase):
         ):
             np.testing.assert_array_equal(value, np.zeros(shape))
 
+    def test_diagnostic_samples_respect_fold_availability(self):
+        class Forecasts:
+            pass
+
+        forecasts = Forecasts()
+        forecasts.mu = np.full((4, 8, 4), np.nan)
+        forecasts.mu[0, 7, :3] = 1.0
+        outcomes = np.full((4, 4), np.nan)
+        outcomes[0, :2] = 1.0
+        self.assertEqual(
+            attribution._diagnostic_samples(
+                forecasts,
+                outcomes,
+                expert_index=7,
+            ),
+            2,
+        )
+        self.assertEqual(
+            attribution._diagnostic_samples(
+                forecasts,
+                outcomes,
+                expert_index=7,
+                horizon_index=0,
+            ),
+            2,
+        )
+        self.assertEqual(
+            attribution._diagnostic_samples(
+                forecasts,
+                outcomes,
+                expert_index=6,
+            ),
+            0,
+        )
+
     def test_one_horizon_router_keeps_only_registered_horizon(self):
         router = attribution._one_horizon_router(model, 3)
         active = model.COMPATIBILITY[:, 0] > 0.0
