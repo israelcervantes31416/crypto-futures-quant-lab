@@ -44,7 +44,8 @@ Registro append-only. Las entradas nuevas se añaden al final.
 
 ## [2026-07-29] mission | Misión intradía integrada, no ejecutada
 
-- Rama: `docs/mission-intraday-alpha-discovery`; commit base `69e3491`.
+- Rama: `docs/mission-intraday-alpha-discovery`; commit base `69e3491`;
+  commit `d1a5fd4`; PR #76.
 - Canon: [`docs/NEXT_MISSION.md`](../docs/NEXT_MISSION.md) pasa a
   `ECONOMIC_MISSION_MANDATED_NOT_STARTED` y enruta el mandato USER
   [`docs/missions/INTRADAY_ALPHA_DISCOVERY.md`](../docs/missions/INTRADAY_ALPHA_DISCOVERY.md).
