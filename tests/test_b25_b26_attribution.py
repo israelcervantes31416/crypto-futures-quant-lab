@@ -1,0 +1,144 @@
+"""Focused guards for the TRAIN-only B25-to-B26 attribution driver."""
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import numpy as np
+
+from b26engine import model
+from scripts import b25_b26_attribution as attribution
+
+
+class B25B26AttributionTests(unittest.TestCase):
+    def test_preregistration_explicitly_hashes_b26_replay(self):
+        preregistration = json.loads(
+            attribution.DEFAULT_PREREGISTRATION.read_text(encoding="utf-8")
+        )
+        self.assertIn(
+            "b26engine/replay.py",
+            preregistration["economic_source_sha256"],
+        )
+        self.assertEqual(
+            preregistration["scope"]["split"],
+            "TRAIN",
+        )
+        for key in (
+            "validation_opened",
+            "test_opened",
+            "oos_opened",
+            "shadow_trading",
+            "demo",
+            "order_transmission",
+            "real_money",
+            "new_models",
+            "new_sleeves",
+        ):
+            self.assertFalse(preregistration["scope"][key])
+
+    def test_every_preregistered_comparison_names_one_factor_or_block(self):
+        preregistration = json.loads(
+            attribution.DEFAULT_PREREGISTRATION.read_text(encoding="utf-8")
+        )
+        comparisons = preregistration["comparisons"]
+        self.assertEqual(
+            len({row["comparison"] for row in comparisons}),
+            len(comparisons),
+        )
+        for row in comparisons:
+            self.assertTrue(row["control"])
+            self.assertTrue(row["treatment"])
+            self.assertTrue(row["only_modified_factor_or_block"])
+
+    def test_classification_contract(self):
+        self.assertEqual(
+            attribution._classification(1.0),
+            "ECONOMICALLY_HELPFUL",
+        )
+        self.assertEqual(
+            attribution._classification(-1.0),
+            "ECONOMICALLY_HARMFUL",
+        )
+        self.assertEqual(
+            attribution._classification(0.01),
+            "ECONOMICALLY_NEUTRAL",
+        )
+        self.assertEqual(
+            attribution._classification(float("nan")),
+            "INCONCLUSIVE",
+        )
+
+    def test_no_hazards_returns_unit_survival(self):
+        shape = (3, 2)
+        hazards = attribution._no_hazards(
+            stop_probability=np.full(shape, 0.5)
+        )
+        np.testing.assert_array_equal(hazards.survival, np.ones(shape))
+        for value in (
+            hazards.stop_first,
+            hazards.edge_decay_first,
+            hazards.regime_break_first,
+            hazards.liquidity_break_first,
+            hazards.time_cap_first,
+        ):
+            np.testing.assert_array_equal(value, np.zeros(shape))
+
+    def test_one_horizon_router_keeps_only_registered_horizon(self):
+        router = attribution._one_horizon_router(model, 3)
+        active = model.COMPATIBILITY[:, 0] > 0.0
+        np.testing.assert_array_equal(
+            router.horizon_weights[active, 3],
+            np.ones(int(active.sum())),
+        )
+        np.testing.assert_array_equal(
+            router.horizon_weights[:, :3],
+            np.zeros((len(model.REGIMES), 3)),
+        )
+
+    def test_diagnostic_router_scope_is_in_memory_and_restored(self):
+        original_ids = model.VARIANT_IDS
+        baseline = model._simple_router(model.COMPATIBILITY)
+
+        def frozen_routers(inner, outcomes, costs, regimes):
+            return {
+                name: baseline for name in attribution.FROZEN_VARIANTS
+            }, {"source": "synthetic"}
+
+        with patch.object(model, "_router_variants", frozen_routers):
+            with attribution._diagnostic_router_scope(model):
+                self.assertEqual(
+                    model.VARIANT_IDS,
+                    (*original_ids, *attribution.DIAGNOSTIC_MODEL_VARIANTS),
+                )
+                variants, diagnostics = model._router_variants(
+                    None, None, None, None
+                )
+                self.assertIn(attribution.CORE_SIMPLE, variants)
+                self.assertIn("ATTR-EXPERT-E8", variants)
+                self.assertIn("ATTR-E1-H92", variants)
+                self.assertEqual(
+                    diagnostics["source"],
+                    "synthetic",
+                )
+            self.assertEqual(model.VARIANT_IDS, original_ids)
+            self.assertIs(model._router_variants, frozen_routers)
+
+    def test_output_directory_inside_repository_is_rejected(self):
+        path = attribution.REPO_ROOT / "forbidden-attribution-output"
+        with self.assertRaises(attribution.AttributionError):
+            attribution._safe_external_output(path)
+
+    def test_empty_external_output_directory_is_allowed(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "run"
+            self.assertEqual(
+                attribution._safe_external_output(path),
+                path.resolve(),
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
