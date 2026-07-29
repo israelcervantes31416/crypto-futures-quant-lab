@@ -145,8 +145,8 @@ def cmd_report(args) -> int:
 
 
 def cmd_gate(args) -> int:
-    candidate, _ = load_candidate()
-    progress = gate_progress(_run_dir(args), candidate)
+    candidate, sha = load_candidate()
+    progress = gate_progress(_run_dir(args), candidate, current_config_sha=sha)
     print(json.dumps(progress, indent=1, sort_keys=True, default=str))
     return 0
 

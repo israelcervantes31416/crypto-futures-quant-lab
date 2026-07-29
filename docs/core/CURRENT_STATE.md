@@ -489,6 +489,30 @@
   Freeze: [`../gates/b13/decisions/B13_FORWARD_CANDIDATE_FREEZE.md`](../gates/b13/decisions/B13_FORWARD_CANDIDATE_FREEZE.md);
   selección: [`../gates/b13/decisions/B13_CANDIDATE_SELECTION_2026-07-23.md`](../gates/b13/decisions/B13_CANDIDATE_SELECTION_2026-07-23.md);
   config: [`../../configs/track_b/b13_forward_candidate_v1.0.json`](../../configs/track_b/b13_forward_candidate_v1.0.json).
+- **B13 GATE ACELERADO 72H (acto USER 2026-07-24): en curso.** El gate de 28
+  días queda `SUPERSEDED_BY_USER_ACCELERATED_GATE` (no se elimina; override
+  canónico en
+  [`../gates/b13/decisions/B13_ACCELERATED_FORWARD_GATE_OVERRIDE_2026-07-24.md`](../gates/b13/decisions/B13_ACCELERATED_FORWARD_GATE_OVERRIDE_2026-07-24.md)).
+  El halt por timeout SSL y la reanudación de la misma corrida quedaron
+  formalizados en la migración de protocolo
+  (`../gates/b13/evidence/B13_FORWARD_PROTOCOL_MIGRATION_2026-07-24.jsonl`,
+  403ce2c→a9be6cd, cero cambios económicos). Endurecimiento operativo:
+  REST con Retry-After/418-fatal/circuit breaker, cobertura por symbol-bar,
+  gate sin checks triviales, persistencia completa de riesgo, refresh mensual
+  mid-run probado con reloj inyectado, acumulación diaria idempotente.
+  Estrés local masivo con invariante de P&L bit-exacto tras
+  duplicados/desconexiones/reinicios/gaps/429/418 (evidencia
+  `../gates/b13/evidence/B13_STRESS_RESULT_2026-07-24.json`). **Campaña
+  `B13_DEMO_ACCELERATED_72H` corriendo** (marker exact-once separado de B8,
+  config congelado `../../configs/track_b/b13_demo_accelerated_72h_v1.0.json`):
+  órdenes pequeñas SOLO en Binance Futures Demo (1×, ISOLATED, ≤3 posiciones,
+  ≤40 transmisiones, sizing mínimo, kill por pérdida diaria/DD), señales
+  exclusivamente del shadow oficial con guardia anti-staleness (un round trip
+  rancio inicial quedó journalado y el defecto corregido). Dictamen overnight
+  2026-07-24T14:00Z; cierre vinculante 2026-07-26T22:43:38Z sin extensión
+  automática. **72 h reducen la fuerza estadística: un PASS acelerado no
+  demuestra sostenibilidad; `profitable_strategy_demonstrated=false`;
+  mainnet y dinero real siguen bloqueados.**
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 
