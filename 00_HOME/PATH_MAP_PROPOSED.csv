@@ -1,0 +1,111 @@
+old_path,new_path,classification,reason,git_repo,risk,status,reference_count
+00_HOME/INVENTORY.md,00_HOME/INVENTORY.md,KEEP,Entregable PLAN_ONLY y evidencia del diagnóstico,Trading,LOW,KEEP,0
+00_HOME/GIT_BOUNDARIES.md,00_HOME/GIT_BOUNDARIES.md,KEEP,Entregable PLAN_ONLY y mapa de límites Git,Trading,LOW,KEEP,0
+00_HOME/MIGRATION_PLAN.md,00_HOME/MIGRATION_PLAN.md,KEEP,Entregable PLAN_ONLY y plan verificable,Trading,LOW,KEEP,0
+00_HOME/PATH_MAP_PROPOSED.csv,00_HOME/PATH_MAP_PROPOSED.csv,KEEP,Entregable PLAN_ONLY y mapa propuesto,Trading,LOW,KEEP,0
+00_HOME/RISK_REGISTER.md,00_HOME/RISK_REGISTER.md,KEEP,Entregable PLAN_ONLY y registro de riesgos,Trading,LOW,KEEP,0
+00_HOME/RECOVERY_PROPOSAL.md,00_HOME/RECOVERY_PROPOSAL.md,KEEP,Entregable PLAN_ONLY y propuesta de rollback,Trading,LOW,KEEP,0
+00_HOME/OBSIDIAN_PROPOSAL.md,00_HOME/OBSIDIAN_PROPOSAL.md,KEEP,Entregable PLAN_ONLY y propuesta de bóveda,Trading,LOW,KEEP,0
+,00_HOME/START_HERE.md,CREATE_PROPOSED,Portal humano derivado; no sustituye el canon sin decisión,Trading,MEDIUM,DEFERRED,0
+,00_HOME/WORKSPACE_MAP.md,CREATE_PROPOSED,Mapa compacto de rutas y autoridad,Trading,LOW,PROPOSED,0
+,00_HOME/CURRENT_STATE.md,CREATE_PROPOSED,Vista que enlaza al estado canónico sin copiar resultados,Trading,MEDIUM,DEFERRED,0
+,01_KNOWLEDGE/INDEX.md,CREATE_PROPOSED,Índice content-oriented de la wiki derivada,Trading,LOW,PROPOSED,0
+,01_KNOWLEDGE/LOG.md,CREATE_PROPOSED,Registro cronológico append-only,Trading,LOW,PROPOSED,0
+,01_KNOWLEDGE/00_inbox/,CREATE_PROPOSED,Bandeja de notas nuevas,Trading,LOW,PROPOSED,0
+,01_KNOWLEDGE/10_sources/SOURCE_REGISTRY.md,CREATE_PROPOSED,Registro de fuentes inmutables y manifests,Trading,LOW,PROPOSED,0
+,01_KNOWLEDGE/10_sources/attachments/,CREATE_PROPOSED,Adjuntos nuevos gobernados por procedencia,Trading,MEDIUM,PROPOSED,0
+,01_KNOWLEDGE/20_wiki/authority/AUTHORITY_HIERARCHY.md,CREATE_PROPOSED,Jerarquía y conflictos de autoridad,Trading,LOW,PROPOSED,0
+,01_KNOWLEDGE/20_wiki/authority/CURRENT_PROJECT_STATE.md,CREATE_PROPOSED,Síntesis derivada con enlace al canon,Trading,MEDIUM,PROPOSED,0
+,01_KNOWLEDGE/20_wiki/campaigns/CAMPAIGN_INDEX.md,CREATE_PROPOSED,Índice de campañas sin renombrar rutas,Trading,MEDIUM,PROPOSED,0
+,01_KNOWLEDGE/20_wiki/campaigns/NO_PASS_REGISTRY.md,CREATE_PROPOSED,Registro derivado de NO_PASS con citas canónicas,Trading,MEDIUM,PROPOSED,0
+,01_KNOWLEDGE/20_wiki/architecture/SYSTEM_MAP.md,CREATE_PROPOSED,Mapa de componentes basado en ACTIVE_CODE_SURFACE,Trading,LOW,PROPOSED,0
+,01_KNOWLEDGE/20_wiki/strategies/,CREATE_PROPOSED,Páginas derivadas de estrategias con estados preservados,Trading,MEDIUM,PROPOSED,0
+,01_KNOWLEDGE/20_wiki/execution/,CREATE_PROPOSED,Conocimiento derivado sobre ejecución sin operación live,Trading,MEDIUM,PROPOSED,0
+,01_KNOWLEDGE/20_wiki/risk/,CREATE_PROPOSED,Conocimiento derivado de riesgo,Trading,MEDIUM,PROPOSED,0
+,01_KNOWLEDGE/20_wiki/accounting/,CREATE_PROPOSED,Conocimiento derivado de contabilidad,Trading,MEDIUM,PROPOSED,0
+,01_KNOWLEDGE/20_wiki/datasets/DATASET_INDEX.md,CREATE_PROPOSED,Índice de IDs/manifests sin abrir datasets,Trading,MEDIUM,PROPOSED,0
+,01_KNOWLEDGE/20_wiki/failures/FAILURE_REGISTRY.md,CREATE_PROPOSED,Registro de fallos y contradicciones,Trading,LOW,PROPOSED,0
+,01_KNOWLEDGE/20_wiki/concepts/,CREATE_PROPOSED,Conceptos interrelacionados,Trading,LOW,PROPOSED,0
+,01_KNOWLEDGE/30_decisions/DECISION_LOG.md,CREATE_PROPOSED,Decisiones humanas trazables,Trading,MEDIUM,PROPOSED,0
+,01_KNOWLEDGE/40_research/RESEARCH_INDEX.md,CREATE_PROPOSED,Router de investigación sin campañas nuevas,Trading,MEDIUM,PROPOSED,0
+,01_KNOWLEDGE/50_templates/SOURCE.md,CREATE_PROPOSED,Plantilla de fuente,Trading,LOW,PROPOSED,0
+,01_KNOWLEDGE/50_templates/CAMPAIGN.md,CREATE_PROPOSED,Plantilla de campaña,Trading,MEDIUM,PROPOSED,0
+,01_KNOWLEDGE/50_templates/DECISION.md,CREATE_PROPOSED,Plantilla de decisión,Trading,MEDIUM,PROPOSED,0
+,01_KNOWLEDGE/50_templates/HYPOTHESIS.md,CREATE_PROPOSED,Plantilla de hipótesis sin autorización de investigación,Trading,MEDIUM,PROPOSED,0
+,01_KNOWLEDGE/50_templates/DATASET.md,CREATE_PROPOSED,Plantilla de dataset y lineage,Trading,MEDIUM,PROPOSED,0
+,01_KNOWLEDGE/50_templates/INCIDENT.md,CREATE_PROPOSED,Plantilla de incidente,Trading,LOW,PROPOSED,0
+,01_KNOWLEDGE/50_templates/CONCEPT.md,CREATE_PROPOSED,Plantilla conceptual,Trading,LOW,PROPOSED,0
+,01_KNOWLEDGE/90_logs/,CREATE_PROPOSED,Logs derivados no operativos,Trading,LOW,PROPOSED,0
+,90_ARCHIVE/,CREATE_PROPOSED,Crear sólo cuando exista material aprobado para archivo,Trading,MEDIUM,DEFERRED,0
+,99_QUARANTINE/,CREATE_PROPOSED,Crear sólo cuando exista material dudoso aprobado,Trading,MEDIUM,DEFERRED,0
+docs/START_HERE.md,docs/START_HERE.md,KEEP,Entrada canónica actual; no mover sin cambio de autoridad,Trading,LOW,KEEP,5
+docs/,docs/,KEEP,Canon historia gates y evidencia dependen de rutas estables,Trading,LOW,KEEP,162
+artifacts/,artifacts/,KEEP,Evidencia sanitizada y referencias históricas,Trading,LOW,KEEP,148
+bibliografia/,bibliografia/,KEEP,Biblioteca mixta tracked/local-only con procedencia,Trading,LOW,KEEP,22
+configs/,configs/,KEEP,Configuración transversal,Trading,LOW,KEEP,130
+schemas/,schemas/,KEEP,Schemas y manifests históricos,Trading,LOW,KEEP,148
+runtime/,runtime/,KEEP,Estado esperado del collector,Trading,LOW,KEEP,137
+scripts/,scripts/,KEEP,Operación única autorizada,Trading,LOW,KEEP,5
+tests/,tests/,KEEP,Superficie de pruebas transversal,Trading,LOW,KEEP,137
+tools/,tools/,KEEP,Herramientas históricas y de prueba,Trading,LOW,KEEP,3
+.agents/,.agents/,KEEP,Skills Codex rastreados,Trading,LOW,KEEP,0
+.claude/,.claude/,KEEP,Skills Claude y settings locales,Trading,LOW,KEEP,0
+.githooks/,.githooks/,KEEP,Protecciones Git locales,Trading,LOW,KEEP,0
+.obsidian/,.obsidian/,CONFIGURE_PROPOSED,Decidir tracking exclusiones y sync sin mover la bóveda,Trading,MEDIUM,DEFERRED,0
+AGENTS.md,AGENTS.md,UPDATE_PROPOSED,Añadir routing de wiki sólo tras decidir autoridad,Trading,MEDIUM,DEFERRED,10
+CLAUDE.md,CLAUDE.md,UPDATE_PROPOSED,Mantener equivalente al gobierno raíz,Trading,MEDIUM,DEFERRED,6
+references.bib,references.bib,KEEP,Bibliografía rastreada con consumidores,Trading,LOW,KEEP,8
+requirements-b8.txt,requirements-b8.txt,KEEP,Configuración histórica estable,Trading,LOW,KEEP,0
+secrets/,secrets/,BLOCKED,No inspeccionar ni mover material sensible,Trading,BLOCKED,BLOCKED,0
+mejores_indicadores_fusiones_traders_bots_2026.md,bibliografia/user_provided/inbox/mejores_indicadores_fusiones_traders_bots_2026.md,MOVE_PROPOSED,Posible fuente ignorada; requiere procedencia y política de licencia,Trading,MEDIUM,DEFERRED,0
+bibliografia/,05_REFERENCES/bibliografia/,MOVE_PROPOSED,Alternativa amplia; beneficio insuficiente frente a tamaño y referencias,Trading,HIGH,BLOCKED,22
+references.bib,05_REFERENCES/references.bib,MOVE_PROPOSED,Alternativa amplia; actualizar 8 consumidores,Trading,MEDIUM,BLOCKED,8
+artifacts/,04_ARTIFACTS/artifacts/,MOVE_PROPOSED,Alternativa amplia; evidencia y 148 referencias seguras,Trading,HIGH,BLOCKED,148
+b2data/,02_PROJECTS/b2data/,MOVE_PROPOSED,Alternativa amplia rompe imports y consumers,Trading,HIGH,BLOCKED,91
+b34/,02_PROJECTS/b34/,MOVE_PROPOSED,Alternativa amplia rompe imports y consumers,Trading,HIGH,BLOCKED,51
+b5/,02_PROJECTS/b5/,MOVE_PROPOSED,Alternativa amplia rompe imports y consumers,Trading,HIGH,BLOCKED,65
+b6paper/,02_PROJECTS/b6paper/,MOVE_PROPOSED,Alternativa amplia rompe imports y consumers,Trading,HIGH,BLOCKED,14
+b8realtime/,02_PROJECTS/b8realtime/,MOVE_PROPOSED,Alternativa amplia rompe dependencias runtime,Trading,HIGH,BLOCKED,26
+b9alpha/,02_PROJECTS/b9alpha/,MOVE_PROPOSED,Alternativa amplia rompe imports y consumers,Trading,HIGH,BLOCKED,15
+b10alpha/,02_PROJECTS/b10alpha/,MOVE_PROPOSED,Alternativa amplia rompe imports y consumers,Trading,HIGH,BLOCKED,42
+b11alpha/,02_PROJECTS/b11alpha/,MOVE_PROPOSED,Alternativa amplia rompe imports y consumers,Trading,HIGH,BLOCKED,18
+b12alpha/,02_PROJECTS/b12alpha/,MOVE_PROPOSED,Alternativa amplia rompe imports y consumers,Trading,HIGH,BLOCKED,16
+b13bot/,02_PROJECTS/b13bot/,MOVE_PROPOSED,Alternativa amplia rompe dependencia B21,Trading,HIGH,BLOCKED,29
+b20bot/,02_PROJECTS/b20bot/,MOVE_PROPOSED,Alternativa amplia rompe dependencia B21,Trading,HIGH,BLOCKED,28
+b21_1bot/,02_PROJECTS/b21_1bot/,MOVE_PROPOSED,Alternativa amplia altera paquete histórico,Trading,HIGH,BLOCKED,12
+b21_2bot/,02_PROJECTS/b21_2bot/,MOVE_PROPOSED,Alternativa amplia rompe dependencia B21.3,Trading,HIGH,BLOCKED,13
+b21_3bot/,02_PROJECTS/b21_3bot/,MOVE_PROPOSED,Alternativa amplia afecta baseline técnica,Trading,BLOCKED,BLOCKED,45
+b22lab/,02_PROJECTS/b22lab/,MOVE_PROPOSED,Alternativa amplia altera tooling histórico,Trading,HIGH,BLOCKED,10
+b24alpha/,02_PROJECTS/b24alpha/,MOVE_PROPOSED,Alternativa amplia altera baseline histórica,Trading,HIGH,BLOCKED,12
+b25engine/,02_PROJECTS/b25engine/,MOVE_PROPOSED,Alternativa amplia afecta baseline estadística,Trading,BLOCKED,BLOCKED,22
+b26engine/,02_PROJECTS/b26engine/,MOVE_PROPOSED,Alternativa amplia afecta collector activo,Trading,BLOCKED,BLOCKED,15
+g3data/,02_PROJECTS/g3data/,MOVE_PROPOSED,Alternativa amplia altera Track A preservado,Trading,HIGH,BLOCKED,21
+g4sim/,02_PROJECTS/g4sim/,MOVE_PROPOSED,Alternativa amplia altera Track A preservado,Trading,HIGH,BLOCKED,31
+g5eval/,02_PROJECTS/g5eval/,MOVE_PROPOSED,Alternativa amplia altera G5 INCONCLUSIVE,Trading,HIGH,BLOCKED,66
+g5evidence/,02_PROJECTS/g5evidence/,MOVE_PROPOSED,Alternativa amplia altera evidencia preservada,Trading,HIGH,BLOCKED,14
+g6eval/,02_PROJECTS/g6eval/,MOVE_PROPOSED,Alternativa amplia altera intento inválido preservado,Trading,HIGH,BLOCKED,23
+configs/,02_PROJECTS/configs/,MOVE_PROPOSED,Alternativa amplia rompe configuración transversal,Trading,HIGH,BLOCKED,130
+schemas/,02_PROJECTS/schemas/,MOVE_PROPOSED,Alternativa amplia rompe schemas y manifests,Trading,HIGH,BLOCKED,148
+tests/,02_PROJECTS/tests/,MOVE_PROPOSED,Alternativa amplia rompe descubrimiento e imports,Trading,HIGH,BLOCKED,137
+b10alpha/__pycache__/,b10alpha/__pycache__/,DELETE_PROPOSED,Cache regenerable 0.12 MiB,Trading,LOW,DELETE_PROPOSED,0
+b11alpha/__pycache__/,b11alpha/__pycache__/,DELETE_PROPOSED,Cache regenerable 0.11 MiB,Trading,LOW,DELETE_PROPOSED,0
+b12alpha/__pycache__/,b12alpha/__pycache__/,DELETE_PROPOSED,Cache regenerable 0.14 MiB,Trading,LOW,DELETE_PROPOSED,0
+b13bot/__pycache__/,b13bot/__pycache__/,DELETE_PROPOSED,Cache regenerable 0.32 MiB,Trading,LOW,DELETE_PROPOSED,0
+b25engine/__pycache__/,b25engine/__pycache__/,DELETE_PROPOSED,Cache regenerable 0.28 MiB,Trading,LOW,DELETE_PROPOSED,0
+b26engine/__pycache__/,b26engine/__pycache__/,DELETE_PROPOSED,Cache regenerable 0.33 MiB,Trading,LOW,DELETE_PROPOSED,0
+b2data/__pycache__/,b2data/__pycache__/,DELETE_PROPOSED,Cache regenerable 0.35 MiB,Trading,LOW,DELETE_PROPOSED,0
+b34/__pycache__/,b34/__pycache__/,DELETE_PROPOSED,Cache regenerable 0.10 MiB,Trading,LOW,DELETE_PROPOSED,0
+b5/__pycache__/,b5/__pycache__/,DELETE_PROPOSED,Cache regenerable 0.79 MiB,Trading,LOW,DELETE_PROPOSED,0
+b6paper/__pycache__/,b6paper/__pycache__/,DELETE_PROPOSED,Cache regenerable 0.20 MiB,Trading,LOW,DELETE_PROPOSED,0
+b8realtime/__pycache__/,b8realtime/__pycache__/,DELETE_PROPOSED,Cache regenerable 0.20 MiB,Trading,LOW,DELETE_PROPOSED,0
+b9alpha/__pycache__/,b9alpha/__pycache__/,DELETE_PROPOSED,Cache regenerable 0.14 MiB,Trading,LOW,DELETE_PROPOSED,0
+bibliografia/__pycache__/,bibliografia/__pycache__/,DELETE_PROPOSED,Cache regenerable 0.25 MiB,Trading,LOW,DELETE_PROPOSED,0
+configs/track_b/__pycache__/,configs/track_b/__pycache__/,DELETE_PROPOSED,Cache regenerable,Trading,LOW,DELETE_PROPOSED,0
+g3data/__pycache__/,g3data/__pycache__/,DELETE_PROPOSED,Cache regenerable 0.09 MiB,Trading,LOW,DELETE_PROPOSED,0
+g4sim/__pycache__/,g4sim/__pycache__/,DELETE_PROPOSED,Cache regenerable 0.15 MiB,Trading,LOW,DELETE_PROPOSED,0
+g5eval/__pycache__/,g5eval/__pycache__/,DELETE_PROPOSED,Cache regenerable 0.19 MiB,Trading,LOW,DELETE_PROPOSED,0
+g5eval/v2/__pycache__/,g5eval/v2/__pycache__/,DELETE_PROPOSED,Cache regenerable 0.04 MiB,Trading,LOW,DELETE_PROPOSED,0
+g5eval/v2_1/__pycache__/,g5eval/v2_1/__pycache__/,DELETE_PROPOSED,Cache regenerable 0.22 MiB,Trading,LOW,DELETE_PROPOSED,0
+g5evidence/__pycache__/,g5evidence/__pycache__/,DELETE_PROPOSED,Cache regenerable 0.08 MiB,Trading,LOW,DELETE_PROPOSED,0
+g6eval/__pycache__/,g6eval/__pycache__/,DELETE_PROPOSED,Cache regenerable 0.04 MiB,Trading,LOW,DELETE_PROPOSED,0
+tests/__pycache__/,tests/__pycache__/,DELETE_PROPOSED,Cache regenerable 2.22 MiB,Trading,LOW,DELETE_PROPOSED,0

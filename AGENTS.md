@@ -80,3 +80,18 @@ git diff --check
 
 La fuente de estado es `docs/CURRENT_STATE.md`; el canon anterior en
 `docs/core/CURRENT_STATE.md` es histórico.
+
+## Knowledge routing
+
+- `docs/START_HERE.md` sigue siendo la entrada canónica;
+  `00_HOME/START_HERE.md` es sólo el portal del workspace y Obsidian.
+- Antes de tareas históricas, científicas, arquitectónicas, de investigación
+  o evaluación de campañas, leer `01_KNOWLEDGE/INDEX.md`.
+- No recorrer todo `Trading` por defecto: usar índices, manifests y `rg`, y
+  leer sólo las páginas necesarias.
+- Tratar `01_KNOWLEDGE/` como capa derivada: no inventar hechos internos,
+  completarlos con web, mezclar campañas/datasets/splits/configuraciones,
+  abrir datos sellados ni leer datasets grandes sin petición explícita.
+- No promover wiki derivada a canon sin aprobación humana. Tras una ingestión
+  aprobada, actualizar `INDEX.md` y `LOG.md` y ejecutar lint de enlaces y
+  contradicciones.
