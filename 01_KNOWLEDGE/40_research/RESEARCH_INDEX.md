@@ -4,8 +4,8 @@ type: research
 status: ACTIVE
 authority: derived
 created: 2026-07-28
-updated: 2026-07-28
-sources: ["docs/CURRENT_STATE.md", "docs/engineering/REJECTED_ECONOMIC_COMPONENTS.md"]
+updated: 2026-07-29
+sources: ["docs/CURRENT_STATE.md", "docs/engineering/REJECTED_ECONOMIC_COMPONENTS.md", "docs/NEXT_MISSION.md", "docs/missions/INTRADAY_ALPHA_DISCOVERY.md"]
 related: ["01_KNOWLEDGE/20_wiki/campaigns/NO_PASS_REGISTRY.md", "01_KNOWLEDGE/30_decisions/CONFLICT_LOG.md"]
 tags: ["research", "entrypoint"]
 aliases: ["Research Index"]
@@ -13,8 +13,14 @@ aliases: ["Research Index"]
 
 # Índice de investigación
 
-No existe una nueva misión económica autorizada. Esta página sólo enruta
-conocimiento preservado:
+La misión vigente es
+[`docs/missions/INTRADAY_ALPHA_DISCOVERY.md`](../../docs/missions/INTRADAY_ALPHA_DISCOVERY.md)
+(mandato USER 2026-07-29, ejecución no iniciada). Su alcance autorizado y sus
+prohibiciones sólo son válidos en
+[`docs/NEXT_MISSION.md`](../../docs/NEXT_MISSION.md); esta página no autoriza
+nada.
+
+Conocimiento preservado que enruta esta página:
 
 - [campañas y baselines](../20_wiki/campaigns/CAMPAIGN_INDEX.md);
 - [resultados `NO_PASS`](../20_wiki/campaigns/NO_PASS_REGISTRY.md);
@@ -22,4 +28,5 @@ conocimiento preservado:
 - [conflictos abiertos](../30_decisions/CONFLICT_LOG.md);
 - [fuentes](../10_sources/SOURCE_REGISTRY.md).
 
-No ejecutar TRAIN, backtests, búsqueda, tuning ni abrir splits sellados.
+TRAIN, backtests, búsqueda y tuning sólo dentro del alcance vigente de
+`docs/NEXT_MISSION.md`. VALIDATION, TEST y OOS permanecen sellados.

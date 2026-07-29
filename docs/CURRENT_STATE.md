@@ -82,5 +82,7 @@ La conciliación Binance Futures Demo fue exclusivamente GET:
 
 ## Siguiente alcance
 
-No existe una nueva misión económica autorizada. Consultar
-[`NEXT_MISSION.md`](NEXT_MISSION.md).
+La misión vigente, autorizada por mandato USER 2026-07-29 y aún no iniciada, es
+[`missions/INTRADAY_ALPHA_DISCOVERY.md`](missions/INTRADAY_ALPHA_DISCOVERY.md).
+El alcance autorizado y lo que sigue prohibido están en
+[`NEXT_MISSION.md`](NEXT_MISSION.md), única autoridad de alcance.

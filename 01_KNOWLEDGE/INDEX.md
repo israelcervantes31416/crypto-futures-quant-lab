@@ -4,8 +4,8 @@ type: index
 status: ACTIVE
 authority: derived
 created: 2026-07-28
-updated: 2026-07-28
-sources: ["docs/START_HERE.md", "docs/DOCS_INDEX.md"]
+updated: 2026-07-29
+sources: ["docs/START_HERE.md", "docs/DOCS_INDEX.md", "docs/NEXT_MISSION.md"]
 related: ["00_HOME/START_HERE.md", "01_KNOWLEDGE/LOG.md"]
 tags: ["entrypoint", "knowledge"]
 aliases: ["Knowledge Index"]
@@ -15,6 +15,13 @@ aliases: ["Knowledge Index"]
 
 Esta capa es derivada. Empezar por
 [`docs/START_HERE.md`](../docs/START_HERE.md) para autoridad canónica.
+
+## Misión vigente
+
+Mandato USER 2026-07-29, no iniciado:
+[`docs/missions/INTRADAY_ALPHA_DISCOVERY.md`](../docs/missions/INTRADAY_ALPHA_DISCOVERY.md).
+El alcance autorizado sólo es válido en
+[`docs/NEXT_MISSION.md`](../docs/NEXT_MISSION.md).
 
 ## Navegación
 

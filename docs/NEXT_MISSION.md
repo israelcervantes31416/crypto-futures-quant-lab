@@ -1,19 +1,52 @@
 # Siguiente misión
 
-**Estado:** NO_ECONOMIC_MISSION_AUTHORIZED
+**Estado:** ECONOMIC_MISSION_MANDATED_NOT_STARTED
+**Mandato:** USER 2026-07-29
+**Misión vigente:**
+[`missions/INTRADAY_ALPHA_DISCOVERY.md`](missions/INTRADAY_ALPHA_DISCOVERY.md)
 
-Tras la consolidación sólo queda autorizado mantener el colector público B26
-como una única instancia desde `main`, verificar periódicamente lock, PID,
-segmentos, hashes, gaps, resyncs y ausencia de credenciales/endpoints de orden.
+La misión vigente es el descubrimiento de alpha intradía definido en el mandato
+enlazado. Ese archivo es el texto único de la misión; aquí sólo se declara el
+alcance autorizado y el estado de ejecución. No se copian sus reglas.
 
-No está autorizado:
+## Estado de ejecución
 
-- proponer o ejecutar B27;
-- investigar alpha, entrenar, buscar o ajustar parámetros;
-- reutilizar VALIDATION/TEST;
-- ejecutar estrategia shadow o Binance Demo;
-- transmitir órdenes o usar dinero real.
+- Integración documental: hecha.
+- Ejecución económica: no iniciada. La sesión de integración no ejecutó ninguna
+  fase de la misión.
+- Prerrequisito de FASE 0 (repositorio verde): resuelto. PR #75 registró
+  `scripts/validate_knowledge.py` en la allowlist canónica de Python y
+  `bibliografia/validate_research.py --mode repo` pasa.
 
-Una misión económica futura requiere un mandato USER nuevo, alcance congelado
-y respeto de toda evidencia terminal. La mera existencia de código histórico
-no constituye autorización.
+## Alcance autorizado
+
+- Retrospectiva focal de lo construido, reproducción de B25 y atribución
+  económica B25→B26.
+- Investigación teórica y descubrimiento por sleeves dentro de TRAIN.
+- Inner validation dentro de TRAIN, ledger machine-readable de trials y
+  ablations OOF.
+- Análisis de apalancamiento en simulación y simulación ilustrativa desde
+  250 USDT.
+- Tooling e infraestructura necesarios, en ramas focales con PR.
+- Mantenimiento del colector público B26 como única instancia desde `main`,
+  verificando lock, PID, segmentos, hashes, gaps, resyncs y ausencia de
+  credenciales o endpoints de orden.
+
+## Sigue prohibido
+
+- Abrir o reutilizar VALIDATION, TEST u OOS.
+- Estrategia shadow, Binance Demo, mainnet autenticado, órdenes, margen y
+  dinero real.
+- Cambiar D-20…D-40, freezes, manifests o resultados terminales.
+- Presentar B26 como mejora de B25 o sustituir B25 por un challenger peor.
+- Declarar rentabilidad: `profitable_strategy_demonstrated=false` sigue vigente.
+- Elevar el máximo operativo inicial de 2x de Binance Futures Demo.
+
+## Límites de la integración
+
+- Esta integración no abre una identidad de baseline nueva; nada se numera como
+  B27 automáticamente.
+- Avanzar a VALIDATION, TEST, shadow, Demo o dinero real requiere una decisión
+  humana posterior y explícita, según el propio mandato.
+- El estado vinculante del proyecto sigue en
+  [`CURRENT_STATE.md`](CURRENT_STATE.md).

@@ -4,8 +4,8 @@ type: authority
 status: ACTIVE
 authority: derived
 created: 2026-07-28
-updated: 2026-07-28
-sources: ["docs/CURRENT_STATE.md", "docs/START_HERE.md"]
+updated: 2026-07-29
+sources: ["docs/CURRENT_STATE.md", "docs/START_HERE.md", "docs/NEXT_MISSION.md"]
 related: ["00_HOME/CURRENT_STATE.md", "01_KNOWLEDGE/20_wiki/campaigns/CAMPAIGN_INDEX.md"]
 tags: ["state", "authority"]
 aliases: ["Current Project State"]
@@ -28,9 +28,12 @@ Esta página no es autoridad primaria. Consultar
 ## Restricciones
 
 - VALIDATION/TEST permanecen sellados.
-- TRAIN, backtests, búsqueda, tuning, shadow, Demo, mainnet autenticado,
-  órdenes, margen, apalancamiento y dinero real están bloqueados.
-- No existe misión económica nueva autorizada.
+- Shadow, Demo, mainnet autenticado, órdenes, margen, apalancamiento operativo
+  y dinero real están bloqueados.
+- TRAIN, backtests, búsqueda y tuning sólo dentro del alcance vigente de
+  [`docs/NEXT_MISSION.md`](../../../docs/NEXT_MISSION.md).
+- Misión vigente, no iniciada:
+  [`docs/missions/INTRADAY_ALPHA_DISCOVERY.md`](../../../docs/missions/INTRADAY_ALPHA_DISCOVERY.md).
 
 ## Preguntas abiertas
 
