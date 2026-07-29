@@ -669,6 +669,9 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_g6_registry.py",
     "tests/test_g6_artifacts.py",
     "tests/test_g6_state_machine.py",
+    # Tooling de conocimiento (PR #74): validador read-only de la capa derivada
+    # Markdown. No contiene datos, red ni lógica de trading.
+    "scripts/validate_knowledge.py",
 }
 
 # Hosts públicos read-only autorizados por G3 SOLO dentro de g3data/ y sus tests.
