@@ -4,7 +4,7 @@
 
 Empieza únicamente por `docs/START_HERE.md`, la entrada canónica; `00_HOME/START_HERE.md` es sólo el portal del workspace y Obsidian.
 Las capacidades de Claude Code que deben preservarse están en `docs/engineering/CLAUDE_CODE_CONTRIBUTIONS.md` y su procedencia exacta en `docs/engineering/CODE_PROVENANCE.json`.
-No releas todo el canon, no abras el archivo histórico por defecto, no crees subagentes y no ejecutes TRAIN/VALIDATION/TEST/shadow/Demo. B21.3.4 es baseline técnica inactiva; B25 es baseline estadística `NO_PASS`; de B26 sólo el colector público y la durabilidad son baseline.
+No releas todo el canon, no abras el archivo histórico por defecto, no crees subagentes y no ejecutes VALIDATION/TEST/shadow/Demo; TRAIN sólo dentro del alcance vigente de `docs/NEXT_MISSION.md`. B21.3.4 es baseline técnica inactiva; B25 es baseline estadística `NO_PASS`; de B26 sólo el colector público y la durabilidad son baseline.
 
 ## Knowledge routing
 

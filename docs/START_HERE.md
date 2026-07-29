@@ -32,7 +32,8 @@ Consultar [`ARCHIVE_INDEX.md`](ARCHIVE_INDEX.md) sólo para linaje o recuperaci�
 
 ## Límites duros
 
-- No ejecutar TRAIN, backtests, búsqueda, tuning ni campañas económicas.
+- No ejecutar TRAIN, backtests, búsqueda, tuning ni campañas económicas fuera
+  del alcance vigente de [`NEXT_MISSION.md`](NEXT_MISSION.md).
 - No abrir o reutilizar VALIDATION/TEST/OOS.
 - No ejecutar shadow de estrategia ni Demo.
 - No usar endpoints de órdenes, credenciales mainnet o dinero real.
