@@ -134,6 +134,18 @@ def _append_durable(path: Path, row: dict) -> None:
         os.fsync(output.fileno())
 
 
+def _write_json_atomic(path: Path, value: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(
+        f".{path.name}.{os.getpid()}.{threading.get_ident()}.tmp"
+    )
+    with temporary.open("x", encoding="utf-8", newline="\n") as output:
+        output.write(json.dumps(value, indent=2, sort_keys=True) + "\n")
+        output.flush()
+        os.fsync(output.fileno())
+    os.replace(temporary, path)
+
+
 def public_get(path: str, params: dict | None = None) -> dict:
     if path not in ALLOWED_REST_PATHS:
         raise B26CollectorError(f"public REST path not allowlisted: {path}")
@@ -303,15 +315,8 @@ class MicrostructureCollector:
     def _write_quality_snapshot(self) -> None:
         self.root.mkdir(parents=True, exist_ok=True)
         target = self.root / "quality-current.json"
-        temporary = target.with_name(
-            f"{target.name}.{os.getpid()}.{threading.get_ident()}.tmp"
-        )
         with self._quality_lock:
-            temporary.write_text(
-                json.dumps(self.report(), indent=2, sort_keys=True) + "\n",
-                encoding="utf-8",
-            )
-            os.replace(temporary, target)
+            _write_json_atomic(target, self.report())
 
     def stream_url(self) -> str:
         streams = []
@@ -619,16 +624,7 @@ class MicrostructureCollector:
                 report = self.report()
                 report["last_segment"] = segment
                 target = self.root / "quality-latest.json"
-                temporary = target.with_name(
-                    f".{target.name}.{os.getpid()}.tmp"
-                )
-                temporary.write_text(
-                    json.dumps(report, indent=2, sort_keys=True) + "\n",
-                    encoding="utf-8",
-                )
-                with temporary.open("rb") as handle:
-                    os.fsync(handle.fileno())
-                os.replace(temporary, target)
+                _write_json_atomic(target, report)
                 for name, handler in previous_handlers.items():
                     try:
                         signal.signal(name, handler)

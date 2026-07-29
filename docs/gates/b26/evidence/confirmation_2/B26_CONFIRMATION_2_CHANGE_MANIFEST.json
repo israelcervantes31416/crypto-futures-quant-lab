@@ -108,7 +108,7 @@
     },
     {
       "file": "b26engine/collector.py",
-      "lines_after_change": "45-119, 141-211, 420-481, 535-623",
+      "lines_after_change": "45-131, 141-223, 420-503, 535-651",
       "reason": "single-instance kernel lock, initial public snapshot, resync journal, graceful durable close and commit attribution",
       "tests": [
         "tests/test_b26_data_collector.py"
