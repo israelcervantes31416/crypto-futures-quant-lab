@@ -18,7 +18,7 @@ Esta capa es derivada. Empezar por
 
 ## Misión vigente
 
-Mandato USER 2026-07-29, no iniciado:
+Mandato USER 2026-07-29, FASE 3 completada:
 [`docs/missions/INTRADAY_ALPHA_DISCOVERY.md`](../docs/missions/INTRADAY_ALPHA_DISCOVERY.md).
 El alcance autorizado sólo es válido en
 [`docs/NEXT_MISSION.md`](../docs/NEXT_MISSION.md).
