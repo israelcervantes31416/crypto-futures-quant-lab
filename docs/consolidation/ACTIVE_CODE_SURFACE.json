@@ -1,117 +1,133 @@
 {
-  "schema": "active-code-surface-v1",
-  "generated_utc": "2026-07-29T02:30:00Z",
-  "source_heads": [
-    "b6ac5711a3956c951d26e0f8d0599d0ed1a0bba9",
-    "8aa4ef21aec260a0309a0431918774dc5496c5f3"
-  ],
-  "method": "Python AST import graph over explicitly scoped package roots",
+  "schema": "active-code-surface-v2",
+  "generated_utc": "2026-07-29T03:23:01.2075917Z",
+  "canonical_main": "06f71a06921ecf7d57ac4c9b4d8c833ee44ea26e",
+  "canonical_tag": "intraday-canonical-2026-07-28",
+  "provenance_heads": {
+    "b21_3_scheduler_runtime_base": "0ba96aef84bcb5a6842aaa55e40d54ae9db2bea8",
+    "b21_3_4_resilience": "ba79b8b8dc43254f81bae61b9edee792eb18a88c",
+    "b22_research_tooling": "8aa4ef21aec260a0309a0431918774dc5496c5f3",
+    "b24_multiyear_data_foundation": "243db20775fcc2c4807f3712bb4bb6f45897d36e",
+    "b25_statistical_engine": "d642cb2cffa6dcb1145f1a86255febac7cab083b",
+    "b26_collector_durability": "4b9be7d1556bf236e490477e476ed9d5e9ef3a2d"
+  },
+  "graph_method": {
+    "type": "PYTHON_AST",
+    "scope": "all 535 Python files tracked by Git",
+    "edge_rule": "top-level internal package imported by another tracked Python file",
+    "filesystem_policy": "tracked files plus explicit metadata-only local roots",
+    "deletion_analysis": "No package deletion proposed; dependency, tests, entrypoints, schemas and historical authority remain preserved."
+  },
   "parse_errors": [],
+  "classification_vocabulary": [
+    "REPOSITORY_METADATA",
+    "ACTIVE_RUNTIME",
+    "ACTIVE_RESEARCH",
+    "ACTIVE_COLLECTOR",
+    "TRANSITIVE_DEPENDENCY",
+    "PAUSED_TRACK_A_PRESERVED",
+    "HISTORICAL_RESEARCH_PRESERVED",
+    "TEST_INFRASTRUCTURE",
+    "DOCUMENTATION",
+    "CONFIGURATION",
+    "LOCAL_ONLY_EXTERNALIZE",
+    "SECRET_EXAMPLE_ONLY",
+    "REMOVE_IF_REDUNDANT"
+  ],
+  "top_level_paths": [
+    {"path":".agents","classification":"REPOSITORY_METADATA","tracked":true,"reason":"Codex skills and repository governance"},
+    {"path":".claude","classification":"REPOSITORY_METADATA","tracked":true,"reason":"Claude skill mirrors; local settings remain ignored"},
+    {"path":".gitattributes","classification":"REPOSITORY_METADATA","tracked":true},
+    {"path":".githooks","classification":"REPOSITORY_METADATA","tracked":true,"reason":"Local push protections"},
+    {"path":".gitignore","classification":"REPOSITORY_METADATA","tracked":true},
+    {"path":"AGENTS.md","classification":"DOCUMENTATION","tracked":true},
+    {"path":"CLAUDE.md","classification":"DOCUMENTATION","tracked":true},
+    {"path":"README.md","classification":"DOCUMENTATION","tracked":true},
+    {"path":"references.bib","classification":"ACTIVE_RESEARCH","tracked":true,"economic_state":"REFERENCE_ONLY"},
+    {"path":"requirements-b8.txt","classification":"CONFIGURATION","tracked":true},
+    {"path":"artifacts","classification":"PAUSED_TRACK_A_PRESERVED","tracked":true,"tracked_files":3,"local_external_path":"~\\TradingData\\repository-local\\artifacts","reason":"Sanitized G6 terminal evidence remains tracked; mutable G5 artifacts are external and absent fail-closed from the repository tree"},
+    {"path":"b25engine","classification":"ACTIVE_RESEARCH","tracked":true,"economic_state":"B25_TRAIN_NO_PASS","operational_state":"INACTIVE"},
+    {"path":"b26engine","classification":"ACTIVE_COLLECTOR","tracked":true,"economic_state":"B26_TRAIN_NO_PASS","active_files":["b26engine/collector.py","b26engine/durable.py","b26engine/paths.py","b26engine/cli.py"],"rejected_economic_files":["b26engine/campaign.py","b26engine/campaign2.py","b26engine/evaluation.py","b26engine/features.py","b26engine/model.py","b26engine/pipeline.py","b26engine/portfolio.py","b26engine/regime.py","b26engine/router.py","b26engine/stats.py","b26engine/survival.py","b26engine/terminal.py"]},
+    {"path":"b8realtime","classification":"TRANSITIVE_DEPENDENCY","tracked":true,"operational_state":"INACTIVE"},
+    {"path":"b13bot","classification":"TRANSITIVE_DEPENDENCY","tracked":true,"operational_state":"INACTIVE"},
+    {"path":"b20bot","classification":"TRANSITIVE_DEPENDENCY","tracked":true,"operational_state":"INACTIVE"},
+    {"path":"b21_1bot","classification":"HISTORICAL_RESEARCH_PRESERVED","tracked":true,"operational_state":"INACTIVE"},
+    {"path":"b21_2bot","classification":"TRANSITIVE_DEPENDENCY","tracked":true,"operational_state":"INACTIVE"},
+    {"path":"b21_3bot","classification":"ACTIVE_RUNTIME","tracked":true,"operational_state":"CANONICAL_TECHNICAL_RUNTIME_BASELINE_INACTIVE"},
+    {"path":"b22lab","classification":"HISTORICAL_RESEARCH_PRESERVED","tracked":true,"economic_state":"NO_PASS","operational_state":"INACTIVE"},
+    {"path":"b24alpha","classification":"HISTORICAL_RESEARCH_PRESERVED","tracked":true,"economic_state":"B24_TRAIN_NO_PASS","operational_state":"INACTIVE"},
+    {"path":"bibliografia","classification":"ACTIVE_RESEARCH","tracked":true,"reason":"References, source manifests and repository validator"},
+    {"path":"docs","classification":"DOCUMENTATION","tracked":true},
+    {"path":"schemas","classification":"CONFIGURATION","tracked":true},
+    {"path":"tests","classification":"TEST_INFRASTRUCTURE","tracked":true},
+    {"path":"tools","classification":"TEST_INFRASTRUCTURE","tracked":true},
+    {"path":"scripts","classification":"ACTIVE_COLLECTOR","tracked":true,"reason":"Unique collector and project-status operations"},
+    {"path":"runtime","classification":"CONFIGURATION","tracked":true,"reason":"Credential-free expected collector state"},
+    {"path":"b9alpha","classification":"TRANSITIVE_DEPENDENCY","tracked":true,"operational_state":"INACTIVE"},
+    {"path":"b10alpha","classification":"TRANSITIVE_DEPENDENCY","tracked":true,"operational_state":"INACTIVE"},
+    {"path":"b11alpha","classification":"TRANSITIVE_DEPENDENCY","tracked":true,"operational_state":"INACTIVE"},
+    {"path":"b12alpha","classification":"TRANSITIVE_DEPENDENCY","tracked":true,"operational_state":"INACTIVE"},
+    {"path":"b5","classification":"TRANSITIVE_DEPENDENCY","tracked":true,"operational_state":"INACTIVE"},
+    {"path":"b6paper","classification":"TRANSITIVE_DEPENDENCY","tracked":true,"operational_state":"INACTIVE"},
+    {"path":"data","classification":"LOCAL_ONLY_EXTERNALIZE","tracked":false,"external_path":"~\\TradingData\\repository-local\\data","local_mount":"none","reason":"Mutable market data; no tracked files; no junction so path-confinement guards remain valid"},
+    {"path":"g5evidence","classification":"PAUSED_TRACK_A_PRESERVED","tracked":true,"operational_state":"INACTIVE"},
+    {"path":"g6eval","classification":"PAUSED_TRACK_A_PRESERVED","tracked":true,"operational_state":"INACTIVE_NO_VALID_RESULT"},
+    {"path":"g3data","classification":"PAUSED_TRACK_A_PRESERVED","tracked":true,"operational_state":"INACTIVE"},
+    {"path":"b34","classification":"TRANSITIVE_DEPENDENCY","tracked":true,"operational_state":"INACTIVE"},
+    {"path":"g5eval","classification":"PAUSED_TRACK_A_PRESERVED","tracked":true,"operational_state":"INACTIVE_G5_CLOSED_INCONCLUSIVE"},
+    {"path":"g4sim","classification":"PAUSED_TRACK_A_PRESERVED","tracked":true,"operational_state":"INACTIVE"},
+    {"path":"b2data","classification":"TRANSITIVE_DEPENDENCY","tracked":true,"operational_state":"INACTIVE"},
+    {"path":"configs","classification":"CONFIGURATION","tracked":true},
+    {"path":"evidence_local","classification":"LOCAL_ONLY_EXTERNALIZE","tracked":false,"external_path":"~\\TradingData\\repository-local\\evidence_local","local_mount":"none"},
+    {"path":"secrets","classification":"SECRET_EXAMPLE_ONLY","tracked":true,"tracked_files":["secrets/binance-demo.env.example"],"real_secret_files":0}
+  ],
   "active_entrypoints": [
     {
-      "command": "python -m b26engine collect --segment-seconds 3600",
-      "classification": "AUTHORIZED_PUBLIC_DATA_ONLY",
-      "network": ["Binance USD-M public combined stream", "Binance USD-M public REST GET allowlist"],
+      "command": "powershell -File scripts/collector_start.ps1",
+      "classification": "ACTIVE_COLLECTOR",
+      "mode": "public_only",
       "credentials": false,
       "orders": false
+    },
+    {
+      "command": "powershell -File scripts/project_status.ps1",
+      "classification": "REPOSITORY_METADATA",
+      "network_requests": false,
+      "economic_execution": false
     }
   ],
-  "packages": [
-    {
-      "name": "b26engine",
-      "python_files": 22,
-      "classification": "MIXED_ACTIVE_AND_REJECTED",
-      "active_files": ["b26engine/collector.py", "b26engine/durable.py", "b26engine/paths.py", "b26engine/cli.py"],
-      "rejected_economic_files": ["b26engine/campaign.py", "b26engine/campaign2.py", "b26engine/evaluation.py", "b26engine/features.py", "b26engine/model.py", "b26engine/pipeline.py", "b26engine/portfolio.py", "b26engine/regime.py", "b26engine/router.py", "b26engine/stats.py", "b26engine/survival.py", "b26engine/terminal.py"],
-      "imports": ["b25engine"],
-      "must_keep": true
-    },
-    {
-      "name": "b25engine",
-      "python_files": 26,
-      "classification": "CANONICAL_STATISTICAL_RESEARCH_BASELINE_NO_PASS",
-      "imports": [],
-      "must_keep": true,
-      "reason": "b26engine imports audit, costs, data, folds, metrics, policy, replay, stats, calibration, distribution, features, volatility, model, clock and paths"
-    },
-    {
-      "name": "b24alpha",
-      "python_files": 17,
-      "classification": "HISTORICAL_MULTYEAR_NO_PASS",
-      "imports": [],
-      "must_keep": true,
-      "reason": "contracts, provenance, tests and archived multiyear baseline"
-    },
-    {
-      "name": "b23lab",
-      "python_files_in_canonical_branch": 0,
-      "python_files_in_preserved_b23_branch": 9,
-      "classification": "HISTORICAL_SIDE_BRANCH_ONLY",
-      "imports": ["b22lab", "b21_3bot", "b10alpha"],
-      "must_keep": false,
-      "recovery": "verified bundle and PR #69 head da5bc108a7c519ba886502c0420d70959038d8de"
-    },
-    {
-      "name": "b22lab",
-      "python_files": 11,
-      "classification": "HISTORICAL_RESEARCH_TOOLING_NO_PASS",
-      "imports": ["b21_3bot"],
-      "must_keep": true,
-      "reason": "offline tooling preserved by a genealogy-retaining merge; not an active engine"
-    },
-    {
-      "name": "b21_3bot",
-      "python_files": 23,
-      "classification": "CANONICAL_TECHNICAL_RUNTIME_BASELINE_INACTIVE",
-      "imports": ["b21_2bot", "b20bot", "b13bot"],
-      "must_keep": true
-    },
-    {
-      "name": "b21_2bot",
-      "python_files": 18,
-      "classification": "RUNTIME_DEPENDENCY_INACTIVE",
-      "imports": ["b20bot", "b13bot"],
-      "must_keep": true
-    },
-    {
-      "name": "b20bot",
-      "python_files": 23,
-      "classification": "RUNTIME_DEPENDENCY_INACTIVE",
-      "imports": ["b13bot", "b8realtime"],
-      "must_keep": true
-    },
-    {
-      "name": "b13bot",
-      "python_files": 20,
-      "classification": "RUNTIME_DEPENDENCY_INACTIVE",
-      "imports": ["b8realtime"],
-      "must_keep": true
-    },
-    {
-      "name": "b8realtime",
-      "python_files": 23,
-      "classification": "RUNTIME_DEPENDENCY_INACTIVE",
-      "imports": [],
-      "must_keep": true
-    }
-  ],
-  "package_edges": [
-    ["b26engine", "b25engine"],
-    ["b22lab", "b21_3bot"],
-    ["b21_3bot", "b21_2bot"],
-    ["b21_3bot", "b20bot"],
-    ["b21_3bot", "b13bot"],
-    ["b21_2bot", "b20bot"],
-    ["b21_2bot", "b13bot"],
-    ["b20bot", "b13bot"],
-    ["b20bot", "b8realtime"],
-    ["b13bot", "b8realtime"]
-  ],
+  "package_graph": {
+    "tracked_python_files": 535,
+    "nodes": [
+      {"name":"b2data","python_files":8,"imports":["b34"],"imported_by":["b10alpha","b11alpha","b12alpha","b13bot","b20bot","b34","b5","b6paper","b8realtime","b9alpha","bibliografia","tests"],"test_count":29,"entrypoints":["b2data/cli.py"]},
+      {"name":"b34","python_files":5,"imports":["b2data"],"imported_by":["b2data","b5","b6paper","b9alpha","tests"],"test_count":10,"entrypoints":["b34/cli.py"]},
+      {"name":"b5","python_files":14,"imports":["b2data","b34"],"imported_by":["tests"],"test_count":12,"entrypoints":["b5/cli.py"]},
+      {"name":"b6paper","python_files":18,"imports":["b2data","b34"],"imported_by":["b8realtime","tests"],"test_count":4,"entrypoints":["b6paper/cli.py"]},
+      {"name":"b8realtime","python_files":23,"imports":["b2data","b6paper"],"imported_by":["b13bot","b20bot","b9alpha","tests"],"test_count":4,"entrypoints":["b8realtime/cli.py"]},
+      {"name":"b9alpha","python_files":9,"imports":["b2data","b34","b8realtime"],"imported_by":["b10alpha","b12alpha","tests"],"test_count":2,"entrypoints":["b9alpha/cli.py"]},
+      {"name":"b10alpha","python_files":10,"imports":["b2data","b9alpha"],"imported_by":["b11alpha","b12alpha","b13bot","b20bot","b22lab","tests"],"test_count":7,"entrypoints":["b10alpha/cli.py"]},
+      {"name":"b11alpha","python_files":7,"imports":["b10alpha","b2data"],"imported_by":["b12alpha","b13bot","b20bot","tests"],"test_count":2,"entrypoints":["b11alpha/cli.py"]},
+      {"name":"b12alpha","python_files":9,"imports":["b10alpha","b11alpha","b2data","b9alpha"],"imported_by":["b13bot","b20bot","tests"],"test_count":3,"entrypoints":["b12alpha/cli.py"]},
+      {"name":"b13bot","python_files":20,"imports":["b10alpha","b11alpha","b12alpha","b2data","b8realtime"],"imported_by":["b20bot","b21_2bot","b21_3bot","tests"],"test_count":8,"entrypoints":["b13bot/cli.py"]},
+      {"name":"b20bot","python_files":23,"imports":["b10alpha","b11alpha","b12alpha","b13bot","b2data","b8realtime"],"imported_by":["b21_2bot","b21_3bot","tests"],"test_count":13,"entrypoints":["b20bot/cli.py"]},
+      {"name":"b21_1bot","python_files":14,"imports":[],"imported_by":["tests"],"test_count":4,"entrypoints":["b21_1bot/__main__.py","b21_1bot/cli.py"]},
+      {"name":"b21_2bot","python_files":18,"imports":["b13bot","b20bot"],"imported_by":["b21_3bot","tests"],"test_count":2,"entrypoints":["b21_2bot/__main__.py","b21_2bot/cli.py"]},
+      {"name":"b21_3bot","python_files":23,"imports":["b13bot","b20bot","b21_2bot"],"imported_by":["b22lab","tests"],"test_count":30,"entrypoints":["b21_3bot/__main__.py","b21_3bot/cli.py"]},
+      {"name":"b22lab","python_files":11,"imports":["b10alpha","b21_3bot"],"imported_by":["tests","tools"],"test_count":1,"entrypoints":[]},
+      {"name":"b24alpha","python_files":17,"imports":[],"imported_by":["tests"],"test_count":5,"entrypoints":["b24alpha/__main__.py","b24alpha/cli.py"]},
+      {"name":"b25engine","python_files":26,"imports":[],"imported_by":["b26engine","tests"],"test_count":5,"entrypoints":["b25engine/__main__.py","b25engine/cli.py"]},
+      {"name":"b26engine","python_files":22,"imports":["b25engine"],"imported_by":["tests"],"test_count":6,"entrypoints":["b26engine/__main__.py","b26engine/cli.py"]},
+      {"name":"g3data","python_files":17,"imports":[],"imported_by":["g5eval","tests"],"test_count":8,"entrypoints":["g3data/cli.py"]},
+      {"name":"g4sim","python_files":20,"imports":[],"imported_by":["g5eval","tests"],"test_count":8,"entrypoints":["g4sim/cli.py"]},
+      {"name":"g5eval","python_files":43,"imports":["g3data","g4sim"],"imported_by":["g6eval","tests"],"test_count":20,"entrypoints":["g5eval/cli.py","g5eval/v2/cli.py","g5eval/v2_1/cli.py"]},
+      {"name":"g5evidence","python_files":15,"imports":[],"imported_by":["tests"],"test_count":1,"entrypoints":["g5evidence/cli.py"]},
+      {"name":"g6eval","python_files":11,"imports":["g5eval"],"imported_by":["tests"],"test_count":9,"entrypoints":[]},
+      {"name":"bibliografia","python_files":2,"imports":["b2data"],"imported_by":[],"test_count":0,"entrypoints":[]}
+    ]
+  },
   "protected_test_surfaces": [
-    "tests/test_b21_3_1_*.py",
-    "tests/test_b21_3_2_*.py",
-    "tests/test_b21_3_3_*.py",
-    "tests/test_b21_3_4_single_writer_recovery.py",
+    "tests/test_b21_3_*.py",
+    "tests/test_b24_*.py",
     "tests/test_b25_*.py",
     "tests/test_b26_data_collector.py",
     "tests/test_b26_durable_recovery.py",

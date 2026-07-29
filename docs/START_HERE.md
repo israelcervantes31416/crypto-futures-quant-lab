@@ -41,6 +41,19 @@ Consultar [`ARCHIVE_INDEX.md`](ARCHIVE_INDEX.md) sólo para linaje o recuperaci�
 - El colector B26 permitido es público, GET/WebSocket de mercado, sin
   credenciales ni transmisión de órdenes.
 
+## Operación única
+
+- Estado del proyecto: `scripts/project_status.ps1`.
+- Colector público: `scripts/collector_start.ps1`,
+  `scripts/collector_status.ps1`, `scripts/collector_stop.ps1` y
+  `scripts/collector_verify.ps1`.
+- Protecciones locales: `scripts/install_git_hooks.ps1`.
+
+No crear un worktree por experimento. Mantener una sola rama activa de
+investigación, eliminarla al integrar o rechazar, no abrir B27
+automáticamente y no ejecutar investigación desde `main`. El mantenimiento
+pequeño puede usar una rama temporal corta.
+
 ## Validación focal habitual
 
 ```powershell

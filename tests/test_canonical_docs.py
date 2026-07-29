@@ -517,6 +517,112 @@ class CanonicalConsolidationTests(unittest.TestCase):
             with self.subTest(path=path):
                 json.loads((ROOT / path).read_text(encoding="utf-8"))
 
+    def test_active_code_surface_classifies_the_full_root(self) -> None:
+        surface = json.loads(
+            (ROOT / "docs" / "consolidation" / "ACTIVE_CODE_SURFACE.json")
+            .read_text(encoding="utf-8")
+        )
+        allowed = {
+            "REPOSITORY_METADATA",
+            "ACTIVE_RUNTIME",
+            "ACTIVE_RESEARCH",
+            "ACTIVE_COLLECTOR",
+            "TRANSITIVE_DEPENDENCY",
+            "PAUSED_TRACK_A_PRESERVED",
+            "HISTORICAL_RESEARCH_PRESERVED",
+            "TEST_INFRASTRUCTURE",
+            "DOCUMENTATION",
+            "CONFIGURATION",
+            "LOCAL_ONLY_EXTERNALIZE",
+            "SECRET_EXAMPLE_ONLY",
+            "REMOVE_IF_REDUNDANT",
+        }
+        required = {
+            "references.bib", "b25engine", "b26engine", "b8realtime",
+            "b13bot", "b20bot", "b21_1bot", "b21_2bot", "b21_3bot",
+            "b22lab", "b24alpha", "bibliografia", "docs", "schemas",
+            "tests", "tools", "b9alpha", "b10alpha", "b11alpha",
+            "b12alpha", "b5", "b6paper", "data", "g5evidence",
+            "g6eval", "g3data", "b34", "g5eval", "g4sim", "b2data",
+            "configs", "artifacts", "evidence_local", "secrets", ".agents",
+            ".claude", ".githooks", "scripts", "runtime",
+        }
+        paths = [item["path"] for item in surface["top_level_paths"]]
+        self.assertEqual(surface["schema"], "active-code-surface-v2")
+        self.assertEqual(
+            surface["canonical_main"],
+            "06f71a06921ecf7d57ac4c9b4d8c833ee44ea26e",
+        )
+        self.assertEqual(
+            surface["canonical_tag"], "intraday-canonical-2026-07-28"
+        )
+        self.assertNotIn("source_heads", surface)
+        self.assertEqual(surface["parse_errors"], [])
+        self.assertEqual(len(paths), len(set(paths)))
+        self.assertTrue(required <= set(paths), sorted(required - set(paths)))
+        self.assertTrue(
+            all(item["classification"] in allowed for item in surface["top_level_paths"])
+        )
+
+    def test_required_provenance_heads_are_complete(self) -> None:
+        provenance = json.loads(
+            (ROOT / "docs" / "engineering" / "CODE_PROVENANCE.json")
+            .read_text(encoding="utf-8")
+        )
+        entries = {item["id"]: item for item in provenance["capabilities"]}
+        required = {
+            "B21_3_SCHEDULER_RUNTIME_BASE",
+            "B24_MULTIYEAR_DATA_FOUNDATION",
+        }
+        self.assertTrue(required <= set(entries), sorted(required - set(entries)))
+        for identifier in required:
+            entry = entries[identifier]
+            for field in (
+                "commit", "tag", "files", "functions", "tests", "evidence",
+                "dependencies", "economic_state", "current_classification",
+            ):
+                self.assertIn(field, entry, f"{identifier}:{field}")
+
+    def test_collector_operations_are_unique_and_credential_free(self) -> None:
+        scripts = {
+            "scripts/project_status.ps1",
+            "scripts/collector_start.ps1",
+            "scripts/collector_status.ps1",
+            "scripts/collector_stop.ps1",
+            "scripts/collector_verify.ps1",
+            "scripts/install_git_hooks.ps1",
+            ".githooks/pre-push",
+        }
+        for path in scripts:
+            self.assertTrue((ROOT / path).is_file(), path)
+        expected = json.loads(
+            (ROOT / "runtime" / "collector.expected.json")
+            .read_text(encoding="utf-8")
+        )
+        self.assertEqual(expected["mode"], "public_only")
+        self.assertEqual(
+            expected["expected_main_commit"],
+            "DERIVE_FROM_ORIGIN_MAIN_AT_RUNTIME",
+        )
+        self.assertIs(expected["credentials"], False)
+        self.assertIs(expected["authenticated_endpoints"], False)
+        self.assertIs(expected["order_transmission"], False)
+        self.assertIs(expected["strategy_runtime"], False)
+        hook = (ROOT / ".githooks" / "pre-push").read_text(encoding="utf-8")
+        self.assertIn("ALLOW_CANONICAL_MAIN_PUSH", hook)
+        self.assertIn("non-fast-forward/force push", hook)
+        self.assertIn("deletion of main", hook)
+
+    def test_branch_hygiene_policy_is_explicit(self) -> None:
+        agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        start = (ROOT / "docs" / "START_HERE.md").read_text(encoding="utf-8")
+        for marker in (
+            "No crear un worktree por experimento",
+            "No abrir B27 automáticamente",
+            "no ejecutar investigación desde `main`",
+        ):
+            self.assertIn(marker.casefold(), (agents + start).casefold())
+
     def test_b26_terminal_economics_are_immutable(self) -> None:
         state = (ROOT / "docs" / "CURRENT_STATE.md").read_text(encoding="utf-8")
         for value in (
