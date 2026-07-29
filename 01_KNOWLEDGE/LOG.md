@@ -93,3 +93,22 @@ Registro append-only. Las entradas nuevas se añaden al final.
 - Evidencia: [`B25_B26_TERMINAL_SEMANTICS_ATTRIBUTION_2026-07-29.md`](../docs/gates/b25/reproduction/B25_B26_TERMINAL_SEMANTICS_ATTRIBUTION_2026-07-29.md);
   página derivada [`40_research/B25_B26_TERMINAL_SEMANTICS.md`](40_research/B25_B26_TERMINAL_SEMANTICS.md).
 - Sin refactor, sin cambio de hashes y sin abrir VALIDATION/TEST.
+
+## [2026-07-29] decision | Frontera de reproducibilidad restaurada
+
+- Autorización USER sobre la recomendación de la atribución. PRs #79 (aislamiento),
+  #80 (identidad y guards) y #81 (evidencia); commit base `b07f337`.
+- `b25engine/replay.py` restaurado byte a byte al freeze `7cd67e29…`; drift del
+  inventario congelado vacío.
+- `b26engine/replay.py` aloja el `run_replay` de `a41c584` verbatim
+  (`9b9c3e39…`), con tipos compartidos del módulo congelado.
+- Identidad del protocolo separada de `created_utc`: digest de contenido
+  `bebeb1b8…` idéntico entre freeze almacenado y protocolo recomputado.
+- Guards: `check_frozen_b25_sources` en el gate canónico (control negativo
+  ejecutado) y `tests/test_frozen_sources.py` con 12 casos.
+- Verificado: B25 reproduce sus cifras canónicas con una sola diferencia
+  (`protocol_sha256`); evidencia terminal de B25 y B26 con hashes intactos; 62
+  tests B26 y 58 B25 en verde; VALIDATION y TEST siguen sellados.
+- Consecuencia declarada: `aggregate_code_hash()` de B26 cambia porque el código
+  se movió de paquete; no se tocó `b26engine/protocol.py` ni evidencia terminal.
+- Evidencia: [`B25_REPRODUCIBILITY_BOUNDARY_2026-07-29.md`](../docs/gates/b25/reproduction/B25_REPRODUCIBILITY_BOUNDARY_2026-07-29.md).

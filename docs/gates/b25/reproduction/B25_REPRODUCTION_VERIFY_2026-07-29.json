@@ -1,0 +1,337 @@
+{
+  "baseline_commit": "d642cb2cffa6dcb1145f1a86255febac7cab083b",
+  "canonical": {
+    "classification": "B25_TRAIN_NO_PASS",
+    "dataset_id": "b24_multiyear_c5837d35e1ebe8836e05",
+    "feature_registry_sha256": "e9a534e0cc61512b17d82b37758f7802ed2ca1fbad74c37e745ada8ec1edd000",
+    "gate": {
+      "adverse_scenario_net_minimum_usdt": {
+        "observed": -563.8692848797227,
+        "passed": false
+      },
+      "central_90_coverage_within_band": {
+        "observed": 0.8983573910807193,
+        "passed": true
+      },
+      "continuous_capital_net_strictly_positive": {
+        "observed": -12.559080028458595,
+        "passed": false
+      },
+      "costs_x1_5_net_strictly_positive": {
+        "observed": -736.5368819161886,
+        "passed": false
+      },
+      "costs_x2_net_minimum_usdt": {
+        "observed": -1032.3348123537496,
+        "passed": false
+      },
+      "cscv_pbo_maximum": {
+        "observed": 0.7571428571428571,
+        "passed": false
+      },
+      "deflated_sharpe_ratio_minimum": {
+        "observed": 0.2709377555836505,
+        "passed": false
+      },
+      "expectancy_usdt_strictly_positive": {
+        "observed": 0.009862263390033113,
+        "passed": true
+      },
+      "expected_calibration_error_maximum": {
+        "observed": 0.04199158547279927,
+        "passed": true
+      },
+      "gross_pnl_usdt_strictly_positive": {
+        "observed": 1510.7221343808956,
+        "passed": true
+      },
+      "ledger_audit_valid": {
+        "observed": true,
+        "passed": true
+      },
+      "maximum_drawdown_fraction": {
+        "observed": 0.2433403962975848,
+        "passed": false
+      },
+      "maximum_hard_cap_exit_share": {
+        "observed": 0.17525553662691654,
+        "passed": true
+      },
+      "maximum_month_absolute_share": {
+        "observed": 0.08691627095213332,
+        "passed": true
+      },
+      "maximum_symbol_absolute_share": {
+        "observed": 0.08950278750163311,
+        "passed": true
+      },
+      "maximum_symbol_hhi": {
+        "observed": 0.044258381608731995,
+        "passed": true
+      },
+      "maximum_turnover_equity_units": {
+        "observed": 467.93963795246395,
+        "passed": false
+      },
+      "maximum_year_absolute_share": {
+        "observed": 0.5198968798631128,
+        "passed": false
+      },
+      "mean_duration_hours_within_band": {
+        "observed": 9.368984241908006,
+        "passed": true
+      },
+      "median_fold_net_usdt_strictly_positive": {
+        "observed": -41.431365956486026,
+        "passed": false
+      },
+      "minimum_active_days": {
+        "observed": 1190.0,
+        "passed": true
+      },
+      "minimum_each_direction_trade_share": {
+        "observed": 0.3781942078364566,
+        "passed": true
+      },
+      "minimum_round_trips": {
+        "observed": 4696.0,
+        "passed": true
+      },
+      "must_beat_simple_baseline_net": {
+        "observed": {
+          "baseline": -362.6716214572714,
+          "candidate": 46.3131888795955
+        },
+        "passed": true
+      },
+      "net_pnl_usdt_strictly_positive": {
+        "observed": 46.3131888795955,
+        "passed": true
+      },
+      "net_without_best_month_positive": {
+        "observed": -253.0301033498813,
+        "passed": false
+      },
+      "net_without_best_symbol_positive": {
+        "observed": 272.40611918410906,
+        "passed": true
+      },
+      "net_without_best_year_positive": {
+        "observed": -558.7586254115241,
+        "passed": false
+      },
+      "positive_fold_share_minimum": {
+        "observed": 0.42857142857142855,
+        "passed": false
+      },
+      "profit_factor_minimum": {
+        "observed": 1.0038755046509222,
+        "passed": false
+      },
+      "reality_check_p_value_maximum": {
+        "observed": 0.829,
+        "passed": false
+      },
+      "sentinel_future_shift_must_be_detected": {
+        "observed": 34693.54823290159,
+        "passed": true
+      },
+      "sentinel_label_permutation_must_fail": {
+        "observed": {
+          "core_criteria_passed": false,
+          "net": -331.1339492078464,
+          "positive_fold_share": 0.42857142857142855,
+          "profit_factor": 0.8254881546886044
+        },
+        "passed": true
+      }
+    },
+    "protocol_sha256": "f8ca9b713dd660b0fbcb050dd34d79ffc7d3e743890198785262ccd4e1bc6348",
+    "selected_candidate": "B25-H4-HIERARCHICAL-FULL"
+  },
+  "canonical_external_freeze": {
+    "path": "C:\\Users\\israe\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b25\\protocol\\protocol_freeze.json",
+    "sha256_after": "6bed9149a34cb2c18353cb845cae494bd3a6ea6f17e1add2e8c00f2534b3f6c8",
+    "sha256_before": "6bed9149a34cb2c18353cb845cae494bd3a6ea6f17e1add2e8c00f2534b3f6c8",
+    "unchanged": true
+  },
+  "code_inventory": {
+    "arm": "CONTROL_FROZEN",
+    "drifted_sources": [],
+    "sources_at_head": [],
+    "verified_sources": 21
+  },
+  "difference_count": 1,
+  "differences": [
+    {
+      "canonical": "f8ca9b713dd660b0fbcb050dd34d79ffc7d3e743890198785262ccd4e1bc6348",
+      "path": "protocol_sha256",
+      "reproduced": "a8e8b20a2a406e40ccb8b0ccebaaa790a1890891bb7e121979d3588e90d7d5cf"
+    }
+  ],
+  "frozen_protocol_sha256": "f8ca9b713dd660b0fbcb050dd34d79ffc7d3e743890198785262ccd4e1bc6348",
+  "reproduced": {
+    "classification": "B25_TRAIN_NO_PASS",
+    "dataset_id": "b24_multiyear_c5837d35e1ebe8836e05",
+    "feature_registry_sha256": "e9a534e0cc61512b17d82b37758f7802ed2ca1fbad74c37e745ada8ec1edd000",
+    "gate": {
+      "adverse_scenario_net_minimum_usdt": {
+        "observed": -563.8692848797227,
+        "passed": false
+      },
+      "central_90_coverage_within_band": {
+        "observed": 0.8983573910807193,
+        "passed": true
+      },
+      "continuous_capital_net_strictly_positive": {
+        "observed": -12.559080028458595,
+        "passed": false
+      },
+      "costs_x1_5_net_strictly_positive": {
+        "observed": -736.5368819161886,
+        "passed": false
+      },
+      "costs_x2_net_minimum_usdt": {
+        "observed": -1032.3348123537496,
+        "passed": false
+      },
+      "cscv_pbo_maximum": {
+        "observed": 0.7571428571428571,
+        "passed": false
+      },
+      "deflated_sharpe_ratio_minimum": {
+        "observed": 0.2709377555836505,
+        "passed": false
+      },
+      "expectancy_usdt_strictly_positive": {
+        "observed": 0.009862263390033113,
+        "passed": true
+      },
+      "expected_calibration_error_maximum": {
+        "observed": 0.04199158547279927,
+        "passed": true
+      },
+      "gross_pnl_usdt_strictly_positive": {
+        "observed": 1510.7221343808956,
+        "passed": true
+      },
+      "ledger_audit_valid": {
+        "observed": true,
+        "passed": true
+      },
+      "maximum_drawdown_fraction": {
+        "observed": 0.2433403962975848,
+        "passed": false
+      },
+      "maximum_hard_cap_exit_share": {
+        "observed": 0.17525553662691654,
+        "passed": true
+      },
+      "maximum_month_absolute_share": {
+        "observed": 0.08691627095213332,
+        "passed": true
+      },
+      "maximum_symbol_absolute_share": {
+        "observed": 0.08950278750163311,
+        "passed": true
+      },
+      "maximum_symbol_hhi": {
+        "observed": 0.044258381608731995,
+        "passed": true
+      },
+      "maximum_turnover_equity_units": {
+        "observed": 467.93963795246395,
+        "passed": false
+      },
+      "maximum_year_absolute_share": {
+        "observed": 0.5198968798631128,
+        "passed": false
+      },
+      "mean_duration_hours_within_band": {
+        "observed": 9.368984241908006,
+        "passed": true
+      },
+      "median_fold_net_usdt_strictly_positive": {
+        "observed": -41.431365956486026,
+        "passed": false
+      },
+      "minimum_active_days": {
+        "observed": 1190.0,
+        "passed": true
+      },
+      "minimum_each_direction_trade_share": {
+        "observed": 0.3781942078364566,
+        "passed": true
+      },
+      "minimum_round_trips": {
+        "observed": 4696.0,
+        "passed": true
+      },
+      "must_beat_simple_baseline_net": {
+        "observed": {
+          "baseline": -362.6716214572714,
+          "candidate": 46.3131888795955
+        },
+        "passed": true
+      },
+      "net_pnl_usdt_strictly_positive": {
+        "observed": 46.3131888795955,
+        "passed": true
+      },
+      "net_without_best_month_positive": {
+        "observed": -253.0301033498813,
+        "passed": false
+      },
+      "net_without_best_symbol_positive": {
+        "observed": 272.40611918410906,
+        "passed": true
+      },
+      "net_without_best_year_positive": {
+        "observed": -558.7586254115241,
+        "passed": false
+      },
+      "positive_fold_share_minimum": {
+        "observed": 0.42857142857142855,
+        "passed": false
+      },
+      "profit_factor_minimum": {
+        "observed": 1.0038755046509222,
+        "passed": false
+      },
+      "reality_check_p_value_maximum": {
+        "observed": 0.829,
+        "passed": false
+      },
+      "sentinel_future_shift_must_be_detected": {
+        "observed": 34693.54823290159,
+        "passed": true
+      },
+      "sentinel_label_permutation_must_fail": {
+        "observed": {
+          "core_criteria_passed": false,
+          "net": -331.1339492078464,
+          "positive_fold_share": 0.42857142857142855,
+          "profit_factor": 0.8254881546886044
+        },
+        "passed": true
+      }
+    },
+    "payload_path": "track_b/b25/reproduction_20260729/B25_TRAIN_PAYLOAD_verify_after_restore.json",
+    "payload_sha256": "47e1e21be424e3ae911badda93ade99f1b74627167222be393726e871a41e67c",
+    "protocol_sha256": "a8e8b20a2a406e40ccb8b0ccebaaa790a1890891bb7e121979d3588e90d7d5cf",
+    "selected_candidate": "B25-H4-HIERARCHICAL-FULL"
+  },
+  "schema": "b25-reproduction-v1",
+  "terminal_evidence": {
+    "sha256_after": {
+      "docs/gates/b25/evidence/B25_PROTOCOL_FREEZE.json": "20bb9c78627dce9ac73d0006d4ddb97a7bb4acea3a847946f35a0f3a788dea92",
+      "docs/gates/b25/evidence/B25_TRAIN_RESULT.json": "286ac92ccc52b67b265b227c3f8a90e1614678c4e4a39a49dd3346848d90bc1a"
+    },
+    "sha256_before": {
+      "docs/gates/b25/evidence/B25_PROTOCOL_FREEZE.json": "20bb9c78627dce9ac73d0006d4ddb97a7bb4acea3a847946f35a0f3a788dea92",
+      "docs/gates/b25/evidence/B25_TRAIN_RESULT.json": "286ac92ccc52b67b265b227c3f8a90e1614678c4e4a39a49dd3346848d90bc1a"
+    },
+    "unchanged": true
+  },
+  "verdict": "B25_REPRODUCED_WITH_DIFFERENCES"
+}

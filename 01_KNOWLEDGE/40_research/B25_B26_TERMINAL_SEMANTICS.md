@@ -5,7 +5,7 @@ status: ACTIVE
 authority: derived
 created: 2026-07-29
 updated: 2026-07-29
-sources: ["docs/gates/b25/reproduction/B25_B26_TERMINAL_SEMANTICS_ATTRIBUTION_2026-07-29.md", "docs/gates/b25/reproduction/B25_REPRODUCTION_2026-07-29.md"]
+sources: ["docs/gates/b25/reproduction/B25_B26_TERMINAL_SEMANTICS_ATTRIBUTION_2026-07-29.md", "docs/gates/b25/reproduction/B25_REPRODUCTION_2026-07-29.md", "docs/gates/b25/reproduction/B25_REPRODUCIBILITY_BOUNDARY_2026-07-29.md"]
 related: ["01_KNOWLEDGE/40_research/B25_REPRODUCTION.md", "01_KNOWLEDGE/40_research/RESEARCH_INDEX.md"]
 tags: ["research", "b25", "b26", "attribution"]
 aliases: ["Terminal Semantics Attribution"]
@@ -49,3 +49,19 @@ preservada y requiere autorización humana explícita.
 
 No hubo refactor, ni cambio de hashes, ni atribución completa B25→B26, ni
 apertura de VALIDATION/TEST.
+
+## Decisión ejecutada (autorización USER 2026-07-29)
+
+`REPRODUCIBILITY_BOUNDARY_RESTORED`. Autoridad primaria:
+[`docs/gates/b25/reproduction/B25_REPRODUCIBILITY_BOUNDARY_2026-07-29.md`](../../docs/gates/b25/reproduction/B25_REPRODUCIBILITY_BOUNDARY_2026-07-29.md).
+
+- `b25engine/replay.py` restaurado byte a byte al freeze; el drift del inventario
+  congelado es vacío y B25 reproduce sus cifras canónicas sin restaurar blobs.
+- `b26engine/replay.py` aloja el `run_replay` de `a41c584` verbatim, con las
+  mismas clases compartidas y el mismo único call site.
+- Identidad de contenido del protocolo separada de `created_utc`: el digest del
+  freeze almacenado y el del protocolo recomputado coinciden (`bebeb1b8…`).
+- Guards: el gate canónico falla si una fuente congelada muta, más 12 casos en
+  `tests/test_frozen_sources.py`.
+- B26 no se reejecutó; sus cifras terminales quedan intactas por hash y sus 62
+  tests siguen en verde.
