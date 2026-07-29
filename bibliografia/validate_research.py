@@ -490,6 +490,9 @@ EXPECTED_PYTHON_FILES = {
     "b26engine/portfolio.py",
     "b26engine/protocol.py",
     "b26engine/regime.py",
+    # Semánticas terminales de B26 aisladas del código congelado de B25
+    # (autorización USER 2026-07-29). Sin red y sin órdenes.
+    "b26engine/replay.py",
     "b26engine/router.py",
     "b26engine/stats.py",
     "b26engine/survival.py",
