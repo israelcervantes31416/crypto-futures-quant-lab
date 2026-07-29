@@ -50,6 +50,14 @@ Colector público activo para BTC/ETH/SOL/BNB:
 Los gaps de profundidad observados tras reconexión quedan en `gaps.jsonl`; no
 se ocultan. Esto es colección de datos, no shadow trading.
 
+Snapshot de recuperación 2026-07-29T01:25:36Z: una sola instancia pública
+`4b9be7d` (PID 30548), 2 050 000 mensajes, cero desconexiones/errores REST,
+siete gaps y siete resync públicos. Ya rotó un segmento propio válido de
+260 448 registros con SHA-256 verificado. Dos prefijos históricos sin footer
+permanecen explícitamente `.partial` y fuera del manifest; no se degradan a
+segmentos válidos. Evidencia:
+[`evidence/B26_COLLECTOR_RECOVERY_2026-07-28.json`](evidence/B26_COLLECTOR_RECOVERY_2026-07-28.json).
+
 ## Conteos y huecos
 
 - 20 118 claves solicitadas; 15 092 ZIP oficiales verificados por checksum y

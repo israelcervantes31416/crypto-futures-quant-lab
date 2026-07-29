@@ -34,7 +34,13 @@
    significa adquisición pública. No existe ledger contrafactual de shadow,
    órdenes, posiciones o Demo B26.
 
-9. **Confirmación final limitada.** El acto USER de recuperación autoriza una
-   sola Confirmación 2 con economía idéntica. Un segundo fallo técnico produce
-   `B26_CONFIRMATION_2_TECHNICAL_ABORT`; no existe tercera oportunidad. Resume
-   sólo continúa artefactos inmutables con los mismos hashes.
+9. **Confirmación final consumida sin PASS.** La única Confirmación 2 autorizada
+   completó técnicamente pero terminó `B26_TRAIN_NO_PASS`: 29/47 criterios
+   fallaron, net -504.79 USDT, PF 0.7905, Reality Check p=0.7225, SPA p=0.6015
+   y DSR 0.000043. VALIDATION/TEST no se abrieron y no existe tercera
+   oportunidad, retuning o refit autorizado.
+10. **Pérdida parcial del colector declarada.** Dos prefijos gzip de reinicios
+    forzados conservan 2 901 908 y 207 605 registros JSONL completos, pero no
+    tienen footer ni manifest y no son segmentos válidos. Se preservan como
+    `.partial`; las discontinuidades terminales no se presentan como
+    recuperadas.
