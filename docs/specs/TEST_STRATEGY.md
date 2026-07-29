@@ -179,3 +179,41 @@ TRAIN PASS y reutilización de VALIDATION/TEST. La campaña añade replay
 determinista, label permutation, future shift, placebo, ablations y stress
 económico. Sólo el resultado TRAIN real decide promoción; mocks y tests nunca
 demuestran rentabilidad.
+
+## Track B26 — orthogonal regime MoE
+
+La autoridad exacta es
+`../gates/b26/B26_REQUIREMENT_TEST_MAP.json`. Los requisitos `B26-001…020`
+cubren procedencia y contención, datos públicos con checksum, ausencias no
+sintetizadas, colector GET-only durable, régimen causal dimensionalmente
+coherente, features registradas, ocho expertos distintos, router OOF, cuatro
+horizontes conjuntos, supervivencia por riesgos competitivos, cartera robusta
+con FLAT, SPA, registro append-only, claim exact-once y bloqueo fail-closed.
+
+Las suites `tests/test_b26_*.py` usan fixtures sintéticos y no transmiten
+órdenes ni acceden a credenciales. Deben matar, como mínimo, las mutaciones de
+look-ahead, escala de retorno incompatible, compatibilidad fuera de dominio,
+sobrescritura de segmentos, segunda confirmación y promoción tras fallo
+causado. Los replays económicos B25 y el single-writer B21.3.4 permanecen como
+regresiones focales. El TRAIN exacto B26 es la única evidencia que podría
+decidir promoción; un fallo técnico causado deja métricas no evaluables y
+mantiene VALIDATION y TEST sellados.
+
+## Track B26 — orthogonal regime MoE
+
+La autoridad exacta es
+`../gates/b26/B26_REQUIREMENT_TEST_MAP.json`. Los requisitos `B26-001…020`
+cubren procedencia y contención, datos públicos con checksum, ausencias no
+sintetizadas, colector GET-only durable, régimen causal dimensionalmente
+coherente, features registradas, ocho expertos distintos, router OOF, cuatro
+horizontes conjuntos, supervivencia por riesgos competitivos, cartera robusta
+con FLAT, SPA, registro append-only, claim exact-once y bloqueo fail-closed.
+
+Las suites `tests/test_b26_*.py` usan fixtures sintéticos y no transmiten
+órdenes ni acceden a credenciales. Deben matar, como mínimo, las mutaciones de
+look-ahead, escala de retorno incompatible, compatibilidad fuera de dominio,
+sobrescritura de segmentos, segunda confirmación y promoción tras fallo
+causado. Los replays económicos B25 y el single-writer B21.3.4 permanecen como
+regresiones focales. El TRAIN exacto B26 es la única evidencia que podría
+decidir promoción; un fallo técnico causado deja métricas no evaluables y
+mantiene VALIDATION y TEST sellados.

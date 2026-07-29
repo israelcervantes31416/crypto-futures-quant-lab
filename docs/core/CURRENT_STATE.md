@@ -7,8 +7,41 @@
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, artefactos íntegros de resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B25_TRAIN_NO_PASS; incumbent Demo contenido; VALIDATION/TEST/mainnet/dinero real bloqueados, 2026-07-28)
+## Estado actual y siguiente frontera (B26_TRAIN_NO_PASS técnico; colector público activo; VALIDATION/TEST/mainnet/dinero real bloqueados, 2026-07-28)
 
+- **B26 `B26_TRAIN_NO_PASS` por fallo técnico causado (2026-07-28).** Único
+  worktree `Trading-b26`, rama
+  `research/b26-orthogonal-regime-moe-intraday-alpha`, base exacta B25
+  `d642cb2…083b`. B21.3.4 y B25 fueron verificados y permanecen congelados.
+  La adquisición pública oficial registró 20 118 claves: 15 092 ZIP con
+  checksum SHA-256 verificado, 5 026 ausencias 404, 649.7 MB raw, 14 streams y
+  1 448 215 filas normalizadas; 0 datos sintéticos. El registro contiene 69
+  features, un régimen probabilístico dimensionalmente coherente de ocho
+  estados, ocho expertos con dominio explícito, router OOF régimen×horizonte,
+  distribución conjunta 4/8/12/23 h, hazards competitivos, SPA y un challenger
+  mean-CVaR no promovido. Protocolo congelado
+  `8052b262…b82bdc2`; candidato confirmatorio pre-fijado
+  `B26-C4-ORTHOGONAL-REGIME-MOE`. La reclamación exact-once completó en memoria
+  los dos replays de los cinco comparadores, pero falló antes de persistir
+  métricas: la calibración indexó `rows+1 == 187104` fuera del panel. No existen
+  gross/net/PF/PBO/DSR/RC/SPA válidos; el gate queda
+  `NOT_EVALUATED_FAIL_CLOSED`. No se corrige ni se reejecuta sin nuevo acto
+  USER. VALIDATION y TEST siguen sellados; no hay shadow trading ni Demo B26.
+  El colector público BTC/ETH/SOL/BNB continúa como
+  `B26_MICROSTRUCTURE_COLLECTION_RUNNING`, sin credenciales ni órdenes.
+  Validación final: 93/93 pruebas focales B26+canon y 96/96 regresiones
+  B24/B25/B21.3.4 PASS; validator `repo` PASS. `local-full` conserva FAIL por
+  material local ignorado ausente. La única suite completa ejecutada cerró
+  2 580 tests con 5 fallos B13 por fixture temporal heredado obsoleto y 6
+  errores por datasets/artifacts locales ausentes; no se ocultaron ni
+  reejecutaron. Evidencia:
+  [`../gates/b26/evidence/B26_FINAL_VALIDATION_2026-07-28.json`](../gates/b26/evidence/B26_FINAL_VALIDATION_2026-07-28.json).
+  `profitable_strategy_demonstrated=false`. Dictamen:
+  [`../gates/b26/decisions/B26_TRAIN_CLOSEOUT_2026-07-28.md`](../gates/b26/decisions/B26_TRAIN_CLOSEOUT_2026-07-28.md).
+  Contrato:
+  [`../specs/INTRADAY_B26_ORTHOGONAL_REGIME_MOE_CONTRACT.md`](../specs/INTRADAY_B26_ORTHOGONAL_REGIME_MOE_CONTRACT.md).
+  Inventario:
+  [`../gates/b26/B26_DATA_INVENTORY.md`](../gates/b26/B26_DATA_INVENTORY.md).
 - **B25 `B25_TRAIN_NO_PASS` (2026-07-28).** Único worktree `Trading-b25`, rama
   `research/b25-intraday-stochastic-alpha-engine`, base exacta B24
   `243db20…97d36e`. B21.3.4 y B24 quedan congelados y sin modificar.

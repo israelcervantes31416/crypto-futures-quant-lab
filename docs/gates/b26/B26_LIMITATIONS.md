@@ -1,0 +1,38 @@
+# B26 — limitaciones y defectos abiertos
+
+**Estado:** ACTIVE_CANONICAL
+**Canónico para:** límites reales de implementación y evaluabilidad B26
+**Autoridad:** cobertura observada, código congelado y corrida exact-once
+**Última revisión:** 2026-07-28
+**Sustituye:** ninguno
+**No contiene:** permiso de reejecución o promoción
+
+1. **Defecto terminal causado.** La calibración no excluyó la última decisión
+   cuyo `next-open` cae fuera del panel. La única confirmación terminó con
+   `IndexError` después de los replays y antes de persistir métricas. No existe
+   gross, net, PF, Calmar, CVaR, folds, DSR, PBO, Reality Check, SPA,
+   concentración o stress válido que reportar.
+2. **Cobertura ortogonal desigual.** Sólo BTC metrics llega a 2020-09; la
+   mayoría de los otros once activos empieza en 2021-12. BVOL empieza en
+   2023-06. El router aplica peso cero fuera de dominio; no se rellena historia.
+3. **Microestructura profunda no evaluable.** Depth, liquidaciones y libro
+   comienzan a acumularse en tiempo real. No hay muestra multianual ni modelo de
+   cola/fill defendible.
+4. **Maker no promocional.** El escenario híbrido existe, pero no se puede
+   demostrar fill probability, partial fills o adverse selection históricamente.
+5. **Cartera robusta no promovida.** El enumerador mean-CVaR está probado como
+   primitiva, pero no completó una comparación económica inner-OOF integrada
+   con el replay. Permanece greedy B25.
+6. **Modelos deliberadamente no construidos.** Deep sequential y neural graph
+   fueron rechazados antes de fit por falta de evidencia incremental y
+   presupuesto nested defendible. On-chain se rechazó por frecuencia/semántica
+   causal insuficiente. Esto no demuestra que sean inútiles.
+7. **Fusiones no inéditas.** MoE, HAR, Kalman, conformal y hazards son métodos
+   conocidos combinados bajo este contrato; no se reclama novedad científica.
+8. **Colección no es trading.** `B26_MICROSTRUCTURE_COLLECTION_RUNNING` sólo
+   significa adquisición pública. No existe ledger contrafactual de shadow,
+   órdenes, posiciones o Demo B26.
+
+**PENDIENTE no autorizado:** corregir el boundary y volver a congelar implicaría
+otra confirmación. El mandato consumió una; no se hace en esta rama sin un acto
+USER nuevo.
