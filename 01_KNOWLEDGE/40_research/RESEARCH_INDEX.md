@@ -15,7 +15,7 @@ aliases: ["Research Index"]
 
 La misión vigente es
 [`docs/missions/INTRADAY_ALPHA_DISCOVERY.md`](../../docs/missions/INTRADAY_ALPHA_DISCOVERY.md)
-(mandato USER 2026-07-29, ejecución no iniciada). Su alcance autorizado y sus
+(mandato USER 2026-07-29, FASE 3 completada). Su alcance autorizado y sus
 prohibiciones sólo son válidos en
 [`docs/NEXT_MISSION.md`](../../docs/NEXT_MISSION.md); esta página no autoriza
 nada.
@@ -26,6 +26,9 @@ Unidades ejecutadas de la misión:
   `B25_REPRODUCED_WITH_EXPLAINED_DIFFERENCES`.
 - [semánticas terminales B25 vs B26](B25_B26_TERMINAL_SEMANTICS.md) — Δ = 0 en el
   modo que decide el gate; recomendación: aislar en B26.
+- [atribución económica completa B25 → B26](B25_B26_ECONOMIC_ATTRIBUTION.md) —
+  `B25_B26_ATTRIBUTION_COMPLETE`; la pérdida de gross domina el ahorro de
+  costos y el router aprendido es el mayor bloque perjudicial aislado.
 
 Conocimiento preservado que enruta esta página:
 
