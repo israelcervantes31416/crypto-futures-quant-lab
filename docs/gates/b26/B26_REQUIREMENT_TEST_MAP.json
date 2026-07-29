@@ -1,0 +1,25 @@
+{
+  "schema": "b26-requirement-test-map-v1",
+  "requirements": [
+    {"id": "B26-001", "requirement": "exact isolated worktree and base", "evidence": "docs/gates/b26/evidence/B26_PHASE0_CONTAINMENT_2026-07-28.json"},
+    {"id": "B26-002", "requirement": "public checksum-verified orthogonal data", "module": "b26engine/acquisition.py", "tests": ["tests/test_b26_data_collector.py"]},
+    {"id": "B26-003", "requirement": "missing history is never synthesized", "module": "b26engine/acquisition.py", "tests": ["tests/test_b26_data_collector.py"]},
+    {"id": "B26-004", "requirement": "zero-order public collector", "module": "b26engine/collector.py", "tests": ["tests/test_b26_data_collector.py"]},
+    {"id": "B26-005", "requirement": "durable restart and unique segments", "module": "b26engine/collector.py", "tests": ["tests/test_b26_data_collector.py"], "mutation": "same-bucket second writer must not overwrite"},
+    {"id": "B26-006", "requirement": "dimensionally coherent causal regime", "module": "b26engine/regime.py", "tests": ["tests/test_b26_regime_features.py"], "mutation": "future returns and return-unit scaling"},
+    {"id": "B26-007", "requirement": "feature metadata and causal availability", "module": "b26engine/features.py", "tests": ["tests/test_b26_regime_features.py"]},
+    {"id": "B26-008", "requirement": "mathematically distinct experts with OOF predictions", "module": "b26engine/model.py", "tests": ["tests/test_b26_models_governance.py"]},
+    {"id": "B26-009", "requirement": "OOF regime-aware router", "module": "b26engine/router.py", "tests": ["tests/test_b26_router_portfolio.py"], "mutation": "out-of-domain compatibility changed"},
+    {"id": "B26-010", "requirement": "joint 4/8/12/23h distribution", "module": "b26engine/model.py", "tests": ["tests/test_b26_router_portfolio.py"]},
+    {"id": "B26-011", "requirement": "competing-risk survival exits", "module": "b26engine/survival.py", "tests": ["tests/test_b26_regime_features.py"]},
+    {"id": "B26-012", "requirement": "robust mean-CVaR challenger retains FLAT", "module": "b26engine/portfolio.py", "tests": ["tests/test_b26_router_portfolio.py"]},
+    {"id": "B26-013", "requirement": "SPA multiplicity control", "module": "b26engine/stats.py", "tests": ["tests/test_b26_models_governance.py"]},
+    {"id": "B26-014", "requirement": "append-only named hypotheses", "module": "b26engine/governance.py", "tests": ["tests/test_b26_models_governance.py"], "evidence": "docs/gates/b26/evidence/B26_HYPOTHESIS_REGISTRY.jsonl"},
+    {"id": "B26-015", "requirement": "numeric gate frozen before confirmation", "module": "b26engine/protocol.py", "evidence": "docs/gates/b26/evidence/B26_PROTOCOL_FREEZE.json"},
+    {"id": "B26-016", "requirement": "one confirmation claim", "module": "b26engine/governance.py", "evidence": "docs/gates/b26/evidence/B26_TRAIN_RESULT.json"},
+    {"id": "B26-017", "requirement": "caused failures block promotion", "module": "b26engine/gate.py", "tests": ["tests/test_b26_models_governance.py"], "evidence": "docs/gates/b26/decisions/B26_TRAIN_CLOSEOUT_2026-07-28.md"},
+    {"id": "B26-018", "requirement": "VALIDATION and TEST remain sealed without PASS", "module": "b25engine/data.py", "tests": ["tests/test_b24_data.py", "tests/test_b24_safety.py"], "evidence": "docs/gates/b26/evidence/B26_TRAIN_RESULT.json"},
+    {"id": "B26-019", "requirement": "B25 replay/economic regressions preserved", "tests": ["tests/test_b25_phase1_repair.py", "tests/test_b25_phase234_models.py", "tests/test_b25_properties.py", "tests/test_b25_sentinels.py"]},
+    {"id": "B26-020", "requirement": "B21.3.4 single-writer regression preserved", "tests": ["tests/test_b21_3_4_single_writer_recovery.py"]}
+  ]
+}

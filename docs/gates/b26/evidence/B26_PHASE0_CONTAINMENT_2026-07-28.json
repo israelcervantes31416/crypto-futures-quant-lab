@@ -1,0 +1,58 @@
+{
+  "schema": "b26-phase0-containment-v1",
+  "observed_date": "2026-07-28",
+  "b21_3_4": {
+    "worktree": "~\\OneDrive\\Escritorio\\archived-worktree-b21-3-4",
+    "branch": "bot/b21-3-4-single-writer-recovery",
+    "head": "ba79b8b8dc43254f81bae61b9edee792eb18a88c",
+    "clean": true,
+    "bot_processes": 0,
+    "locks": "FREE",
+    "startup_active": false,
+    "disabled_startup_preserved": "B21_3_4SingleWriterRecoveryRuntime.cmd.disabled-for-b24",
+    "last_dual_reconciliation": "PASS"
+  },
+  "b25": {
+    "worktree": "~\\OneDrive\\Escritorio\\archived-worktree-b25",
+    "branch": "research/b25-intraday-stochastic-alpha-engine",
+    "head": "d642cb2cffa6dcb1145f1a86255febac7cab083b",
+    "clean": true,
+    "processes": 0,
+    "classification": "B25_TRAIN_NO_PASS",
+    "protocol_file_sha256": "6bed9149c138d256c77b0567094544889a5f9ee20f4fb1cdffb9822d3b3f6c8",
+    "protocol_sha256": "f8ca9b713dd660b0fbcb050dd34d79ffc7d3e743890198785262ccd4e1bc6348",
+    "train_result_file_sha256": "3fbabee5f35a523f1b47e0f19da0fec5bd61c74d4d125f542269bedfc59cf202"
+  },
+  "demo_get_only": {
+    "host": "https://demo-fapi.binance.com",
+    "equity_usdt": 4996.30112853,
+    "wallet_balance_usdt": 4996.30112853,
+    "available_balance_usdt": 4996.30112853,
+    "unrealized_pnl_usdt": 0.0,
+    "positions": 0,
+    "normal_orders": 0,
+    "algo_orders": 0,
+    "unknown_orders": 0,
+    "unknown_positions": 0,
+    "reconcile_account": "PASS",
+    "mutating_requests": 0
+  },
+  "b24_dataset": {
+    "dataset_id": "b24_multiyear_c5837d35e1ebe8836e05",
+    "manifest_state": "COMPLETE",
+    "validation": "SEALED",
+    "test": "SEALED",
+    "sealed_splits_opened": []
+  },
+  "b26": {
+    "worktree": "~\\OneDrive\\Escritorio\\archived-worktree-b26",
+    "branch": "research/b26-orthogonal-regime-moe-intraday-alpha",
+    "base": "d642cb2cffa6dcb1145f1a86255febac7cab083b",
+    "additional_worktrees_created": 0,
+    "additional_branches_created": 0
+  },
+  "mainnet_authenticated": false,
+  "order_transmission": false,
+  "real_money": false,
+  "profitable_strategy_demonstrated": false
+}

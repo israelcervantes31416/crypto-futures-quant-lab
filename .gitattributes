@@ -21,3 +21,20 @@
 # Diffs útiles
 *.csv diff
 *.bib diff
+
+# B26: preserve the exact post-freeze bytes while retaining every other
+# whitespace check. These paths had a blank final line when source hashes froze.
+b26engine/features.py whitespace=-blank-at-eof
+b26engine/gate.py whitespace=-blank-at-eof
+b26engine/governance.py whitespace=-blank-at-eof
+b26engine/paths.py whitespace=-blank-at-eof
+b26engine/pipeline.py whitespace=-blank-at-eof
+b26engine/portfolio.py whitespace=-blank-at-eof
+b26engine/protocol.py whitespace=-blank-at-eof
+b26engine/regime.py whitespace=-blank-at-eof
+b26engine/stats.py whitespace=-blank-at-eof
+
+# Exact external/versioned evidence copies: never rewrite line endings.
+docs/gates/b26/evidence/B26_PROTOCOL_FREEZE.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+docs/gates/b26/evidence/B26_HYPOTHESIS_REGISTRY.jsonl -text whitespace=trailing-space,space-before-tab,cr-at-eol
+docs/gates/b26/evidence/B26_TRAIN_RESULT.json -text

@@ -1,0 +1,80 @@
+{
+  "schema": "track-b-b26-orthogonal-data-v1",
+  "mission": "B26-ORTHOGONAL-REGIME-MOE-INTRADAY-ALPHA",
+  "archive_base": "https://data.binance.vision/data",
+  "public_only": true,
+  "credentials_allowed": false,
+  "mainnet_authenticated": false,
+  "split_scope": "TRAIN_ONLY",
+  "validation_opened": false,
+  "test_opened": false,
+  "products": {
+    "FUTURES_UM_METRICS": {
+      "classification": "CORE_MULTIYEAR_ORTHOGONAL",
+      "start": "2020-09-01",
+      "end": "2024-12-31",
+      "granularity": "5m snapshots normalized to causal 15m",
+      "symbols": [
+        "ADAUSDT",
+        "AVAXUSDT",
+        "BCHUSDT",
+        "BNBUSDT",
+        "BTCUSDT",
+        "DOGEUSDT",
+        "DOTUSDT",
+        "ETHUSDT",
+        "LINKUSDT",
+        "LTCUSDT",
+        "SOLUSDT",
+        "XRPUSDT"
+      ],
+      "variables": [
+        "sum_open_interest",
+        "sum_open_interest_value",
+        "top_account_long_short_ratio",
+        "top_position_long_short_ratio",
+        "global_account_long_short_ratio",
+        "taker_long_short_volume_ratio"
+      ]
+    },
+    "OPTION_BVOL": {
+      "classification": "ENHANCED_HISTORICAL",
+      "start": "2023-06-20",
+      "end": "2024-12-31",
+      "granularity": "event stream normalized to causal 15m OHLC",
+      "symbols": [
+        "BTCBVOLUSDT",
+        "ETHBVOLUSDT"
+      ],
+      "variables": [
+        "implied_volatility_index"
+      ]
+    }
+  },
+  "realtime_shadow": {
+    "root": "~/TradingData/crypto-futures-quant-lab-data/track_b/b26_shadow",
+    "symbols": [
+      "BTCUSDT",
+      "ETHUSDT",
+      "SOLUSDT",
+      "BNBUSDT"
+    ],
+    "feeds": [
+      "aggTrade",
+      "bookTicker",
+      "depth20@100ms",
+      "forceOrder",
+      "markPrice@1s",
+      "openInterest REST",
+      "premiumIndex REST"
+    ],
+    "credentials_used": false,
+    "order_transmission": false
+  },
+  "sealed_splits": [
+    "VALIDATION",
+    "TEST"
+  ],
+  "sealed_splits_opened": [],
+  "synthetic_observations_allowed": false
+}

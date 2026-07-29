@@ -82,6 +82,59 @@ class PythonAllowlistIntegrityTests(unittest.TestCase):
         self.assertTrue(b2_files <= validator.EXPECTED_PYTHON_FILES,
                         sorted(b2_files - validator.EXPECTED_PYTHON_FILES))
 
+    def test_b26_files_are_exactly_allowlisted(self) -> None:
+        expected = {
+            "b26engine/__init__.py",
+            "b26engine/__main__.py",
+            "b26engine/acquisition.py",
+            "b26engine/campaign.py",
+            "b26engine/cli.py",
+            "b26engine/collector.py",
+            "b26engine/evaluation.py",
+            "b26engine/features.py",
+            "b26engine/gate.py",
+            "b26engine/governance.py",
+            "b26engine/model.py",
+            "b26engine/paths.py",
+            "b26engine/pipeline.py",
+            "b26engine/portfolio.py",
+            "b26engine/protocol.py",
+            "b26engine/regime.py",
+            "b26engine/router.py",
+            "b26engine/stats.py",
+            "b26engine/survival.py",
+            "tests/test_b26_data_collector.py",
+            "tests/test_b26_models_governance.py",
+            "tests/test_b26_regime_features.py",
+            "tests/test_b26_router_portfolio.py",
+        }
+        self.assertTrue(
+            expected <= validator.EXPECTED_PYTHON_FILES,
+            sorted(expected - validator.EXPECTED_PYTHON_FILES),
+        )
+        self.assertNotIn("b26engine/**", validator.EXPECTED_PYTHON_FILES)
+        self.assertEqual(
+            validator.B26_READONLY_NETWORK_FILES,
+            {
+                "b26engine/collector.py",
+                "tests/test_b26_data_collector.py",
+            },
+        )
+        self.assertEqual(
+            validator.B26_ENDPOINT_ENFORCEMENT_FILES,
+            {"tests/test_b26_data_collector.py"},
+        )
+        self.assertTrue(
+            validator.is_readonly_live_endpoint_allowed(
+                "b26engine/collector.py"
+            )
+        )
+        self.assertFalse(
+            validator.is_readonly_live_endpoint_allowed(
+                "b26engine/evaluation.py"
+            )
+        )
+
     def test_b2_history_artifacts_are_registered_once_in_canon(self) -> None:
         expected = {
             "configs/track_b/b2_history_v1.0.json",

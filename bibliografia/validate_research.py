@@ -470,6 +470,31 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_b25_phase234_models.py",
     "tests/test_b25_properties.py",
     "tests/test_b25_sentinels.py",
+    # B26 (mandato USER 2026-07-28): datos ortogonales públicos, colector
+    # microestructural sin órdenes y confirmación TRAIN exact-once fail-closed.
+    "b26engine/__init__.py",
+    "b26engine/__main__.py",
+    "b26engine/acquisition.py",
+    "b26engine/campaign.py",
+    "b26engine/cli.py",
+    "b26engine/collector.py",
+    "b26engine/evaluation.py",
+    "b26engine/features.py",
+    "b26engine/gate.py",
+    "b26engine/governance.py",
+    "b26engine/model.py",
+    "b26engine/paths.py",
+    "b26engine/pipeline.py",
+    "b26engine/portfolio.py",
+    "b26engine/protocol.py",
+    "b26engine/regime.py",
+    "b26engine/router.py",
+    "b26engine/stats.py",
+    "b26engine/survival.py",
+    "tests/test_b26_data_collector.py",
+    "tests/test_b26_models_governance.py",
+    "tests/test_b26_regime_features.py",
+    "tests/test_b26_router_portfolio.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
@@ -786,6 +811,22 @@ def is_b24_network_path(relative_path: str) -> bool:
     return relative_path.startswith(B24_NETWORK_ALLOWED_PREFIXES)
 
 
+# B26 (mandato USER 2026-07-28): el único acceso de red nuevo es el colector
+# público GET/WebSocket de microestructura. La prueba cita un endpoint privado
+# exclusivamente como caso negativo para comprobar que la allowlist lo rechaza.
+B26_READONLY_NETWORK_FILES = {
+    "b26engine/collector.py",
+    "tests/test_b26_data_collector.py",
+}
+B26_ENDPOINT_ENFORCEMENT_FILES = {
+    "tests/test_b26_data_collector.py",
+}
+
+
+def is_b26_network_path(relative_path: str) -> bool:
+    return relative_path in B26_READONLY_NETWORK_FILES
+
+
 def is_readonly_live_endpoint_allowed(relative_path: str) -> bool:
     return (
         relative_path.startswith(G3_READONLY_ALLOWED_PREFIXES)
@@ -799,6 +840,7 @@ def is_readonly_live_endpoint_allowed(relative_path: str) -> bool:
         or is_b21_2_network_path(relative_path)
         or is_b21_3_network_path(relative_path)
         or is_b24_network_path(relative_path)
+        or is_b26_network_path(relative_path)
         # B10: descargador de datos públicos (GET sin credenciales, allowlist
         # interna de paths fapi públicos; misma clase read-only que b2data)
         or relative_path == "b10alpha/download.py"
@@ -3560,7 +3602,8 @@ def check_security_and_tracked_files(results: Results, tracked: set[str]) -> Non
                 and not is_b20_network_path(rel)
                 and rel not in B21_1_TRADING_ENDPOINT_FILES
                 and rel not in B21_2_TRADING_ENDPOINT_FILES
-                and rel not in B21_3_TRADING_ENDPOINT_FILES):
+                and rel not in B21_3_TRADING_ENDPOINT_FILES
+                and rel not in B26_ENDPOINT_ENFORCEMENT_FILES):
             results.failures.append(f"forbidden trading/private endpoint token in {rel}")
         if any(pattern.search(text) for pattern in live_endpoint_patterns):
             # Hosts públicos read-only permitidos únicamente dentro de los paquetes

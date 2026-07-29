@@ -1,0 +1,137 @@
+{
+  "schema": "b26-final-validation-v1",
+  "recorded_utc": "2026-07-28T23:59:28.0442458Z",
+  "worktree": "~\\OneDrive\\Escritorio\\archived-worktree-b26",
+  "branch": "research/b26-orthogonal-regime-moe-intraday-alpha",
+  "base_sha256": "d642cb2cffa6dcb1145f1a86255febac7cab083b",
+  "scope": "final pre-commit validation after the exact-once B26 TRAIN confirmation",
+  "economic_source_changed_after_protocol_freeze": false,
+  "train_confirmation_rerun": false,
+  "validation_opened": false,
+  "test_opened": false,
+  "checks": {
+    "compileall": {
+      "command": "python -m compileall -q b26engine tests/test_b26_data_collector.py tests/test_b26_regime_features.py tests/test_b26_router_portfolio.py tests/test_b26_models_governance.py",
+      "status": "PASS"
+    },
+    "focused_b26_and_canonical": {
+      "command": "python -m unittest tests.test_b26_data_collector tests.test_b26_regime_features tests.test_b26_router_portfolio tests.test_b26_models_governance tests.test_canonical_docs",
+      "tests": 93,
+      "failures": 0,
+      "errors": 0,
+      "status": "PASS",
+      "b26_tests": 27
+    },
+    "focused_b24_b25_b21_regressions": {
+      "tests": 96,
+      "failures": 0,
+      "errors": 0,
+      "status": "PASS",
+      "note": "B24 safety/data, B25 repair/model/property/sentinel and B21.3.4 single-writer focal regressions"
+    },
+    "repo_validator": {
+      "command": "python .\\bibliografia\\validate_research.py --mode repo",
+      "exit_code": 0,
+      "status": "PASS",
+      "summary": "57 BibTeX entries; 57 cited keys; 27 manifest downloads; 40 ADR; 6 P0 notes; 18 manual notes; 26 decision rows resolved"
+    },
+    "local_full_validator": {
+      "command": "python .\\bibliografia\\validate_research.py --mode local-full",
+      "exit_code": 1,
+      "status": "FAIL",
+      "classification": "LOCAL_ARTIFACTS_ABSENT_IN_ISOLATED_WORKTREE",
+      "details": [
+        "ignored bibliography binaries are absent from the B26 worktree",
+        "required historical local backup roots are absent",
+        "Hull provenance confirmation remains pending"
+      ],
+      "downgraded_to_warning": false
+    },
+    "diff_check": {
+      "commands": [
+        "git diff --check",
+        "git diff --cached --check"
+      ],
+      "status": "PASS",
+      "note": "nine exact frozen B26 source paths retain their hashed blank final line through path-specific whitespace attributes"
+    },
+    "secret_scan": {
+      "status": "PASS",
+      "credentials_found": 0,
+      "private_keys_found": 0
+    },
+    "endpoint_scan": {
+      "status": "PASS",
+      "production_endpoints": [
+        "Binance Data Vision public archive",
+        "Binance USD-M public REST GET allowlist",
+        "Binance USD-M public market-data WebSocket"
+      ],
+      "authenticated_b26_endpoints": 0,
+      "order_adapters": 0,
+      "negative_test_literal": "a private order-path token is present only to assert rejection before network access"
+    },
+    "full_suite": {
+      "command": "python -m unittest discover -s tests",
+      "executions": 1,
+      "tests": 2580,
+      "failures": 5,
+      "errors": 6,
+      "skipped": 10,
+      "status": "FAIL",
+      "classifications": [
+        {
+          "count": 5,
+          "tests": "tests/test_b13_demo72.py",
+          "classification": "INHERITED_OBSOLETE_TIME_FIXTURE",
+          "cause": "the fixed decision slot is now older than the production 20-minute freshness guard, so all five order-path fixtures correctly abstain"
+        },
+        {
+          "count": 3,
+          "tests": "tests/test_b6_replay_e2e.py",
+          "classification": "LOCAL_ARTIFACT_ABSENT",
+          "cause": "canonical public TRAIN dataset is absent from the isolated worktree"
+        },
+        {
+          "count": 2,
+          "tests": "tests/test_g5_v21_protocol_guards.py",
+          "classification": "LOCAL_ARTIFACT_ABSENT",
+          "cause": "sealed G5 v2.1 input bundle is absent from the isolated worktree"
+        },
+        {
+          "count": 1,
+          "tests": "tests/test_g6_evaluability.py",
+          "classification": "LOCAL_ARTIFACT_ABSENT",
+          "cause": "normalized BTC funding-settlement artifact is absent from the isolated worktree"
+        }
+      ],
+      "b26_caused_failures_in_full_suite": 0,
+      "rerun_performed": false
+    }
+  },
+  "collector_snapshot": {
+    "status": "B26_MICROSTRUCTURE_COLLECTION_RUNNING",
+    "pid": 19060,
+    "closed_segments": 2,
+    "closed_records": 127276,
+    "closed_uncompressed_bytes": 11156500,
+    "depth_sequence_gaps": 4,
+    "disconnect_records": 3,
+    "credentials_used": false,
+    "order_transmission": false
+  },
+  "pre_commit_audit": {
+    "status": "NON_GREEN_DISCLOSED",
+    "gate_decisions_modified": false,
+    "private_binaries_staged": 0,
+    "backups_staged": 0,
+    "unrelated_changes_detected": false
+  },
+  "promotion": {
+    "classification": "B26_TRAIN_NO_PASS",
+    "blocked": true,
+    "blocking_cause": "the sole exact-once TRAIN confirmation failed technically before calibration, stress, multiplicity and numeric gate evaluation",
+    "economic_metrics_evaluable": false,
+    "profitable_strategy_demonstrated": false
+  }
+}
