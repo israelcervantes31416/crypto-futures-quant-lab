@@ -20,6 +20,11 @@ prohibiciones sólo son válidos en
 [`docs/NEXT_MISSION.md`](../../docs/NEXT_MISSION.md); esta página no autoriza
 nada.
 
+Unidades ejecutadas de la misión:
+
+- [reproducción de B25 (FASE 2)](B25_REPRODUCTION.md) —
+  `B25_REPRODUCED_WITH_EXPLAINED_DIFFERENCES`.
+
 Conocimiento preservado que enruta esta página:
 
 - [campañas y baselines](../20_wiki/campaigns/CAMPAIGN_INDEX.md);
