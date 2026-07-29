@@ -226,6 +226,20 @@ class B26CollectorTests(unittest.TestCase):
             self.assertEqual(record["collector_commit"], "c" * 40)
             self.assertTrue(record["collector_run_id"])
 
+    def test_stop_request_closes_the_active_socket(self):
+        with tempfile.TemporaryDirectory() as directory:
+            collector = MicrostructureCollector(
+                root=Path(directory),
+                symbols=("btcusdt",),
+                code_commit="d" * 40,
+            )
+            socket = unittest.mock.Mock()
+            with collector._socket_lock:
+                collector._active_socket = socket
+            collector.request_stop()
+            self.assertTrue(collector.stop_event.is_set())
+            socket.close.assert_called_once_with()
+
 
 if __name__ == "__main__":
     unittest.main()

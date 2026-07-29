@@ -283,6 +283,8 @@ class MicrostructureCollector:
         self._record_lock = threading.RLock()
         self._resync_lock = threading.Lock()
         self._resync_required: set[str] = set()
+        self._socket_lock = threading.Lock()
+        self._active_socket = None
         self._started_ns = time.time_ns()
         self.process_lock = ProcessLock(
             self.root / "collector.lock",
@@ -533,6 +535,14 @@ class MicrostructureCollector:
             },
         )
 
+    def request_stop(self) -> None:
+        """Wake the reconnect loop and close the active socket for a real flush."""
+        self.stop_event.set()
+        with self._socket_lock:
+            socket = self._active_socket
+        if socket is not None:
+            socket.close()
+
     def run(self, *, duration_seconds: float | None = None) -> dict:
         self.root.mkdir(parents=True, exist_ok=True)
         with self.process_lock:
@@ -553,7 +563,7 @@ class MicrostructureCollector:
             for name in (signal.SIGINT, signal.SIGTERM):
                 try:
                     previous_handlers[name] = signal.signal(
-                        name, lambda *_: self.stop_event.set()
+                        name, lambda *_: self.request_stop()
                     )
                 except (ValueError, OSError):
                     pass
@@ -579,6 +589,8 @@ class MicrostructureCollector:
                         on_error=self._on_error,
                         on_close=self._on_close,
                     )
+                    with self._socket_lock:
+                        self._active_socket = socket
                     timeout = None
                     if deadline is not None:
                         timeout = max(0.1, deadline - time.monotonic())
@@ -592,12 +604,15 @@ class MicrostructureCollector:
                         ping_timeout=10,
                         skip_utf8_validation=True,
                     )
+                    with self._socket_lock:
+                        if self._active_socket is socket:
+                            self._active_socket = None
                     if timer is not None:
                         timer.cancel()
                     if deadline is not None and time.monotonic() >= deadline:
                         break
             finally:
-                self.stop_event.set()
+                self.request_stop()
                 if self._poll_thread is not None:
                     self._poll_thread.join(timeout=5)
                 segment = self.writer.close()
