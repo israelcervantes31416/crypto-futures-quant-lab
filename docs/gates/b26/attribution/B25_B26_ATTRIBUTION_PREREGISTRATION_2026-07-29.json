@@ -133,7 +133,7 @@
     },
     {
       "arm": "ATTR_FLAT",
-      "definition": "zero-mean no-entry diagnostic control"
+      "definition": "all-signals-unavailable no-entry diagnostic control; mu, se and sigma are NaN on every bar so funding credits cannot authorize a trade"
     },
     {
       "arm": "ATTR_EXPERT_E1_TO_E8",

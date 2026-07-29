@@ -161,6 +161,24 @@ class B25B26AttributionTests(unittest.TestCase):
             self.assertEqual(model.VARIANT_IDS, original_ids)
             self.assertIs(model._router_variants, frozen_routers)
 
+    def test_flat_bundle_has_no_available_signal(self):
+        from types import SimpleNamespace
+
+        source = SimpleNamespace(
+            mu=np.ones((3, 2), dtype=np.float32),
+            se_mu=np.ones((3, 2), dtype=np.float32),
+            sigma=np.ones((3, 2), dtype=np.float32),
+            horizon_bars={0: 92},
+            laws={0: object()},
+            folds=(),
+            diagnostics={"candidate_id": "SOURCE"},
+        )
+        flat = attribution._flat_bundle(source)
+        self.assertFalse(np.isfinite(flat.mu).any())
+        self.assertFalse(np.isfinite(flat.se_mu).any())
+        self.assertFalse(np.isfinite(flat.sigma).any())
+        self.assertEqual(flat.laws, {})
+
     def test_output_directory_inside_repository_is_rejected(self):
         path = attribution.REPO_ROOT / "forbidden-attribution-output"
         with self.assertRaises(attribution.AttributionError):
