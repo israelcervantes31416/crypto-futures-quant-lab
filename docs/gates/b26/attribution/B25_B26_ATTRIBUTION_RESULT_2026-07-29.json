@@ -1,0 +1,299 @@
+{
+  "schema": "b25-b26-economic-attribution-result-v1",
+  "created_utc": "2026-07-29T21:47:00Z",
+  "verdict": "B25_B26_ATTRIBUTION_COMPLETE",
+  "scope": {
+    "split": "WARMUP+TRAIN",
+    "validation_opened": false,
+    "test_opened": false,
+    "oos_opened": false,
+    "sealed_splits_opened": [],
+    "shadow_trading": false,
+    "demo": false,
+    "order_transmission": false,
+    "real_money": false,
+    "new_models": false,
+    "new_sleeves": false
+  },
+  "design": {
+    "control": "B25-H4-HIERARCHICAL-FULL freshly reproduced from the frozen B25 package",
+    "treatment": "B26-C4-ORTHOGONAL-REGIME-MOE freshly recomputed from the terminal B26 package",
+    "dataset_id": "b24_multiyear_c5837d35e1ebe8836e05",
+    "fold_count": 7,
+    "symbol_count": 40,
+    "bars_including_warmup": 187104,
+    "fixed_replay_config_sha256": "1f55a4e53d6793b45dd5aa26c157ad97930f61927cda861bda6d3f6489b85e01",
+    "fixed_policy_sha256": "c3021aea15d6d5702edb383816babdb1be8e8e27cf2970fcbdc4ec4a591ee4a9",
+    "fixed_execution_scenario_sha256": "c519219837a57763f2aa30adacdd3edb14cf32f54611414251429a68474a4c29",
+    "preregistration": "B25_B26_ATTRIBUTION_PREREGISTRATION_2026-07-29.json",
+    "preregistration_sha256": "eede4ac527d444cfade226175fb287a983e38721422521061f3b35b189bca962",
+    "economic_source_hash_count": 40,
+    "economic_source_hashes_recorded_explicitly": true,
+    "b26engine_replay_sha256": "3aa808af60b3237e336170251764102cc52857598cf9e042c84d2be2109974ed"
+  },
+  "runtime_evidence": {
+    "primary_result_sha256": "c189dd1793e786e594b279bbd252e1a2ab1e23c0c3399a297d6a934c901979de",
+    "corrected_result_sha256": "ab35a8f9d69e0fec66929aded4d46e67b39cdfe421598b6a54d107b2ba53336d",
+    "arm_metrics_csv": "B25_B26_ATTRIBUTION_ARM_METRICS_2026-07-29.csv",
+    "arm_metrics_csv_sha256": "d9fb0534d9f3ebe0ff4f56c33f2c448ec4ab40850e8862e5fe3aa3a862d39add",
+    "terminal_evidence_hashes_unchanged": true,
+    "ledger_audits_valid": true,
+    "runtime_warning": "SPA emitted invalid-divide RuntimeWarning for the two zero-variance non-executable expert columns E6 and E8; execution completed and both remain counted as attempted trials."
+  },
+  "reproduction": {
+    "b25": {
+      "status": "PASS",
+      "exact_economic_match": true,
+      "maximum_absolute_economic_delta": 0.0,
+      "terminal_classification": "B25_TRAIN_NO_PASS"
+    },
+    "b26": {
+      "status": "PASS",
+      "exact_economic_match": true,
+      "maximum_absolute_economic_delta": 0.0,
+      "terminal_classification": "B26_TRAIN_NO_PASS"
+    },
+    "terminal_evidence_sha256": {
+      "docs/gates/b25/evidence/B25_PROTOCOL_FREEZE.json": "20bb9c78627dce9ac73d0006d4ddb97a7bb4acea3a847946f35a0f3a788dea92",
+      "docs/gates/b25/evidence/B25_TRAIN_RESULT.json": "286ac92ccc52b67b265b227c3f8a90e1614678c4e4a39a49dd3346848d90bc1a",
+      "docs/gates/b26/evidence/confirmation_2/B26_PROTOCOL_FREEZE.json": "31b06f4bf30f43f429f2df89f751b85dcd032e109aa0c4493af78a3a980a5b95",
+      "docs/gates/b26/evidence/confirmation_2/B26_CONFIRMATION_2_TRAIN_RESULT.json": "211f98cf81f906f0a5c8d54dab8ed5848ad87760e7e0225012b79e94d055a581"
+    }
+  },
+  "control_self_tests": {
+    "status": "PASS_DELTA_ZERO",
+    "tested_arms": [
+      "B25_CONTROL",
+      "ATTR-CORE-SIMPLE",
+      "B26-C1-BEST-FIXED-EXPERT",
+      "B26-C2-SIMPLE-AVERAGE-MOE",
+      "B26-C3-REGIME-MOE-CORE",
+      "B26-C4-ORTHOGONAL-REGIME-MOE",
+      "ATTR-E1-H92",
+      "ATTR-C4-HAZARDS-OFF",
+      "ATTR-C4-REGIME-ELIGIBILITY-OFF",
+      "ATTR-C4-ZERO-EXECUTION-COST",
+      "ATTR-FLAT"
+    ],
+    "all_delta_net_usdt": 0.0,
+    "all_ledger_sha256_equal": true,
+    "flat_control": {
+      "status": "PASS_DELTA_ZERO_AND_NO_TRADES",
+      "signal_contract": "mu, se_mu and sigma unavailable (NaN)",
+      "round_trips": 0,
+      "gross_pnl_usdt": 0.0,
+      "total_cost_usdt": 0.0,
+      "net_pnl_usdt": 0.0,
+      "ledger_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "terminal_metrics": {
+    "B25_CONTROL": {
+      "gross_pnl_usdt": 1510.7221343808956,
+      "fees_usdt": 1170.0473379236896,
+      "slippage_execution_usdt": 382.7377150843249,
+      "funding_usdt": -88.3761075067142,
+      "total_cost_usdt": 1464.4089455013004,
+      "net_pnl_usdt": 46.3131888795955,
+      "profit_factor": 1.0038755046509222,
+      "expectancy_usdt": 0.009862263390033113,
+      "round_trips": 4696,
+      "turnover_equity_units": 467.93963795246395,
+      "maximum_drawdown_fraction": 0.2433403962975848,
+      "positive_folds": 3,
+      "median_fold_net_usdt": -41.431365956486026,
+      "continuous_net_pnl_usdt": -12.559080028458595
+    },
+    "B26_TREATMENT": {
+      "gross_pnl_usdt": -220.91724258430054,
+      "fees_usdt": 253.01843435680786,
+      "slippage_execution_usdt": 80.52722212737672,
+      "funding_usdt": -49.671073824716004,
+      "total_cost_usdt": 283.87458265946856,
+      "net_pnl_usdt": -504.79182524376915,
+      "profit_factor": 0.7904797430245277,
+      "expectancy_usdt": -0.48913936554628795,
+      "round_trips": 1032,
+      "turnover_equity_units": 101.26512589642,
+      "maximum_drawdown_fraction": 0.07427497746262661,
+      "positive_folds": 2,
+      "median_fold_net_usdt": -15.759527027198292,
+      "continuous_net_pnl_usdt": -490.9718534619718
+    },
+    "B26_MINUS_B25": {
+      "classification": "ECONOMICALLY_HARMFUL",
+      "gross_pnl_usdt": -1731.639376965196,
+      "fees_usdt": -917.0289035668818,
+      "slippage_execution_usdt": -302.2104929569482,
+      "funding_usdt": 38.7050336819982,
+      "total_cost_usdt": -1180.5343628418318,
+      "net_pnl_usdt": -551.1050141233646,
+      "profit_factor": -0.2133957616263945,
+      "expectancy_usdt": -0.49900162893632105,
+      "round_trips": -3664,
+      "turnover_equity_units": -366.67451205604397,
+      "maximum_drawdown_fraction": -0.16906541883495818,
+      "positive_folds": -1,
+      "median_fold_net_usdt": 25.671838929287734,
+      "continuous_net_pnl_usdt": -478.4127734335132
+    }
+  },
+  "causal_contrasts": [
+    {
+      "block": "data_universe_panel",
+      "control": "B25 panel",
+      "treatment": "B26 panel",
+      "delta_net_usdt": 0.0,
+      "classification": "ECONOMICALLY_NEUTRAL",
+      "reason": "Same B24 dataset, 40-symbol universe and seven outer-fold boundaries."
+    },
+    {
+      "block": "orthogonal_data_structural",
+      "control": "ATTR-CORE-SIMPLE",
+      "treatment": "B26-C2-SIMPLE-AVERAGE-MOE",
+      "delta_gross_usdt": -2.4251741029999607,
+      "delta_total_cost_usdt": -0.023535841237617205,
+      "delta_net_usdt": -2.401638261762379,
+      "classification": "INTERACTION_DEPENDENT"
+    },
+    {
+      "block": "structural_expert_aggregation",
+      "control": "B26-C1-BEST-FIXED-EXPERT",
+      "treatment": "B26-C2-SIMPLE-AVERAGE-MOE",
+      "delta_gross_usdt": 99.66817185959975,
+      "delta_total_cost_usdt": -321.95651225742205,
+      "delta_net_usdt": 421.6246841170219,
+      "classification": "ECONOMICALLY_HELPFUL"
+    },
+    {
+      "block": "learned_router_core",
+      "control": "ATTR-CORE-SIMPLE",
+      "treatment": "B26-C3-REGIME-MOE-CORE",
+      "delta_gross_usdt": -353.11315622670054,
+      "delta_total_cost_usdt": 227.96088924235005,
+      "delta_net_usdt": -581.0740454690508,
+      "classification": "ECONOMICALLY_HARMFUL"
+    },
+    {
+      "block": "orthogonal_learned_router_interaction",
+      "control": "B26-C3-REGIME-MOE-CORE",
+      "treatment": "B26-C4-ORTHOGONAL-REGIME-MOE",
+      "delta_gross_usdt": 15.81954839800008,
+      "delta_total_cost_usdt": -3.310950125035447,
+      "delta_net_usdt": 19.130498523035612,
+      "classification": "INTERACTION_DEPENDENT"
+    },
+    {
+      "block": "inner_best_exclusion",
+      "control": "B26-C2-SIMPLE-AVERAGE-MOE",
+      "treatment": "B26-A1-WITHOUT-INNER-BEST-EXPERT",
+      "delta_net_usdt": -1.2493688939255634,
+      "classification": "ECONOMICALLY_HARMFUL"
+    },
+    {
+      "block": "target_horizon_aggregation",
+      "control": "ATTR-E1-H92",
+      "treatment": "ATTR-EXPERT-E1",
+      "delta_gross_usdt": 259.23391013000037,
+      "delta_total_cost_usdt": -229.37266211167093,
+      "delta_net_usdt": 488.6065722416713,
+      "classification": "INTERACTION_DEPENDENT"
+    },
+    {
+      "block": "competing_hazards",
+      "control": "ATTR-C4-HAZARDS-OFF",
+      "treatment": "B26-C4-ORTHOGONAL-REGIME-MOE",
+      "delta_gross_usdt": -216.49552055499973,
+      "delta_total_cost_usdt": -89.23736601985138,
+      "delta_net_usdt": -127.25815453514844,
+      "classification": "ECONOMICALLY_HARMFUL"
+    },
+    {
+      "block": "regime_eligibility_mask",
+      "control": "ATTR-C4-REGIME-ELIGIBILITY-OFF",
+      "treatment": "B26-C4-ORTHOGONAL-REGIME-MOE",
+      "delta_net_usdt": 0.0,
+      "classification": "ECONOMICALLY_NEUTRAL"
+    },
+    {
+      "block": "executed_sizing_and_portfolio",
+      "delta_net_usdt": 0.0,
+      "classification": "ECONOMICALLY_NEUTRAL",
+      "reason": "Terminal B26 executes the unchanged B25 ReplayConfig; robust mean-CVaR and greedy selectors are not called."
+    },
+    {
+      "block": "proposed_robust_mean_cvar_portfolio",
+      "classification": "INCONCLUSIVE",
+      "reason": "The proposed module was not exercised by the terminal campaign."
+    },
+    {
+      "block": "fees_slippage_impact",
+      "control": "ATTR-C4-ZERO-EXECUTION-COST",
+      "treatment": "B26-C4-ORTHOGONAL-REGIME-MOE",
+      "delta_gross_usdt": 27.600941960398927,
+      "delta_total_cost_usdt": 325.15152153098416,
+      "delta_net_usdt": -297.5505795705852,
+      "classification": "ECONOMICALLY_HARMFUL"
+    },
+    {
+      "block": "continuous_capital_accounting",
+      "control": "B26 C4 fold-isolated",
+      "treatment": "B26 C4 continuous-capital",
+      "delta_net_usdt": 13.819971781797335,
+      "classification": "ECONOMICALLY_HELPFUL"
+    },
+    {
+      "block": "terminal_replay_semantics_fold_isolated",
+      "control": "frozen B25 replay",
+      "treatment": "B26 terminal replay",
+      "delta_net_usdt": 0.0,
+      "classification": "ECONOMICALLY_NEUTRAL",
+      "source": "../../b25/reproduction/B25_B26_TERMINAL_SEMANTICS_ATTRIBUTION_2026-07-29.json"
+    },
+    {
+      "block": "terminal_replay_semantics_continuous_capital",
+      "control": "frozen B25 replay",
+      "treatment": "B26 terminal replay",
+      "delta_net_usdt": -15.144864824529748,
+      "classification": "ECONOMICALLY_HARMFUL",
+      "source": "../../b25/reproduction/B25_B26_TERMINAL_SEMANTICS_ATTRIBUTION_2026-07-29.json"
+    }
+  ],
+  "expert_components": {
+    "E1": {"net_usdt": 123.51393722242221, "classification": "ECONOMICALLY_HELPFUL"},
+    "E2": {"net_usdt": -801.2530704147016, "classification": "ECONOMICALLY_HARMFUL"},
+    "E3": {"net_usdt": -230.0014202721132, "classification": "ECONOMICALLY_HARMFUL"},
+    "E4": {"net_usdt": -67.40153282370562, "classification": "ECONOMICALLY_HARMFUL"},
+    "E5": {"net_usdt": -299.865790687177, "classification": "ECONOMICALLY_HARMFUL"},
+    "E6": {"net_usdt": 0.0, "classification": "INCONCLUSIVE", "reason": "no executable OOF arm"},
+    "E7": {"net_usdt": -635.6697257185488, "classification": "ECONOMICALLY_HARMFUL"},
+    "E8": {"net_usdt": 0.0, "classification": "INCONCLUSIVE", "reason": "no executable OOF arm"}
+  },
+  "multiplicity": {
+    "B25_family": {
+      "trials": 6,
+      "pbo": 0.7571428571428571,
+      "deflated_sharpe_ratio": 0.2709377555836505,
+      "reality_check_p_value": 0.829,
+      "spa": "not implemented by frozen B25 engine"
+    },
+    "attribution_family": {
+      "trials": 19,
+      "pbo": 0.14285714285714285,
+      "selected_arm": "B26-C4-ORTHOGONAL-REGIME-MOE",
+      "selected_deflated_sharpe_ratio": 1.0384533649654415e-7,
+      "reality_check_p_value": 0.542,
+      "spa_p_value": 0.0305,
+      "selected_temporal_bootstrap_mean_usdt_per_day": -0.4483053510157807,
+      "selected_temporal_bootstrap_interval": [-0.8630952572363494, -0.09787388327100251],
+      "selected_probability_mean_positive": 0.014,
+      "interpretation": "SPA may detect at least one arm in the family; it is not evidence for the selected negative C4 arm and does not authorize promotion."
+    }
+  },
+  "conclusion": {
+    "causal_summary": "B26 saved 1180.5343628418318 USDT of total cost versus B25 but destroyed 1731.639376965196 USDT of gross P&L, leaving net 551.1050141233646 USDT worse. The learned router is the largest isolated harmful block; execution costs and competing hazards add material harm. Structural averaging and E1 preserve useful research signal, but interactions and multiplicity prevent promotion.",
+    "profitable_strategy_demonstrated": false,
+    "promotion_authorized": false,
+    "next_phase_started": false
+  }
+}

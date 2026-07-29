@@ -1,7 +1,7 @@
 # Estado canónico actual
 
 **Estado:** ACTIVE_CANONICAL
-**Corte:** 2026-07-28
+**Corte:** 2026-07-29
 **Autoridad:** consolidación canónica intradía
 **Sustituye para operación:** `docs/core/CURRENT_STATE.md`
 
@@ -44,6 +44,13 @@ El MoE/régimen/router/selección mean-CVaR de B26 queda rechazado como propuest
 económica. El colector público, el almacenamiento durable, los locks, hashes,
 manifests y recuperación sí quedan preservados.
 
+La atribución controlada B25→B26 en TRAIN está completa. B26 ahorró
+1 180.534363 USDT de costo total, pero perdió 1 731.639377 USDT de gross y
+terminó 551.105014 USDT peor en net. El router aprendido fue el mayor bloque
+perjudicial aislado (−581.074045 USDT). El promedio estructural y E1 sólo se
+conservan como componentes de investigación, sin promoción. Autoridad:
+[`gates/b26/attribution/B25_B26_ATTRIBUTION_REPORT_2026-07-29.md`](gates/b26/attribution/B25_B26_ATTRIBUTION_REPORT_2026-07-29.md).
+
 ## Contención antes de consolidar
 
 El colector B26 que corría como PID 30548 fue detenido limpiamente mediante
@@ -82,7 +89,9 @@ La conciliación Binance Futures Demo fue exclusivamente GET:
 
 ## Siguiente alcance
 
-La misión vigente, autorizada por mandato USER 2026-07-29 y aún no iniciada, es
+La misión vigente es
 [`missions/INTRADAY_ALPHA_DISCOVERY.md`](missions/INTRADAY_ALPHA_DISCOVERY.md).
+Autorizada por mandato USER 2026-07-29, completó FASE 3 y no ha iniciado
+FASE 4.
 El alcance autorizado y lo que sigue prohibido están en
 [`NEXT_MISSION.md`](NEXT_MISSION.md), única autoridad de alcance.

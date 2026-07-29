@@ -1,6 +1,6 @@
 # Siguiente misión
 
-**Estado:** ECONOMIC_MISSION_MANDATED_NOT_STARTED
+**Estado:** ECONOMIC_MISSION_IN_PROGRESS_PHASE_3_COMPLETE
 **Mandato:** USER 2026-07-29
 **Misión vigente:**
 [`missions/INTRADAY_ALPHA_DISCOVERY.md`](missions/INTRADAY_ALPHA_DISCOVERY.md)
@@ -12,8 +12,14 @@ alcance autorizado y el estado de ejecución. No se copian sus reglas.
 ## Estado de ejecución
 
 - Integración documental: hecha.
-- Ejecución económica: no iniciada. La sesión de integración no ejecutó ninguna
-  fase de la misión.
+- FASE 0: repositorio verde.
+- FASE 1: revisión focal consumida para enrutar la reproducción y la
+  atribución; no abrió una campaña nueva.
+- FASE 2: B25 reproducido con diferencias explicadas y frontera de
+  reproducibilidad restaurada.
+- FASE 3: atribución económica B25→B26 completada en `WARMUP+TRAIN`;
+  [`gates/b26/attribution/B25_B26_ATTRIBUTION_REPORT_2026-07-29.md`](gates/b26/attribution/B25_B26_ATTRIBUTION_REPORT_2026-07-29.md).
+- FASE 4 y posteriores: no iniciadas.
 - Prerrequisito de FASE 0 (repositorio verde): resuelto. PR #75 registró
   `scripts/validate_knowledge.py` en la allowlist canónica de Python y
   `bibliografia/validate_research.py --mode repo` pasa.
