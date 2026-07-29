@@ -75,3 +75,21 @@ Registro append-only. Las entradas nuevas se añaden al final.
   página derivada [`40_research/B25_REPRODUCTION.md`](40_research/B25_REPRODUCTION.md).
 - Integridad: freeze externo, `B25_PROTOCOL_FREEZE.json` y
   `B25_TRAIN_RESULT.json` sin cambios; VALIDATION/TEST no se abrieron.
+
+## [2026-07-29] research | Atribución de semánticas terminales B25 vs B26
+
+- Rama: `research/b25-b26-terminal-attribution`; commit base `d32441a`.
+- Único factor manipulado: `b25engine/replay.py` congelado vs HEAD (`a41c584`).
+  Mismo dataset, folds, features, configuración, costos y driver.
+- `FOLD_ISOLATED`: Δ = 0 en trades, gross, fees, slippage, funding, costos, net,
+  PF, turnover, drawdown, folds positivos y mediana. Sólo cambia contabilidad de
+  intents no ejecutables y la etiqueta `TERMINAL_FORCED_FLAT`.
+- Capital continuo: −3 trades, gross −17.77, net −15.14, PF −0.0012, mediana
+  +5.63, error de estimación de costo −81 %.
+- Gate: un criterio cambia de valor y ya fallaba; cero flips PASS/FAIL;
+  `B25_TRAIN_NO_PASS` en ambos brazos.
+- Recomendación registrada: **aislar el cambio en B26**; ejecutarlo requiere
+  autorización humana porque toca una baseline preservada.
+- Evidencia: [`B25_B26_TERMINAL_SEMANTICS_ATTRIBUTION_2026-07-29.md`](../docs/gates/b25/reproduction/B25_B26_TERMINAL_SEMANTICS_ATTRIBUTION_2026-07-29.md);
+  página derivada [`40_research/B25_B26_TERMINAL_SEMANTICS.md`](40_research/B25_B26_TERMINAL_SEMANTICS.md).
+- Sin refactor, sin cambio de hashes y sin abrir VALIDATION/TEST.
