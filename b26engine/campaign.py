@@ -23,7 +23,6 @@ from b25engine.replay import (
     MarketContext,
     ReplayConfig,
     SignalBundle,
-    run_replay,
 )
 from b25engine.stats import (
     B25StatsError,
@@ -59,6 +58,8 @@ from .protocol import (
     write_protocol_freeze,
 )
 from .regime import REGIMES
+# B26 owns its terminal replay semantics; B25's module stays frozen.
+from .replay import run_replay
 from .stats import spa_test
 
 EVIDENCE_ROOT = REPO_ROOT / "docs/gates/b26/evidence"

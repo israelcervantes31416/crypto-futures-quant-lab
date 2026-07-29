@@ -15,8 +15,8 @@ from b25engine.replay import (
     EvaluationMode,
     ReplayConfig,
     SignalBundle,
-    run_replay,
 )
+from b26engine.replay import run_replay
 from b25engine.synthetic import build_context, build_panel, normal_law
 from b26engine.terminal import (
     B26TerminalError,
