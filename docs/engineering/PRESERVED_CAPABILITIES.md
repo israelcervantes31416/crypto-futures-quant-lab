@@ -79,8 +79,8 @@ económico. “Preservado” no significa “autorizado para ejecutar”.
 - Herramientas útiles: gobierno TRAIN, folds, costos, features, forecast,
   backtest, métricas, políticas, judge y sentinels.
 - Código histórico: `b22lab/`; prueba `test_b22_laboratory.py`.
-- Estado: histórico `NO_PASS`; no está en la rama canónica B26 y se recupera
-  por tag/bundle. No es motor activo.
+- Estado: histórico `NO_PASS`; alcanzable mediante merge genealógico y
+  recuperable también por tag/bundle. No es motor activo.
 
 ## G. B25 baseline estadística
 

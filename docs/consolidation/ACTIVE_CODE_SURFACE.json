@@ -1,7 +1,10 @@
 {
   "schema": "active-code-surface-v1",
   "generated_utc": "2026-07-29T02:30:00Z",
-  "source_head": "b3654a02d5ceea51c42040001ac7abe694f45cfc",
+  "source_heads": [
+    "b6ac5711a3956c951d26e0f8d0599d0ed1a0bba9",
+    "8aa4ef21aec260a0309a0431918774dc5496c5f3"
+  ],
   "method": "Python AST import graph over explicitly scoped package roots",
   "parse_errors": [],
   "active_entrypoints": [
@@ -49,6 +52,14 @@
       "recovery": "verified bundle and PR #69 head da5bc108a7c519ba886502c0420d70959038d8de"
     },
     {
+      "name": "b22lab",
+      "python_files": 11,
+      "classification": "HISTORICAL_RESEARCH_TOOLING_NO_PASS",
+      "imports": ["b21_3bot"],
+      "must_keep": true,
+      "reason": "offline tooling preserved by a genealogy-retaining merge; not an active engine"
+    },
+    {
       "name": "b21_3bot",
       "python_files": 23,
       "classification": "CANONICAL_TECHNICAL_RUNTIME_BASELINE_INACTIVE",
@@ -86,6 +97,7 @@
   ],
   "package_edges": [
     ["b26engine", "b25engine"],
+    ["b22lab", "b21_3bot"],
     ["b21_3bot", "b21_2bot"],
     ["b21_3bot", "b20bot"],
     ["b21_3bot", "b13bot"],

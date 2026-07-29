@@ -1,0 +1,161 @@
+{
+  "schema": "b22-candidate-registry-v1",
+  "registered_before_results": true,
+  "hypotheses": 4,
+  "maximum_allowed_by_protocol": 12,
+  "candidates": [
+    {
+      "candidate_id": "H1_MULTI_HORIZON_FORECAST_LCB",
+      "hypothesis": "el retorno neto a horizontes largos es parcialmente predecible con features causales de momentum, volatilidad, flujo, carry y estructura transversal, y una entrada condicionada al limite inferior de ese pronostico supera el costo",
+      "economic_rationale": "el IC fuera de fold crece con el horizonte porque la dispersion del retorno crece con la raiz del tiempo mientras el costo de ida y vuelta es fijo; a 23 horas un IC de 0.03 puede pagar 13 bps, a 1 hora no puede",
+      "feature_blocks": [
+        "momentum",
+        "volatility",
+        "breakout",
+        "flow",
+        "carry",
+        "residual",
+        "cross_section",
+        "liquidity"
+      ],
+      "features": [
+        "return_1h",
+        "return_4h",
+        "return_12h",
+        "return_24h",
+        "realised_vol_24h",
+        "vol_compression_ratio",
+        "vol_of_vol_7d",
+        "breakout_up_z",
+        "breakout_down_z",
+        "flow_imbalance_1h",
+        "flow_imbalance_4h",
+        "flow_imbalance_24h",
+        "volume_surprise",
+        "funding_mean_24h",
+        "basis_mark_index",
+        "residual_z_4h",
+        "residual_z_24h",
+        "beta_market_7d",
+        "cross_sectional_dispersion",
+        "market_breadth",
+        "log_adv_usd"
+      ],
+      "horizons_hours": [
+        8,
+        12,
+        23
+      ],
+      "expected_behaviour": "pocas operaciones, duracion larga, salidas repartidas entre horizonte alcanzado y deterioro del edge",
+      "rejection_criteria": "bruto por round trip por debajo del costo, o IC fuera de fold indistinguible de cero, o dependencia de un solo fold",
+      "failure_modes": [
+        "el IC medio es positivo pero cambia de signo por fold",
+        "la seleccion transversal concentra en un simbolo",
+        "el limite inferior es demasiado optimista si el residuo cambia de escala entre folds"
+      ]
+    },
+    {
+      "candidate_id": "H2_RESIDUAL_REVERSION",
+      "hypothesis": "tras neutralizar el movimiento comun de BTC y ETH, las desviaciones idiosincraticas revierten dentro del dia",
+      "economic_rationale": "si el residuo revierte, el retorno esperado es proporcional al residuo acumulado con signo contrario, y eso es independiente de la direccion del mercado, que es lo que hace que no sea momentum disfrazado",
+      "feature_blocks": [
+        "residual",
+        "cross_section",
+        "volatility",
+        "liquidity"
+      ],
+      "features": [
+        "residual_z_4h",
+        "residual_z_24h",
+        "beta_market_7d",
+        "cross_sectional_dispersion",
+        "market_breadth",
+        "realised_vol_24h",
+        "vol_compression_ratio",
+        "vol_of_vol_7d",
+        "log_adv_usd"
+      ],
+      "horizons_hours": [
+        4,
+        8,
+        12
+      ],
+      "expected_behaviour": "operaciones repartidas entre LONG y SHORT de forma casi simetrica y beta agregada baja",
+      "rejection_criteria": "asimetria fuerte LONG/SHORT, que indicaria que captura direccion de mercado y no reversion residual",
+      "failure_modes": [
+        "la beta movil de 7 dias es inestable y el residuo hereda esa inestabilidad",
+        "en un mercado con dispersion baja no hay residuo que operar"
+      ]
+    },
+    {
+      "candidate_id": "H3_CARRY_AND_BASIS",
+      "hypothesis": "el funding y la base contienen informacion sobre el retorno futuro mas alla de su propio flujo de caja",
+      "economic_rationale": "un funding persistentemente alto senala apalancamiento largo acumulado, que es combustible para una reversion; el carry cobrado es un ingreso cierto y el movimiento adverso es el riesgo",
+      "feature_blocks": [
+        "carry",
+        "volatility",
+        "flow",
+        "liquidity"
+      ],
+      "features": [
+        "funding_mean_24h",
+        "basis_mark_index",
+        "realised_vol_24h",
+        "vol_compression_ratio",
+        "vol_of_vol_7d",
+        "flow_imbalance_1h",
+        "flow_imbalance_4h",
+        "flow_imbalance_24h",
+        "volume_surprise",
+        "log_adv_usd"
+      ],
+      "horizons_hours": [
+        8,
+        12,
+        23
+      ],
+      "expected_behaviour": "sesgo hacia el lado que cobra funding y duracion larga, porque el carry se acumula con el tiempo",
+      "rejection_criteria": "el resultado depende del funding cobrado y no del retorno de precio, con bruto de precio negativo",
+      "failure_modes": [
+        "el funding extremo coincide con volatilidad extrema",
+        "el carry positivo se paga con una cola adversa"
+      ]
+    },
+    {
+      "candidate_id": "H4_FLOW_CONTINUATION",
+      "hypothesis": "el desequilibrio de flujo agresivo agregado en ventanas de horas predice continuacion cuando coincide con expansion de volumen",
+      "economic_rationale": "un desequilibrio persistente refleja demanda que todavia no se ha ejecutado; sin expansion de volumen es ruido de una sola barra",
+      "feature_blocks": [
+        "flow",
+        "volatility",
+        "momentum",
+        "liquidity"
+      ],
+      "features": [
+        "flow_imbalance_1h",
+        "flow_imbalance_4h",
+        "flow_imbalance_24h",
+        "volume_surprise",
+        "realised_vol_24h",
+        "vol_compression_ratio",
+        "vol_of_vol_7d",
+        "return_1h",
+        "return_4h",
+        "return_12h",
+        "return_24h",
+        "log_adv_usd"
+      ],
+      "horizons_hours": [
+        4,
+        8,
+        12
+      ],
+      "expected_behaviour": "duracion media y actividad mayor que H1",
+      "rejection_criteria": "no mejora al bloque de momentum solo, lo que significaria que el flujo no aporta nada que el precio no diga ya",
+      "failure_modes": [
+        "el flujo taker agregado es un proxy pobre sin libro de ordenes",
+        "la continuacion de flujo es la parte del momentum ya capturada"
+      ]
+    }
+  ]
+}
