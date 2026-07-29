@@ -240,6 +240,21 @@ class B26CollectorTests(unittest.TestCase):
             self.assertTrue(collector.stop_event.is_set())
             socket.close.assert_called_once_with()
 
+    def test_quality_snapshot_is_atomically_published(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            collector = MicrostructureCollector(
+                root=root,
+                symbols=("btcusdt",),
+                code_commit="e" * 40,
+            )
+            collector._write_quality_snapshot()
+            value = json.loads(
+                (root / "quality-current.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(value["collector_commit"], "e" * 40)
+            self.assertFalse(list(root.glob("*.tmp")))
+
 
 if __name__ == "__main__":
     unittest.main()
