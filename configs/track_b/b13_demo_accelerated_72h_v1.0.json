@@ -1,0 +1,96 @@
+{
+ "schema": "track-b-b13-demo-accelerated-72h-v1",
+ "campaign_id": "B13_DEMO_ACCELERATED_72H",
+ "version": "1.0",
+ "authority": "mandato USER 2026-07-24 (gate acelerado 72h)",
+ "candidate_system_id": "B13-ENS-DAYMOM-VCB-V1",
+ "signals_source": "journal del shadow oficial b13-shadow-20260723T224318Z-00e96f (DECISION records); ninguna senal sintetica ni forzada",
+ "separate_from_b8": true,
+ "b8_exact_once_state_reused": false,
+ "schedule": {
+  "official_forward_start_utc": "2026-07-23T22:43:38Z",
+  "overnight_checkpoint_utc": "2026-07-24T14:00:00Z",
+  "final_close_utc": "2026-07-26T22:43:38Z",
+  "auto_extension_allowed": false
+ },
+ "execution": {
+  "venue": "BINANCE_FUTURES_DEMO",
+  "rest_host": "https://demo-fapi.binance.com",
+  "mainnet_blocked": true,
+  "leverage": 1,
+  "margin_type": "ISOLATED",
+  "position_mode": "ONE_WAY",
+  "order_type": "MARKET",
+  "close_orders_reduce_only": true,
+  "client_order_id_prefix": "b13d",
+  "max_simultaneous_positions": 3,
+  "max_opens": 20,
+  "max_closes": 20,
+  "max_order_transmissions": 40,
+  "min_seconds_between_new_orders": 60,
+  "rest_avg_requests_per_second_max": 1.0,
+  "rest_burst_max": 5,
+  "overnight_positions_allowed": false,
+  "forced_flat_utc_time": "23:40"
+ },
+ "sizing": {
+  "rule": "minimo notional valido del filtro + buffer maximo 5%",
+  "per_position_notional_max": "min(0.5% del equity Demo inicial, 50 USDT)",
+  "gross_notional_max": "min(1.5% del equity Demo inicial, 150 USDT)",
+  "daily_loss_limit": "min(0.5% del equity Demo inicial, 25 USDT)",
+  "max_drawdown_fraction": 0.01,
+  "on_limit_breach": ["cancelar ordenes", "cerrar reduceOnly", "reconciliar",
+                      "flat", "kill switch", "no reanudar automaticamente"]
+ },
+ "overnight_gate": {
+  "min_operating_hours": 8,
+  "min_closed_round_trips": 6,
+  "min_symbols": 3,
+  "positive_requires": {
+   "technical_pass": true, "demo_gross_gt": 0.0, "demo_net_gt": 0.0,
+   "shadow_net_base_gt": 0.0, "shadow_net_adverse_gt": 0.0,
+   "demo_maxdd_max": 0.01, "shadow_edge_bps_gt": 10.0,
+   "concentration_max": 0.40, "account_reconciled": true,
+   "zero_overnight": true, "zero_risk_violations": true
+  },
+  "classifications": ["B13_OVERNIGHT_PRELIMINARY_POSITIVE",
+                      "B13_OVERNIGHT_PRELIMINARY_NEGATIVE",
+                      "B13_OVERNIGHT_INSUFFICIENT_ACTIVITY",
+                      "B13_OVERNIGHT_INVALID_TECHNICAL"]
+ },
+ "final_gate": {
+  "technical": {
+   "min_operating_hours": 36, "symbol_bar_coverage_min": 0.995,
+   "parity_min": 0.995, "unrecovered_economic_gaps_max": 0,
+   "duplicates_applied_max": 0, "journal_pass": true, "checkpoint_pass": true,
+   "recovery_pass": true, "reconciliation_pass": true, "overnight_max": 0,
+   "critical_errors_max": 0, "mainnet_blocked": true,
+   "demo_final_flat": true, "demo_open_orders_max": 0
+  },
+  "min_activity": {
+   "min_closed_round_trips": 12, "min_symbols": 4,
+   "min_shadow_decisions": 20, "min_utc_days_with_activity": 2,
+   "forcing_trades_prohibited": true
+  },
+  "economic": {
+   "shadow_gross_gt": 0.0, "shadow_net_base_gt": 0.0,
+   "shadow_net_adverse_gt": 0.0, "demo_net_after_fees_funding_gt": 0.0,
+   "shadow_edge_bps_per_unit_gt": 10.0, "shadow_maxdd_max": 0.05,
+   "demo_maxdd_max": 0.01, "concentration_max": 0.40,
+   "min_positive_time_blocks_fraction": 0.5, "long_short_recorded": true,
+   "costs_below_edge": true, "risk_violations_max": 0,
+   "demo_final_flat": true, "local_exchange_reconciled": true
+  },
+  "classifications": ["B13_ACCELERATED_PASS", "B13_ACCELERATED_FAIL",
+                      "B13_ACCELERATED_INSUFFICIENT_ACTIVITY",
+                      "B13_ACCELERATED_INVALID_TECHNICAL"]
+ },
+ "prohibitions": {
+  "mainnet": false, "real_money": false, "withdrawals": false,
+  "deposits": false, "transfers": false, "leverage_above_1x": false,
+  "second_b8_canary": false, "strategy_changes_after_results": false,
+  "artificial_quota_trading": false, "synthetic_signals_to_demo": false,
+  "threshold_reductions": false, "universe_changes": false
+ },
+ "safety": {"profitable_strategy_demonstrated": false}
+}

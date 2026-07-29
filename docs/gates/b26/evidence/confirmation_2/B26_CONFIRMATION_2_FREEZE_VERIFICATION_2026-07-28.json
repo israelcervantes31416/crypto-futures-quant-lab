@@ -1,0 +1,76 @@
+{
+  "schema": "b26-confirmation-2-freeze-verification-v1",
+  "recorded_utc": "2026-07-29T00:59:33.6466707Z",
+  "authority": "USER B26 RECOVERY 2026-07-28",
+  "source_commit": "4b9be7d1556bf236e490477e476ed9d5e9ef3a2d",
+  "parent_protocol_sha256": "8052b26279c6562ca525c8b4e4f6d669867d63517bbacc2ee9556a5e2b82bdc2",
+  "protocol_sha256": "cc1ff5071d7afb2374ac08c14a9bd36c83bcf4a5368ae84315a31c0510f14750",
+  "aggregate_code_sha256": "9199d353731e922b3c0636d2b2a594fb9cef716b143d62a9044db10acb06a0ec",
+  "data_contract_sha256": "a4dba0a4a2568dfdc812c284d159d378673c7c027e28939820f17fc2e5e775cd",
+  "feature_registry_sha256": "c480f0f61450026ea7ced649be455485fbb060aa7368f9eb0986a970e470d4d0",
+  "dataset_id": "b24_multiyear_c5837d35e1ebe8836e05",
+  "bars": 187104,
+  "symbols": 40,
+  "folds": 7,
+  "economic_parity": {
+    "all_equal": true,
+    "comparison": "canonical JSON bytes for every ECONOMIC_PARITY_FIELDS member",
+    "fields": {
+      "conditional_next_steps": "5359f0280322804a16768fa65c05b642e117cf3f6e8c122f2f12a04cc7932570",
+      "dataset": "9b1d1d7b9d8e09ed747d96cba0086d0f1cddd914f10f4d6d8195e7e747b6cc09",
+      "distribution": "9c60a705dfa4e3e7903d2ec04f7d0b6c2f12342419c2ed7895ebd0ad96f7a06a",
+      "execution": "4e7f50cbab094b6fd752835cd9c0beba18910edb1ada4df0f6c39252cba010fb",
+      "experts_and_router": "e3b4da2ef437d7de9615e8698d80bfd2af2c640ed51cbd8130fa9c1ccab74178",
+      "feature_registry_sha256": "849a4147d62ee270f97f59be362d8683050ef1e9ddcda9c03eb7b5356c90f065",
+      "folds": "9e82f04163812ed447a4661ab731fce871310e406581f2376368936431853b5b",
+      "hypothesis_definitions_sha256": "f4a138e4499c515cedc4be3016ab2e5d4d5ff19f0918a58125e40de5ca8b1f86",
+      "mandatory_metrics": "267014eea4bfa97e650a7961f6cb960642fdab617a0f4b80d3a11710f19d58c2",
+      "mandatory_stress": "9b8f14afb02a572e40316b80a2456312aa55c373692c1c24b35d13c9a90606dd",
+      "nesting": "177b2efdf0aeb336d669337f7be92731f3d4cfc77b44ad6f0bc7529c6ed5b8d4",
+      "portfolio": "e589f20307a9d413e659c68349cc0429280440428547a2c01b648c167555503c",
+      "promotion_criteria": "65b4c6a8db4f5a8a663f49f9cbecc96d8d215205a8bbfaebbeaae7fb6ec7aeac",
+      "regime": "6595e7ade61e108773ceeba51421d7b2c294c1d8620e009488f0434404ba8e63",
+      "registered_comparisons": "60f7e07c67a2800b8c4d14111f5292cfd8824ba6c0ab2727ce2189c0ddafcc4c",
+      "risk": "3bd414ebd6f10a4bcd1d85df9b977357f0c4dd2fa6fe1cd60b1d39b4394316d1",
+      "survival_and_actions": "597b73ada71b72a50307caf2e159e0b8e0d1e1ea05694414b69f211582f3a2e7"
+    }
+  },
+  "artifact_parity": {
+    "protocol_freeze": {
+      "repo_sha256": "31b06f4bf30f43f429f2df89f751b85dcd032e109aa0c4493af78a3a980a5b95",
+      "external_sha256": "31b06f4bf30f43f429f2df89f751b85dcd032e109aa0c4493af78a3a980a5b95",
+      "byte_equal": true
+    },
+    "hypothesis_registry": {
+      "repo_sha256": "0037e850f9d980170e3f2c016304e645d8b715d2bfa861aad40fbd90b6f569ee",
+      "external_sha256": "0037e850f9d980170e3f2c016304e645d8b715d2bfa861aad40fbd90b6f569ee",
+      "byte_equal": true
+    }
+  },
+  "preconfirmation_state": {
+    "confirmation_claim_exists": false,
+    "outer_economics_observed": false,
+    "validation_opened": false,
+    "validation_entries": [],
+    "test_opened": false,
+    "test_entries": [],
+    "third_confirmation_authorised": false
+  },
+  "focused_prefreeze_validation": {
+    "b25_b26_tests": {
+      "tests": 120,
+      "status": "PASS"
+    },
+    "b21_3_4_and_canonical_tests": {
+      "tests": 96,
+      "status": "PASS"
+    },
+    "compileall": "PASS",
+    "validator_repo": "PASS",
+    "git_diff_check": "PASS",
+    "secret_scan": "PASS_NO_SECRET",
+    "prohibited_order_surface_scan": "PASS_NO_SURFACE",
+    "full_suite_run": false
+  },
+  "verdict": "B26_CONFIRMATION_2_FROZEN_NOT_RUN"
+}

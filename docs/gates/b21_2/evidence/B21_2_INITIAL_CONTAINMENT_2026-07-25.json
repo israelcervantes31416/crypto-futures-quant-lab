@@ -1,0 +1,61 @@
+{
+  "schema": "track-b-b21-2-initial-containment-v1",
+  "recorded_utc": "2026-07-25T21:30:00Z",
+  "base_worktree": "~\\OneDrive\\Escritorio\\archived-worktree-b21-1",
+  "base_branch": "bot/b21-1-self-contained-intraday-demo-runtime",
+  "base_head": "fcdf664943b629ddf583440b038081c03e8d3f65",
+  "base_clean": true,
+  "pr_61": {
+    "state": "OPEN",
+    "draft": true,
+    "mergeable": "MERGEABLE",
+    "base": "bot/b21-ambitious-autonomous-economic-champion",
+    "head": "bot/b21-1-self-contained-intraday-demo-runtime",
+    "url": "https://github.com/israelcervantes31416/crypto-futures-quant-lab/pull/61"
+  },
+  "b21_1_process_before_stop": {
+    "supervisor_pid": 18144,
+    "supervisor_parent_pid": 8936,
+    "supervisor_command": "python.exe -m b21_1bot.cli supervise --mode DEMO",
+    "engine_pid": 20336,
+    "engine_parent_pid": 18144,
+    "engine_command": "python.exe -m b21_1bot.cli run-engine --mode DEMO",
+    "worktree": "~\\OneDrive\\Escritorio\\archived-worktree-b21-1"
+  },
+  "demo_snapshot_before_stop": {
+    "authenticated_host": "https://demo-fapi.binance.com",
+    "equity_demo": "4998.64976283",
+    "one_way_mode": true,
+    "positions_nonzero": 0,
+    "normal_open_orders": 0,
+    "algo_open_orders": 0,
+    "unknown_positions": 0,
+    "unknown_normal_orders": 0,
+    "unknown_algo_orders": 0,
+    "flat_and_orderless": true
+  },
+  "b21_1_final_runtime": {
+    "cycles": 1912954,
+    "decisions": 0,
+    "orders": 0,
+    "fills": 0,
+    "positions": 0,
+    "normal_orders": 0,
+    "classification": "B21_1_STOPPED_OR_STALE",
+    "operational_state": "STOPPED",
+    "stop_result": "STOPPED_GRACEFULLY",
+    "supervisor_alive": false,
+    "engine_alive": false
+  },
+  "preservation": {
+    "journal_deleted": false,
+    "checkpoint_deleted": false,
+    "demo_gate_deleted": false,
+    "kill_switch_cleared": false,
+    "b13_b20_b21_branches_modified": false,
+    "pr_61_modified": false,
+    "credentials_emitted": false
+  },
+  "b21_2_worktree": "~\\OneDrive\\Escritorio\\archived-worktree-b21-2",
+  "b21_2_branch": "bot/b21-2-demo-execution-parity-campaign"
+}

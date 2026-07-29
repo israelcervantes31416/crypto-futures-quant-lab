@@ -1,0 +1,50 @@
+{
+ "schema": "track-b-b21-b20-baseline-reproduction-v1",
+ "classification": "B20_BASELINE_EXACTLY_REPRODUCED_FOR_B21",
+ "recorded_utc": "2026-07-25T05:40:15Z",
+ "base_commit": "76f9b41433be9c26dad21bd2b52cd84baf8f833d",
+ "branch": "bot/b21-ambitious-autonomous-economic-champion",
+ "data_label": "KNOWN_HISTORICAL_DEVELOPMENT",
+ "clean_oos_claim": false,
+ "economic_evidence_credit": false,
+ "dataset_id": "b10_multiasset_6d0133d5494d6aa2a3a0",
+ "bars_15m": 57504,
+ "symbols": 35,
+ "folds": 8,
+ "command": "python inline: b20bot.validation.run_and_write(root=.../track_b/b10/b21/baseline)",
+ "environment": {"python": "3.14.6", "numpy": "2.5.0"},
+ "hashes": {
+  "artifact_sha256": "b9f4d28cdbaf27580b8c1ccdc190b87817bb667640c038fe4c2c35f88a7b8c3a",
+  "validation_py_sha256": "d2c19ba76b34e381b844e7fdd846a1ce0158075a380252c7ef4091f0194e5126",
+  "b20_config_raw_sha256": "b9e49a66b622d17447cf28a4e263d3ca49a3ead7e5b84205d1674ef11b151e38"
+ },
+ "artifact_external": "~\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b10\\b21\\baseline\\validation\\known-historical-validation.json",
+ "observed": {
+  "net_return": -0.5986956237626677,
+  "max_drawdown": 0.7232287067111522,
+  "positive_folds": 3,
+  "folds_total": 8,
+  "positive_fold_fraction": 0.375,
+  "decision_periods": 370,
+  "instrument_round_trips": 730,
+  "directional_accuracy": 0.5684931506849316,
+  "long_gross_return": 0.01671669418305536,
+  "short_gross_return": -0.2851468348027503,
+  "dominant_symbol": "SIRENUSDT",
+  "legacy_costs_x1_5_net_return": 0.20345772794378925
+ },
+ "reproduction_tolerances": {
+  "net_return_absolute": 1e-12,
+  "max_drawdown_absolute": 1e-12,
+  "positive_folds_exact": true
+ },
+ "forensic_findings": [
+  {
+   "id": "B21-F01",
+   "severity": "MATERIAL_DIAGNOSTIC_BUG",
+   "finding": "El escenario legacy costs_x1_5 multiplica también el safety threshold, cambia la selección de trades y no es un estrés de costos con decisiones fijas.",
+   "consequence": "El +0.20345772794378925 legacy no se acredita como robustez de costos; B21 recalcula costos x1.5 sobre decisiones invariantes."
+  }
+ ],
+ "profitable_strategy_demonstrated": false
+}

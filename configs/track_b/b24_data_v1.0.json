@@ -1,0 +1,107 @@
+{
+  "schema": "track-b-b24-data-v1",
+  "mission": "B24",
+  "source": {
+    "archive_base": "https://data.binance.vision/data/futures/um/monthly",
+    "exchange_info_url": "https://fapi.binance.com/fapi/v1/exchangeInfo",
+    "public_only": true,
+    "credentials_allowed": false,
+    "mainnet_authenticated": false
+  },
+  "root": "~\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b24",
+  "interval": "15m",
+  "archive_start_month": "2019-09",
+  "archive_end_month_inclusive": "2026-06",
+  "feeds": [
+    "klines",
+    "markPriceKlines",
+    "indexPriceKlines",
+    "premiumIndexKlines",
+    "fundingRate"
+  ],
+  "symbols": [
+    "AAVEUSDT",
+    "ADAUSDT",
+    "ALGOUSDT",
+    "ATOMUSDT",
+    "AVAXUSDT",
+    "BCHUSDT",
+    "BNBUSDT",
+    "BTCUSDT",
+    "COMPUSDT",
+    "CRVUSDT",
+    "DOGEUSDT",
+    "DOTUSDT",
+    "EGLDUSDT",
+    "EOSUSDT",
+    "ETCUSDT",
+    "ETHUSDT",
+    "FILUSDT",
+    "FTMUSDT",
+    "IOTAUSDT",
+    "KAVAUSDT",
+    "LINKUSDT",
+    "LTCUSDT",
+    "LUNAUSDT",
+    "MKRUSDT",
+    "NEARUSDT",
+    "RUNEUSDT",
+    "SNXUSDT",
+    "SOLUSDT",
+    "SRMUSDT",
+    "SUSHIUSDT",
+    "THETAUSDT",
+    "TRBUSDT",
+    "TRXUSDT",
+    "UNIUSDT",
+    "WAVESUSDT",
+    "XEMUSDT",
+    "XLMUSDT",
+    "XRPUSDT",
+    "YFIUSDT",
+    "ZECUSDT"
+  ],
+  "controls": [
+    "BTCUSDT",
+    "ETHUSDT"
+  ],
+  "known_delisted_in_configured_universe": [
+    "LUNAUSDT",
+    "SRMUSDT",
+    "WAVESUSDT"
+  ],
+  "splits": {
+    "warmup": {
+      "start_utc": "2019-09-01T00:00:00Z",
+      "end_utc_exclusive": "2020-01-01T00:00:00Z"
+    },
+    "train": {
+      "start_utc": "2020-01-01T00:00:00Z",
+      "end_utc_exclusive": "2025-01-01T00:00:00Z"
+    },
+    "validation": {
+      "start_utc": "2025-01-01T00:00:00Z",
+      "end_utc_exclusive": "2026-01-01T00:00:00Z"
+    },
+    "test": {
+      "start_utc": "2026-01-01T00:00:00Z",
+      "end_utc_exclusive": "2026-07-01T00:00:00Z"
+    }
+  },
+  "research_loader_allowed_splits": [
+    "WARMUP",
+    "TRAIN"
+  ],
+  "sealed_splits": [
+    "VALIDATION",
+    "TEST"
+  ],
+  "enhanced": {
+    "required_for_primary_strategy": false,
+    "open_interest_rest_history_limit_days": 30,
+    "aggtrades_not_required": true,
+    "book_ticker_not_required": true,
+    "liquidations_not_required": true,
+    "depth_not_required": true
+  }
+}

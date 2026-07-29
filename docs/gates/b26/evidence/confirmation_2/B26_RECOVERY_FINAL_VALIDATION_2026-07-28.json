@@ -1,0 +1,124 @@
+{
+  "schema": "b26-recovery-final-validation-v1",
+  "recorded_utc": "2026-07-29T01:28:59.8495413Z",
+  "worktree": "~\\OneDrive\\Escritorio\\archived-worktree-b26",
+  "branch": "research/b26-orthogonal-regime-moe-intraday-alpha",
+  "technical_source_commit": "4b9be7d1556bf236e490477e476ed9d5e9ef3a2d",
+  "freeze_commit": "a58ad531558762202c7a86a4f060fbd8b6bb51eb",
+  "protocol_sha256": "cc1ff5071d7afb2374ac08c14a9bd36c83bcf4a5368ae84315a31c0510f14750",
+  "aggregate_code_sha256": "9199d353731e922b3c0636d2b2a594fb9cef716b143d62a9044db10acb06a0ec",
+  "confirmation_control": {
+    "fresh_confirm_train_2_invocations": 1,
+    "resume_invocations": 0,
+    "confirmation_claims": 1,
+    "technical_abort": false,
+    "third_confirmation_authorised": false,
+    "result_classification": "B26_TRAIN_NO_PASS"
+  },
+  "durable_verification": {
+    "status": "PASS",
+    "stages_verified": 9,
+    "checksums": {
+      "STAGE_0_FREEZE_VERIFIED": "800ac782bde4ca63236d2b180c69f326f22aac8ccfe0b344abbce5f4db0c566d",
+      "STAGE_1_MODELS_FIT": "35002e48c45e86c33e4b36d6ed96d5763bde35fd8278c4d7ad8bbbaa14279985",
+      "STAGE_2_OOF_PREDICTIONS_PERSISTED": "d471b459fceddb2c85c5583aa7ad29c419cce44d573823f34d4eb3105da11aa2",
+      "STAGE_3_REPLAYS_PERSISTED": "b4b423013c8263a03475beda37390327c6b71b78023de97b2fe6737b48aac5c8",
+      "STAGE_4_CALIBRATION_PERSISTED": "d54e2f2b657431068922206eb0295667918dbafdae3f701ab9c7143b4c33e0b1",
+      "STAGE_5_STRESS_PERSISTED": "2b7b8db68f5ad427f5fcb30333325eded6ea72f3efd934e54e586181ba66b8bb",
+      "STAGE_6_MULTIPLICITY_PERSISTED": "f38d516de781f21a3412cc593450b33f3005fe01e7605ee143b24a9e2800ce71",
+      "STAGE_7_GATE_PERSISTED": "feac62c5a08d48e4091c8dcc7456b07468a97f42e3d168729012f6459196b0d2",
+      "STAGE_8_CONFIRMATION_COMPLETE": "10d827a22ef20c868c2624087e05f8fa16ff8444b70240558a036d90250adf5f"
+    }
+  },
+  "artifact_parity": {
+    "train_result": {
+      "sha256": "211f98cf81f906f0a5c8d54dab8ed5848ad87760e7e0225012b79e94d055a581",
+      "repo_external_byte_equal": true
+    },
+    "hypothesis_registry_after_result": {
+      "sha256": "8ce40f21d15022b32c1fa8f8d67c2b4272febeb3c378c891bdbd2742e92f67b5",
+      "repo_external_byte_equal": true
+    }
+  },
+  "checks": {
+    "focused_recovery_and_regressions": {
+      "command": "python -m unittest tests.test_b25_phase1_repair tests.test_b25_phase234_models tests.test_b25_sentinels tests.test_b25_properties tests.test_b26_terminal_recovery tests.test_b26_durable_recovery tests.test_b26_data_collector tests.test_b26_router_portfolio tests.test_b26_regime_features tests.test_b26_models_governance tests.test_b21_3_4_single_writer_recovery tests.test_b0_1_canonical_consistency tests.test_canonical_docs",
+      "tests": 216,
+      "failures": 0,
+      "errors": 0,
+      "status": "PASS"
+    },
+    "compileall": {
+      "status": "PASS"
+    },
+    "repo_validator": {
+      "command": "python .\\bibliografia\\validate_research.py --mode repo",
+      "exit_code": 0,
+      "status": "PASS",
+      "summary": "57 BibTeX entries; 57 cited keys; 27 manifest downloads; 40 ADR; 6 P0 notes; 18 manual notes; 26 decision rows resolved"
+    },
+    "local_full_validator": {
+      "command": "python .\\bibliografia\\validate_research.py --mode local-full",
+      "exit_code": 1,
+      "status": "FAIL",
+      "classification": "LOCAL_ARTIFACTS_AND_BACKUPS_ABSENT",
+      "details": [
+        "ignored bibliography binaries are absent from the isolated B26 worktree",
+        "required historical local backup roots are absent",
+        "Hull provenance confirmation remains pending"
+      ],
+      "downgraded_to_warning": false
+    },
+    "full_suite": {
+      "command": "python -m unittest discover -s tests",
+      "executions": 1,
+      "tests": 2580,
+      "failures": 5,
+      "errors": 6,
+      "skipped": 10,
+      "status": "FAIL",
+      "b26_caused_failures": 0,
+      "classifications": [
+        {
+          "count": 5,
+          "classification": "INHERITED_OBSOLETE_TIME_FIXTURE",
+          "tests": "tests/test_b13_demo72.py"
+        },
+        {
+          "count": 6,
+          "classification": "LOCAL_ARTIFACT_ABSENT",
+          "tests": "tests/test_b6_replay_e2e.py, tests/test_g5_v21_protocol_guards.py, tests/test_g6_evaluability.py"
+        }
+      ],
+      "rerun_performed": false,
+      "timing_note": "the exact-once full-suite budget was consumed before the final collector-only portability commits; those commits are covered by focused collector/recovery tests and the suite was not repeated"
+    }
+  },
+  "sealed_progression": {
+    "validation_opened": false,
+    "validation_entries": [],
+    "test_opened": false,
+    "test_entries": [],
+    "shadow_started": false,
+    "demo_started": false
+  },
+  "collector": {
+    "status": "B26_MICROSTRUCTURE_COLLECTION_RUNNING",
+    "pid": 30548,
+    "collector_commit": "4b9be7d1556bf236e490477e476ed9d5e9ef3a2d",
+    "single_instance": true,
+    "public_only": true,
+    "credentials_used": false,
+    "order_transmission": false,
+    "hash_verified_continuous_segment_records": 260448
+  },
+  "promotion": {
+    "blocked": true,
+    "classification": "B26_TRAIN_NO_PASS",
+    "validation_authorised": false,
+    "test_authorised": false,
+    "shadow_authorised": false,
+    "profitable_strategy_demonstrated": false
+  },
+  "overall_validation_status": "NON_GREEN_DISCLOSED"
+}

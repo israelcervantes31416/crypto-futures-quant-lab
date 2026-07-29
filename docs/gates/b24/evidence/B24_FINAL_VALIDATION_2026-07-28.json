@@ -1,0 +1,92 @@
+{
+  "schema": "b24-final-validation-v1",
+  "classification": "B24_NO_PASS",
+  "commands": {
+    "b24_focal": "python -m unittest tests.test_b24_data tests.test_b24_features tests.test_b24_replay tests.test_b24_safety tests.test_b24_protocol",
+    "b21_3_focal": "python -m unittest discover -s tests -p 'test_b21_3*.py'",
+    "compile": "python -m compileall -q b24alpha",
+    "full_suite": "python -m unittest discover -s tests",
+    "repo_validator": "python .\\bibliografia\\validate_research.py --mode repo",
+    "local_full_validator": "python .\\bibliografia\\validate_research.py --mode local-full",
+    "diff": "git diff --cached --check"
+  },
+  "results": {
+    "b24_focal": {
+      "errors": 0,
+      "failures": 0,
+      "tests": 28,
+      "verdict": "PASS"
+    },
+    "b21_3_focal": {
+      "errors": 0,
+      "failures": 0,
+      "tests": 444,
+      "verdict": "PASS"
+    },
+    "compile": "PASS",
+    "deterministic_replays": {
+      "campaign_repeat_matches": 3,
+      "post_result_repeat_matches": 3,
+      "total_candidates": 3,
+      "verdict": "PASS"
+    },
+    "diff_check": "PASS",
+    "full_suite": {
+      "errors": 6,
+      "failures": 5,
+      "passed_non_skipped": 2473,
+      "skipped": 10,
+      "tests": 2494,
+      "verdict": "FAIL"
+    },
+    "local_full_validator": {
+      "reason": "private/local-only bibliography and historical backup roots are absent from the worktree",
+      "verdict": "FAIL"
+    },
+    "mutation_and_stress": {
+      "fee_omission_detected": true,
+      "funding_omission_detected": true,
+      "future_feature_mutation_detected": true,
+      "label_permutation_executed": true,
+      "lower_bound_bypass_detected": true,
+      "mainnet_host_rejected": true,
+      "placebo_executed": true,
+      "reduced_cost_mutation_detected": true,
+      "same_close_execution_detected": true,
+      "sealed_split_bypass_detected": true,
+      "shadow_order_transmission_detected": true,
+      "test_reuse_detected": true
+    },
+    "private_binary_scan": "NO_MATCH",
+    "repo_validator": "PASS",
+    "secret_scan": "NO_MATCH",
+    "trading_order_endpoint_scan": "NO_MATCH"
+  },
+  "full_suite_investigation": {
+    "inherited_failures": {
+      "count": 5,
+      "proof": "The same 5/14 test_b13_demo72 failures reproduce at exact B21.3.4 base ba79b8b8dc43254f81bae61b9edee792eb18a88c.",
+      "tests": [
+        "test_daily_loss_breach_flattens_and_kills",
+        "test_max_three_simultaneous_positions",
+        "test_open_close_round_trip_reduce_only",
+        "test_partial_fill_then_filled",
+        "test_rejection_counted_not_fatal"
+      ]
+    },
+    "local_artifact_errors": {
+      "count": 6,
+      "reason": "canonical public TRAIN, sealed G5 v2.1 inputs, or normalized funding files are not materialized in this worktree",
+      "test_modules": [
+        "test_b6_replay_e2e",
+        "test_g5_v21_protocol_guards",
+        "test_g6_evaluability"
+      ]
+    },
+    "b24_regression_attribution": "No B24 or B21.3 focal failure."
+  },
+  "validator_failures_not_downgraded": true,
+  "sealed_splits_opened": [],
+  "mainnet_authenticated": false,
+  "real_money": false
+}

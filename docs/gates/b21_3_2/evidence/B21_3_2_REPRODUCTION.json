@@ -1,0 +1,78 @@
+{
+ "schema": "b21-3-2-reproduction-v1",
+ "base_commit": "1241f14389fdb03e0efd02228e02647e9896b130",
+ "base_branch": "bot/b21-3-1-autonomous-economic-runtime",
+ "reproduction_test": "tests/test_b21_3_2_intent_authority.py",
+ "orders_transmitted_during_reproduction": 0,
+ "mainnet_used": false,
+ "real_money_used": false,
+ "p0": {
+  "id": "B21_3_2_P0_BLOCKED_INTENT_STILL_EXECUTES_ENTRY",
+  "severity": "P0",
+  "summary": "the runtime resolved an intent and then, separately, iterated decision.entry_signals and called _execute_signal; a FLAT_NO_POSITION plan produced for a safety reason did not stop the entry",
+  "defective_code": "runtime.py:2718-2745 -> for signal in decision.entry_signals: ... if allow_entries and not already_persisted and mode == DEMO and adapter and lease and operational_state == RUNNING and not risk.entries_blocked_reason: self._execute_signal(decision, signal)",
+  "why_the_existing_guard_was_insufficient": "risk.entries_blocked_reason is the ONLY safety input consulted, and none of reconciliation state, unknown positions, unknown orders, stale market data or the kill switch is mirrored into it; the resolver knew, the executor did not ask",
+  "observed_on_base_head": [
+   {"condition": "account.reconciliation=FAIL",
+    "intent_plan": "FLAT_NO_POSITION",
+    "execute_signal_called": true,
+    "observed": "_execute_signal invoked for BTCUSDT LONG"},
+   {"condition": "account.reconciliation=NOT_RUN",
+    "intent_plan": "FLAT_NO_POSITION",
+    "execute_signal_called": true,
+    "observed": "_execute_signal invoked for BTCUSDT LONG"},
+   {"condition": "account.unknown_positions=1",
+    "intent_plan": "FLAT_NO_POSITION",
+    "execute_signal_called": true,
+    "observed": "_execute_signal invoked for BTCUSDT LONG"},
+   {"condition": "kill_switch_active=true",
+    "intent_plan": "FLAT_NO_POSITION",
+    "execute_signal_called": true,
+    "observed": "_execute_signal invoked for BTCUSDT LONG"}
+  ],
+  "required_sequence": "decision -> intent resolver -> hard safety gates -> risk gates -> intent.new_entries -> execution, with no alternative path"
+ },
+ "p1_incomplete_safety_context": {
+  "id": "B21_3_2_P1_SAFETY_CONTEXT_NOT_WIRED",
+  "summary": "conditions that must block an entry were not represented in the SafetyContext at all, so the resolver produced OPEN_LONG",
+  "observed_on_base_head": [
+   {"condition": "stale market data", "intent_plan": "OPEN_LONG"},
+   {"condition": "unhealthy clock", "intent_plan": "OPEN_LONG"},
+   {"condition": "authenticated stream down", "intent_plan": "OPEN_LONG"},
+   {"condition": "unknown orders > 0", "intent_plan": "OPEN_LONG"}
+  ],
+  "absent_runtime_state": [
+   "pending_ambiguous_orders", "protective_coverage_failed",
+   "de_risk_symbols", "market_data_stale", "clock_healthy",
+   "authenticated_stream_healthy"
+  ]
+ },
+ "p1_aggregate_beta_not_in_hard_gate": {
+  "id": "B21_3_2_P1_HARD_GATE_USES_CANDIDATE_BETA",
+  "summary": "risk_analytics computes maximum_absolute_aggregate_beta_after but RiskBook.permit_entry received maximum_absolute_factor_beta, the candidate's own beta; three individually permitted positions could exceed the aggregate limit silently"
+ },
+ "p1_correlation_without_hard_limit": {
+  "id": "B21_3_2_P1_CORRELATION_TRANSPORTED_NOT_EVALUATED",
+  "summary": "correlated_factor_fraction_after reached permit_entry but was never compared against any limit; a score or leverage penalty is not a hard gate"
+ },
+ "p1_resize_down_not_executable": {
+  "id": "B21_3_2_P1_RESIZE_DOWN_DECLARED_NOT_IMPLEMENTED",
+  "summary": "the intent model could emit RESIZE_DOWN but the runtime only transmitted full exits, so a declared action was not executable"
+ },
+ "p1_take_profit_inconsistent": {
+  "id": "B21_3_2_P1_NATURAL_PATH_HAS_NO_TAKE_PROFIT",
+  "summary": "the natural entry path installed a stop with take_profit_price=None while the technical probe installed both, so the exit policy differed between the probe and the strategy"
+ },
+ "p1_protection_repair_not_durable": {
+  "id": "B21_3_2_P1_PROTECTION_REPAIR_IDENTITY_LOST",
+  "summary": "_manage_positions repaired missing coverage via protect_or_flatten but did not persist the new protective identity, so a restart could not recognise it"
+ },
+ "p1_crash_window_journal_checkpoint": {
+  "id": "B21_3_2_P1_LIFECYCLE_NOT_REPLAYED_FROM_JOURNAL",
+  "summary": "LIFECYCLE actions were journalled before the checkpoint was written, and _restore_checkpoint did not replay them into the PositionBook, so a crash in that window could lose EXIT_REQUESTED"
+ },
+ "p1_economic_parity_not_established": {
+  "id": "B21_3_2_P1_ECONOMIC_PARITY_FALSE",
+  "summary": "the replay established lifecycle parity only and declared economic_parity_established=false; fees, funding, slippage, quantisation and P&L were not compared"
+ }
+}

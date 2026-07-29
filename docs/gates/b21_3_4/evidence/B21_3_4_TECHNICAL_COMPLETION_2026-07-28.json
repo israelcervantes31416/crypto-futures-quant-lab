@@ -1,0 +1,58 @@
+{
+  "schema": "b21-3-4-technical-completion-v1",
+  "mission": "B21.3.4",
+  "implementation_commit": "35449fd8caa20a1cd9dd8a3a83a1250e76e8c53d",
+  "scope": {
+    "single_writer_kernel_locks": true,
+    "durable_journal_and_checkpoint": true,
+    "offline_repair_only": true,
+    "explicit_closed_bar_gap_recovery": true,
+    "journal_authoritative_campaign_boundary": true,
+    "honest_liveness_projection": true,
+    "startup_cutover_rollback": true,
+    "economic_logic_changed": false
+  },
+  "tests": {
+    "command": "python -m unittest discover -s tests -p 'test_b21_3*.py'",
+    "tests_run": 444,
+    "failures": 0,
+    "errors": 0,
+    "status": "PASS",
+    "elapsed_seconds": 63.731
+  },
+  "compile": {
+    "changed_python_files": 9,
+    "status": "PASS"
+  },
+  "validator_repo": {
+    "command": "python .\\bibliografia\\validate_research.py --mode repo",
+    "status": "PASS",
+    "bibtex_entries": 57,
+    "cited_keys": 57,
+    "adr": 40,
+    "decision_rows": 26
+  },
+  "validator_local_full": {
+    "command": "python .\\bibliografia\\validate_research.py --mode local-full",
+    "status": "FAIL",
+    "not_downgraded": true,
+    "causes": [
+      "local bibliography files absent from isolated worktree",
+      "required local backups absent from isolated worktree",
+      "local provenance confirmation pending"
+    ]
+  },
+  "full_unittest_suite": {
+    "status": "TIMEOUT",
+    "not_repeated_after_two_attempts": true,
+    "focused_suite_used_for_this_scope": true
+  },
+  "git_diff_check": "PASS",
+  "security": {
+    "credentials_versioned": false,
+    "mainnet_authorized": false,
+    "real_money_authorized": false,
+    "private_binaries_added": false
+  },
+  "result": "B21_3_4_TECHNICAL_HARDENING_IMPLEMENTED"
+}

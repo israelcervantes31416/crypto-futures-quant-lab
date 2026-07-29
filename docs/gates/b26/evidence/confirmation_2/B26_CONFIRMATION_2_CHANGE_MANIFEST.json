@@ -1,0 +1,142 @@
+{
+  "schema": "b26-confirmation-2-change-manifest-v1",
+  "mission": "B26_CONFIRMATION_2_TECHNICAL_RECOVERY",
+  "authority": "USER B26 RECOVERY 2026-07-28",
+  "parent_commit": "dea328a77976eb6463866e9ec40a0cc88f334fd2",
+  "parent_protocol_sha256": "8052b26279c6562ca525c8b4e4f6d669867d63517bbacc2ee9556a5e2b82bdc2",
+  "economic_result_from_confirmation_1_used": false,
+  "hypothesis_changed": false,
+  "alpha_changed": false,
+  "features_changed": false,
+  "experts_changed": false,
+  "hyperparameters_changed": false,
+  "router_changed": false,
+  "weights_changed": false,
+  "regime_changed": false,
+  "thresholds_changed": false,
+  "costs_changed": false,
+  "portfolio_changed": false,
+  "policy_changed": false,
+  "candidate_changed": false,
+  "folds_changed": false,
+  "purge_changed": false,
+  "embargo_changed": false,
+  "risk_changed": false,
+  "stress_changed": false,
+  "pass_criteria_changed": false,
+  "economic_lines_modified": [
+    {
+      "file": "b25engine/replay.py",
+      "lines_after_change": "305-308, 738-748, 850-906, 990-1017",
+      "reason": "make final decisions, pending intents and terminal forced-flat attribution explicit",
+      "expected_impact": "no fabricated fill/PnL; identical prices and costs for previously executable trades",
+      "tests": [
+        "tests/test_b26_terminal_recovery.py",
+        "tests/test_b25_phase1_repair.py",
+        "tests/test_b25_properties.py"
+      ],
+      "hypothesis_changed": false,
+      "previous_economic_results_used": false
+    },
+    {
+      "file": "b26engine/model.py",
+      "lines_after_change": "27, 247-249, 275-277, 320-324",
+      "reason": "bound target indexing and exclude forecasts without a real next open before evaluation",
+      "expected_impact": "terminal observations become non-executable; no alpha or fit parameter changes",
+      "tests": [
+        "tests/test_b26_terminal_recovery.py"
+      ],
+      "hypothesis_changed": false,
+      "previous_economic_results_used": false
+    },
+    {
+      "file": "b26engine/evaluation.py",
+      "lines_after_change": "23, 125-161, 209-214, 263-266",
+      "reason": "construct explicit 4h/8h/12h/23h masks before routed calibration",
+      "expected_impact": "incomplete labels are excluded instead of indexed or padded",
+      "tests": [
+        "tests/test_b26_terminal_recovery.py"
+      ],
+      "hypothesis_changed": false,
+      "previous_economic_results_used": false
+    },
+    {
+      "file": "b26engine/terminal.py",
+      "lines_after_change": "1-151",
+      "reason": "centralize formal fail-closed terminal and per-horizon label semantics",
+      "expected_impact": "technical boundary handling only",
+      "tests": [
+        "tests/test_b26_terminal_recovery.py"
+      ],
+      "hypothesis_changed": false,
+      "previous_economic_results_used": false
+    }
+  ],
+  "operational_lines_modified": [
+    {
+      "file": "b26engine/durable.py",
+      "lines_after_change": "1-351",
+      "reason": "atomic artifacts, append-only journal, immutable stage checksums and resume validation",
+      "tests": [
+        "tests/test_b26_durable_recovery.py"
+      ]
+    },
+    {
+      "file": "b26engine/campaign2.py",
+      "lines_after_change": "1-1050",
+      "reason": "separate Confirmation 2 namespace and STAGE_0 through STAGE_8 orchestration",
+      "tests": [
+        "tests/test_b26_durable_recovery.py",
+        "tests/test_b26_models_governance.py"
+      ]
+    },
+    {
+      "file": "b26engine/governance.py",
+      "lines_after_change": "18-30, 280-393",
+      "reason": "separate registry and exact-once claim for the user-authorized second confirmation",
+      "tests": [
+        "tests/test_b26_models_governance.py"
+      ]
+    },
+    {
+      "file": "b26engine/protocol.py",
+      "lines_after_change": "39-96, 400-558",
+      "reason": "derive a new protocol while byte-comparing all frozen economic fields to Confirmation 1",
+      "tests": [
+        "tests/test_b26_models_governance.py"
+      ]
+    },
+    {
+      "file": "b26engine/collector.py",
+      "lines_after_change": "45-131, 141-223, 420-503, 535-651",
+      "reason": "single-instance kernel lock, initial public snapshot, resync journal, graceful durable close and commit attribution",
+      "tests": [
+        "tests/test_b26_data_collector.py"
+      ]
+    },
+    {
+      "file": "b26engine/cli.py",
+      "lines_after_change": "8-68",
+      "reason": "expose distinct prepare, fresh Confirmation 2 and resume commands"
+    },
+    {
+      "file": "bibliografia/validate_research.py",
+      "lines_after_change": "473-503",
+      "reason": "register the five new recovery source/test files in the canonical tracked-Python allowlist"
+    }
+  ],
+  "documentation_only": [
+    "docs/gates/b26/evidence/B26_RECOVERY_PHASE0_2026-07-28.json",
+    "docs/gates/b26/evidence/confirmation_1_technical_abort/FORENSIC_MANIFEST.json",
+    "docs/gates/b26/evidence/confirmation_1_technical_abort/MINIMAL_REPRODUCTION.json",
+    "docs/gates/b26/decisions/B26_CONFIRMATION_1_TECHNICAL_ABORT_SUPERSESSION_2026-07-28.md",
+    "docs/specs/INTRADAY_B26_ORTHOGONAL_REGIME_MOE_CONTRACT.md",
+    "docs/gates/b26/B26_ARCHITECTURE.md",
+    "docs/gates/b26/B26_LIMITATIONS.md",
+    "docs/gates/b26/B26_REQUIREMENT_TEST_MAP.json",
+    "docs/core/CURRENT_STATE.md",
+    "docs/DOCS_INDEX.md"
+  ],
+  "scope_verdict": "WITHIN_B26_TECHNICAL_RECOVERY",
+  "scope_breach": false
+}

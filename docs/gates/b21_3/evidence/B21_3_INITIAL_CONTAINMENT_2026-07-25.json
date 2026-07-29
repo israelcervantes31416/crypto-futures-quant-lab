@@ -1,0 +1,46 @@
+{
+  "schema": "b21-3-initial-containment-v1",
+  "status": "PASS",
+  "observed_utc_date": "2026-07-25",
+  "base_commit": "695f76ff95bf60e7004dca26c2f43652a4de15a0",
+  "base_branch": "bot/b21-2-demo-execution-parity-campaign",
+  "base_worktree": "~\\OneDrive\\Escritorio\\archived-worktree-b21-2",
+  "b21_3_worktree": "~\\OneDrive\\Escritorio\\archived-worktree-b21-3",
+  "b21_3_branch": "bot/b21-3-aggressive-live-decision-runtime",
+  "b21_2_preserved_as_rollback": true,
+  "pull_request_62_preserved": true,
+  "pull_request_61_modified": false,
+  "b21_2_honest_classification": "DEGRADED_NO_LIVE_DECISION_CYCLE",
+  "b21_2_runtime_snapshot": {
+    "cycles": 2570,
+    "closed_bar_sync_cycles": 0,
+    "decision_cycles": 0,
+    "decisions": 0,
+    "abstentions": 0,
+    "signals": 0,
+    "last_decision_slot": 0,
+    "regime": "UNCLASSIFIED",
+    "ranking": [],
+    "symbols_with_3075_bars": 37,
+    "symbols_with_zero_history": [
+      "MKRUSDT",
+      "PEPEUSDT",
+      "SHIBUSDT"
+    ]
+  },
+  "demo_account_read_only_snapshot": {
+    "equity": "4998.55685845",
+    "positions": 0,
+    "normal_orders": 0,
+    "algo_orders": 0,
+    "unknown_positions": 0,
+    "unknown_orders": 0,
+    "reconciliation": "PASS",
+    "protective_coverage": "PASS"
+  },
+  "journal_deleted": false,
+  "checkpoint_deleted": false,
+  "evidence_deleted": false,
+  "mainnet_authenticated": false,
+  "real_money": false
+}

@@ -1,0 +1,147 @@
+{
+  "schema": "b21-3-2-validation-result-v1",
+  "generated_at_utc": "2026-07-27",
+  "branch": "bot/b21-3-2-autonomous-profitable-demo-runtime",
+  "base_head": "1241f14389fdb03e0efd02228e02647e9896b130",
+  "worktree": "~\\OneDrive\\Escritorio\\archived-worktree-b21-3-2",
+  "checks": {
+    "validator_repo_mode": {
+      "status": "PASS",
+      "detail": "57 BibTeX entries; 57 cited keys; 27 manifest downloads; 40 ADR; 6 P0 notes; 18 manual notes; 26 decision rows (26 resolved)",
+      "note": "los seis modulos de prueba B21.3.2 quedaron registrados en EXPECTED_PYTHON_FILES"
+    },
+    "compileall": {
+      "status": "PASS",
+      "scope": "b21_3bot tests"
+    },
+    "git_diff_check": {
+      "status": "PASS",
+      "detail": "sin errores de espacios en blanco"
+    },
+    "secret_scan": {
+      "status": "PASS",
+      "pattern_description": "asignaciones de credencial (clave de API, secreto, clave de escucha o portador) seguidas de un literal de 16 o mas caracteres alfanumericos. El patron literal no se transcribe aqui a proposito: el validador escanea tambien este documento y tiene razon en hacerlo.",
+      "scope": "b21_3bot tests configs",
+      "matches": 0
+    },
+    "endpoint_scan": {
+      "status": "PASS",
+      "authenticated_host_is_exactly_demo": true,
+      "mainnet_authenticated_references": 0,
+      "mainnet_public_references": 1,
+      "mainnet_public_reference_location": "b21_3bot/config.py, constante PUBLIC_REST",
+      "note": "la unica referencia a mainnet es el host PUBLICO y no autenticado de datos de mercado, que es el diseno: datos publicos de mainnet, ejecucion autenticada exclusivamente en Demo. Mutar las dos clausulas independientes que lo imponen se detecta (M18)."
+    },
+    "stress_120k": {
+      "status": "PASS",
+      "events": 120000,
+      "authenticated_events": 30000,
+      "event_sha256": "1ed3e201e080526cca1fc8a17301bd0c4753ecc573dc4a7867a5f211a4c533bb",
+      "duplicates_injected": 15,
+      "out_of_order_injected": 9,
+      "gaps_detected": 11,
+      "recoveries": 3,
+      "checks_all_true": true,
+      "orders_sent_demo": 0,
+      "orders_sent_mainnet": 0,
+      "classification": "SYNTHETIC_STRESS_NOT_ALPHA"
+    },
+    "mutation_testing": {
+      "status": "PASS",
+      "detected": 29,
+      "total": 29
+    },
+    "b21_3_family_suites": {
+      "status": "PASS",
+      "tests": 285
+    },
+    "b21_2_regression": {
+      "status": "PASS",
+      "tests": 37
+    },
+    "b21_1_regression": {
+      "status": "PASS",
+      "tests": 62
+    },
+    "b20_regression": {
+      "status": "PASS",
+      "tests": 54
+    },
+    "full_suite": {
+      "status": "FAILURES_PRESENT_ALL_CLASSIFIED_NOT_CAUSED_BY_B21_3_2",
+      "tests": 2307,
+      "failures": 5,
+      "errors": 6,
+      "skipped": 10,
+      "seconds": 378,
+      "run": "final, con la campana Demo ya corriendo",
+      "note": "Los mismos 11 fallos que en la corrida previa, uno a uno, ya reproducidos identicos en el worktree de rollback situado en el HEAD base. El conteo crecio de 2251 a 2307 por los 56 tests que anade esta rama."
+    }
+  },
+  "full_suite_failure_classification": {
+    "method": "Cada fallo se reejecuto en el worktree de rollback preservado archived-worktree-b21-3-1, que esta exactamente en el HEAD base 1241f14 sin ningun cambio de B21.3.2. Un fallo que se reproduce identico ahi no puede haber sido causado por este trabajo.",
+    "caused_by_b21_3_2": [],
+    "pre_existing": [
+      {
+        "tests": [
+          "test_b13_demo72.TestCampaign.test_daily_loss_breach_flattens_and_kills",
+          "test_b13_demo72.TestCampaign.test_max_three_simultaneous_positions",
+          "test_b13_demo72.TestCampaign.test_open_close_round_trip_reduce_only",
+          "test_b13_demo72.TestCampaign.test_partial_fill_then_filled",
+          "test_b13_demo72.TestCampaign.test_rejection_counted_not_fatal"
+        ],
+        "count": 5,
+        "symptom": "campaign.state['positions'] vacio y campaign.state['rejections'] en cero",
+        "base_head_rerun": "FAILED (failures=5) — identico",
+        "conclusion": "Preexistente en B13, fuera del alcance de esta mision. El mandato prohibe expresamente modificar o reactivar B13, asi que NO se toca. B21.3.2 no importa ni ejecuta b13bot."
+      }
+    ],
+    "missing_local_data": [
+      {
+        "tests": [
+          "test_b6_replay_e2e.EvidenceDocumentTests.test_committed_evidence_matches_a_fresh_run",
+          "test_b6_replay_e2e.PublicTrainGuardTests (setUpClass)",
+          "test_b6_replay_e2e.ScenarioRunnerTests (setUpClass)"
+        ],
+        "count": 3,
+        "symptom": "PublicTrainReplayError: canonical public TRAIN dataset is absent",
+        "base_head_rerun": "identico",
+        "conclusion": "El dataset publico canonico es local y no versionado por politica (LOCAL_DATA_AND_ARTIFACT_POLICY); este worktree no lo tiene. No es un defecto de codigo."
+      },
+      {
+        "tests": [
+          "test_g5_v21_protocol_guards.FrozenSemanticsTests.test_all_v21_schemas_are_machine_readable_and_closed",
+          "test_g5_v21_protocol_guards.FrozenSemanticsTests.test_exact_physically_segregated_bundle_and_eligibility_are_sealed"
+        ],
+        "count": 2,
+        "symptom": "artifacts/g5/... ausente en este worktree",
+        "base_head_rerun": "identico",
+        "conclusion": "Artefactos sellados de G5, locales y no versionados. Track A esta PAUSADO y el mandato prohibe tocarlo."
+      },
+      {
+        "tests": [
+          "test_g6_evaluability.JitterCausalCoverageTests.test_incident_reproduction_old_zero_new_fifteen"
+        ],
+        "count": 1,
+        "symptom": "data/normalized/.../BTCUSDT.na.funding_settlement.jsonl ausente",
+        "base_head_rerun": "identico",
+        "conclusion": "Dato normalizado local no versionado. Mismo motivo."
+      }
+    ],
+    "environment": [],
+    "stale_fixture": [],
+    "totals": {
+      "caused_by_b21_3_2": 0,
+      "pre_existing": 5,
+      "missing_local_data": 6,
+      "environment": 0,
+      "stale_fixture": 0
+    }
+  },
+  "honest_limits": [
+    "Cero fallos atribuibles a B21.3.2 sobre 2307 tests no significa ausencia de defectos desconocidos: significa que ninguno de los 2307 tests existentes detecta uno. De hecho diecisiete defectos de esta rama se encontraron EJECUTANDO contra Demo y leyendo el diff, no porque un test fallara.",
+    "Los 11 fallos preexistentes o por datos locales ausentes NO se degradaron a warnings ni se silenciaron: se reprodujeron en el HEAD base y se dejan visibles.",
+    "El stress de 120k eventos es sintetico y esta explicitamente marcado como no-alpha.",
+    "No se abrieron datos VALIDATION, TEST ni OOS sellados en ningun momento."
+  ]
+}
