@@ -1,0 +1,30 @@
+---
+id: no-pass-registry
+type: campaign
+status: NO_PASS
+authority: derived
+created: 2026-07-28
+updated: 2026-07-28
+sources: ["docs/CURRENT_STATE.md", "docs/engineering/PRESERVED_CAPABILITIES.md", "docs/engineering/REJECTED_ECONOMIC_COMPONENTS.md", "docs/consolidation/ACTIVE_CODE_SURFACE.json"]
+related: ["01_KNOWLEDGE/20_wiki/campaigns/CAMPAIGN_INDEX.md", "01_KNOWLEDGE/20_wiki/failures/FAILURE_REGISTRY.md"]
+tags: ["campaigns", "no-pass"]
+aliases: ["NO PASS Registry"]
+---
+
+# Registro `NO_PASS`
+
+| Identificador | Estado terminal | Causa económica verificable |
+|---|---|---|
+| B22 | `NO_PASS` | La fuente seleccionada no detalla la causa; tooling preservado, motor inactivo. |
+| B24 | `B24_TRAIN_NO_PASS` | La fuente seleccionada no detalla la causa; investigación preservada, inactiva. |
+| B25 | `B25_TRAIN_NO_PASS` | No demuestra rentabilidad; el motor estadístico se preserva como baseline metodológica. |
+| B26 | `B26_TRAIN_NO_PASS` | Gross negativo, neto −504.79 USDT, PF 0.7905, 2/7 folds y 29/47 criterios fallidos. |
+
+Fuentes: [estado canónico](../../../docs/CURRENT_STATE.md),
+[capacidades](../../../docs/engineering/PRESERVED_CAPABILITIES.md) y
+[componentes rechazados](../../../docs/engineering/REJECTED_ECONOMIC_COMPONENTS.md).
+El estado exacto de B24 está en la
+[superficie activa](../../../docs/consolidation/ACTIVE_CODE_SURFACE.json).
+
+Un `NO_PASS` no es una hipótesis vigente y no autoriza retuning o nuevas
+corridas.
