@@ -234,6 +234,7 @@
   "self_test": {
     "rule": "Before an economic delta is accepted, rerun its control with identical sources, data, folds, configuration, policy, costs, seed contract and mode.",
     "pass_condition": "exact equality of the selected economic metric signature and ledger SHA-256; B25 uses the selected-trial metric signature and ledger audit identity because its frozen campaign does not persist a raw ledger.",
+    "known_non_economic_reproduction_variance": "The regenerated B25 protocol_sha256 may differ because the regenerated freeze carries a new created_utc. This single metadata-only path is accepted only when all selected economic metrics match terminal B25 within 1e-9, both fresh controls are exactly equal and terminal evidence hashes remain unchanged.",
     "failure_action": "abort attribution and emit B25_B26_ATTRIBUTION_BLOCKED"
   },
   "classification_rule": {
