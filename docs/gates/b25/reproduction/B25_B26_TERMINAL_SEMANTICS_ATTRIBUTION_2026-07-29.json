@@ -1,0 +1,598 @@
+{
+  "attribution": {
+    "campaign": {
+      "baseline_net_usdt": {
+        "control": -362.6716214572714,
+        "delta": 0.0,
+        "treatment": -362.6716214572714
+      },
+      "classification": {
+        "control": "B25_TRAIN_NO_PASS",
+        "treatment": "B25_TRAIN_NO_PASS"
+      },
+      "selected_candidate": {
+        "control": "B25-H4-HIERARCHICAL-FULL",
+        "treatment": "B25-H4-HIERARCHICAL-FULL"
+      }
+    },
+    "candidate": "B25-H4-HIERARCHICAL-FULL",
+    "gate": {
+      "continuous_capital_net_strictly_positive": {
+        "control": -12.559080028458595,
+        "delta": -15.144864824529748,
+        "treatment": -27.703944852988343
+      }
+    },
+    "gate_pass_flips": {},
+    "ledger": {
+      "control_fold_isolation_valid": true,
+      "differences": [],
+      "treatment_fold_isolation_valid": true
+    },
+    "modes": {
+      "continuous": {
+        "abstentions": {
+          "control": 15743,
+          "delta": 4.0,
+          "treatment": 15747
+        },
+        "decisions": {
+          "control": 30525,
+          "delta": 0.0,
+          "treatment": 30525
+        },
+        "diagnostics": {
+          "cost_estimate_error_bps_mean": {
+            "control": 0.0004329057433845119,
+            "delta": -0.0003526857386343081,
+            "treatment": 8.022000475020381e-05
+          },
+          "cost_estimate_error_bps_p95": {
+            "control": 0.4432284993972073,
+            "delta": -0.0009603658091853484,
+            "treatment": 0.44226813358802197
+          },
+          "end_of_fold_cancellations": {
+            "control": null,
+            "treatment": []
+          },
+          "end_of_panel_cancel_count": {
+            "control": null,
+            "treatment": 0
+          },
+          "end_of_panel_cancellations": {
+            "control": null,
+            "treatment": []
+          },
+          "next_open_not_executable": {
+            "control": null,
+            "treatment": 8
+          },
+          "not_executable_end_of_panel": {
+            "control": null,
+            "treatment": 20
+          }
+        },
+        "execution_cost_usdt": {
+          "control": 394.43776277778545,
+          "delta": -0.6499426031563189,
+          "treatment": 393.78782017462913
+        },
+        "exit_reasons": {
+          "ACTION_VALUE_EXIT": {
+            "control": 3698,
+            "delta": 0.0,
+            "treatment": 3698
+          },
+          "FOLD_FORCED_FLAT": {
+            "control": 10,
+            "delta": -1.0,
+            "treatment": 9
+          },
+          "HARD_CAP_23H": {
+            "control": 825,
+            "delta": -2.0,
+            "treatment": 823
+          },
+          "STOP": {
+            "control": 165,
+            "delta": -1.0,
+            "treatment": 164
+          },
+          "TERMINAL_FORCED_FLAT": {
+            "control": 0,
+            "delta": 1.0,
+            "treatment": 1
+          }
+        },
+        "fees_usdt": {
+          "control": 1204.6298034050596,
+          "delta": -1.8880197398780183,
+          "treatment": 1202.7417836651816
+        },
+        "funding_usdt": {
+          "control": -89.79421280849071,
+          "delta": -0.08431987873618141,
+          "treatment": -89.8785326872269
+        },
+        "gross_pnl_usdt": {
+          "control": 1496.7142733458954,
+          "delta": -17.767147046300124,
+          "treatment": 1478.9471262995953
+        },
+        "hard_cap_exit_share": {
+          "control": 0.1756066411238825,
+          "delta": -0.0003137763741487276,
+          "treatment": 0.17529286474973377
+        },
+        "maximum_drawdown_duration_bars": {
+          "control": 110696,
+          "delta": 0.0,
+          "treatment": 110696
+        },
+        "maximum_drawdown_fraction": {
+          "control": 0.17158315768094248,
+          "delta": 0.001919822180084102,
+          "treatment": 0.17350297986102658
+        },
+        "mean_duration_hours": {
+          "control": 9.37186036611324,
+          "delta": -0.0013065854955609524,
+          "treatment": 9.370553780617678
+        },
+        "median_fold_net_usdt": {
+          "control": -47.22093892574001,
+          "delta": 5.634866563628101,
+          "treatment": -41.586072362111906
+        },
+        "net_by_fold": {
+          "0": {
+            "control": 605.0718142911196,
+            "delta": 0.0,
+            "treatment": 605.0718142911196
+          },
+          "1": {
+            "control": -603.2667770691837,
+            "delta": -3.1260523571089607,
+            "treatment": -606.3928294262927
+          },
+          "2": {
+            "control": 81.92570749313705,
+            "delta": -2.140236492893493,
+            "treatment": 79.78547100024356
+          },
+          "3": {
+            "control": -47.22093892574001,
+            "delta": -6.48573068229728,
+            "treatment": -53.70666960803729
+          },
+          "4": {
+            "control": -58.557520446307436,
+            "delta": 16.97144808419553,
+            "treatment": -41.586072362111906
+          },
+          "5": {
+            "control": 217.3314317520851,
+            "delta": -20.567091939085515,
+            "treatment": 196.7643398129996
+          },
+          "6": {
+            "control": -207.84279712357116,
+            "delta": 0.2027985626609734,
+            "treatment": -207.6399985609102
+          }
+        },
+        "net_pnl_usdt": {
+          "control": -12.559080028458595,
+          "delta": -15.144864824529748,
+          "treatment": -27.703944852988343
+        },
+        "positive_fold_share": {
+          "control": 0.42857142857142855,
+          "delta": 0.0,
+          "treatment": 0.42857142857142855
+        },
+        "profit_factor": {
+          "control": 0.9989859791324601,
+          "delta": -0.0012277242865630367,
+          "treatment": 0.9977582548458971
+        },
+        "rejected": {
+          "BELOW_MINIMUM_NOTIONAL": {
+            "control": 4,
+            "delta": 0.0,
+            "treatment": 4
+          },
+          "DIRECTION_CONCENTRATION": {
+            "control": 10022,
+            "delta": -4.0,
+            "treatment": 10018
+          },
+          "END_OF_FOLD_CANCEL": {
+            "control": 0,
+            "delta": 120.0,
+            "treatment": 120
+          },
+          "MISSING_EXECUTION_PRICE": {
+            "control": 1,
+            "delta": -1.0,
+            "treatment": 0
+          },
+          "NEXT_OPEN_NOT_EXECUTABLE": {
+            "control": 0,
+            "delta": 8.0,
+            "treatment": 8
+          },
+          "NOT_EXECUTABLE_END_OF_PANEL": {
+            "control": 0,
+            "delta": 20.0,
+            "treatment": 20
+          },
+          "NO_ADMISSIBLE_SIDE": {
+            "control": 437946,
+            "delta": -100.0,
+            "treatment": 437846
+          },
+          "PRETRADE_BELOW_MINIMUM_NOTIONAL": {
+            "control": 7,
+            "delta": 0.0,
+            "treatment": 7
+          },
+          "REGIME_NOT_TRADABLE": {
+            "control": 66075,
+            "delta": -13.0,
+            "treatment": 66062
+          }
+        },
+        "round_trips": {
+          "control": 4698,
+          "delta": -3.0,
+          "treatment": 4695
+        },
+        "total_cost_usdt": {
+          "control": 1509.2733533743542,
+          "delta": -2.6222822217703197,
+          "treatment": 1506.6510711525839
+        },
+        "trades_by_fold": {
+          "0": {
+            "control": 859,
+            "delta": 0.0,
+            "treatment": 859
+          },
+          "1": {
+            "control": 831,
+            "delta": 0.0,
+            "treatment": 831
+          },
+          "2": {
+            "control": 888,
+            "delta": -1.0,
+            "treatment": 887
+          },
+          "3": {
+            "control": 532,
+            "delta": 0.0,
+            "treatment": 532
+          },
+          "4": {
+            "control": 622,
+            "delta": -1.0,
+            "treatment": 621
+          },
+          "5": {
+            "control": 209,
+            "delta": -1.0,
+            "treatment": 208
+          },
+          "6": {
+            "control": 757,
+            "delta": 0.0,
+            "treatment": 757
+          }
+        },
+        "turnover_equity_units": {
+          "control": 481.77093192224,
+          "delta": -0.7459861025120063,
+          "treatment": 481.024945819728
+        }
+      },
+      "isolated": {
+        "abstentions": {
+          "control": 15739,
+          "delta": 5.0,
+          "treatment": 15744
+        },
+        "decisions": {
+          "control": 30525,
+          "delta": 0.0,
+          "treatment": 30525
+        },
+        "diagnostics": {
+          "end_of_fold_cancellations": {
+            "control": null,
+            "treatment": []
+          },
+          "end_of_panel_cancel_count": {
+            "control": null,
+            "treatment": 0
+          },
+          "end_of_panel_cancellations": {
+            "control": null,
+            "treatment": []
+          },
+          "next_open_not_executable": {
+            "control": null,
+            "treatment": 8
+          },
+          "not_executable_end_of_panel": {
+            "control": null,
+            "treatment": 20
+          }
+        },
+        "execution_cost_usdt": {
+          "control": 382.7377150843249,
+          "delta": 0.0,
+          "treatment": 382.7377150843249
+        },
+        "exit_reasons": {
+          "ACTION_VALUE_EXIT": {
+            "control": 3699,
+            "delta": 0.0,
+            "treatment": 3699
+          },
+          "FOLD_FORCED_FLAT": {
+            "control": 10,
+            "delta": -1.0,
+            "treatment": 9
+          },
+          "HARD_CAP_23H": {
+            "control": 823,
+            "delta": 0.0,
+            "treatment": 823
+          },
+          "STOP": {
+            "control": 164,
+            "delta": 0.0,
+            "treatment": 164
+          },
+          "TERMINAL_FORCED_FLAT": {
+            "control": 0,
+            "delta": 1.0,
+            "treatment": 1
+          }
+        },
+        "fees_usdt": {
+          "control": 1170.0473379236896,
+          "delta": 0.0,
+          "treatment": 1170.0473379236896
+        },
+        "funding_usdt": {
+          "control": -88.3761075067142,
+          "delta": 0.0,
+          "treatment": -88.3761075067142
+        },
+        "gross_pnl_usdt": {
+          "control": 1510.7221343808956,
+          "delta": 0.0,
+          "treatment": 1510.7221343808956
+        },
+        "hard_cap_exit_share": {
+          "control": 0.17525553662691654,
+          "delta": 0.0,
+          "treatment": 0.17525553662691654
+        },
+        "maximum_drawdown_duration_bars": {
+          "control": 110696,
+          "delta": 0.0,
+          "treatment": 110696
+        },
+        "maximum_drawdown_fraction": {
+          "control": 0.2433403962975848,
+          "delta": 0.0,
+          "treatment": 0.2433403962975848
+        },
+        "mean_duration_hours": {
+          "control": 9.368984241908006,
+          "delta": 0.0,
+          "treatment": 9.368984241908006
+        },
+        "median_fold_net_usdt": {
+          "control": -41.431365956486026,
+          "delta": 0.0,
+          "treatment": -41.431365956486026
+        },
+        "net_by_fold": {
+          "0": {
+            "control": 605.0718142911196,
+            "delta": 0.0,
+            "treatment": 605.0718142911196
+          },
+          "1": {
+            "control": -542.0853243365228,
+            "delta": 0.0,
+            "treatment": -542.0853243365228
+          },
+          "2": {
+            "control": 79.81850245056478,
+            "delta": 0.0,
+            "treatment": 79.81850245056478
+          },
+          "3": {
+            "control": -52.891182066912954,
+            "delta": 0.0,
+            "treatment": -52.891182066912954
+          },
+          "4": {
+            "control": -41.431365956486026,
+            "delta": 0.0,
+            "treatment": -41.431365956486026
+          },
+          "5": {
+            "control": 197.5211985987171,
+            "delta": 0.0,
+            "treatment": 197.5211985987171
+          },
+          "6": {
+            "control": -199.6904541008859,
+            "delta": 0.0,
+            "treatment": -199.6904541008859
+          }
+        },
+        "net_pnl_usdt": {
+          "control": 46.3131888795955,
+          "delta": 0.0,
+          "treatment": 46.3131888795955
+        },
+        "positive_fold_share": {
+          "control": 0.42857142857142855,
+          "delta": 0.0,
+          "treatment": 0.42857142857142855
+        },
+        "profit_factor": {
+          "control": 1.0038755046509222,
+          "delta": 0.0,
+          "treatment": 1.0038755046509222
+        },
+        "rejected": {
+          "BELOW_MINIMUM_NOTIONAL": {
+            "control": 4,
+            "delta": 0.0,
+            "treatment": 4
+          },
+          "DIRECTION_CONCENTRATION": {
+            "control": 10020,
+            "delta": 0.0,
+            "treatment": 10020
+          },
+          "END_OF_FOLD_CANCEL": {
+            "control": 0,
+            "delta": 120.0,
+            "treatment": 120
+          },
+          "MISSING_EXECUTION_PRICE": {
+            "control": 1,
+            "delta": -1.0,
+            "treatment": 0
+          },
+          "NEXT_OPEN_NOT_EXECUTABLE": {
+            "control": 0,
+            "delta": 8.0,
+            "treatment": 8
+          },
+          "NOT_EXECUTABLE_END_OF_PANEL": {
+            "control": 0,
+            "delta": 20.0,
+            "treatment": 20
+          },
+          "NO_ADMISSIBLE_SIDE": {
+            "control": 437946,
+            "delta": -106.0,
+            "treatment": 437840
+          },
+          "PRETRADE_BELOW_MINIMUM_NOTIONAL": {
+            "control": 7,
+            "delta": 0.0,
+            "treatment": 7
+          },
+          "REGIME_NOT_TRADABLE": {
+            "control": 66074,
+            "delta": -12.0,
+            "treatment": 66062
+          }
+        },
+        "round_trips": {
+          "control": 4696,
+          "delta": 0.0,
+          "treatment": 4696
+        },
+        "total_cost_usdt": {
+          "control": 1464.4089455013004,
+          "delta": 0.0,
+          "treatment": 1464.4089455013004
+        },
+        "trades_by_fold": {
+          "0": {
+            "control": 859,
+            "delta": 0.0,
+            "treatment": 859
+          },
+          "1": {
+            "control": 832,
+            "delta": 0.0,
+            "treatment": 832
+          },
+          "2": {
+            "control": 887,
+            "delta": 0.0,
+            "treatment": 887
+          },
+          "3": {
+            "control": 532,
+            "delta": 0.0,
+            "treatment": 532
+          },
+          "4": {
+            "control": 621,
+            "delta": 0.0,
+            "treatment": 621
+          },
+          "5": {
+            "control": 208,
+            "delta": 0.0,
+            "treatment": 208
+          },
+          "6": {
+            "control": 757,
+            "delta": 0.0,
+            "treatment": 757
+          }
+        },
+        "turnover_equity_units": {
+          "control": 467.93963795246395,
+          "delta": 0.0,
+          "treatment": 467.93963795246395
+        }
+      }
+    },
+    "net_by_candidate": {
+      "B25-A1-H2-WITHOUT-STATE-SPACE": {
+        "control": -394.66777014596414,
+        "delta": 0.0,
+        "treatment": -394.66777014596414
+      },
+      "B25-A2-H4-CONSTANT-SCALE": {
+        "control": 32.59953802002639,
+        "delta": 0.0,
+        "treatment": 32.59953802002639
+      },
+      "B25-H1-SIMPLE-BASELINE": {
+        "control": -362.6716214572714,
+        "delta": 0.0,
+        "treatment": -362.6716214572714
+      },
+      "B25-H2-STATE-SPACE-RESIDUAL": {
+        "control": -376.73987069855525,
+        "delta": 0.0,
+        "treatment": -376.73987069855525
+      },
+      "B25-H3-MICROSTRUCTURE-CARRY": {
+        "control": -690.6202342055516,
+        "delta": 0.0,
+        "treatment": -690.6202342055516
+      },
+      "B25-H4-HIERARCHICAL-FULL": {
+        "control": 46.3131888795955,
+        "delta": 0.0,
+        "treatment": 46.3131888795955
+      }
+    }
+  },
+  "control_payload": "track_b/b25/reproduction_20260729/B25_TRAIN_PAYLOAD_run2.json",
+  "control_protocol_sha256": "ed58d55a06f8fc8880056f812bdcd79f85ea4fff9503aba416abfad44e474dc9",
+  "dataset_identical": true,
+  "feature_registry_identical": true,
+  "schema": "b25-attribution-v1",
+  "treatment_payload": "track_b/b25/reproduction_20260729/B25_TRAIN_PAYLOAD_treatment_head_replay.json",
+  "treatment_protocol_sha256": "dd0954fc977bb296ec0fda1e53ea2ae5ff7d71812b05c1282113c17f2f1c8452"
+}
