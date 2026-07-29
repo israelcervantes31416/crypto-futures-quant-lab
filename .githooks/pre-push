@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+zero_oid="0000000000000000000000000000000000000000"
+dry_prefix=""
+if [[ "${PRE_PUSH_DRY_RUN:-0}" == "1" ]]; then
+  dry_prefix="[dry-run] "
+fi
+
+fail() {
+  echo "${dry_prefix}pre-push blocked: $1" >&2
+  exit 1
+}
+
+while read -r local_ref local_oid remote_ref remote_oid; do
+  local_ref="${local_ref%$'\r'}"
+  local_oid="${local_oid%$'\r'}"
+  remote_ref="${remote_ref%$'\r'}"
+  remote_oid="${remote_oid%$'\r'}"
+  [[ -z "${local_ref:-}" ]] && continue
+
+  if [[ "$remote_ref" == "refs/heads/main" && "$local_oid" == "$zero_oid" ]]; then
+    fail "deletion of main is never allowed"
+  fi
+
+  if [[ "$local_oid" != "$zero_oid" && "$remote_oid" != "$zero_oid" ]]; then
+    if ! git merge-base --is-ancestor "$remote_oid" "$local_oid"; then
+      fail "non-fast-forward/force push is not allowed"
+    fi
+  fi
+
+  if [[ "$remote_ref" == "refs/heads/main" && "${ALLOW_CANONICAL_MAIN_PUSH:-0}" != "1" ]]; then
+    fail "direct push to main requires ALLOW_CANONICAL_MAIN_PUSH=1"
+  fi
+
+  [[ "$local_oid" == "$zero_oid" ]] && continue
+  if [[ "$remote_oid" == "$zero_oid" ]]; then
+    base_oid="$(git merge-base origin/main "$local_oid")"
+    range="$base_oid..$local_oid"
+  else
+    range="$remote_oid..$local_oid"
+  fi
+
+  mapfile -t changed_files < <(git diff --name-only "$range")
+
+  for path in "${changed_files[@]}"; do
+    lower_path="${path,,}"
+    if [[ "$lower_path" =~ (^|/)(\.env($|\.)|.*(credential|api[_-]?key|token|mnemonic|wallet).*) ]] &&
+       [[ "$lower_path" != *.example ]]; then
+      fail "credential-like file detected"
+    fi
+    if [[ "$lower_path" =~ \.(pem|key|p12|pfx)$ ]]; then
+      fail "private credential file detected"
+    fi
+    if [[ "$path" =~ ^docs/gates/(b24|b25|b26)/.*(VALIDATION|TEST|PROTOCOL_FREEZE|TRAIN_RESULT|TRIAL_REGISTRY|confirmation_2) ]] &&
+       [[ "${ALLOW_CANONICAL_MAIN_PUSH:-0}" != "1" ]]; then
+      fail "sealed VALIDATION/TEST surface changed without explicit bypass"
+    fi
+  done
+
+  scan_files=()
+  for path in "${changed_files[@]}"; do
+    [[ "$path" == ".githooks/pre-push" ]] && continue
+    scan_files+=("$path")
+  done
+  if (( ${#scan_files[@]} > 0 )); then
+    added_lines="$(git diff --unified=0 "$range" -- "${scan_files[@]}" | grep '^+' | grep -v '^+++' || true)"
+    if grep -Eiq '(BEGIN [A-Z ]*PRIVATE KEY|api[_-]?key[[:space:]]*[:=]|secret[_-]?key[[:space:]]*[:=]|authorization:[[:space:]]*bearer)' <<<"$added_lines"; then
+      fail "secret-like content detected"
+    fi
+    if grep -Eiq '(/fapi/v1/(order|batchOrders|leverage|marginType|positionMargin)|/api/v3/order)' <<<"$added_lines"; then
+      fail "new order/margin endpoint detected"
+    fi
+  fi
+done
+
+echo "${dry_prefix}pre-push checks passed"
