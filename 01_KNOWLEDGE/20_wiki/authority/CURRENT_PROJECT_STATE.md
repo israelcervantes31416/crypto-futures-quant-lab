@@ -32,10 +32,14 @@ Esta página no es autoridad primaria. Consultar
   y dinero real están bloqueados.
 - TRAIN, backtests, búsqueda y tuning sólo dentro del alcance vigente de
   [`docs/NEXT_MISSION.md`](../../../docs/NEXT_MISSION.md).
-- Misión vigente, no iniciada:
+- Misión vigente, FASE 3 completada sin iniciar investigación posterior:
   [`docs/missions/INTRADAY_ALPHA_DISCOVERY.md`](../../../docs/missions/INTRADAY_ALPHA_DISCOVERY.md).
 
-## Preguntas abiertas
+## Última unidad científica
 
-- Ninguna pregunta científica nueva fue autorizada por esta foundation.
-- Los detalles ausentes de las fuentes se mantienen `UNVERIFIED`.
+- Atribución B25→B26 completa en TRAIN: B26 quedó −551.105014 USDT net relativo;
+  el deterioro de gross superó el ahorro de costos.
+- Router aprendido: mayor daño aislado (−581.074045 USDT).
+- VALIDATION/TEST/OOS no se abrieron; no hubo promoción ni nueva campaña.
+- Autoridad:
+  [`B25_B26_ATTRIBUTION_REPORT_2026-07-29.md`](../../../docs/gates/b26/attribution/B25_B26_ATTRIBUTION_REPORT_2026-07-29.md).

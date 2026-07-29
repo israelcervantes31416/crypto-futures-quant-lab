@@ -112,3 +112,21 @@ Registro append-only. Las entradas nuevas se añaden al final.
 - Consecuencia declarada: `aggregate_code_hash()` de B26 cambia porque el código
   se movió de paquete; no se tocó `b26engine/protocol.py` ni evidencia terminal.
 - Evidencia: [`B25_REPRODUCIBILITY_BOUNDARY_2026-07-29.md`](../docs/gates/b25/reproduction/B25_REPRODUCIBILITY_BOUNDARY_2026-07-29.md).
+
+## [2026-07-29] research | Atribución económica B25 → B26 completada
+
+- FASE 3 de `INTRADAY_ALPHA_DISCOVERY`, sólo `WARMUP+TRAIN`.
+- B25 y B26 recomputados con coincidencia terminal exacta; controles duplicados
+  con Δ cero y ledgers idénticos antes de cada contraste.
+- Endpoint B26−B25: gross −1 731.639377, costo total −1 180.534363 y net
+  **−551.105014 USDT**. El ahorro de costos no compensó la pérdida de borde.
+- Mayor daño aislado: router aprendido, −581.074045 USDT. Útiles de forma
+  aislada: promedio estructural +421.624684 y E1 +123.513937.
+- PBO 0.142857; DSR de C4 ≈ 0; Reality Check p=0.542; SPA p=0.0305 no valida
+  al C4 negativo ni autoriza seleccionar H48 retrospectivamente.
+- Resultado: `B25_B26_ATTRIBUTION_COMPLETE`; sin promoción, sleeves, modelos
+  nuevos ni apertura de VALIDATION/TEST/OOS.
+- Evidencia:
+  [`B25_B26_ATTRIBUTION_REPORT_2026-07-29.md`](../docs/gates/b26/attribution/B25_B26_ATTRIBUTION_REPORT_2026-07-29.md);
+  página derivada
+  [`40_research/B25_B26_ECONOMIC_ATTRIBUTION.md`](40_research/B25_B26_ECONOMIC_ATTRIBUTION.md).
