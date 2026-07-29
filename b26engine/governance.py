@@ -8,12 +8,23 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .paths import B26_RESEARCH_ROOT
+from .durable import atomic_write, canonical_json
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE_ROOT = REPO_ROOT / "docs/gates/b26/evidence"
 VERSIONED_REGISTRY = EVIDENCE_ROOT / "B26_HYPOTHESIS_REGISTRY.jsonl"
 EXTERNAL_REGISTRY = B26_RESEARCH_ROOT / "registry/HYPOTHESIS_REGISTRY.jsonl"
 CLAIM_PATH = B26_RESEARCH_ROOT / "protocol/confirmation_claim.json"
+CONFIRMATION_2_ROOT = B26_RESEARCH_ROOT / "confirmation_2"
+CONFIRMATION_2_VERSIONED_REGISTRY = (
+    EVIDENCE_ROOT / "confirmation_2/B26_HYPOTHESIS_REGISTRY.jsonl"
+)
+CONFIRMATION_2_EXTERNAL_REGISTRY = (
+    CONFIRMATION_2_ROOT / "registry/HYPOTHESIS_REGISTRY.jsonl"
+)
+CONFIRMATION_2_CLAIM_PATH = (
+    CONFIRMATION_2_ROOT / "protocol/confirmation_claim.json"
+)
 
 
 def _now() -> str:
@@ -268,3 +279,117 @@ def claim_confirmation(protocol_sha256: str) -> dict:
         os.fsync(handle.fileno())
     return payload
 
+
+def register_confirmation_2(
+    *,
+    code_hash: str,
+    dataset_hash: str,
+    parent_protocol_sha256: str,
+) -> str:
+    """Create a separate immutable Confirmation 2 registry."""
+    timestamp = _now()
+    rows = []
+    for hypothesis in HYPOTHESES:
+        rows.append(
+            {
+                "record_type": "HYPOTHESIS_DEFINITION",
+                "registered_utc": timestamp,
+                "confirmation": 2,
+                "parent_protocol_sha256": parent_protocol_sha256,
+                "code_hash": code_hash,
+                "dataset_hash": dataset_hash,
+                "splits": ["WARMUP", "TRAIN"],
+                "result": (
+                    "PENDING_CONFIRMATION_2"
+                    if hypothesis["stage"] == "CONFIRMATION"
+                    else hypothesis["predecision"]
+                ),
+                **hypothesis,
+            }
+        )
+    encoded = b"".join(canonical_json(row) for row in rows)
+    for path in (
+        CONFIRMATION_2_VERSIONED_REGISTRY,
+        CONFIRMATION_2_EXTERNAL_REGISTRY,
+    ):
+        atomic_write(path, encoded)
+    if (
+        CONFIRMATION_2_VERSIONED_REGISTRY.read_bytes()
+        != CONFIRMATION_2_EXTERNAL_REGISTRY.read_bytes()
+    ):
+        raise RuntimeError("Confirmation 2 hypothesis registries differ")
+    return _sha256(encoded)
+
+
+def claim_confirmation_2(protocol_sha256: str) -> dict:
+    """Claim the single technically authorised Confirmation 2."""
+    CONFIRMATION_2_CLAIM_PATH.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "schema": "b26-confirmation-claim-v2",
+        "claimed_utc": _now(),
+        "protocol_sha256": protocol_sha256,
+        "candidate": "B26-C4-ORTHOGONAL-REGIME-MOE",
+        "split": "WARMUP+TRAIN",
+        "attempt": 2,
+        "parent_attempt": 1,
+        "authority": "USER B26 RECOVERY 2026-07-28",
+    }
+    encoded = json.dumps(payload, indent=2, sort_keys=True).encode() + b"\n"
+    try:
+        descriptor = os.open(
+            CONFIRMATION_2_CLAIM_PATH,
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL,
+        )
+    except FileExistsError as error:
+        raise RuntimeError(
+            "B26 Confirmation 2 already claimed; fresh rerun forbidden"
+        ) from error
+    with os.fdopen(descriptor, "wb") as handle:
+        handle.write(encoded)
+        handle.flush()
+        os.fsync(handle.fileno())
+    return payload
+
+
+def load_confirmation_2_claim() -> dict:
+    if not CONFIRMATION_2_CLAIM_PATH.is_file():
+        raise RuntimeError("B26 Confirmation 2 has not been claimed")
+    return json.loads(CONFIRMATION_2_CLAIM_PATH.read_text(encoding="utf-8"))
+
+
+def append_confirmation_2_result(result: dict) -> None:
+    """Idempotently append the one terminal result to both C2 registries."""
+    row = {
+        "record_type": "CONFIRMATION_RESULT",
+        "hypothesis_id": "B26-H12-REGIME-MOE",
+        "confirmation": 2,
+        "registered_utc": result["finished_utc"],
+        **result,
+    }
+    encoded = canonical_json(row)
+    for path in (
+        CONFIRMATION_2_VERSIONED_REGISTRY,
+        CONFIRMATION_2_EXTERNAL_REGISTRY,
+    ):
+        existing = path.read_bytes()
+        lines = existing.splitlines(keepends=True)
+        matches = [
+            line
+            for line in lines
+            if json.loads(line).get("record_type") == "CONFIRMATION_RESULT"
+        ]
+        if matches:
+            if matches != [encoded]:
+                raise RuntimeError(
+                    "a different Confirmation 2 result is already registered"
+                )
+            continue
+        with path.open("ab") as handle:
+            handle.write(encoded)
+            handle.flush()
+            os.fsync(handle.fileno())
+    if (
+        CONFIRMATION_2_VERSIONED_REGISTRY.read_bytes()
+        != CONFIRMATION_2_EXTERNAL_REGISTRY.read_bytes()
+    ):
+        raise RuntimeError("Confirmation 2 registries differ after result")

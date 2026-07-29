@@ -1,5 +1,5 @@
 {
-  "schema": "b26-requirement-test-map-v1",
+  "schema": "b26-requirement-test-map-v2",
   "requirements": [
     {"id": "B26-001", "requirement": "exact isolated worktree and base", "evidence": "docs/gates/b26/evidence/B26_PHASE0_CONTAINMENT_2026-07-28.json"},
     {"id": "B26-002", "requirement": "public checksum-verified orthogonal data", "module": "b26engine/acquisition.py", "tests": ["tests/test_b26_data_collector.py"]},
@@ -20,6 +20,13 @@
     {"id": "B26-017", "requirement": "caused failures block promotion", "module": "b26engine/gate.py", "tests": ["tests/test_b26_models_governance.py"], "evidence": "docs/gates/b26/decisions/B26_TRAIN_CLOSEOUT_2026-07-28.md"},
     {"id": "B26-018", "requirement": "VALIDATION and TEST remain sealed without PASS", "module": "b25engine/data.py", "tests": ["tests/test_b24_data.py", "tests/test_b24_safety.py"], "evidence": "docs/gates/b26/evidence/B26_TRAIN_RESULT.json"},
     {"id": "B26-019", "requirement": "B25 replay/economic regressions preserved", "tests": ["tests/test_b25_phase1_repair.py", "tests/test_b25_phase234_models.py", "tests/test_b25_properties.py", "tests/test_b25_sentinels.py"]},
-    {"id": "B26-020", "requirement": "B21.3.4 single-writer regression preserved", "tests": ["tests/test_b21_3_4_single_writer_recovery.py"]}
+    {"id": "B26-020", "requirement": "B21.3.4 single-writer regression preserved", "tests": ["tests/test_b21_3_4_single_writer_recovery.py"]},
+    {"id": "B26-021", "requirement": "last-bar signal requires a real causal next open", "module": "b26engine/terminal.py", "tests": ["tests/test_b26_terminal_recovery.py"], "mutations": ["allow rows + 1", "invent next open", "create terminal phantom trade"]},
+    {"id": "B26-022", "requirement": "4h/8h/12h/23h labels have independent executable masks", "module": "b26engine/terminal.py", "tests": ["tests/test_b26_terminal_recovery.py"], "mutation": "accept incomplete routed label"},
+    {"id": "B26-023", "requirement": "terminal forced-flat, fee, funding and ledger reconcile exactly once", "module": "b25engine/replay.py", "tests": ["tests/test_b26_terminal_recovery.py", "tests/test_b25_phase1_repair.py", "tests/test_b25_properties.py"], "mutations": ["omit terminal close", "duplicate terminal close", "anticipate funding", "omit accrued funding"]},
+    {"id": "B26-024", "requirement": "Confirmation 2 persists STAGE_0 through STAGE_8 atomically", "module": "b26engine/durable.py", "tests": ["tests/test_b26_durable_recovery.py"]},
+    {"id": "B26-025", "requirement": "resume requires identical protocol/code/data and prior outputs", "module": "b26engine/durable.py", "tests": ["tests/test_b26_durable_recovery.py"], "mutation": "corrupt completed artifact"},
+    {"id": "B26-026", "requirement": "Confirmation 2 is separate and no third confirmation is authorized", "modules": ["b26engine/governance.py", "b26engine/protocol.py", "b26engine/campaign2.py"], "evidence": "docs/gates/b26/evidence/confirmation_2/B26_CONFIRMATION_2_CHANGE_MANIFEST.json"},
+    {"id": "B26-027", "requirement": "collector is one public instance with snapshot/resync and commit-attributed segments", "module": "b26engine/collector.py", "tests": ["tests/test_b26_data_collector.py"]}
   ]
 }

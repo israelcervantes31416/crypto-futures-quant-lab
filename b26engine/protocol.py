@@ -15,6 +15,7 @@ from b25engine.policy import PolicyConfig, policy_contract
 from b25engine.replay import ReplayConfig
 
 from .governance import definitions_hash
+from .durable import atomic_write, canonical_json
 from .model import CONFIRMATION_CANDIDATE, VARIANT_IDS, expert_contract
 from .paths import B26_DATA_ROOT, B26_RESEARCH_ROOT
 from .regime import RegimeConfig, REGIMES
@@ -61,6 +62,40 @@ B26_ECONOMIC_SOURCES = (
     "gate.py",
     "protocol.py",
     "campaign.py",
+    "terminal.py",
+    "durable.py",
+    "campaign2.py",
+)
+
+CONFIRMATION_2_EVIDENCE_PATH = (
+    REPO_ROOT / "docs/gates/b26/evidence/confirmation_2/B26_PROTOCOL_FREEZE.json"
+)
+CONFIRMATION_2_EXTERNAL_FREEZE_PATH = (
+    B26_RESEARCH_ROOT / "confirmation_2/protocol/protocol_freeze.json"
+)
+CONFIRMATION_2_CHANGE_MANIFEST_PATH = (
+    REPO_ROOT
+    / "docs/gates/b26/evidence/confirmation_2/B26_CONFIRMATION_2_CHANGE_MANIFEST.json"
+)
+
+ECONOMIC_PARITY_FIELDS = (
+    "dataset",
+    "feature_registry_sha256",
+    "hypothesis_definitions_sha256",
+    "folds",
+    "nesting",
+    "regime",
+    "experts_and_router",
+    "registered_comparisons",
+    "distribution",
+    "survival_and_actions",
+    "portfolio",
+    "execution",
+    "risk",
+    "mandatory_metrics",
+    "mandatory_stress",
+    "promotion_criteria",
+    "conditional_next_steps",
 )
 
 PROMOTION_CRITERIA = {
@@ -361,3 +396,161 @@ def load_protocol_freeze(*, verify_code: bool = True) -> dict:
         verify_frozen_code_hashes(external)
     return external
 
+
+def confirmation_2_payload(
+    *,
+    source_commit: str,
+    preconfirmation_registry_sha256: str,
+) -> dict:
+    """Derive Confirmation 2 by copying every economic field byte-for-byte."""
+    parent = load_protocol_freeze(verify_code=False)
+    if not CONFIRMATION_2_CHANGE_MANIFEST_PATH.is_file():
+        raise RuntimeError("B26 Confirmation 2 change manifest is absent")
+    code_hashes = {
+        **{
+            f"b25engine/{name}": sha256_file(REPO_ROOT / "b25engine" / name)
+            for name in B25_ECONOMIC_SOURCES
+        },
+        **{
+            f"b26engine/{name}": sha256_file(REPO_ROOT / "b26engine" / name)
+            for name in B26_ECONOMIC_SOURCES
+        },
+    }
+    payload = {
+        key: parent[key]
+        for key in ECONOMIC_PARITY_FIELDS
+    }
+    payload.update(
+        {
+            "schema": "b26-train-protocol-freeze-v2",
+            "mission": "B26_CONFIRMATION_2_TECHNICAL_RECOVERY",
+            "scope": "WARMUP_AND_TRAIN_ONLY",
+            "created_utc": datetime.now(timezone.utc).isoformat(),
+            "frozen_before_confirmation_results": True,
+            "confirmation_number": 2,
+            "confirmation_attempt_limit": 1,
+            "third_confirmation_authorised": False,
+            "confirmation_candidate": parent["confirmation_candidate"],
+            "parent_confirmation": {
+                "number": 1,
+                "classification":
+                    "B26_CONFIRMATION_1_TECHNICAL_ABORT",
+                "protocol_sha256": parent["protocol_sha256"],
+                "protocol_file_sha256": sha256_file(FREEZE_EVIDENCE_PATH),
+                "original_commit":
+                    "dea328a77976eb6463866e9ec40a0cc88f334fd2",
+                "resume_permitted": False,
+                "reason": "OOF predictions and replay ledgers were not persisted",
+            },
+            "technical_recovery": {
+                "authority": "USER B26 RECOVERY 2026-07-28",
+                "reason":
+                    "terminal calibration boundary defect before economic gate",
+                "change_manifest_path": str(
+                    CONFIRMATION_2_CHANGE_MANIFEST_PATH.relative_to(REPO_ROOT)
+                ).replace("\\", "/"),
+                "change_manifest_sha256": sha256_file(
+                    CONFIRMATION_2_CHANGE_MANIFEST_PATH
+                ),
+                "source_commit": source_commit,
+                "terminal_semantics":
+                    "close[t] requires real executable open[t+1]",
+                "horizon_masks": [
+                    "executable_4h",
+                    "executable_8h",
+                    "executable_12h",
+                    "executable_23h",
+                ],
+                "durable_stages": [
+                    "STAGE_0_FREEZE_VERIFIED",
+                    "STAGE_1_MODELS_FIT",
+                    "STAGE_2_OOF_PREDICTIONS_PERSISTED",
+                    "STAGE_3_REPLAYS_PERSISTED",
+                    "STAGE_4_CALIBRATION_PERSISTED",
+                    "STAGE_5_STRESS_PERSISTED",
+                    "STAGE_6_MULTIPLICITY_PERSISTED",
+                    "STAGE_7_GATE_PERSISTED",
+                    "STAGE_8_CONFIRMATION_COMPLETE",
+                ],
+            },
+            "preconfirmation_registry_sha256":
+                preconfirmation_registry_sha256,
+            "aggregate_code_sha256": aggregate_code_hash(),
+            "code_hashes": code_hashes,
+            "authorised_failure_states": [
+                "B26_CONFIRMATION_2_TECHNICAL_ABORT",
+                "B26_TRAIN_NO_PASS",
+            ],
+            "mainnet_authenticated": False,
+            "real_money": False,
+            "profitable_strategy_demonstrated": False,
+        }
+    )
+    return {**payload, "protocol_sha256": _hash_payload(payload)}
+
+
+def verify_confirmation_2_economic_parity(payload: dict) -> None:
+    parent = load_protocol_freeze(verify_code=False)
+    for field in ECONOMIC_PARITY_FIELDS:
+        current = json.dumps(
+            payload[field], sort_keys=True, separators=(",", ":")
+        ).encode()
+        previous = json.dumps(
+            parent[field], sort_keys=True, separators=(",", ":")
+        ).encode()
+        if current != previous:
+            raise RuntimeError(
+                f"Confirmation 2 changes frozen economics: {field}"
+            )
+    if payload["dataset"]["b26_data_contract_sha256"] != data_contract_hash():
+        raise RuntimeError("Confirmation 2 data hash changed")
+
+
+def verify_confirmation_2(payload: dict, *, verify_code: bool = True) -> str:
+    actual = _hash_payload(payload)
+    if payload.get("protocol_sha256") != actual:
+        raise RuntimeError("B26 Confirmation 2 protocol hash mismatch")
+    if payload.get("confirmation_number") != 2:
+        raise RuntimeError("not a B26 Confirmation 2 freeze")
+    if payload.get("third_confirmation_authorised"):
+        raise RuntimeError("third B26 confirmation cannot be authorised")
+    if payload["dataset"].get("sealed_splits_opened"):
+        raise RuntimeError("sealed split was opened")
+    verify_confirmation_2_economic_parity(payload)
+    if verify_code:
+        verify_frozen_code_hashes(payload)
+        if payload["aggregate_code_sha256"] != aggregate_code_hash():
+            raise RuntimeError("B26 Confirmation 2 aggregate code hash mismatch")
+    return actual
+
+
+def write_confirmation_2_freeze(
+    *,
+    source_commit: str,
+    preconfirmation_registry_sha256: str,
+) -> dict:
+    payload = confirmation_2_payload(
+        source_commit=source_commit,
+        preconfirmation_registry_sha256=preconfirmation_registry_sha256,
+    )
+    verify_confirmation_2(payload)
+    encoded = json.dumps(payload, indent=2, sort_keys=True).encode() + b"\n"
+    for path in (
+        CONFIRMATION_2_EVIDENCE_PATH,
+        CONFIRMATION_2_EXTERNAL_FREEZE_PATH,
+    ):
+        atomic_write(path, encoded)
+    return payload
+
+
+def load_confirmation_2_freeze(*, verify_code: bool = True) -> dict:
+    external = json.loads(
+        CONFIRMATION_2_EXTERNAL_FREEZE_PATH.read_text(encoding="utf-8")
+    )
+    versioned = json.loads(
+        CONFIRMATION_2_EVIDENCE_PATH.read_text(encoding="utf-8")
+    )
+    if external != versioned:
+        raise RuntimeError("Confirmation 2 freezes differ")
+    verify_confirmation_2(external, verify_code=verify_code)
+    return external

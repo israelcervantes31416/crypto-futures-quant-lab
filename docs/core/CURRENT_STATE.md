@@ -7,9 +7,10 @@
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, artefactos íntegros de resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B26_TRAIN_NO_PASS técnico; colector público activo; VALIDATION/TEST/mainnet/dinero real bloqueados, 2026-07-28)
+## Estado actual y siguiente frontera (recuperación B26 pre-Confirmación 2; colector público activo; VALIDATION/TEST/mainnet/dinero real bloqueados, 2026-07-28)
 
-- **B26 `B26_TRAIN_NO_PASS` por fallo técnico causado (2026-07-28).** Único
+- **B26 Confirmación 1 `B26_CONFIRMATION_1_TECHNICAL_ABORT`; recuperación
+  controlada pre-Confirmación 2 (2026-07-28).** Único
   worktree `Trading-b26`, rama
   `research/b26-orthogonal-regime-moe-intraday-alpha`, base exacta B25
   `d642cb2…083b`. B21.3.4 y B25 fueron verificados y permanecen congelados.
@@ -25,8 +26,12 @@
   los dos replays de los cinco comparadores, pero falló antes de persistir
   métricas: la calibración indexó `rows+1 == 187104` fuera del panel. No existen
   gross/net/PF/PBO/DSR/RC/SPA válidos; el gate queda
-  `NOT_EVALUATED_FAIL_CLOSED`. No se corrige ni se reejecuta sin nuevo acto
-  USER. VALIDATION y TEST siguen sellados; no hay shadow trading ni Demo B26.
+  `NOT_EVALUATED_FAIL_CLOSED`. El nuevo acto USER de recuperación reclasifica
+  esa ejecución como aborto técnico, preserva todos sus bytes y autoriza
+  exactamente una Confirmación 2 con economía idéntica; no autoriza una
+  tercera. La reparación formaliza next-open causal, máscaras independientes
+  4/8/12/23 h, forced-flat terminal y persistencia durable STAGE_0–STAGE_8.
+  VALIDATION y TEST siguen sellados; no hay shadow trading ni Demo B26.
   El colector público BTC/ETH/SOL/BNB continúa como
   `B26_MICROSTRUCTURE_COLLECTION_RUNNING`, sin credenciales ni órdenes.
   Validación final: 93/93 pruebas focales B26+canon y 96/96 regresiones
@@ -36,8 +41,8 @@
   errores por datasets/artifacts locales ausentes; no se ocultaron ni
   reejecutaron. Evidencia:
   [`../gates/b26/evidence/B26_FINAL_VALIDATION_2026-07-28.json`](../gates/b26/evidence/B26_FINAL_VALIDATION_2026-07-28.json).
-  `profitable_strategy_demonstrated=false`. Dictamen:
-  [`../gates/b26/decisions/B26_TRAIN_CLOSEOUT_2026-07-28.md`](../gates/b26/decisions/B26_TRAIN_CLOSEOUT_2026-07-28.md).
+  `profitable_strategy_demonstrated=false`. Supersesión:
+  [`../gates/b26/decisions/B26_CONFIRMATION_1_TECHNICAL_ABORT_SUPERSESSION_2026-07-28.md`](../gates/b26/decisions/B26_CONFIRMATION_1_TECHNICAL_ABORT_SUPERSESSION_2026-07-28.md).
   Contrato:
   [`../specs/INTRADAY_B26_ORTHOGONAL_REGIME_MOE_CONTRACT.md`](../specs/INTRADAY_B26_ORTHOGONAL_REGIME_MOE_CONTRACT.md).
   Inventario:

@@ -18,10 +18,9 @@ from b25engine.metrics import (
     concentration,
     net_excluding,
 )
-from b25engine.model import forward_open_return
-
 from .model import HORIZONS
 from .regime import REGIMES
+from .terminal import HORIZON_MASK_NAMES, routed_outcome, safe_horizon_outcomes
 
 
 def compute_b26_metrics(
@@ -124,20 +123,26 @@ def calibration_for_signals(
         "liquidity": [],
     }
     per_fold = {}
+    terminal_counts = {
+        HORIZON_MASK_NAMES[horizon]: {"executable": 0, "excluded": 0}
+        for horizon in HORIZONS
+    }
     columns = len(panel.symbols)
     for fold in signals.folds:
         rows = decision_indices(
             panel.opens, fold.evaluation_start, fold.evaluation_end
         )
         weights = signals.diagnostics["_horizon_weights"][fold.index]
-        outcomes = np.vstack(
-            [
-                forward_open_return(open_, horizon)[rows + 1].reshape(-1)
-                for horizon in HORIZONS
-            ]
+        outcomes, executable = safe_horizon_outcomes(open_, rows)
+        for index, horizon in enumerate(HORIZONS):
+            name = HORIZON_MASK_NAMES[horizon]
+            terminal_counts[name]["executable"] += int(executable[index].sum())
+            terminal_counts[name]["excluded"] += int(
+                executable.shape[1] - executable[index].sum()
+            )
+        outcome, complete_routed_label = routed_outcome(
+            outcomes, executable, weights
         )
-        outcome = np.nansum(weights * outcomes, axis=0)
-        outcome[weights.sum(axis=0) <= 0.0] = np.nan
         mu = signals.mu[rows].reshape(-1).astype(np.float64)
         se = signals.se_mu[rows].reshape(-1).astype(np.float64)
         sigma = signals.sigma[rows].reshape(-1).astype(np.float64)
@@ -148,6 +153,7 @@ def calibration_for_signals(
             & np.isfinite(se)
             & np.isfinite(sigma)
             & np.isfinite(cost)
+            & complete_routed_label
         )
         if usable.sum() < 500:
             continue
@@ -200,7 +206,11 @@ def calibration_for_signals(
         pooled["volatility"].append(volatility[usable])
         pooled["liquidity"].append(liquidity[usable])
     if not pooled["outcome"]:
-        return {"pooled": {}, "by_fold": per_fold}
+        return {
+            "pooled": {},
+            "by_fold": per_fold,
+            "terminal_horizon_masks": terminal_counts,
+        }
 
     values = {name: np.concatenate(parts) for name, parts in pooled.items()}
     # Reporting buckets are derived only from the scored TRAIN outer observations;
@@ -252,4 +262,5 @@ def calibration_for_signals(
         "by_fold": per_fold,
         "by_group": grouped,
         "fold_specific_laws_preserved": True,
+        "terminal_horizon_masks": terminal_counts,
     }

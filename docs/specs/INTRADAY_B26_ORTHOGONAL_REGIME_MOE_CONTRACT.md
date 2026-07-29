@@ -3,13 +3,13 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** contrato de datos, régimen, expertos, router, distribución,
 salidas, cartera, ejecución y promoción TRAIN de B26
-**Autoridad:** mandato USER B26 de 2026-07-28 y protocolo congelado
-`8052b262…b82bdc2`
+**Autoridad:** mandato USER B26 y mandato USER B26 RECOVERY de 2026-07-28;
+Confirmación 1 preservada bajo protocolo `8052b262…b82bdc2`
 **Última revisión:** 2026-07-28
 **Sustituye:** B25 como candidato activo; conserva sus contratos de replay,
 costos, contabilidad y splits
-**No contiene:** autorización para reejecutar TRAIN, abrir VALIDATION/TEST,
-shadow trading, Demo, mainnet o dinero real
+**No contiene:** autorización para una tercera confirmación, abrir
+VALIDATION/TEST sin PASS encadenado, Demo, mainnet o dinero real
 
 ## Contrato vinculante
 
@@ -24,7 +24,17 @@ shadow trading, Demo, mainnet o dinero real
 - **DECISIÓN:** toda señal puede quedar `FLAT`; no hay leverage económico para
   convertir una estrategia sin edge en rentable.
 - **DECISIÓN:** VALIDATION sólo puede abrirse tras PASS completo de TRAIN; TEST
-  sólo tras PASS de VALIDATION. Una reclamación confirmatoria como máximo.
+  sólo tras PASS de VALIDATION. La Confirmación 1 fue un aborto técnico sin
+  resultado económico; el acto USER de recuperación autoriza exactamente una
+  Confirmación 2 separada y ninguna tercera.
+- **DECISIÓN:** una decisión en `close[t]` sólo es ejecutable si existe una
+  apertura posterior real y causal. La señal terminal es
+  `NOT_EXECUTABLE_END_OF_PANEL`; un intent pendiente se cancela como
+  `END_OF_PANEL_CANCEL`; una posición viva se cierra una vez como
+  `TERMINAL_FORCED_FLAT` al último precio causal permitido.
+- **DECISIÓN:** los outcomes 4 h, 8 h, 12 h y 23 h usan máscaras separadas
+  `executable_4h`, `executable_8h`, `executable_12h` y `executable_23h`.
+  Ningún evaluator recibe un label incompleto.
 
 ## Datos
 
@@ -92,6 +102,17 @@ PBO ≤0.50, DSR ≥0.90, Reality Check y SPA ≤0.10, estabilidad anual/símbol
 régimen, stress de costos y calibración, reconciliación exacta y mejora material
 sobre B25.
 
-**LIMITACIÓN:** la única confirmación terminó por un defecto técnico causado
-antes de calibración/stress/gate. La clasificación fail-closed es
-`B26_TRAIN_NO_PASS`; este contrato no autoriza corrección seguida de reejecución.
+## Recuperación técnica autorizada
+
+La Confirmación 1 terminó por un defecto técnico antes de
+calibración/stress/gate. Su clasificación canónica es
+`B26_CONFIRMATION_1_TECHNICAL_ABORT`, sin gross/net/PF ni veredicto económico.
+Sus artefactos originales permanecen inmutables.
+
+La Confirmación 2 debe copiar byte a byte dataset, feature registry, expertos,
+router, candidatos, candidato C4, costos, thresholds, folds, gates y políticas
+económicas. Sólo admite semántica terminal, máscaras por horizonte,
+persistencia durable, recuperación y restart-safety del colector. La ejecución
+usa `STAGE_0_FREEZE_VERIFIED` a `STAGE_8_CONFIRMATION_COMPLETE`; reanudar exige
+los mismos hashes y outputs previos. Refit posterior a métricas, retuning o una
+tercera confirmación están prohibidos.

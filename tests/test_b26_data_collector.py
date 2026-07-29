@@ -13,7 +13,13 @@ from b26engine.acquisition import (
     build_jobs,
     load_config,
 )
-from b26engine.collector import MicrostructureCollector, SegmentWriter, public_get
+from b26engine.collector import (
+    B26CollectorError,
+    MicrostructureCollector,
+    ProcessLock,
+    SegmentWriter,
+    public_get,
+)
 from b26engine.paths import (
     B26_DATA_ROOT,
     B26_DEMO_ROOT,
@@ -138,6 +144,87 @@ class B26CollectorTests(unittest.TestCase):
         source = Path("b26engine/collector.py").read_text(encoding="utf-8")
         for token in ("BINANCE_API_KEY", "BINANCE_API_SECRET", "/fapi/v1/order"):
             self.assertNotIn(token, source)
+
+    def test_process_lock_rejects_a_second_instance_and_releases(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "collector.lock"
+            first = ProcessLock(path, {"pid": 1})
+            second = ProcessLock(path, {"pid": 2})
+            first.acquire()
+            try:
+                with self.assertRaises(B26CollectorError):
+                    second.acquire()
+            finally:
+                first.release()
+            second.acquire()
+            second.release()
+
+    def test_initial_snapshot_resync_is_public_and_durable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            collector = MicrostructureCollector(
+                root=Path(directory),
+                symbols=("btcusdt",),
+                code_commit="a" * 40,
+            )
+            snapshot = {
+                "lastUpdateId": 123,
+                "bids": [["100", "1"]],
+                "asks": [["101", "1"]],
+            }
+            with patch(
+                "b26engine.collector.public_get", return_value=snapshot
+            ) as request:
+                collector._resync_symbol(
+                    "btcusdt", reason="INITIAL_SNAPSHOT"
+                )
+            request.assert_called_once_with(
+                "/fapi/v1/depth", {"symbol": "BTCUSDT", "limit": 1000}
+            )
+            self.assertEqual(collector.depth_last["BTCUSDT"], 123)
+            event = json.loads(
+                (Path(directory) / "resync.jsonl").read_text().strip()
+            )
+            self.assertEqual(event["classification"], "recovered_by_snapshot")
+            self.assertTrue(event["public_get"])
+
+    def test_depth_gap_requests_resync_and_is_classified(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            collector = MicrostructureCollector(
+                root=root,
+                symbols=("btcusdt",),
+                code_commit="b" * 40,
+            )
+            collector.depth_last["BTCUSDT"] = 12
+            collector._record(
+                "btcusdt@depth20@100ms",
+                {
+                    "e": "depthUpdate",
+                    "E": 1000,
+                    "s": "BTCUSDT",
+                    "U": 20,
+                    "u": 22,
+                    "pu": 19,
+                },
+                source="TEST",
+            )
+            collector.writer.close()
+            gap = json.loads((root / "gaps.jsonl").read_text().strip())
+            self.assertEqual(gap["classification"], "unknown")
+            self.assertTrue(gap["resync_requested"])
+            self.assertIn("BTCUSDT", collector._resync_required)
+
+    def test_segment_manifest_is_attributable_to_commit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            writer = SegmentWriter(
+                Path(directory),
+                segment_seconds=60,
+                code_commit="c" * 40,
+            )
+            writer.append({"receive_time_ns": 1_800_000_000_000_000_000})
+            record = writer.close()
+            self.assertEqual(record["collector_commit"], "c" * 40)
+            self.assertTrue(record["collector_run_id"])
 
 
 if __name__ == "__main__":
