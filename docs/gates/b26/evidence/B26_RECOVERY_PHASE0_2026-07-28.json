@@ -1,0 +1,93 @@
+{
+  "schema": "b26-recovery-phase0-v1",
+  "observed_utc": "2026-07-29T00:29:35.1037272Z",
+  "authority": "USER B26 RECOVERY mission received 2026-07-28",
+  "repository": {
+    "worktree": "~\\OneDrive\\Escritorio\\archived-worktree-b26",
+    "branch": "research/b26-orthogonal-regime-moe-intraday-alpha",
+    "head": "dea328a77976eb6463866e9ec40a0cc88f334fd2",
+    "base_b25": "d642cb2cffa6dcb1145f1a86255febac7cab083b",
+    "upstream": "origin/research/b26-orthogonal-regime-moe-intraday-alpha",
+    "origin": "https://github.com/israelcervantes31416/crypto-futures-quant-lab.git",
+    "pull_request": 72,
+    "pull_request_state": "OPEN_DRAFT",
+    "git_status": "CLEAN_BEFORE_RECOVERY",
+    "additional_branch_created": false,
+    "additional_worktree_created": false,
+    "additional_pull_request_created": false
+  },
+  "b21_3_4": {
+    "worktree": "~\\OneDrive\\Escritorio\\archived-worktree-b21-3-4",
+    "state": "STOPPED",
+    "engine_process_alive": false,
+    "supervisor_process_alive": false,
+    "engine_lock_held": false,
+    "supervisor_lock_held": false,
+    "journal_writer_lock_held": false,
+    "startup_entry": "B21_3_4SingleWriterRecoveryRuntime.cmd.disabled-for-b24",
+    "startup_active": false
+  },
+  "demo_get_only": {
+    "host": "https://demo-fapi.binance.com",
+    "methods": [
+      "GET /fapi/v1/time",
+      "GET /fapi/v3/account",
+      "GET /fapi/v3/positionRisk",
+      "GET /fapi/v1/openOrders",
+      "GET /fapi/v1/openAlgoOrders"
+    ],
+    "mutating_requests": 0,
+    "clock_offset_ms": 79,
+    "equity_usdt": 4996.30112853,
+    "wallet_balance_usdt": 4996.30112853,
+    "available_balance_usdt": 4996.30112853,
+    "unrealized_pnl_usdt": 0.0,
+    "positions": 0,
+    "normal_orders": 0,
+    "algo_orders": 0,
+    "unknown_positions": 0,
+    "unknown_normal_orders": 0,
+    "unknown_algo_orders": 0,
+    "dual_reconciliation": "PASS"
+  },
+  "sealed_data": {
+    "dataset_id": "b24_multiyear_c5837d35e1ebe8836e05",
+    "bars_including_warmup": 187104,
+    "symbols": 40,
+    "split_opened": [
+      "WARMUP",
+      "TRAIN"
+    ],
+    "validation": "SEALED_NOT_OPENED",
+    "test": "SEALED_NOT_OPENED",
+    "sealed_splits_opened": []
+  },
+  "b26_processes": {
+    "train_processes": 0,
+    "collector": {
+      "pid": 19060,
+      "parent_pid": 24776,
+      "creation_time_local": "2026-07-28T16:56:40-06:00",
+      "creation_time_utc": "2026-07-28T22:56:40Z",
+      "executable": "~\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+      "command_line": "\"~\\AppData\\Local\\Programs\\Python\\Python314\\python.exe\" -m b26engine collect --segment-seconds 3600",
+      "root": "~\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b26_shadow",
+      "code_version": "pre-recovery process loaded before restart-safety recovery",
+      "lock_protocol": "ABSENT_IN_LOADED_PROCESS",
+      "closed_segments": 3,
+      "closed_records": 2774965,
+      "closed_bytes": 238932731,
+      "open_segment": "segments/microstructure-20260729T000000Z.jsonl.gz",
+      "open_segment_bytes_at_observation": 0,
+      "manifest_hashes_verified": true,
+      "gap_records": 4,
+      "disconnect_records": 3,
+      "public_only": true,
+      "credentials_used": false,
+      "order_transmission": false
+    }
+  },
+  "mainnet_authenticated": false,
+  "real_money": false,
+  "profitable_strategy_demonstrated": false
+}

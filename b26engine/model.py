@@ -24,6 +24,7 @@ from b25engine.replay import SignalBundle
 from .regime import REGIMES
 from .router import RouterFit, apply_router, fit_router
 from .survival import competing_hazards
+from .terminal import executable_next_open, safe_horizon_outcomes
 
 HORIZONS = (16, 32, 48, 92)
 MAXIMUM_FIT_DECISION_BARS = 20_000
@@ -244,7 +245,8 @@ def _empty_forecasts(observations: int) -> _Forecasts:
 
 
 def _target(open_: np.ndarray, rows: np.ndarray, horizon: int) -> np.ndarray:
-    return forward_open_return(open_, horizon)[rows + 1].reshape(-1)
+    outcomes, _ = safe_horizon_outcomes(open_, rows, (horizon,))
+    return outcomes[0]
 
 
 def _fit_experts(
@@ -270,9 +272,12 @@ def _fit_experts(
     fit_active = active[fit_rows].reshape(-1)
     inner_active = active[inner_rows].reshape(-1)
     evaluation_active = active[evaluation_rows].reshape(-1)
+    open_ = panel.field("open").astype(np.float64)
+    evaluation_executable = executable_next_open(open_)[
+        evaluation_rows
+    ].reshape(-1)
     inner = _empty_forecasts(inner_rows.size * columns)
     evaluation = _empty_forecasts(evaluation_rows.size * columns)
-    open_ = panel.field("open").astype(np.float64)
 
     for expert_index, expert in enumerate(EXPERTS):
         fit_matrix = stack_features(features, expert.features, fit_rows)
@@ -316,7 +321,9 @@ def _fit_experts(
 
             inner_usable = inner_active & np.isfinite(inner_matrix).all(axis=1)
             evaluation_usable = (
-                evaluation_active & np.isfinite(evaluation_matrix).all(axis=1)
+                evaluation_active
+                & evaluation_executable
+                & np.isfinite(evaluation_matrix).all(axis=1)
             )
             inner_mu = model.mean(inner_matrix[inner_usable])
             inner_se = model.mean_standard_error(inner_matrix[inner_usable])

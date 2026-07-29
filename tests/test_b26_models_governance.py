@@ -1,10 +1,19 @@
 from __future__ import annotations
 
 import unittest
+import json
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
-from b26engine.governance import HYPOTHESES, definitions_hash
+from b26engine.governance import (
+    HYPOTHESES,
+    append_confirmation_2_result,
+    claim_confirmation_2,
+    definitions_hash,
+)
 from b26engine.gate import evaluate_gate
 from b26engine.model import (
     COMPATIBILITY,
@@ -16,7 +25,11 @@ from b26engine.model import (
 )
 from b26engine.regime import REGIME_INDEX
 from b26engine.stats import spa_test
-from b26engine.protocol import PROMOTION_CRITERIA
+from b26engine.protocol import (
+    ECONOMIC_PARITY_FIELDS,
+    PROMOTION_CRITERIA,
+    verify_confirmation_2_economic_parity,
+)
 
 
 class B26ExpertContractTests(unittest.TestCase):
@@ -92,6 +105,88 @@ class B26GovernanceTests(unittest.TestCase):
         )
         self.assertEqual(result["verdict"], "B26_TRAIN_NO_PASS")
         self.assertGreater(result["checks_failed"], 20)
+
+    def test_confirmation_two_claim_is_separate_and_exactly_once(self):
+        with tempfile.TemporaryDirectory() as directory:
+            claim = Path(directory) / "confirmation_2_claim.json"
+            with patch(
+                "b26engine.governance.CONFIRMATION_2_CLAIM_PATH", claim
+            ):
+                value = claim_confirmation_2("p" * 64)
+                self.assertEqual(value["attempt"], 2)
+                self.assertEqual(value["parent_attempt"], 1)
+                with self.assertRaises(RuntimeError):
+                    claim_confirmation_2("p" * 64)
+
+    def test_confirmation_two_result_append_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            versioned = Path(directory) / "versioned.jsonl"
+            external = Path(directory) / "external.jsonl"
+            definition = (
+                json.dumps(
+                    {
+                        "record_type": "HYPOTHESIS_DEFINITION",
+                        "hypothesis_id": "B26-H12-REGIME-MOE",
+                    },
+                    sort_keys=True,
+                    separators=(",", ":"),
+                )
+                + "\n"
+            )
+            versioned.write_text(definition, encoding="utf-8")
+            external.write_text(definition, encoding="utf-8")
+            result = {
+                "finished_utc": "2026-07-29T00:00:00Z",
+                "classification": "B26_TRAIN_NO_PASS",
+            }
+            with (
+                patch(
+                    "b26engine.governance.CONFIRMATION_2_VERSIONED_REGISTRY",
+                    versioned,
+                ),
+                patch(
+                    "b26engine.governance.CONFIRMATION_2_EXTERNAL_REGISTRY",
+                    external,
+                ),
+            ):
+                append_confirmation_2_result(result)
+                append_confirmation_2_result(result)
+            rows = [
+                json.loads(line)
+                for line in versioned.read_text().splitlines()
+            ]
+            self.assertEqual(
+                sum(
+                    row["record_type"] == "CONFIRMATION_RESULT"
+                    for row in rows
+                ),
+                1,
+            )
+            self.assertEqual(versioned.read_bytes(), external.read_bytes())
+
+    def test_confirmation_two_economic_parity_is_byte_strict(self):
+        parent = {
+            field: {"field": field} for field in ECONOMIC_PARITY_FIELDS
+        }
+        parent["dataset"] = {
+            "b26_data_contract_sha256": "data",
+            "sealed_splits_opened": [],
+        }
+        payload = json.loads(json.dumps(parent))
+        with (
+            patch(
+                "b26engine.protocol.load_protocol_freeze",
+                return_value=parent,
+            ),
+            patch(
+                "b26engine.protocol.data_contract_hash",
+                return_value="data",
+            ),
+        ):
+            verify_confirmation_2_economic_parity(payload)
+            payload["risk"]["field"] = "changed"
+            with self.assertRaises(RuntimeError):
+                verify_confirmation_2_economic_parity(payload)
 
 
 class B26SPATests(unittest.TestCase):

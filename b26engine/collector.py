@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 import signal
+import subprocess
 import threading
 import time
 import urllib.parse
@@ -29,6 +30,7 @@ PUBLIC_REST = "https://fapi.binance.com"
 ALLOWED_REST_PATHS = frozenset(
     {
         "/fapi/v1/time",
+        "/fapi/v1/depth",
         "/fapi/v1/openInterest",
         "/fapi/v1/premiumIndex",
     }
@@ -38,6 +40,82 @@ DEFAULT_SYMBOLS = ("btcusdt", "ethusdt", "solusdt", "bnbusdt")
 
 class B26CollectorError(RuntimeError):
     pass
+
+
+class ProcessLock:
+    """Kernel-released single-instance lock with auditable owner metadata."""
+
+    def __init__(self, path: Path, metadata: dict) -> None:
+        self.path = Path(path)
+        self.metadata = metadata
+        self.handle = None
+
+    def acquire(self) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.handle = self.path.open("a+b")
+        if self.path.stat().st_size == 0:
+            self.handle.write(b"\0")
+            self.handle.flush()
+        self.handle.seek(0)
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                msvcrt.locking(self.handle.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(self.handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as error:
+            self.handle.close()
+            self.handle = None
+            raise B26CollectorError(
+                f"collector lock is already held: {self.path}"
+            ) from error
+        encoded = (
+            json.dumps(self.metadata, indent=2, sort_keys=True) + "\n"
+        ).encode("utf-8")
+        self.handle.seek(0)
+        self.handle.truncate()
+        self.handle.write(encoded)
+        self.handle.flush()
+        os.fsync(self.handle.fileno())
+
+    def release(self) -> None:
+        if self.handle is None:
+            return
+        self.handle.seek(0)
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                msvcrt.locking(self.handle.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(self.handle.fileno(), fcntl.LOCK_UN)
+        finally:
+            self.handle.close()
+            self.handle = None
+
+    def __enter__(self):
+        self.acquire()
+        return self
+
+    def __exit__(self, *_):
+        self.release()
+
+
+def current_code_commit() -> str:
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "HEAD"],
+            cwd=Path(__file__).resolve().parents[1],
+            text=True,
+            timeout=10,
+        ).strip()
+    except (OSError, subprocess.SubprocessError):
+        return "UNKNOWN"
 
 
 def sha256_file(path: Path) -> str:
@@ -74,6 +152,7 @@ def public_get(path: str, params: dict | None = None) -> dict:
 class SegmentWriter:
     root: Path
     segment_seconds: int = 3600
+    code_commit: str = "UNKNOWN"
 
     def __post_init__(self) -> None:
         self.handle = None
@@ -154,6 +233,8 @@ class SegmentWriter:
                 "first_receive_time_ns": self.first_receive_ns,
                 "last_receive_time_ns": self.last_receive_ns,
                 "closed_utc": datetime.now(timezone.utc).isoformat(),
+                "collector_commit": self.code_commit,
+                "collector_run_id": self.run_id,
             }
             _append_durable(self.root / "manifest.jsonl", record)
             self.handle = None
@@ -169,6 +250,7 @@ class MicrostructureCollector:
         root: Path = B26_SHADOW_ROOT,
         symbols: tuple[str, ...] = DEFAULT_SYMBOLS,
         segment_seconds: int = 3600,
+        code_commit: str | None = None,
     ) -> None:
         self.root = Path(root)
         self.symbols = tuple(symbol.lower() for symbol in symbols)
@@ -177,7 +259,12 @@ class MicrostructureCollector:
             for symbol in self.symbols
         ):
             raise B26CollectorError("invalid public collector symbols")
-        self.writer = SegmentWriter(self.root, segment_seconds=segment_seconds)
+        self.code_commit = code_commit or current_code_commit()
+        self.writer = SegmentWriter(
+            self.root,
+            segment_seconds=segment_seconds,
+            code_commit=self.code_commit,
+        )
         self.stop_event = threading.Event()
         self.depth_last: dict[str, int] = {}
         self.dedup: set[str] = set()
@@ -194,7 +281,22 @@ class MicrostructureCollector:
         self._poll_thread: threading.Thread | None = None
         self._quality_lock = threading.Lock()
         self._record_lock = threading.RLock()
+        self._resync_lock = threading.Lock()
+        self._resync_required: set[str] = set()
         self._started_ns = time.time_ns()
+        self.process_lock = ProcessLock(
+            self.root / "collector.lock",
+            {
+                "schema": "b26-collector-lock-v1",
+                "pid": os.getpid(),
+                "created_utc": datetime.now(timezone.utc).isoformat(),
+                "root": str(self.root),
+                "collector_commit": self.code_commit,
+                "public_only": True,
+                "credentials_used": False,
+                "order_transmission": False,
+            },
+        )
 
     def _write_quality_snapshot(self) -> None:
         self.root.mkdir(parents=True, exist_ok=True)
@@ -256,14 +358,19 @@ class MicrostructureCollector:
             self.dedup.add(event_id)
         symbol = str(data.get("s", "")).upper()
         if "depth" in stream:
+            first = data.get("U")
             previous = data.get("pu")
             current = data.get("u")
             last = self.depth_last.get(symbol)
-            if (
-                last is not None
-                and previous is not None
-                and int(previous) != int(last)
-            ):
+            contiguous = True
+            if last is not None and current is not None:
+                contiguous = (
+                    previous is not None and int(previous) == int(last)
+                ) or (
+                    first is not None
+                    and int(first) <= int(last) + 1 <= int(current)
+                )
+            if last is not None and not contiguous:
                 self.counters["depth_gaps"] += 1
                 _append_durable(
                     self.root / "gaps.jsonl",
@@ -271,11 +378,17 @@ class MicrostructureCollector:
                         "type": "DEPTH_SEQUENCE_GAP",
                         "symbol": symbol,
                         "expected_previous": last,
-                        "observed_previous": int(previous),
+                        "observed_previous": (
+                            int(previous) if previous is not None else None
+                        ),
                         "observed_current": int(current) if current is not None else None,
                         "receive_time_ns": receive_ns,
+                        "classification": "unknown",
+                        "resync_requested": True,
                     },
                 )
+                with self._resync_lock:
+                    self._resync_required.add(symbol)
             if current is not None:
                 self.depth_last[symbol] = int(current)
         exchange_ms = data.get("E", data.get("T", data.get("time")))
@@ -304,8 +417,59 @@ class MicrostructureCollector:
         if self.counters["messages"] % 50_000 == 0:
             self._write_quality_snapshot()
 
+    def _resync_symbol(self, symbol: str, *, reason: str) -> None:
+        snapshot = public_get(
+            "/fapi/v1/depth", {"symbol": symbol.upper(), "limit": 1000}
+        )
+        last = int(snapshot["lastUpdateId"])
+        self.depth_last[symbol.upper()] = last
+        _append_durable(
+            self.root / "resync.jsonl",
+            {
+                "type": "DEPTH_SNAPSHOT_RESYNC",
+                "symbol": symbol.upper(),
+                "reason": reason,
+                "classification": (
+                    "recovered_by_snapshot"
+                    if reason == "INITIAL_SNAPSHOT"
+                    else "recovered_by_resync"
+                ),
+                "last_update_id": last,
+                "snapshot_sha256": hashlib.sha256(
+                    json.dumps(
+                        snapshot, sort_keys=True, separators=(",", ":")
+                    ).encode("utf-8")
+                ).hexdigest(),
+                "receive_time_ns": time.time_ns(),
+                "public_get": True,
+            },
+        )
+
+    def _resync_pending(self) -> None:
+        with self._resync_lock:
+            symbols = sorted(self._resync_required)
+            self._resync_required.clear()
+        for symbol in symbols:
+            try:
+                self._resync_symbol(symbol.lower(), reason="SEQUENCE_GAP")
+            except Exception as exc:
+                with self._resync_lock:
+                    self._resync_required.add(symbol)
+                _append_durable(
+                    self.root / "disconnects.jsonl",
+                    {
+                        "type": "DEPTH_RESYNC_ERROR",
+                        "symbol": symbol,
+                        "error": type(exc).__name__,
+                        "receive_time_ns": time.time_ns(),
+                    },
+                )
+
     def _poll_loop(self) -> None:
-        while not self.stop_event.wait(60.0):
+        while not self.stop_event.is_set():
+            self._resync_pending()
+            if self.stop_event.wait(60.0):
+                break
             for symbol in self.symbols:
                 if self.stop_event.is_set():
                     break
@@ -371,73 +535,90 @@ class MicrostructureCollector:
 
     def run(self, *, duration_seconds: float | None = None) -> dict:
         self.root.mkdir(parents=True, exist_ok=True)
-        self._poll_thread = threading.Thread(
-            target=self._poll_loop, name="b26-public-rest-poller", daemon=True
-        )
-        self._poll_thread.start()
-        deadline = (
-            time.monotonic() + float(duration_seconds)
-            if duration_seconds is not None and duration_seconds > 0
-            else None
-        )
-        previous_handlers = {}
-        for name in (signal.SIGINT, signal.SIGTERM):
-            try:
-                previous_handlers[name] = signal.signal(
-                    name, lambda *_: self.stop_event.set()
-                )
-            except (ValueError, OSError):
-                pass
-        try:
-            first = True
-            while not self.stop_event.is_set():
-                if deadline is not None and time.monotonic() >= deadline:
-                    break
-                if not first:
-                    self.counters["reconnects"] += 1
-                    if self.stop_event.wait(min(30.0, 2.0 ** min(5, self.counters["reconnects"]))):
-                        break
-                first = False
-                socket = websocket.WebSocketApp(
-                    self.stream_url(),
-                    on_message=self._on_message,
-                    on_error=self._on_error,
-                    on_close=self._on_close,
-                )
-                timeout = None
-                if deadline is not None:
-                    timeout = max(0.1, deadline - time.monotonic())
-                    timer = threading.Timer(timeout, socket.close)
-                    timer.daemon = True
-                    timer.start()
-                else:
-                    timer = None
-                socket.run_forever(
-                    ping_interval=20,
-                    ping_timeout=10,
-                    skip_utf8_validation=True,
-                )
-                if timer is not None:
-                    timer.cancel()
-                if deadline is not None and time.monotonic() >= deadline:
-                    break
-        finally:
-            self.stop_event.set()
-            if self._poll_thread is not None:
-                self._poll_thread.join(timeout=5)
-            segment = self.writer.close()
-            report = self.report()
-            report["last_segment"] = segment
-            target = self.root / "quality-latest.json"
-            target.write_text(
-                json.dumps(report, indent=2, sort_keys=True) + "\n",
-                encoding="utf-8",
+        with self.process_lock:
+            for symbol in self.symbols:
+                self._resync_symbol(symbol, reason="INITIAL_SNAPSHOT")
+            self._poll_thread = threading.Thread(
+                target=self._poll_loop,
+                name="b26-public-rest-poller",
+                daemon=True,
             )
-            for name, handler in previous_handlers.items():
+            self._poll_thread.start()
+            deadline = (
+                time.monotonic() + float(duration_seconds)
+                if duration_seconds is not None and duration_seconds > 0
+                else None
+            )
+            previous_handlers = {}
+            for name in (signal.SIGINT, signal.SIGTERM):
                 try:
-                    signal.signal(name, handler)
+                    previous_handlers[name] = signal.signal(
+                        name, lambda *_: self.stop_event.set()
+                    )
                 except (ValueError, OSError):
                     pass
+            try:
+                first = True
+                while not self.stop_event.is_set():
+                    if deadline is not None and time.monotonic() >= deadline:
+                        break
+                    if not first:
+                        self.counters["reconnects"] += 1
+                        if self.stop_event.wait(
+                            min(
+                                30.0,
+                                2.0
+                                ** min(5, self.counters["reconnects"]),
+                            )
+                        ):
+                            break
+                    first = False
+                    socket = websocket.WebSocketApp(
+                        self.stream_url(),
+                        on_message=self._on_message,
+                        on_error=self._on_error,
+                        on_close=self._on_close,
+                    )
+                    timeout = None
+                    if deadline is not None:
+                        timeout = max(0.1, deadline - time.monotonic())
+                        timer = threading.Timer(timeout, socket.close)
+                        timer.daemon = True
+                        timer.start()
+                    else:
+                        timer = None
+                    socket.run_forever(
+                        ping_interval=20,
+                        ping_timeout=10,
+                        skip_utf8_validation=True,
+                    )
+                    if timer is not None:
+                        timer.cancel()
+                    if deadline is not None and time.monotonic() >= deadline:
+                        break
+            finally:
+                self.stop_event.set()
+                if self._poll_thread is not None:
+                    self._poll_thread.join(timeout=5)
+                segment = self.writer.close()
+                report = self.report()
+                report["last_segment"] = segment
+                target = self.root / "quality-latest.json"
+                temporary = target.with_name(
+                    f".{target.name}.{os.getpid()}.tmp"
+                )
+                temporary.write_text(
+                    json.dumps(report, indent=2, sort_keys=True) + "\n",
+                    encoding="utf-8",
+                )
+                with temporary.open("rb") as handle:
+                    os.fsync(handle.fileno())
+                os.replace(temporary, target)
+                for name, handler in previous_handlers.items():
+                    try:
+                        signal.signal(name, handler)
+                    except (ValueError, OSError):
+                        pass
         return report
 
     def report(self) -> dict:
@@ -453,4 +634,6 @@ class MicrostructureCollector:
             "order_transmission": False,
             "authenticated_endpoints": False,
             "root": str(self.root),
+            "collector_commit": self.code_commit,
+            "single_instance_lock": str(self.process_lock.path),
         }

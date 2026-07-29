@@ -6,6 +6,7 @@ import json
 
 from .acquisition import acquire, normalize
 from .campaign import prepare_confirmation, run_train_confirmation
+from .campaign2 import prepare_confirmation_2, run_confirmation_2
 from .collector import DEFAULT_SYMBOLS, MicrostructureCollector
 
 
@@ -19,6 +20,13 @@ def parser() -> argparse.ArgumentParser:
     prepare.add_argument("--no-cache", action="store_true")
     train = commands.add_parser("train")
     train.add_argument("--no-cache", action="store_true")
+    prepare_two = commands.add_parser("prepare-confirmation-2")
+    prepare_two.add_argument("--source-commit", required=True)
+    prepare_two.add_argument("--no-cache", action="store_true")
+    confirm_two = commands.add_parser("confirm-train-2")
+    confirm_two.add_argument("--no-cache", action="store_true")
+    resume_two = commands.add_parser("resume-confirmation-2")
+    resume_two.add_argument("--no-cache", action="store_true")
     collection = commands.add_parser("collect")
     collection.add_argument(
         "--symbols", default=",".join(symbol.upper() for symbol in DEFAULT_SYMBOLS)
@@ -38,6 +46,19 @@ def main(argv: list[str] | None = None) -> int:
         result = prepare_confirmation(use_cache=not args.no_cache)
     elif args.command == "train":
         result = run_train_confirmation(use_cache=not args.no_cache)
+    elif args.command == "prepare-confirmation-2":
+        result = prepare_confirmation_2(
+            source_commit=args.source_commit,
+            use_cache=not args.no_cache,
+        )
+    elif args.command == "confirm-train-2":
+        result = run_confirmation_2(
+            resume=False, use_cache=not args.no_cache
+        )
+    elif args.command == "resume-confirmation-2":
+        result = run_confirmation_2(
+            resume=True, use_cache=not args.no_cache
+        )
     elif args.command == "collect":
         symbols = tuple(
             value.strip().lower()

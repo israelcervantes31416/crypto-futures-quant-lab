@@ -302,6 +302,10 @@ def run_replay(
         "missed_fills": 0,
         "fold_resets": 0,
         "cost_estimate_error_bps": [],
+        "not_executable_end_of_panel": 0,
+        "next_open_not_executable": 0,
+        "end_of_panel_cancellations": [],
+        "end_of_fold_cancellations": [],
     }
 
     # Last observed close, maintained so a mandatory exit always has a price.
@@ -736,7 +740,11 @@ def run_replay(
             elif elapsed + M15_MS >= ABSOLUTE_HARD_CAP_MS:
                 reason = "HARD_CAP_23H"
             elif index >= active.evaluation_end - 2:
-                reason = "FOLD_FORCED_FLAT"
+                reason = (
+                    "TERMINAL_FORCED_FLAT"
+                    if active.evaluation_end >= end
+                    else "FOLD_FORCED_FLAT"
+                )
             elif (
                 config.flat_at_utc_day_end
                 and utc_day_index(int(opens[index + 1]) if index + 1 < panel.bars else timestamp)
@@ -840,19 +848,54 @@ def run_replay(
                         config=policy,
                     )
                     if decision.action == "EXIT":
-                        state.pending.setdefault(index + 1, []).append(
-                            Intent(
-                                kind="EXIT",
-                                signal_index=index,
-                                execute_index=index + 1,
-                                column=column,
-                                side=position.side,
-                                reason="ACTION_VALUE_EXIT",
+                        execute = index + 1
+                        if execute >= end or execute >= panel.bars:
+                            diagnostics["end_of_panel_cancellations"].append(
+                                {
+                                    "classification": "END_OF_PANEL_CANCEL",
+                                    "kind": "EXIT",
+                                    "signal_index": index,
+                                    "execute_index": execute,
+                                    "column": column,
+                                }
                             )
-                        )
+                        elif execute >= active.evaluation_end:
+                            diagnostics["end_of_fold_cancellations"].append(
+                                {
+                                    "classification": "END_OF_FOLD_CANCEL",
+                                    "kind": "EXIT",
+                                    "signal_index": index,
+                                    "execute_index": execute,
+                                    "column": column,
+                                }
+                            )
+                        else:
+                            state.pending.setdefault(execute, []).append(
+                                Intent(
+                                    kind="EXIT",
+                                    signal_index=index,
+                                    execute_index=execute,
+                                    column=column,
+                                    side=position.side,
+                                    reason="ACTION_VALUE_EXIT",
+                                )
+                            )
                     continue
 
                 if state.killed or not context.universe[index, column]:
+                    continue
+                execute = index + config.entry_delay_bars
+                if execute >= end or execute >= panel.bars:
+                    diagnostics["not_executable_end_of_panel"] += 1
+                    _reject(rejected, "NOT_EXECUTABLE_END_OF_PANEL")
+                    continue
+                if execute >= active.evaluation_end:
+                    _reject(rejected, "END_OF_FOLD_CANCEL")
+                    continue
+                next_open = float(open_[execute, column])
+                if not np.isfinite(next_open) or next_open <= 0.0:
+                    diagnostics["next_open_not_executable"] += 1
+                    _reject(rejected, "NEXT_OPEN_NOT_EXECUTABLE")
                     continue
                 if not context.tradable_regime[index, column]:
                     _reject(rejected, "REGIME_NOT_TRADABLE")
@@ -955,8 +998,21 @@ def run_replay(
     # Intents scheduled beyond the last evaluation bar can never execute.  They are
     # counted, not discarded quietly: an unexplained drop is how a backtest starts
     # disagreeing with its own ledger.
-    diagnostics["unexecuted_pending_intents"] = sum(
-        len(items) for items in state.pending.values()
+    terminal_pending = [
+        {
+            "classification": "END_OF_PANEL_CANCEL",
+            "kind": item.kind,
+            "signal_index": item.signal_index,
+            "execute_index": item.execute_index,
+            "column": item.column,
+        }
+        for items in state.pending.values()
+        for item in items
+    ]
+    diagnostics["end_of_panel_cancellations"].extend(terminal_pending)
+    diagnostics["unexecuted_pending_intents"] = len(terminal_pending)
+    diagnostics["end_of_panel_cancel_count"] = len(
+        diagnostics["end_of_panel_cancellations"]
     )
     state.pending.clear()
 

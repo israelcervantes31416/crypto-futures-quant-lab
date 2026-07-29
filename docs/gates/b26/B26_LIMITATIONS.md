@@ -2,16 +2,17 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** límites reales de implementación y evaluabilidad B26
-**Autoridad:** cobertura observada, código congelado y corrida exact-once
+**Autoridad:** cobertura observada, Confirmación 1 y mandato USER B26 RECOVERY
 **Última revisión:** 2026-07-28
 **Sustituye:** ninguno
-**No contiene:** permiso de reejecución o promoción
+**No contiene:** permiso de tercera confirmación o promoción sin gates
 
-1. **Defecto terminal causado.** La calibración no excluyó la última decisión
-   cuyo `next-open` cae fuera del panel. La única confirmación terminó con
+1. **Aborto técnico histórico preservado.** La calibración de Confirmación 1 no
+   excluyó la última decisión cuyo `next-open` cae fuera del panel. Terminó con
    `IndexError` después de los replays y antes de persistir métricas. No existe
    gross, net, PF, Calmar, CVaR, folds, DSR, PBO, Reality Check, SPA,
-   concentración o stress válido que reportar.
+   concentración o stress válido de esa ejecución. Su clasificación es
+   `B26_CONFIRMATION_1_TECHNICAL_ABORT`.
 2. **Cobertura ortogonal desigual.** Sólo BTC metrics llega a 2020-09; la
    mayoría de los otros once activos empieza en 2021-12. BVOL empieza en
    2023-06. El router aplica peso cero fuera de dominio; no se rellena historia.
@@ -33,6 +34,7 @@
    significa adquisición pública. No existe ledger contrafactual de shadow,
    órdenes, posiciones o Demo B26.
 
-**PENDIENTE no autorizado:** corregir el boundary y volver a congelar implicaría
-otra confirmación. El mandato consumió una; no se hace en esta rama sin un acto
-USER nuevo.
+9. **Confirmación final limitada.** El acto USER de recuperación autoriza una
+   sola Confirmación 2 con economía idéntica. Un segundo fallo técnico produce
+   `B26_CONFIRMATION_2_TECHNICAL_ABORT`; no existe tercera oportunidad. Resume
+   sólo continúa artefactos inmutables con los mismos hashes.

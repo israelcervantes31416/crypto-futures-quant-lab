@@ -3,11 +3,12 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** arquitectura real de datos ortogonales, régimen y mixture of
 experts B26
-**Autoridad:** implementación congelada `b26engine/*` y protocolo
-`8052b262…b82bdc2`
+**Autoridad:** implementación B26, protocolo de Confirmación 1
+`8052b262…b82bdc2` y mandato USER B26 RECOVERY
 **Última revisión:** 2026-07-28
 **Sustituye:** arquitectura candidata B25, preservando su núcleo económico
-**No contiene:** resultado económico válido ni autorización de promoción
+**No contiene:** resultado económico válido ni autorización de promoción sin
+gate
 
 ```mermaid
 flowchart TD
@@ -21,6 +22,10 @@ flowchart TD
   D --> S["Hazards competitivos y valor HOLD/EXIT"]
   S --> P["Replay B25: FLAT/OPEN/HOLD/EXIT + costos"]
   P --> G["TRAIN gate fail-closed"]
+  M --> T["Máscaras ejecutables 4/8/12/23 h"]
+  T --> D
+  P --> Q["Persistencia durable STAGE 0–8"]
+  Q --> G
 ```
 
 ## Implementación observable
@@ -50,7 +55,7 @@ flowchart TD
 - **Ejecución:** taker conservador promocional; híbrido sólo stress. No hay
   método de órdenes, proveedor de credenciales ni endpoint autenticado B26.
 
-## Frontera de fallo
+## Frontera de fallo y recuperación
 
 La reclamación exact-once ajustó expertos/routers y completó los dos replays de
 los cinco comparadores registrados. Al iniciar calibración, la última decisión
@@ -58,5 +63,13 @@ del fold final produjo `rows + 1 == panel.bars`; el acceso lanzó `IndexError`.
 El defecto está en `b26engine/evaluation.py:135` del código congelado.
 
 **HECHO:** ninguna cifra económica sobrevivió en un artefacto durable.
-**DECISIÓN:** no se corrige ni se reejecuta bajo el mismo mandato.
-**CONSECUENCIA:** `B26_TRAIN_NO_PASS`; VALIDATION/TEST continúan sellados.
+**CLASIFICACIÓN SUPERSEDENTE:**
+`B26_CONFIRMATION_1_TECHNICAL_ABORT`, no `NO_PASS` económico.
+
+El mandato USER de recuperación separa una Confirmación 2. `terminal.py`
+impide índices fuera de panel y formaliza las cuatro máscaras. El replay
+clasifica señales e intents terminales y conserva forced-flat, fees, funding y
+ledger causal. `durable.py` publica artefactos mediante temp+flush+fsync+rename,
+encadena etapas y sólo permite resume con hashes idénticos. Ninguno de estos
+cambios altera features, expertos, router, parámetros, costos, riesgo, stress o
+criterios de PASS. VALIDATION/TEST siguen sellados hasta un PASS completo.
