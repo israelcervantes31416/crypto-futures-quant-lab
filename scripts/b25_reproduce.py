@@ -26,6 +26,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from protocol_identity import compare_identity, content_digest  # noqa: E402
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FREEZE_PATH = REPO_ROOT / "docs/gates/b25/evidence/B25_PROTOCOL_FREEZE.json"
 CANONICAL_RESULT_PATH = REPO_ROOT / "docs/gates/b25/evidence/B25_TRAIN_RESULT.json"
@@ -407,6 +411,9 @@ def main(argv: list[str] | None = None) -> int:
         freeze_differences = compare(freeze, payload)
         report["preflight"]["freeze_difference_count"] = len(freeze_differences)
         report["preflight"]["freeze_differences"] = freeze_differences[:50]
+        # Content identity is the question a reproduction actually asks: the
+        # stored digest cannot match because it covers ``created_utc``.
+        report["preflight"]["identity"] = compare_identity(freeze, payload)
         Path(args.payload).write_text(
             json.dumps(payload, indent=2, sort_keys=True, default=float) + "\n",
             encoding="utf-8",
@@ -434,6 +441,15 @@ def main(argv: list[str] | None = None) -> int:
     }
     report["difference_count"] = len(differences)
     report["differences"] = differences[:200]
+    report["identity"] = {
+        "frozen_freeze_content_sha256": content_digest(freeze),
+        "run_protocol_sha256": reproduced["protocol_sha256"],
+        "note": (
+            "protocol_sha256 covers created_utc; content identity is compared in "
+            "the preflight mode of this driver and pinned by "
+            "tests/test_frozen_sources.py"
+        ),
+    }
     report["canonical_external_freeze"] = {
         "path": str(canonical_external_freeze),
         "sha256_before": external_freeze_before,

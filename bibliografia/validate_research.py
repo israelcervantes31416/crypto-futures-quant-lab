@@ -679,6 +679,10 @@ EXPECTED_PYTHON_FILES = {
     # código económico congelado en un workspace aislado. Sin red, sin órdenes,
     # sin splits sellados y sin reescribir evidencia terminal.
     "scripts/b25_reproduce.py",
+    # Identidad determinista de contenido de un protocolo, separada de
+    # `created_utc`, y guards contra mutación de fuentes congeladas.
+    "scripts/protocol_identity.py",
+    "tests/test_frozen_sources.py",
 }
 
 # Hosts públicos read-only autorizados por G3 SOLO dentro de g3data/ y sus tests.
@@ -3865,6 +3869,34 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def check_frozen_b25_sources(results: Results) -> None:
+    """The B25 protocol pins its economic code; a later fix must not edit it.
+
+    Commit a41c584 repaired B26 inside `b25engine/replay.py` and nothing
+    complained, which cost B25 its reproducibility contract.  This check makes
+    that mutation fail the canonical gate instead of surfacing months later.
+    """
+    freeze_path = ROOT / "docs/gates/b25/evidence/B25_PROTOCOL_FREEZE.json"
+    if not freeze_path.is_file():
+        results.failures.append("B25 protocol freeze is absent")
+        return
+    try:
+        frozen = json.loads(read_text(freeze_path)).get("code_hashes", {})
+    except (json.JSONDecodeError, UnicodeError):
+        results.failures.append("B25 protocol freeze is not readable JSON")
+        return
+    results.check(bool(frozen), "B25 protocol freeze declares no code hashes")
+    for name, expected in sorted(frozen.items()):
+        source = ROOT / "b25engine" / name
+        if not source.is_file():
+            results.failures.append(f"frozen B25 economic source missing: {name}")
+            continue
+        results.check(
+            hashlib.sha256(source.read_bytes()).hexdigest() == expected,
+            f"frozen B25 economic source mutated: b25engine/{name}",
+        )
+
+
 def main() -> int:
     args = parse_args()
     results = Results()
@@ -3886,6 +3918,7 @@ def main() -> int:
     check_b7_alpha_research_freeze(results, tracked)
     check_b8_realtime_demo(results, tracked)
     check_security_and_tracked_files(results, tracked)
+    check_frozen_b25_sources(results)
     if args.mode == "local-full":
         check_local_full(results, downloads)
     else:
