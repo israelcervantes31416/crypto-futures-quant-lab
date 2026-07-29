@@ -557,20 +557,17 @@ def _hazards_off_scope(model) -> Iterator[None]:
 def _flat_bundle(source):
     from b25engine.replay import SignalBundle
 
-    mu = np.where(np.isfinite(source.mu), 0.0, np.nan).astype(
-        source.mu.dtype
-    )
     return SignalBundle(
-        mu=mu,
-        se_mu=source.se_mu.copy(),
-        sigma=source.sigma.copy(),
+        mu=np.full_like(source.mu, np.nan),
+        se_mu=np.full_like(source.se_mu, np.nan),
+        sigma=np.full_like(source.sigma, np.nan),
         horizon_bars=source.horizon_bars,
-        laws=source.laws,
+        laws={},
         folds=source.folds,
         diagnostics={
             "candidate_id": FLAT,
             "derived_from": source.diagnostics.get("candidate_id"),
-            "operation": "ZERO_MEAN_NO_ENTRY_CONTROL",
+            "operation": "ALL_SIGNALS_UNAVAILABLE_NO_ENTRY_CONTROL",
         },
     )
 
@@ -875,6 +872,136 @@ def _portfolio_path_evidence() -> dict:
             "The executed sizing contract is the unchanged B25 ReplayConfig."
         ),
     }
+
+
+def _repair_flat_control(
+    preregistration_path: Path,
+    source_result_path: Path,
+) -> dict:
+    from b25engine.costs import PROMOTIONAL_SCENARIO
+    from b25engine.data import load_research_panel
+    from b25engine.folds import build_folds
+    from b25engine.policy import PolicyConfig
+    from b25engine.replay import ReplayConfig, SignalBundle
+    from b26engine.pipeline import build_context, load_or_build_features
+
+    preflight = _verify_preregistration(preregistration_path)
+    source_path = source_result_path.resolve()
+    _safe_external_input(source_path.parent)
+    source = _load_json(source_path)
+    if source.get("verdict") != "B25_B26_ATTRIBUTION_COMPLETE":
+        raise AttributionError("source attribution result is not complete")
+    if not source.get("terminal_evidence", {}).get("unchanged"):
+        raise AttributionError("source attribution did not preserve terminal evidence")
+
+    panel = load_research_panel(verify_hashes=True)
+    _assert_train_runtime_split(panel.split)
+    features, bundle = load_or_build_features(panel, use_cache=True)
+    folds = build_folds(panel.opens)
+    config = ReplayConfig()
+    policy = PolicyConfig()
+    context, _ = build_context(
+        panel,
+        features,
+        bundle["context"],
+        scenario=PROMOTIONAL_SCENARIO,
+        config=config,
+    )
+    shape = (panel.bars, len(panel.symbols))
+    flat = SignalBundle(
+        mu=np.full(shape, np.nan, dtype=np.float32),
+        se_mu=np.full(shape, np.nan, dtype=np.float32),
+        sigma=np.full(shape, np.nan, dtype=np.float32),
+        horizon_bars={fold.index: 92 for fold in folds},
+        laws={},
+        folds=folds,
+        diagnostics={
+            "candidate_id": FLAT,
+            "operation": "ALL_SIGNALS_UNAVAILABLE_NO_ENTRY_CONTROL",
+        },
+    )
+    fresh = _run_b26_arm(
+        panel=panel,
+        signals=flat,
+        context=context,
+        candidate_id=FLAT,
+        scenario=PROMOTIONAL_SCENARIO,
+        config=config,
+        policy=policy,
+    )
+    self_test = _assert_b26_self_test(
+        first=fresh,
+        panel=panel,
+        signals=flat,
+        context=context,
+        candidate_id=FLAT,
+        scenario=PROMOTIONAL_SCENARIO,
+        config=config,
+        policy=policy,
+    )
+    for mode in ("isolated", "continuous"):
+        metrics = fresh[mode]
+        if (
+            metrics["round_trips"] != 0
+            or metrics["gross_pnl_usdt"] != 0.0
+            or metrics["total_cost_usdt"] != 0.0
+            or metrics["net_pnl_usdt"] != 0.0
+        ):
+            raise AttributionError(
+                f"corrected flat control is not economically flat in {mode}"
+            )
+
+    corrected = json.loads(json.dumps(source, allow_nan=True))
+    original_flat = corrected["arms"][FLAT]
+    corrected["schema"] = "b25-b26-economic-attribution-run-v2"
+    corrected["preflight_after_flat_correction"] = preflight
+    corrected["arms"][FLAT] = _arm_summary(fresh)
+    corrected["self_tests"][FLAT] = self_test
+    for row in corrected["comparisons"]:
+        if row.get("control") != FLAT:
+            continue
+        treatment = row["treatment"]
+        row["delta"] = _delta_metrics(
+            corrected["arms"][FLAT],
+            corrected["arms"][treatment],
+        )
+        if corrected["arms"][treatment]["isolated"]["round_trips"] == 0:
+            row["delta"]["classification"] = "INCONCLUSIVE"
+            row["delta"]["classification_reason"] = (
+                "the diagnostic expert had no executable OOF arm"
+            )
+    corrected["flat_control_correction"] = {
+        "status": "PASS_DELTA_ZERO_AND_NO_TRADES",
+        "source_result": str(source_path),
+        "source_result_sha256": _sha256_file(source_path),
+        "original_flat_arm_rejected": original_flat,
+        "reason": (
+            "A zero mean is not a no-entry control under a funding-aware "
+            "policy. The corrected control makes every signal unavailable."
+        ),
+        "multiplicity_note": (
+            "The preregistered 19-arm family statistics are unchanged. "
+            "E6 and E8 remain counted as attempted but non-executable trials; "
+            "their component classifications are INCONCLUSIVE."
+        ),
+    }
+    terminal_after = {
+        str(path.relative_to(REPO_ROOT)).replace("\\", "/"): _sha256_file(path)
+        for path in (
+            B25_RESULT_PATH,
+            B25_FREEZE_PATH,
+            B26_RESULT_PATH,
+            B26_FREEZE_PATH,
+        )
+    }
+    if terminal_after != source["terminal_evidence"]["sha256_after"]:
+        raise AttributionError("terminal evidence changed before flat correction")
+    corrected["terminal_evidence"]["sha256_after_flat_correction"] = (
+        terminal_after
+    )
+    corrected["terminal_evidence"]["unchanged_after_flat_correction"] = True
+    corrected["verdict"] = "B25_B26_ATTRIBUTION_COMPLETE"
+    return corrected
 
 
 def _build_comparisons(
@@ -1373,6 +1500,20 @@ def _parser() -> argparse.ArgumentParser:
             "their reports and exact economic self-test"
         ),
     )
+    repair = subparsers.add_parser(
+        "repair-flat",
+        help=(
+            "replace the rejected zero-mean control with a verified no-entry "
+            "control without refitting economic arms"
+        ),
+    )
+    repair.add_argument(
+        "--preregistration",
+        type=Path,
+        default=DEFAULT_PREREGISTRATION,
+    )
+    repair.add_argument("--source-result", type=Path, required=True)
+    repair.add_argument("--output-dir", type=Path, required=True)
     return parser
 
 
@@ -1390,12 +1531,18 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         output = _safe_external_output(args.output_dir)
         try:
-            result = _run_attribution(
-                args.preregistration.resolve(),
-                output,
-                use_cache=not args.no_cache,
-                b25_control_dir=args.reuse_b25_controls_from,
-            )
+            if args.command == "repair-flat":
+                result = _repair_flat_control(
+                    args.preregistration.resolve(),
+                    args.source_result,
+                )
+            else:
+                result = _run_attribution(
+                    args.preregistration.resolve(),
+                    output,
+                    use_cache=not args.no_cache,
+                    b25_control_dir=args.reuse_b25_controls_from,
+                )
         except Exception as error:
             blocked = {
                 "schema": "b25-b26-economic-attribution-blocked-v1",
@@ -1408,7 +1555,11 @@ def main(argv: list[str] | None = None) -> int:
             }
             _write_json(output / "B25_B26_ATTRIBUTION_BLOCKED.json", blocked)
             raise
-        result_path = output / "B25_B26_ATTRIBUTION_RUN.json"
+        result_path = output / (
+            "B25_B26_ATTRIBUTION_RUN_CORRECTED.json"
+            if args.command == "repair-flat"
+            else "B25_B26_ATTRIBUTION_RUN.json"
+        )
         _write_json(result_path, result)
         print(
             json.dumps(
