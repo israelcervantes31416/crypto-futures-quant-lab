@@ -51,6 +51,25 @@ MUST NOT:
 - Rama de tarea y PR; nunca cambios directos en `main`.
 - Sin force-push, rebase destructivo, squash genealógico o merge automático.
 
+## Política de ramas y worktrees
+
+- No crear un worktree por experimento.
+- Mantener una sola rama activa de investigación y, sólo si es imprescindible,
+  una rama adicional de recuperación.
+- Una rama económica nueva requiere autorización USER explícita.
+- Cerrar y eliminar cada rama al integrarla o rechazarla.
+- No abrir B27 automáticamente ni ejecutar investigación desde `main`.
+- Mantenimiento pequeño puede usar una rama temporal corta y debe cerrarla.
+
+## Operación local
+
+- Estado breve: `scripts/project_status.ps1`.
+- Colector: `collector_start.ps1`, `collector_status.ps1`,
+  `collector_stop.ps1` y `collector_verify.ps1`, todos bajo `scripts/`.
+- Instalar protecciones: `scripts/install_git_hooks.ps1`.
+- El bypass temporal `ALLOW_CANONICAL_MAIN_PUSH=1` requiere una acción
+  consciente; no permite force-push ni eliminar `main`.
+
 ## Validación focal base
 
 ```powershell

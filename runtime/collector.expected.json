@@ -1,0 +1,28 @@
+{
+  "schema": "collector-expected-v1",
+  "mode": "public_only",
+  "external_root": "C:\\Users\\israe\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b26_shadow",
+  "segment_duration_seconds": 3600,
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT",
+    "BNBUSDT"
+  ],
+  "feeds": [
+    "aggTrade",
+    "bookTicker",
+    "depth20@100ms",
+    "forceOrder",
+    "markPrice@1s",
+    "public REST depth snapshot",
+    "public REST open interest",
+    "public REST premium index"
+  ],
+  "lock": "collector.lock",
+  "expected_main_commit": "DERIVE_FROM_ORIGIN_MAIN_AT_RUNTIME",
+  "credentials": false,
+  "authenticated_endpoints": false,
+  "order_transmission": false,
+  "strategy_runtime": false
+}
