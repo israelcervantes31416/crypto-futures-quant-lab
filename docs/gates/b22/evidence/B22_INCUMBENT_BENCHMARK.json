@@ -1,0 +1,960 @@
+{
+  "schema": "b22-incumbent-benchmark-v1",
+  "note": "El benchmark se calcula SOLO sobre TRAIN y con el protocolo congelado de B22. La cifra +33.63 USDT de B21.3.2 provino de una ventana de 30 dias sobre el panel fusionado TRAIN+VALIDATION+TEST con funding constante; no es comparable y no se pretende refutarla.",
+  "runs": {
+    "INCUMBENT_B21_3_3": {
+      "costs_x1.0": {
+        "net_pnl_usdt": -331.2434636925414,
+        "calmar": -1.1436180847148483,
+        "expectancy_usdt": -0.4738819223069262,
+        "profit_factor": 0.7497987068763858,
+        "maximum_drawdown_fraction": 0.08894975492153143,
+        "sharpe_informative": -2.4571134571517153,
+        "downside_deviation": 0.00033343413689048253,
+        "expected_shortfall_fraction": 0.0008366681829134045,
+        "turnover_notional": 213194.2450107702,
+        "fees_usdt": 213.31418608439984,
+        "funding_usdt": 4.054400247970033,
+        "slippage_usdt": 63.99425582531994,
+        "round_trips": 699,
+        "active_days": 195,
+        "median_duration_hours": 4.0,
+        "mean_duration_hours": 3.994277539341917,
+        "win_rate": 0.43490701001430615,
+        "average_win_usdt": 3.265343476536197,
+        "average_loss_usdt": -3.3516655204039125,
+        "payoff_ratio": 0.9742450303163566,
+        "mean_mae_fraction": -0.013784646822123086,
+        "mean_mfe_fraction": 0.014418023711569907,
+        "long_net_pnl_usdt": -53.99919813633699,
+        "short_net_pnl_usdt": -277.2442655562045,
+        "long_round_trips": 353,
+        "short_round_trips": 346,
+        "symbol_concentration_hhi": 0.2551909529230077,
+        "exit_reason_counts": {
+          "EXIT_MAX_HORIZON": 696,
+          "STOP": 3
+        },
+        "entry_reason_counts": {
+          "BREAKOUT": 376,
+          "DAY_TSMOM": 323
+        },
+        "decisions": 22820,
+        "abstentions": 22077,
+        "abstention_share": 0.9674408413672217,
+        "evaluated_bars": 22820,
+        "evaluated_days": 237.70833333333334,
+        "per_fold": {
+          "0": {
+            "net_pnl_usdt": -54.31593202342005,
+            "round_trips": 94
+          },
+          "1": {
+            "net_pnl_usdt": -39.729012441750605,
+            "round_trips": 74
+          },
+          "2": {
+            "net_pnl_usdt": -89.62831706106881,
+            "round_trips": 95
+          },
+          "3": {
+            "net_pnl_usdt": 91.62518532605652,
+            "round_trips": 71
+          },
+          "4": {
+            "net_pnl_usdt": -25.789168530187382,
+            "round_trips": 89
+          },
+          "5": {
+            "net_pnl_usdt": -70.37557088506664,
+            "round_trips": 95
+          },
+          "6": {
+            "net_pnl_usdt": -49.374032515428084,
+            "round_trips": 77
+          },
+          "7": {
+            "net_pnl_usdt": -14.854970767757559,
+            "round_trips": 65
+          }
+        },
+        "fold_positive_share": 0.125,
+        "folds": 8,
+        "gross_usdt": -49.88062153485166,
+        "gross_bps_per_round_trip": -2.339679550558777,
+        "cost_bps_per_round_trip": 13.19748767812545
+      },
+      "costs_x1.5": {
+        "net_pnl_usdt": -461.70151412679644,
+        "calmar": -1.2593869534675137,
+        "expectancy_usdt": -0.6605171875919834,
+        "profit_factor": 0.66648887404561,
+        "maximum_drawdown_fraction": 0.11258500771898293,
+        "sharpe_informative": -3.4620649428731665,
+        "downside_deviation": 0.00033554953112648625,
+        "expected_shortfall_fraction": 0.0008484855382706575,
+        "turnover_notional": 210470.6887428855,
+        "fees_usdt": 315.88245780618615,
+        "funding_usdt": 4.0059400793368525,
+        "slippage_usdt": 94.76473734185585,
+        "round_trips": 699,
+        "active_days": 195,
+        "median_duration_hours": 4.0,
+        "mean_duration_hours": 3.994277539341917,
+        "win_rate": 0.41917024320457796,
+        "average_win_usdt": 3.149026068237304,
+        "average_loss_usdt": -3.4097688475870114,
+        "payoff_ratio": 0.9235306582338486,
+        "mean_mae_fraction": -0.013784646822123086,
+        "mean_mfe_fraction": 0.014418023711569907,
+        "long_net_pnl_usdt": -125.18307496858718,
+        "short_net_pnl_usdt": -336.5184391582093,
+        "long_round_trips": 353,
+        "short_round_trips": 346,
+        "symbol_concentration_hhi": 0.2592582455773877,
+        "exit_reason_counts": {
+          "EXIT_MAX_HORIZON": 696,
+          "STOP": 3
+        },
+        "entry_reason_counts": {
+          "BREAKOUT": 376,
+          "DAY_TSMOM": 323
+        },
+        "decisions": 22820,
+        "abstentions": 22077,
+        "abstention_share": 0.9674408413672217,
+        "evaluated_bars": 22820,
+        "evaluated_days": 237.70833333333334,
+        "per_fold": {
+          "0": {
+            "net_pnl_usdt": -74.53092123300704,
+            "round_trips": 94
+          },
+          "1": {
+            "net_pnl_usdt": -55.52951989467803,
+            "round_trips": 74
+          },
+          "2": {
+            "net_pnl_usdt": -104.96242209332944,
+            "round_trips": 95
+          },
+          "3": {
+            "net_pnl_usdt": 76.72743409285047,
+            "round_trips": 71
+          },
+          "4": {
+            "net_pnl_usdt": -40.758336834691164,
+            "round_trips": 89
+          },
+          "5": {
+            "net_pnl_usdt": -89.79172860749084,
+            "round_trips": 95
+          },
+          "6": {
+            "net_pnl_usdt": -62.720770127680034,
+            "round_trips": 77
+          },
+          "7": {
+            "net_pnl_usdt": -25.60519558713001,
+            "round_trips": 65
+          }
+        },
+        "fold_positive_share": 0.125,
+        "folds": 8,
+        "gross_usdt": -47.04837889941759,
+        "gross_bps_per_round_trip": -2.23538865104835,
+        "cost_bps_per_round_trip": 19.701229549066852
+      },
+      "costs_x2.0": {
+        "net_pnl_usdt": -587.5334998761874,
+        "calmar": -1.3237202688100211,
+        "expectancy_usdt": -0.8405343345868204,
+        "profit_factor": 0.59310713105208,
+        "maximum_drawdown_fraction": 0.13630596708528903,
+        "sharpe_informative": -4.443514704089414,
+        "downside_deviation": 0.0003383362646840807,
+        "expected_shortfall_fraction": 0.0008627010651661195,
+        "turnover_notional": 207334.1824655396,
+        "fees_usdt": 414.9005531686922,
+        "funding_usdt": 3.9609749110571846,
+        "slippage_usdt": 124.47016595060765,
+        "round_trips": 699,
+        "active_days": 195,
+        "median_duration_hours": 4.0,
+        "mean_duration_hours": 3.994277539341917,
+        "win_rate": 0.39628040057224606,
+        "average_win_usdt": 3.0917611248269883,
+        "average_loss_usdt": -3.4216856195574947,
+        "payoff_ratio": 0.9035783729385479,
+        "mean_mae_fraction": -0.013784646822123086,
+        "mean_mfe_fraction": 0.014418023711569907,
+        "long_net_pnl_usdt": -192.73665791395547,
+        "short_net_pnl_usdt": -394.79684196223195,
+        "long_round_trips": 353,
+        "short_round_trips": 346,
+        "symbol_concentration_hhi": 0.28724475506688646,
+        "exit_reason_counts": {
+          "EXIT_MAX_HORIZON": 696,
+          "STOP": 3
+        },
+        "entry_reason_counts": {
+          "BREAKOUT": 376,
+          "DAY_TSMOM": 323
+        },
+        "decisions": 22820,
+        "abstentions": 22077,
+        "abstention_share": 0.9674408413672217,
+        "evaluated_bars": 22820,
+        "evaluated_days": 237.70833333333334,
+        "per_fold": {
+          "0": {
+            "net_pnl_usdt": -94.74192990494348,
+            "round_trips": 94
+          },
+          "1": {
+            "net_pnl_usdt": -70.64279523101084,
+            "round_trips": 74
+          },
+          "2": {
+            "net_pnl_usdt": -120.0953332586825,
+            "round_trips": 95
+          },
+          "3": {
+            "net_pnl_usdt": 62.19173765762829,
+            "round_trips": 71
+          },
+          "4": {
+            "net_pnl_usdt": -55.1952777004608,
+            "round_trips": 89
+          },
+          "5": {
+            "net_pnl_usdt": -108.5904932263994,
+            "round_trips": 95
+          },
+          "6": {
+            "net_pnl_usdt": -74.85214874570848,
+            "round_trips": 77
+          },
+          "7": {
+            "net_pnl_usdt": -34.384411355251714,
+            "round_trips": 65
+          }
+        },
+        "fold_positive_share": 0.125,
+        "folds": 8,
+        "gross_usdt": -44.20180584583034,
+        "gross_bps_per_round_trip": -2.131911164873983,
+        "cost_bps_per_round_trip": 26.205601390434627
+      },
+      "costs_x3.0": {
+        "net_pnl_usdt": -830.5698788908271,
+        "calmar": -1.3999111828570856,
+        "expectancy_usdt": -1.1882258639353749,
+        "profit_factor": 0.47082955452598796,
+        "maximum_drawdown_fraction": 0.18220242270093093,
+        "sharpe_informative": -6.3508373664345905,
+        "downside_deviation": 0.0003485572246025466,
+        "expected_shortfall_fraction": 0.0008981179158858884,
+        "turnover_notional": 200856.5198289815,
+        "fees_usdt": 602.9004933628945,
+        "funding_usdt": 3.831624058184759,
+        "slippage_usdt": 180.87014800886834,
+        "round_trips": 699,
+        "active_days": 195,
+        "median_duration_hours": 4.0,
+        "mean_duration_hours": 3.994277539341917,
+        "win_rate": 0.35765379113018597,
+        "average_win_usdt": 2.9559991448923575,
+        "average_loss_usdt": -3.495700813171306,
+        "payoff_ratio": 0.8456098799286743,
+        "mean_mae_fraction": -0.013784646822123086,
+        "mean_mfe_fraction": 0.014418023711569907,
+        "long_net_pnl_usdt": -324.2331148744046,
+        "short_net_pnl_usdt": -506.3367640164226,
+        "long_round_trips": 353,
+        "short_round_trips": 346,
+        "symbol_concentration_hhi": 0.34171853416670817,
+        "exit_reason_counts": {
+          "EXIT_MAX_HORIZON": 696,
+          "STOP": 3
+        },
+        "entry_reason_counts": {
+          "BREAKOUT": 376,
+          "DAY_TSMOM": 323
+        },
+        "decisions": 22820,
+        "abstentions": 22077,
+        "abstention_share": 0.9674408413672217,
+        "evaluated_bars": 22820,
+        "evaluated_days": 237.70833333333334,
+        "per_fold": {
+          "0": {
+            "net_pnl_usdt": -134.90012809544567,
+            "round_trips": 94
+          },
+          "1": {
+            "net_pnl_usdt": -100.96420386141139,
+            "round_trips": 74
+          },
+          "2": {
+            "net_pnl_usdt": -149.48734378137775,
+            "round_trips": 95
+          },
+          "3": {
+            "net_pnl_usdt": 34.78391144064283,
+            "round_trips": 71
+          },
+          "4": {
+            "net_pnl_usdt": -80.60289324291773,
+            "round_trips": 89
+          },
+          "5": {
+            "net_pnl_usdt": -143.10942610846425,
+            "round_trips": 95
+          },
+          "6": {
+            "net_pnl_usdt": -99.79878388190073,
+            "round_trips": 77
+          },
+          "7": {
+            "net_pnl_usdt": -52.425332819625076,
+            "round_trips": 65
+          }
+        },
+        "fold_positive_share": 0.125,
+        "folds": 8,
+        "gross_usdt": -42.967613460879484,
+        "gross_bps_per_round_trip": -2.139219254493909,
+        "cost_bps_per_round_trip": 39.212183209215645
+      }
+    },
+    "BASELINE_LONG": {
+      "costs_x1.0": {
+        "net_pnl_usdt": -367.3600425930355,
+        "calmar": -0.9370655298920926,
+        "expectancy_usdt": -0.4691699139119227,
+        "profit_factor": 0.885290513271985,
+        "maximum_drawdown_fraction": 0.12039277011263257,
+        "sharpe_informative": -0.9576627961039053,
+        "downside_deviation": 0.000437443795882841,
+        "expected_shortfall_fraction": 0.0016743624671893026,
+        "turnover_notional": 202832.4964464039,
+        "fees_usdt": 202.7862962942451,
+        "funding_usdt": 10.677542703326662,
+        "slippage_usdt": 61.49589927781899,
+        "round_trips": 783,
+        "active_days": 239,
+        "median_duration_hours": 23.0,
+        "mean_duration_hours": 21.85727969348659,
+        "win_rate": 0.4648786717752235,
+        "average_win_usdt": 7.78891576258111,
+        "average_loss_usdt": -7.643258663896323,
+        "payoff_ratio": 1.019056936980664,
+        "mean_mae_fraction": -0.035052907257154466,
+        "mean_mfe_fraction": 0.03338829213485697,
+        "long_net_pnl_usdt": -367.3600425930355,
+        "short_net_pnl_usdt": 0.0,
+        "long_round_trips": 783,
+        "short_round_trips": 0,
+        "symbol_concentration_hhi": 0.0,
+        "exit_reason_counts": {
+          "HARD_CAP_23H": 699,
+          "STOP": 81,
+          "END_OF_SAMPLE_FLATTEN": 3
+        },
+        "entry_reason_counts": {
+          "BASELINE_LONG": 783
+        },
+        "decisions": 22820,
+        "abstentions": 22106,
+        "abstention_share": 0.9687116564417177,
+        "evaluated_bars": 22820,
+        "evaluated_days": 237.70833333333334,
+        "per_fold": {
+          "0": {
+            "net_pnl_usdt": 1.9447028493469833,
+            "round_trips": 92
+          },
+          "1": {
+            "net_pnl_usdt": 98.9779644159157,
+            "round_trips": 90
+          },
+          "2": {
+            "net_pnl_usdt": -148.0516247158007,
+            "round_trips": 96
+          },
+          "3": {
+            "net_pnl_usdt": 145.16344188384747,
+            "round_trips": 90
+          },
+          "4": {
+            "net_pnl_usdt": -63.63782730294034,
+            "round_trips": 89
+          },
+          "5": {
+            "net_pnl_usdt": 6.0425676283785785,
+            "round_trips": 92
+          },
+          "6": {
+            "net_pnl_usdt": -20.142603451530046,
+            "round_trips": 97
+          },
+          "7": {
+            "net_pnl_usdt": -314.5666838548083,
+            "round_trips": 94
+          }
+        },
+        "fold_positive_share": 0.5,
+        "folds": 8,
+        "gross_usdt": -92.40030431764472,
+        "gross_bps_per_round_trip": -4.555498055611637,
+        "cost_bps_per_round_trip": 13.55600030037818
+      },
+      "costs_x1.5": {
+        "net_pnl_usdt": -486.34048355964416,
+        "calmar": -1.0821106062222552,
+        "expectancy_usdt": -0.6211245000761739,
+        "profit_factor": 0.8492367532387346,
+        "maximum_drawdown_fraction": 0.1380216521099972,
+        "sharpe_informative": -1.3029866183181078,
+        "downside_deviation": 0.00043821375170018036,
+        "expected_shortfall_fraction": 0.0016770139393299502,
+        "turnover_notional": 200213.617180631,
+        "fees_usdt": 300.2569511773625,
+        "funding_usdt": 10.404106608146103,
+        "slippage_usdt": 91.04663432883295,
+        "round_trips": 783,
+        "active_days": 239,
+        "median_duration_hours": 23.0,
+        "mean_duration_hours": 21.85727969348659,
+        "win_rate": 0.45721583652618136,
+        "average_win_usdt": 7.652277226943213,
+        "average_loss_usdt": -7.590248778365445,
+        "payoff_ratio": 1.0081721232582743,
+        "mean_mae_fraction": -0.035052907257154466,
+        "mean_mfe_fraction": 0.03338829213485697,
+        "long_net_pnl_usdt": -486.34048355964416,
+        "short_net_pnl_usdt": 0.0,
+        "long_round_trips": 783,
+        "short_round_trips": 0,
+        "symbol_concentration_hhi": 0.0,
+        "exit_reason_counts": {
+          "HARD_CAP_23H": 699,
+          "STOP": 81,
+          "END_OF_SAMPLE_FLATTEN": 3
+        },
+        "entry_reason_counts": {
+          "BASELINE_LONG": 783
+        },
+        "decisions": 22820,
+        "abstentions": 22106,
+        "abstention_share": 0.9687116564417177,
+        "evaluated_bars": 22820,
+        "evaluated_days": 237.70833333333334,
+        "per_fold": {
+          "0": {
+            "net_pnl_usdt": -10.077277076107194,
+            "round_trips": 92
+          },
+          "1": {
+            "net_pnl_usdt": 81.00670246255702,
+            "round_trips": 90
+          },
+          "2": {
+            "net_pnl_usdt": -163.18949880107414,
+            "round_trips": 96
+          },
+          "3": {
+            "net_pnl_usdt": 130.91625595349643,
+            "round_trips": 90
+          },
+          "4": {
+            "net_pnl_usdt": -74.39248979805876,
+            "round_trips": 89
+          },
+          "5": {
+            "net_pnl_usdt": -13.291505122495035,
+            "round_trips": 92
+          },
+          "6": {
+            "net_pnl_usdt": -35.16428733909854,
+            "round_trips": 97
+          },
+          "7": {
+            "net_pnl_usdt": -322.11002262128744,
+            "round_trips": 94
+          }
+        },
+        "fold_positive_share": 0.25,
+        "folds": 8,
+        "gross_usdt": -84.63279144530254,
+        "gross_bps_per_round_trip": -4.227124640026236,
+        "cost_bps_per_round_trip": 20.063954578670057
+      },
+      "costs_x2.0": {
+        "net_pnl_usdt": -602.0093960451671,
+        "calmar": -1.188375740491856,
+        "expectancy_usdt": -0.7688498033782467,
+        "profit_factor": 0.8147685614925029,
+        "maximum_drawdown_fraction": 0.15557074993115885,
+        "sharpe_informative": -1.645913843526512,
+        "downside_deviation": 0.0004395556445402086,
+        "expected_shortfall_fraction": 0.0016819685624668622,
+        "turnover_notional": 197621.2691413146,
+        "fees_usdt": 395.1656494542914,
+        "funding_usdt": 10.139140161250698,
+        "slippage_usdt": 119.81577809179741,
+        "round_trips": 783,
+        "active_days": 239,
+        "median_duration_hours": 23.0,
+        "mean_duration_hours": 21.85727969348659,
+        "win_rate": 0.4444444444444444,
+        "average_win_usdt": 7.60928042257308,
+        "average_loss_usdt": -7.471353984139308,
+        "payoff_ratio": 1.0184607018656284,
+        "mean_mae_fraction": -0.035052907257154466,
+        "mean_mfe_fraction": 0.03338829213485697,
+        "long_net_pnl_usdt": -602.0093960451671,
+        "short_net_pnl_usdt": 0.0,
+        "long_round_trips": 783,
+        "short_round_trips": 0,
+        "symbol_concentration_hhi": 0.0,
+        "exit_reason_counts": {
+          "HARD_CAP_23H": 699,
+          "STOP": 81,
+          "END_OF_SAMPLE_FLATTEN": 3
+        },
+        "entry_reason_counts": {
+          "BASELINE_LONG": 783
+        },
+        "decisions": 22820,
+        "abstentions": 22106,
+        "abstention_share": 0.9687116564417177,
+        "evaluated_bars": 22820,
+        "evaluated_days": 237.70833333333334,
+        "per_fold": {
+          "0": {
+            "net_pnl_usdt": -22.073975007201096,
+            "round_trips": 92
+          },
+          "1": {
+            "net_pnl_usdt": 63.1614160668584,
+            "round_trips": 90
+          },
+          "2": {
+            "net_pnl_usdt": -177.56105126464982,
+            "round_trips": 96
+          },
+          "3": {
+            "net_pnl_usdt": 117.03133202601474,
+            "round_trips": 90
+          },
+          "4": {
+            "net_pnl_usdt": -84.84842224563361,
+            "round_trips": 89
+          },
+          "5": {
+            "net_pnl_usdt": -32.0036692890386,
+            "round_trips": 92
+          },
+          "6": {
+            "net_pnl_usdt": -49.580858675158545,
+            "round_trips": 97
+          },
+          "7": {
+            "net_pnl_usdt": -329.32179970593023,
+            "round_trips": 94
+          }
+        },
+        "fold_positive_share": 0.25,
+        "folds": 8,
+        "gross_usdt": -76.88882833782765,
+        "gross_bps_per_round_trip": -3.890716250933807,
+        "cost_bps_per_round_trip": 26.57206736850968
+      },
+      "costs_x3.0": {
+        "net_pnl_usdt": -830.3162464311667,
+        "calmar": -1.3388655275541848,
+        "expectancy_usdt": -1.0604294335008515,
+        "profit_factor": 0.7486742818675444,
+        "maximum_drawdown_fraction": 0.1904517769343525,
+        "sharpe_informative": -2.345291857092814,
+        "downside_deviation": 0.0004426336382458441,
+        "expected_shortfall_fraction": 0.001693075456830475,
+        "turnover_notional": 192507.9169827429,
+        "fees_usdt": 577.4214384460294,
+        "funding_usdt": 9.64082142679083,
+        "slippage_usdt": 175.0456517587916,
+        "round_trips": 783,
+        "active_days": 239,
+        "median_duration_hours": 23.0,
+        "mean_duration_hours": 21.85727969348659,
+        "win_rate": 0.42911877394636017,
+        "average_win_usdt": 7.361397015696352,
+        "average_loss_usdt": -7.390929851689353,
+        "payoff_ratio": 0.9960041785559296,
+        "mean_mae_fraction": -0.035052907257154466,
+        "mean_mfe_fraction": 0.03338829213485697,
+        "long_net_pnl_usdt": -830.3162464311667,
+        "short_net_pnl_usdt": 0.0,
+        "long_round_trips": 783,
+        "short_round_trips": 0,
+        "symbol_concentration_hhi": 0.0,
+        "exit_reason_counts": {
+          "HARD_CAP_23H": 699,
+          "STOP": 81,
+          "END_OF_SAMPLE_FLATTEN": 3
+        },
+        "entry_reason_counts": {
+          "BASELINE_LONG": 783
+        },
+        "decisions": 22820,
+        "abstentions": 22106,
+        "abstention_share": 0.9687116564417177,
+        "evaluated_bars": 22820,
+        "evaluated_days": 237.70833333333334,
+        "per_fold": {
+          "0": {
+            "net_pnl_usdt": -45.992852335589184,
+            "round_trips": 92
+          },
+          "1": {
+            "net_pnl_usdt": 27.96586804200787,
+            "round_trips": 90
+          },
+          "2": {
+            "net_pnl_usdt": -211.80960227096136,
+            "round_trips": 96
+          },
+          "3": {
+            "net_pnl_usdt": 89.92329676363185,
+            "round_trips": 90
+          },
+          "4": {
+            "net_pnl_usdt": -104.74620328819627,
+            "round_trips": 89
+          },
+          "5": {
+            "net_pnl_usdt": -67.52709132611764,
+            "round_trips": 92
+          },
+          "6": {
+            "net_pnl_usdt": -76.52619358291868,
+            "round_trips": 97
+          },
+          "7": {
+            "net_pnl_usdt": -341.82749298300615,
+            "round_trips": 94
+          }
+        },
+        "fold_positive_share": 0.25,
+        "folds": 8,
+        "gross_usdt": -68.20833479955492,
+        "gross_bps_per_round_trip": -3.543144399908984,
+        "cost_bps_per_round_trip": 39.58839322436437
+      }
+    },
+    "BASELINE_FLAT": {
+      "costs_x1.0": {
+        "net_pnl_usdt": 0.0,
+        "calmar": 0.0,
+        "expectancy_usdt": 0.0,
+        "profit_factor": 0.0,
+        "maximum_drawdown_fraction": 0.0,
+        "sharpe_informative": 0.0,
+        "downside_deviation": 0.0,
+        "expected_shortfall_fraction": -0.0,
+        "turnover_notional": 0.0,
+        "fees_usdt": 0.0,
+        "funding_usdt": 0.0,
+        "slippage_usdt": 0.0,
+        "round_trips": 0,
+        "active_days": 0,
+        "median_duration_hours": 0.0,
+        "mean_duration_hours": 0.0,
+        "win_rate": 0.0,
+        "average_win_usdt": 0.0,
+        "average_loss_usdt": 0.0,
+        "payoff_ratio": 0.0,
+        "mean_mae_fraction": 0.0,
+        "mean_mfe_fraction": 0.0,
+        "long_net_pnl_usdt": 0.0,
+        "short_net_pnl_usdt": 0.0,
+        "long_round_trips": 0,
+        "short_round_trips": 0,
+        "symbol_concentration_hhi": 0.0,
+        "exit_reason_counts": {},
+        "entry_reason_counts": {},
+        "decisions": 22820,
+        "abstentions": 22820,
+        "abstention_share": 1.0,
+        "evaluated_bars": 22820,
+        "evaluated_days": 237.70833333333334,
+        "per_fold": {
+          "0": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "1": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "2": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "3": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "4": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "5": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "6": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "7": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          }
+        },
+        "fold_positive_share": 0.0,
+        "folds": 8,
+        "gross_usdt": 0,
+        "gross_bps_per_round_trip": 0.0,
+        "cost_bps_per_round_trip": 0.0
+      },
+      "costs_x1.5": {
+        "net_pnl_usdt": 0.0,
+        "calmar": 0.0,
+        "expectancy_usdt": 0.0,
+        "profit_factor": 0.0,
+        "maximum_drawdown_fraction": 0.0,
+        "sharpe_informative": 0.0,
+        "downside_deviation": 0.0,
+        "expected_shortfall_fraction": -0.0,
+        "turnover_notional": 0.0,
+        "fees_usdt": 0.0,
+        "funding_usdt": 0.0,
+        "slippage_usdt": 0.0,
+        "round_trips": 0,
+        "active_days": 0,
+        "median_duration_hours": 0.0,
+        "mean_duration_hours": 0.0,
+        "win_rate": 0.0,
+        "average_win_usdt": 0.0,
+        "average_loss_usdt": 0.0,
+        "payoff_ratio": 0.0,
+        "mean_mae_fraction": 0.0,
+        "mean_mfe_fraction": 0.0,
+        "long_net_pnl_usdt": 0.0,
+        "short_net_pnl_usdt": 0.0,
+        "long_round_trips": 0,
+        "short_round_trips": 0,
+        "symbol_concentration_hhi": 0.0,
+        "exit_reason_counts": {},
+        "entry_reason_counts": {},
+        "decisions": 22820,
+        "abstentions": 22820,
+        "abstention_share": 1.0,
+        "evaluated_bars": 22820,
+        "evaluated_days": 237.70833333333334,
+        "per_fold": {
+          "0": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "1": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "2": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "3": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "4": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "5": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "6": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "7": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          }
+        },
+        "fold_positive_share": 0.0,
+        "folds": 8,
+        "gross_usdt": 0,
+        "gross_bps_per_round_trip": 0.0,
+        "cost_bps_per_round_trip": 0.0
+      },
+      "costs_x2.0": {
+        "net_pnl_usdt": 0.0,
+        "calmar": 0.0,
+        "expectancy_usdt": 0.0,
+        "profit_factor": 0.0,
+        "maximum_drawdown_fraction": 0.0,
+        "sharpe_informative": 0.0,
+        "downside_deviation": 0.0,
+        "expected_shortfall_fraction": -0.0,
+        "turnover_notional": 0.0,
+        "fees_usdt": 0.0,
+        "funding_usdt": 0.0,
+        "slippage_usdt": 0.0,
+        "round_trips": 0,
+        "active_days": 0,
+        "median_duration_hours": 0.0,
+        "mean_duration_hours": 0.0,
+        "win_rate": 0.0,
+        "average_win_usdt": 0.0,
+        "average_loss_usdt": 0.0,
+        "payoff_ratio": 0.0,
+        "mean_mae_fraction": 0.0,
+        "mean_mfe_fraction": 0.0,
+        "long_net_pnl_usdt": 0.0,
+        "short_net_pnl_usdt": 0.0,
+        "long_round_trips": 0,
+        "short_round_trips": 0,
+        "symbol_concentration_hhi": 0.0,
+        "exit_reason_counts": {},
+        "entry_reason_counts": {},
+        "decisions": 22820,
+        "abstentions": 22820,
+        "abstention_share": 1.0,
+        "evaluated_bars": 22820,
+        "evaluated_days": 237.70833333333334,
+        "per_fold": {
+          "0": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "1": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "2": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "3": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "4": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "5": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "6": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "7": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          }
+        },
+        "fold_positive_share": 0.0,
+        "folds": 8,
+        "gross_usdt": 0,
+        "gross_bps_per_round_trip": 0.0,
+        "cost_bps_per_round_trip": 0.0
+      },
+      "costs_x3.0": {
+        "net_pnl_usdt": 0.0,
+        "calmar": 0.0,
+        "expectancy_usdt": 0.0,
+        "profit_factor": 0.0,
+        "maximum_drawdown_fraction": 0.0,
+        "sharpe_informative": 0.0,
+        "downside_deviation": 0.0,
+        "expected_shortfall_fraction": -0.0,
+        "turnover_notional": 0.0,
+        "fees_usdt": 0.0,
+        "funding_usdt": 0.0,
+        "slippage_usdt": 0.0,
+        "round_trips": 0,
+        "active_days": 0,
+        "median_duration_hours": 0.0,
+        "mean_duration_hours": 0.0,
+        "win_rate": 0.0,
+        "average_win_usdt": 0.0,
+        "average_loss_usdt": 0.0,
+        "payoff_ratio": 0.0,
+        "mean_mae_fraction": 0.0,
+        "mean_mfe_fraction": 0.0,
+        "long_net_pnl_usdt": 0.0,
+        "short_net_pnl_usdt": 0.0,
+        "long_round_trips": 0,
+        "short_round_trips": 0,
+        "symbol_concentration_hhi": 0.0,
+        "exit_reason_counts": {},
+        "entry_reason_counts": {},
+        "decisions": 22820,
+        "abstentions": 22820,
+        "abstention_share": 1.0,
+        "evaluated_bars": 22820,
+        "evaluated_days": 237.70833333333334,
+        "per_fold": {
+          "0": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "1": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "2": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "3": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "4": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "5": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "6": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          },
+          "7": {
+            "net_pnl_usdt": 0.0,
+            "round_trips": 0
+          }
+        },
+        "fold_positive_share": 0.0,
+        "folds": 8,
+        "gross_usdt": 0,
+        "gross_bps_per_round_trip": 0.0,
+        "cost_bps_per_round_trip": 0.0
+      }
+    }
+  }
+}

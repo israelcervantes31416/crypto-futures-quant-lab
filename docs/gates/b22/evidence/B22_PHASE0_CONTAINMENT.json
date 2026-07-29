@@ -1,0 +1,241 @@
+{
+  "schema": "b22-phase0-containment-v1",
+  "mission": "B22",
+  "incumbent": {
+    "worktree": "~/OneDrive/Escritorio/archived-worktree-b21-3-3",
+    "branch": "bot/b21-3-3-economic-accounting-integrity",
+    "head": "24b9384b6efaf043c93b4966a526596420d447a2",
+    "clean": true,
+    "pull_request": 66,
+    "pull_request_state": "OPEN draft vs bot/b21-3-2-autonomous-profitable-demo-runtime"
+  },
+  "b22": {
+    "worktree": "~/OneDrive/Escritorio/archived-worktree-b22",
+    "branch": "research/b22-autonomous-alpha-laboratory",
+    "head": "24b9384b6efaf043c93b4966a526596420d447a2",
+    "base_head": "24b9384b6efaf043c93b4966a526596420d447a2",
+    "research_root": "~/TradingData/crypto-futures-quant-lab-data/track_b/b22",
+    "shadow_root": "~/TradingData/crypto-futures-quant-lab-data/track_b/b22_shadow"
+  },
+  "incumbent_live_state_after_recovery": {
+    "classification": "B21_3_2_DEMO_PROFIT_SEEKING_CAMPAIGN_RUNNING",
+    "process_state": "RUNNING",
+    "economic_campaign_state": "ACTIVE",
+    "campaign_id": "B21_3_3_NATURAL_CAMPAIGN_1",
+    "baseline_equity": 4996.30112853,
+    "dual_reconciliation": "PASS",
+    "strategy_economics": {
+      "closed_trades": 0,
+      "consecutive_losses": 0,
+      "natural_fills": 0,
+      "natural_orders": 0,
+      "net_pnl": 0
+    },
+    "engine_alive": true,
+    "authenticated_host": "https://demo-fapi.binance.com",
+    "mainnet_authenticated": false,
+    "real_money": false
+  },
+  "account_verified_live_read_only": {
+    "equity": 4996.30112853,
+    "identical_to_sealed_baseline": true,
+    "exchange_positions": 0,
+    "open_orders": 0,
+    "normal_open_orders": 0,
+    "algo_open_orders": 0,
+    "unknown_positions": 0,
+    "unknown_orders": 0,
+    "reconciliation": "PASS",
+    "note": "la estrategia natural nunca opero, asi que no hubo exposicion"
+  },
+  "incident": {
+    "id": "B22-F0-INCIDENT-1",
+    "title": "campana detenida por hueco de cache y cadena de journal rota por escritura concurrente",
+    "found_stopped": true,
+    "stopped_for_hours_approx": 10.5,
+    "root_cause_of_stop": "maquina apagada o suspendida: la cache de barras de 15m quedo con un hueco y seed_history se niega a arrancar con un hueco; el supervisor agoto su presupuesto de reintentos",
+    "damage_caused_by_this_session": "al reanudar, dos escritores concurrentes intercalaron registros y la cadena de hash quedo invalida desde la secuencia 2244",
+    "damage_scope": "solo contabilidad de cadena: los 2284 registros tenian hash propio valido, esquema valido y event_id unicos; ningun hecho economico perdido ni fabricado",
+    "authorised_by_user": true,
+    "repair": {
+      "anomalies": [
+        {
+          "line": 2259,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2259,
+          "source_sequence": 2244
+        },
+        {
+          "line": 2260,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2260,
+          "source_sequence": 2245
+        },
+        {
+          "line": 2261,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2261,
+          "source_sequence": 2259
+        },
+        {
+          "line": 2262,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2262,
+          "source_sequence": 2260
+        },
+        {
+          "line": 2263,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2263,
+          "source_sequence": 2261
+        },
+        {
+          "line": 2264,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2264,
+          "source_sequence": 2262
+        },
+        {
+          "line": 2265,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2265,
+          "source_sequence": 2246
+        },
+        {
+          "line": 2266,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2266,
+          "source_sequence": 2247
+        },
+        {
+          "line": 2267,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2267,
+          "source_sequence": 2263
+        },
+        {
+          "line": 2268,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2268,
+          "source_sequence": 2264
+        },
+        {
+          "line": 2269,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2269,
+          "source_sequence": 2265
+        },
+        {
+          "line": 2270,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2270,
+          "source_sequence": 2248
+        },
+        {
+          "line": 2271,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2271,
+          "source_sequence": 2249
+        },
+        {
+          "line": 2272,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2272,
+          "source_sequence": 2250
+        },
+        {
+          "line": 2273,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2273,
+          "source_sequence": 2251
+        },
+        {
+          "line": 2274,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2274,
+          "source_sequence": 2252
+        },
+        {
+          "line": 2275,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2275,
+          "source_sequence": 2253
+        },
+        {
+          "line": 2276,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2276,
+          "source_sequence": 2254
+        },
+        {
+          "line": 2277,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2277,
+          "source_sequence": 2255
+        },
+        {
+          "line": 2278,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2278,
+          "source_sequence": 2256
+        },
+        {
+          "line": 2279,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2279,
+          "source_sequence": 2257
+        },
+        {
+          "line": 2280,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2280,
+          "source_sequence": 2258
+        },
+        {
+          "line": 2281,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2281,
+          "source_sequence": 2259
+        },
+        {
+          "line": 2282,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2282,
+          "source_sequence": 2260
+        },
+        {
+          "line": 2283,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2283,
+          "source_sequence": 2261
+        },
+        {
+          "line": 2284,
+          "previous_hash_mismatch": true,
+          "repaired_sequence": 2284,
+          "source_sequence": 2262
+        }
+      ],
+      "backup_path": "~\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b21_3_2\\journal.concurrent-race-cd6190fda1e96f6a.jsonl",
+      "chain_anomalies_repaired": 26,
+      "event_ids_preserved": 2284,
+      "payloads_modified": false,
+      "records_preserved": 2284,
+      "repaired_sha256": "0b02acbefff955476f0f9dfb839d12327e4d0874d086db34dac566e46e392177",
+      "schema": "b21-3-journal-chain-repair-v1",
+      "source_sha256": "cd6190fda1e96f6a4037ef07242cb1c643a01e414573abec20663ba508815613",
+      "status": "PASS",
+      "verified": {
+        "events": 2284,
+        "last_hash": "a7982e998e8eaab7d97ee2342f9f4c943781c50248d253f2c958dec6143d4a82",
+        "sequence": 2284,
+        "status": "PASS"
+      }
+    },
+    "consequence_of_repair": "reconstruir los hashes desanclo el checkpoint de la cadena, asi que la frontera de campana dejo de cargarse; se resello con campaign_id y baseline IDENTICOS sobre equity verificado igual y cuenta limpia, de modo que la frontera reproducida es la misma",
+    "open_defect_in_incumbent_not_fixed_here": "la frontera de campana solo es recuperable desde checkpoint, no desde el journal: si el checkpoint se desancla, la campana pierde su identidad. Corregirlo pertenece a B21.3.3, no a B22",
+    "second_open_defect": "start considera muerto un supervisor con heartbeat rancio aunque el proceso siga vivo, lo que permite dos escritores"
+  },
+  "b22_wrote_nothing_into_incumbent_repo": true,
+  "orders_sent_by_b22": 0
+}

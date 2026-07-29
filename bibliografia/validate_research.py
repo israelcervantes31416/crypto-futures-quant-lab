@@ -500,6 +500,22 @@ EXPECTED_PYTHON_FILES = {
     "tests/test_b26_regime_features.py",
     "tests/test_b26_router_portfolio.py",
     "tests/test_b26_terminal_recovery.py",
+    # B22 (autorizacion 2026-07-28): laboratorio de investigacion offline. No
+    # importa superficie de ejecucion autenticada, no contiene credenciales y no
+    # puede transmitir ordenes; un test lo comprueba modulo por modulo.
+    "b22lab/__init__.py",
+    "b22lab/data.py",
+    "b22lab/protocol.py",
+    "b22lab/costs.py",
+    "b22lab/features.py",
+    "b22lab/backtest.py",
+    "b22lab/policies.py",
+    "b22lab/forecast.py",
+    "b22lab/candidates.py",
+    "b22lab/evaluate.py",
+    "b22lab/metrics.py",
+    "tests/test_b22_laboratory.py",
+    "tools/b22_judge_candidates.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",

@@ -56,7 +56,7 @@
       "tests": ["tests/test_b22_laboratory.py"],
       "evidence": ["docs/gates/b22/"],
       "dependencies": ["b21_3bot.risk_analytics"],
-      "status": "HISTORICAL_TOOLING_NO_PASS",
+      "status": "PRESERVED_HISTORICAL_TOOLING_NO_PASS_REACHABLE",
       "recovery_tag": "archive/claude-b22-research-tooling"
     },
     {
