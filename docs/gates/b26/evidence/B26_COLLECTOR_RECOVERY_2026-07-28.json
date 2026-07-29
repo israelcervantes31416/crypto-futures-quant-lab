@@ -1,0 +1,160 @@
+{
+  "schema": "b26-collector-recovery-evidence-v1",
+  "recorded_utc": "2026-07-29T01:25:36.785168+00:00",
+  "authority": "USER B26 RECOVERY 2026-07-28",
+  "root": "~\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b26_shadow",
+  "collection_classification": "B26_MICROSTRUCTURE_COLLECTION_RUNNING",
+  "public_only": true,
+  "credentials_used": false,
+  "authenticated_endpoints": false,
+  "order_transmission": false,
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT",
+    "BNBUSDT"
+  ],
+  "legacy_run": {
+    "pid": 19060,
+    "creation_utc": "2026-07-28T22:56:40Z",
+    "collector_commit": null,
+    "graceful_stop_attempted": true,
+    "graceful_stop_completed": false,
+    "reason": "legacy signal handler set the stop event but did not close the active WebSocket",
+    "identity_reverified_before_forced_stop": true,
+    "disconnect_events": 3,
+    "depth_gaps": 4,
+    "gap_classification": "true_data_loss",
+    "valid_manifested_records_before_partial": 2774965,
+    "valid_manifested_bytes_before_partial": 238932731
+  },
+  "preserved_nonmanifested_partials": [
+    {
+      "path": "segments/microstructure-20260729T000000Z.jsonl.gz.partial",
+      "bytes": 244154202,
+      "sha256": "1882e5a217456b1a4be74baca45e62f85ea0b76e8ddd1f0bc4795b45f262e181",
+      "recoverable_complete_jsonl_records": 2901908,
+      "first_receive_time_ns": 1785283200004564400,
+      "last_receive_time_ns": 1785285986395636700,
+      "gzip_terminal_error": "EOFError: Compressed file ended before the end-of-stream marker was reached",
+      "manifested": false,
+      "classification": "valid_prefix_preserved_but_true_data_loss_at_forced_stop"
+    },
+    {
+      "path": "segments/microstructure-20260729T000000Z-13112-1785286044836490800.jsonl.gz.partial",
+      "bytes": 17609590,
+      "sha256": "175d64bfc90fbfb19b81ea042ad6a7a3c3934a7c9d6b136954a33ce8d40ea436",
+      "recoverable_complete_jsonl_records": 207605,
+      "first_receive_time_ns": 1785286048232053900,
+      "last_receive_time_ns": 1785286268680272800,
+      "gzip_terminal_error": "EOFError: Compressed file ended before the end-of-stream marker was reached",
+      "manifested": false,
+      "classification": "valid_prefix_preserved_but_true_data_loss_at_forced_stop"
+    }
+  ],
+  "recovery_runs": [
+    {
+      "pid": 13112,
+      "collector_commit": "a41c584",
+      "initial_snapshots": 4,
+      "depth_gaps": 6,
+      "recovered_by_resync": 6,
+      "disconnect_events": 0,
+      "graceful_stop_completed": false,
+      "identity_reverified_before_forced_stop": true,
+      "classification": "gaps_recovered; terminal partial preserved"
+    },
+    {
+      "pid": 21020,
+      "collector_commit": "c06fed1db8daa2e489de974a5735f37286dd2337",
+      "initial_snapshots": 4,
+      "depth_gaps": 4,
+      "recovered_by_resync": 0,
+      "disconnect_events": 1,
+      "graceful_stop_completed": true,
+      "segment_manifested": true,
+      "quality_report_error": "OSError [Errno 9] Bad file descriptor after segment publication",
+      "classification": "segment valid; four terminal gaps not recovered inside the short smoke"
+    },
+    {
+      "pid": 32240,
+      "collector_commit": "4b9be7d1556bf236e490477e476ed9d5e9ef3a2d",
+      "initial_snapshots": 4,
+      "depth_gaps": 6,
+      "recovered_by_resync": 4,
+      "disconnect_events": 1,
+      "graceful_stop_completed": true,
+      "stderr_empty": true,
+      "quality_report_completed": true,
+      "segment_manifested": true,
+      "classification": "four gaps recovered; two terminal gaps not recovered inside the short smoke"
+    }
+  ],
+  "continuous_run": {
+    "pid": 30548,
+    "creation_local": "2026-07-28T18:54:48.3999-06:00",
+    "collector_commit": "4b9be7d1556bf236e490477e476ed9d5e9ef3a2d",
+    "command": "python -m b26engine collect --segment-seconds 3600",
+    "single_instance_lock_held": true,
+    "second_instance_rejected": true,
+    "initial_snapshots": 4,
+    "depth_gaps": 7,
+    "recovered_by_resync": 7,
+    "disconnect_events": 0,
+    "messages_at_snapshot": 2050000,
+    "duplicates_at_snapshot": 96,
+    "rest_polls_at_snapshot": 232,
+    "rest_errors_at_snapshot": 0,
+    "valid_rotated_segment_records": 260448,
+    "active_partial_path": "segments/microstructure-20260729T010000Z-30548-1785286488840235400.jsonl.gz.partial",
+    "status": "RUNNING"
+  },
+  "hash_verified_manifest_segments": [
+    {
+      "path": "segments/microstructure-20260728T225600Z.jsonl.gz",
+      "records": 14063,
+      "bytes": 1222500,
+      "sha256": "31fb86a49a71d711eb194fbd1f06be2bcf969fa6f76d49791f8d4de78612871f",
+      "hash_valid": true
+    },
+    {
+      "path": "segments/microstructure-20260728T220000Z.jsonl.gz",
+      "records": 113213,
+      "bytes": 9934000,
+      "sha256": "fe09bc1ed4e468a021a2924147af5d14e145a16cada96817f152c5e522bb98ca",
+      "hash_valid": true
+    },
+    {
+      "path": "segments/microstructure-20260728T230000Z.jsonl.gz",
+      "records": 2647689,
+      "bytes": 227776231,
+      "sha256": "a96cec28bf0048ae32706c93202f3e639063f02f1beffcbc5505f00419741e1a",
+      "hash_valid": true
+    },
+    {
+      "path": "segments/microstructure-20260729T000000Z-21020-1785286287192825400.jsonl.gz",
+      "records": 22194,
+      "bytes": 1869384,
+      "sha256": "ba4317e0bca5c8649a871bd472d6094dd04f41f03644e8d2864217b5406a64a3",
+      "collector_commit": "c06fed1db8daa2e489de974a5735f37286dd2337",
+      "hash_valid": true
+    },
+    {
+      "path": "segments/microstructure-20260729T000000Z-32240-1785286364423495400.jsonl.gz",
+      "records": 73169,
+      "bytes": 6234195,
+      "sha256": "3823098f8881ba3265d471203d017360845190ba51753c1acf2745a0a06b2765",
+      "collector_commit": "4b9be7d1556bf236e490477e476ed9d5e9ef3a2d",
+      "hash_valid": true
+    },
+    {
+      "path": "segments/microstructure-20260729T000000Z-30548-1785286488840235400.jsonl.gz",
+      "records": 260448,
+      "bytes": 22040503,
+      "sha256": "9697abbcbdaa01952e7f8d1c5ff02c894375c57c7778a9eb3cfc0157b4149d91",
+      "collector_commit": "4b9be7d1556bf236e490477e476ed9d5e9ef3a2d",
+      "hash_valid": true
+    }
+  ],
+  "verdict": "RECOVERED_SINGLE_INSTANCE_PUBLIC_COLLECTION_RUNNING_WITH_DISCLOSED_PARTIAL_LOSS"
+}
