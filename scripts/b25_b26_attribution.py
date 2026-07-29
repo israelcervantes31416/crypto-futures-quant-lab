@@ -152,6 +152,23 @@ def _safe_external_output(path: Path) -> Path:
     return resolved
 
 
+def _safe_external_input(path: Path) -> Path:
+    resolved = path.resolve()
+    try:
+        resolved.relative_to(REPO_ROOT.resolve())
+    except ValueError:
+        pass
+    else:
+        raise AttributionError(
+            "reused controls must come from outside the repository"
+        )
+    if not resolved.is_dir():
+        raise AttributionError(
+            f"reused control directory is absent: {resolved}"
+        )
+    return resolved
+
+
 def _verify_hash_map(values: dict[str, str]) -> dict[str, str]:
     observed: dict[str, str] = {}
     for relative, expected in sorted(values.items()):
@@ -271,6 +288,11 @@ def _selected_b25_trial(payload: dict) -> tuple[str, dict]:
     return candidate, payload["trials"][candidate]
 
 
+def _assert_train_runtime_split(split: str) -> None:
+    if split not in ("TRAIN", "WARMUP+TRAIN"):
+        raise AttributionError(f"loaded split is not TRAIN-scoped: {split}")
+
+
 def _metric_projection(metrics: dict) -> dict:
     output = {key: metrics.get(key) for key in ECONOMIC_METRICS}
     output["positive_folds"] = int(
@@ -318,6 +340,20 @@ def _run_b25_reproduction(
     subprocess.run(command, cwd=REPO_ROOT, check=True)
     report = _load_json(report_path)
     payload = _load_json(payload_path)
+    _validate_b25_reproduction_report(report, label=label)
+    report["attribution_acceptance"] = {
+        "accepted": True,
+        "scope": "protocol_sha256 metadata only",
+        "economic_identity_verified_separately": True,
+    }
+    return report, payload
+
+
+def _validate_b25_reproduction_report(
+    report: dict,
+    *,
+    label: str,
+) -> None:
     differences = report.get("differences", [])
     metadata_only = (
         report.get("verdict") == "B25_REPRODUCED_WITH_DIFFERENCES"
@@ -332,10 +368,27 @@ def _run_b25_reproduction(
         )
     if not report["terminal_evidence"]["unchanged"]:
         raise AttributionError("B25 reproduction changed terminal evidence")
+
+
+def _load_b25_reproduction(
+    source: Path,
+    *,
+    label: str,
+) -> tuple[dict, dict]:
+    report = _load_json(source / f"b25-{label}-report.json")
+    payload = _load_json(source / f"b25-{label}-payload.json")
+    _validate_b25_reproduction_report(report, label=label)
     report["attribution_acceptance"] = {
         "accepted": True,
         "scope": "protocol_sha256 metadata only",
         "economic_identity_verified_separately": True,
+        "reused_after_non_economic_runtime_guard": True,
+        "source_report_sha256": _sha256_file(
+            source / f"b25-{label}-report.json"
+        ),
+        "source_payload_sha256": _sha256_file(
+            source / f"b25-{label}-payload.json"
+        ),
     }
     return report, payload
 
@@ -922,6 +975,7 @@ def _run_attribution(
     output_path: Path,
     *,
     use_cache: bool,
+    b25_control_dir: Path | None,
 ) -> dict:
     from b25engine.costs import PROMOTIONAL_SCENARIO
     from b25engine.data import load_research_panel
@@ -942,19 +996,27 @@ def _run_attribution(
             B26_FREEZE_PATH,
         )
     }
-    b25_report_a, b25_payload_a = _run_b25_reproduction(
-        output_path, label="control-a"
-    )
-    b25_report_b, b25_payload_b = _run_b25_reproduction(
-        output_path, label="control-b"
-    )
+    if b25_control_dir is None:
+        b25_report_a, b25_payload_a = _run_b25_reproduction(
+            output_path, label="control-a"
+        )
+        b25_report_b, b25_payload_b = _run_b25_reproduction(
+            output_path, label="control-b"
+        )
+    else:
+        source = _safe_external_input(b25_control_dir)
+        b25_report_a, b25_payload_a = _load_b25_reproduction(
+            source, label="control-a"
+        )
+        b25_report_b, b25_payload_b = _load_b25_reproduction(
+            source, label="control-b"
+        )
     b25_self_test = _assert_b25_self_test(
         b25_payload_a, b25_payload_b
     )
 
     panel = load_research_panel(verify_hashes=True)
-    if panel.split != "TRAIN":
-        raise AttributionError(f"loaded split is not TRAIN: {panel.split}")
+    _assert_train_runtime_split(panel.split)
     endpoint = _load_json(preregistration_path)["endpoint_contract"]
     if panel.dataset_id != endpoint["dataset_id"]:
         raise AttributionError("runtime panel dataset drift")
@@ -1209,6 +1271,11 @@ def _run_attribution(
             "policy": dataclasses.asdict(policy),
             "scenario": dataclasses.asdict(PROMOTIONAL_SCENARIO),
             "zero_execution_scenario": dataclasses.asdict(zero_scenario),
+            "reused_b25_control_dir": (
+                str(b25_control_dir.resolve())
+                if b25_control_dir is not None
+                else None
+            ),
         },
         "terminal_evidence": {
             "sha256_before": terminal_before,
@@ -1251,6 +1318,14 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="rebuild B26 causal features instead of using the source-bound cache",
     )
+    run.add_argument(
+        "--reuse-b25-controls-from",
+        type=Path,
+        help=(
+            "reuse two already completed external B25 controls after verifying "
+            "their reports and exact economic self-test"
+        ),
+    )
     return parser
 
 
@@ -1272,6 +1347,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.preregistration.resolve(),
                 output,
                 use_cache=not args.no_cache,
+                b25_control_dir=args.reuse_b25_controls_from,
             )
         except Exception as error:
             blocked = {
