@@ -118,6 +118,11 @@
       "file": "b26engine/cli.py",
       "lines_after_change": "8-68",
       "reason": "expose distinct prepare, fresh Confirmation 2 and resume commands"
+    },
+    {
+      "file": "bibliografia/validate_research.py",
+      "lines_after_change": "473-503",
+      "reason": "register the five new recovery source/test files in the canonical tracked-Python allowlist"
     }
   ],
   "documentation_only": [
