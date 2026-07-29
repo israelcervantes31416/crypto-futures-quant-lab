@@ -58,3 +58,20 @@ Registro append-only. Las entradas nuevas se añaden al final.
 - Validación: `validate_research.py --mode repo` PASS;
   `unittest tests.test_canonical_docs` OK; `validate_knowledge.py` PASS;
   `git diff --check` limpio.
+
+## [2026-07-29] research | B25 reproducido con diferencias explicadas
+
+- Rama: `research/b25-reproduction`; commit base `4d8b37e`.
+- Unidad: FASE 2 de la misión intradía, sólo preflight y reproducción.
+- Resultado: `B25_REPRODUCED_WITH_EXPLAINED_DIFFERENCES`. Dos corridas
+  independientes; una única diferencia en todo el payload: `protocol_sha256`.
+- Diferencia 1: el digest del freeze cubre `created_utc`, así que cambia entre
+  corridas; por contenido el protocolo es idéntico.
+- Diferencia 2: `b25engine/replay.py` en `main` no es el archivo congelado
+  (commit `a41c584`, `fix(b26)`); se restauró desde el baseline `d642cb2`. Las
+  otras 20 fuentes económicas coinciden con `main`.
+- Efecto económico del drift: no medido; pertenece a la atribución B25→B26.
+- Evidencia: [`docs/gates/b25/reproduction/`](../docs/gates/b25/reproduction/B25_REPRODUCTION_2026-07-29.md);
+  página derivada [`40_research/B25_REPRODUCTION.md`](40_research/B25_REPRODUCTION.md).
+- Integridad: freeze externo, `B25_PROTOCOL_FREEZE.json` y
+  `B25_TRAIN_RESULT.json` sin cambios; VALIDATION/TEST no se abrieron.
