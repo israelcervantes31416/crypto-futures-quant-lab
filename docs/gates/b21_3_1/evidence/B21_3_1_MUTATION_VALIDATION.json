@@ -1,0 +1,37 @@
+{
+ "schema": "b21-3-1-mutation-validation-v1",
+ "purpose": "demonstrate the B21.3.1 suite detects real regressions instead of passing vacuously",
+ "method": "each mutation is applied to the working tree, the named suites are executed, and the file is reverted with git checkout; a mutation that leaves the suite green is a false PASS and is reported as SURVIVED",
+ "mutations_total": 11,
+ "mutations_killed": 11,
+ "mutations_survived": 0,
+ "mutations": [
+  {"target": "b21_3bot/intent.py", "change": "remove the minimum_hold guard in ordinary exits", "result": "KILLED"},
+  {"target": "b21_3bot/intent.py", "change": "disable ordinary exits entirely", "result": "KILLED"},
+  {"target": "b21_3bot/intent.py", "change": "restore the defective semantics: desired_positions from new entries only", "result": "KILLED"},
+  {"target": "b21_3bot/intent.py", "change": "reintroduce the defect: liquidate on unverified reconciliation", "result": "KILLED"},
+  {"target": "b21_3bot/service.py", "change": "reintroduce the P1: capabilities inherited from the snapshot", "result": "KILLED"},
+  {"target": "b21_3bot/strategy.py", "change": "reintroduce the false abstention reason off-hour", "result": "KILLED"},
+  {"target": "b21_3bot/strategy.py", "change": "disable the loss-discipline leverage cap", "result": "KILLED"},
+  {"target": "b21_3bot/strategy.py", "change": "allow high leverage without a positive edge lower bound", "result": "KILLED"},
+  {"target": "b21_3bot/runtime.py", "change": "never dispatch an explicit exit", "result": "KILLED"},
+  {"target": "b21_3bot/runtime.py", "change": "never apply plans to the durable book", "result": "KILLED"},
+  {"target": "b21_3bot/runtime.py", "change": "discard the holding book on restore", "result": "KILLED"}
+ ],
+ "gaps_found_and_closed": [
+  {
+   "gap": "no test verified that a legitimate exit is actually dispatched",
+   "risk": "a bug that never closed positions would hold unbounded risk forever and the suite would stay green",
+   "closed_by": "ExitDispatchTests: hard cap and forced flat dispatch exactly one exit with the correct reason, journalled"
+  },
+  {
+   "gap": "discarding the durable holding book on restore left the suite green",
+   "risk": "the book carries EXIT_REQUESTED; losing it lets a stop exit dispatched at 16:15 be re-planned as HOLD at 16:30 once price recovers, silently abandoning an exit already sent to the exchange",
+   "closed_by": "test_restart_mid_exit_never_abandons_or_relabels_the_exit"
+  }
+ ],
+ "limitation": "mutation testing bounds how much of the implemented behaviour is covered; it cannot prove the absence of unknown defects",
+ "orders_transmitted": 0,
+ "mainnet_used": false,
+ "real_money_used": false
+}

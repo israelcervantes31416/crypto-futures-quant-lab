@@ -1,0 +1,105 @@
+{
+  "schema": "b26-confirmation-1-technical-abort-forensic-manifest-v1",
+  "classification": "B26_CONFIRMATION_1_TECHNICAL_ABORT",
+  "supersedes_interpretation": "B26_TRAIN_NO_PASS",
+  "history_rewritten": false,
+  "original_commit": "dea328a77976eb6463866e9ec40a0cc88f334fd2",
+  "parent_base": "d642cb2cffa6dcb1145f1a86255febac7cab083b",
+  "started_utc": "2026-07-28T23:29:52.759509+00:00",
+  "finished_utc": "2026-07-28T23:40:47.7814112Z",
+  "failure_stage": "POST_REPLAY_PRE_CALIBRATION",
+  "last_completed_stage": "FIVE_REGISTERED_COMPARISONS_FOLD_ISOLATED_AND_CONTINUOUS_IN_MEMORY",
+  "exception": {
+    "type": "IndexError",
+    "message": "index 187104 is out of bounds for axis 0 with size 187104",
+    "file": "b26engine/evaluation.py",
+    "line_at_freeze": 135,
+    "function": "calibration_for_signals",
+    "requested_index": 187104,
+    "panel_length": 187104,
+    "object_requiring_next_bar": "calibration actual: forward open return indexed at the next executable open for the final decision row"
+  },
+  "hashes": {
+    "protocol_sha256": "8052b26279c6562ca525c8b4e4f6d669867d63517bbacc2ee9556a5e2b82bdc2",
+    "protocol_file_sha256": "595fe67219c089c5866de2225a26f2e2c9f5e6746f7b16d7febd72cde79ac587",
+    "confirmation_claim_sha256": "07f5c4cce8199ad778ac40c387943a1104c58f4939c24156a0087c7a6d95278a",
+    "hypothesis_registry_sha256": "2623e22dd9e6109dc1fd7bbf60e8efe17ae188fdf3756f0865798e2a28262829",
+    "stdout_sha256": "ccecc9d61bc60b1c92d03ac75c37a17aaee96739a75b2d16fa9af7a8696adf4e",
+    "stderr_sha256": "2d78bdb14949039ee23bed44d2c710b2abf0fe8edc349be8cc34139b8be2ed1f",
+    "train_result_sha256": "771f240c8d0995f3760056803e5e57de1a6d183824be602e474dade26fa9d856",
+    "closeout_sha256": "3d5dda77c327c794a5e4659d79934419626240f5ec44fd1239f517ad76c47025",
+    "aggregate_code_sha256": "3238850d4f6827d0f4b1b29146f04bd0f023296ad739140b4798118f22adc888",
+    "data_contract_sha256": "a4dba0a4a2568dfdc812c284d159d378673c7c027e28939820f17fc2e5e775cd",
+    "feature_registry_sha256": "c480f0f61450026ea7ced649be455485fbb060aa7368f9eb0986a970e470d4d0",
+    "model_router_contract_sha256": "e3b4da2ef437d7de9615e8698d80bfd2af2c640ed51cbd8130fa9c1ccab74178",
+    "router_source_sha256": "64b51fcf61307b0b554da03f1dd23ef6f2bc6bddf0b9fe5f3c213e7521cee8e8",
+    "model_source_sha256": "5968dcfeb7ec916a4a5e3927eb61943f7ffda9ea4e47d90ba5dec809bce57135",
+    "execution_config_sha256": "4e7f50cbab094b6fd752835cd9c0beba18910edb1ada4df0f6c39252cba010fb",
+    "risk_config_sha256": "3bd414ebd6f10a4bcd1d85df9b977357f0c4dd2fa6fe1cd60b1d39b4394316d1",
+    "promotion_criteria_sha256": "65b4c6a8db4f5a8a663f49f9cbecc96d8d215205a8bbfaebbeaae7fb6ec7aeac",
+    "fold_contract_sha256": "9e82f04163812ed447a4661ab731fce871310e406581f2376368936431853b5b"
+  },
+  "immutable_original_artifacts": [
+    {
+      "path": "docs/gates/b26/evidence/B26_PROTOCOL_FREEZE.json",
+      "persisted": true
+    },
+    {
+      "path": "docs/gates/b26/evidence/B26_HYPOTHESIS_REGISTRY.jsonl",
+      "persisted": true
+    },
+    {
+      "path": "docs/gates/b26/evidence/B26_TRAIN_RESULT.json",
+      "persisted": true
+    },
+    {
+      "path": "docs/gates/b26/decisions/B26_TRAIN_CLOSEOUT_2026-07-28.md",
+      "persisted": true
+    },
+    {
+      "path": "C:\\Users\\israe\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b26_research\\protocol\\confirmation_claim.json",
+      "persisted": true
+    },
+    {
+      "path": "C:\\Users\\israe\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b26_research\\train\\confirmation.stdout.log",
+      "persisted": true
+    },
+    {
+      "path": "C:\\Users\\israe\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b26_research\\train\\confirmation.stderr.log",
+      "persisted": true
+    }
+  ],
+  "partial_artifacts": {
+    "feature_cache_persisted": true,
+    "normalized_inventory_persisted": true,
+    "registered_replay_pairs_completed_in_memory": [
+      "B26-C1-BEST-FIXED-EXPERT",
+      "B26-C2-SIMPLE-AVERAGE-MOE",
+      "B26-C3-REGIME-MOE-CORE",
+      "B26-C4-ORTHOGONAL-REGIME-MOE",
+      "B26-A1-WITHOUT-INNER-BEST-EXPERT"
+    ],
+    "replay_ledgers_persisted": false,
+    "replay_metrics_persisted": false,
+    "calibration_persisted": false,
+    "stress_persisted": false,
+    "multiplicity_persisted": false,
+    "numeric_gate_persisted": false
+  },
+  "process_metadata": {
+    "worktree_from_traceback": "C:\\Users\\israe\\OneDrive\\Escritorio\\Trading-b26",
+    "module_entrypoint": "python -m b26engine",
+    "pid": null,
+    "pid_note": "the confirmation PID was not persisted by the original runner and cannot be reconstructed reliably after exit"
+  },
+  "economic_metrics_valid": false,
+  "gross_usdt": null,
+  "net_usdt": null,
+  "profit_factor": null,
+  "gate_evaluated": false,
+  "resume_permitted": false,
+  "resume_reason": "immutable replay ledgers and OOF outputs were not persisted",
+  "validation_opened": false,
+  "test_opened": false,
+  "profitable_strategy_demonstrated": false
+}

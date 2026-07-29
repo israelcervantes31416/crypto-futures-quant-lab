@@ -1,0 +1,138 @@
+{
+ "schema": "track-b-b13a-intraday-aggressive-v1",
+ "system_id": "B13A-INTRADAY-AGGRESSIVE-V1",
+ "version": "1.0",
+ "classification": "AGGRESSIVE_VARIANT_FROZEN",
+ "frozen_utc": "2026-07-24T16:08:36Z",
+ "authority": "mandato USER 2026-07-24",
+ "parent_system_id": "B13-ENS-DAYMOM-VCB-V1",
+ "implementation_base_commit": "a9be6cd370cad3d6be6acb1f147ac3e33848ec16",
+ "selected_variant_id": "B_LOWER_THRESHOLD",
+ "selection": {
+  "data_label": "KNOWN_HISTORICAL_DEVELOPMENT",
+  "oos_claim": false,
+  "preregistration_file_sha256": "341d771431dc17c79bf6b18f1a93ddd0647481c39f562d14a853227041138139",
+  "evaluation_file_sha256": "a4fd93c9c0387f97b95f372910fa255470a9cff74a190c97814c3279298b7e0c",
+  "selection_rule_applied_without_post_result_override": true,
+  "frequency_target_met": false,
+  "observed_round_trips_per_day": 1.8080985915492958,
+  "limitation": "La variante elegida es la más cercana al objetivo entre las elegibles, pero no alcanzó 10-30 round trips/día; no se fabrica actividad."
+ },
+ "strategy": {
+  "kind": "ensemble",
+  "legs": [
+   {
+    "leg_id": "DAYMOM",
+    "scale": 0.5,
+    "family": "DAY_TSMOM",
+    "params": {"hour": 16, "side_mode": "sym", "z_entry": 1.1, "weight": 0.125},
+    "entry_rule": "al cierre 16:00 UTC, LONG si z>=1.10 y SHORT si z<=-1.10",
+    "exit_rule": "señal contraria, stop, take-profit, salida temporal o forced-flat"
+   },
+   {
+    "leg_id": "VCB",
+    "scale": 0.5,
+    "family": "VOL_COMPRESSION_BREAKOUT",
+    "params": {
+     "side_mode": "sym",
+     "compression_factor": 0.6,
+     "weight": 0.125,
+     "hours": [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    },
+    "entry_rule": "regla VCB B13 sin cambios",
+    "exit_rule": "señal contraria, stop, take-profit, salida temporal o forced-flat"
+   }
+  ],
+  "assembly": {
+   "max_per_side_per_leg": 4,
+   "max_gross_per_leg": 1.0,
+   "leg_scales_sum": 1.0,
+   "effective_position_weight": 0.0625,
+   "max_symbol_weight_effective": 0.125,
+   "one_entry_per_symbol_per_day_per_leg": true,
+   "priority": "fuerza descendente; desempate por símbolo",
+   "entry_execution": "NEXT_BAR_OPEN",
+   "forced_flat_daily": true,
+   "overnight_allowed": false
+  }
+ },
+ "features": {
+  "bar_interval": "15m",
+  "warmup_bars_min": 3168,
+  "causality": "usa únicamente barras B13 ya cerradas y diagnósticos realtime journalados"
+ },
+ "universe": {
+  "pool": ["ADAUSDT", "BNBUSDT", "BTCUSDT", "DOGEUSDT", "ETHUSDT", "HYPEUSDT", "LABUSDT", "NEARUSDT", "SOLUSDT", "WLDUSDT", "XRPUSDT", "ZECUSDT"],
+  "initial_active": ["ADAUSDT", "BNBUSDT", "BTCUSDT", "ETHUSDT", "HYPEUSDT", "LABUSDT", "NEARUSDT", "SOLUSDT", "WLDUSDT", "ZECUSDT"],
+  "excluded_while_b13_demo_active": ["DOGEUSDT", "XRPUSDT"],
+  "refresh_rule": "reutiliza el universo point-in-time journalado por B13; nunca amplía sin conciliación y migración explícitas"
+ },
+ "market": {
+  "exchange": "BINANCE_USDS_M_PERPETUAL_DEMO",
+  "data_source": "B13 official realtime public-market journal",
+  "rest_base": "https://demo-fapi.binance.com",
+  "ws_base": "wss://demo-fstream.binance.com",
+  "orders_allowed": true,
+  "orders_environment": "DEMO_ONLY",
+  "mainnet_orders_blocked": true
+ },
+ "exits": {
+  "stop_loss_fraction_from_fill": 0.0075,
+  "take_profit_fraction_from_fill": 0.015,
+  "trailing_activation_fraction": 0.01,
+  "trailing_distance_fraction": 0.005,
+  "max_holding_minutes": 180,
+  "daily_forced_flat_utc": "23:40",
+  "reduce_only": true
+ },
+ "sizing": {
+  "method": "equity_fraction_at_stop_capped_by_symbol_concentration_and_aggregate_open_risk",
+  "leverage_ladder": [
+   {"leverage": 2, "min_reconciled_round_trips": 0, "risk_per_trade_fraction": 0.0025},
+   {"leverage": 3, "min_reconciled_round_trips": 5, "risk_per_trade_fraction": 0.003},
+   {"leverage": 5, "min_reconciled_round_trips": 15, "risk_per_trade_fraction": 0.004}
+  ],
+  "max_leverage": 5,
+  "max_symbol_equity_fraction": 0.30
+ },
+ "risk_limits": {
+  "max_simultaneous_positions": 4,
+  "max_aggregate_open_risk_fraction": 0.0125,
+  "campaign_loss_kill_fraction": 0.02,
+  "drawdown_kill_fraction": 0.03,
+  "max_symbol_concentration_fraction": 0.30,
+  "unknown_orders_max": 0,
+  "risk_violations_max": 0,
+  "kill_switch_final_state": "FLAT"
+ },
+ "execution_limits": {
+  "min_seconds_between_new_economic_orders": 30,
+  "max_transmissions_per_10_minutes": 8,
+  "max_transmissions_total_3h": 200,
+  "rest_average_requests_per_second_max": 1,
+  "rest_burst_max": 5,
+  "http_429": "WAIT_RETRY_AFTER_NO_AUTOMATIC_ORDER_RESEND",
+  "http_418": "HALT_CLIENT",
+  "client_order_id_prefix": "b13a-"
+ },
+ "decision_criteria": {
+  "historical_net_base_gt_zero": true,
+  "historical_net_adverse_gt_zero": true,
+  "costs_x1_5_net_base_gt_zero": true,
+  "long_and_short_positive": true,
+  "maxdd_base_max": 0.08,
+  "concentration_max": 0.30,
+  "edge_min_bps_per_unit": 10,
+  "demo_tuning_after_start": false
+ },
+ "prohibitions": {
+  "post_demo_parameter_changes": false,
+  "random_orders": false,
+  "activity_fabrication": false,
+  "mainnet_orders": false,
+  "real_money": false,
+  "deposits_withdrawals_transfers": false,
+  "overnight_positions": false
+ },
+ "safety": {"profitable_strategy_demonstrated": false}
+}

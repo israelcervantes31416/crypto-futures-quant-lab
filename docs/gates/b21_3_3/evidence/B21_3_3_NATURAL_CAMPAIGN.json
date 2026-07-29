@@ -1,0 +1,126 @@
+{
+  "schema": "b21-3-3-natural-campaign-v1",
+  "mission": "B21.3.3",
+  "host": "https://demo-fapi.binance.com",
+  "real_money": false,
+  "mainnet_authenticated": false,
+  "profitable_strategy_demonstrated": false,
+  "campaign_boundary": {
+    "baseline_equity": 4996.30112853,
+    "campaign_id": "B21_3_3_NATURAL_CAMPAIGN_1",
+    "history_preserved": true,
+    "model_version": "b21-3-2-autonomous-profitable-demo-runtime-v1",
+    "natural_only": true,
+    "probe_net_before_boundary": -1.34702063,
+    "probe_net_source": "docs/gates/b21_3_3/evidence/B21_3_3_MIGRATION_RESULT.json",
+    "sealed_after_probe": "hold-probe-1785190292650",
+    "sealed_at_ms": 1785203162994,
+    "strategy_starts_at_zero": true,
+    "technical_closed_trades_preserved": 0,
+    "technical_net_preserved": -1.34702063
+  },
+  "boundary_journal_sequence": 1417,
+  "preflight": "PASS",
+  "account_at_seal": {
+    "exchange_positions": 0,
+    "open_orders": 0,
+    "normal_open_orders": 0,
+    "algo_open_orders": 0,
+    "unknown_positions": 0,
+    "unknown_orders": 0,
+    "equity": 4996.30112853,
+    "reconciliation": "PASS"
+  },
+  "consecutive_reconciliations_after_boundary": [
+    {
+      "sequence": 1425,
+      "economic": "PASS",
+      "dual": "PASS",
+      "binding_check": "ATTRIBUTION_IDENTITY"
+    },
+    {
+      "sequence": 1426,
+      "economic": "PASS",
+      "dual": "PASS",
+      "binding_check": "ATTRIBUTION_IDENTITY"
+    },
+    {
+      "sequence": 1428,
+      "economic": "PASS",
+      "dual": "PASS",
+      "binding_check": "ATTRIBUTION_IDENTITY"
+    },
+    {
+      "sequence": 1429,
+      "economic": "PASS",
+      "dual": "PASS",
+      "binding_check": "ATTRIBUTION_IDENTITY"
+    },
+    {
+      "sequence": 1431,
+      "economic": "PASS",
+      "dual": "PASS",
+      "binding_check": "ATTRIBUTION_IDENTITY"
+    },
+    {
+      "sequence": 1432,
+      "economic": "PASS",
+      "dual": "PASS",
+      "binding_check": "ATTRIBUTION_IDENTITY"
+    }
+  ],
+  "consecutive_pass_streak_required": 3,
+  "consecutive_pass_streak_observed": 3,
+  "natural_decisions_after_boundary": [
+    {
+      "slot_ms": 1785203100000,
+      "abstained": true,
+      "preflight": false,
+      "reason": "OUTSIDE_ENTRY_WINDOW"
+    }
+  ],
+  "accounting_records_after_boundary": 0,
+  "order_intents_after_boundary": 0,
+  "partial_realizations_after_boundary": 0,
+  "economic_probe_after_boundary": false,
+  "status_projection": {
+    "classification": "B21_3_2_DEMO_PROFIT_SEEKING_CAMPAIGN_RUNNING",
+    "process_state": "RUNNING",
+    "economic_campaign_state": "ACTIVE",
+    "block_kind": null,
+    "block_reason": null,
+    "campaign_id": "B21_3_3_NATURAL_CAMPAIGN_1",
+    "baseline_equity": 4996.30112853,
+    "strategy_economics": {
+      "closed_trades": 0,
+      "consecutive_losses": 0,
+      "natural_fills": 0,
+      "natural_orders": 0,
+      "net_pnl": 0
+    },
+    "technical_economics": {
+      "closed_trades": 0,
+      "net_pnl": 0,
+      "strategy_pnl_credit": false
+    },
+    "attribution_buckets": {
+      "ACCOUNT_ADJUSTMENT": 0.0,
+      "FEES": 0.0,
+      "FUNDING": 0.0,
+      "NATURAL_STRATEGY": 0.0,
+      "REMEDIATION": 0.0,
+      "TECHNICAL_PROBE": 0.0,
+      "UNATTRIBUTED": 0.0
+    },
+    "dual_reconciliation_status": "PASS"
+  },
+  "invariant_zero_natural_activity": {
+    "natural_orders": 0,
+    "natural_fills": 0,
+    "strategy_closed_trades": 0,
+    "strategy_net_pnl": 0.0,
+    "strategy_consecutive_losses": 0,
+    "holds": true
+  },
+  "note": "La abstencion no crea trades ni P&L. La perdida tecnica anterior a la frontera (-1.34702063 USDT) queda fuera de la campana, atribuida a TECHNICAL_PROBE, con su procedencia declarada en el propio registro."
+}

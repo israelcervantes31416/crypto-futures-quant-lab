@@ -219,6 +219,303 @@ EXPECTED_PYTHON_FILES = {
     # exact-once tras conciliacion contable exacta; OOS adicional bloqueado.
     "b12alpha/final_test.py",
     "tests/test_b12_e14_final_test_freeze.py",
+    # B13 (mandato USER 2026-07-23, bot forward): evaluaciones de desarrollo
+    # KNOWN_HISTORICAL_DEVELOPMENT (12 max), candidato congelado y bot shadow
+    # con datos publicos reales; cero ordenes, cero mainnet autenticado.
+    "b13bot/__init__.py",
+    "b13bot/development.py",
+    "b13bot/engine.py",
+    "b13bot/events15.py",
+    "b13bot/stream15.py",
+    "b13bot/restpub.py",
+    "b13bot/paper.py",
+    "b13bot/journal13.py",
+    "b13bot/risk13.py",
+    "b13bot/universe13.py",
+    "b13bot/runner13.py",
+    "b13bot/report13.py",
+    "b13bot/replay13.py",
+    "b13bot/demo_dryrun.py",
+    "b13bot/cli.py",
+    "tests/test_b13_bot.py",
+    "tests/test_b13_engine_parity.py",
+    # Gate acelerado 72h (mandato USER 2026-07-24): estres local masivo y
+    # campana Demo predictiva exact-once (ordenes SOLO en Binance Demo, 1x,
+    # ISOLATED, limites duros); mainnet imposible por allowlist.
+    "b13bot/stress.py",
+    "b13bot/demo72.py",
+    "tests/test_b13_demo72.py",
+    "tests/test_b13_stress.py",
+    # B13A autorizado por mandato USER 2026-07-24: evaluación histórica
+    # separada y ejecución exclusivamente Binance Demo.
+    "b13bot/aggressive.py",
+    "b13bot/aggressive_demo.py",
+    "b13bot/execution_stress_demo.py",
+    "tests/test_b13a_aggressive.py",
+    "tests/test_b13a_aggressive_demo.py",
+    "tests/test_b13a_execution_stress_demo.py",
+    # B20 (mandato USER 2026-07-24): fundación de percepción pública, estado
+    # durable y guards Demo; sin transmisión en este incremento.
+    "b20bot/__init__.py",
+    "b20bot/config.py",
+    "b20bot/types.py",
+    "b20bot/storage.py",
+    "b20bot/market.py",
+    "tests/test_b20_market.py",
+    # B20 inferencia: ocho motores exactos, régimen cross-market, benchmark
+    # logístico, tabular, calibración y challenger secuencial shadow.
+    "b20bot/alpha.py",
+    "b20bot/regime.py",
+    "b20bot/models.py",
+    "tests/test_b20_alpha.py",
+    "tests/test_b20_models.py",
+    # B20 decisión: ranking auditable y asignación portfolio-level con
+    # correlación, beta, ES y leverage derivado del stop.
+    "b20bot/ranking.py",
+    "b20bot/portfolio.py",
+    "tests/test_b20_ranking_portfolio.py",
+    # B20 seguridad/ejecución: account arbiter, reconcile, exact-once, exits,
+    # piramidación sólo ganadora y adapter exclusivamente Binance Demo.
+    "b20bot/safety.py",
+    "b20bot/execution.py",
+    "tests/test_b20_safety.py",
+    "tests/test_b20_execution.py",
+    # B20 operación autónoma: champion/challenger, orquestador, supervisor,
+    # CLI, dashboard localhost y alertas locales sin credenciales.
+    "b20bot/alerts.py",
+    "b20bot/champion.py",
+    "b20bot/dashboard.py",
+    "b20bot/engine.py",
+    "b20bot/service.py",
+    "b20bot/cli.py",
+    "tests/test_b20_champion.py",
+    "tests/test_b20_operations.py",
+    # B20 diagnóstico causal sobre histórico consumido; nunca crédito OOS.
+    "b20bot/validation.py",
+    "tests/test_b20_validation.py",
+    # B20 stress determinista; ejecución sintética siempre NOT_ALPHA.
+    "b20bot/stress.py",
+    "tests/test_b20_stress.py",
+    # B21 (mandato USER 2026-07-24): harness causal sobre histórico conocido,
+    # selección preregistrada y controles económicos; sin órdenes ni OOS.
+    "b20bot/b21_research.py",
+    "tests/test_b21_research.py",
+    # B21 integración exclusivamente shadow y stress sintético NOT_ALPHA.
+    "b20bot/b21_shadow.py",
+    "b20bot/b21_stress.py",
+    "tests/test_b21_shadow.py",
+    "tests/test_b21_stress.py",
+    # B21.1 (mandato USER 2026-07-25): runtime autónomo Demo-only. Este
+    # primer incremento contiene freeze/guards, market data público directo,
+    # estado propio y champion live sin superficie de órdenes.
+    "b21_1bot/__init__.py",
+    "b21_1bot/config.py",
+    "b21_1bot/state.py",
+    "b21_1bot/market.py",
+    "b21_1bot/strategy.py",
+    "tests/test_b21_1_market_state.py",
+    # B21.1 account ownership, reconciliación, riesgo y ejecución Demo-only.
+    "b21_1bot/safety.py",
+    "b21_1bot/execution.py",
+    "tests/test_b21_1_execution.py",
+    # B21.1 persistent runtime, observabilidad, servicio y aprendizaje Demo.
+    "b21_1bot/telemetry.py",
+    "b21_1bot/dashboard.py",
+    "b21_1bot/runtime.py",
+    "b21_1bot/service.py",
+    "b21_1bot/cli.py",
+    "b21_1bot/__main__.py",
+    "tests/test_b21_1_runtime.py",
+    "b21_1bot/stress.py",
+    "tests/test_b21_1_stress.py",
+    # B21.2 (mandato USER 2026-07-25): corrección focal Demo-only con
+    # Algo Service, User Data Stream, lifecycle, paridad y campaña.
+    "b21_2bot/__init__.py",
+    "b21_2bot/__main__.py",
+    "b21_2bot/cli.py",
+    "b21_2bot/config.py",
+    "b21_2bot/dashboard.py",
+    "b21_2bot/execution.py",
+    "b21_2bot/lifecycle.py",
+    "b21_2bot/market.py",
+    "b21_2bot/parity.py",
+    "b21_2bot/risk_analytics.py",
+    "b21_2bot/runtime.py",
+    "b21_2bot/safety.py",
+    "b21_2bot/service.py",
+    "b21_2bot/state.py",
+    "b21_2bot/strategy.py",
+    "b21_2bot/stress.py",
+    "b21_2bot/telemetry.py",
+    "b21_2bot/user_stream.py",
+    "tests/test_b21_2_execution.py",
+    "tests/test_b21_2_runtime.py",
+    # B21.3 (mandato USER 2026-07-25): scheduler de slots reales,
+    # champion C2 congelado, leverage adaptativo y campaña Demo-only.
+    "b21_3bot/__init__.py",
+    "b21_3bot/__main__.py",
+    "b21_3bot/cli.py",
+    "b21_3bot/config.py",
+    "b21_3bot/dashboard.py",
+    "b21_3bot/execution.py",
+    # B21.3.1 (mandato USER 2026-07-25, recuperacion del runtime economico):
+    # modelo de intenciones explicitas y maquina de tenencia durable (puro,
+    # sin red) y replay que ejecuta las MISMAS clases del runtime para
+    # verificar paridad transicion por transicion. Cero ordenes.
+    "b21_3bot/intent.py",
+    "b21_3bot/replay.py",
+    "b21_3bot/lifecycle.py",
+    "b21_3bot/market.py",
+    "b21_3bot/policy_eval.py",
+    "b21_3bot/risk_analytics.py",
+    "b21_3bot/runtime.py",
+    "b21_3bot/safety.py",
+    "b21_3bot/scheduler.py",
+    "b21_3bot/service.py",
+    "b21_3bot/state.py",
+    "b21_3bot/strategy.py",
+    "b21_3bot/stress.py",
+    "b21_3bot/telemetry.py",
+    "b21_3bot/user_stream.py",
+    "tests/test_b21_3_aggressive_runtime.py",
+    "tests/test_b21_3_1_lifecycle_recovery.py",
+    "tests/test_b21_3_1_status_projection.py",
+    "tests/test_b21_3_1_adversarial_lifecycle.py",
+    "tests/test_b21_3_1_risk_wiring.py",
+    "tests/test_b21_3_1_replay_parity.py",
+    "tests/test_b21_3_1_evidence_isolation.py",
+    # B21.3.2: autoridad exclusiva del intent sobre entradas, gates duros de
+    # riesgo, ventana de crash, protección durable, resize real y paridad
+    # económica del replay.
+    "tests/test_b21_3_2_intent_authority.py",
+    "tests/test_b21_3_2_risk_hard_gates.py",
+    "tests/test_b21_3_2_crash_window.py",
+    "tests/test_b21_3_2_protection.py",
+    "tests/test_b21_3_2_resize.py",
+    "tests/test_b21_3_2_economic_parity.py",
+    "tests/test_b21_3_2_hold_probe.py",
+    "tests/test_b21_3_2_service_install.py",
+    "tests/test_b21_3_2_safety_wiring.py",
+    "tests/test_b21_3_2_gate_binding.py",
+    "tests/test_b21_3_2_checkpoint_material.py",
+    "tests/test_b21_3_3_contamination_reproduction.py",
+    "tests/test_b21_3_3_campaign_integrity.py",
+    "tests/test_b21_3_3_migration.py",
+    "tests/test_b21_3_3_runtime_wiring.py",
+    "tests/test_b21_3_3_dual_binding.py",
+    "tests/test_b21_3_3_partial_identity.py",
+    "tests/test_b21_3_3_partial_exactly_once.py",
+    "tests/test_b21_3_3_resize_close_identity.py",
+    "tests/test_b21_3_3_stop_after_resize.py",
+    "tests/test_b21_3_3_de_risk_decision.py",
+    "tests/test_b21_3_3_migration_restart.py",
+    "tests/test_b21_3_3_seal_campaign.py",
+    "tests/test_b21_3_4_single_writer_recovery.py",
+    "b21_3bot/accounting.py",
+    "b21_3bot/migration.py",
+    # Herramienta de mutación contable: prueba que las pruebas sostienen algo.
+    # No es código de trading; no toca red, exchange ni datos sellados.
+    "tools/b21_3_3_accounting_mutations.py",
+    # B24 (mandato USER 2026-07-28): laboratorio multianual causal. El único
+    # acceso de red es adquisición GET de archivos públicos y exchangeInfo.
+    "b24alpha/__init__.py",
+    "b24alpha/__main__.py",
+    "b24alpha/archive.py",
+    "b24alpha/audit.py",
+    "b24alpha/campaign.py",
+    "b24alpha/cli.py",
+    "b24alpha/costs.py",
+    "b24alpha/decision.py",
+    "b24alpha/features.py",
+    "b24alpha/forecast.py",
+    "b24alpha/gates.py",
+    "b24alpha/metrics.py",
+    "b24alpha/panel.py",
+    "b24alpha/paths.py",
+    "b24alpha/protocol.py",
+    "b24alpha/replay.py",
+    "b24alpha/safety.py",
+    "tests/test_b24_data.py",
+    "tests/test_b24_features.py",
+    "tests/test_b24_protocol.py",
+    "tests/test_b24_replay.py",
+    "tests/test_b24_safety.py",
+    "b25engine/__init__.py",
+    "b25engine/__main__.py",
+    "b25engine/audit.py",
+    "b25engine/calibration.py",
+    "b25engine/campaign.py",
+    "b25engine/cli.py",
+    "b25engine/clock.py",
+    "b25engine/costs.py",
+    "b25engine/data.py",
+    "b25engine/distribution.py",
+    "b25engine/features.py",
+    "b25engine/folds.py",
+    "b25engine/gate.py",
+    "b25engine/labels.py",
+    "b25engine/metrics.py",
+    "b25engine/model.py",
+    "b25engine/paths.py",
+    "b25engine/pipeline.py",
+    "b25engine/policy.py",
+    "b25engine/protocol.py",
+    "b25engine/regime.py",
+    "b25engine/replay.py",
+    "b25engine/statespace.py",
+    "b25engine/stats.py",
+    "b25engine/synthetic.py",
+    "b25engine/volatility.py",
+    "tests/test_b25_phase1_repair.py",
+    "tests/test_b25_phase234_models.py",
+    "tests/test_b25_properties.py",
+    "tests/test_b25_sentinels.py",
+    # B26 (mandato USER 2026-07-28): datos ortogonales públicos, colector
+    # microestructural sin órdenes y confirmación TRAIN exact-once fail-closed.
+    "b26engine/__init__.py",
+    "b26engine/__main__.py",
+    "b26engine/acquisition.py",
+    "b26engine/campaign.py",
+    "b26engine/campaign2.py",
+    "b26engine/cli.py",
+    "b26engine/collector.py",
+    "b26engine/durable.py",
+    "b26engine/evaluation.py",
+    "b26engine/features.py",
+    "b26engine/gate.py",
+    "b26engine/governance.py",
+    "b26engine/model.py",
+    "b26engine/paths.py",
+    "b26engine/pipeline.py",
+    "b26engine/portfolio.py",
+    "b26engine/protocol.py",
+    "b26engine/regime.py",
+    "b26engine/router.py",
+    "b26engine/stats.py",
+    "b26engine/survival.py",
+    "b26engine/terminal.py",
+    "tests/test_b26_data_collector.py",
+    "tests/test_b26_durable_recovery.py",
+    "tests/test_b26_models_governance.py",
+    "tests/test_b26_regime_features.py",
+    "tests/test_b26_router_portfolio.py",
+    "tests/test_b26_terminal_recovery.py",
+    # B22 (autorizacion 2026-07-28): laboratorio de investigacion offline. No
+    # importa superficie de ejecucion autenticada, no contiene credenciales y no
+    # puede transmitir ordenes; un test lo comprueba modulo por modulo.
+    "b22lab/__init__.py",
+    "b22lab/data.py",
+    "b22lab/protocol.py",
+    "b22lab/costs.py",
+    "b22lab/features.py",
+    "b22lab/backtest.py",
+    "b22lab/policies.py",
+    "b22lab/forecast.py",
+    "b22lab/candidates.py",
+    "b22lab/evaluate.py",
+    "b22lab/metrics.py",
+    "tests/test_b22_laboratory.py",
+    "tools/b22_judge_candidates.py",
     # G3 (autorización 2026-07-15): paquete de adquisición read-only de datos.
     "g3data/__init__.py",
     "g3data/timeutil.py",
@@ -412,6 +709,145 @@ def is_b8_network_path(relative_path: str) -> bool:
     return relative_path.startswith(B8_NETWORK_ALLOWED_PREFIXES)
 
 
+# B13 (mandato USER 2026-07-23): bot shadow con datos públicos reales.
+# b13bot reutiliza la allowlist B8 (assert_endpoint) para todo acceso de red;
+# demo_dryrun.py cita el token de orden mainnet EXCLUSIVAMENTE para verificar
+# que la blocklist lo rechaza (misma clase que los enforcement files).
+B13_NETWORK_ALLOWED_PREFIXES = (
+    "b13bot/", "configs/track_b/b13_forward_candidate_",
+    "configs/track_b/b13_demo_accelerated_",
+    "configs/track_b/b13a_",
+    "tests/test_b13_",
+)
+B13_ENDPOINT_ENFORCEMENT_FILES = {
+    "b13bot/demo_dryrun.py", "tests/test_b13_bot.py",
+}
+
+
+def is_b13_network_path(relative_path: str) -> bool:
+    return relative_path.startswith(B13_NETWORK_ALLOWED_PREFIXES)
+
+
+# B20 (mandato USER 2026-07-24): sólo estos archivos pueden materializar la
+# superficie Demo ya protegida por el host guard ejecutable. No amplía mainnet.
+B20_NETWORK_ALLOWED_FILES = {
+    "b20bot/market.py", "b20bot/execution.py",
+    "tests/test_b20_market.py", "tests/test_b20_execution.py",
+}
+
+
+def is_b20_network_path(relative_path: str) -> bool:
+    return relative_path in B20_NETWORK_ALLOWED_FILES
+
+
+# B21.1 (mandato USER 2026-07-25): runtime self-contained con market data
+# mainnet exclusivamente público/read-only y autenticación exclusivamente
+# Binance Futures Demo. Los paths narrativos/config se permiten porque fijan
+# los hosts exactos; sólo execution y sus pruebas pueden citar endpoints de
+# orden para materializar y verificar la guardia Demo.
+B21_1_NETWORK_ALLOWED_PREFIXES = (
+    "b21_1bot/",
+    "configs/track_b/b21_1_",
+    "schemas/track_b_b21_1_",
+    "docs/gates/b21_1/",
+    "docs/specs/INTRADAY_B21_1_",
+    "docs/runbooks/B21_1_",
+    "tests/test_b21_1_",
+)
+B21_1_TRADING_ENDPOINT_FILES = {
+    "b21_1bot/config.py",
+    "b21_1bot/execution.py",
+    "tests/test_b21_1_execution.py",
+    "tests/test_b21_1_runtime.py",
+}
+
+
+def is_b21_1_network_path(relative_path: str) -> bool:
+    return relative_path.startswith(B21_1_NETWORK_ALLOWED_PREFIXES)
+
+
+B21_2_NETWORK_ALLOWED_PREFIXES = (
+    "b21_2bot/",
+    "configs/track_b/b21_2_",
+    "schemas/track_b_b21_2_",
+    "docs/gates/b21_2/",
+    "docs/specs/INTRADAY_B21_2_",
+    "docs/runbooks/B21_2_",
+    "tests/test_b21_2_",
+)
+B21_2_TRADING_ENDPOINT_FILES = {
+    "b21_2bot/config.py",
+    "b21_2bot/execution.py",
+    "b21_2bot/user_stream.py",
+    "b21_2bot/runtime.py",
+    "configs/track_b/b21_2_mission_freeze_v1.0.json",
+    "configs/track_b/b21_2_self_contained_demo_runtime_v1.0.json",
+    "schemas/track_b_b21_2_mission_freeze.schema.json",
+    "schemas/track_b_b21_2_self_contained_demo_runtime.schema.json",
+    "tests/test_b21_2_execution.py",
+}
+
+
+def is_b21_2_network_path(relative_path: str) -> bool:
+    return relative_path.startswith(B21_2_NETWORK_ALLOWED_PREFIXES)
+
+
+B21_3_NETWORK_ALLOWED_PREFIXES = (
+    "b21_3bot/",
+    "configs/track_b/b21_3_",
+    "schemas/track_b_b21_3_",
+    "docs/gates/b21_3/",
+    "docs/specs/INTRADAY_B21_3_",
+    "docs/runbooks/B21_3_",
+    "tests/test_b21_3_",
+)
+B21_3_TRADING_ENDPOINT_FILES = {
+    "b21_3bot/config.py",
+    "b21_3bot/execution.py",
+    "b21_3bot/user_stream.py",
+    "b21_3bot/runtime.py",
+    "configs/track_b/b21_3_aggressive_live_decision_runtime_v1.0.json",
+    "schemas/track_b_b21_3_aggressive_live_decision_runtime.schema.json",
+    "tests/test_b21_3_aggressive_runtime.py",
+}
+
+
+def is_b21_3_network_path(relative_path: str) -> bool:
+    return relative_path.startswith(B21_3_NETWORK_ALLOWED_PREFIXES)
+
+
+# B24 (mandato USER 2026-07-28): descarga reproducible de archivos públicos
+# Data Vision y exchangeInfo público. safety.py y su prueba citan los hosts
+# Demo/mainnet únicamente para imponer el guard ejecutable de no-mainnet.
+B24_NETWORK_ALLOWED_PREFIXES = (
+    "b24alpha/",
+    "configs/track_b/b24_",
+    "docs/gates/b24/",
+    "docs/specs/INTRADAY_B24_",
+    "tests/test_b24_",
+)
+
+
+def is_b24_network_path(relative_path: str) -> bool:
+    return relative_path.startswith(B24_NETWORK_ALLOWED_PREFIXES)
+
+
+# B26 (mandato USER 2026-07-28): el único acceso de red nuevo es el colector
+# público GET/WebSocket de microestructura. La prueba cita un endpoint privado
+# exclusivamente como caso negativo para comprobar que la allowlist lo rechaza.
+B26_READONLY_NETWORK_FILES = {
+    "b26engine/collector.py",
+    "tests/test_b26_data_collector.py",
+}
+B26_ENDPOINT_ENFORCEMENT_FILES = {
+    "tests/test_b26_data_collector.py",
+}
+
+
+def is_b26_network_path(relative_path: str) -> bool:
+    return relative_path in B26_READONLY_NETWORK_FILES
+
+
 def is_readonly_live_endpoint_allowed(relative_path: str) -> bool:
     return (
         relative_path.startswith(G3_READONLY_ALLOWED_PREFIXES)
@@ -419,6 +855,13 @@ def is_readonly_live_endpoint_allowed(relative_path: str) -> bool:
         or relative_path.startswith(B2_READONLY_ALLOWED_PREFIXES)
         or relative_path in B2_ENDPOINT_ENFORCEMENT_FILES
         or is_b8_network_path(relative_path)
+        or is_b13_network_path(relative_path)
+        or is_b20_network_path(relative_path)
+        or is_b21_1_network_path(relative_path)
+        or is_b21_2_network_path(relative_path)
+        or is_b21_3_network_path(relative_path)
+        or is_b24_network_path(relative_path)
+        or is_b26_network_path(relative_path)
         # B10: descargador de datos públicos (GET sin credenciales, allowlist
         # interna de paths fapi públicos; misma clase read-only que b2data)
         or relative_path == "b10alpha/download.py"
@@ -704,11 +1147,19 @@ def validate_canonical_metadata(text: str) -> list[str]:
 def validate_canonical_manifest(manifest: object, root: Path = ROOT) -> list[str]:
     """Validate canonical-document authority without consulting Git."""
     errors: list[str] = []
-    if not isinstance(manifest, dict) or manifest.get("schema_version") != "1.0":
-        return ["canonical manifest must be a schema_version 1.0 object"]
+    if not isinstance(manifest, dict) or manifest.get("schema_version") not in {
+            "1.0", "2.0"}:
+        return ["canonical manifest must be a schema_version 1.0 or 2.0 object"]
     documents = manifest.get("documents")
     if not isinstance(documents, list) or not documents:
         return ["canonical manifest documents must be a non-empty list"]
+    consolidated = manifest.get("schema_version") == "2.0"
+    if consolidated:
+        declared_count = manifest.get("canonical_document_count")
+        if declared_count != len(documents):
+            errors.append("canonical_document_count must match documents")
+        if len(documents) >= 50:
+            errors.append("consolidated canonical manifest must contain fewer than 50 documents")
 
     paths: list[str] = []
     authorities: list[str] = []
@@ -775,7 +1226,7 @@ def validate_canonical_manifest(manifest: object, root: Path = ROOT) -> list[str
         file_path = root / path
         if not file_path.is_file():
             errors.append(f"canonical path missing: {path}")
-        elif record_status in {
+        elif not consolidated and record_status in {
                 "ACTIVE_CANONICAL", "HUMAN_TRANSITION_AUTHORIZATION_RECORD",
                 "ACTIVE_CLOSURE_RECORD", "DRAFT_CANDIDATE", "CANDIDATE_PACKET",
                 "ACTIVE_AUDIT_RECORD"} and file_path.suffix.lower() == ".md":
@@ -859,9 +1310,13 @@ def validate_skill_file(skill_path: Path, root: Path = ROOT) -> list[str]:
 def validate_agent_entrypoints(root: Path = ROOT) -> list[str]:
     errors: list[str] = []
     expected_root = {"AGENTS.md", "CLAUDE.md", "README.md"}
-    actual_root = {path.name for path in root.glob("*.md") if path.is_file()}
-    if actual_root != expected_root:
-        errors.append(f"unexpected root markdown set: {sorted(actual_root)}")
+    # Resolve only the three governed entrypoints.  Deliberately do not glob or
+    # inspect unrelated root Markdown: local-only material can be explicitly
+    # outside the repository's documentation authority.
+    missing_root = sorted(
+        name for name in expected_root if not (root / name).is_file())
+    if missing_root:
+        errors.append(f"missing root markdown entrypoints: {missing_root}")
     agents = root / "AGENTS.md"
     claude = root / "CLAUDE.md"
     docs_claude = root / "docs" / "CLAUDE.md"
@@ -1589,47 +2044,83 @@ def check_post_g1_language(results: Results, tracked: set[str]) -> None:
     readme = read_text(ROOT / "README.md")
     agents = read_text(ROOT / "AGENTS.md")
     brief = read_text(ROOT / "docs" / "gates" / "g2" / "G2_READINESS.md")
-    state = read_text(ROOT / "docs" / "core" / "CURRENT_STATE.md")
+    legacy_state = read_text(ROOT / "docs" / "core" / "CURRENT_STATE.md")
+    consolidated = False
+    try:
+        canonical_manifest = json.loads(
+            read_text(ROOT / "docs" / "CANONICAL_DOCS.json")
+        )
+        consolidated = canonical_manifest.get("schema_version") == "2.0"
+    except (OSError, UnicodeError, json.JSONDecodeError, AttributeError):
+        pass
+    state = (
+        read_text(ROOT / "docs" / "CURRENT_STATE.md")
+        if consolidated
+        else legacy_state
+    )
     try:
         g2_status = json.loads(read_text(ROOT / "docs" / "gates" / "g2" / "G2_PREREGISTRATION_STATUS.json"))
     except (json.JSONDecodeError, UnicodeError):
         g2_status = {}
     state_name = g2_status.get("status")
-    for rel, text in (
-        ("README.md", readme),
-        ("AGENTS.md", agents),
-        ("docs/gates/g2/G2_READINESS.md", brief),
-        ("docs/core/CURRENT_STATE.md", state),
-    ):
+    state_targets = (
+        (
+            ("docs/CURRENT_STATE.md", state),
+            ("docs/gates/g2/G2_READINESS.md", brief),
+            ("docs/core/CURRENT_STATE.md", legacy_state),
+        )
+        if consolidated
+        else (
+            ("README.md", readme),
+            ("AGENTS.md", agents),
+            ("docs/gates/g2/G2_READINESS.md", brief),
+            ("docs/core/CURRENT_STATE.md", state),
+        )
+    )
+    for rel, text in state_targets:
         results.check(isinstance(state_name, str) and state_name in text, f"current G2 state marker missing from {rel}")
     if g2_status.get("g3_transition_authorized") is True:
-        results.check(bool(re.search(r"G3.{0,60}(CERRADO|autorizado)", readme,
+        transition_text = state if consolidated else readme
+        transition_rel = "current state" if consolidated else "README"
+        results.check(bool(re.search(r"G3.{0,60}(CERRADO|autorizado)", transition_text,
                                      flags=re.IGNORECASE)),
-                      "README must state controlled G3 authorization/closure")
-        try:
-            g4_status = json.loads(read_text(ROOT / "docs/gates/g4/G4_STATUS.json"))
-        except (OSError, UnicodeError, json.JSONDecodeError):
-            g4_status = {}
-        if g4_status.get("g4_authorized") is True:
-            results.check(bool(re.search(r"G4.{0,80}(AUTORIZADO|CERRADO|AUDITORÍA)",
-                                         state, flags=re.IGNORECASE)),
-                          "current state must state authorized/closed G4")
-            results.check(bool(re.search(r"G5.{0,40}BLOQUEADO", state,
-                                         flags=re.IGNORECASE)),
-                          "current state must keep G5 blocked")
-        else:
-            results.check(bool(re.search(r"G4.{0,40}BLOQUEADO", state,
-                                         flags=re.IGNORECASE)),
-                          "current state must keep G4 blocked")
+                      f"{transition_rel} must state controlled G3 authorization/closure")
+        if not consolidated:
+            try:
+                g4_status = json.loads(
+                    read_text(ROOT / "docs/gates/g4/G4_STATUS.json")
+                )
+            except (OSError, UnicodeError, json.JSONDecodeError):
+                g4_status = {}
+            if g4_status.get("g4_authorized") is True:
+                results.check(bool(re.search(r"G4.{0,80}(AUTORIZADO|CERRADO|AUDITORÍA)",
+                                             state, flags=re.IGNORECASE)),
+                              "current state must state authorized/closed G4")
+                results.check(bool(re.search(r"G5.{0,40}BLOQUEADO", state,
+                                             flags=re.IGNORECASE)),
+                              "current state must keep G5 blocked")
+            else:
+                results.check(bool(re.search(r"G4.{0,40}BLOQUEADO", state,
+                                             flags=re.IGNORECASE)),
+                              "current state must keep G4 blocked")
     else:
         results.check("G3 permanece bloqueado" in readme, "README must keep G3 blocked before separate authorization")
-    for rel, text in (("AGENTS.md", agents), ("docs/core/CURRENT_STATE.md", state)):
+    g1_targets = (
+        (
+            ("docs/CURRENT_STATE.md", state),
+            ("docs/core/CURRENT_STATE.md", legacy_state),
+        )
+        if consolidated
+        else (("AGENTS.md", agents), ("docs/core/CURRENT_STATE.md", state))
+    )
+    for rel, text in g1_targets:
         results.check(
             bool(re.search(r"G1.{0,40}CERRADO.{0,20}RATIFICADO", text, flags=re.IGNORECASE)),
             f"missing G1 closed/ratified marker in {rel}",
         )
+    decision_state = legacy_state if consolidated else state
     for decision in G2_UNRESOLVED:
-        results.check(decision in state and decision in brief, f"resolved G2 decision missing from current state/readiness: {decision}")
+        results.check(decision in decision_state and decision in brief, f"resolved G2 decision missing from current state/readiness: {decision}")
     decisions = read_text(ROOT / "docs" / "core" / "DECISIONS.md")
     for number in range(23, 31):
         results.check(f"## D-{number}" in decisions, f"ratified G2 ADR missing: D-{number}")
@@ -3171,7 +3662,17 @@ def check_security_and_tracked_files(results: Results, tracked: set[str]) -> Non
         if (FORBIDDEN_TRADING_ENDPOINT.search(text)
                 and rel not in G3_ENDPOINT_ENFORCEMENT_FILES
                 and rel not in B2_ENDPOINT_ENFORCEMENT_FILES
-                and not is_b8_network_path(rel)):
+                and rel not in B13_ENDPOINT_ENFORCEMENT_FILES
+                and not is_b8_network_path(rel)
+                # b13bot/demo72.py y su test son la capa de ejecución Demo
+                # autorizada (mandato USER 2026-07-24), misma clase que
+                # b8realtime/demo_orders.py: host Demo congelado, sin mainnet.
+                and not is_b13_network_path(rel)
+                and not is_b20_network_path(rel)
+                and rel not in B21_1_TRADING_ENDPOINT_FILES
+                and rel not in B21_2_TRADING_ENDPOINT_FILES
+                and rel not in B21_3_TRADING_ENDPOINT_FILES
+                and rel not in B26_ENDPOINT_ENFORCEMENT_FILES):
             results.failures.append(f"forbidden trading/private endpoint token in {rel}")
         if any(pattern.search(text) for pattern in live_endpoint_patterns):
             # Hosts públicos read-only permitidos únicamente dentro de los paquetes

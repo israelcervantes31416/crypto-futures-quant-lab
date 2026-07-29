@@ -1,0 +1,91 @@
+{
+  "schema": "b21-3-3-contamination-reproduction-v1",
+  "captured_at_utc": "2026-07-27",
+  "source_runtime_root": "C:\\Users\\israe\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b21_3_2",
+  "captured_before_any_fix": true,
+  "observed": {
+    "exchange_equity_change": -1.3470206299998608,
+    "strategy_local_closed_net_pnl": -0.6732656599999964,
+    "difference": -0.6737549699998644,
+    "reconciliation_status": "FAIL",
+    "campaign_initial_equity": 4997.64814916,
+    "current_equity": 4996.30112853
+  },
+  "invariant_violation": {
+    "natural_orders": 0,
+    "natural_fills": 0,
+    "natural_signals": 0,
+    "strategy_closed_trades": 1,
+    "strategy_closed_trades_detail": [
+      {
+        "trade_id": "hold-probe-1785190292650",
+        "engine": "B21_3_2_TECHNICAL_PROBE",
+        "entry_regime": "TECHNICAL_HOLD_PROBE",
+        "quantity": 0.0012,
+        "net_pnl": -0.6732656599999964,
+        "fees": 0.06162566,
+        "exit_reason": "EXCHANGE_PROTECTIVE_ALGO"
+      }
+    ],
+    "statement": "Cero ordenes y cero fills naturales, y sin embargo el ledger de ESTRATEGIA contiene un trade cerrado cuyo engine es B21_3_2_TECHNICAL_PROBE. El invariante exige que cero ordenes naturales impliquen cero trades estrategicos."
+  },
+  "omitted_half": {
+    "resize_events": 2,
+    "resize_detail": [
+      {
+        "trade_id": "hold-probe-1785187332057",
+        "symbol": "BTCUSDT",
+        "action": "RESIZE_DOWN",
+        "reduced_by": 0.0012,
+        "target_quantity": 0.0024,
+        "current_stop": 62898.776999999995,
+        "resize_count": 1,
+        "slot_ms": 1785189600000
+      },
+      {
+        "trade_id": "hold-probe-1785190292650",
+        "symbol": "BTCUSDT",
+        "action": "RESIZE_DOWN",
+        "reduced_by": 0.0012,
+        "target_quantity": 0.0012,
+        "current_stop": 62762.007,
+        "resize_count": 1,
+        "slot_ms": 1785192300000
+      }
+    ],
+    "resize_records_fill_price": false,
+    "resize_records_fees": false,
+    "resize_records_realized_pnl": false,
+    "accounting_records": 2,
+    "accounting_quantities": [
+      {
+        "event_id": "protective-close-hold-probe-1785187332057-1785189630690",
+        "quantity": 0.0024,
+        "net_pnl": -0.19683647999999648,
+        "fees": 0.06219648,
+        "engine": "B21_3_2_TECHNICAL_PROBE",
+        "exit_reason": "EXCHANGE_PROTECTIVE_ALGO"
+      },
+      {
+        "event_id": "protective-close-hold-probe-1785190292650-1785192330256",
+        "quantity": 0.0012,
+        "net_pnl": -0.6732656599999964,
+        "fees": 0.06162566,
+        "engine": "B21_3_2_TECHNICAL_PROBE",
+        "exit_reason": "EXCHANGE_PROTECTIVE_ALGO"
+      }
+    ],
+    "arithmetic": {
+      "exchange_change": -1.3470206299998608,
+      "booked_half": -0.6732656599999964,
+      "omitted": -0.6737549699998644,
+      "check": "exchange_change - booked_half == omitted"
+    },
+    "statement": "RESIZE_DOWN reduce cantidad, riesgo y margen pero no registra precio de fill, fees ni P&L realizado parcial, de modo que la mitad reducida jamas entra en la contabilidad. La diferencia de reconciliacion es exactamente esa mitad omitida."
+  },
+  "baseline_defect": {
+    "campaign_initial_equity": 4997.64814916,
+    "equity_after_probe": 4996.30112853,
+    "statement": "El baseline de campana quedo fijado en el equity ANTERIOR al ultimo probe, de modo que la perdida tecnica del probe se atribuye a la campana natural."
+  }
+}

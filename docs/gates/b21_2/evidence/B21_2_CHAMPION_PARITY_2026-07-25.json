@@ -1,0 +1,40 @@
+{
+  "bars": 57504,
+  "champion_id": "R1-V02-RANKED-B13-ENSEMBLE",
+  "classification": "KNOWN_HISTORICAL_DEVELOPMENT",
+  "dataset_id": "b10_multiasset_6d0133d5494d6aa2a3a0",
+  "decision_cells_compared": 2012640,
+  "decision_differences": 0,
+  "entry_exit_abstention_differences": 0,
+  "exact_semantics": {
+    "execution_t_plus_one": true,
+    "same_active_mask": true,
+    "same_bars": true,
+    "same_costs_and_funding": true,
+    "same_forced_flat": true,
+    "same_long_short_rules": true,
+    "same_ranking_and_tie_break": true,
+    "same_timestamps": true,
+    "same_universe": true
+  },
+  "live_exceptions": [],
+  "maximum_absolute_difference": 0.0,
+  "oracle_decision_sha256": "adf10a963bd21863a18cc3a562abf68b18ec35fcf87396a4235a359e4520a625",
+  "oracle_net_return": 0.5027228483954984,
+  "oracle_pnl_sha256": "19613072a96c12d7ec7d13e8d30709e0c8e6146bcdf27b9bae97e002189e5123",
+  "preregistration_sha256": "0570b038e8c947df30d9319c9366d270cdb1a5fd9697ed8593a412ea178c3e6a",
+  "runtime_decision_sha256": "adf10a963bd21863a18cc3a562abf68b18ec35fcf87396a4235a359e4520a625",
+  "runtime_net_return": 0.5027228483954984,
+  "runtime_pnl_sha256": "19613072a96c12d7ec7d13e8d30709e0c8e6146bcdf27b9bae97e002189e5123",
+  "side_differences": 0,
+  "status": "PASS",
+  "symbols": 35,
+  "t_plus_one_side_conflicts": 0,
+  "trace": {
+    "breakout_candidate_events": 497,
+    "combined_candidate_events": 1236,
+    "day_candidate_events": 739,
+    "ranking_rows": 474,
+    "selected_entry_events": 803
+  }
+}

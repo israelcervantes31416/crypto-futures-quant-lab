@@ -1,0 +1,23 @@
+{
+  "schema": "pr-disposition-v1",
+  "observed_date": "2026-07-28",
+  "supersession_comment": "Superseded by canonical consolidation in PR #72. Unique commits and capabilities are preserved by published archive tags and the verified pre-consolidation bundle; this PR is closed without merge.",
+  "pull_requests": [
+    {"number":57,"head":"bot/autonomous-forward-production-candidate","head_oid":"3b3ecfb989e73adc8279dc210c36770c6e20cc6a","unique_recovery":"archive/b13-unpublished-snapshot-2026-07-28 + bundle","disposition":"CLOSE_WITHOUT_MERGE_AFTER_PR72"},
+    {"number":58,"head":"bot/b13a-aggressive-demo","head_oid":"76f651c091520d0aa48397e647eba123eb0416ce","unique_recovery":"ancestor of B26 + bundle","disposition":"CLOSE_WITHOUT_MERGE_AFTER_PR72"},
+    {"number":59,"head":"bot/b20-autonomous-market-intelligence","head_oid":"76f9b41433be9c26dad21bd2b52cd84baf8f833d","unique_recovery":"ancestor of B26 + bundle","disposition":"CLOSE_WITHOUT_MERGE_AFTER_PR72"},
+    {"number":60,"head":"bot/b21-ambitious-autonomous-economic-champion","head_oid":"0a5c91d9f5d7051deea2faa5db1dfeb42acd5e24","unique_recovery":"ancestor of B26 + bundle","disposition":"CLOSE_WITHOUT_MERGE_AFTER_PR72"},
+    {"number":61,"head":"bot/b21-1-self-contained-intraday-demo-runtime","head_oid":"fcdf664943b629ddf583440b038081c03e8d3f65","unique_recovery":"ancestor of B26 + bundle","disposition":"CLOSE_WITHOUT_MERGE_AFTER_PR72"},
+    {"number":62,"head":"bot/b21-2-demo-execution-parity-campaign","head_oid":"695f76ff95bf60e7004dca26c2f43652a4de15a0","unique_recovery":"ancestor of B26 + bundle","disposition":"CLOSE_WITHOUT_MERGE_AFTER_PR72"},
+    {"number":63,"head":"bot/b21-3-aggressive-live-decision-runtime","head_oid":"0ba96aef84bcb5a6842aaa55e40d54ae9db2bea8","unique_recovery":"ancestor of B26 + bundle","disposition":"CLOSE_WITHOUT_MERGE_AFTER_PR72"},
+    {"number":64,"head":"bot/b21-3-1-autonomous-economic-runtime","head_oid":"1241f14389fdb03e0efd02228e02647e9896b130","unique_recovery":"archive/claude-b21-3-1-lifecycle","disposition":"CLOSE_WITHOUT_MERGE_AFTER_PR72"},
+    {"number":65,"head":"bot/b21-3-2-autonomous-profitable-demo-runtime","head_oid":"3c0f6d16d65b8f5e9696eafa00e1b873406a41e1","unique_recovery":"archive/claude-b21-3-2-autonomous-runtime","disposition":"CLOSE_WITHOUT_MERGE_AFTER_PR72"},
+    {"number":66,"head":"bot/b21-3-3-economic-accounting-integrity","head_oid":"24b9384b6efaf043c93b4966a526596420d447a2","unique_recovery":"archive/claude-b21-3-3-accounting","disposition":"CLOSE_WITHOUT_MERGE_AFTER_PR72"},
+    {"number":67,"head":"research/b22-autonomous-alpha-laboratory","head_oid":"8aa4ef21aec260a0309a0431918774dc5496c5f3","unique_recovery":"archive/claude-b22-research-tooling","disposition":"CLOSE_WITHOUT_MERGE_AFTER_PR72"},
+    {"number":68,"head":"bot/b21-3-4-single-writer-recovery","head_oid":"ba79b8b8dc43254f81bae61b9edee792eb18a88c","unique_recovery":"archive/claude-b21-3-4-resilience","disposition":"CLOSE_WITHOUT_MERGE_AFTER_PR72"},
+    {"number":69,"head":"research/b23-cost-aware-robust-alpha","head_oid":"da5bc108a7c519ba886502c0420d70959038d8de","unique_recovery":"verified bundle","disposition":"CLOSE_WITHOUT_MERGE_AFTER_PR72"},
+    {"number":70,"head":"research/b24-multiyear-robust-alpha","head_oid":"243db20775fcc2c4807f3712bb4bb6f45897d36e","unique_recovery":"archive/b24-multiyear","disposition":"CLOSE_WITHOUT_MERGE_AFTER_PR72"},
+    {"number":71,"head":"research/b25-intraday-stochastic-alpha-engine","head_oid":"d642cb2cffa6dcb1145f1a86255febac7cab083b","unique_recovery":"archive/claude-b25-statistical-engine","disposition":"CLOSE_WITHOUT_MERGE_AFTER_PR72"},
+    {"number":72,"head":"research/b26-orthogonal-regime-moe-intraday-alpha","head_oid":"b3654a02d5ceea51c42040001ac7abe694f45cfc","unique_recovery":"archive/intraday-pre-consolidation-2026-07-28 + bundle","disposition":"SOLE_INTEGRATION_PR_MERGE_COMMIT_ONLY"}
+  ]
+}

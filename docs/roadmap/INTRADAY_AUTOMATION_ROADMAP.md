@@ -435,6 +435,28 @@ no operativo.
   `../gates/b12/evidence/B12_E14_VALIDATION_RESULT_2026-07-23.json`; dictamen
   `../gates/b12/decisions/B12_E14_VALIDATION_CLOSEOUT_2026-07-23.md`.
 
+## B13 — Bot forward shadow (mandato USER 2026-07-23) — **`FORWARD_CANDIDATE_FROZEN`; bot construido**
+- **Objetivo:** candidato único congelado + bot completo conectado a datos
+  públicos reales en shadow (cero órdenes), con la evidencia forward como
+  única prueba fuera de muestra restante.
+- **Diseño:** todos los splits históricos están consumidos → desarrollo
+  etiquetado `KNOWN_HISTORICAL_DEVELOPMENT` con presupuesto pre-registrado de
+  12 evaluaciones (10 usadas, erratum de ventanas documentado); candidato
+  `B13-ENS-DAYMOM-VCB-V1` = ensemble 50/50 de continuación tardía (H16,
+  z≥1.25, w0.125) + ruptura post-compresión (0.6×, w0.125); freeze completo
+  con gate forward precongelado; bot `b13bot/` reutiliza B8/B10/B12 con
+  paridad byte-exacta motor↔backtest y paper↔simulador.
+- **Métricas de desarrollo (no OOS):** neto BASE +0.324 / ADVERSE +0.301
+  (568 d), Sharpe 2.07, DD 0.045, 26 símbolos, concentración 0.128, tramos
+  T/V/Te +0.157/+0.142/+0.003; robustez a exclusión del dominante,
+  perturbaciones y costos ×1.5. `profitable_strategy_demonstrated=false`.
+- **Evidencia:** `../gates/b13/decisions/B13_CANDIDATE_SELECTION_2026-07-23.md`;
+  freeze `../gates/b13/decisions/B13_FORWARD_CANDIDATE_FREEZE.md`; config
+  `../../configs/track_b/b13_forward_candidate_v1.0.json`; runs
+  `../gates/b13/evidence/B13_DEVELOPMENT_RUNS.jsonl`.
+- **Prohibido:** modificar el candidato durante shadow, órdenes reales o Demo
+  sin acto USER tras `FORWARD_SHADOW_PASS`, mainnet autenticado, dinero real.
+
 ## Escalamiento y retiros controlados (futuro) — **PENDIENTE**
 - **Objetivo:** escalar capital de forma reversible y retirar ganancias.
 - **Entregables:** política de escalamiento/retiro y separación de capital.

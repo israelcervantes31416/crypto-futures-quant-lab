@@ -27,6 +27,7 @@ from b8realtime.demo_orders import (BinanceDemoExecution, DemoOrderRecord,
                                     deterministic_client_order_id)
 from b8realtime.demo_reconcile import DemoPositionReconciler, ReconciliationResult
 from b8realtime.demo_rest import (BinanceDemoRest, DemoClientHalted,
+                                  DemoIpBanned, DemoRateLimited,
                                   DemoRedirectBlocked, DemoRestError,
                                   UnknownExecutionState, _RejectRedirectHandler)
 from b8realtime.demo_user_stream import DemoUserDataStream
@@ -435,6 +436,34 @@ class B8DemoAuthenticationTests(unittest.TestCase):
         self.assertIsNone(body)
         with self.assertRaisesRegex(DemoRestError, "not allowlisted"):
             rest._request("POST", "/sapi/v1/capital/withdraw/apply", signed=True)
+
+    def test_demo_429_waits_retry_after_without_automatic_resend(self):
+        waits = []
+        calls = []
+
+        def transport(*args):
+            calls.append(args)
+            return (429, {}, {"Retry-After": "2"})
+
+        rest = BinanceDemoRest(
+            DemoCredentials("synthetic-key", "synthetic-secret"),
+            transport=transport, sleep=waits.append)
+        with self.assertRaises(DemoRateLimited) as raised:
+            rest.server_time()
+        self.assertEqual(raised.exception.retry_after_seconds, 2.0)
+        self.assertEqual(waits, [2.0])
+        self.assertEqual(len(calls), 1)
+        self.assertFalse(rest.halted)
+
+    def test_demo_418_halts_client(self):
+        rest = BinanceDemoRest(
+            DemoCredentials("synthetic-key", "synthetic-secret"),
+            transport=lambda *args: (418, {}, {}), sleep=lambda _: None)
+        with self.assertRaises(DemoIpBanned):
+            rest.server_time()
+        self.assertTrue(rest.halted)
+        with self.assertRaises(DemoClientHalted):
+            rest.server_time()
 
     def test_clock_skew_fails_closed(self):
         class Rest:

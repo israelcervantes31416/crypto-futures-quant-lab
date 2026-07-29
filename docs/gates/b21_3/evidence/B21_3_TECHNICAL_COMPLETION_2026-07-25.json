@@ -1,0 +1,151 @@
+{
+  "schema": "b21-3-technical-completion-v1",
+  "status": "B21_3_DEMO_AGGRESSIVE_CAMPAIGN_RUNNING",
+  "system_id": "B21-3-AGGRESSIVE-LIVE-DECISION-RUNTIME-V1",
+  "base_commit": "695f76ff95bf60e7004dca26c2f43652a4de15a0",
+  "branch": "bot/b21-3-aggressive-live-decision-runtime",
+  "operational_champion": "B21_3_OPERATIONAL_CHAMPION",
+  "selected_candidate": "C2_LARGER_TOP_K",
+  "policy_classification": "KNOWN_HISTORICAL_DEVELOPMENT",
+  "config_sha256": "0fbdfad70e23c6a61204652fb5a7409ce69364687346181f0b8c6478b98208aa",
+  "champion_selection_evidence_sha256": "f7da639e917dd6fb6212c0e2411601a1373f666e71c6fb1a24094335f0e1188a",
+  "real_slot_preflight": {
+    "status": "PASS",
+    "external_artifact_sha256": "14e17751ce4a6b6c99118e68501888fe150c1504a660193e19c106400f30e340",
+    "before_restart_process_id": 20396,
+    "after_restart_process_id": 13180,
+    "slots_ms": [
+      1785030300000,
+      1785031200000,
+      1785032100000,
+      1785033000000
+    ],
+    "consecutive_interval_ms": 900000,
+    "configured_symbols": 40,
+    "eligible_symbols_each_slot": 37,
+    "ranking_count_each_slot": 37,
+    "open_bars_used": false,
+    "preflight_decisions_count_as_live": false,
+    "live_counter_delta": {
+      "closed_bar_sync_cycles": 0,
+      "decision_cycles": 0,
+      "decisions": 0,
+      "abstentions": 0,
+      "signals": 0
+    }
+  },
+  "focused_validation": {
+    "status": "PASS",
+    "b21_3_tests": 28,
+    "combined_tests_plus_allowlist_integrity": 66,
+    "b21_3_failures": 0,
+    "b21_2_regression_failures": 0
+  },
+  "stress": {
+    "status": "PASS",
+    "events": 120000,
+    "authenticated_events": 30000,
+    "checks_passed": 19,
+    "checks_total": 19,
+    "orders_sent_demo": 0,
+    "orders_sent_mainnet": 0,
+    "event_sha256": "1ed3e201e080526cca1fc8a17301bd0c4753ecc573dc4a7867a5f211a4c533bb",
+    "external_artifact_sha256": "9b16c6d4759b81d1a87e177499ac6bf8d89da83bf7848cf5264bcc788a1200f3"
+  },
+  "repository_validator": {
+    "mode": "repo",
+    "status": "PASS"
+  },
+  "local_full_validator": {
+    "mode": "local-full",
+    "status": "FAIL",
+    "classification": "LOCAL_ONLY_MATERIAL_ABSENT_IN_TASK_WORKTREE",
+    "missing_local_files": 47,
+    "missing_backup_requirements": 5,
+    "pending_provenance_confirmations": 1,
+    "downgraded_to_warning": false
+  },
+  "full_suite": {
+    "executed_once": true,
+    "rerun": false,
+    "tests": 2048,
+    "failures": 6,
+    "errors": 6,
+    "skipped": 10,
+    "b21_3_failures": 0,
+    "known_b13_failures": 5,
+    "local_only_artifact_errors": 6,
+    "staging_order_allowlist_failures": 1,
+    "staging_order_allowlist_remediated": true,
+    "targeted_allowlist_test_after_staging": "PASS",
+    "downgraded_to_warning": false
+  },
+  "authenticated_preflight": {
+    "status": "PASS",
+    "git_commit": "9b48259b23f18e0ad5a9ac59bfa18ae1d18da4e5",
+    "package_sha256": "5c1a1c62a941799c138531af0862e476997a74fa416b0302ef6f86256a90f9b4",
+    "external_evidence_sha256": "27778ad8916a3ffa42f0d4131da3016a021e2869966e555c4b4a16e680a66ceb",
+    "cycles_each": 10,
+    "account_equity_before_probe": "4998.55685845",
+    "account_flat": true,
+    "normal_orders": 0,
+    "algo_orders": 0,
+    "unknown_orders": 0,
+    "configured_symbols": 40,
+    "data_eligible_symbols": 37,
+    "demo_execution_eligible_symbols": 36,
+    "demo_execution_formally_excluded": {
+      "ICPUSDT": "DEMO_EXECUTION_FILTER_UNAVAILABLE"
+    }
+  },
+  "demo_gate": {
+    "status": "PASS",
+    "binding": "CURRENT_HEAD_VERIFIED_EXTERNALLY_AT_SERVICE_START",
+    "package_sha256": "5c1a1c62a941799c138531af0862e476997a74fa416b0302ef6f86256a90f9b4"
+  },
+  "technical_probe": {
+    "status": "PASS",
+    "classification": "TECHNICAL_DEMO_ONLY_NOT_STRATEGY",
+    "repository_evidence_sha256": "084ae019b7dd5333a5edabd42ec4a9c1a42d6dec21b01296cd4c98c5d997dba5",
+    "probe_id": "B21-3-PROBE-1785034520752",
+    "symbol": "BTCUSDT",
+    "quantity": "0.0009",
+    "leverage_sequence": [
+      2,
+      3
+    ],
+    "stop_and_take_profit_verified": true,
+    "take_profit_replaced": true,
+    "reduce_only_exit": true,
+    "sibling_orders_cancelled": true,
+    "restart_posterior": true,
+    "final_account_flat": true,
+    "fees": 0.0464288,
+    "realized_pnl": -0.01125,
+    "strategy_pnl_credit": false,
+    "prior_safe_failure": {
+      "reason": "DEGRADED_NO_LIVE_DECISION_CYCLE",
+      "orders_sent": 0,
+      "external_sha256": "a743b9c12116064ce8b1543b35be73e2645102cad6c699c717682e9be611ff6d"
+    }
+  },
+  "persistent_service": {
+    "status": "B21_3_DEMO_AGGRESSIVE_CAMPAIGN_RUNNING",
+    "persistence": "WINDOWS_USER_STARTUP",
+    "initial_engine_pid": 27464,
+    "initial_supervisor_pid": 17768,
+    "authenticated_stream_connected": true,
+    "natural_slot_ms": 1785034800000,
+    "natural_decisions": 1,
+    "natural_abstentions": 1,
+    "natural_signals": 0,
+    "natural_orders": 0,
+    "natural_fills": 0,
+    "natural_closed_trades": 0,
+    "natural_net_pnl": 0,
+    "evidence": "B21_3_CAMPAIGN_START_2026-07-25.json"
+  },
+  "mainnet_authenticated": false,
+  "real_money": false,
+  "profitable_strategy_demonstrated": false
+}

@@ -1,0 +1,95 @@
+{
+  "schema": "b21-3-4-cutover-v1",
+  "mission": "B21.3.4",
+  "observed_at_ms": 1785259351416,
+  "implementation_commit": "35449fd8caa20a1cd9dd8a3a83a1250e76e8c53d",
+  "predecessor": {
+    "worktree_head": "24b9384b6efaf043c93b4966a526596420d447a2",
+    "worktree_clean": true,
+    "already_stopped_before_cutover": true,
+    "last_three_reconciliations": "PASS",
+    "positions": 0,
+    "open_orders": 0,
+    "unknown_positions": 0,
+    "unknown_orders": 0,
+    "runtime_root_preserved": true,
+    "journal_bytes": 7806435,
+    "journal_sha256": "761ca07610af2ed28de9124a3ef6a84d92acc993249b99d8509c7a21e9a88f6b"
+  },
+  "migration": {
+    "source_files": [
+      "journal.jsonl",
+      "checkpoint.json"
+    ],
+    "locks_or_liveness_files_copied": false,
+    "real_slot_preflight_evidence_sha256": "59710a47ce9b49ae2a224fa2dcc8599d0c44d4b3b2b7028b4f28b96383ebb18e",
+    "real_slot_evidence_reused_because_economic_material_is_identical": true,
+    "journal_prefix_bytes": 7806435,
+    "journal_prefix_sha256": "761ca07610af2ed28de9124a3ef6a84d92acc993249b99d8509c7a21e9a88f6b",
+    "journal_prefix_matches_source": true,
+    "campaign_boundary_recovery": {
+      "status": "PASS",
+      "source": "JOURNAL",
+      "source_sequence": 2444,
+      "source_record_hash": "eaa975e40902051500eb3eb5ec7a52f7fdbbb18de4e03f44c7e49cbfbddc393e",
+      "campaign_id": "B21_3_3_NATURAL_CAMPAIGN_1",
+      "baseline_equity": 4996.30112853,
+      "checkpoint_sequence": 3247,
+      "checkpoint_matched": false,
+      "economics_reset_at_boundary": false
+    }
+  },
+  "preflight": {
+    "first_attempt": {
+      "status": "FAIL",
+      "only_failed_check": "real_slot_preflight",
+      "orders_sent": 0
+    },
+    "final_attempt": {
+      "status": "PASS",
+      "git_commit": "35449fd8caa20a1cd9dd8a3a83a1250e76e8c53d",
+      "account_equity": 4996.30112853,
+      "exchange_positions": 0,
+      "normal_open_orders": 0,
+      "algo_open_orders": 0,
+      "unknown_positions": 0,
+      "unknown_orders": 0,
+      "reconciliation": "PASS",
+      "orders_sent": 0
+    }
+  },
+  "startup_cutover": {
+    "successor_entry_active": true,
+    "predecessor_entry_active": false,
+    "predecessor_entry_preserved": true,
+    "automatic_rollback_armed": true
+  },
+  "observed_runtime": {
+    "classification": "B21_3_4_DEMO_CAMPAIGN_RUNNING",
+    "process_state": "RUNNING",
+    "engine_pid": 16860,
+    "supervisor_pid": 24796,
+    "journal_sequence": 3298,
+    "last_decision_slot": 1785258900000,
+    "engine_lock_held_and_attributed": true,
+    "supervisor_lock_held_and_attributed": true,
+    "journal_lock_held_and_attributed": true,
+    "authenticated_stream_connected": true,
+    "economic_campaign_state": "ACTIVE",
+    "dual_reconciliation": "PASS",
+    "campaign_id": "B21_3_3_NATURAL_CAMPAIGN_1",
+    "baseline_equity": 4996.30112853,
+    "account_equity": 4996.30112853,
+    "positions": 0,
+    "normal_open_orders": 0,
+    "algo_open_orders": 0,
+    "natural_orders": 0,
+    "natural_fills": 0,
+    "strategy_net_pnl": 0.0
+  },
+  "forced_trade": false,
+  "mainnet_authenticated": false,
+  "real_money": false,
+  "profitable_strategy_demonstrated": false,
+  "result": "B21_3_4_TECHNICAL_HARDENING_COMPLETE"
+}

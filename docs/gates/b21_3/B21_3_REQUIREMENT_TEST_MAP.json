@@ -1,0 +1,65 @@
+{
+  "schema": "track-b-b21-3-requirement-test-map-v1",
+  "status": "IMPLEMENTED_FOCAL_PASS_REAL_SLOT_PREFLIGHT_IN_PROGRESS",
+  "focused_test_count": 28,
+  "requirements": {
+    "closed_bar_scheduler": [
+      "SchedulerTests.test_server_time_scheduler_is_independent_of_websocket",
+      "SchedulerTests.test_due_slot_runs_one_natural_decision_exactly_once",
+      "SchedulerTests.test_exact_slot_confirmation_rejects_open_bar",
+      "SchedulerTests.test_missing_event_is_recovered_by_causal_backfill"
+    ],
+    "restart_and_exact_once": [
+      "SchedulerTests.test_pending_slot_survives_restart_without_duplication",
+      "SchedulerTests.test_decision_after_checkpoint_is_replayed_once",
+      "SchedulerTests.test_consecutive_real_slot_contract"
+    ],
+    "preflight_counter_separation": [
+      "SchedulerTests.test_preflight_decision_record_never_counts_as_live",
+      "external:evidence/real-slot-preflight.json"
+    ],
+    "clock_and_timestamp": [
+      "SchedulerTests.test_exchange_clock_uses_round_trip_midpoint",
+      "ExecutionClockTests.test_timestamp_error_resyncs_and_retries_exactly_once"
+    ],
+    "watchdog_and_status": [
+      "ConfigAndWatchdogTests.test_account_owner_detects_b21_1_and_b21_2_runtimes",
+      "ConfigAndWatchdogTests.test_watchdog_does_not_call_running_without_live_decision",
+      "ConfigAndWatchdogTests.test_incomplete_universe_is_explicit_and_blocks_entries",
+      "ConfigAndWatchdogTests.test_demo_execution_universe_is_declared_separately",
+      "ConfigAndWatchdogTests.test_service_classification_enforces_natural_decision_gate"
+    ],
+    "adaptive_leverage_and_risk": [
+      "StrategyAndRiskTests.test_adaptive_level_table_is_exact",
+      "StrategyAndRiskTests.test_correlation_penalty_is_absolute_bounded_and_causal",
+      "StrategyAndRiskTests.test_penalties_only_reduce_and_losses_never_raise_level",
+      "StrategyAndRiskTests.test_correlation_beta_and_es_reduce_leverage",
+      "StrategyAndRiskTests.test_first_level_five_position_is_not_self_blocked",
+      "StrategyAndRiskTests.test_aggregate_limits_three_positions_four_percent_one_l5",
+      "StrategyAndRiskTests.test_sizing_stop_risk_and_aggregate_four_percent_are_consistent"
+    ],
+    "ranking_and_abstention": [
+      "StrategyAndRiskTests.test_flat_decision_still_has_regime_and_full_ranking"
+    ],
+    "execution_contract": [
+      "ExecutionClockTests.test_dynamic_isolated_leverage_bracket_and_quantization",
+      "ExecutionClockTests.test_technical_probe_exception_is_narrow_and_auditable",
+      "ExecutionClockTests.test_ambiguous_order_is_never_blindly_resent",
+      "ExecutionClockTests.test_authenticated_mainnet_endpoint_is_impossible",
+      "tests.test_b21_2_execution"
+    ],
+    "config_policy_universe": [
+      "ConfigAndWatchdogTests.test_config_freezes_candidates_universe_and_risk",
+      "B21_3_OPERATIONAL_POLICY_SELECTION_2026-07-25.json",
+      "B21_3_CHAMPION_PARITY_2026-07-25.json"
+    ],
+    "b21_2_regression": [
+      "tests.test_b21_2_runtime",
+      "tests.test_b21_2_execution",
+      "b21_2bot.cli stress --events 120000"
+    ],
+    "b21_3_stress": [
+      "b21_3bot.cli stress --events 120000"
+    ]
+  }
+}

@@ -51,6 +51,21 @@ def record(path: str, canonical_for: str = "unique authority") -> dict[str, obje
     }
 
 
+def assert_preserved_assets(
+    testcase: unittest.TestCase, expected: set[str]
+) -> None:
+    """Historical assets stay present without inflating the active-doc canon."""
+    for path in expected:
+        testcase.assertTrue((ROOT / path).is_file(), path)
+    manifest = json.loads(
+        (ROOT / "docs" / "CANONICAL_DOCS.json").read_text(encoding="utf-8")
+    )
+    testcase.assertEqual(
+        manifest["canonical_document_count"], len(manifest["documents"])
+    )
+    testcase.assertLess(manifest["canonical_document_count"], 50)
+
+
 class PythonAllowlistIntegrityTests(unittest.TestCase):
     def test_tracked_python_files_match_validator_allowlist(self) -> None:
         results = validator.Results()
@@ -82,6 +97,59 @@ class PythonAllowlistIntegrityTests(unittest.TestCase):
         self.assertTrue(b2_files <= validator.EXPECTED_PYTHON_FILES,
                         sorted(b2_files - validator.EXPECTED_PYTHON_FILES))
 
+    def test_b26_files_are_exactly_allowlisted(self) -> None:
+        expected = {
+            "b26engine/__init__.py",
+            "b26engine/__main__.py",
+            "b26engine/acquisition.py",
+            "b26engine/campaign.py",
+            "b26engine/cli.py",
+            "b26engine/collector.py",
+            "b26engine/evaluation.py",
+            "b26engine/features.py",
+            "b26engine/gate.py",
+            "b26engine/governance.py",
+            "b26engine/model.py",
+            "b26engine/paths.py",
+            "b26engine/pipeline.py",
+            "b26engine/portfolio.py",
+            "b26engine/protocol.py",
+            "b26engine/regime.py",
+            "b26engine/router.py",
+            "b26engine/stats.py",
+            "b26engine/survival.py",
+            "tests/test_b26_data_collector.py",
+            "tests/test_b26_models_governance.py",
+            "tests/test_b26_regime_features.py",
+            "tests/test_b26_router_portfolio.py",
+        }
+        self.assertTrue(
+            expected <= validator.EXPECTED_PYTHON_FILES,
+            sorted(expected - validator.EXPECTED_PYTHON_FILES),
+        )
+        self.assertNotIn("b26engine/**", validator.EXPECTED_PYTHON_FILES)
+        self.assertEqual(
+            validator.B26_READONLY_NETWORK_FILES,
+            {
+                "b26engine/collector.py",
+                "tests/test_b26_data_collector.py",
+            },
+        )
+        self.assertEqual(
+            validator.B26_ENDPOINT_ENFORCEMENT_FILES,
+            {"tests/test_b26_data_collector.py"},
+        )
+        self.assertTrue(
+            validator.is_readonly_live_endpoint_allowed(
+                "b26engine/collector.py"
+            )
+        )
+        self.assertFalse(
+            validator.is_readonly_live_endpoint_allowed(
+                "b26engine/evaluation.py"
+            )
+        )
+
     def test_b2_history_artifacts_are_registered_once_in_canon(self) -> None:
         expected = {
             "configs/track_b/b2_history_v1.0.json",
@@ -89,14 +157,7 @@ class PythonAllowlistIntegrityTests(unittest.TestCase):
             "docs/gates/b2/evidence/B2_HISTORY_SOURCES_2026-07-18.md",
             "tests/test_b2_historical_continuity.py",
         }
-        manifest = json.loads((ROOT / "docs" / "CANONICAL_DOCS.json").read_text(encoding="utf-8"))
-        paths = [item["path"] for item in manifest["documents"]]
-        for path in expected:
-            self.assertEqual(paths.count(path), 1, path)
-        index = (ROOT / "docs" / "DOCS_INDEX.md").read_text(encoding="utf-8")
-        for path in expected:
-            routed = path.removeprefix("docs/") if path.startswith("docs/") else f"../{path}"
-            self.assertIn(f"`{routed}`", index)
+        assert_preserved_assets(self, expected)
 
     def test_b2_public_feeds_artifacts_are_registered_once_in_canon(self) -> None:
         expected = {
@@ -105,14 +166,7 @@ class PythonAllowlistIntegrityTests(unittest.TestCase):
             "docs/gates/b2/evidence/B2_PUBLIC_FEEDS_SOURCES_2026-07-18.md",
             "tests/test_b2_public_feeds.py",
         }
-        manifest = json.loads((ROOT / "docs" / "CANONICAL_DOCS.json").read_text(encoding="utf-8"))
-        paths = [item["path"] for item in manifest["documents"]]
-        for path in expected:
-            self.assertEqual(paths.count(path), 1, path)
-        index = (ROOT / "docs" / "DOCS_INDEX.md").read_text(encoding="utf-8")
-        for path in expected:
-            routed = path.removeprefix("docs/") if path.startswith("docs/") else f"../{path}"
-            self.assertIn(f"`{routed}`", index)
+        assert_preserved_assets(self, expected)
 
     def test_b2_public_feeds_live_host_allowlist_is_explicit(self) -> None:
         expected = {
@@ -151,13 +205,7 @@ class PythonAllowlistIntegrityTests(unittest.TestCase):
             "docs/gates/b34/evidence/B34_REAL_BUILD_2026-07-18.md",
             "tests/test_b34_analytic_backtester.py",
         }
-        manifest = json.loads((ROOT / "docs" / "CANONICAL_DOCS.json").read_text(encoding="utf-8"))
-        paths = [item["path"] for item in manifest["documents"]]
-        index = (ROOT / "docs" / "DOCS_INDEX.md").read_text(encoding="utf-8")
-        for path in expected:
-            self.assertEqual(paths.count(path), 1, path)
-            routed = path.removeprefix("docs/") if path.startswith("docs/") else f"../{path}"
-            self.assertIn(f"`{routed}`", index)
+        assert_preserved_assets(self, expected)
 
     def test_b5_c01_files_are_exactly_allowlisted(self) -> None:
         expected = {
@@ -178,13 +226,7 @@ class PythonAllowlistIntegrityTests(unittest.TestCase):
             "docs/gates/b5/evidence/B5_C01_TRAIN_RESULT_2026-07-18.md",
             "tests/test_b5_c01_breakout.py",
         }
-        manifest = json.loads((ROOT / "docs" / "CANONICAL_DOCS.json").read_text(encoding="utf-8"))
-        paths = [item["path"] for item in manifest["documents"]]
-        index = (ROOT / "docs" / "DOCS_INDEX.md").read_text(encoding="utf-8")
-        for path in expected:
-            self.assertEqual(paths.count(path), 1, path)
-            routed = path.removeprefix("docs/") if path.startswith("docs/") else f"../{path}"
-            self.assertIn(f"`{routed}`", index)
+        assert_preserved_assets(self, expected)
 
     def test_b5_c02_files_are_exactly_allowlisted(self) -> None:
         expected = {
@@ -203,14 +245,7 @@ class PythonAllowlistIntegrityTests(unittest.TestCase):
             "docs/gates/b5/evidence/B5_C02_TRAIN_RESULT_2026-07-18.md",
             "tests/test_b5_c02_basis_mean_reversion.py",
         }
-        manifest = json.loads(
-            (ROOT / "docs" / "CANONICAL_DOCS.json").read_text(encoding="utf-8"))
-        paths = [item["path"] for item in manifest["documents"]]
-        index = (ROOT / "docs" / "DOCS_INDEX.md").read_text(encoding="utf-8")
-        for path in expected:
-            self.assertEqual(paths.count(path), 1, path)
-            routed = path.removeprefix("docs/") if path.startswith("docs/") else f"../{path}"
-            self.assertIn(f"`{routed}`", index)
+        assert_preserved_assets(self, expected)
 
     def test_b5_c03_files_are_exactly_allowlisted(self) -> None:
         expected = {
@@ -229,14 +264,7 @@ class PythonAllowlistIntegrityTests(unittest.TestCase):
             "docs/gates/b5/evidence/B5_C03_TRAIN_RESULT_2026-07-19.md",
             "tests/test_b5_c03_prev_utc_breakout.py",
         }
-        manifest = json.loads(
-            (ROOT / "docs" / "CANONICAL_DOCS.json").read_text(encoding="utf-8"))
-        paths = [item["path"] for item in manifest["documents"]]
-        index = (ROOT / "docs" / "DOCS_INDEX.md").read_text(encoding="utf-8")
-        for path in expected:
-            self.assertEqual(paths.count(path), 1, path)
-            routed = path.removeprefix("docs/") if path.startswith("docs/") else f"../{path}"
-            self.assertIn(f"`{routed}`", index)
+        assert_preserved_assets(self, expected)
 
     def test_b5_c04_files_are_exactly_allowlisted(self) -> None:
         expected = {
@@ -255,14 +283,7 @@ class PythonAllowlistIntegrityTests(unittest.TestCase):
             "docs/gates/b5/evidence/B5_C04_TRAIN_RESULT_2026-07-20.md",
             "tests/test_b5_c04_cumulative_vwap_reversion.py",
         }
-        manifest = json.loads(
-            (ROOT / "docs" / "CANONICAL_DOCS.json").read_text(encoding="utf-8"))
-        paths = [item["path"] for item in manifest["documents"]]
-        index = (ROOT / "docs" / "DOCS_INDEX.md").read_text(encoding="utf-8")
-        for path in expected:
-            self.assertEqual(paths.count(path), 1, path)
-            routed = path.removeprefix("docs/") if path.startswith("docs/") else f"../{path}"
-            self.assertIn(f"`{routed}`", index)
+        assert_preserved_assets(self, expected)
 
     def test_b5_c05_files_are_exactly_allowlisted(self) -> None:
         expected = {
@@ -281,14 +302,7 @@ class PythonAllowlistIntegrityTests(unittest.TestCase):
             "docs/gates/b5/evidence/B5_C05_TRAIN_RESULT_2026-07-20.md",
             "tests/test_b5_c05_walkforward_logistic.py",
         }
-        manifest = json.loads(
-            (ROOT / "docs" / "CANONICAL_DOCS.json").read_text(encoding="utf-8"))
-        paths = [item["path"] for item in manifest["documents"]]
-        index = (ROOT / "docs" / "DOCS_INDEX.md").read_text(encoding="utf-8")
-        for path in expected:
-            self.assertEqual(paths.count(path), 1, path)
-            routed = path.removeprefix("docs/") if path.startswith("docs/") else f"../{path}"
-            self.assertIn(f"`{routed}`", index)
+        assert_preserved_assets(self, expected)
 
     def test_b5_c06_files_are_exactly_allowlisted(self) -> None:
         expected = {
@@ -307,14 +321,7 @@ class PythonAllowlistIntegrityTests(unittest.TestCase):
             "docs/gates/b5/evidence/B5_C06_TRAIN_RESULT_2026-07-22.md",
             "tests/test_b5_c06_microstructure_flow.py",
         }
-        manifest = json.loads(
-            (ROOT / "docs" / "CANONICAL_DOCS.json").read_text(encoding="utf-8"))
-        paths = [item["path"] for item in manifest["documents"]]
-        index = (ROOT / "docs" / "DOCS_INDEX.md").read_text(encoding="utf-8")
-        for path in expected:
-            self.assertEqual(paths.count(path), 1, path)
-            routed = path.removeprefix("docs/") if path.startswith("docs/") else f"../{path}"
-            self.assertIn(f"`{routed}`", index)
+        assert_preserved_assets(self, expected)
 
     def test_b5_1_c01_files_are_exactly_allowlisted(self) -> None:
         expected = {
@@ -333,14 +340,7 @@ class PythonAllowlistIntegrityTests(unittest.TestCase):
             "docs/gates/b5/evidence/B5_1_C01_TRAIN_RESULT_2026-07-22.md",
             "tests/test_b51_c01_flow_exhaustion.py",
         }
-        manifest = json.loads(
-            (ROOT / "docs" / "CANONICAL_DOCS.json").read_text(encoding="utf-8"))
-        paths = [item["path"] for item in manifest["documents"]]
-        index = (ROOT / "docs" / "DOCS_INDEX.md").read_text(encoding="utf-8")
-        for path in expected:
-            self.assertEqual(paths.count(path), 1, path)
-            routed = path.removeprefix("docs/") if path.startswith("docs/") else f"../{path}"
-            self.assertIn(f"`{routed}`", index)
+        assert_preserved_assets(self, expected)
 
     def test_b2_aggtrades_files_are_exactly_allowlisted(self) -> None:
         expected = {
@@ -360,14 +360,7 @@ class PythonAllowlistIntegrityTests(unittest.TestCase):
             "docs/gates/b2/evidence/B2_AGGTRADES_180D_2026-07-20.md",
             "tests/test_b2_aggtrades_archive.py",
         }
-        manifest = json.loads(
-            (ROOT / "docs" / "CANONICAL_DOCS.json").read_text(encoding="utf-8"))
-        paths = [item["path"] for item in manifest["documents"]]
-        index = (ROOT / "docs" / "DOCS_INDEX.md").read_text(encoding="utf-8")
-        for path in expected:
-            self.assertEqual(paths.count(path), 1, path)
-            routed = path.removeprefix("docs/") if path.startswith("docs/") else f"../{path}"
-            self.assertIn(f"`{routed}`", index)
+        assert_preserved_assets(self, expected)
 
     def test_b6_paper_files_are_exactly_allowlisted(self) -> None:
         expected = {
@@ -395,14 +388,7 @@ class PythonAllowlistIntegrityTests(unittest.TestCase):
             "tests/test_b6_risk_reconciliation.py",
             "tests/test_b6_replay_e2e.py",
         }
-        manifest = json.loads(
-            (ROOT / "docs" / "CANONICAL_DOCS.json").read_text(encoding="utf-8"))
-        paths = [item["path"] for item in manifest["documents"]]
-        index = (ROOT / "docs" / "DOCS_INDEX.md").read_text(encoding="utf-8")
-        for path in expected:
-            self.assertEqual(paths.count(path), 1, path)
-            routed = path.removeprefix("docs/") if path.startswith("docs/") else f"../{path}"
-            self.assertIn(f"`{routed}`", index)
+        assert_preserved_assets(self, expected)
 
     def test_b8_realtime_files_and_network_paths_are_exactly_allowlisted(self) -> None:
         modules = {
@@ -442,14 +428,7 @@ class PythonAllowlistIntegrityTests(unittest.TestCase):
             "docs/runbooks/B8_REALTIME_OPERATIONS.md",
             "tests/test_b8_realtime_shadow_demo.py",
         }
-        manifest = json.loads(
-            (ROOT / "docs" / "CANONICAL_DOCS.json").read_text(encoding="utf-8"))
-        paths = [item["path"] for item in manifest["documents"]]
-        index = (ROOT / "docs" / "DOCS_INDEX.md").read_text(encoding="utf-8")
-        for path in expected:
-            self.assertEqual(paths.count(path), 1, path)
-            routed = path.removeprefix("docs/") if path.startswith("docs/") else f"../{path}"
-            self.assertIn(f"`{routed}`", index)
+        assert_preserved_assets(self, expected)
 
 
 class CanonicalManifestTests(unittest.TestCase):
@@ -482,6 +461,75 @@ class CanonicalManifestTests(unittest.TestCase):
         (self.root / "docs" / "one.md").write_text("# Bare\n", encoding="utf-8")
         manifest = {"schema_version": "1.0", "documents": [record("docs/one.md")]}
         self.assertTrue(any("metadata" in error for error in validator.validate_canonical_manifest(manifest, self.root)))
+
+
+class CanonicalConsolidationTests(unittest.TestCase):
+    def test_compact_manifest_is_exact_and_bounded(self) -> None:
+        manifest = json.loads(
+            (ROOT / "docs" / "CANONICAL_DOCS.json").read_text(encoding="utf-8")
+        )
+        paths = [item["path"] for item in manifest["documents"]]
+        self.assertEqual(manifest["schema_version"], "2.0")
+        self.assertEqual(manifest["canonical_document_count"], len(paths))
+        self.assertLess(manifest["canonical_document_count"], 50)
+        self.assertEqual(len(paths), len(set(paths)))
+        for path in paths:
+            self.assertTrue((ROOT / path).is_file(), path)
+
+    def test_unique_operational_entrypoints(self) -> None:
+        manifest = json.loads(
+            (ROOT / "docs" / "CANONICAL_DOCS.json").read_text(encoding="utf-8")
+        )
+        paths = [item["path"] for item in manifest["documents"]]
+        expected = {
+            "docs/START_HERE.md",
+            "docs/CURRENT_STATE.md",
+            "docs/NEXT_MISSION.md",
+            "docs/engineering/PRESERVED_CAPABILITIES.md",
+        }
+        for path in expected:
+            self.assertEqual(paths.count(path), 1, path)
+        self.assertIn(
+            "Empieza únicamente por `docs/START_HERE.md`",
+            (ROOT / "CLAUDE.md").read_text(encoding="utf-8"),
+        )
+
+    def test_entrypoint_line_budgets(self) -> None:
+        budgets = {
+            "README.md": 250,
+            "docs/START_HERE.md": 200,
+            "docs/CURRENT_STATE.md": 180,
+        }
+        for path, limit in budgets.items():
+            lines = (ROOT / path).read_text(encoding="utf-8").splitlines()
+            self.assertLess(len(lines), limit, path)
+
+    def test_consolidation_json_is_parseable(self) -> None:
+        paths = {
+            "docs/CANONICAL_DOCS.json",
+            "docs/engineering/CODE_PROVENANCE.json",
+            "docs/consolidation/ACTIVE_CODE_SURFACE.json",
+            "docs/consolidation/WORKTREE_DISPOSITION.json",
+            "docs/consolidation/PR_DISPOSITION.json",
+            "docs/consolidation/REMOVED_DOCUMENTS.json",
+        }
+        for path in paths:
+            with self.subTest(path=path):
+                json.loads((ROOT / path).read_text(encoding="utf-8"))
+
+    def test_b26_terminal_economics_are_immutable(self) -> None:
+        state = (ROOT / "docs" / "CURRENT_STATE.md").read_text(encoding="utf-8")
+        for value in (
+            "B26_TRAIN_NO_PASS",
+            "−220.91724258430054",
+            "283.87458265946856",
+            "−504.79182524376915",
+            "0.7904797430245277",
+            "2/7",
+            "profitable_strategy_demonstrated=false",
+        ):
+            self.assertIn(value, state)
+        self.assertIn("no mejora B25", state)
 
 
 class G3ProvenanceValidatorTests(unittest.TestCase):

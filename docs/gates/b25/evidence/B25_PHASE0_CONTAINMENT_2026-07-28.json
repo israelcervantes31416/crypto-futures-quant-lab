@@ -1,0 +1,73 @@
+{
+  "schema": "b25-phase0-containment-v1",
+  "mission": "B25-INTRADAY-STOCHASTIC-ALPHA-ENGINE",
+  "verified_utc": "2026-07-28T20:31:43Z",
+  "scope": "READ_ONLY_VERIFICATION_BEFORE_ANY_CODE_CHANGE",
+  "worktrees": {
+    "b21_3_4": {
+      "path": "C:/Users/israe/OneDrive/Escritorio/Trading-b21-3-4",
+      "branch": "bot/b21-3-4-single-writer-recovery",
+      "head": "ba79b8b8dc43254f81bae61b9edee792eb18a88c",
+      "working_tree_clean": true,
+      "role": "frozen technical platform and rollback target",
+      "modified_by_b25": false
+    },
+    "b24": {
+      "path": "C:/Users/israe/OneDrive/Escritorio/Trading-b24",
+      "branch": "research/b24-multiyear-robust-alpha",
+      "head": "243db20775fcc2c4807f3712bb4bb6f45897d36e",
+      "working_tree_clean": true,
+      "role": "frozen research evidence (B24_NO_PASS)",
+      "modified_by_b25": false
+    },
+    "b25": {
+      "path": "C:/Users/israe/OneDrive/Escritorio/Trading-b25",
+      "branch": "research/b25-intraday-stochastic-alpha-engine",
+      "base_head": "243db20775fcc2c4807f3712bb4bb6f45897d36e",
+      "created_clean": true,
+      "only_new_worktree_in_this_mission": true
+    }
+  },
+  "processes": {
+    "python_processes_running": 0,
+    "b24_processes_running": 0,
+    "b21_3_4_engine_running": false,
+    "scheduled_tasks_matching_bot_patterns": 0,
+    "autostart_active": false
+  },
+  "binance_futures_demo": {
+    "verification_mode": "STRICTLY_READ_ONLY_GET_ENDPOINTS",
+    "configuration_mutated": false,
+    "orders_placed": 0,
+    "authenticated_host": "https://demo-fapi.binance.com",
+    "host_is_exact_demo": true,
+    "total_margin_balance_usdt": "4996.30112853",
+    "total_wallet_balance_usdt": "4996.30112853",
+    "available_balance_usdt": "4996.30112853",
+    "total_unrealized_profit_usdt": "0.00000000",
+    "account_flat": true,
+    "non_flat_positions": 0,
+    "open_normal_orders": 0,
+    "open_algo_orders": 0,
+    "unknown_orders": 0,
+    "unknown_positions": 0,
+    "dual_reconciliation_status": "PASS",
+    "local_state_open_positions": 0,
+    "runtime_root_inspected": "C:/Users/israe/TradingData/crypto-futures-quant-lab-data/track_b/b21_3_4",
+    "note": "b21_3bot.execution.preflight was deliberately NOT used: it calls ensure_symbol_configuration and would mutate margin type and leverage. Verification used only server_time, account, positionRisk, openOrders and openAlgoOrders."
+  },
+  "sealed_splits": {
+    "upstream_manifest": "b24/dataset/manifest.json",
+    "upstream_manifest_state": "COMPLETE",
+    "dataset_id": "b24_multiyear_c5837d35e1ebe8836e05",
+    "sealed": ["VALIDATION", "TEST"],
+    "sealed_splits_opened": [],
+    "validation_window": "2025-01-01 .. 2026-01-01",
+    "test_window": "2026-01-01 .. 2026-07-01",
+    "b25_access_guard": "b25engine.data.assert_split_accessible requires an on-disk unseal record naming the gate that authorised it"
+  },
+  "campaign_started_during_research": false,
+  "mainnet_authenticated": false,
+  "real_money": false,
+  "profitable_strategy_demonstrated": false
+}

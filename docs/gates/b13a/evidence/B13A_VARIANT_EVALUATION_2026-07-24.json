@@ -1,0 +1,286 @@
+{
+ "classification": "B13A_VARIANT_SELECTED",
+ "data_label": "KNOWN_HISTORICAL_DEVELOPMENT",
+ "dataset_id": "b10_multiasset_6d0133d5494d6aa2a3a0",
+ "frequency_target_round_trips_per_day": [
+  10,
+  30
+ ],
+ "oos_claim": false,
+ "preregistration_sha256": "4a5477ae881c7f02fc367cf8f9e82c276acd755b42bdfd36081559c1b54eb95a",
+ "profitable_strategy_demonstrated": false,
+ "schema": "track-b-b13a-variant-evaluation-v1",
+ "selected_variant_id": "B_LOWER_THRESHOLD",
+ "system_id": "B13A-INTRADAY-AGGRESSIVE-V1",
+ "variants": [
+  {
+   "definition_sha256": "7bad2ec6ba0af27e47686a57c5cfa38394ccbdb81607fe184211773599049a92",
+   "eligibility": {
+    "checks": {
+     "concentration_ok": true,
+     "costs_x1_5_positive": true,
+     "drawdown_ok": true,
+     "edge_ok": true,
+     "long_positive": true,
+     "net_adverse_positive": true,
+     "net_base_positive": true,
+     "short_positive": true,
+     "zero_overnight": true
+    },
+    "eligible": true,
+    "failed": []
+   },
+   "metrics": {
+    "calendar_days": 568,
+    "dominant_symbol": "PIPPINUSDT",
+    "expected_log_growth_annualized": 0.1805603184162338,
+    "expected_shortfall_5pct_daily": -0.007043649093320322,
+    "gross_per_unit_turnover_bps": 32.48238141864744,
+    "gross_return": 0.3670509100307161,
+    "long_gross": 0.20925382545237928,
+    "max_asset_pnl_fraction": 0.1276153066471443,
+    "maxdd_taker_adverse": 0.04472552159675621,
+    "maxdd_taker_base": 0.04450995201734164,
+    "months_positive": 15,
+    "months_total": 19,
+    "n_trades": 844,
+    "net_taker_adverse": 0.3013613936345434,
+    "net_taker_base": 0.3244291502495009,
+    "overnight_violations": 0,
+    "positive_blocks_fraction": 0.75,
+    "round_trips_per_day": 1.4859154929577465,
+    "sharpe_net_base": 2.0712851712740528,
+    "short_gross": 0.15779708457833685,
+    "symbols_positive_contribution": 26,
+    "turnover_total": 113.0
+   },
+   "pnl_sha256": "7f8302a948551554a41228d91d6e47b07c80fc495b26a87f4d2da543476a1303",
+   "robustness": {
+    "costs_x1.5": {
+     "net_taker_adverse": 0.24485067748585476,
+     "net_taker_base": 0.27809845089392415
+    },
+    "exclude_dominant_symbol": {
+     "net_taker_adverse": 0.24288126104849006,
+     "net_taker_base": 0.2643193375525257,
+     "symbol": "PIPPINUSDT"
+    },
+    "sizing_x0.95": {
+     "maxdd_taker_base": 0.04231054843008785,
+     "net_taker_adverse": 0.28500277066122903,
+     "net_taker_base": 0.3063893187276925
+    },
+    "sizing_x1.05": {
+     "maxdd_taker_base": 0.04670586719029062,
+     "net_taker_adverse": 0.31782554067651425,
+     "net_taker_base": 0.34263084921029097
+    }
+   },
+   "variant_id": "A_BASELINE_12S"
+  },
+  {
+   "definition_sha256": "d11d05bfbddd6e8f9b5ff166b7986e5b1dcbfc1ca4262871bac4c6b08b6b70bd",
+   "eligibility": {
+    "checks": {
+     "concentration_ok": true,
+     "costs_x1_5_positive": true,
+     "drawdown_ok": true,
+     "edge_ok": true,
+     "long_positive": true,
+     "net_adverse_positive": true,
+     "net_base_positive": true,
+     "short_positive": true,
+     "zero_overnight": true
+    },
+    "eligible": true,
+    "failed": []
+   },
+   "metrics": {
+    "calendar_days": 568,
+    "dominant_symbol": "PIPPINUSDT",
+    "expected_log_growth_annualized": 0.18146312630819827,
+    "expected_shortfall_5pct_daily": -0.00789518852532282,
+    "gross_per_unit_turnover_bps": 27.790904139188363,
+    "gross_return": 0.38351447712079945,
+    "long_gross": 0.23938378478727523,
+    "max_asset_pnl_fraction": 0.11618709959242361,
+    "maxdd_taker_adverse": 0.06947436690963321,
+    "maxdd_taker_base": 0.06820043052632598,
+    "months_positive": 15,
+    "months_total": 19,
+    "n_trades": 1027,
+    "net_taker_adverse": 0.2982019170186794,
+    "net_taker_base": 0.3262911716094714,
+    "overnight_violations": 0,
+    "positive_blocks_fraction": 0.75,
+    "round_trips_per_day": 1.8080985915492958,
+    "sharpe_net_base": 1.691826440103397,
+    "short_gross": 0.1441306923335242,
+    "symbols_positive_contribution": 22,
+    "turnover_total": 138.0
+   },
+   "pnl_sha256": "63f1ada7333aeba26d5f6abbdd290ac816fe0c77459e972e3947596dffa80f51",
+   "robustness": {
+    "costs_x1.5": {
+     "net_taker_adverse": 0.22974305455849287,
+     "net_taker_base": 0.26987333064021635
+    },
+    "exclude_dominant_symbol": {
+     "net_taker_adverse": 0.23730733038919816,
+     "net_taker_base": 0.2634597842705988,
+     "symbol": "PIPPINUSDT"
+    },
+    "sizing_x0.95": {
+     "maxdd_taker_base": 0.06484957242676957,
+     "net_taker_adverse": 0.2822918317172165,
+     "net_taker_base": 0.30833570642069663
+    },
+    "sizing_x1.05": {
+     "maxdd_taker_base": 0.07154475667561822,
+     "net_taker_adverse": 0.3141696679103567,
+     "net_taker_base": 0.3443707312149724
+    }
+   },
+   "variant_id": "B_LOWER_THRESHOLD"
+  },
+  {
+   "definition_sha256": "979cef3457ca79602f7cf2ce223e281382d4d6e3a22b6e46274abc7f5f809949",
+   "eligibility": {
+    "checks": {
+     "concentration_ok": true,
+     "costs_x1_5_positive": true,
+     "drawdown_ok": true,
+     "edge_ok": true,
+     "long_positive": true,
+     "net_adverse_positive": true,
+     "net_base_positive": true,
+     "short_positive": true,
+     "zero_overnight": true
+    },
+    "eligible": true,
+    "failed": []
+   },
+   "metrics": {
+    "calendar_days": 568,
+    "dominant_symbol": "LABUSDT",
+    "expected_log_growth_annualized": 0.09513458202944937,
+    "expected_shortfall_5pct_daily": -0.006479173507734926,
+    "gross_per_unit_turnover_bps": 25.527931465172053,
+    "gross_return": 0.21039270182545966,
+    "long_gross": 0.11909217273682454,
+    "max_asset_pnl_fraction": 0.1747806101470406,
+    "maxdd_taker_adverse": 0.05141131377835587,
+    "maxdd_taker_base": 0.050747350161556015,
+    "months_positive": 17,
+    "months_total": 19,
+    "n_trades": 998,
+    "net_taker_adverse": 0.1455141350726532,
+    "net_taker_base": 0.15956513150750684,
+    "overnight_violations": 0,
+    "positive_blocks_fraction": 0.875,
+    "round_trips_per_day": 1.7570422535211268,
+    "sharpe_net_base": 1.4447343342838888,
+    "short_gross": 0.09130052908863515,
+    "symbols_positive_contribution": 25,
+    "turnover_total": 82.41666666666666
+   },
+   "pnl_sha256": "f23795a8e732d6cc421cec2d69b2f00420ed294298cdf54a8b5bb599d9c7d2fa",
+   "robustness": {
+    "costs_x1.5": {
+     "net_taker_adverse": 0.1095913089814382,
+     "net_taker_base": 0.13007039990330949
+    },
+    "exclude_dominant_symbol": {
+     "net_taker_adverse": 0.08412397936857019,
+     "net_taker_base": 0.09720980427330095,
+     "symbol": "LABUSDT"
+    },
+    "sizing_x0.95": {
+     "maxdd_taker_base": 0.04824112070539867,
+     "net_taker_adverse": 0.1381372863556367,
+     "net_taker_base": 0.15125251017509833
+    },
+    "sizing_x1.05": {
+     "maxdd_taker_base": 0.05324890599565404,
+     "net_taker_adverse": 0.15290055997302288,
+     "net_taker_base": 0.16790975080171
+    }
+   },
+   "variant_id": "C_MULTI_WINDOW"
+  },
+  {
+   "definition_sha256": "0881f0bb858caf8c01fe25a02e73dd049f15c097f3bc201afaf6d004e0ee6563",
+   "eligibility": {
+    "checks": {
+     "concentration_ok": true,
+     "costs_x1_5_positive": true,
+     "drawdown_ok": false,
+     "edge_ok": true,
+     "long_positive": true,
+     "net_adverse_positive": true,
+     "net_base_positive": true,
+     "short_positive": true,
+     "zero_overnight": true
+    },
+    "eligible": false,
+    "failed": [
+     "drawdown_ok"
+    ]
+   },
+   "metrics": {
+    "calendar_days": 568,
+    "dominant_symbol": "PIPPINUSDT",
+    "expected_log_growth_annualized": 0.2939322421227891,
+    "expected_shortfall_5pct_daily": -0.012853113715995604,
+    "gross_per_unit_turnover_bps": 31.12831275250629,
+    "gross_return": 0.6247276257924071,
+    "long_gross": 0.38589108884467954,
+    "max_asset_pnl_fraction": 0.10997565251818793,
+    "maxdd_taker_adverse": 0.08794406969535644,
+    "maxdd_taker_base": 0.08703162066393616,
+    "months_positive": 15,
+    "months_total": 19,
+    "n_trades": 803,
+    "net_taker_adverse": 0.5242619813285376,
+    "net_taker_base": 0.5799716224010214,
+    "overnight_violations": 0,
+    "positive_blocks_fraction": 0.8125,
+    "round_trips_per_day": 1.4137323943661972,
+    "sharpe_net_base": 1.9139296879108234,
+    "short_gross": 0.2388365369477277,
+    "symbols_positive_contribution": 25,
+    "turnover_total": 200.69434240123
+   },
+   "pnl_sha256": "d600278a11bfa87866c6223b6a202ea5ea7147412bf6f7b7e67cf25cb7f33731",
+   "robustness": {
+    "costs_x1.5": {
+     "net_taker_adverse": 0.40317904859056775,
+     "net_taker_base": 0.4808136864189474
+    },
+    "exclude_dominant_symbol": {
+     "net_taker_adverse": 0.42701010068966294,
+     "net_taker_base": 0.4776961034824527,
+     "symbol": "PIPPINUSDT"
+    },
+    "sizing_x0.95": {
+     "maxdd_taker_base": 0.08282111055050663,
+     "net_taker_adverse": 0.49406746764938214,
+     "net_taker_base": 0.5453288249932542
+    },
+    "sizing_x1.05": {
+     "maxdd_taker_base": 0.09122174765256771,
+     "net_taker_adverse": 0.5549993382052358,
+     "net_taker_base": 0.6153547680480609
+    }
+   },
+   "variant_id": "D_RANKED_ENSEMBLE"
+  }
+ ],
+ "variants_evaluated": 4,
+ "window": {
+  "days": 568,
+  "end_exclusive": "2026-07-23T00:00:00Z",
+  "start_inclusive": "2025-01-01T00:00:00Z",
+  "universe": "MONTHLY_POINT_IN_TIME_TOP_12_FROM_B13"
+ }
+}

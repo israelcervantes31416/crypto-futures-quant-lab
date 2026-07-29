@@ -1,0 +1,74 @@
+{
+ "schema": "track-b-b13a-variant-preregistration-v1",
+ "system_id": "B13A-INTRADAY-AGGRESSIVE-V1",
+ "version": "1.0",
+ "classification": "PREREGISTERED_BEFORE_EVALUATION",
+ "registered_utc": "2026-07-24T15:40:00Z",
+ "authority": "mandato USER 2026-07-24",
+ "parent_system_id": "B13-ENS-DAYMOM-VCB-V1",
+ "data_label": "KNOWN_HISTORICAL_DEVELOPMENT",
+ "oos_claim": false,
+ "historical_window": {
+  "start_inclusive": "2025-01-01T00:00:00Z",
+  "end_exclusive": "2026-07-23T00:00:00Z",
+  "days": 568,
+  "universe": "MONTHLY_POINT_IN_TIME_TOP_12_FROM_B13"
+ },
+ "variants": [
+  {
+   "variant_id": "A_BASELINE_12S",
+   "description": "B13 económico sin cambios; universo mensual point-in-time de hasta 12 símbolos habilitado.",
+   "kind": "B13_BASELINE",
+   "day_tsmom": {"hours_utc": [16], "z_entry": 1.25, "weight": 0.125, "scale": 0.5},
+   "vol_compression_breakout": {"hours_utc": [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], "compression_factor": 0.6, "weight": 0.125, "scale": 0.5}
+  },
+  {
+   "variant_id": "B_LOWER_THRESHOLD",
+   "description": "B13 con DAY_TSMOM z=1.10; el resto permanece idéntico.",
+   "kind": "B13_ENSEMBLE",
+   "day_tsmom": {"hours_utc": [16], "z_entry": 1.1, "weight": 0.125, "scale": 0.5},
+   "vol_compression_breakout": {"hours_utc": [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], "compression_factor": 0.6, "weight": 0.125, "scale": 0.5}
+  },
+  {
+   "variant_id": "C_MULTI_WINDOW",
+   "description": "Mismas familias B13; DAY_TSMOM se evalúa en exactamente tres ventanas 08:00, 12:00 y 16:00 UTC, con el sleeve repartido por igual.",
+   "kind": "B13_MULTI_WINDOW",
+   "day_tsmom": {"hours_utc": [8, 12, 16], "z_entry": 1.25, "weight": 0.125, "scale_total": 0.5},
+   "vol_compression_breakout": {"hours_utc": [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], "compression_factor": 0.6, "weight": 0.125, "scale": 0.5}
+  },
+  {
+   "variant_id": "D_RANKED_ENSEMBLE",
+   "description": "Mismas familias y umbrales B13; candidatos combinados y ordenados cross-sectionalmente por convicción, máximo cuatro por lado y gross 1.0.",
+   "kind": "B13_RANKED_ENSEMBLE",
+   "day_tsmom": {"hours_utc": [16], "z_entry": 1.25},
+   "vol_compression_breakout": {"hours_utc": [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], "compression_factor": 0.6},
+   "ranking": {"metric": "FAMILY_NATIVE_ABSOLUTE_CONVICTION", "weight": 0.125, "max_per_side": 4, "max_gross": 1.0, "tie_break": "symbol_index"}
+  }
+ ],
+ "evaluation": {
+  "required_metrics": ["gross_return", "net_taker_base", "net_taker_adverse", "expected_log_growth_annualized", "sharpe_net_base", "maxdd_taker_base", "expected_shortfall_5pct_daily", "turnover_total", "gross_per_unit_turnover_bps", "round_trips_per_day", "long_gross", "short_gross", "symbols_positive_contribution", "months_positive", "max_asset_pnl_fraction", "positive_blocks_fraction"],
+  "robustness": ["costs_x1.5", "exclude_dominant_symbol", "sizing_x0.95", "sizing_x1.05"],
+  "frequency_target_round_trips_per_day": [10, 30]
+ },
+ "selection_rule": {
+  "must_have_net_base_gt": 0.0,
+  "must_have_net_adverse_gt": 0.0,
+  "must_have_costs_x1.5_net_base_gt": 0.0,
+  "must_have_long_gross_gt": 0.0,
+  "must_have_short_gross_gt": 0.0,
+  "maxdd_taker_base_max": 0.08,
+  "max_asset_pnl_fraction_max": 0.30,
+  "gross_per_unit_turnover_min_bps": 10.0,
+  "choose": "entre variantes elegibles, minimizar distancia a 20 round trips/día; desempatar por net_taker_adverse, luego net_taker_base, luego variant_id",
+  "select_exactly_one_if_any_eligible": true
+ },
+ "prohibitions": {
+  "variant_five": false,
+  "oos_claim": false,
+  "historical_result_as_demo_result": false,
+  "post_demo_tuning": false,
+  "mainnet_orders": false,
+  "real_money": false
+ },
+ "safety": {"profitable_strategy_demonstrated": false}
+}

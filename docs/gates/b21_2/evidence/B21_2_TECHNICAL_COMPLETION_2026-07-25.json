@@ -1,0 +1,62 @@
+{
+  "schema": "b21-2-technical-completion-v1",
+  "status": "PASS_WITH_GLOBAL_SUITE_FAILURES_REPORTED",
+  "classification": "TECHNICAL_DEMO_READINESS_NOT_ALPHA",
+  "preflight": {
+    "status": "PASS",
+    "checks": 37,
+    "closed_bar_sync_cycles": 10,
+    "decision_cycles": 10,
+    "reconciliation_cycles": 10,
+    "authenticated_stream_cycles": 10,
+    "transactional_recovery_windows": 12,
+    "external_sha256": "2464c1d18c1063b9d13d12db4948649f8f2230bfe2cbf9038893a5f0eedcb3ed",
+    "final_code_bound_rerun": "PENDING_AFTER_THIS_EVIDENCE_COMMIT"
+  },
+  "probe": {
+    "status": "PASS",
+    "probe_id": "B21-2-PROBE-1785021808621",
+    "classification": "TECHNICAL_DEMO_ONLY_NOT_STRATEGY",
+    "external_sha256": "fd443232ba71e8ebd0e123d654d3728bc74a3a2eadd418da377465d30962935c",
+    "fees_usdt": 0.0463622,
+    "realized_pnl_usdt": -0.00008999,
+    "strategy_pnl_credit": false
+  },
+  "stress": {
+    "status": "PASS",
+    "events": 120000,
+    "authenticated_events": 30000,
+    "checks": 19,
+    "external_sha256": "3bfdf40cbc23677f81fccd665cb618724af1a3c2a53b6b4e995b00efff7cc60e"
+  },
+  "champion_parity": {
+    "status": "PASS",
+    "decision_cells": 2012640,
+    "decision_differences": 0,
+    "pnl_difference": 0.0,
+    "classification": "KNOWN_HISTORICAL_DEVELOPMENT"
+  },
+  "journal_recovery": {
+    "status": "PASS",
+    "records_preserved": 15246,
+    "payloads_modified": false
+  },
+  "focused_tests": {
+    "status": "PASS",
+    "tests": 37
+  },
+  "full_suite": {
+    "status": "FAIL",
+    "tests": 2022,
+    "failures": 5,
+    "errors": 6,
+    "skipped": 10,
+    "b21_2_focused_failures": 0,
+    "failures_downgraded": false
+  },
+  "repo_validator": "PASS",
+  "local_full_validator": "FAIL_MISSING_LOCAL_ONLY_ARTIFACTS_IN_WORKTREE",
+  "mainnet_authenticated": false,
+  "real_money": false,
+  "profitable_strategy_demonstrated": false
+}

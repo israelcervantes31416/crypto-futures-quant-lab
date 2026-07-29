@@ -1,0 +1,44 @@
+{
+  "schema": "b21-3-2-probe-remediation-v1",
+  "generated_at_utc": "2026-07-27",
+  "classification": "TECHNICAL_DEMO_ONLY_NOT_STRATEGY",
+  "strategy_pnl_credit": false,
+  "why_this_document_exists": "Un intento del probe real dejo una posicion abierta en Binance Futures Demo. No se oculta: se documenta que ocurrio, por que, como se cerro y que defecto lo hizo posible.",
+  "what_happened": {
+    "achieved_before_the_failure": [
+      "entrada real llenada: 0.0024 BTCUSDT a 64965.5, aislado, 2x",
+      "stop protector reduceOnly real instalado en 63016.5 y confirmado por el exchange",
+      "HOLD verificado en el cierre real 1785183300000 con el resolver real, posicion viva y cobertura PASS",
+      "HOLD verificado en el cierre real 1785184200000 con las mismas exigencias",
+      "13 pasos previos al reinicio en True, journal verificado PASS"
+    ],
+    "failure": "RuntimeErrorB21: checkpoint operational material no longer matches",
+    "root_cause_operator": "Commitee un cambio de codigo (b21_3bot/replay.py) mientras el probe tenia una posicion abierta. El guard del checkpoint hizo lo correcto al negarse a resumir estado escrito por otro codigo; el error fue mio, no del guard.",
+    "root_cause_defect": "El failsafe corria sobre el runtime reiniciado, que no tenia lease porque el bootstrap fallo antes de adquirirlo, asi que devolvio NOT_REQUIRED y no cerro nada. Y la propiedad no se podia adquirir por la via normal en ese estado: la posicion es desconocida para un runtime nuevo, la reconciliacion FALLA y la adquisicion se rehusa.",
+    "exposure_was_protected": true,
+    "exposure_was_unknown": false,
+    "exposure_note": "La posicion era nuestra, journalizada, y su stop seguia vivo en el exchange, de modo que en ningun momento hubo exposicion desconocida ni desprotegida."
+  },
+  "remediation": {
+    "method": "Cierre a traves del propio DemoAdapter con journalizacion e identidad exact-once, no por REST crudo.",
+    "order": "Se cerro primero y se cancelaron las hermanas despues, que es el mismo orden que usa el runtime: cancelar el stop antes habria dejado la posicion desnuda.",
+    "close_order_client_id": "b21-3-x-e09e4118e0c3849358df669f",
+    "close_final_status": "FILLED",
+    "close_executed": "0.0024",
+    "reduce_only": true,
+    "cancelled_algo_orders": ["b21-3-as-97f5d091cbb91e9993dbd5"],
+    "fees_usdt": 0.2494916,
+    "realized_pnl_usdt": -0.02568,
+    "journal_verify": "PASS",
+    "before": {"exchange_positions": 1, "algo_open_orders": 1, "status": "FAIL", "unknown_positions": 1},
+    "after": {"exchange_positions": 0, "open_orders": 0, "unknown_positions": 0, "unknown_orders": 0, "status": "PASS"},
+    "flat": true
+  },
+  "fixes_landed": [
+    "El failsafe emite su propio lease de corta vida cuando no tiene uno, lo declara en el resultado, y lo usa exclusivamente para cerrar y cancelar. Reducir exposicion siempre esta permitido: safe_reduction_allowed sigue en true con la reconciliacion fallida y reduceOnly no pasa por el bloqueo de entradas.",
+    "El failsafe carga los filtros del exchange si faltan, porque sin ellos no puede cuantizar y por tanto no puede cerrar nada.",
+    "El guard del checkpoint liga solo la identidad del CODIGO, no el commit de Git. Ante un cambio real de codigo preserva el checkpoint junto al journal, journaliza la supersesion con ambas huellas y reconstruye el estado desde el journal. Lanzar convertiria cada actualizacion con estado en disco en un bucle de caidas del supervisor."
+  ],
+  "operating_rule_recorded": "No commitear cambios de codigo mientras haya una posicion abierta. El guard lo permite ahora sin romperse, pero la regla sigue siendo correcta: el codigo que escribio el estado debe ser el que lo interprete.",
+  "attempts_preserved": "Los cuatro intentos fallidos del probe se conservan en el runtime root como evidencia; ninguno se promovio a PASS."
+}

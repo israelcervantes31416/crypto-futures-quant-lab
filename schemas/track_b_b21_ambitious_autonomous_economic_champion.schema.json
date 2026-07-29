@@ -1,0 +1,97 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "type": "object",
+ "required": ["schema", "system_id", "version", "classification", "base_commit", "data", "round_1", "round_2_if_no_round_1_passes", "robustness", "selection_rule", "risk", "operation", "prohibitions"],
+ "properties": {
+  "schema": {"const": "track-b-b21-ambitious-autonomous-economic-champion-v1"},
+  "system_id": {"const": "B21-AMBITIOUS-AUTONOMOUS-ECONOMIC-CHAMPION-V1"},
+  "version": {"const": "1.0"},
+  "classification": {"const": "PREREGISTERED_BEFORE_CANDIDATE_EVALUATION"},
+  "base_commit": {"const": "76f9b41433be9c26dad21bd2b52cd84baf8f833d"},
+  "data": {
+   "type": "object",
+   "required": ["label", "clean_oos_claim", "test_as_selector", "folds"],
+   "properties": {
+    "label": {"const": "KNOWN_HISTORICAL_DEVELOPMENT"},
+    "clean_oos_claim": {"const": false},
+    "test_as_selector": {"const": false},
+    "folds": {"const": 8}
+   }
+  },
+  "round_1": {
+   "type": "array",
+   "minItems": 8,
+   "maxItems": 8,
+   "items": {
+    "type": "object",
+    "required": ["variant_id", "kind"],
+    "properties": {"variant_id": {"type": "string"}, "kind": {"type": "string"}}
+   }
+  },
+  "round_2_if_no_round_1_passes": {
+   "type": "array",
+   "maxItems": 6,
+   "items": {
+    "type": "object",
+    "required": ["mechanism_id", "kind"],
+    "properties": {"kind": {"const": "NEW_MECHANISM"}}
+   }
+  },
+  "robustness": {
+   "type": "object",
+   "required": ["cost_multiplier", "cost_stress_keeps_decisions_fixed", "delayed_entry_bars", "neighborhoods"],
+   "properties": {
+    "cost_multiplier": {"const": 1.5},
+    "cost_stress_keeps_decisions_fixed": {"const": true},
+    "delayed_entry_bars": {"const": 1},
+    "neighborhoods": {"type": "array", "minItems": 2, "maxItems": 2}
+   }
+  },
+  "selection_rule": {
+   "type": "object",
+   "required": ["positive_folds_min", "folds_total", "profit_factor_min", "max_drawdown_max", "calmar_min", "dominant_symbol_fraction_max", "instrument_round_trips_min", "active_days_min"],
+   "properties": {
+    "positive_folds_min": {"const": 6},
+    "folds_total": {"const": 8},
+    "profit_factor_min": {"const": 1.25},
+    "max_drawdown_max": {"const": 0.15},
+    "calmar_min": {"const": 1.5},
+    "dominant_symbol_fraction_max": {"const": 0.35},
+    "instrument_round_trips_min": {"const": 600},
+    "active_days_min": {"const": 250}
+   }
+  },
+  "risk": {
+   "type": "object",
+   "required": ["maximum_open_risk_fraction", "maximum_initial_positions", "maximum_symbol_fraction", "daily_stop_fraction", "drawdown_kill_fraction"],
+   "properties": {
+    "maximum_open_risk_fraction": {"const": 0.025},
+    "maximum_initial_positions": {"const": 3},
+    "maximum_symbol_fraction": {"const": 0.2},
+    "daily_stop_fraction": {"const": 0.03},
+    "drawdown_kill_fraction": {"const": 0.08}
+   }
+  },
+  "operation": {
+   "type": "object",
+   "required": ["initial_mode", "order_transmission", "demo_execution", "mainnet_authenticated", "profitable_strategy_demonstrated"],
+   "properties": {
+    "initial_mode": {"const": "SHADOW"},
+    "order_transmission": {"const": false},
+    "demo_execution": {"const": false},
+    "mainnet_authenticated": {"const": false},
+    "profitable_strategy_demonstrated": {"const": false}
+   }
+  },
+  "prohibitions": {
+   "type": "object",
+   "required": ["external_b20_1_packages", "forbidden_source_access", "orders", "real_money"],
+   "properties": {
+    "external_b20_1_packages": {"const": false},
+    "forbidden_source_access": {"const": false},
+    "orders": {"const": false},
+    "real_money": {"const": false}
+   }
+  }
+ }
+}

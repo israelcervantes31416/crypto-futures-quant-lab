@@ -1,0 +1,100 @@
+{
+  "schema": "b21-3-2-status-v1",
+  "generated_at_utc": "2026-07-27",
+  "status": "B21_3_2_DEMO_PROFIT_SEEKING_CAMPAIGN_RUNNING",
+  "canonical_for": "estado legible por maquina del gate B21.3.2",
+  "authority": "mandato USER 2026-07-27 (autonomous profit-seeking Demo trading runtime)",
+  "identity": {
+    "worktree": "C:\\Users\\israe\\OneDrive\\Escritorio\\Trading-b21-3-2",
+    "branch": "bot/b21-3-2-autonomous-profitable-demo-runtime",
+    "base_head": "1241f14389fdb03e0efd02228e02647e9896b130",
+    "runtime_root": "C:\\Users\\israe\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b21_3_2",
+    "runtime_contract_version": "b21-3-2-autonomous-profitable-demo-runtime-v1",
+    "intent_model": "b21-3-2-intent-v2",
+    "config_sha256": "0fbdfad70e23c6a61204652fb5a7409ce69364687346181f0b8c6478b98208aa",
+    "champion_config_sha256": "f7da639e917dd6fb6212c0e2411601a1373f666e71c6fb1a24094335f0e1188a",
+    "economic_freeze_unchanged_from_b21_3": true
+  },
+  "account": {
+    "venue": "BINANCE_USDM_FUTURES_DEMO",
+    "authenticated_host": "https://demo-fapi.binance.com",
+    "mainnet_authenticated": false,
+    "real_money": false,
+    "margin_mode": "ISOLATED"
+  },
+  "defects": {
+    "p0_intent_authority": "FIXED",
+    "p1_aggregate_beta_hard_gate": "FIXED",
+    "p1_correlation_hard_limit": "FIXED",
+    "p1_resize_down_executable": "FIXED",
+    "p1_safety_context_wired": "FIXED",
+    "p1_exit_policy_coherent": "FIXED",
+    "p1_durable_protection_repair": "FIXED",
+    "p1_crash_window_replay": "FIXED",
+    "p1_economic_parity": "STRUCTURAL",
+    "found_and_fixed_beyond_the_mandate": [
+      "restart after any slot halted the engine (LIFECYCLE vs POSITION_ACTION)",
+      "first real protection repair raised LifecycleError (illegal transition)",
+      "probe called rest.positions(symbol), which does not exist",
+      "replay ignored stops between exits",
+      "replay consumed RESIZE_DOWN without realising it",
+      "six of seven safety-gate inputs were never written",
+      "refusal branches could turn an anomaly into StateError",
+      "autostart entry name was shared across gates"
+    ]
+  },
+  "validation": {
+    "validator_repo": "PASS",
+    "compileall": "PASS",
+    "git_diff_check": "PASS",
+    "secret_scan": "PASS",
+    "endpoint_scan": "PASS",
+    "stress_120k_events": "PASS",
+    "mutations": {"total": 29, "detected": 29},
+    "b21_3_family_tests": 245,
+    "full_suite": {
+      "tests": 2251,
+      "failures_caused_by_b21_3_2": 0,
+      "pre_existing": 5,
+      "missing_local_data": 6
+    }
+  },
+  "real_demo_lifecycle_probe": {
+    "status": "PASS",
+    "steps": 31,
+    "unmet": 0,
+    "attempts": 7,
+    "attempts_preserved": true,
+    "real_closes_held": [1785190500000, 1785191400000, 1785192300000],
+    "worker_restart_with_position_open": true,
+    "restart_claimed_position_and_stop": true,
+    "partial_reduce_only_executed": true,
+    "strategy_pnl_credit": false
+  },
+  "campaign": {
+    "status": "B21_3_2_DEMO_PROFIT_SEEKING_CAMPAIGN_RUNNING",
+    "persistent_service": "WINDOWS_USER_STARTUP",
+    "startup_entry": "B21_3_2AutonomousProfitSeekingRuntime.cmd",
+    "natural_decision_after_startup": true,
+    "natural_decision_slot_ms": 1785192300000,
+    "natural_abstention_reason": "OUTSIDE_ENTRY_WINDOW",
+    "natural_trades_closed": 0,
+    "forced_activity": false
+  },
+  "claims": {
+    "profitable_strategy_demonstrated": false,
+    "economic_state": "INSUFFICIENT_DEMO_SAMPLE",
+    "alpha_claimed": false,
+    "sealed_splits_opened": [],
+    "investment_advice": false
+  },
+  "blocked": [
+    "mainnet",
+    "real money",
+    "merging this PR",
+    "reactivating B21.3 or B21.3.1",
+    "opening VALIDATION, TEST or OOS",
+    "modifying or reactivating B13",
+    "touching Track A"
+  ]
+}

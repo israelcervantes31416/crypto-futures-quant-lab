@@ -1,0 +1,719 @@
+{
+  "ablations": [
+    {
+      "candidate_id": "B25-A1-H2-WITHOUT-STATE-SPACE",
+      "economic_hypothesis": "removing the state-space block from H2 must degrade net economics, otherwise the Kalman layer is decoration.",
+      "family": "ABLATION",
+      "features": [
+        "residual_momentum_4h",
+        "residual_momentum_12h",
+        "residual_momentum_24h",
+        "xs_residual_momentum_4h",
+        "xs_residual_momentum_12h",
+        "xs_residual_momentum_24h",
+        "ewma_vol_4h",
+        "ewma_vol_24h",
+        "ewma_vol_7d",
+        "vol_compression",
+        "vol_of_vol",
+        "downside_semivol_24h",
+        "log_quote_mean_24h",
+        "quote_surprise",
+        "range_mean_4h"
+      ],
+      "horizons_bars": [
+        16,
+        32,
+        48,
+        92
+      ],
+      "notes": "ablation of B25-H2-STATE-SPACE-RESIDUAL",
+      "ridge": 100.0,
+      "scale_kind": "HAR",
+      "target": "GROSS_OPEN_TO_OPEN"
+    },
+    {
+      "candidate_id": "B25-A2-H4-CONSTANT-SCALE",
+      "economic_hypothesis": "replacing the HAR conditional scale with a constant must degrade calibration and net economics, otherwise the scale model is decoration.",
+      "family": "ABLATION",
+      "features": [
+        "beta_btc_dynamic",
+        "beta_eth_dynamic",
+        "beta_state_uncertainty",
+        "idiosyncratic_drift_24h",
+        "idiosyncratic_drift_uncertainty",
+        "innovation_z",
+        "xs_innovation_z",
+        "turbulent_posterior",
+        "break_intensity",
+        "residual_momentum_4h",
+        "residual_momentum_12h",
+        "residual_momentum_24h",
+        "xs_residual_momentum_4h",
+        "xs_residual_momentum_12h",
+        "xs_residual_momentum_24h",
+        "return_1h",
+        "return_4h",
+        "return_8h",
+        "return_12h",
+        "return_24h",
+        "return_72h",
+        "flow_imbalance_4h",
+        "flow_imbalance_12h",
+        "flow_persistence",
+        "xs_flow_imbalance_4h",
+        "basis_mark_index",
+        "premium_close",
+        "funding_mean_24h",
+        "funding_mean_7d",
+        "ewma_vol_4h",
+        "ewma_vol_24h",
+        "ewma_vol_7d",
+        "vol_compression",
+        "vol_of_vol",
+        "downside_semivol_24h",
+        "log_quote_mean_24h",
+        "quote_surprise",
+        "range_mean_4h",
+        "bars_to_funding_sin",
+        "bars_to_funding_cos",
+        "hour_sin",
+        "hour_cos"
+      ],
+      "horizons_bars": [
+        16,
+        32,
+        48,
+        92
+      ],
+      "notes": "ablation of B25-H4-HIERARCHICAL-FULL",
+      "ridge": 250.0,
+      "scale_kind": "CONSTANT",
+      "target": "GROSS_OPEN_TO_OPEN"
+    }
+  ],
+  "authorised_terminal_states": [
+    "B25_REPLAY_REPAIR_FAILED",
+    "B25_TRAIN_NO_PASS",
+    "B25_VALIDATION_FAIL",
+    "B25_TEST_FAIL",
+    "B25_SHADOW_CANDIDATE_RUNNING",
+    "B25_DEMO_CANDIDATE_RUNNING"
+  ],
+  "bot": {
+    "absolute_hard_cap_hours": 23.0,
+    "core_horizons_hours": [
+      4,
+      8,
+      12
+    ],
+    "minimum_ordinary_hold_hours": 1,
+    "no_overnight_mechanism": "the 23-hour absolute cap; in a 24/7 perpetual market no calendar close exists, and a UTC-midnight flat would truncate the 4-12h core band by clock accident.  The optional UTC flat is off by default.",
+    "scalping_bot_implemented": false,
+    "swing_bot_implemented": false,
+    "which_of_the_three": "INTRADAY"
+  },
+  "candidates": [
+    {
+      "candidate_id": "B25-H1-SIMPLE-BASELINE",
+      "economic_hypothesis": "the cheapest defensible statement of an intraday edge: cross-sectional residual momentum against the BTC/ETH factor, scaled by volatility and liquidity, with a constant predictive scale.  Every more complex candidate must beat this on net economics or it is not worth its risk.",
+      "family": "BASELINE",
+      "features": [
+        "xs_residual_momentum_4h",
+        "xs_residual_momentum_12h",
+        "ewma_vol_24h",
+        "log_quote_mean_24h"
+      ],
+      "horizons_bars": [
+        16,
+        32,
+        48,
+        92
+      ],
+      "notes": "",
+      "ridge": 50.0,
+      "scale_kind": "CONSTANT",
+      "target": "GROSS_OPEN_TO_OPEN"
+    },
+    {
+      "candidate_id": "B25-H2-STATE-SPACE-RESIDUAL",
+      "economic_hypothesis": "a switching dynamic linear model separates market motion from idiosyncratic drift better than any rolling regression, so the filtered residual state plus its own posterior uncertainty forecasts an executable 4-23h return that a rolling beta cannot see.",
+      "family": "STATE_SPACE",
+      "features": [
+        "beta_btc_dynamic",
+        "beta_eth_dynamic",
+        "beta_state_uncertainty",
+        "idiosyncratic_drift_24h",
+        "idiosyncratic_drift_uncertainty",
+        "innovation_z",
+        "xs_innovation_z",
+        "turbulent_posterior",
+        "break_intensity",
+        "residual_momentum_4h",
+        "residual_momentum_12h",
+        "residual_momentum_24h",
+        "xs_residual_momentum_4h",
+        "xs_residual_momentum_12h",
+        "xs_residual_momentum_24h",
+        "ewma_vol_4h",
+        "ewma_vol_24h",
+        "ewma_vol_7d",
+        "vol_compression",
+        "vol_of_vol",
+        "downside_semivol_24h",
+        "log_quote_mean_24h",
+        "quote_surprise",
+        "range_mean_4h"
+      ],
+      "horizons_bars": [
+        16,
+        32,
+        48,
+        92
+      ],
+      "notes": "",
+      "ridge": 100.0,
+      "scale_kind": "HAR",
+      "target": "GROSS_OPEN_TO_OPEN"
+    },
+    {
+      "candidate_id": "B25-H3-MICROSTRUCTURE-CARRY",
+      "economic_hypothesis": "taker-flow persistence, basis and funding carry are the observable footprints of positioning pressure, and that pressure mean-reverts or extends over 4-23h by more than the taker cost of trading it.",
+      "family": "MICROSTRUCTURE",
+      "features": [
+        "flow_imbalance_4h",
+        "flow_imbalance_12h",
+        "flow_persistence",
+        "xs_flow_imbalance_4h",
+        "basis_mark_index",
+        "premium_close",
+        "funding_mean_24h",
+        "funding_mean_7d",
+        "ewma_vol_4h",
+        "ewma_vol_24h",
+        "ewma_vol_7d",
+        "vol_compression",
+        "vol_of_vol",
+        "downside_semivol_24h",
+        "log_quote_mean_24h",
+        "quote_surprise",
+        "range_mean_4h",
+        "bars_to_funding_sin",
+        "bars_to_funding_cos",
+        "hour_sin",
+        "hour_cos"
+      ],
+      "horizons_bars": [
+        16,
+        32,
+        48,
+        92
+      ],
+      "notes": "",
+      "ridge": 50.0,
+      "scale_kind": "HAR",
+      "target": "GROSS_OPEN_TO_OPEN"
+    },
+    {
+      "candidate_id": "B25-H4-HIERARCHICAL-FULL",
+      "economic_hypothesis": "market latent state, asset latent state, microstructure pressure and calendar structure are complementary rather than redundant, so the joint model beats each block alone after the extra estimation variance is paid.",
+      "family": "HIERARCHICAL",
+      "features": [
+        "beta_btc_dynamic",
+        "beta_eth_dynamic",
+        "beta_state_uncertainty",
+        "idiosyncratic_drift_24h",
+        "idiosyncratic_drift_uncertainty",
+        "innovation_z",
+        "xs_innovation_z",
+        "turbulent_posterior",
+        "break_intensity",
+        "residual_momentum_4h",
+        "residual_momentum_12h",
+        "residual_momentum_24h",
+        "xs_residual_momentum_4h",
+        "xs_residual_momentum_12h",
+        "xs_residual_momentum_24h",
+        "return_1h",
+        "return_4h",
+        "return_8h",
+        "return_12h",
+        "return_24h",
+        "return_72h",
+        "flow_imbalance_4h",
+        "flow_imbalance_12h",
+        "flow_persistence",
+        "xs_flow_imbalance_4h",
+        "basis_mark_index",
+        "premium_close",
+        "funding_mean_24h",
+        "funding_mean_7d",
+        "ewma_vol_4h",
+        "ewma_vol_24h",
+        "ewma_vol_7d",
+        "vol_compression",
+        "vol_of_vol",
+        "downside_semivol_24h",
+        "log_quote_mean_24h",
+        "quote_surprise",
+        "range_mean_4h",
+        "bars_to_funding_sin",
+        "bars_to_funding_cos",
+        "hour_sin",
+        "hour_cos"
+      ],
+      "horizons_bars": [
+        16,
+        32,
+        48,
+        92
+      ],
+      "notes": "",
+      "ridge": 250.0,
+      "scale_kind": "HAR",
+      "target": "GROSS_OPEN_TO_OPEN"
+    }
+  ],
+  "code_hashes": {
+    "audit.py": "8e6a3c1c73ca0fea0b2714194713bb841b74453827d7d7679a65d282edc8f524",
+    "calibration.py": "da536cb0b6c3c0bf6489d0697baff474f2ae08edeb28c4a7b60e73682702bdd2",
+    "campaign.py": "59bd01dd5c2b778dd31ec133971506375549a31f46406e867653c7bb9be7bc30",
+    "clock.py": "976e6aa6b670c518bc2b2b97040c2d0e79eaf58ba8a37a74289dc9411c207ab5",
+    "costs.py": "b6226cc697f95fd19769994fef484b6e938c638b8564e752c6816ee3398859c9",
+    "data.py": "f9762e8d4dd764fbf18307e74177d90a1c0b392a8a87a9abbe16f767ea5d5fd7",
+    "distribution.py": "46a11ca509749596344eb29fdb6561be03a223a33af36a8ab8ca5cb1f43f3fbc",
+    "features.py": "af30920174b90d284db555742c1d497fc19b49d9dfe2217d90b278490a373427",
+    "folds.py": "5674bea5c599c18752565123e99c37da0e504b86140679267b7e0f6aa16ad81b",
+    "gate.py": "1a83ea2d9aee2492de941a1efd547973690f07da93ae0346e997c5cc4fdd9ec5",
+    "labels.py": "34943178977d34889c61b4860d8a06faf1da7456aa3010a639f7036572863a34",
+    "metrics.py": "075b577fabe5a3b2531e9ec3243faa35f3d431cfc0f9f3b08cb55b837c7808ad",
+    "model.py": "b10a202d78c15f258365d3529c20604fea5b40d3696be02e6481288ad8c123ae",
+    "pipeline.py": "ad0067ec40885b965956377eb9f01f5531894ad70f08e80ee462ffa25d266cd4",
+    "policy.py": "654d9a15fb36dc11ccd8f67edb8b9eea3b4a66ea4346c2d18145fa05fe88eb2f",
+    "protocol.py": "95166a52fc6a272c6ae5e5643e051a645927820966710a8703a0aa071925e0ef",
+    "regime.py": "e5ec1d495974aa46fefb055766233535e227be25f19b6c3693ca182ab580d789",
+    "replay.py": "7cd67e2978bf8dac8301216093675c68a6d3560dac1abbf24a18d719d4dca3af",
+    "statespace.py": "aafb470faac18b1e6c6a3c3b39b28a0dedbc9519c477b442c89951bc85e8dfd4",
+    "stats.py": "d9219ddac0865ada62424a9f9e3efc348924e93a1c2f9a4f10366182c599be35",
+    "volatility.py": "0ac47df90ef9d89eb1c64093e1828a9343b42b08634116058a6d8d319f36c9e5"
+  },
+  "conditional_next_steps": {
+    "demo_only_if_shadow_and_parity_pass": true,
+    "open_test_only_if_validation_pass": true,
+    "open_validation_only_if_train_pass": true,
+    "shadow_only_if_test_pass": true
+  },
+  "costs": {
+    "fill_liquidity": "observed quote volume of the execution bar",
+    "impact": "impact_coefficient_bps * sqrt(participation) per side",
+    "maker_can_justify_promotion": false,
+    "participation_definition": "executed quote notional / bar quote volume (never equity fraction)",
+    "pre_trade_and_fill_share_function": true,
+    "pre_trade_liquidity": "trailing 24h median quote volume at or before t",
+    "promotional_scenario": "BASE_TAKER_EXECUTABLE",
+    "quantization": "floor onto quantity step with binary-float repair",
+    "scenarios": {
+      "ADVERSE_EXECUTABLE": {
+        "cost_multiplier": 1.0,
+        "fill_capacity_multiplier": 0.75,
+        "impact_coefficient_bps": 25.0,
+        "liquidity_participation_cap": 0.0005,
+        "maker_adverse_selection_bps": 0.0,
+        "maker_attempt": false,
+        "maker_fee_bps_per_side": 2.0,
+        "maker_fill_probability": 0.0,
+        "maker_timeout_bars": 2,
+        "minimum_slippage_bps_per_side": 3.0,
+        "missed_fill_modulus": 13,
+        "name": "ADVERSE_EXECUTABLE",
+        "promotional": false,
+        "spread_multiplier": 1.5,
+        "taker_fee_bps_per_side": 5.5
+      },
+      "BASE_TAKER_EXECUTABLE": {
+        "cost_multiplier": 1.0,
+        "fill_capacity_multiplier": 1.0,
+        "impact_coefficient_bps": 15.0,
+        "liquidity_participation_cap": 0.001,
+        "maker_adverse_selection_bps": 0.0,
+        "maker_attempt": false,
+        "maker_fee_bps_per_side": 2.0,
+        "maker_fill_probability": 0.0,
+        "maker_timeout_bars": 2,
+        "minimum_slippage_bps_per_side": 1.5,
+        "missed_fill_modulus": null,
+        "name": "BASE_TAKER_EXECUTABLE",
+        "promotional": true,
+        "spread_multiplier": 1.0,
+        "taker_fee_bps_per_side": 5.0
+      },
+      "HYBRID_MAKER_TAKER_EXECUTABLE": {
+        "cost_multiplier": 1.0,
+        "fill_capacity_multiplier": 0.75,
+        "impact_coefficient_bps": 15.0,
+        "liquidity_participation_cap": 0.001,
+        "maker_adverse_selection_bps": 2.5,
+        "maker_attempt": true,
+        "maker_fee_bps_per_side": 2.0,
+        "maker_fill_probability": 0.45,
+        "maker_timeout_bars": 2,
+        "minimum_slippage_bps_per_side": 1.5,
+        "missed_fill_modulus": null,
+        "name": "HYBRID_MAKER_TAKER_EXECUTABLE",
+        "promotional": false,
+        "spread_multiplier": 1.0,
+        "taker_fee_bps_per_side": 5.0
+      }
+    },
+    "spread_proxy": "clip((high-low)/close/sqrt(max(trade_count,1))*10000, 0.5, 25) bps"
+  },
+  "created_utc": "2026-07-28T21:18:04.839971+00:00",
+  "dataset": {
+    "bars_including_warmup": 187104,
+    "dataset_id": "b24_multiyear_c5837d35e1ebe8836e05",
+    "sealed_splits": [
+      "VALIDATION",
+      "TEST"
+    ],
+    "sealed_splits_opened": [],
+    "source": "B24 frozen multiyear acquisition, consumed read-only",
+    "split_used_for_train": "WARMUP+TRAIN",
+    "symbols": 40,
+    "upstream_manifest_sha256": "4d93e958c87da057b83f4d500de9fa41399c6260da55be8cfbfb586a01250aa2"
+  },
+  "decision_grid": "confirmed 15m close landing on the hour",
+  "execution": {
+    "discretionary_exit_fill": "open[t+1]",
+    "entry_delay_bars": 1,
+    "entry_fill": "open[t+1]",
+    "funding": "charged per settlement inside the holding window, gaps included",
+    "hard_cap_enforcement": "exchange clock with an unconditional backstop",
+    "minimum_notional_usdt": 100.0,
+    "protective_stop": "intrabar adverse-or-equal with gap risk",
+    "quantity_step": 0.001,
+    "same_close_execution": false
+  },
+  "feature_registry_sha256": "e9a534e0cc61512b17d82b37758f7802ed2ca1fbad74c37e745ada8ec1edd000",
+  "folds": [
+    {
+      "embargo_bars": 8,
+      "evaluation": [
+        "2021-07-01T00:00:00.000",
+        "2022-01-01T00:00:00.000"
+      ],
+      "index": 0,
+      "inner_fit_end": "2021-02-28T22:00:00.000",
+      "inner_validation": [
+        "2021-03-01T23:00:00.000",
+        "2021-06-29T23:00:00.000"
+      ],
+      "outer_fit": [
+        "2020-01-01T00:00:00.000",
+        "2021-06-29T23:00:00.000"
+      ],
+      "purge_bars": 100
+    },
+    {
+      "embargo_bars": 8,
+      "evaluation": [
+        "2022-01-01T00:00:00.000",
+        "2022-07-01T00:00:00.000"
+      ],
+      "index": 1,
+      "inner_fit_end": "2021-08-31T22:00:00.000",
+      "inner_validation": [
+        "2021-09-01T23:00:00.000",
+        "2021-12-30T23:00:00.000"
+      ],
+      "outer_fit": [
+        "2020-01-01T00:00:00.000",
+        "2021-12-30T23:00:00.000"
+      ],
+      "purge_bars": 100
+    },
+    {
+      "embargo_bars": 8,
+      "evaluation": [
+        "2022-07-01T00:00:00.000",
+        "2023-01-01T00:00:00.000"
+      ],
+      "index": 2,
+      "inner_fit_end": "2022-02-28T22:00:00.000",
+      "inner_validation": [
+        "2022-03-01T23:00:00.000",
+        "2022-06-29T23:00:00.000"
+      ],
+      "outer_fit": [
+        "2020-01-01T00:00:00.000",
+        "2022-06-29T23:00:00.000"
+      ],
+      "purge_bars": 100
+    },
+    {
+      "embargo_bars": 8,
+      "evaluation": [
+        "2023-01-01T00:00:00.000",
+        "2023-07-01T00:00:00.000"
+      ],
+      "index": 3,
+      "inner_fit_end": "2022-08-31T22:00:00.000",
+      "inner_validation": [
+        "2022-09-01T23:00:00.000",
+        "2022-12-30T23:00:00.000"
+      ],
+      "outer_fit": [
+        "2020-01-01T00:00:00.000",
+        "2022-12-30T23:00:00.000"
+      ],
+      "purge_bars": 100
+    },
+    {
+      "embargo_bars": 8,
+      "evaluation": [
+        "2023-07-01T00:00:00.000",
+        "2024-01-01T00:00:00.000"
+      ],
+      "index": 4,
+      "inner_fit_end": "2023-02-28T22:00:00.000",
+      "inner_validation": [
+        "2023-03-01T23:00:00.000",
+        "2023-06-29T23:00:00.000"
+      ],
+      "outer_fit": [
+        "2020-01-01T00:00:00.000",
+        "2023-06-29T23:00:00.000"
+      ],
+      "purge_bars": 100
+    },
+    {
+      "embargo_bars": 8,
+      "evaluation": [
+        "2024-01-01T00:00:00.000",
+        "2024-07-01T00:00:00.000"
+      ],
+      "index": 5,
+      "inner_fit_end": "2023-08-31T22:00:00.000",
+      "inner_validation": [
+        "2023-09-01T23:00:00.000",
+        "2023-12-30T23:00:00.000"
+      ],
+      "outer_fit": [
+        "2020-01-01T00:00:00.000",
+        "2023-12-30T23:00:00.000"
+      ],
+      "purge_bars": 100
+    },
+    {
+      "embargo_bars": 8,
+      "evaluation": [
+        "2024-07-01T00:00:00.000",
+        "2025-01-01T00:00:00.000"
+      ],
+      "index": 6,
+      "inner_fit_end": "2024-02-29T22:00:00.000",
+      "inner_validation": [
+        "2024-03-01T23:00:00.000",
+        "2024-06-29T23:00:00.000"
+      ],
+      "outer_fit": [
+        "2020-01-01T00:00:00.000",
+        "2024-06-29T23:00:00.000"
+      ],
+      "purge_bars": 100
+    }
+  ],
+  "frozen_before_candidate_results": true,
+  "mainnet_authenticated": false,
+  "mandatory_stress": [
+    "BASE_TAKER_EXECUTABLE",
+    "HYBRID_MAKER_TAKER_EXECUTABLE",
+    "ADVERSE_EXECUTABLE",
+    "COSTS_X1_5",
+    "COSTS_X2",
+    "DELAYED_ENTRY_ONE_EXTRA_BAR",
+    "EXCLUDE_BEST_SYMBOL",
+    "EXCLUDE_BEST_MONTH",
+    "EXCLUDE_BEST_YEAR",
+    "REDUCED_UNIVERSE_TOP10",
+    "ABLATIONS",
+    "LABEL_PERMUTATION",
+    "FUTURE_SHIFT_SENTINEL"
+  ],
+  "mission": "B25-INTRADAY-STOCHASTIC-ALPHA-ENGINE",
+  "nesting": {
+    "evaluation_window_never_used_for_any_choice": true,
+    "horizon_selected_on": "inner validation window, economic criterion",
+    "inner": "final 120 days of calibration, purged from the fit",
+    "mean_model_fitted_on": "inner fit window only",
+    "outer": "rolling-origin six-month evaluation windows inside TRAIN",
+    "scale_and_conformal_law_fitted_on": "inner validation window"
+  },
+  "policy": {
+    "actions": [
+      "FLAT",
+      "OPEN_LONG",
+      "OPEN_SHORT",
+      "HOLD",
+      "REDUCE",
+      "EXIT"
+    ],
+    "entry_confidence_z": 1.0,
+    "entry_requires_all_of": [
+      "lower confidence bound on conditional mean net return > 0",
+      "calibrated P(net return > 0) > minimum_probability_net_positive",
+      "utility(OPEN) > utility(FLAT) = 0",
+      "stop probability <= maximum_stop_probability",
+      "regime is tradable (not TRANSITION or UNKNOWN)"
+    ],
+    "maximum_break_intensity": 0.55,
+    "maximum_stop_probability": 0.55,
+    "maximum_turbulent_posterior": 0.85,
+    "minimum_hold_bars": 4,
+    "minimum_probability_net_positive": 0.52,
+    "point_forecast_alone_can_open": false,
+    "safety_margin_bps": 2.0,
+    "shortfall_aversion": 0.06,
+    "shortfall_probability": 0.05,
+    "shrinkage": "empirical Bayes toward zero by signal-to-noise",
+    "thresholds_frozen_before_results": true,
+    "utility": "expected net return - shortfall_aversion * max(0, -ES)"
+  },
+  "profitable_strategy_demonstrated": false,
+  "promotion_criteria": {
+    "adverse_scenario_net_minimum_usdt": -100.0,
+    "candidate_selection_rule": "among the registered candidates (ablations and sentinels excluded), the highest FOLD_ISOLATED net PnL under the promotional scenario; if none satisfies every mandatory criterion the verdict is B25_TRAIN_NO_PASS and no candidate is promoted",
+    "central_90_coverage_maximum": 0.96,
+    "central_90_coverage_minimum": 0.82,
+    "continuous_capital_net_strictly_positive": true,
+    "costs_x1_5_net_strictly_positive": true,
+    "costs_x2_net_minimum_usdt": -100.0,
+    "cscv_pbo_maximum": 0.5,
+    "deflated_sharpe_ratio_minimum": 0.9,
+    "evaluation_mode_for_generalisation": "FOLD_ISOLATED",
+    "evaluation_mode_for_survival": "CONTINUOUS_CAPITAL",
+    "expectancy_usdt_strictly_positive": true,
+    "expected_calibration_error_maximum": 0.06,
+    "gross_pnl_usdt_strictly_positive": true,
+    "ledger_audit_valid": true,
+    "maximum_drawdown_fraction": 0.2,
+    "maximum_hard_cap_exit_share": 0.35,
+    "maximum_month_absolute_share": 0.3,
+    "maximum_symbol_absolute_share": 0.35,
+    "maximum_symbol_hhi": 0.25,
+    "maximum_turnover_equity_units": 300.0,
+    "maximum_year_absolute_share": 0.5,
+    "mean_duration_hours_maximum": 23.0,
+    "mean_duration_hours_minimum": 1.0,
+    "median_fold_net_usdt_strictly_positive": true,
+    "minimum_active_days": 150,
+    "minimum_each_direction_trade_share": 0.15,
+    "minimum_round_trips": 150,
+    "must_beat_simple_baseline_net": true,
+    "net_pnl_usdt_strictly_positive": true,
+    "net_without_best_month_positive": true,
+    "net_without_best_symbol_positive": true,
+    "net_without_best_year_positive": true,
+    "positive_fold_share_minimum": 0.6,
+    "profit_factor_minimum": 1.1,
+    "promotional_scenario": "BASE_TAKER_EXECUTABLE",
+    "reality_check_p_value_maximum": 0.1,
+    "sentinel_future_shift_must_be_detected": true,
+    "sentinel_label_permutation_must_fail": true,
+    "zero_leakage_or_governance_violations": true
+  },
+  "protocol_sha256": "f8ca9b713dd660b0fbcb050dd34d79ffc7d3e743890198785262ccd4e1bc6348",
+  "real_money": false,
+  "regime": {
+    "break_detector": "two-sided Page-Hinkley on standardised returns",
+    "decay": 0.9995,
+    "non_tradable_regimes": [
+      "TRANSITION",
+      "UNKNOWN"
+    ],
+    "regime_labels": [
+      "RANGE",
+      "TRANSITION",
+      "TREND_DOWN",
+      "TREND_UP",
+      "UNKNOWN"
+    ],
+    "saturation": 12.0,
+    "tolerance_sigma": 0.25,
+    "tradable_regimes": [
+      "TREND_UP",
+      "TREND_DOWN",
+      "RANGE"
+    ],
+    "turbulence_source": "switching DLM posterior"
+  },
+  "risk": {
+    "add_to_loser": false,
+    "averaging_down": false,
+    "daily_kill_releases_at_utc_rollover": true,
+    "daily_loss_limit_fraction": 0.04,
+    "demo_maximum_leverage_if_authorised": 2.0,
+    "drawdown_kill_is_terminal": true,
+    "economic_leverage_primary": 1.0,
+    "grid_without_stop": false,
+    "isolated": true,
+    "leverage_3x_enabled": false,
+    "leverage_5x_enabled": false,
+    "leverage_6x_enabled": false,
+    "martingale": false,
+    "maximum_aggregate_absolute_beta": 2.5,
+    "maximum_drawdown_fraction": 0.2,
+    "maximum_notional_fraction": 0.125,
+    "maximum_positions": 3,
+    "maximum_same_direction": 2,
+    "resize_up": false,
+    "risk_fraction_per_position": 0.0035,
+    "stop_required": true
+  },
+  "schema": "b25-protocol-freeze-v1",
+  "scope": "TRAIN_ONLY",
+  "sentinels": [
+    {
+      "expectation": "net PnL indistinguishable from zero; gate must fail",
+      "id": "B25-S1-LABEL-PERMUTATION",
+      "purpose": "a block-permuted target must not produce an edge"
+    },
+    {
+      "expectation": "large positive net PnL, proving the harness detects leakage",
+      "id": "B25-S2-FUTURE-SHIFT",
+      "purpose": "features shifted one bar into the future must look spectacular"
+    }
+  ],
+  "state_space": {
+    "beta_process_variance": 2.5e-07,
+    "causality": "value at bar t is the prediction formed before t is observed",
+    "collapsed_switching": true,
+    "drift_process_variance": 1e-11,
+    "model": "switching dynamic linear model (Kalman) on BTC/ETH factors",
+    "observation_variance": "adaptive EWMA with 2-state Markov switching",
+    "observation_variance_half_life_bars": 672,
+    "regime_persistence": 0.995,
+    "rolling_ols_used": false,
+    "secondary_model": "local-level DLM on the idiosyncratic innovation",
+    "state": [
+      "beta_btc",
+      "beta_eth"
+    ],
+    "state_equation": "random walk",
+    "turbulent_variance_multiple": 9.0
+  },
+  "trial_budget": {
+    "all_trials_enter_the_deflation": true,
+    "post_result_retuning": false,
+    "registered_ablations": 2,
+    "registered_candidates": 4,
+    "sentinels": 2,
+    "threshold_changes_after_results": false
+  },
+  "uncertainty": {
+    "conformal": "split conformal on scaled residuals, inner window",
+    "estimation_uncertainty": "time-block cluster-robust sandwich standard error of the conditional mean; clusters are calendar weeks, which absorbs both overlapping-horizon serial dependence and cross-sectional dependence across the 40 perpetuals",
+    "predictive_dispersion": "HAR-style conditional scale on log squared residuals, with an empirical law of standardised residuals from the inner window",
+    "rmse_over_sqrt_n_used_as_predictive_interval": false,
+    "separated_from_estimation_error": true
+  }
+}

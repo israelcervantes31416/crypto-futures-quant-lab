@@ -1,0 +1,115 @@
+{
+  "schema": "track-b-b21-3-status-v1",
+  "system_id": "B21-3-AGGRESSIVE-LIVE-DECISION-RUNTIME-V1",
+  "status": "B21_3_DEMO_AGGRESSIVE_CAMPAIGN_RUNNING",
+  "updated_utc": "2026-07-26T03:02:40.036Z",
+  "base_commit": "695f76ff95bf60e7004dca26c2f43652a4de15a0",
+  "branch": "bot/b21-3-aggressive-live-decision-runtime",
+  "operational_champion": "B21_3_OPERATIONAL_CHAMPION",
+  "selected_candidate": "C2_LARGER_TOP_K",
+  "policy_classification": "KNOWN_HISTORICAL_DEVELOPMENT",
+  "policy_selection": {
+    "status": "PASS",
+    "c0_round_trips": 701,
+    "selected_round_trips": 707,
+    "selected_robust_minimum": 0.38993201082384155,
+    "c4_gate_pass": false,
+    "c4_positive_folds": 5,
+    "frequency_used_as_selection_objective": false
+  },
+  "focused_tests": {
+    "status": "PASS",
+    "count": 28
+  },
+  "real_slot_preflight": {
+    "status": "PASS",
+    "required_before_restart": 3,
+    "required_after_restart": 1,
+    "observed_before_restart": 3,
+    "observed_after_restart": 1,
+    "before_process_id": 20396,
+    "after_process_id": 13180,
+    "first_slot_ms": 1785030300000,
+    "last_slot_ms": 1785033000000,
+    "external_artifact_sha256": "14e17751ce4a6b6c99118e68501888fe150c1504a660193e19c106400f30e340",
+    "preflight_decisions_count_as_live": false
+  },
+  "execution_universe": {
+    "configured_symbols": 40,
+    "data_eligible_symbols": 37,
+    "demo_execution_eligible_symbols": 36,
+    "history_formally_excluded": [
+      "MKRUSDT",
+      "PEPEUSDT",
+      "SHIBUSDT"
+    ],
+    "demo_execution_formally_excluded": {
+      "ICPUSDT": "DEMO_EXECUTION_FILTER_UNAVAILABLE"
+    },
+    "btc_eth_controls_available": true
+  },
+  "demo_gate": {
+    "status": "PASS",
+    "binding": "CURRENT_HEAD_VERIFIED_EXTERNALLY_AT_SERVICE_START",
+    "package_sha256": "5c1a1c62a941799c138531af0862e476997a74fa416b0302ef6f86256a90f9b4",
+    "expires": true
+  },
+  "technical_probe": {
+    "status": "PASS",
+    "classification": "TECHNICAL_DEMO_ONLY_NOT_STRATEGY",
+    "probe_id": "B21-3-PROBE-1785034520752",
+    "symbol": "BTCUSDT",
+    "quantity": "0.0009",
+    "leverage_sequence": [
+      2,
+      3
+    ],
+    "fees": 0.0464288,
+    "realized_pnl": -0.01125,
+    "strategy_pnl_credit": false,
+    "repository_evidence_sha256": "084ae019b7dd5333a5edabd42ec4a9c1a42d6dec21b01296cd4c98c5d997dba5",
+    "prior_safe_failure": {
+      "reason": "DEGRADED_NO_LIVE_DECISION_CYCLE",
+      "orders_sent": 0,
+      "external_sha256": "a743b9c12116064ce8b1543b35be73e2645102cad6c699c717682e9be611ff6d"
+    },
+    "final_account_flat": true
+  },
+  "persistent_service": {
+    "status": "B21_3_DEMO_AGGRESSIVE_CAMPAIGN_RUNNING",
+    "persistence": "WINDOWS_USER_STARTUP",
+    "startup_entry_installed": true,
+    "initial_observation": {
+      "supervisor_pid": 17768,
+      "engine_pid": 27464,
+      "engine_alive": true,
+      "supervisor_alive": true,
+      "authenticated_stream_connected": true,
+      "slot_ms": 1785034800000,
+      "decisions": 1,
+      "abstentions": 1,
+      "signals": 0,
+      "orders": 0,
+      "fills": 0,
+      "closed_trades": 0,
+      "natural_net_pnl": 0,
+      "natural_fees": 0,
+      "natural_funding": 0,
+      "natural_slippage": 0,
+      "natural_drawdown": 0
+    },
+    "evidence": "docs/gates/b21_3/evidence/B21_3_CAMPAIGN_START_2026-07-25.json"
+  },
+  "validation": {
+    "focused_66": "PASS",
+    "repo": "PASS",
+    "local_full": "FAIL_LOCAL_ONLY_MATERIAL_ABSENT",
+    "full_suite_once": "FAIL_6_FAILURES_6_ERRORS_10_SKIPPED",
+    "b21_3_failures": 0,
+    "failures_downgraded_to_warnings": false
+  },
+  "mainnet_authenticated": false,
+  "real_money": false,
+  "profitable_strategy_demonstrated": false,
+  "next_action": "ACCUMULATE_NATURAL_DEMO_EVIDENCE_WITHOUT_FORCED_ENTRIES"
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "b21-3-3-accounting-mutations-v1",
+  "mutations": [
+    {
+      "mutation": "probe_entra_al_ledger_de_estrategia",
+      "file": "b21_3bot/telemetry.py",
+      "defect": "el ledger de estrategia acepta material tecnico sin negarse",
+      "suite_passed_with_mutation": false,
+      "status": "KILLED",
+      "detail": "Ran 418 tests in 56.062s |  | FAILED (failures=6)"
+    },
+    {
+      "mutation": "resize_sin_pnl_parcial",
+      "file": "b21_3bot/runtime.py",
+      "defect": "la reduccion no registra su P&L realizado",
+      "suite_passed_with_mutation": false,
+      "status": "KILLED",
+      "detail": "Ran 418 tests in 55.100s |  | FAILED (failures=8)"
+    },
+    {
+      "mutation": "comision_omitida",
+      "file": "b21_3bot/runtime.py",
+      "defect": "la parte de la comision de entrada del tramo cerrado se pierde",
+      "suite_passed_with_mutation": false,
+      "status": "KILLED",
+      "detail": "Ran 418 tests in 58.284s |  | FAILED (failures=2)"
+    },
+    {
+      "mutation": "comision_duplicada",
+      "file": "b21_3bot/runtime.py",
+      "defect": "la comision del resize se cobra otra vez en el cierre final",
+      "suite_passed_with_mutation": false,
+      "status": "KILLED",
+      "detail": "Ran 418 tests in 55.585s |  | FAILED (failures=3)"
+    },
+    {
+      "mutation": "baseline_pre_probe",
+      "file": "b21_3bot/accounting.py",
+      "defect": "la frontera se ancla ANTES del probe y su perdida entra en la campana",
+      "suite_passed_with_mutation": false,
+      "status": "KILLED",
+      "detail": "Ran 418 tests in 56.370s |  | FAILED (failures=5)"
+    },
+    {
+      "mutation": "unattributed_oculto",
+      "file": "b21_3bot/accounting.py",
+      "defect": "una variacion sin explicar se declara PASS",
+      "suite_passed_with_mutation": false,
+      "status": "KILLED",
+      "detail": "Ran 418 tests in 55.607s |  | FAILED (failures=1)"
+    },
+    {
+      "mutation": "desbloqueo_con_un_solo_pass",
+      "file": "b21_3bot/accounting.py",
+      "defect": "un unico PASS levanta el bloqueo, sin racha",
+      "suite_passed_with_mutation": false,
+      "status": "KILLED",
+      "detail": "Ran 418 tests in 51.270s |  | FAILED (failures=2)"
+    },
+    {
+      "mutation": "desbloqueo_limpia_otro_kill_switch",
+      "file": "b21_3bot/accounting.py",
+      "defect": "el desbloqueo de reconciliacion levanta cualquier motivo, incluso letal",
+      "suite_passed_with_mutation": false,
+      "status": "KILLED",
+      "detail": "Ran 418 tests in 50.599s |  | FAILED (failures=5)"
+    },
+    {
+      "mutation": "precio_de_salida_contaminado_por_el_resize",
+      "file": "b21_3bot/runtime.py",
+      "defect": "el cierre final promedia el fill de la reduccion en el precio de salida",
+      "suite_passed_with_mutation": false,
+      "status": "KILLED",
+      "detail": "Ran 418 tests in 50.505s |  | FAILED (failures=2)"
+    },
+    {
+      "mutation": "doble_conteo_tras_reinicio",
+      "file": "b21_3bot/runtime.py",
+      "defect": "el replay del journal vuelve a contar parciales ya contabilizados",
+      "suite_passed_with_mutation": false,
+      "status": "KILLED",
+      "detail": "Ran 418 tests in 50.446s |  | FAILED (failures=1)"
+    }
+  ],
+  "killed": 10,
+  "survivors": 0,
+  "verdict": "PASS"
+}

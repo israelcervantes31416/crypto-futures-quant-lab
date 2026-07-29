@@ -36,6 +36,19 @@ class DemoClientHalted(DemoSecurityError):
     """El cliente ya fue detenido por una infracción de seguridad anterior."""
 
 
+class DemoRateLimited(DemoRestError):
+    """HTTP 429 ya esperó Retry-After; el caller decide cuándo reintentar."""
+
+    def __init__(self, retry_after_seconds: float) -> None:
+        self.retry_after_seconds = float(retry_after_seconds)
+        super().__init__(
+            f"Demo REST rate limited; Retry-After={self.retry_after_seconds:g}s")
+
+
+class DemoIpBanned(DemoSecurityError):
+    """HTTP 418 detiene definitivamente este cliente."""
+
+
 class UnknownExecutionState(DemoRestError):
     """El exchange pudo aceptar la orden; está prohibido reenviarla."""
 
@@ -77,7 +90,7 @@ class BinanceDemoRest:
 
     def __init__(self, credentials: DemoCredentials, *, recv_window_ms: int = 5000,
                  timeout_seconds: float = 10.0, transport=None,
-                 timestamp_provider=None) -> None:
+                 timestamp_provider=None, sleep=None) -> None:
         if self.base_url != "https://demo-fapi.binance.com":
             raise DemoRestError("Demo host freeze violated")
         self.credentials = credentials
@@ -87,9 +100,11 @@ class BinanceDemoRest:
         self.timeout_seconds = float(timeout_seconds)
         self.transport = transport
         self.timestamp_provider = timestamp_provider or (lambda: time.time_ns() // 1_000_000)
+        self.sleep = sleep or time.sleep
         self.halted = False
         self.halt_reason: str | None = None
         self.security_events: list[dict] = []
+        self.last_response_limits: dict[str, str] = {}
         self._opener = build_opener(_RejectRedirectHandler(self._halt_redirect))
 
     def _halt_redirect(self, status_code: int, location_present: bool) -> None:
@@ -109,6 +124,7 @@ class BinanceDemoRest:
         self._assert_not_halted()
         try:
             with self._opener.open(request, timeout=self.timeout_seconds) as stream:
+                self._capture_limit_headers(stream.headers)
                 return json.loads(stream.read().decode("utf-8"))
         except DemoSecurityError:
             raise
@@ -119,6 +135,35 @@ class BinanceDemoRest:
                 self._halt_redirect(exc.code, location_present)
             raise
 
+    def _capture_limit_headers(self, headers) -> None:
+        if headers is None:
+            return
+        keep = ("Retry-After", "X-MBX-USED-WEIGHT-1M",
+                "X-MBX-ORDER-COUNT-10S", "X-MBX-ORDER-COUNT-1M")
+        self.last_response_limits = {
+            key: str(headers.get(key)) for key in keep
+            if headers.get(key) is not None
+        }
+
+    def _handle_rate_http(self, code: int, headers) -> None:
+        self._capture_limit_headers(headers)
+        if int(code) == 418:
+            self.halted = True
+            self.halt_reason = "DEMO_HTTP_418_IP_BAN"
+            event = {"event": self.halt_reason, "status_code": 418,
+                     "halted": True}
+            self.security_events.append(event)
+            raise DemoIpBanned("Demo REST HTTP 418; client HALTED")
+        if int(code) == 429:
+            raw = headers.get("Retry-After") if headers is not None else None
+            try:
+                wait = max(1.0, float(raw))
+            except (TypeError, ValueError):
+                wait = 1.0
+            # No reenvía automáticamente: para órdenes el estado puede ser
+            # sensible y el caller conserva exact-once.
+            self.sleep(wait)
+            raise DemoRateLimited(wait)
     def set_timestamp_provider(self, provider) -> None:
         self.timestamp_provider = provider
 
@@ -146,7 +191,9 @@ class BinanceDemoRest:
             if self.transport is not None:
                 response = self.transport(method, url, headers, None, self.timeout_seconds)
                 if isinstance(response, tuple):
-                    status, response = response
+                    status, response, *metadata = response
+                    response_headers = metadata[0] if metadata else {}
+                    self._handle_rate_http(status, response_headers)
                     if 300 <= int(status) < 400:
                         self._halt_redirect(status, False)
                     if int(status) == 503 and unknown_on_transport:
@@ -161,6 +208,7 @@ class BinanceDemoRest:
         except UnknownExecutionState:
             raise
         except HTTPError as exc:
+            self._handle_rate_http(exc.code, exc.headers)
             if exc.code == 503 and unknown_on_transport:
                 raise UnknownExecutionState("Demo order execution status unknown") from None
             raise DemoRestError(f"Demo REST rejected request with HTTP {exc.code}") from None

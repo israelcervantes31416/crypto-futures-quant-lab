@@ -1,0 +1,50 @@
+{
+  "schema": "track-b-b21-1-cutover-v1",
+  "observed_utc": "2026-07-25T21:16:26Z",
+  "status": "PASS",
+  "before": {
+    "b13": "KILLED_WITH_KILL_SWITCH",
+    "b20": "RUNNING_DEMO_FLAT",
+    "b21_legacy": "STOPPED",
+    "b21_1": "PREFLIGHT_BLOCKED_BY_ACCOUNT_OWNERSHIP"
+  },
+  "actions": [
+    {
+      "action": "STOP_B20_GRACEFULLY",
+      "result": "STOPPED"
+    },
+    {
+      "action": "DISABLE_B20_B21_LEGACY_STARTUP_RECOVERABLY",
+      "result": "MOVED_NOT_DELETED",
+      "rollback_root": "C:\\Users\\israe\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b21_1\\cutover\\disabled-startup\\20260725T210400Z"
+    },
+    {
+      "action": "RERUN_B21_1_PREFLIGHT",
+      "result": "PASS_25_OF_25"
+    },
+    {
+      "action": "INSTALL_AND_START_B21_1_USER_STARTUP_SERVICE",
+      "result": "RUNNING"
+    }
+  ],
+  "after": {
+    "classification": "B21_1_DEMO_INTRADAY_RUNNING",
+    "b13_kill_switch_preserved": true,
+    "b20_processes": 0,
+    "b21_legacy_processes": 0,
+    "b21_1_supervisors": 1,
+    "b21_1_engines": 1,
+    "startup_entries": [
+      "B21_1SelfContainedDemoRuntime.cmd"
+    ],
+    "account_positions": 0,
+    "account_orders": 0,
+    "unknown_positions": 0,
+    "unknown_orders": 0,
+    "orders_sent_during_cutover": 0
+  },
+  "rollback_is_recoverable": true,
+  "mainnet_authenticated": false,
+  "real_money": false,
+  "profitable_strategy_demonstrated": false
+}

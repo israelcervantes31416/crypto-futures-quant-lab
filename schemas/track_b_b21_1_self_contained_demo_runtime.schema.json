@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "track-b-b21-1-self-contained-demo-runtime.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "system_id", "version", "classification", "frozen_utc",
+    "authority", "base_commit", "data_label", "champion", "market",
+    "universe", "horizon", "risk", "execution", "state", "operations",
+    "learning", "prohibitions", "profitable_strategy_demonstrated"
+  ],
+  "properties": {
+    "schema": {"const": "track-b-b21-1-self-contained-demo-runtime-v1"},
+    "system_id": {"const": "B21-1-SELF-CONTAINED-INTRADAY-DEMO-RUNTIME-V1"},
+    "version": {"const": "1.0"},
+    "classification": {"const": "FROZEN_BUILD_DEMO_DISABLED"},
+    "frozen_utc": {"type": "string"},
+    "authority": {"type": "string"},
+    "base_commit": {"const": "0a5c91d9f5d7051deea2faa5db1dfeb42acd5e24"},
+    "data_label": {"const": "FORWARD_DEMO_AFTER_PREFLIGHT"},
+    "champion": {
+      "type": "object",
+      "required": [
+        "id", "source_config", "source_config_canonical_sha256",
+        "definition_sha256", "decision_sha256", "day", "breakout",
+        "ranking", "frozen", "automatic_retuning"
+      ],
+      "properties": {
+        "id": {"const": "R1-V02-RANKED-B13-ENSEMBLE"},
+        "source_config": {"const": "configs/track_b/b21_ranked_b13_champion_v1.0.json"},
+        "source_config_canonical_sha256": {"const": "be70e0f0548be8553688a29f4fe194704ce484cc979d28f4a562102ad7095b87"},
+        "definition_sha256": {"const": "c6dabfd4dc364c75c95dbab1a00652c9e9584fc7e645440cbf72286fe4876723"},
+        "decision_sha256": {"const": "adf10a963bd21863a18cc3a562abf68b18ec35fcf87396a4235a359e4520a625"},
+        "day": {"type": "object"},
+        "breakout": {"type": "object"},
+        "ranking": {"type": "object"},
+        "frozen": {"const": true},
+        "automatic_retuning": {"const": false}
+      },
+      "additionalProperties": false
+    },
+    "market": {
+      "type": "object",
+      "required": [
+        "public_rest", "public_ws", "authenticated_rest", "authenticated_ws",
+        "demo_only", "mainnet_authenticated_blocked", "client_order_id_prefix"
+      ],
+      "properties": {
+        "venue": {"type": "string"},
+        "public_rest": {"const": "https://fapi.binance.com"},
+        "public_ws": {"const": "wss://fstream.binance.com"},
+        "authenticated_rest": {"const": "https://demo-fapi.binance.com"},
+        "authenticated_ws": {"const": "wss://demo-fstream.binance.com"},
+        "demo_only": {"const": true},
+        "mainnet_authenticated_blocked": {"const": true},
+        "client_order_id_prefix": {"const": "b21-1-"},
+        "position_mode": {"const": "ONE_WAY"},
+        "margin_type": {"const": "ISOLATED"},
+        "public_feeds": {"type": "array", "minItems": 9, "uniqueItems": true},
+        "stale_after_seconds": {"const": 45},
+        "rest_backfill_bars": {"type": "integer", "minimum": 96},
+        "maximum_clock_offset_ms": {"type": "integer", "maximum": 2500},
+        "rate_limit_fail_closed": {"const": [418, 429]}
+      },
+      "additionalProperties": false
+    },
+    "universe": {"type": "object"},
+    "horizon": {
+      "type": "object",
+      "required": [
+        "target_minimum_hours", "target_central_hours",
+        "target_maximum_hours", "hard_cap_hours_from_first_fill",
+        "scalping", "high_frequency", "multi_day"
+      ],
+      "properties": {
+        "target_minimum_hours": {"const": 2},
+        "target_central_hours": {"const": 4},
+        "target_maximum_hours": {"const": 8},
+        "hard_cap_hours_from_first_fill": {"const": 23},
+        "midnight_utc_crossing_allowed_under_cap": {"const": true},
+        "scalping": {"const": false},
+        "high_frequency": {"const": false},
+        "multi_day": {"const": false}
+      },
+      "additionalProperties": false
+    },
+    "risk": {
+      "type": "object",
+      "required": [
+        "maximum_positions", "maximum_symbol_exposure_fraction",
+        "maximum_open_risk_fraction", "martingale", "averaging_down",
+        "grid", "add_to_losers"
+      ],
+      "properties": {
+        "risk_fraction_per_initial_position": {"const": 0.008333333333333333},
+        "maximum_positions": {"const": 3},
+        "maximum_symbol_exposure_fraction": {"const": 0.125},
+        "maximum_open_risk_fraction": {"const": 0.025},
+        "daily_loss_limit_fraction": {"const": 0.03},
+        "drawdown_kill_fraction": {"const": 0.08},
+        "maximum_absolute_btc_beta": {"type": "number", "maximum": 1.0},
+        "expected_shortfall_confidence": {"const": 0.975},
+        "maximum_expected_shortfall_fraction": {"const": 0.025},
+        "maximum_winning_adds": {"const": 3},
+        "martingale": {"const": false},
+        "averaging_down": {"const": false},
+        "grid": {"const": false},
+        "add_to_losers": {"const": false}
+      },
+      "additionalProperties": false
+    },
+    "execution": {"type": "object"},
+    "state": {"type": "object"},
+    "operations": {
+      "type": "object",
+      "required": [
+        "heartbeat_seconds", "watchdog_stale_seconds", "dashboard_host",
+        "dashboard_port", "demo_transmission_enabled"
+      ],
+      "properties": {
+        "heartbeat_seconds": {"const": 10},
+        "watchdog_stale_seconds": {"const": 45},
+        "restart_backoff_seconds": {"type": "array"},
+        "dashboard_host": {"const": "127.0.0.1"},
+        "dashboard_port": {"const": 8766},
+        "startup_entry": {"const": "B21_1SelfContainedDemoRuntime.cmd"},
+        "supervisor_unique": {"const": true},
+        "child_unique": {"const": true},
+        "demo_transmission_enabled": {"const": false}
+      },
+      "additionalProperties": false
+    },
+    "learning": {"type": "object"},
+    "prohibitions": {"type": "object"},
+    "profitable_strategy_demonstrated": {"const": false}
+  }
+}

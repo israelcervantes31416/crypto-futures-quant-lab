@@ -1,0 +1,130 @@
+{
+  "schema": "active-code-surface-v1",
+  "generated_utc": "2026-07-29T02:30:00Z",
+  "source_heads": [
+    "b6ac5711a3956c951d26e0f8d0599d0ed1a0bba9",
+    "8aa4ef21aec260a0309a0431918774dc5496c5f3"
+  ],
+  "method": "Python AST import graph over explicitly scoped package roots",
+  "parse_errors": [],
+  "active_entrypoints": [
+    {
+      "command": "python -m b26engine collect --segment-seconds 3600",
+      "classification": "AUTHORIZED_PUBLIC_DATA_ONLY",
+      "network": ["Binance USD-M public combined stream", "Binance USD-M public REST GET allowlist"],
+      "credentials": false,
+      "orders": false
+    }
+  ],
+  "packages": [
+    {
+      "name": "b26engine",
+      "python_files": 22,
+      "classification": "MIXED_ACTIVE_AND_REJECTED",
+      "active_files": ["b26engine/collector.py", "b26engine/durable.py", "b26engine/paths.py", "b26engine/cli.py"],
+      "rejected_economic_files": ["b26engine/campaign.py", "b26engine/campaign2.py", "b26engine/evaluation.py", "b26engine/features.py", "b26engine/model.py", "b26engine/pipeline.py", "b26engine/portfolio.py", "b26engine/regime.py", "b26engine/router.py", "b26engine/stats.py", "b26engine/survival.py", "b26engine/terminal.py"],
+      "imports": ["b25engine"],
+      "must_keep": true
+    },
+    {
+      "name": "b25engine",
+      "python_files": 26,
+      "classification": "CANONICAL_STATISTICAL_RESEARCH_BASELINE_NO_PASS",
+      "imports": [],
+      "must_keep": true,
+      "reason": "b26engine imports audit, costs, data, folds, metrics, policy, replay, stats, calibration, distribution, features, volatility, model, clock and paths"
+    },
+    {
+      "name": "b24alpha",
+      "python_files": 17,
+      "classification": "HISTORICAL_MULTYEAR_NO_PASS",
+      "imports": [],
+      "must_keep": true,
+      "reason": "contracts, provenance, tests and archived multiyear baseline"
+    },
+    {
+      "name": "b23lab",
+      "python_files_in_canonical_branch": 0,
+      "python_files_in_preserved_b23_branch": 9,
+      "classification": "HISTORICAL_SIDE_BRANCH_ONLY",
+      "imports": ["b22lab", "b21_3bot", "b10alpha"],
+      "must_keep": false,
+      "recovery": "verified bundle and PR #69 head da5bc108a7c519ba886502c0420d70959038d8de"
+    },
+    {
+      "name": "b22lab",
+      "python_files": 11,
+      "classification": "HISTORICAL_RESEARCH_TOOLING_NO_PASS",
+      "imports": ["b21_3bot"],
+      "must_keep": true,
+      "reason": "offline tooling preserved by a genealogy-retaining merge; not an active engine"
+    },
+    {
+      "name": "b21_3bot",
+      "python_files": 23,
+      "classification": "CANONICAL_TECHNICAL_RUNTIME_BASELINE_INACTIVE",
+      "imports": ["b21_2bot", "b20bot", "b13bot"],
+      "must_keep": true
+    },
+    {
+      "name": "b21_2bot",
+      "python_files": 18,
+      "classification": "RUNTIME_DEPENDENCY_INACTIVE",
+      "imports": ["b20bot", "b13bot"],
+      "must_keep": true
+    },
+    {
+      "name": "b20bot",
+      "python_files": 23,
+      "classification": "RUNTIME_DEPENDENCY_INACTIVE",
+      "imports": ["b13bot", "b8realtime"],
+      "must_keep": true
+    },
+    {
+      "name": "b13bot",
+      "python_files": 20,
+      "classification": "RUNTIME_DEPENDENCY_INACTIVE",
+      "imports": ["b8realtime"],
+      "must_keep": true
+    },
+    {
+      "name": "b8realtime",
+      "python_files": 23,
+      "classification": "RUNTIME_DEPENDENCY_INACTIVE",
+      "imports": [],
+      "must_keep": true
+    }
+  ],
+  "package_edges": [
+    ["b26engine", "b25engine"],
+    ["b22lab", "b21_3bot"],
+    ["b21_3bot", "b21_2bot"],
+    ["b21_3bot", "b20bot"],
+    ["b21_3bot", "b13bot"],
+    ["b21_2bot", "b20bot"],
+    ["b21_2bot", "b13bot"],
+    ["b20bot", "b13bot"],
+    ["b20bot", "b8realtime"],
+    ["b13bot", "b8realtime"]
+  ],
+  "protected_test_surfaces": [
+    "tests/test_b21_3_1_*.py",
+    "tests/test_b21_3_2_*.py",
+    "tests/test_b21_3_3_*.py",
+    "tests/test_b21_3_4_single_writer_recovery.py",
+    "tests/test_b25_*.py",
+    "tests/test_b26_data_collector.py",
+    "tests/test_b26_durable_recovery.py",
+    "tests/test_canonical_docs.py"
+  ],
+  "hard_blocks": {
+    "train": true,
+    "validation": true,
+    "test": true,
+    "strategy_shadow": true,
+    "demo_strategy": true,
+    "mainnet_authenticated": true,
+    "orders": true,
+    "real_money": true
+  }
+}

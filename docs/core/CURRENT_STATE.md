@@ -2,16 +2,206 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** estado global operativo actual (Track B principal; Track A pausado) y snapshot histórico de gates de Track A
-**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1, cierre científico B5/B5.1, B6 paper local, auditoría/release final B6, apertura/freeze/cierre B7, mandato/cierre B8 realtime shadow + Demo ready 2026-07-22 (USER), cierres B9/B10 y freeze B11 + mandato/cierre B11-A 2026-07-23 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
-**Última revisión:** 2026-07-23
+**Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1, cierre científico B5/B5.1, B6 paper local, auditoría/release final B6, apertura/freeze/cierre B7, mandato/cierre B8 realtime shadow + Demo ready 2026-07-22 (USER), cierres B9/B10 y freeze B11 + mandato/cierre B11-A 2026-07-23 (USER), mandato/cierre técnico B20 2026-07-24, mandato/freeze/selección/cierre técnico B21, mandatos B21.1/B21.2, mandato B21.3 de decisión live + leverage adaptativo Demo 2026-07-24/2026-07-25, mandato B21.3.4 de endurecimiento técnico y mandato B24 multiyear robust alpha 2026-07-28 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A
+**Última revisión:** 2026-07-28
 **Sustituye:** estado transitorio de `01_EXECUTIVE_SUMMARY.md`, handoffs y changelogs
 **No contiene:** teoría, propuestas completas, artefactos íntegros de resultados ni estado remoto de Git
 
-## Estado actual y siguiente frontera (B5/B5.1/B7/B9/B10 `CLOSED_NO_PASS`; B11-A `B11_A_CLOSED_NO_EXECUTION_CASE`; B6 paper local `FINAL_AUDIT_PASS`; B8 `B8_DEMO_CANARY_CONSUMED_RECOVERED`; live/dinero real bloqueados, 2026-07-23)
+## Estado actual y siguiente frontera (B26 TRAIN NO_PASS; colector público activo; VALIDATION/TEST/mainnet/dinero real bloqueados, 2026-07-28)
 
+- **B26 Confirmación 1 `B26_CONFIRMATION_1_TECHNICAL_ABORT`; Confirmación 2
+  `B26_TRAIN_NO_PASS` (2026-07-28).** Único
+  worktree `Trading-b26`, rama
+  `research/b26-orthogonal-regime-moe-intraday-alpha`, base exacta B25
+  `d642cb2…083b`. B21.3.4 y B25 fueron verificados y permanecen congelados.
+  La adquisición pública oficial registró 20 118 claves: 15 092 ZIP con
+  checksum SHA-256 verificado, 5 026 ausencias 404, 649.7 MB raw, 14 streams y
+  1 448 215 filas normalizadas; 0 datos sintéticos. El registro contiene 69
+  features, un régimen probabilístico dimensionalmente coherente de ocho
+  estados, ocho expertos con dominio explícito, router OOF régimen×horizonte,
+  distribución conjunta 4/8/12/23 h, hazards competitivos, SPA y un challenger
+  mean-CVaR no promovido. Protocolo congelado
+  `8052b262…b82bdc2`; candidato confirmatorio pre-fijado
+  `B26-C4-ORTHOGONAL-REGIME-MOE`. La reclamación exact-once completó en memoria
+  los dos replays de los cinco comparadores, pero falló antes de persistir
+  métricas: la calibración indexó `rows+1 == 187104` fuera del panel. No existen
+  gross/net/PF/PBO/DSR/RC/SPA válidos; el gate queda
+  `NOT_EVALUATED_FAIL_CLOSED`. El nuevo acto USER de recuperación reclasifica
+  esa ejecución como aborto técnico, preserva todos sus bytes y autoriza
+  exactamente una Confirmación 2 con economía idéntica; no autoriza una
+  tercera. La reparación formaliza next-open causal, máscaras independientes
+  4/8/12/23 h, forced-flat terminal y persistencia durable STAGE_0–STAGE_8.
+  La Confirmación 2 quedó congelada antes de observar resultados con protocolo
+  `cc1ff507…14750`, código agregado `9199d353…a0ec` y paridad canónica
+  verificada en 17/17 campos económicos. Su único claim completó durablemente
+  STAGE_0–STAGE_8 sin aborto técnico. El candidato C4 produjo gross -220.92
+  USDT (-8.73 bps), costos 283.87 USDT (11.21 bps), net -504.79 USDT, PF
+  0.7905, 2/7 folds positivos, PBO 0.2571, Reality Check p=0.7225, SPA
+  p=0.6015 y DSR 0.000043. Falló 29/47 criterios congelados. VALIDATION y TEST
+  siguen sellados; no hay tercera confirmación, shadow trading ni Demo B26.
+  El colector público BTC/ETH/SOL/BNB continúa como
+  `B26_MICROSTRUCTURE_COLLECTION_RUNNING`, sin credenciales ni órdenes.
+  Validación final recovery: 216/216 pruebas focales/regresiones PASS,
+  compilación PASS y validator `repo` PASS. `local-full` conserva FAIL por
+  material local ignorado y backups ausentes; no se degradó. La única suite
+  completa consumida cerró 2 580 tests con 5 fallos B13 por fixture temporal
+  heredado obsoleto y 6 errores por datasets/artifacts locales ausentes; no se
+  ocultó ni reejecutó. Evidencia:
+  [`../gates/b26/evidence/confirmation_2/B26_RECOVERY_FINAL_VALIDATION_2026-07-28.json`](../gates/b26/evidence/confirmation_2/B26_RECOVERY_FINAL_VALIDATION_2026-07-28.json).
+  `profitable_strategy_demonstrated=false`. Supersesión:
+  [`../gates/b26/decisions/B26_CONFIRMATION_1_TECHNICAL_ABORT_SUPERSESSION_2026-07-28.md`](../gates/b26/decisions/B26_CONFIRMATION_1_TECHNICAL_ABORT_SUPERSESSION_2026-07-28.md).
+  Contrato:
+  [`../specs/INTRADAY_B26_ORTHOGONAL_REGIME_MOE_CONTRACT.md`](../specs/INTRADAY_B26_ORTHOGONAL_REGIME_MOE_CONTRACT.md).
+  Inventario:
+  [`../gates/b26/B26_DATA_INVENTORY.md`](../gates/b26/B26_DATA_INVENTORY.md).
+  Cierre C2:
+  [`../gates/b26/decisions/B26_CONFIRMATION_2_TRAIN_CLOSEOUT_2026-07-28.md`](../gates/b26/decisions/B26_CONFIRMATION_2_TRAIN_CLOSEOUT_2026-07-28.md).
+- **B25 `B25_TRAIN_NO_PASS` (2026-07-28).** Único worktree `Trading-b25`, rama
+  `research/b25-intraday-stochastic-alpha-engine`, base exacta B24
+  `243db20…97d36e`. B21.3.4 y B24 quedan congelados y sin modificar.
+  Los nueve hallazgos de la auditoría de B24 se verificaron **en el código** y se
+  repararon; el de cuantización resultó peor de lo reportado (además del falso
+  positivo, la `rtol` por defecto de `np.isclose` tragaba hasta 100 pasos en
+  cantidades grandes). B25 encontró además tres defectos no listados: identidad
+  contable tautológica, precio de entrada nunca verificado contra `open[t+1]`, y
+  un límite de pérdida diaria que nunca se liberaba. Cuatro defectos propios de
+  las reparaciones se hallaron por prueba antes de existir cualquier resultado, a
+  costa de **dos congelamientos descartados sin resultado observado**
+  ([registro](../gates/b25/decisions/B25_DISCARDED_PROTOCOL_FREEZE_2026-07-28.md)).
+  El protocolo definitivo se congeló con hash
+  `f8ca9b71…e1bc6348` y consumió exactamente cuatro candidatos, dos ablaciones y
+  dos centinelas. Candidato seleccionado por regla congelada
+  `B25-H4-HIERARCHICAL-FULL`: bruto **+12.91 bps del notional**, costo ejecutable
+  **12.52 bps**, neto **+0.40 bps** (+46.31 USDT en 3.5 años), PF `1.0039`,
+  3/7 folds positivos, mediana por fold `-41.43`, CSCV PBO `0.757`, DSR `0.271`,
+  Reality Check `p=0.829`, costos ×1.5 `-736.54`, capital continuo `-12.56`.
+  La calibración **sí** pasó (cobertura central 90 % = `0.8984`, ECE `0.042`,
+  IC `0.0391`, `se_mu`≈41 bps frente a `sigma`≈437 bps) y los dos centinelas se
+  comportaron como exige el protocolo (permutación `-331.13` sin superar
+  criterios núcleo; desplazamiento futuro `+34 693.55`, prueba de que el arnés ve
+  un edge cuando existe). `passers=[]`. VALIDATION y TEST permanecen sellados; no
+  hay shadow ni Demo B25. Defecto abierto registrado: la capa de régimen nunca
+  activa tendencia por un error de escala y actuó sólo como filtro de
+  `TRANSITION`/`UNKNOWN`; **no se corrige ni se reejecuta** por prohibición de
+  retuning posterior al resultado. Dictamen:
+  [`../gates/b25/decisions/B25_TRAIN_CLOSEOUT_2026-07-28.md`](../gates/b25/decisions/B25_TRAIN_CLOSEOUT_2026-07-28.md).
+  Contrato:
+  [`../specs/INTRADAY_B25_STOCHASTIC_ALPHA_CONTRACT.md`](../specs/INTRADAY_B25_STOCHASTIC_ALPHA_CONTRACT.md).
+  Límites declarados:
+  [`../gates/b25/B25_LIMITATIONS.md`](../gates/b25/B25_LIMITATIONS.md).
+- **B24 `B24_NO_PASS` (2026-07-28).** Único worktree
+  `Trading-b24`, rama `research/b24-multiyear-robust-alpha`, base exacta
+  B21.3.4 `ba79b8b…18a88c`. La adquisición pública CORE verificó 14,046
+  artefactos únicos oficiales para 40 símbolos; el panel causal externo
+  `b24_multiyear_c5837d35e1ebe8836e05` cubre TRAIN 2020–2024 sin historia
+  sintética. El protocolo TRAIN se congeló antes de resultados con hash
+  `115b2f01…b7c45b82` y consumió exactamente A, B y C. Los tres mostraron
+  bruto positivo, pero neto negativo (`-208.32`, `-186.94`, `-341.07` USDT),
+  PF `<1`, sólo 1/7 folds positivo y PBO `0.8571`; además falló la auditoría
+  operativa por una salida hard-cap demorada sobre un hueco y funding omitido
+  en ese tramo. `passers=[]`. VALIDATION y TEST permanecen sellados; no hay
+  shadow ni Demo B24. Dictamen:
+  [`../gates/b24/decisions/B24_TRAIN_CLOSEOUT_2026-07-28.md`](../gates/b24/decisions/B24_TRAIN_CLOSEOUT_2026-07-28.md).
+  Contrato:
+  [`../specs/INTRADAY_B24_MULTIYEAR_ROBUST_ALPHA_CONTRACT.md`](../specs/INTRADAY_B24_MULTIYEAR_ROBUST_ALPHA_CONTRACT.md).
+- **B21.3.4 `CONTAINED_FOR_B24` (2026-07-28).**
+  Cutover no destructivo completado desde el journal B21.3.3/B21.3.2 al root
+  externo `track_b/b21_3_4`: el prefijo de 7,806,435 bytes coincide en SHA-256
+  (`761ca076…e9a88f6b`) y el root anterior permanece como rollback. La campaña
+  sigue siendo `B21_3_3_NATURAL_CAMPAIGN_1`, con baseline y equity Demo
+  **4996.30112853**, estrategia en cero, cuenta flat, cero órdenes normales o
+  Algo y reconciliación dual PASS. Engine, supervisor y journal writer poseen
+  locks exclusivos del kernel con identidad de proceso verificada; la entrada
+  Startup anterior está preservada pero desactivada. El preflight ligado al
+  commit de implementación `35449fd` pasó con cero órdenes y el runtime alcanzó
+  `B21_3_4_DEMO_CAMPAIGN_RUNNING` mediante una abstención natural, sin forzar
+  trades. Antes de B24 se confirmó nuevamente cuenta flat, cero órdenes
+  normales/Algo/unknowns, protección y reconciliación dual PASS; engine y
+  supervisor se detuvieron con gracia, los tres locks quedaron libres y la
+  entrada Startup se preservó desactivada con hash idéntico. Journal,
+  checkpoint, campaign id y baseline permanecen íntegros. Evidencia:
+  [`../gates/b24/evidence/B24_INCUMBENT_CONTAINMENT_2026-07-28.json`](../gates/b24/evidence/B24_INCUMBENT_CONTAINMENT_2026-07-28.json).
+  444/444 pruebas B21.3 focales PASS; validador `repo` PASS;
+  `local-full` sigue FAIL por material local y respaldos ausentes y no se
+  degrada. No cambia campeón, señal, sizing, leverage, costos ni riesgo; no
+  demuestra rentabilidad y no autoriza mainnet/dinero real. Estado:
+  [`../gates/b21_3_4/B21_3_4_STATUS.json`](../gates/b21_3_4/B21_3_4_STATUS.json).
+- **B21.3.3 EN CURSO (2026-07-27) — recuperación contable y frontera de
+  campaña.** B21.3.2 metía el probe técnico en el ledger de la estrategia y
+  confiaba en un campo `strategy_pnl_credit=false` que nadie miraba: una pérdida
+  de **−1.34702063 USDT** sin una sola orden natural contaba como pérdida
+  estratégica, y **media** de ella (−0.67375497) ni siquiera estaba
+  contabilizada, porque el RESIZE_DOWN registraba cantidad pero no precio,
+  comisiones ni P&L realizado. Las tres cifras se reprodujeron **antes** de
+  corregir nada. Ahora el aislamiento es estructural —el ledger de estrategia
+  **rechaza** material técnico en lugar de marcarlo—, la reducción parcial es un
+  hecho económico completo y **exactly-once** bajo los siete escenarios
+  exigidos, la reconciliación es **dual y vinculante** (una PASS de cuenta ya no
+  tapa una FAIL de estrategia), y la campaña natural arranca desde una frontera
+  **post-probe** sellada sobre una cuenta verificada limpia. **De-risk
+  desactivado y declarado**: su utilidad económica no está evaluada y cada
+  reducción paga comisión taker; `de_risk_evaluated_by_replay` sigue en `false`
+  porque sigue siendo cierto. Campaña Demo `B21_3_3_NATURAL_CAMPAIGN_1`
+  operando desde baseline 4996.30112853 con la estrategia demostrablemente en
+  cero, 3 reconciliaciones PASS consecutivas y decisión natural de abstención
+  que no crea trades ni P&L. 432/432 tests; 10/10 mutaciones contables muertas.
+  Ninguna afirmación de rentabilidad. Decisión de de-risk:
+  [`../gates/b21_3_3/decisions/B21_3_3_DE_RISK_DISABLED_2026-07-27.md`](../gates/b21_3_3/decisions/B21_3_3_DE_RISK_DISABLED_2026-07-27.md).
+- **B21.3.2 (2026-07-27).** Corrige el P0 de entrada ejecutada con
+  intención bloqueada y ocho P1 de la auditoría, más once defectos que nadie
+  había pedido arreglar y que se encontraron ejecutando: entre ellos un reinicio
+  que habría detenido el motor tras cualquier slot, una `LifecycleError` en la
+  primera reparación real de protección, un gate Demo que se invalidaba al
+  commitear un documento y un precio de entrada que podía quedar en cero y
+  colocar el stop protector en cero. Replay económico sobre TRAIN (30 días,
+  35 símbolos): **+33.63 USDT a costo base, +13.82 a ×2 y −5.99 a ×3**; el edge
+  es delgado y **no sobrevive el triple de costos**, lo que se registra como la
+  reserva dominante y como razón para **no** subir el apalancamiento. 29/29
+  mutaciones críticas detectadas. Ninguna afirmación de rentabilidad:
+  `profitable_strategy_demonstrated=false` y estado económico
+  `INSUFFICIENT_DEMO_SAMPLE`. Gate:
+  [`../gates/b21_3_2/B21_3_2_PROFIT_SEEKING_GATE.md`](../gates/b21_3_2/B21_3_2_PROFIT_SEEKING_GATE.md).
+  B21.3, B21.3.1, PR #63 y PR #64 quedan intactos y detenidos.
 - **Track A (TSMOM 4h, G0–G6): PAUSADO y preservado** como histórico íntegro.
 - **B0/B0.1/B1 (Track B): COMPLETADOS** (realineación, canon y especificación B1).
 - **Track B (intradía automatizado): línea PRINCIPAL.**
+- **B21.3 BUILD IMPLEMENTADO; PREFLIGHT REAL PASS.** El scheduler UTC
+  15m se desacopla del WebSocket, confirma vela cerrada por REST, recupera por
+  backfill causal, reserva slots antes de decidir y reconstruye decisiones
+  durables tras restart. Tres slots reales consecutivos y el siguiente tras
+  cambio de PID quedaron en PASS con 37 elegibles por datos, ranking completo, cero
+  barras abiertas y cero delta en contadores live. La suite focal B21.3 pasa
+  28/28. El preflight autenticado separa ese universo de datos del universo
+  ejecutable Demo: 36 símbolos tienen filtros vigentes; `ICPUSDT` queda
+  excluido formalmente de ejecución, y BTCUSDT/ETHUSDT siguen como controles.
+  La evaluación
+  acotada C0–C4 sobre desarrollo conocido seleccionó
+  `C2_LARGER_TOP_K` (707 vs. 701 round trips C0; robust minimum 0.389932);
+  C4 fue descartado por 5/8 folds y menor actividad. No se abrió OOS.
+- **B21.2 ES ROLLBACK PRESERVADO Y SU ESTADO HONESTO ES
+  `DEGRADED_NO_LIVE_DECISION_CYCLE`.** En el snapshot inicial tenía 0 syncs,
+  0 decisiones, `last_decision_slot=0`, régimen `UNCLASSIFIED` y ranking
+  vacío aunque 37 símbolos habían recibido 3,075 barras. Cuenta Demo flat,
+  reconciliada, sin órdenes normales/Algo ni unknowns. PR #62 y PR #61
+  permanecen intactos.
+- **B21.3 ESTÁ `B21_3_DEMO_AGGRESSIVE_CAMPAIGN_RUNNING`.** El servicio
+  persistente procesó naturalmente el slot `1785034800000`, confirmó 37 barras
+  cerradas y evaluó 36 símbolos ejecutables. Produjo régimen `COMPRESSED`,
+  ranking 36 y una abstención natural
+  `NO_POSITIVE_NET_EDGE_AT_FROZEN_THRESHOLD`: una decisión, cero señales,
+  órdenes, fills y trades; P&L, fees, funding, slippage y drawdown naturales
+  en cero. Supervisor, engine, stream autenticado, reloj, universo y
+  reconciliación quedaron sanos; cuenta flat y mainnet/dinero real false.
+  La
+  sonda mínima BTCUSDT 0.0009 verificó isolated, secuencia 2×→3×, stop/TP,
+  reemplazo de TP, salida reduce-only, cancelación de hermanas, cuenta final
+  flat y restart posterior. Realizó -0.01125 y pagó 0.0464288 en fees, ambos
+  excluidos del P&L estratégico. Un primer intento falló de forma segura antes
+  de enviar órdenes por el bloqueo previo a decisión natural; el contrato
+  ahora limita la excepción a la sonda dedicada. La siguiente acción es
+  acumular evidencia natural Demo sin forzar entradas ni atribuir rentabilidad.
+  Estado machine-readable:
+  [`../gates/b21_3/B21_3_STATUS.json`](../gates/b21_3/B21_3_STATUS.json).
 - **B1 FORMALIZADO Y COMPLETADO** por acto USER 2026-07-17; spec/config/schema
   y registro de ratificación versionados, sin implementación ni presupuesto consumido.
 - **Elegibilidad Binance-MX CONFIRMADA** por acto USER 2026-07-18: KYC,
@@ -463,6 +653,191 @@
   [`../specs/INTRADAY_B12_E14_FINAL_TEST_CONTRACT.md`](../specs/INTRADAY_B12_E14_FINAL_TEST_CONTRACT.md);
   evidencia [`../gates/b12/evidence/B12_E14_FINAL_TEST_RESULT_2026-07-23.json`](../gates/b12/evidence/B12_E14_FINAL_TEST_RESULT_2026-07-23.json);
   dictamen [`../gates/b12/decisions/B12_E14_FINAL_TEST_CLOSEOUT_2026-07-23.md`](../gates/b12/decisions/B12_E14_FINAL_TEST_CLOSEOUT_2026-07-23.md).
+- **B13 BOT FORWARD SHADOW: `FORWARD_SHADOW_RUNNING`; bot construido,
+  verificado y en ejecución (2026-07-23/24).** Run oficial
+  `b13-shadow-20260723T224318Z-00e96f`; el `HALTED` visible en un resumen
+  anterior es un incidente histórico por timeout SSL, no el estado operativo
+  actual: la misma identidad se reanudó, el journal sigue creciendo y
+  reconcile permanece PASS. Con todos los splits consumidos, el mandato USER
+  de autoridad técnica integral autorizó el diseño final: 12 evaluaciones de
+  desarrollo pre-registradas (`KNOWN_HISTORICAL_DEVELOPMENT`, 10 usadas, sin
+  slot 13, erratum de ventanas −4d documentado y sellado) sobre el panel B10
+  completo con el motor B10/B12 sin cambios (paridad byte-exacta verificada
+  contra la serie sellada de E14). Candidato congelado
+  **`B13-ENS-DAYMOM-VCB-V1`**: ensemble 50/50 de continuación intradía tardía
+  (DAY_TSMOM H16, z≥1.25, w0.125) + ruptura post-compresión de vol (VCB 0.6×,
+  w0.125), peso efectivo 0.0625, gross≤1, 1×, TAKER only, cero overnight.
+  Desarrollo (no OOS): neto BASE +0.3244 / ADVERSE +0.3014 en 568 d, Sharpe
+  2.07, DD 0.045, 26 símbolos positivos, concentración 0.128, tramos T/V/Te
+  +0.157/+0.142/+0.003; robusto a exclusión del dominante, z→1.10,
+  compresión→0.65 y costos ×1.5. Kelly sin restricción descartado;
+  recomendación conservadora ≤2×, shadow a 1×. Bot `b13bot/` completo
+  (WS 15m público 12 símbolos, REST warmup/catch-up causal, journal con
+  cadena de hash, checkpoint atómico, exact-once, recovery, kill switch,
+  forced-flat, universo mensual point-in-time congelado, reporte diario,
+  gate forward precongelado de 17 criterios, réplica de paridad). Demo:
+  `DEMO_TECHNICALLY_PREPARED_NO_ORDERS` (12/12 símbolos viables por filtros,
+  mainnet bloqueado, segundo canary prohibido, 0 órdenes).
+  **`profitable_strategy_demonstrated=false`; el shadow forward es la única
+  evidencia OOS futura; Demo exige `FORWARD_SHADOW_PASS` + acto USER.**
+  Freeze: [`../gates/b13/decisions/B13_FORWARD_CANDIDATE_FREEZE.md`](../gates/b13/decisions/B13_FORWARD_CANDIDATE_FREEZE.md);
+  selección: [`../gates/b13/decisions/B13_CANDIDATE_SELECTION_2026-07-23.md`](../gates/b13/decisions/B13_CANDIDATE_SELECTION_2026-07-23.md);
+  config: [`../../configs/track_b/b13_forward_candidate_v1.0.json`](../../configs/track_b/b13_forward_candidate_v1.0.json).
+- **B13 GATE ACELERADO 72H (acto USER 2026-07-24): en curso.** El gate de 28
+  días queda `SUPERSEDED_BY_USER_ACCELERATED_GATE` (no se elimina; override
+  canónico en
+  [`../gates/b13/decisions/B13_ACCELERATED_FORWARD_GATE_OVERRIDE_2026-07-24.md`](../gates/b13/decisions/B13_ACCELERATED_FORWARD_GATE_OVERRIDE_2026-07-24.md)).
+  El halt por timeout SSL y la reanudación de la misma corrida quedaron
+  formalizados en la migración de protocolo
+  (`../gates/b13/evidence/B13_FORWARD_PROTOCOL_MIGRATION_2026-07-24.jsonl`,
+  403ce2c→a9be6cd, cero cambios económicos). Endurecimiento operativo:
+  REST con Retry-After/418-fatal/circuit breaker, cobertura por symbol-bar,
+  gate sin checks triviales, persistencia completa de riesgo, refresh mensual
+  mid-run probado con reloj inyectado, acumulación diaria idempotente.
+  El primer full-scale heredado **falló** y los fallos intermedios se
+  preservaron fuera del repositorio. Tras corregir el harness, quick y medium
+  pasaron y el full final repeat-2 cerró `STRESS_PASS` determinista: 538373
+  eventos, 5015 desconexiones, 1009 recoveries, 52837 duplicados, exactamente
+  10000 eventos fuera de orden, 1000 gaps no recuperables fail-closed,
+  1000×429, 100×418, 1000 partial fills y 500 cancel/replace; `failed=[]`
+  (`../gates/b13/evidence/B13_STRESS_RESULT_2026-07-24.json`). Esta evidencia
+  es técnica y no acredita alpha ni rentabilidad. **Campaña
+  `B13_DEMO_ACCELERATED_72H` viva pero técnicamente degradada** (marker
+  exact-once separado de B8,
+  config congelado `../../configs/track_b/b13_demo_accelerated_72h_v1.0.json`):
+  órdenes pequeñas SOLO en Binance Futures Demo (1×, ISOLATED, ≤3 posiciones,
+  ≤40 transmisiones, sizing mínimo, kill por pérdida diaria/DD), señales
+  exclusivamente del shadow oficial con guardia anti-staleness (un round trip
+  rancio inicial quedó journalado y el defecto corregido). La primera Demo
+  sólo configuró DOGEUSDT/XRPUSDT; quedó flat tras una apertura y un cierre.
+  El checkpoint de 2026-07-24T14:00Z **no fue emitido** por `DemoRestError`;
+  el `overnight_emitted=true` heredado es incorrecto y la clasificación real
+  es `B13_OVERNIGHT_INVALID_TECHNICAL`
+  (`../gates/b13/evidence/B13_OVERNIGHT_CHECKPOINT_FAILURE_2026-07-24.json`).
+  Cierre vinculante 2026-07-26T22:43:38Z sin extensión automática. PR #57
+  conserva exclusivamente B13 y no se fusiona; B13A vive en rama/PR separado.
+  **72 h reducen la fuerza estadística: un PASS acelerado no
+  demuestra sostenibilidad; `profitable_strategy_demonstrated=false`;
+  mainnet y dinero real siguen bloqueados.**
+- **B13A AGRESIVO: `B13A_VARIANT_FROZEN_BEFORE_DEMO`.** En worktree/rama
+  separados se pre-registraron exactamente A/B/C/D y se eligió una sola:
+  `B_LOWER_THRESHOLD` (`B13A-INTRADAY-AGGRESSIVE-V1`), derivada de B13 con
+  DAY_TSMOM z=1.10 y VCB intacto. Toda la ventana es
+  `KNOWN_HISTORICAL_DEVELOPMENT`, nunca OOS. BASE +0.326291, ADVERSE
+  +0.298202, 1.8081 round trips/día, edge 27.7909 bps/unidad y DD 0.068200:
+  sigue lejos del objetivo 10–30/día y no se fabrica actividad. Freeze:
+  [`../gates/b13a/decisions/B13A_AGGRESSIVE_VARIANT_FREEZE_2026-07-24.md`](../gates/b13a/decisions/B13A_AGGRESSIVE_VARIANT_FREEZE_2026-07-24.md).
+  Quick y medium stress locales pasan antes del preflight Demo. El preflight
+  B13A sobre los diez símbolos no usados por la Demo B13 pasa flat, sin
+  órdenes, con host Demo y límites oficiales verificados. La operación
+  económica y el stress de ejecución son campañas distintas; su P&L nunca se
+  mezcla. El stress Demo separado cerró `B13A_DEMO_STRESS_PASS`: 20 RT (10
+  LONG/10 SHORT), leverage 2x/3x/5x, 45 transmisiones, 0 UNKNOWN, 0
+  violaciones, posiciones/órdenes finales cero y `pnl_credit=false`. La
+  campaña económica de tres horas cerró
+  `B13A_3H_INSUFFICIENT_ACTIVITY`: un RT SHORT SOLUSDT, bruto +0.20250000
+  USDT, fee estimada 1.498601250000, funding observado 0 y neto
+  -1.296101250000 USDT; 2 transmisiones, journal íntegro, 0 UNKNOWN, 0
+  violaciones, posiciones/órdenes finales cero. El costo convirtió el pequeño
+  bruto positivo en pérdida neta y no se alcanzaron 10 RT/4 símbolos/LONG.
+  `profitable_strategy_demonstrated=false`.
+- **B20 AUTONOMOUS MARKET INTELLIGENCE, HISTÓRICO PRESERVADO:
+  `B20_TECHNICALLY_COMPLETE_STOPPED_BY_B21_1_CUTOVER` (2026-07-25).**
+  Desde `bot/b13a-aggressive-demo@76f651c` quedó construido el sistema modular
+  con datos públicos, feature store, ocho familias de alpha, régimen, modelos
+  probabilísticos, ranking global, portafolio, exits/piramidación,
+  maker/taker, reconciliación, champion–challenger, dashboard, supervisor y
+  persistencia Windows de usuario. El ciclo público real observó 3,024 eventos
+  bootstrap, rankeó 40/40 símbolos, conservó BTC/ETH en el core de 12 y se
+  abstuvo 40/40 bajo régimen incierto, sin fabricar actividad. Full stress
+  `STRESS_PASS`: 120,000 eventos, 57,600 fuera de orden, 4,799 duplicados,
+  exact-once/recovery/429/418/partial/cancel-replace/skew/stale/unknown/
+  forced-flat/hard-stops/account-collision en PASS; P&L `NOT_ALPHA`.
+  La suite completa final pasó 1,907 tests con 6 skips esperados de plataforma.
+  La validación purged walk-forward sobre historia ya consumida quedó
+  `KNOWN_HISTORICAL_DEVELOPMENT` y **falló económicamente**: neto -0.598696,
+  MaxDD 0.723229 y 3/8 folds positivos; no es OOS limpio ni autoriza Demo.
+  Toda request autenticada queda restringida a Binance Futures Demo; mainnet y
+  dinero real permanecen bloqueados. El snapshot de apertura verificó B13
+  shadow y la campaña Demo B13 aún activos; el preflight B20 confirmó cuenta
+  Demo flat, cero órdenes abiertas/desconocidas, one-way, reloj dentro de
+  límite y equity ficticio `4998.64976283` USDT. B20 no puede
+  detener ni colisionar con esos procesos: debe iniciar en shadow y sólo puede
+  transmitir después de que su account arbiter pruebe exclusividad y
+  conciliación. Task Scheduler respondió `Acceso denegado`; el servicio quedó
+  instalado y vivo mediante el fallback integrado de Inicio de Windows, con
+  supervisor/watchdog, heartbeat durante bootstrap, parada persistente,
+  recuperación durable y dashboard en `127.0.0.1:8765`. Estado:
+  [`../gates/b20/B20_STATUS.json`](../gates/b20/B20_STATUS.json); evidencia:
+  [`../gates/b20/evidence/B20_TECHNICAL_COMPLETION_2026-07-24.json`](../gates/b20/evidence/B20_TECHNICAL_COMPLETION_2026-07-24.json);
+  runbook: [`../runbooks/B20_OPERATIONS.md`](../runbooks/B20_OPERATIONS.md).
+  Contrato:
+  [`../specs/INTRADAY_B20_AUTONOMOUS_MARKET_INTELLIGENCE_CONTRACT.md`](../specs/INTRADAY_B20_AUTONOMOUS_MARKET_INTELLIGENCE_CONTRACT.md);
+  autoridad
+  [`../gates/b20/decisions/B20_MISSION_MANDATE_AND_FREEZE_2026-07-24.md`](../gates/b20/decisions/B20_MISSION_MANDATE_AND_FREEZE_2026-07-24.md).
+  Histórico reutilizado=`KNOWN_HISTORICAL_DEVELOPMENT`;
+  `profitable_strategy_demonstrated=false`.
+- **B21 AMBITIOUS AUTONOMOUS ECONOMIC CHAMPION, HISTÓRICO PRESERVADO:
+  `B21_AMBITIOUS_ROBUST_CHAMPION_STOPPED_BY_B21_1_CUTOVER` (2026-07-25).**
+  B20 fue reproducido exactamente y B21 corrigió el stress de costos para que
+  no cambiara decisiones. La R1 prerregistrada evaluó sus ocho variantes sin
+  early stop; cinco cumplieron el gate y la regla congelada seleccionó
+  `R1-V02-RANKED-B13-ENSEMBLE`. R2 quedó bloqueada por el propio preregistro.
+  Sobre historia ya consumida, el champion obtuvo BASE `+0.502723`, ADVERSE
+  `+0.456190`, costos x1.5 `+0.419996`, 8/8 folds positivos, PF `1.516141`,
+  MaxDD `0.085627`, Calmar `3.493764`, 701 round trips y pasó 17/17 checks
+  simultáneos. Es sólo `KNOWN_HISTORICAL_DEVELOPMENT`: no es OOS limpio ni
+  prueba rentabilidad futura. El full stress pasó 120,000 eventos y 14/14
+  checks, sin crédito económico. La única suite completa ejecutó 1,923 tests
+  y encontró seis errores ambientales por inputs locales ignorados ausentes
+  del worktree nuevo; tras restaurarlos físicamente desde B20 sin modificarlo,
+  los 56 tests afectados pasaron. No se repitió la suite completa.
+  El servicio B21 quedó instalado mediante Inicio de Windows y corre sólo en
+  shadow, leyendo el journal público 15m de B13 en modo read-only, con top-3,
+  máximo 12.5% por símbolo y 2.5% de riesgo abierto. B13 oficial, Demo72 y B20
+  permanecen vivos; el preflight Demo final dio cuenta flat, cero posiciones
+  y cero órdenes. B21 carece de transmisión de órdenes y requests
+  autenticadas. Estado:
+  [`../gates/b21/B21_STATUS.json`](../gates/b21/B21_STATUS.json); evidencia
+  técnica:
+  [`../gates/b21/evidence/B21_TECHNICAL_COMPLETION_2026-07-25.json`](../gates/b21/evidence/B21_TECHNICAL_COMPLETION_2026-07-25.json);
+  resultado económico:
+  [`../gates/b21/evidence/B21_ROUND1_ECONOMIC_RESULT_2026-07-25.json`](../gates/b21/evidence/B21_ROUND1_ECONOMIC_RESULT_2026-07-25.json);
+  runbook: [`../runbooks/B21_SHADOW_OPERATIONS.md`](../runbooks/B21_SHADOW_OPERATIONS.md).
+  Esta frontera shadow fue sustituida por el mandato B21.1. Sus artefactos y
+  launcher se preservan para rollback, pero el proceso permanece detenido.
+- **B21.1 SELF-CONTAINED INTRADAY DEMO RUNTIME:
+  `B21_1_DEMO_INTRADAY_RUNNING` (2026-07-25).**
+  B21.1 conserva el champion congelado `R1-V02-RANKED-B13-ENSEMBLE` y sus
+  hashes, pero ya no depende de journals, checkpoints, heartbeats, procesos o
+  decisiones B13/B20/B21. Ingiere directamente REST/WebSocket públicos
+  Binance, mantiene history cache, journal hash-chain y checkpoint propios, y
+  autentica únicamente contra `https://demo-fapi.binance.com`. El preflight
+  previo al cutover falló cerrado sólo por propiedad B20; después de detener
+  B20 con gracia pasó 25/25, 10 ciclos, 37 símbolos elegibles, 3,072 barras
+  mínimas, cuenta flat y cero unknowns. El servicio persistente de usuario
+  mantiene un supervisor y un engine únicos con heartbeat de engine/mercado
+  fresco, dashboard `127.0.0.1:8766`, reconciliación PASS y transmisión Demo
+  habilitada. La observación final superó 300,000 eventos sin errores,
+  posiciones, órdenes ni fills: no se fabricó actividad. Stress sintético
+  120,000 pasó 16/16 sin autenticación ni crédito económico. Las 62 pruebas
+  focales B21.1 pasan. La única suite completa ejecutó 1,985 tests y quedó
+  ambientalmente limitada por 5 fallos B13 Demo72 con el kill switch B13
+  intencionalmente activo y 6 errores por inputs locales ignorados B6/G5/G6
+  ausentes; no se repitió ni se alteró B13. B13 sigue killed con su flag
+  intacto; B20/B21 legacy están detenidos y sus launchers se movieron, sin
+  borrar, a rollback externo. Estado:
+  [`../gates/b21_1/B21_1_STATUS.json`](../gates/b21_1/B21_1_STATUS.json);
+  evidencia:
+  [`../gates/b21_1/evidence/B21_1_TECHNICAL_COMPLETION_2026-07-25.json`](../gates/b21_1/evidence/B21_1_TECHNICAL_COMPLETION_2026-07-25.json);
+  cutover:
+  [`../gates/b21_1/evidence/B21_1_CUTOVER_2026-07-25.json`](../gates/b21_1/evidence/B21_1_CUTOVER_2026-07-25.json);
+  runbook:
+  [`../runbooks/B21_1_DEMO_OPERATIONS.md`](../runbooks/B21_1_DEMO_OPERATIONS.md).
+  Próxima frontera: acumular evidencia forward Demo con champion congelado,
+  sin cuota de trades, retuning ni promoción automática. Mainnet, dinero real
+  y cualquier claim de rentabilidad permanecen bloqueados;
+  `profitable_strategy_demonstrated=false`.
 - **No corresponde volver a G3, G5 ni G6**: son gates **históricos** de Track A
   (pausado), no el siguiente paso global.
 
@@ -678,6 +1053,11 @@ en tag/rama `track-a-g6-paused-20260717` / `archive/track-a-g6-paused-20260717`.
   backtests, señales y ejecución siguen bloqueados.
 
 ## Siguiente frontera
+
+El estado operativo vivo está definido por B21.1: continuar la campaña
+forward Demo con el champion congelado y observar señales, órdenes, fills,
+costos y P&L sin forzar actividad. Todo el texto histórico de gates que sigue
+preserva sus prohibiciones y presupuestos, pero no sustituye ese estado vivo.
 
 **C01 no se retunea ni se reejecuta.** C01 permanece consumido 1/6 y momentum
 15m 1/2. Su resultado completo está en

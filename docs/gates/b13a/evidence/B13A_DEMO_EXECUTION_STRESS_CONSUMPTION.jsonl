@@ -1,0 +1,2 @@
+{"campaign_id": "B13A_DEMO_EXECUTION_STRESS_V1", "classification": "EXECUTION_STRESS_NOT_ALPHA", "config_sha256": "0c243c24b141bd08a330fe489eabaa5b2a8b9613e9bb5c611aeb7cb3e9365c61", "opened_utc": "2026-07-24T16:28:37+00:00", "phase": "OPENED", "rerun_allowed": false, "run_id": "b13a-stress-20260724T162837Z"}
+{"classification": "B13A_DEMO_STRESS_PASS", "completed_utc": "2026-07-24T17:45:24+00:00", "phase": "COMPLETED", "rerun_allowed": false, "result_sha256": "1247cd51ea3fd4a02877cee145f9555f6e9e8e0ebd854b7a649c3ee4fc81140e", "run_id": "b13a-stress-20260724T162837Z"}

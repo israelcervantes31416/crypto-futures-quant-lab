@@ -1,0 +1,45 @@
+{
+  "schema": "b26-confirmation-1-terminal-reproduction-v1",
+  "executed_before_fix": true,
+  "executed_utc_date": "2026-07-28",
+  "frozen_failure": {
+    "panel_length": 187104,
+    "decision_row": 187103,
+    "requested_index": 187104,
+    "exception_type": "IndexError",
+    "exception": "index 187104 is out of bounds for axis 0 with size 187104",
+    "file": "b26engine/evaluation.py",
+    "line_at_freeze": 135
+  },
+  "minimal_probe": {
+    "panel_length": 2,
+    "decision_row": 1,
+    "requested_index": 2,
+    "expression": "forward_open_return(open_, 1)[rows + 1]",
+    "exception_type": "IndexError",
+    "exception": "index 2 is out of bounds for axis 0 with size 2"
+  },
+  "object": {
+    "classification": "CALIBRATION_RECORD",
+    "description": "realized entry-open to horizon-open return used as the actual outcome for calibration",
+    "requires": [
+      "real causal open[t+1]",
+      "real causal open[t+1+horizon]"
+    ],
+    "not_a_trade": true,
+    "not_a_fill": true,
+    "not_a_valid_label": true
+  },
+  "equivalent_access_review": {
+    "evaluation": "caused defect; replaced by bounded per-horizon outcomes",
+    "model_labels": "equivalent target helper reviewed and bounded",
+    "replay": "pending next-open execution reviewed and made explicit",
+    "calibration": "four horizon masks applied before scoring",
+    "stress": "inherits repaired replay and terminal diagnostics",
+    "reporting": "terminal cancellations and mask counts persisted",
+    "multiplicity": "consumes only completed immutable replay metrics; no direct panel indexing",
+    "portfolio": "no panel indexing or terminal price synthesis",
+    "survival": "no panel indexing; hard cap remains exchange-time based"
+  },
+  "economic_result_observed": false
+}
