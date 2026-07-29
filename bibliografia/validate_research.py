@@ -672,6 +672,10 @@ EXPECTED_PYTHON_FILES = {
     # Tooling de conocimiento (PR #74): validador read-only de la capa derivada
     # Markdown. No contiene datos, red ni lógica de trading.
     "scripts/validate_knowledge.py",
+    # FASE 2 de la misión intradía: reproduce la campaña TRAIN de B25 contra el
+    # código económico congelado en un workspace aislado. Sin red, sin órdenes,
+    # sin splits sellados y sin reescribir evidencia terminal.
+    "scripts/b25_reproduce.py",
 }
 
 # Hosts públicos read-only autorizados por G3 SOLO dentro de g3data/ y sus tests.
