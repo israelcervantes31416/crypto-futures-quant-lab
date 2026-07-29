@@ -139,6 +139,14 @@ class B25B26AttributionTests(unittest.TestCase):
                 path.resolve(),
             )
 
+    def test_runtime_split_accepts_causal_warmup_plus_train(self):
+        attribution._assert_train_runtime_split("TRAIN")
+        attribution._assert_train_runtime_split("WARMUP+TRAIN")
+        with self.assertRaises(attribution.AttributionError):
+            attribution._assert_train_runtime_split("VALIDATION")
+        with self.assertRaises(attribution.AttributionError):
+            attribution._assert_train_runtime_split("TEST")
+
     def test_b25_reproduction_accepts_only_protocol_metadata_drift(self):
         report = {
             "verdict": "B25_REPRODUCED_WITH_DIFFERENCES",
