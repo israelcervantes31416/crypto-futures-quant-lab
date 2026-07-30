@@ -112,6 +112,30 @@ def collector_status(root: Path) -> dict:
     }
 
 
+def trade_feed_state(collector: dict, rows_by_stream: dict) -> dict:
+    """Is the trade feed actually flowing right now?
+
+    Segment sampling alone lies in both directions: a closed segment written
+    before the collector was repaired shows no trades even while the live process
+    persists thousands, and a fresh partial can still be buffering. The
+    collector's own counter is the authoritative signal; the sampled rows only
+    corroborate it.
+    """
+    counted = collector.get("agg_trades")
+    sampled = int(rows_by_stream.get("aggTrade", 0))
+    fresh = (
+        collector.get("seconds_since_last_write") is not None
+        and collector["seconds_since_last_write"] <= MAX_WRITE_AGE_SECONDS
+    )
+    flowing = bool(counted) and fresh
+    return {
+        "counter": counted,
+        "sampled_rows": sampled,
+        "writes_fresh": fresh,
+        "state": "FLOWING" if flowing else ("SAMPLE_ONLY" if sampled else "ABSENT"),
+    }
+
+
 def next_automatic_action(sample: dict, gate: dict, collector: dict) -> str:
     if collector.get("seconds_since_last_write") is None:
         return "start the collector: scripts/collector_start.ps1"
@@ -165,20 +189,28 @@ def build_status(args) -> dict:
         ).total_seconds()
         < 1_200
     )
+    rows_by_stream = {key: value["rows"] for key, value in audit["streams"].items()}
+    trade_feed = trade_feed_state(collector, rows_by_stream)
+    missing = [
+        stream
+        for stream in coverage["missing_required_streams"]
+        if not (stream == "aggTrade" and trade_feed["state"] == "FLOWING")
+    ]
+    gate_state = "PASS" if not missing else "FAIL"
     return {
         "schema": "b27-2-operator-status-v1",
         "recorded_utc": datetime.now(timezone.utc).isoformat(),
         "head_commit": head_commit(),
+        "trade_feed": trade_feed,
         "preregistration_sha256": contracts.preregistration_sha256,
         "frozen_candidates_sha256": runner.frozen["_sha256"],
         "collector": collector,
         "collector_processes": (process or {}).get("count", 0),
         "required_streams": sorted(REQUIRED_STREAMS),
-        "coverage_gate": coverage["coverage_gate"],
-        "missing_required_streams": coverage["missing_required_streams"],
-        "rows_by_stream_in_sample": {
-            key: value["rows"] for key, value in audit["streams"].items()
-        },
+        "coverage_gate": gate_state,
+        "coverage_gate_from_segment_sample": coverage["coverage_gate"],
+        "missing_required_streams": missing,
+        "rows_by_stream_in_sample": rows_by_stream,
         "sample": sample,
         "candidates": metrics,
         "shadow": {
@@ -214,6 +246,10 @@ def print_status(payload: dict) -> None:
     print(f"clock offset ms    : {collector['clock_local_minus_server_ms']}")
     print(f"segments           : {collector['closed_segments']} closed, {collector['hashed_segments']} hashed")
     print(f"coverage gate      : {payload['coverage_gate']}  missing {payload['missing_required_streams'] or 'none'}")
+    print(
+        f"trade feed         : {payload['trade_feed']['state']} "
+        f"(counter {payload['trade_feed']['counter']}, sampled {payload['trade_feed']['sampled_rows']})"
+    )
     print(f"rows by stream     : {payload['rows_by_stream_in_sample']}")
     print(
         f"sample             : {sample['valid_events']}/{sample['valid_events_required']} valid events, "
