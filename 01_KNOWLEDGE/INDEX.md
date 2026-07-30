@@ -18,10 +18,13 @@ Esta capa es derivada. Empezar por
 
 ## Estado de misión
 
-B29 cerró `B29_ECONOMIC_NO_PASS`: el stopping fue positivo agregado pero no
-transversal, y no se inició shadow. B27.2R continúa operativamente sin
-cambios. La autoridad de alcance es
-[`docs/NEXT_MISSION.md`](../docs/NEXT_MISSION.md) y el cierre B29 vive en
+B30 cerró `B30_ECONOMIC_NO_PASS`: la ley de escala se predice bien y el canal de
+deriva volatility-first es positivo en estimación puntual, pero el candidato no
+alcanza los pisos económicos en meses ajenos a la selección de componentes, y no
+se inició shadow. B29 sigue cerrada `B29_ECONOMIC_NO_PASS`. B27.2R continúa
+operativamente sin cambios. La autoridad de alcance es
+[`docs/NEXT_MISSION.md`](../docs/NEXT_MISSION.md); el cierre B30 vive en
+[`docs/missions/B30_RESULT.md`](../docs/missions/B30_RESULT.md) y el B29 en
 [`docs/missions/B29_CROSS_MARKET_EVENT_LEVEL_LATENT_INTENSITY_ALPHA.md`](../docs/missions/B29_CROSS_MARKET_EVENT_LEVEL_LATENT_INTENSITY_ALPHA.md).
 
 ## Navegación

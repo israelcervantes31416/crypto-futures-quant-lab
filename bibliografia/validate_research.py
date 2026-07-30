@@ -735,6 +735,27 @@ EXPECTED_PYTHON_FILES = {
     "b29alpha/paths.py",
     "b29alpha/status.py",
     "tests/test_b29_alpha.py",
+    # B30 (mandato USER 2026-07-30): ley distribucional de trayectorias y control
+    # estocastico volatility-first. Sin red: consume de solo lectura el panel
+    # event-level B29 verificado por hash. Cero credenciales, ordenes, splits
+    # sellados, freeze o shadow tras el NO_PASS economico.
+    "b30alpha/__init__.py",
+    "b30alpha/__main__.py",
+    "b30alpha/calibration.py",
+    "b30alpha/channels.py",
+    "b30alpha/cli.py",
+    "b30alpha/contracts.py",
+    "b30alpha/control.py",
+    "b30alpha/data.py",
+    "b30alpha/economics.py",
+    "b30alpha/experiment.py",
+    "b30alpha/freeze.py",
+    "b30alpha/measures.py",
+    "b30alpha/pathlaw.py",
+    "b30alpha/paths.py",
+    "b30alpha/status.py",
+    "b30alpha/summarise.py",
+    "tests/test_b30_pathlaw.py",
 }
 
 # Hosts públicos read-only autorizados por G3 SOLO dentro de g3data/ y sus tests.
