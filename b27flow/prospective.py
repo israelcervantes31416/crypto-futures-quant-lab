@@ -225,8 +225,8 @@ def read_json_strict(path: Path, *, schema: str | None = None) -> dict:
     return payload
 
 
-def read_collector_lock(path: Path) -> dict:
-    """Read the B26 lock while its first byte is kernel-locked on Windows."""
+def read_kernel_locked_json(path: Path) -> dict:
+    """Read an object whose first byte is held by a single-writer lock."""
 
     path = Path(path)
     try:
@@ -241,17 +241,17 @@ def read_collector_lock(path: Path) -> dict:
                 raw = b"{" + handle.read()
         except OSError as exc:
             raise B27ShadowError(
-                f"{path}: live collector lock cannot be read: {exc}"
+                f"{path}: live kernel-locked authority cannot be read: {exc}"
             ) from exc
         try:
             payload = _json_loads_strict(raw.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
             raise B27ShadowError(
-                f"{path}: malformed live collector lock: {exc}"
+                f"{path}: malformed live kernel-locked authority: {exc}"
             ) from exc
         if not isinstance(payload, dict):
             raise B27ShadowError(
-                f"{path}: live collector lock must be a JSON object"
+                f"{path}: live kernel-locked authority must be a JSON object"
             )
         return payload
 
@@ -335,7 +335,7 @@ def collector_build(collector_root: Path) -> str | None:
     lock_path = root / "collector.lock"
     if lock_path.is_file():
         try:
-            lock = read_collector_lock(lock_path)
+            lock = read_kernel_locked_json(lock_path)
         except B27ShadowError:
             lock = {}
         value = lock.get("collector_commit")

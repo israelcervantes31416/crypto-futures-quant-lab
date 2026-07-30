@@ -13,6 +13,7 @@ from unittest import mock
 
 from b27flow import prospective
 from b27flow.__main__ import (
+    _read_optional_json,
     classify_shadow_authority,
     next_automatic_action,
 )
@@ -658,6 +659,30 @@ class ProcessAuthorityTests(unittest.TestCase):
             )
         }
         return now, epoch, heartbeat, lock
+
+    def test_status_reads_live_kernel_locked_shadow_authority(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            lock_path = Path(directory) / prospective.LOCK_NAME
+            lock_path.write_text(
+                json.dumps(
+                    {
+                        "schema": "b27-2r-shadow-lock-v1",
+                        "pid": 10,
+                        "campaign_id": "B27.2R-test",
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with mock.patch.object(
+                prospective,
+                "read_json_strict",
+                side_effect=PermissionError("byte zero is locked"),
+            ):
+                payload, error = _read_optional_json(
+                    lock_path, kernel_locked=True
+                )
+            self.assertIsNone(error)
+            self.assertEqual(payload["pid"], 10)
 
     def classify(self, processes, heartbeat, lock, **overrides):
         now, epoch, _heartbeat, _lock = self.authorities()
