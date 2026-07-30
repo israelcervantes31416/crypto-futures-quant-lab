@@ -1,28 +1,75 @@
-"""Compact operator surface for B27.1.
+"""Compact operator surface for B27.
 
-    python -m b27flow status
-    python -m b27flow status --root <collector root> --shadow <shadow root>
+    python -m b27flow status              # one screen: collector, sample, economics
+    python -m b27flow status --json
+    python -m b27flow shadow              # run the frozen prospective shadow loop
+    python -m b27flow backfill            # decide boundaries already in the record
+    python -m b27flow decide              # run the frozen promotion gates once
 
-Read-only: it prints what the durable record says and exits non-zero when the
-feed is not fit to trade on.  No network, no credentials, no orders.
+Read-only against the market: no network client, no credential, no order path.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
+import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
+from . import prospective
 from .contracts import REQUIRED_STREAMS, build_contracts
-from .coverage import capability_matrix, coverage_gate, read_operational_logs
+from .coverage import audit_segments, capability_matrix, coverage_gate, read_operational_logs
 from .reader import segment_paths
-from .shadow import ACCOUNTING_NAME, JOURNAL_NAME, LEDGER_NAME, _read_jsonl
 
-DEFAULT_COLLECTOR_ROOT = Path.home().joinpath("TradingData", "crypto-futures-quant-lab-data", "track_b", "b26_shadow")
-#: A feed older than this cannot support a quarter-hour decision.
-MAX_TRADE_AGE_SECONDS = 120.0
+DEFAULT_COLLECTOR_ROOT = prospective.DEFAULT_COLLECTOR_ROOT
+DEFAULT_SHADOW_ROOT = prospective.DEFAULT_SHADOW_ROOT
+#: A durable record older than this cannot support a quarter-hour decision.
+MAX_WRITE_AGE_SECONDS = 120.0
+
+
+def running_collector() -> dict | None:
+    """The single collector writer, from the process table, or None."""
+    try:
+        completed = subprocess.run(
+            [
+                "powershell",
+                "-NoProfile",
+                "-Command",
+                "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match "
+                "'(?i)-m\\s+b26engine\\s+collect(\\s|$)' } | "
+                "Select-Object ProcessId,CreationDate,CommandLine | ConvertTo-Json -Depth 3",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    text = completed.stdout.strip()
+    if not text:
+        return None
+    try:
+        payload = json.loads(text)
+    except json.JSONDecodeError:
+        return None
+    if isinstance(payload, list):
+        return {"count": len(payload), "processes": payload}
+    return {"count": 1, "processes": [payload]}
+
+
+def head_commit() -> str | None:
+    try:
+        completed = subprocess.run(
+            ["git", "rev-parse", "HEAD"], capture_output=True, text=True, timeout=20
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    value = completed.stdout.strip()
+    return value if re.fullmatch(r"[0-9a-f]{40}", value) else None
 
 
 def collector_status(root: Path) -> dict:
@@ -33,18 +80,19 @@ def collector_status(root: Path) -> dict:
         else {}
     )
     counters = quality.get("counters", {})
-    clock_path = root / "clock.jsonl"
-    clock = _read_jsonl(clock_path)[-1] if clock_path.is_file() else None
+    clock = prospective.read_jsonl(root / "clock.jsonl")
     segments = segment_paths(root)
     partials = sorted((root / "segments").glob("*.partial"))
-    newest = max(
-        [path.stat().st_mtime for path in segments + partials], default=0.0
+    newest = max([path.stat().st_mtime for path in segments + partials], default=0.0)
+    manifest = prospective.read_jsonl(root / "manifest.jsonl")
+    started_ns = quality.get("started_time_ns")
+    uptime_hours = (
+        (time.time_ns() - int(started_ns)) / 3.6e12 if started_ns else None
     )
     return {
         "root": str(root),
-        "public_only": quality.get("public_only"),
-        "credentials_used": quality.get("credentials_used"),
-        "order_transmission": quality.get("order_transmission"),
+        "collector_commit": quality.get("collector_commit"),
+        "uptime_hours": uptime_hours,
         "symbols": quality.get("symbols"),
         "messages": counters.get("messages"),
         "agg_trades": counters.get("agg_trades"),
@@ -52,117 +100,191 @@ def collector_status(root: Path) -> dict:
         "depth_gaps": counters.get("depth_gaps"),
         "disconnects": counters.get("disconnects"),
         "rest_errors": counters.get("rest_errors"),
-        "agg_trade_last_id": quality.get("agg_trade_last_id"),
-        "clock_local_minus_server_ms": (clock or {}).get("local_minus_server_ms"),
+        "clock_samples": counters.get("clock_samples"),
+        "clock_local_minus_server_ms": (clock[-1]["local_minus_server_ms"] if clock else None),
         "closed_segments": len(segments),
+        "hashed_segments": len([row for row in manifest if row.get("sha256")]),
         "open_partials": len(partials),
         "seconds_since_last_write": (time.time() - newest) if newest else None,
-        "quality_recorded_utc": quality.get("recorded_utc"),
+        "public_only": quality.get("public_only"),
+        "credentials_used": quality.get("credentials_used"),
+        "order_transmission": quality.get("order_transmission"),
     }
 
 
-def shadow_status(root: Path) -> dict:
-    journal = _read_jsonl(root / JOURNAL_NAME)
-    ledger = _read_jsonl(root / LEDGER_NAME)
-    accounting_path = root / ACCOUNTING_NAME
-    settled = [row for row in ledger if row.get("state") == "SETTLED"]
-    actions: dict[str, int] = {}
-    reasons: dict[str, int] = {}
-    for row in journal:
-        actions[str(row.get("action"))] = actions.get(str(row.get("action")), 0) + 1
-        reason = row.get("abstention_reason")
-        if reason:
-            reasons[str(reason)] = reasons.get(str(reason), 0) + 1
+def next_automatic_action(sample: dict, gate: dict, collector: dict) -> str:
+    if collector.get("seconds_since_last_write") is None:
+        return "start the collector: scripts/collector_start.ps1"
+    if collector["seconds_since_last_write"] > MAX_WRITE_AGE_SECONDS:
+        return "restart the collector: scripts/collector_stop.ps1 then collector_start.ps1"
+    if not sample.get("complete"):
+        remaining_events = max(
+            0, int(sample["valid_events_required"]) - int(sample["valid_events"])
+        )
+        remaining_hours = max(
+            0.0, float(sample["operational_hours_required"]) - float(sample["operational_hours"])
+        )
+        return (
+            f"keep collecting: {remaining_events} valid events and "
+            f"{remaining_hours:.1f} operational hours remaining, then "
+            "python -m b27flow decide"
+        )
+    if gate.get("verdict") == "B27_2_ECONOMIC_NO_PASS":
+        return "declare B27_2_ECONOMIC_NO_PASS and stop this mechanism"
+    if gate.get("verdict") == "CANDIDATE_ELIGIBLE_FOR_DEMO":
+        return (
+            f"candidate {gate.get('selected_candidate')} cleared the frozen gates: "
+            "human authorization required for Demo credentials"
+        )
+    return "python -m b27flow decide"
+
+
+def build_status(args) -> dict:
+    root = Path(args.root)
+    contracts = build_contracts()
+    collector = collector_status(root)
+    process = running_collector()
+    segments = segment_paths(root)
+    sample_paths = segments[-1:] + sorted((root / "segments").glob("*.partial"))[-1:]
+    audit = audit_segments(sample_paths, rows_per_segment=args.rows_per_segment)
+    coverage = capability_matrix(audit, read_operational_logs(root))
+    runner = prospective.ShadowRunner(collector_root=root, shadow_root=Path(args.shadow))
+    sample = prospective.sample_progress(runner)
+    metrics = prospective.candidate_metrics(runner)
+    gate = prospective.promotion_decision(runner)
+    heartbeat = (
+        json.loads(runner.heartbeat_path.read_text(encoding="utf-8"))
+        if runner.heartbeat_path.is_file()
+        else None
+    )
+    shadow_alive = (
+        heartbeat is not None
+        and (
+            datetime.now(timezone.utc)
+            - datetime.fromisoformat(heartbeat["recorded_utc"])
+        ).total_seconds()
+        < 1_200
+    )
     return {
-        "root": str(root),
-        "decisions": len(journal),
-        "actions": actions,
-        "top_abstentions": dict(sorted(reasons.items(), key=lambda item: -item[1])[:5]),
-        "settled_round_trips": len(settled),
-        "gross_usdt": sum(float(row.get("gross_usdt", 0.0)) for row in settled),
-        "net_usdt": sum(float(row.get("net_usdt", 0.0)) for row in settled),
-        "orders_transmitted": sum(int(row.get("orders_transmitted", 0)) for row in ledger),
-        "accounting": (
-            json.loads(accounting_path.read_text(encoding="utf-8"))
-            if accounting_path.is_file()
-            else None
-        ),
+        "schema": "b27-2-operator-status-v1",
+        "recorded_utc": datetime.now(timezone.utc).isoformat(),
+        "head_commit": head_commit(),
+        "preregistration_sha256": contracts.preregistration_sha256,
+        "frozen_candidates_sha256": runner.frozen["_sha256"],
+        "collector": collector,
+        "collector_processes": (process or {}).get("count", 0),
+        "required_streams": sorted(REQUIRED_STREAMS),
+        "coverage_gate": coverage["coverage_gate"],
+        "missing_required_streams": coverage["missing_required_streams"],
+        "rows_by_stream_in_sample": {
+            key: value["rows"] for key, value in audit["streams"].items()
+        },
+        "sample": sample,
+        "candidates": metrics,
+        "shadow": {
+            "root": str(runner.shadow_root),
+            "alive": shadow_alive,
+            "heartbeat": heartbeat,
+            "state": "RUNNING" if shadow_alive else "NOT_RUNNING",
+        },
+        "demo": {
+            "state": "BLOCKED",
+            "reason": "no candidate promoted; Demo also requires credential handling outside this agent",
+        },
+        "gate_verdict": gate["verdict"],
+        "selected_candidate": gate["selected_candidate"],
+        "next_automatic_action": next_automatic_action(sample, gate, collector),
     }
 
 
-def verdict(collector: dict, coverage: dict) -> tuple[str, list[str]]:
-    problems: list[str] = []
-    passed, missing = coverage_gate(coverage)
-    if not passed:
-        problems.append(f"required streams absent from the durable record: {missing}")
-    age = collector.get("seconds_since_last_write")
-    if age is None or age > MAX_TRADE_AGE_SECONDS:
-        problems.append(f"stale durable record: {age} s since the last write")
-    if not collector.get("agg_trades"):
-        problems.append("no aggregate trades counted by the running collector")
-    if collector.get("credentials_used") or collector.get("order_transmission"):
-        problems.append("collector reports a non-public surface")
-    return ("READY_FOR_DECISIONS" if not problems else "NOT_FIT_TO_TRADE", problems)
+def print_status(payload: dict) -> None:
+    collector = payload["collector"]
+    sample = payload["sample"]
+    print(f"head commit        : {payload['head_commit']}")
+    print(f"collector build    : {collector['collector_commit']}")
+    print(f"collector writers  : {payload['collector_processes']}")
+    print(
+        f"uptime hours       : "
+        f"{collector['uptime_hours']:.2f}" if collector["uptime_hours"] else "uptime hours       : n/a"
+    )
+    print(f"last write age s   : {collector['seconds_since_last_write']}")
+    print(f"messages           : {collector['messages']}")
+    print(f"agg trades         : {collector['agg_trades']} (gaps {collector['agg_trade_gaps']})")
+    print(f"depth gaps         : {collector['depth_gaps']}  disconnects {collector['disconnects']}")
+    print(f"clock offset ms    : {collector['clock_local_minus_server_ms']}")
+    print(f"segments           : {collector['closed_segments']} closed, {collector['hashed_segments']} hashed")
+    print(f"coverage gate      : {payload['coverage_gate']}  missing {payload['missing_required_streams'] or 'none'}")
+    print(f"rows by stream     : {payload['rows_by_stream_in_sample']}")
+    print(
+        f"sample             : {sample['valid_events']}/{sample['valid_events_required']} valid events, "
+        f"{sample['operational_hours']:.2f}/{sample['operational_hours_required']} h, "
+        f"complete={sample['complete']}"
+    )
+    print(f"settled outcomes   : {sample['settled_round_trips']}")
+    for candidate_id, metrics in payload["candidates"].items():
+        if not metrics.get("trades"):
+            print(f"  {candidate_id:3}              : no closed trades yet")
+            continue
+        print(
+            f"  {candidate_id:3}              : trades={metrics['trades']} "
+            f"net={metrics['net_usdt']:.4f} PF={metrics['profit_factor']:.3f} "
+            f"maxDD={metrics['max_drawdown_usdt']:.4f}"
+        )
+    print(f"shadow             : {payload['shadow']['state']}")
+    print(f"demo               : {payload['demo']['state']} ({payload['demo']['reason']})")
+    print(f"gate verdict       : {payload['gate_verdict']}")
+    print(f"next action        : {payload['next_automatic_action']}")
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="b27flow")
-    parser.add_argument("command", choices=("status",))
+    parser.add_argument("command", choices=("status", "shadow", "backfill", "decide"))
     parser.add_argument("--root", default=str(DEFAULT_COLLECTOR_ROOT))
-    parser.add_argument("--shadow")
+    parser.add_argument("--shadow", default=str(DEFAULT_SHADOW_ROOT))
     parser.add_argument("--rows-per-segment", type=int, default=20_000)
+    parser.add_argument("--lookback-hours", type=int, default=8)
+    parser.add_argument("--max-boundaries", type=int)
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
-    root = Path(args.root)
-    contracts = build_contracts()
-    collector = collector_status(root)
-    from .coverage import audit_segments
+    if args.command == "status":
+        payload = build_status(args)
+        if args.json:
+            print(json.dumps(payload, indent=2, sort_keys=True, default=float))
+        else:
+            print_status(payload)
+        return 0 if payload["coverage_gate"] == "PASS" else 2
 
-    segments = segment_paths(root)
-    sample = segments[-2:] + sorted((root / "segments").glob("*.partial"))[-1:]
-    audit = audit_segments(sample, rows_per_segment=args.rows_per_segment)
-    coverage = capability_matrix(audit, read_operational_logs(root))
-    state, problems = verdict(collector, coverage)
-    payload = {
-        "schema": "b27-1-operator-status-v1",
-        "preregistration_sha256": contracts.preregistration_sha256,
-        "required_streams": sorted(REQUIRED_STREAMS),
-        "collector": collector,
-        "coverage_gate": coverage["coverage_gate"],
-        "missing_required_streams": coverage["missing_required_streams"],
-        "stream_rows_in_sample": {
-            key: value["rows"] for key, value in audit["streams"].items()
-        },
-        "verdict": state,
-        "problems": problems,
-    }
-    if args.shadow:
-        payload["shadow"] = shadow_status(Path(args.shadow))
-
-    if args.json:
+    runner = prospective.ShadowRunner(
+        collector_root=Path(args.root), shadow_root=Path(args.shadow)
+    )
+    if args.command == "backfill":
+        processed = runner.backfill(lookback_hours=args.lookback_hours)
+        print(json.dumps({"boundaries_processed": processed}, indent=2))
+        return 0
+    if args.command == "decide":
+        payload = prospective.promotion_decision(runner)
+        target = runner.shadow_root / "b27-2-decision-gate.json"
+        target.write_text(
+            json.dumps(payload, indent=2, sort_keys=True, default=float) + "\n",
+            encoding="utf-8",
+        )
         print(json.dumps(payload, indent=2, sort_keys=True, default=float))
-    else:
-        print(f"verdict            : {state}")
-        print(f"coverage gate      : {coverage['coverage_gate']}")
-        print(f"missing streams    : {coverage['missing_required_streams'] or 'none'}")
-        print(f"symbols            : {collector['symbols']}")
-        print(f"messages           : {collector['messages']}")
-        print(f"agg trades         : {collector['agg_trades']} (gaps {collector['agg_trade_gaps']})")
-        print(f"depth gaps         : {collector['depth_gaps']}  disconnects {collector['disconnects']}")
-        print(f"clock offset ms    : {collector['clock_local_minus_server_ms']}")
-        print(f"last write age s   : {collector['seconds_since_last_write']}")
-        print(f"sample rows        : {payload['stream_rows_in_sample']}")
-        if args.shadow:
-            shadow = payload["shadow"]
-            print(
-                f"shadow             : decisions={shadow['decisions']} "
-                f"settled={shadow['settled_round_trips']} net={shadow['net_usdt']:.4f} "
-                f"orders={shadow['orders_transmitted']}"
-            )
-        for problem in problems:
-            print(f"problem            : {problem}")
-    return 0 if state == "READY_FOR_DECISIONS" else 2
+        return 0
+    print(
+        json.dumps(
+            {
+                "shadow": "starting",
+                "frozen_sha256": runner.frozen["_sha256"],
+                "collector_root": str(runner.collector_root),
+                "shadow_root": str(runner.shadow_root),
+            }
+        ),
+        flush=True,
+    )
+    runner.backfill(lookback_hours=args.lookback_hours)
+    runner.serve(max_boundaries=args.max_boundaries)
+    return 0
 
 
 if __name__ == "__main__":

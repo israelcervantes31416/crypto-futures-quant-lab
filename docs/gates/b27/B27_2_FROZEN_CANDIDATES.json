@@ -1,0 +1,84 @@
+{
+  "schema": "b27-2-frozen-candidates-v1",
+  "frozen_utc": "2026-07-30T02:10:00+00:00",
+  "mission": "docs/missions/B27_2_PROSPECTIVE_ORDER_FLOW_SHADOW_TO_DEMO.md",
+  "parent_commit": "1473d03cc51779720fc0cf6232d8b8571db4cff0",
+  "provenance": "formulas and thresholds carried over unchanged from the B27.1 pilot; the thresholds are the pilot's 70th-percentile signal magnitudes, frozen here as fixed numbers before any prospective observation",
+  "no_retuning_rule": "signs, formulas, thresholds, horizon, event grid and cost model are immutable for the whole prospective window",
+  "event": {
+    "grid": "UTC quarter-hour boundaries",
+    "observation_window_seconds": 300,
+    "publication_delay_ms": 1000,
+    "settle_seconds": 5,
+    "primary_horizon_seconds": 14400,
+    "forced_flat_second_of_day": 86340
+  },
+  "universe": ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT"],
+  "eligibility": {
+    "max_relative_spread": 0.0005,
+    "max_book_staleness_seconds": 2,
+    "max_depth_staleness_seconds": 2,
+    "min_trades_in_window": 20,
+    "min_volatility_samples": 8
+  },
+  "candidates": [
+    {
+      "candidate_id": "V1",
+      "description": "signed aggressive-flow imbalance",
+      "formula": "(buy_notional - sell_notional) / (buy_notional + sell_notional) over [t0-300s, t0]",
+      "threshold": 0.216853,
+      "direction": "LONG when score >= threshold, SHORT when score <= -threshold"
+    },
+    {
+      "candidate_id": "V2",
+      "description": "aggressive flow divided by available depth",
+      "formula": "signed_notional / opposite-side top-20 depth notional at the last non-stale snapshot <= t0",
+      "threshold": 7.407685,
+      "direction": "LONG when score >= threshold, SHORT when score <= -threshold"
+    },
+    {
+      "candidate_id": "V3",
+      "description": "pressure conditioned by spread and short-term volatility",
+      "formula": "imbalance * volatility / (volatility + relative_spread), volatility = stdev of 1-minute mid returns over 30 minutes",
+      "threshold": 0.192315,
+      "direction": "LONG when score >= threshold, SHORT when score <= -threshold"
+    }
+  ],
+  "execution_and_costs": {
+    "execution_assumption": "conservative taker on both legs",
+    "maker_fills_assumed": false,
+    "taker_fee_fraction_per_side": 0.0005,
+    "slippage_bps_per_side": 1.0,
+    "impact_bps_per_side": 0.5,
+    "half_spread_rule": "observed relative half spread at the entry and exit references",
+    "funding_rule": "charge lastFundingRate signed by side when a funding timestamp falls inside the holding window",
+    "notional_per_decision_usdt": 250.0,
+    "leverage": 1.0
+  },
+  "minimum_prospective_sample": {
+    "consecutive_operational_hours": 72,
+    "valid_quarter_hour_events": 1000,
+    "stop_early": false
+  },
+  "promotion_gates": {
+    "net_pnl_usdt_strictly_positive": true,
+    "profit_factor_minimum": 1.05,
+    "minimum_closed_trades": 100,
+    "not_explained_by_one_symbol": true,
+    "not_explained_by_one_day": true,
+    "positive_after_removing_best_symbol": true,
+    "no_timestamp_leakage_or_ledger_mismatch": true,
+    "maximum_promoted_candidates": 1
+  },
+  "prohibited": [
+    "sign reversal",
+    "threshold retuning",
+    "additional candidate",
+    "new model class",
+    "maker fill assumption",
+    "leverage rescue",
+    "mainnet",
+    "real money",
+    "VALIDATION, TEST or OOS access"
+  ]
+}
