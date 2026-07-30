@@ -5,7 +5,7 @@ status: ACTIVE
 authority: derived
 created: 2026-07-28
 updated: 2026-07-30
-sources: ["docs/CURRENT_STATE.md", "docs/engineering/REJECTED_ECONOMIC_COMPONENTS.md", "docs/NEXT_MISSION.md", "docs/missions/B28_ADVANCED_MATHEMATICAL_ALPHA_DISCOVERY_TO_SHADOW.md"]
+sources: ["docs/CURRENT_STATE.md", "docs/engineering/REJECTED_ECONOMIC_COMPONENTS.md", "docs/NEXT_MISSION.md", "docs/missions/B29_CROSS_MARKET_EVENT_LEVEL_LATENT_INTENSITY_ALPHA.md"]
 related: ["01_KNOWLEDGE/20_wiki/campaigns/NO_PASS_REGISTRY.md", "01_KNOWLEDGE/30_decisions/CONFLICT_LOG.md"]
 tags: ["research", "entrypoint"]
 aliases: ["Research Index"]
@@ -13,9 +13,10 @@ aliases: ["Research Index"]
 
 # Índice de investigación
 
-B28 terminó `B28_ECONOMIC_NO_PASS`: H falló gross, S no cubrió costos y L
-falló gross/net/drawdown. Ninguna familia pasó a shadow. B27.2R continúa
-operativamente sin ser fuente de selección B28. El alcance sólo es válido en
+B29 terminó `B29_ECONOMIC_NO_PASS`: fixed 8h fue transversal pero con muestra
+insuficiente, y el stopping adaptativo dependió de ETH. Ningún candidato pasó
+a shadow. B27.2R continúa operativamente sin ser fuente de selección B29. El
+alcance sólo es válido en
 [`docs/NEXT_MISSION.md`](../../docs/NEXT_MISSION.md); esta página no autoriza
 nada.
 
@@ -32,6 +33,9 @@ Unidades ejecutadas de la misión:
   costos y el router aprendido es el mayor bloque perjudicial aislado.
 - [resultado compacto B28](../../docs/evidence/B28_HISTORICAL_RESULT.json) —
   tres familias exactas, cero candidato elegible y cero shadow/Demo.
+- [resultado compacto B29](../../docs/evidence/B29_HISTORICAL_RESULT.json) —
+  un mecanismo event-level integrado, cero candidato elegible y cero
+  shadow/Demo.
 
 Conocimiento preservado que enruta esta página:
 

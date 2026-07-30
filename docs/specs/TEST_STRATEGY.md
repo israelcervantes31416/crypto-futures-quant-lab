@@ -48,6 +48,7 @@ MUST incluir: retorno cero con costos; lineal long/short/partial-close/flip; fun
 | `b8_demo_redirect_security` | B8-DM-004 | fault/security/integración HTTP local | opener sin redirect, allowlist exacta, 301/302/303/307/308, `Location` absoluto/relativo, downgrade simulado, endpoint firmado, sink cero y HALT persistente (`tests/test_b8_realtime_shadow_demo.py`) |
 | `b27_2r_prospective_integrity` | B27-2R-001…018 | causalidad/fault/durabilidad/reconciliación/proceso/gate | misión B27.2R, oráculos sintéticos y recomputación independiente (`tests/test_b27_2r_integrity.py`, `tests/test_b27_2_prospective_shadow.py`) |
 | `b28_alpha` | B28-001…010 | causalidad/modelo/economía/gate | WARMUP+TRAIN real para el resultado económico; fixtures sintéticos para contratos (`tests/test_b28_alpha.py`) |
+| `b29_alpha` | B29-001…010 | evento nativo/causalidad/Hawkes/estado/economía/gate | archivos públicos oficiales para economía; fixtures sintéticos para resolución, estabilidad, causalidad y bloqueo (`tests/test_b29_alpha.py`) |
 
 ## Pruebas de causalidad y timestamps
 
@@ -111,6 +112,16 @@ objetivo next-open→4h, flat UTC, ajuste cronológico purgado, costos
 reconciliados, gross obligatorio, neto adverso, concentración temporal/símbolo
 y bloqueo de shadow/Demo tras `NO_PASS`. La evidencia económica real vive en
 `docs/evidence/B28_HISTORICAL_RESULT.json`; los tests no prueban alpha.
+
+## B29 — mecanismo event-level integrado
+
+`B29-001…010` cubren muestreo de días declarado antes del ajuste, timestamps
+nativos µs/ms, reloj causal de 5 s, cuatro intensidades Hawkes con radio
+espectral estable, filtro Student-t causal, CUSUM, folds expanding, costos
+base/adversos, concentración por símbolo/mes y bloqueo de shadow/Demo tras
+`NO_PASS`. La evidencia económica real vive en
+`docs/evidence/B29_HISTORICAL_RESULT.json`; los fixtures sintéticos no prueban
+alpha.
 
 ## Requisitos del propio sistema de pruebas
 

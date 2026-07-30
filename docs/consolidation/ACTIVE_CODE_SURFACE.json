@@ -13,7 +13,7 @@
   },
   "graph_method": {
     "type": "PYTHON_AST",
-    "scope": "all 535 Python files tracked by Git",
+    "scope": "all 578 Python files tracked by Git",
     "edge_rule": "top-level internal package imported by another tracked Python file",
     "filesystem_policy": "tracked files plus explicit metadata-only local roots",
     "deletion_analysis": "No package deletion proposed; dependency, tests, entrypoints, schemas and historical authority remain preserved."
@@ -50,6 +50,7 @@
     {"path":"b26engine","classification":"ACTIVE_COLLECTOR","tracked":true,"economic_state":"B26_TRAIN_NO_PASS","active_files":["b26engine/collector.py","b26engine/durable.py","b26engine/paths.py","b26engine/cli.py"],"rejected_economic_files":["b26engine/campaign.py","b26engine/campaign2.py","b26engine/evaluation.py","b26engine/features.py","b26engine/model.py","b26engine/pipeline.py","b26engine/portfolio.py","b26engine/regime.py","b26engine/router.py","b26engine/stats.py","b26engine/survival.py","b26engine/terminal.py"]},
     {"path":"b27flow","classification":"ACTIVE_RESEARCH","tracked":true,"economic_state":"B27_2R_REPAIR_NO_ECONOMIC_RESULT","operational_state":"PROSPECTIVE_PUBLIC_ZERO_ORDER_ONLY","active_files":["b27flow/__init__.py","b27flow/__main__.py","b27flow/contracts.py","b27flow/coverage.py","b27flow/decision.py","b27flow/features.py","b27flow/pilot.py","b27flow/prospective.py","b27flow/reader.py","b27flow/shadow.py"],"network_surface":"none","order_surface":"none","reads":"durable segments written by the B26 public collector"},
     {"path":"b28alpha","classification":"ACTIVE_RESEARCH","tracked":true,"economic_state":"B28_ECONOMIC_NO_PASS","operational_state":"INACTIVE_NO_SHADOW","active_files":["b28alpha/__init__.py","b28alpha/__main__.py","b28alpha/contracts.py","b28alpha/data.py","b28alpha/economics.py","b28alpha/experiment.py","b28alpha/features.py","b28alpha/mathutils.py","b28alpha/models.py","b28alpha/status.py"],"network_surface":"none","order_surface":"none","reads":"B24 WARMUP+TRAIN and normalized public B26 metrics; never B27.2R outcomes"},
+    {"path":"b29alpha","classification":"ACTIVE_RESEARCH","tracked":true,"economic_state":"B29_ECONOMIC_NO_PASS","operational_state":"INACTIVE_NO_SHADOW","active_files":["b29alpha/__init__.py","b29alpha/__main__.py","b29alpha/cli.py","b29alpha/contracts.py","b29alpha/data.py","b29alpha/economics.py","b29alpha/experiment.py","b29alpha/model.py","b29alpha/paths.py","b29alpha/status.py"],"network_surface":"official public historical GET acquisition only","order_surface":"none","reads":"isolated official Binance spot/USD-M event archives and public metrics; never B27.2R outcomes"},
     {"path":"b8realtime","classification":"TRANSITIVE_DEPENDENCY","tracked":true,"operational_state":"INACTIVE"},
     {"path":"b13bot","classification":"TRANSITIVE_DEPENDENCY","tracked":true,"operational_state":"INACTIVE"},
     {"path":"b20bot","classification":"TRANSITIVE_DEPENDENCY","tracked":true,"operational_state":"INACTIVE"},
@@ -111,6 +112,13 @@
       "operational_state": "B28_ECONOMIC_NO_PASS"
     },
     {
+      "command": "python -m b29alpha status",
+      "classification": "ACTIVE_RESEARCH",
+      "network_requests": false,
+      "economic_execution": false,
+      "operational_state": "B29_ECONOMIC_NO_PASS"
+    },
+    {
       "command": "powershell -File scripts/b27_shadow_start.ps1",
       "classification": "ACTIVE_RESEARCH",
       "mode": "public_only_zero_orders",
@@ -119,7 +127,7 @@
     }
   ],
   "package_graph": {
-    "tracked_python_files": 567,
+    "tracked_python_files": 578,
     "nodes": [
       {"name":"b2data","python_files":8,"imports":["b34"],"imported_by":["b10alpha","b11alpha","b12alpha","b13bot","b20bot","b34","b5","b6paper","b8realtime","b9alpha","bibliografia","tests"],"test_count":29,"entrypoints":["b2data/cli.py"]},
       {"name":"b34","python_files":5,"imports":["b2data"],"imported_by":["b2data","b5","b6paper","b9alpha","tests"],"test_count":10,"entrypoints":["b34/cli.py"]},
@@ -141,6 +149,7 @@
       {"name":"b26engine","python_files":22,"imports":["b25engine"],"imported_by":["tests"],"test_count":6,"entrypoints":["b26engine/__main__.py","b26engine/cli.py"]},
       {"name":"b27flow","python_files":10,"imports":[],"imported_by":["tests"],"test_count":4,"entrypoints":["b27flow/__main__.py"]},
       {"name":"b28alpha","python_files":10,"imports":["b25engine"],"imported_by":["tests"],"test_count":1,"entrypoints":["b28alpha/__main__.py"]},
+      {"name":"b29alpha","python_files":10,"imports":[],"imported_by":["tests"],"test_count":1,"entrypoints":["b29alpha/__main__.py"]},
       {"name":"g3data","python_files":17,"imports":[],"imported_by":["g5eval","tests"],"test_count":8,"entrypoints":["g3data/cli.py"]},
       {"name":"g4sim","python_files":20,"imports":[],"imported_by":["g5eval","tests"],"test_count":8,"entrypoints":["g4sim/cli.py"]},
       {"name":"g5eval","python_files":43,"imports":["g3data","g4sim"],"imported_by":["g6eval","tests"],"test_count":20,"entrypoints":["g5eval/cli.py","g5eval/v2/cli.py","g5eval/v2_1/cli.py"]},
@@ -156,6 +165,7 @@
     "tests/test_b26_data_collector.py",
     "tests/test_b26_durable_recovery.py",
     "tests/test_b28_alpha.py",
+    "tests/test_b29_alpha.py",
     "tests/test_canonical_docs.py"
   ],
   "hard_blocks": {
