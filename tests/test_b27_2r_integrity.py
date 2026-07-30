@@ -170,6 +170,122 @@ class CausalEpochTests(unittest.TestCase):
             v1 = next(value for value in journal if value["candidate_id"] == "V1")
             self.assertAlmostEqual(v1["score"], 0.6, places=6)
 
+    def test_restart_overlap_with_new_receive_metadata_is_counted_once(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rows = window_rows(
+                "BTCUSDT",
+                BOUNDARY_MS,
+                buy_notional=400_000.0,
+                sell_notional=100_000.0,
+            )
+            duplicate = json.loads(
+                json.dumps(
+                    next(
+                        value
+                        for value in rows
+                        if value["payload"]["e"] == "aggTrade"
+                    )
+                )
+            )
+            duplicate["receive_time_ns"] += 100_000_000_000
+            duplicate["latency_ms"] += 100_000.0
+            collector = root / "collector"
+            write_segment(collector, rows + [duplicate])
+            runner = make_test_runner(
+                collector_root=collector, shadow_root=root / "shadow"
+            )
+            runner.symbols = ("BTCUSDT",)
+            runner.run_boundary(BOUNDARY_MS)
+            journal = prospective.read_jsonl(runner.journal_path)
+            v1 = next(value for value in journal if value["candidate_id"] == "V1")
+            self.assertTrue(v1["event_valid"])
+            self.assertAlmostEqual(v1["score"], 0.6, places=6)
+            self.assertEqual(
+                v1["data_quality"]["collector_integrity_error_count"], 0
+            )
+
+    def test_same_event_id_with_different_exchange_payload_is_invalid(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rows = window_rows(
+                "BTCUSDT",
+                BOUNDARY_MS,
+                buy_notional=400_000.0,
+                sell_notional=100_000.0,
+            )
+            duplicate = json.loads(
+                json.dumps(
+                    next(
+                        value
+                        for value in rows
+                        if value["payload"]["e"] == "aggTrade"
+                    )
+                )
+            )
+            duplicate["payload"]["q"] = "999.0"
+            collector = root / "collector"
+            write_segment(collector, rows + [duplicate])
+            runner = make_test_runner(
+                collector_root=collector, shadow_root=root / "shadow"
+            )
+            runner.symbols = ("BTCUSDT",)
+            runner.run_boundary(BOUNDARY_MS)
+            journal = prospective.read_jsonl(runner.journal_path)
+            v1 = next(value for value in journal if value["candidate_id"] == "V1")
+            self.assertFalse(v1["event_valid"])
+            self.assertEqual(
+                v1["abstention_reason"],
+                "CONFLICTING_DUPLICATE_COLLECTOR_EVENT",
+            )
+            self.assertEqual(
+                v1["data_quality"]["collector_integrity_error_count"], 1
+            )
+            self.assertRegex(
+                v1["data_quality"]["collector_integrity_errors"][0],
+                r"\.jsonl\.gz:.*: conflicting collector event_id",
+            )
+
+    def test_reused_transport_id_at_new_exchange_time_is_distinct(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            collector = root / "collector"
+            first = row(
+                "premiumIndexRest",
+                "BTCUSDT",
+                BOUNDARY_MS - 2_000,
+                {
+                    "lastFundingRate": "0.0001",
+                    "nextFundingTime": BOUNDARY_MS + 3_600_000,
+                },
+            )
+            second = row(
+                "premiumIndexRest",
+                "BTCUSDT",
+                BOUNDARY_MS - 1_000,
+                {
+                    "lastFundingRate": "0.0002",
+                    "nextFundingTime": BOUNDARY_MS + 3_600_000,
+                },
+            )
+            second["event_id"] = first["event_id"]
+            write_segment(collector, [first, second])
+            data = prospective.scan_window(
+                collector,
+                ("BTCUSDT",),
+                BOUNDARY_MS - 3_000,
+                BOUNDARY_MS,
+            )
+            self.assertEqual(data.collector_integrity_error_count, 0)
+            self.assertEqual(
+                sorted(data.premium["BTCUSDT"]),
+                [BOUNDARY_MS - 2_000, BOUNDARY_MS - 1_000],
+            )
+
     def test_pre_epoch_decision_is_mechanically_refused(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
