@@ -1,5 +1,18 @@
 # Componentes económicos rechazados
 
+## B29
+
+Clasificación terminal: `B29_ECONOMIC_NO_PASS`.
+
+Queda rechazado para activación o retuning el mecanismo B29 integrado de
+intensidad marcada spot/perpetuo, estado latente robusto, CUSUM y stopping
+2–8h. El resultado adaptativo final fue positivo agregado (gross +12.08,
+net +7.89, adverso +6.85 USDT), pero dependió de ETH: removerlo dejó
+−3.90 USDT. El fixed 8h fue positivo en BTC y ETH, pero sólo produjo 27
+trades frente al piso predeclarado 30. No se inicia shadow ni Demo.
+Autoridad:
+[`../evidence/B29_HISTORICAL_RESULT.json`](../evidence/B29_HISTORICAL_RESULT.json).
+
 ## B28
 
 Clasificación terminal: `B28_ECONOMIC_NO_PASS`.
