@@ -1,55 +1,32 @@
 # Siguiente misión
 
-**Estado:** B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR
-**Mandato:** USER 2026-07-29
-**Misión vigente:**
+**Estado:** B28_ECONOMIC_NO_PASS
+**Mandato ejecutado:** USER 2026-07-29, autoridad corregida a Codex
+**Misión terminal:**
+[`missions/B28_ADVANCED_MATHEMATICAL_ALPHA_DISCOVERY_TO_SHADOW.md`](missions/B28_ADVANCED_MATHEMATICAL_ALPHA_DISCOVERY_TO_SHADOW.md)
+**Operación prospectiva que continúa sin cambios:**
 [`missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md`](missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md)
-**Misión previa:**
-[`missions/B27_2_PROSPECTIVE_ORDER_FLOW_SHADOW_TO_DEMO.md`](missions/B27_2_PROSPECTIVE_ORDER_FLOW_SHADOW_TO_DEMO.md)
 
-## Alcance autorizado
+## Resultado y alcance permitido
 
-B27.2R repara exclusivamente causalidad, época prospectiva, backfill,
-durabilidad, contabilidad, reconciliación, progreso, supervisión y decisión
-terminal del shadow público B27.2. El Markdown de misión contiene el contrato
-operativo completo y es la autoridad de estos invariantes.
+B28 ejecutó exactamente H, S y L sobre WARMUP+TRAIN público y terminó
+`B28_ECONOMIC_NO_PASS`. Ninguna familia cumplió simultáneamente gross edge,
+neto adverso, estabilidad y diversificación. No existe candidato congelado,
+shadow B28 ni elegibilidad Demo.
 
-El estado pre-reparación no puede autorizar Demo: carece de época inmutable,
-resolución causal en milisegundos, reconciliación vinculante y autoridad real
-de proceso. Debe detenerse, preservarse completo sin reescribir JSONL y
-cuarentenarse antes de crear una época limpia.
-
-## Invariantes
-
-- V1, V2 y V3 conservan fórmulas, signos, thresholds, universo, cuadrícula,
-  horizonte, elegibilidad y costos congelados; SHA-256
-  `12655b2b…a01a00b`.
-- El colector B26 continúa público, sin credenciales ni órdenes, y sus datos
-  se preservan.
-- Sólo una época B27.2R y un escritor shadow correcto pueden contar muestra.
-- La muestra mínima sigue siendo 72 horas operativas consecutivas y 1 000
-  eventos únicos `(symbol, boundary_ms)`.
-- Una salida terminalmente inválida, corrupción durable o reconciliación FAIL
-  bloquea promoción.
-- La decisión terminal es exactamente una e inmutable.
+B27.2R continúa prospectivamente desde su época y procesos existentes. Se
+permite sólo observarlo y operarlo bajo su misión ya autorizada; B28 no cambió
+su código, estado, candidatos, datos ni procesos.
 
 ## Sigue prohibido
 
-Demo, mainnet autenticado, órdenes, dinero real, margen, apalancamiento,
-VALIDATION, TEST y OOS. No se autoriza retuning, un candidato adicional, otro
-mecanismo ni afirmar rentabilidad.
+- nuevas corridas TRAIN, tuning, familias o candidatos sin mandato USER;
+- abrir VALIDATION, TEST u OOS;
+- iniciar shadow o Demo B28;
+- mainnet autenticado, órdenes, dinero real, margen o apalancamiento;
+- usar resultados prospectivos B27.2R para selección retrospectiva.
 
-## Operación
+## Próxima autoridad humana
 
-La verdad viva se consulta con:
-
-```powershell
-python -m b27flow status
-```
-
-La reparación sólo termina si el estado muestra colector íntegro, exactamente
-un shadow reparado observable, época/hash/build coincidentes, integridad PASS,
-reconciliación PASS o PENDING normal y Demo BLOCKED.
-
-La dirección matemática posterior se limita al `next_action` de la misión; no
-forma parte de esta reparación.
+No hay una nueva misión económica autorizada. Cualquier continuación requiere
+un mandato USER separado; no se retunea B28 para fabricar un PASS.

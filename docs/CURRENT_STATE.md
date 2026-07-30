@@ -10,6 +10,7 @@
 - `profitable_strategy_demonstrated=false`.
 - B25: `B25_TRAIN_NO_PASS`; baseline estadística preservada.
 - B26: `B26_TRAIN_NO_PASS`; no mejora B25.
+- B28: `B28_ECONOMIC_NO_PASS`; H/S/L rechazadas y ningún shadow iniciado.
 - VALIDATION y TEST de B24/B25/B26 permanecen sellados y no abiertos.
 - Sólo B27.2R autoriza shadow prospectivo de datos públicos, con cero órdenes,
   después de cumplir su época e invariantes reparados. Demo, mainnet
@@ -41,6 +42,23 @@ Sólo cuentan observaciones de una época B27.2R creada desde el código reparad
 y un colector público coincidente. `python -m b27flow status` es la autoridad
 operativa viva. La economía V1/V2/V3 permanece congelada y no existe resultado
 económico B27.2R ni autorización Demo.
+
+## B28 — descubrimiento matemático
+
+B28 usó sólo WARMUP+TRAIN público, cuatro símbolos operables online y siete
+bloques expanding purgados. VALIDATION/TEST/OOS y los resultados prospectivos
+B27.2R no se abrieron ni usaron.
+
+- H marked Hawkes: 19 trades, gross −33.404604, net +134.579147 por funding
+  favorable, pero sin gross edge, concentrado en SOL y 3/7 periodos positivos.
+- S state-space: 361 trades, gross +20.155926, net −389.962719, adverso
+  −592.496972 y PF 0.907386; costos dominaron un gross casi nulo.
+- L lead-lag: 628 trades, gross −815.954431, net −1,533.516723, adverso
+  −1,886.460845, PF 0.769103 y drawdown 2,020.600609.
+
+Resultado exacto: `B28_ECONOMIC_NO_PASS`. No hay familia seleccionada, freeze,
+shadow B28 o elegibilidad Demo. Evidencia:
+[`evidence/B28_HISTORICAL_RESULT.json`](evidence/B28_HISTORICAL_RESULT.json).
 
 ## Resultado económico B26
 
@@ -102,7 +120,6 @@ La conciliación Binance Futures Demo fue exclusivamente GET:
 
 ## Siguiente alcance
 
-La misión vigente es
-[`missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md`](missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md).
-El alcance autorizado y las prohibiciones se enrutan únicamente desde
-[`NEXT_MISSION.md`](NEXT_MISSION.md).
+B27.2R continúa sólo como operación prospectiva ya autorizada. B28 está
+cerrada `NO_PASS` y no existe nueva misión económica. El alcance y las
+prohibiciones se enrutan únicamente desde [`NEXT_MISSION.md`](NEXT_MISSION.md).
