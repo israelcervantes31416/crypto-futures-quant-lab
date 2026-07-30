@@ -1,0 +1,181 @@
+{
+  "schema": "b27-prospective-preregistration-v1",
+  "mission_id": "B27",
+  "mission_file": "docs/missions/B27_PROSPECTIVE_QUARTER_HOUR_ORDER_FLOW_ALPHA_FOUNDATION.md",
+  "frozen_utc": "2026-07-30T00:20:00+00:00",
+  "frozen_before_any_target_or_economic_computation": true,
+  "parent_canonical_main": "946dc22323db84f135ad69372b34dbc0e7a0bbe3",
+  "authority": "USER mandate 2026-07-29",
+  "profitable_strategy_demonstrated": false,
+  "hypothesis": {
+    "hypothesis_id": "B27-H1-QUARTER-HOUR-FLOW-PRESSURE",
+    "mechanism": "synchronized algorithmic activity concentrates aggressive flow around UTC quarter-hour boundaries; pressure relative to available liquidity produces incomplete short-horizon price adjustment that partially resolves over the following intraday hours",
+    "statement": "Signed aggressive order-flow pressure measured in the five minutes ending at a UTC quarter-hour boundary carries prospective information about the mid-price return over the following four hours, net of conservative taker costs.",
+    "direction": "positive pressure predicts positive subsequent return",
+    "falsification": "primary variant net PnL <= 0, or information coefficient indistinguishable from zero, or gates below not met at the end of the development interval"
+  },
+  "universe": {
+    "venue": "binance_usdm_perpetual_public",
+    "symbols": ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT"],
+    "symbol_source": "streams actually persisted by the B26 public collector",
+    "eligibility_thresholds": {
+      "max_relative_spread": 0.0005,
+      "min_trade_coverage_fraction": 0.9,
+      "min_book_minutes_covered": 5,
+      "max_open_interest_age_seconds": 900,
+      "max_premium_index_age_seconds": 900,
+      "max_book_staleness_seconds": 2,
+      "max_depth_staleness_seconds": 2
+    },
+    "eligibility_rules": [
+      "symbol present in the collector configuration for the whole observation window",
+      "no depth sequence gap or resync record inside the observation window",
+      "book updates present in every one of the five observation minutes",
+      "aggregate trade coverage >= 0.9 of the observation window seconds",
+      "open interest sample not older than 900 s at the event",
+      "premium index sample not older than 900 s at the event",
+      "relative spread at decision time <= 0.0005",
+      "event horizon ends before the same-UTC-day forced-flat buffer"
+    ]
+  },
+  "prospective_partitions": {
+    "prospective_collection_start_utc": "2026-07-31T00:00:00+00:00",
+    "development_interval": {
+      "start_utc": "2026-07-31T00:00:00+00:00",
+      "end_utc": "2026-08-28T00:00:00+00:00",
+      "days": 28,
+      "use": "feature diagnostics, causal z-scoring, gate evaluation of the preregistered variants"
+    },
+    "embargo_after_development_hours": 4,
+    "confirmation_interval": {
+      "start_utc": "2026-08-28T04:00:00+00:00",
+      "end_utc": "2026-09-25T04:00:00+00:00",
+      "days": 28,
+      "state": "SEALED_UNTOUCHED",
+      "access_rule": "b27flow refuses to emit any event with event_time_utc >= confirmation start unless an explicit unseal record exists; no unseal record exists"
+    },
+    "opened_partitions": [],
+    "sealed_splits_opened": []
+  },
+  "event_definition": {
+    "grid": "every UTC quarter-hour boundary",
+    "boundary_minutes": [0, 15, 30, 45],
+    "boundary_second": 0,
+    "observation_window_seconds": 300,
+    "observation_window_rule": "[t0 - 300 s, t0], exchange timestamps only",
+    "publication_delay_ms": 1000,
+    "decision_timestamp_rule": "t0 + 1000 ms",
+    "feature_cutoff_rule": "no input with exchange_time_ms > t0 may enter any feature"
+  },
+  "targets": {
+    "primary_horizon_seconds": 14400,
+    "primary_horizon_label": "H4",
+    "entry_reference": "first bookTicker mid with exchange_time_ms >= decision timestamp",
+    "exit_reference": "first bookTicker mid with exchange_time_ms >= t0 + 14400 s",
+    "diagnostic_horizons_seconds": [3600, 7200],
+    "diagnostic_use": "diagnostics only; never used for selection, promotion or stopping",
+    "retrospective_horizon_selection": "prohibited"
+  },
+  "features": [
+    {"name": "signed_aggressive_flow", "definition": "sum over window of signed aggTrade notional, sign = -1 if buyer is market maker else +1", "timestamp_meaning": "aggTrade exchange trade time T", "publication_rule": "available at t0 + publication_delay_ms", "required": true},
+    {"name": "order_flow_imbalance", "definition": "(buy notional - sell notional) / (buy notional + sell notional) over window", "timestamp_meaning": "aggTrade exchange trade time T", "publication_rule": "available at t0 + publication_delay_ms", "required": true},
+    {"name": "depth_imbalance", "definition": "(bid notional top 20 - ask notional top 20) / (bid + ask notional top 20) at last non-stale depth snapshot <= t0", "timestamp_meaning": "depth event time E", "publication_rule": "available at t0 + publication_delay_ms", "required": true},
+    {"name": "pressure_to_capacity", "definition": "signed_aggressive_flow / (same-side top 20 depth notional at last non-stale snapshot)", "timestamp_meaning": "derived", "publication_rule": "available at t0 + publication_delay_ms", "required": true},
+    {"name": "relative_spread", "definition": "mean over window of (ask - bid) / mid from bookTicker", "timestamp_meaning": "bookTicker transaction time T", "publication_rule": "available at t0 + publication_delay_ms", "required": true},
+    {"name": "volatility_state", "definition": "realized standard deviation of one-minute mid log returns over the 30 minutes ending at t0", "timestamp_meaning": "bookTicker transaction time T", "publication_rule": "available at t0 + publication_delay_ms", "required": true},
+    {"name": "liquidation_intensity", "definition": "sum of forceOrder notional in the window", "timestamp_meaning": "forceOrder event time E", "publication_rule": "available at t0 + publication_delay_ms", "required": false},
+    {"name": "open_interest_change", "definition": "(last OI <= t0 / OI at or before t0 - 900 s) - 1", "timestamp_meaning": "REST openInterest time", "publication_rule": "poll timestamp, max age 900 s", "required": false},
+    {"name": "funding_state", "definition": "last premiumIndex lastFundingRate and seconds to nextFundingTime at t0", "timestamp_meaning": "REST premiumIndex time", "publication_rule": "poll timestamp, max age 900 s", "required": false}
+  ],
+  "normalization": {
+    "method": "causal expanding z-score per symbol and feature",
+    "warmup_minimum_events": 500,
+    "window": "all development events strictly before t0",
+    "future_data_use": "prohibited"
+  },
+  "decision_semantics": {
+    "actions": ["LONG", "SHORT", "FLAT"],
+    "rule": "score = 0.5 * z(order_flow_imbalance) + 0.5 * z(pressure_to_capacity); LONG if score >= threshold, SHORT if score <= -threshold, otherwise FLAT",
+    "model_class": "fixed-weight signed score with monotone threshold",
+    "prohibited_model_classes": ["mixture_of_experts", "learned_router", "competing_hazards", "reinforcement_learning", "transformer", "deep_neural_network", "massive_hyperparameter_search"],
+    "abstention_reasons": ["MISSING_REQUIRED_FEATURE", "STALE_BOOK", "DEPTH_SEQUENCE_GAP", "SPREAD_TOO_WIDE", "INSUFFICIENT_TRADE_COVERAGE", "WARMUP_INCOMPLETE", "HORIZON_CROSSES_DAY_BOUNDARY", "SCORE_BELOW_THRESHOLD", "SEALED_PARTITION"],
+    "forced_flat_utc_second_of_day": 86340,
+    "overnight_positions": "prohibited"
+  },
+  "execution_and_costs": {
+    "execution_assumption": "conservative taker on both sides",
+    "maker_fills_assumed": false,
+    "taker_fee_fraction_per_side": 0.0005,
+    "half_spread_cost_per_side": "observed half relative spread at the reference update",
+    "slippage_add_on_bps_per_side": 1.0,
+    "impact_proxy_bps_per_side": 0.5,
+    "funding_rule": "charge lastFundingRate signed by position side for every funding timestamp inside the holding window",
+    "notional_per_decision_usdt": 250.0,
+    "leverage": 1.0,
+    "leverage_rescue": "prohibited"
+  },
+  "statistics": {
+    "multiplicity_family": {
+      "variants": [
+        {"variant_id": "B27-V1", "threshold": 0.75, "role": "sensitivity"},
+        {"variant_id": "B27-V2", "threshold": 1.0, "role": "PRIMARY"},
+        {"variant_id": "B27-V3", "threshold": 1.25, "role": "sensitivity"}
+      ],
+      "declared_trial_count": 3,
+      "additional_variants": "prohibited without a new preregistration"
+    },
+    "purge_rule": "no feature input after t0; no target input before the entry reference",
+    "embargo_rule": "4 h between development end and confirmation start",
+    "inference": ["information_coefficient_with_newey_west_t_stat", "block_bootstrap_one_day_blocks", "deflated_sharpe_ratio", "probability_of_backtest_overfitting", "reality_check"],
+    "bootstrap_seed": 20260730
+  },
+  "gates": {
+    "statistical": {
+      "primary_ic_newey_west_t_stat_minimum": 2.0,
+      "deflated_sharpe_ratio_minimum": 0.9,
+      "probability_of_backtest_overfitting_maximum": 0.5,
+      "reality_check_p_value_maximum": 0.1
+    },
+    "economic": {
+      "net_pnl_usdt_strictly_positive": true,
+      "profit_factor_minimum": 1.1,
+      "positive_day_share_minimum": 0.6,
+      "cost_stress_multiplier_survivable": 1.5,
+      "maximum_drawdown_fraction_maximum": 0.2
+    },
+    "sample": {
+      "minimum_eligible_events": 2000,
+      "minimum_development_days": 28,
+      "minimum_events_per_symbol": 250
+    },
+    "gate_evaluation_authority": "development interval only; confirmation interval evaluation requires a separate authorized mission"
+  },
+  "stopping_rule": {
+    "abandon_if": "primary variant net PnL <= 0 at development end with the one-day block bootstrap 95 percent interval excluding positive values",
+    "no_extension_without_preregistration": true,
+    "no_retuning_after_observation": true
+  },
+  "blocking_dependencies": [
+    {
+      "id": "B27-BLOCK-1",
+      "statement": "aggTrade events are subscribed by the B26 collector but absent from every audited durable segment; signed_aggressive_flow, order_flow_imbalance and pressure_to_capacity cannot be computed until aggregate trades are actually persisted",
+      "consequence": "the prospective collection start of this preregistration is conditional on the coverage gate passing for aggTrade",
+      "state": "OPEN"
+    },
+    {
+      "id": "B27-BLOCK-2",
+      "statement": "markPriceUpdate and forceOrder events are subscribed but absent from every audited durable segment; liquidation_intensity and the streaming funding state degrade to REST premiumIndex only",
+      "consequence": "liquidation_intensity is optional in this preregistration and its absence must be recorded as missing, not as zero",
+      "state": "OPEN"
+    }
+  ],
+  "explicit_non_authorizations": [
+    "no VALIDATION, TEST or OOS access",
+    "no confirmation interval access",
+    "no Demo or live orders",
+    "no authenticated endpoints",
+    "no credential access",
+    "no promotion of E1, H48, structural averaging or any B25/B26 arm",
+    "no profitability claim"
+  ]
+}

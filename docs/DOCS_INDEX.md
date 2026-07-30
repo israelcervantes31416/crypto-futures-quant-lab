@@ -8,8 +8,12 @@
 - `START_HERE.md` — única lectura inicial.
 - `CURRENT_STATE.md` — estado vinculante.
 - `NEXT_MISSION.md` — alcance siguiente.
-- `missions/INTRADAY_ALPHA_DISCOVERY.md` — mandato USER de la misión vigente;
-  no es autoridad de alcance, se enruta desde `NEXT_MISSION.md`.
+- `missions/B27_PROSPECTIVE_QUARTER_HOUR_ORDER_FLOW_ALPHA_FOUNDATION.md` —
+  mandato USER de la misión vigente; no es autoridad de alcance.
+- `missions/INTRADAY_ALPHA_DISCOVERY.md` — mandato USER previo, fases 0-3
+  completas; no es autoridad de alcance, se enruta desde `NEXT_MISSION.md`.
+- `gates/b27/` — fundación prospectiva B27: matriz del colector, preregistración
+  congelada, contratos, protocolo shadow, evidencia y handoff a Codex.
 - `../README.md`, `../AGENTS.md`, `../CLAUDE.md` — entradas breves.
 
 ## Capacidades y código

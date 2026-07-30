@@ -1,0 +1,218 @@
+{
+  "audit_parameters": {
+    "closed_segments_available": 23,
+    "collector_root": "~\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b26_shadow",
+    "rows_read_per_segment": 120000,
+    "sampling_rule": "first, middle, last and two largest closed segments",
+    "segments_audited": [
+      "microstructure-20260728T220000Z.jsonl.gz",
+      "microstructure-20260729T050000Z-20548-1785293371504549700.jsonl.gz",
+      "microstructure-20260729T230000Z-20548-1785293371504549700.jsonl.gz",
+      "microstructure-20260729T180000Z-20548-1785293371504549700.jsonl.gz",
+      "microstructure-20260729T190000Z-20548-1785293371504549700.jsonl.gz"
+    ]
+  },
+  "clock_drift_measurement": {
+    "observed_in_durable_record": false,
+    "rest_path_allowlisted": "/fapi/v1/time",
+    "verdict": "ABSENT"
+  },
+  "coverage_gate": "FAIL",
+  "gap_handling": {
+    "depth_sequence_tracking": true,
+    "disconnect_log": {
+      "present": true,
+      "records": 14,
+      "types": {
+        "WEBSOCKET_CLOSE": 9,
+        "WEBSOCKET_ERROR": 5
+      }
+    },
+    "gap_log": {
+      "present": true,
+      "records": 54,
+      "types": {
+        "DEPTH_SEQUENCE_GAP": 54
+      }
+    },
+    "recovery_log": {
+      "present": true,
+      "records": 1,
+      "types": {
+        "ORPHAN_PARTIAL_SEGMENT_PRESERVED": 1
+      }
+    },
+    "resync_log": {
+      "present": true,
+      "records": 60,
+      "types": {
+        "DEPTH_SNAPSHOT_RESYNC": 60
+      }
+    }
+  },
+  "manifest": {
+    "hashed_segments": 23,
+    "schemas": [
+      "b26-shadow-segment-v1"
+    ],
+    "segments": 23
+  },
+  "missing_required_streams": [
+    "aggTrade"
+  ],
+  "quality_current": {
+    "authenticated_endpoints": false,
+    "collector_commit": "06f71a06921ecf7d57ac4c9b4d8c833ee44ea26e",
+    "counters": {
+      "depth_gaps": 27,
+      "disconnects": 4,
+      "duplicates": 2436,
+      "messages": 54700000,
+      "reconnects": 4,
+      "rest_errors": 0,
+      "rest_polls": 5752
+    },
+    "credentials_used": false,
+    "depth_last_sequence": {
+      "BNBUSDT": 11167296263571,
+      "BTCUSDT": 11167296251811,
+      "ETHUSDT": 11167296275410,
+      "SOLUSDT": 11167296285934
+    },
+    "order_transmission": false,
+    "public_only": true,
+    "recorded_utc": "2026-07-30T00:16:55.697416+00:00",
+    "root": "~\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b26_shadow",
+    "schema": "b26-microstructure-collection-quality-v1",
+    "single_instance_lock": "~\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b26_shadow\\collector.lock",
+    "started_time_ns": 1785293371781205300,
+    "symbols": [
+      "BTCUSDT",
+      "ETHUSDT",
+      "SOLUSDT",
+      "BNBUSDT"
+    ]
+  },
+  "rows": [
+    {
+      "causal_use": "signed aggressive flow, order-flow imbalance, pressure-to-capacity",
+      "event_type": "aggTrade",
+      "exchange_timestamp": false,
+      "frequency": "per trade (websocket)",
+      "present": false,
+      "quality_verdict": "BLOCKING_ABSENT",
+      "receive_timestamp": false,
+      "required_by_b27": true,
+      "rows_observed": 0,
+      "sequence_numbers": false,
+      "source": [],
+      "stream": "aggTrade"
+    },
+    {
+      "causal_use": "mid, relative spread, volatility state, execution references",
+      "event_type": "bookTicker",
+      "exchange_timestamp": true,
+      "frequency": "per best-quote change (websocket)",
+      "present": true,
+      "quality_verdict": "USABLE",
+      "receive_timestamp": true,
+      "required_by_b27": true,
+      "rows_observed": 570690,
+      "sequence_numbers": true,
+      "source": [
+        "PUBLIC_WEBSOCKET"
+      ],
+      "stream": "bookTicker"
+    },
+    {
+      "causal_use": "depth imbalance, capacity denominator, sequence integrity",
+      "event_type": "depthUpdate",
+      "exchange_timestamp": true,
+      "frequency": "100 ms partial book, 20 levels (websocket)",
+      "present": true,
+      "quality_verdict": "USABLE",
+      "receive_timestamp": true,
+      "required_by_b27": true,
+      "rows_observed": 22487,
+      "sequence_numbers": true,
+      "source": [
+        "PUBLIC_WEBSOCKET"
+      ],
+      "stream": "depth"
+    },
+    {
+      "causal_use": "liquidation intensity",
+      "event_type": "forceOrder",
+      "exchange_timestamp": false,
+      "frequency": "per liquidation (websocket)",
+      "present": false,
+      "quality_verdict": "OPTIONAL_ABSENT",
+      "receive_timestamp": false,
+      "required_by_b27": false,
+      "rows_observed": 0,
+      "sequence_numbers": false,
+      "source": [],
+      "stream": "forceOrder"
+    },
+    {
+      "causal_use": "streaming funding/mark state",
+      "event_type": "markPriceUpdate",
+      "exchange_timestamp": false,
+      "frequency": "1 s (websocket)",
+      "present": false,
+      "quality_verdict": "OPTIONAL_ABSENT",
+      "receive_timestamp": false,
+      "required_by_b27": false,
+      "rows_observed": 0,
+      "sequence_numbers": false,
+      "source": [],
+      "stream": "markPrice"
+    },
+    {
+      "causal_use": "open-interest change",
+      "event_type": "openInterest",
+      "exchange_timestamp": true,
+      "frequency": "REST poll",
+      "present": true,
+      "quality_verdict": "USABLE",
+      "receive_timestamp": true,
+      "required_by_b27": false,
+      "rows_observed": 32,
+      "sequence_numbers": false,
+      "source": [
+        "PUBLIC_REST_GET"
+      ],
+      "stream": "openInterest"
+    },
+    {
+      "causal_use": "funding state",
+      "event_type": "premiumIndexRest",
+      "exchange_timestamp": true,
+      "frequency": "REST poll",
+      "present": true,
+      "quality_verdict": "USABLE",
+      "receive_timestamp": true,
+      "required_by_b27": false,
+      "rows_observed": 4,
+      "sequence_numbers": false,
+      "source": [
+        "PUBLIC_REST_GET"
+      ],
+      "stream": "premiumIndex"
+    }
+  ],
+  "schema": "b27-collector-capability-matrix-v1",
+  "segments_read": [
+    "microstructure-20260728T220000Z.jsonl.gz",
+    "microstructure-20260729T050000Z-20548-1785293371504549700.jsonl.gz",
+    "microstructure-20260729T230000Z-20548-1785293371504549700.jsonl.gz",
+    "microstructure-20260729T180000Z-20548-1785293371504549700.jsonl.gz",
+    "microstructure-20260729T190000Z-20548-1785293371504549700.jsonl.gz"
+  ],
+  "stream_row_counts": {
+    "bookTicker": 570690,
+    "depthUpdate": 22487,
+    "openInterest": 32,
+    "premiumIndexRest": 4
+  }
+}

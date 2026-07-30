@@ -4,7 +4,7 @@ type: log
 status: ACTIVE
 authority: derived
 created: 2026-07-28
-updated: 2026-07-29
+updated: 2026-07-30
 sources: []
 related: ["01_KNOWLEDGE/INDEX.md"]
 tags: ["log", "entrypoint"]
@@ -130,3 +130,23 @@ Registro append-only. Las entradas nuevas se añaden al final.
   [`B25_B26_ATTRIBUTION_REPORT_2026-07-29.md`](../docs/gates/b26/attribution/B25_B26_ATTRIBUTION_REPORT_2026-07-29.md);
   página derivada
   [`40_research/B25_B26_ECONOMIC_ATTRIBUTION.md`](40_research/B25_B26_ECONOMIC_ATTRIBUTION.md).
+
+## [2026-07-29] mission | B27: fundación prospectiva construida, colección bloqueada
+
+- Rama: `research/b27-prospective-quarter-hour-foundation`; commit base `946dc22`.
+- Mandato USER:
+  [`docs/missions/B27_PROSPECTIVE_QUARTER_HOUR_ORDER_FLOW_ALPHA_FOUNDATION.md`](../docs/missions/B27_PROSPECTIVE_QUARTER_HOUR_ORDER_FLOW_ALPHA_FOUNDATION.md).
+- Preregistración congelada antes de cualquier cómputo económico: SHA-256
+  `89f72e2a807df1362254e399692ce2b8e25e99256c7641b2012b3a98df47545c`.
+- Auditoría del colector sobre su registro durable: `bookTicker`, `depth`,
+  `openInterest` y `premiumIndex` usables con ambos relojes; `aggTrade`,
+  `markPriceUpdate` y `forceOrder` **ausentes** pese a estar suscritos. Puerta de
+  cobertura: `FAIL` por `aggTrade`. No se modificó el colector.
+- Implementación: paquete `b27flow` sin red, credenciales ni órdenes, más 33
+  pruebas focales en `tests/test_b27_prospective_foundation.py`.
+- Confirmación prospectiva 2026-08-28T04:00Z → 2026-09-25T04:00Z sellada e
+  intacta, con fallo cerrado en el lector.
+- Estado: `B27_PROSPECTIVE_FOUNDATION_READY_WITH_RESERVATIONS`. Verificación
+  independiente de Codex pendiente; nada promovido a canon.
+- Evidencia: [`docs/gates/b27/`](../docs/gates/b27/B27_IMPLEMENTATION_REPORT_2026-07-29.md);
+  página derivada [`40_research/B27_PROSPECTIVE_FOUNDATION.md`](40_research/B27_PROSPECTIVE_FOUNDATION.md).
