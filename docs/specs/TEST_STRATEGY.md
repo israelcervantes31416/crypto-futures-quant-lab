@@ -47,6 +47,7 @@ MUST incluir: retorno cero con costos; lineal long/short/partial-close/flip; fun
 | `b7_alpha_freeze` | B7-FRZ-001…009 | config/schema/hash/causalidad/gate/canon | closeout B5/B5.1 inmutable, tres candidatos exactos, budget 0/3, screen/costos sin relajar, funding causal, scopes sellados y siguiente paso C01 (`tests/test_b7_alpha_research_freeze.py`) |
 | `b8_demo_redirect_security` | B8-DM-004 | fault/security/integración HTTP local | opener sin redirect, allowlist exacta, 301/302/303/307/308, `Location` absoluto/relativo, downgrade simulado, endpoint firmado, sink cero y HALT persistente (`tests/test_b8_realtime_shadow_demo.py`) |
 | `b27_2r_prospective_integrity` | B27-2R-001…018 | causalidad/fault/durabilidad/reconciliación/proceso/gate | misión B27.2R, oráculos sintéticos y recomputación independiente (`tests/test_b27_2r_integrity.py`, `tests/test_b27_2_prospective_shadow.py`) |
+| `b28_alpha` | B28-001…010 | causalidad/modelo/economía/gate | WARMUP+TRAIN real para el resultado económico; fixtures sintéticos para contratos (`tests/test_b28_alpha.py`) |
 
 ## Pruebas de causalidad y timestamps
 
@@ -102,6 +103,14 @@ una. Los fixtures son sintéticos, no abren splits ni aportan evidencia
 económica. La misión
 [`B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md`](../missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md)
 es la autoridad normativa.
+
+## B28 — descubrimiento matemático
+
+`B28-001…010` cubren tres familias exactas, carga exclusiva WARMUP+TRAIN,
+objetivo next-open→4h, flat UTC, ajuste cronológico purgado, costos
+reconciliados, gross obligatorio, neto adverso, concentración temporal/símbolo
+y bloqueo de shadow/Demo tras `NO_PASS`. La evidencia económica real vive en
+`docs/evidence/B28_HISTORICAL_RESULT.json`; los tests no prueban alpha.
 
 ## Requisitos del propio sistema de pruebas
 

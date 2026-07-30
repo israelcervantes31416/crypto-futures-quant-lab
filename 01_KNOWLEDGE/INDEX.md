@@ -16,13 +16,12 @@ aliases: ["Knowledge Index"]
 Esta capa es derivada. Empezar por
 [`docs/START_HERE.md`](../docs/START_HERE.md) para autoridad canónica.
 
-## Misión vigente
+## Estado de misión
 
-Mandato USER 2026-07-29:
-[`docs/missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md`](../docs/missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md)
-— reparación causal, durable, contable y operativa del shadow B27.2, sin
-cambiar la economía congelada ni autorizar Demo. El alcance sólo es válido en
-[`docs/NEXT_MISSION.md`](../docs/NEXT_MISSION.md).
+B28 cerró `B28_ECONOMIC_NO_PASS`; ninguna familia H/S/L fue elegible para
+shadow. B27.2R continúa operativamente sin cambios. La autoridad de alcance es
+[`docs/NEXT_MISSION.md`](../docs/NEXT_MISSION.md) y el cierre B28 vive en
+[`docs/missions/B28_ADVANCED_MATHEMATICAL_ALPHA_DISCOVERY_TO_SHADOW.md`](../docs/missions/B28_ADVANCED_MATHEMATICAL_ALPHA_DISCOVERY_TO_SHADOW.md).
 
 ## Navegación
 
