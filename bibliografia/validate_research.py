@@ -707,6 +707,20 @@ EXPECTED_PYTHON_FILES = {
     "b27flow/reader.py",
     "b27flow/shadow.py",
     "tests/test_b27_prospective_foundation.py",
+    # B28 (mandato USER 2026-07-29, autoridad Codex): exactamente tres
+    # familias matemáticas sobre WARMUP+TRAIN público. Sin red, credenciales,
+    # órdenes, splits sellados ni shadow tras el NO_PASS económico.
+    "b28alpha/__init__.py",
+    "b28alpha/__main__.py",
+    "b28alpha/contracts.py",
+    "b28alpha/data.py",
+    "b28alpha/economics.py",
+    "b28alpha/experiment.py",
+    "b28alpha/features.py",
+    "b28alpha/mathutils.py",
+    "b28alpha/models.py",
+    "b28alpha/status.py",
+    "tests/test_b28_alpha.py",
 }
 
 # Hosts públicos read-only autorizados por G3 SOLO dentro de g3data/ y sus tests.
