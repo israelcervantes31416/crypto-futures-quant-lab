@@ -13,6 +13,10 @@
 - B28: `B28_ECONOMIC_NO_PASS`; H/S/L rechazadas y ningún shadow iniciado.
 - B29: `B29_ECONOMIC_NO_PASS`; el mecanismo event-level integrado no superó
   la estabilidad transversal y ningún shadow fue iniciado.
+- B30: `B30_ECONOMIC_NO_PASS`; la ley distribucional de trayectorias está bien
+  calibrada y el canal de deriva es positivo en estimación puntual, pero no
+  alcanza los pisos económicos en meses no usados para seleccionar componentes.
+  Ningún freeze y ningún shadow B30 iniciado.
 - VALIDATION y TEST de B24/B25/B26 permanecen sellados y no abiertos.
 - Sólo B27.2R autoriza shadow prospectivo de datos públicos, con cero órdenes,
   después de cumplir su época e invariantes reparados. Demo, mainnet
@@ -82,6 +86,30 @@ Resultado exacto: `B29_ECONOMIC_NO_PASS`. No se relajaron pisos, no existe
 freeze, shadow B29 o elegibilidad Demo. Evidencia:
 [`evidence/B29_HISTORICAL_RESULT.json`](evidence/B29_HISTORICAL_RESULT.json).
 
+## B30 — ley distribucional de trayectorias y control estocástico
+
+B30 leyó sólo de lectura el panel event-level B29 `b29_event_5s_a4aa3c39ed7fa465`
+(20,244 decisiones causales, rejilla 5 min, horizonte primario 8h fijado de
+antemano por geometría de costos). Cronología anidada: parámetros en meses
+previos, selección de componentes en 2026-03/04, evaluación económica única en
+2026-05/06/07. VALIDATION/TEST/OOS y outcomes B27.2R no se abrieron ni usaron.
+
+- Escala fuerte y calibrada: `R²` fuera de muestra 0.62–0.66; cobertura 50% =
+  0.549 y 90% = 0.939.
+- Por paro opcional, una política de barreras sobre un martingala tiene
+  esperanza bruta cero: la volatilidad sola no puede pagar.
+- Único canal de deriva vivo: momentum condicionado por volatilidad, −0.16 bps
+  (t=−0.04) en estado tranquilo contra +46.75 bps (t=3.98) en estado activo.
+- Evaluación limpia: 45 trades, gross +6.543, net +0.694, **adverso −0.705
+  USDT**, PF 1.046; incumple cuatro pisos predeclarados.
+- Límite vinculante: 252 ventanas independientes de 8h contra ~1,166 necesarias
+  para t=2 frente a 13 bps de costo.
+
+Resultado exacto: `B30_ECONOMIC_NO_PASS`. Sin pisos relajados, freeze, shadow
+B30 ni elegibilidad Demo. Especificación, tablas y diagnóstico completo:
+[`missions/B30_RESULT.md`](missions/B30_RESULT.md); evidencia:
+[`evidence/B30_HISTORICAL_RESULT.json`](evidence/B30_HISTORICAL_RESULT.json).
+
 ## Resultado económico B26
 
 La confirmación 2 consumida una sola vez terminó:
@@ -142,6 +170,6 @@ La conciliación Binance Futures Demo fue exclusivamente GET:
 
 ## Siguiente alcance
 
-B27.2R continúa sólo como operación prospectiva ya autorizada. B29 está
-cerrada `NO_PASS` y no existe nueva misión económica. El alcance y las
+B27.2R continúa sólo como operación prospectiva ya autorizada. B29 y B30 están
+cerradas `NO_PASS` y no existe nueva misión económica. El alcance y las
 prohibiciones se enrutan únicamente desde [`NEXT_MISSION.md`](NEXT_MISSION.md).
