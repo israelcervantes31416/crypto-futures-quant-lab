@@ -721,6 +721,20 @@ EXPECTED_PYTHON_FILES = {
     "b28alpha/models.py",
     "b28alpha/status.py",
     "tests/test_b28_alpha.py",
+    # B29 (mandato USER 2026-07-29): mecanismo integrado event-level sobre
+    # archivos públicos oficiales. Adquisición GET-only, cero credenciales,
+    # órdenes, splits sellados o shadow tras el NO_PASS económico.
+    "b29alpha/__init__.py",
+    "b29alpha/__main__.py",
+    "b29alpha/cli.py",
+    "b29alpha/contracts.py",
+    "b29alpha/data.py",
+    "b29alpha/economics.py",
+    "b29alpha/experiment.py",
+    "b29alpha/model.py",
+    "b29alpha/paths.py",
+    "b29alpha/status.py",
+    "tests/test_b29_alpha.py",
 }
 
 # Hosts públicos read-only autorizados por G3 SOLO dentro de g3data/ y sus tests.
@@ -778,6 +792,10 @@ B13_ENDPOINT_ENFORCEMENT_FILES = {
 # ensambla sus tokens prohibidos por fragmentos, así que ningún literal de
 # endpoint de órdenes o credencial entra al repositorio.
 B27_ENDPOINT_ENFORCEMENT_FILES: set[str] = set()
+B29_READONLY_NETWORK_FILES = {
+    "b29alpha/data.py",
+    "configs/track_b/b29_event_level_v1.json",
+}
 
 
 def is_b13_network_path(relative_path: str) -> bool:
@@ -918,6 +936,7 @@ def is_readonly_live_endpoint_allowed(relative_path: str) -> bool:
         or is_b21_3_network_path(relative_path)
         or is_b24_network_path(relative_path)
         or is_b26_network_path(relative_path)
+        or relative_path in B29_READONLY_NETWORK_FILES
         # B10: descargador de datos públicos (GET sin credenciales, allowlist
         # interna de paths fapi públicos; misma clase read-only que b2data)
         or relative_path == "b10alpha/download.py"

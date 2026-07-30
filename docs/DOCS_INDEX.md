@@ -10,6 +10,9 @@
 - `NEXT_MISSION.md` — alcance siguiente.
 - `missions/B28_ADVANCED_MATHEMATICAL_ALPHA_DISCOVERY_TO_SHADOW.md` —
   autoridad y cierre terminal `B28_ECONOMIC_NO_PASS`.
+- `missions/B29_CROSS_MARKET_EVENT_LEVEL_LATENT_INTENSITY_ALPHA.md` —
+  autoridad, mecanismo event-level integrado y cierre
+  `B29_ECONOMIC_NO_PASS`.
 - `missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md` — contrato
   operativo de la época prospectiva que continúa sin cambios.
 - `missions/INTRADAY_ALPHA_DISCOVERY.md` — mandato USER previo, fases 0-3
