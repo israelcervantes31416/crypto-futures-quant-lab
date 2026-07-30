@@ -4,7 +4,7 @@ type: research
 status: UNVERIFIED
 authority: derived
 created: 2026-07-29
-updated: 2026-07-29
+updated: 2026-07-30
 sources: ["docs/gates/b27/B27_IMPLEMENTATION_REPORT_2026-07-29.md", "docs/gates/b27/B27_COLLECTOR_CAPABILITY_MATRIX_2026-07-29.md", "docs/gates/b27/B27_PROSPECTIVE_PREREGISTRATION_2026-07-29.json", "docs/gates/b27/B27_CODEX_VERIFICATION_HANDOFF.md"]
 related: ["01_KNOWLEDGE/40_research/RESEARCH_INDEX.md", "01_KNOWLEDGE/40_research/B25_B26_TERMINAL_SEMANTICS.md"]
 tags: ["research", "b27", "prospective", "order-flow"]
@@ -40,6 +40,17 @@ colector, contratos de datos, eventos y features, protocolo shadow de cero
   sellada e intacta, con fallo cerrado en el lector.
 - Cero órdenes, cero endpoints autenticados, cero credenciales, verificado por
   escaneo estático y pruebas.
+
+## B27.1 (2026-07-30)
+
+Colector reparado: los trades agregados se persisten vía /fapi/v1/aggTrades
+porque la superficie WebSocket de este entorno no entrega ggTrade,
+markPriceUpdate ni orceOrder. Sonda de 8 minutos: 16 313 trades, 0 huecos.
+Economía sobre 100 eventos de un solo día: los tres candidatos pierden después de
+costos (mejor gross +0.73 bps/trade contra 13 bps de costo); ningún piso de
+promoción se alcanza, shadow no se activó y Demo no es alcanzable. Muestra
+insuficiente para declarar NO_PASS. Estado:
+B27_1_COLLECTOR_FIXED_ALPHA_NOT_YET_PROVEN.
 
 ## Lo que esta página no afirma
 
