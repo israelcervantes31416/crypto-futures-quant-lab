@@ -691,6 +691,10 @@ EXPECTED_PYTHON_FILES = {
     # bordes de cuarto de hora. Sin red, sin credenciales, sin órdenes: lee los
     # segmentos durables del colector público B26 y emite decisiones shadow.
     "b27flow/__init__.py",
+    # B27.1: operador compacto y piloto económico retrospectivo, ambos read-only.
+    "b27flow/__main__.py",
+    "b27flow/pilot.py",
+    "tests/test_b27_1_collector_flow.py",
     "b27flow/contracts.py",
     "b27flow/coverage.py",
     "b27flow/decision.py",
