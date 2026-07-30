@@ -1,9 +1,29 @@
 # Siguiente misión
 
-**Estado:** B27_PROSPECTIVE_FOUNDATION_READY_WITH_RESERVATIONS
+**Estado:** B27_1_COLLECTOR_FIXED_ALPHA_NOT_YET_PROVEN
 **Mandato:** USER 2026-07-29
 **Misión vigente:**
+[`missions/B27_1_ORDER_FLOW_ALPHA_TO_DEMO_SPRINT.md`](missions/B27_1_ORDER_FLOW_ALPHA_TO_DEMO_SPRINT.md)
+**Fundación previa:**
 [`missions/B27_PROSPECTIVE_QUARTER_HOUR_ORDER_FLOW_ALPHA_FOUNDATION.md`](missions/B27_PROSPECTIVE_QUARTER_HOUR_ORDER_FLOW_ALPHA_FOUNDATION.md)
+
+## B27.1 — resultado
+
+Colector reparado y probado en vivo: los trades agregados se persisten por
+`/fapi/v1/aggTrades` (16 313 en 8 minutos, 0 huecos de id) porque la superficie
+WebSocket de este entorno no entrega `aggTrade`, `markPriceUpdate` ni
+`forceOrder`. `markPrice` se cubre con `premiumIndex`; las liquidaciones quedan
+bloqueadas sin endpoint público. Deriva de reloj ahora medida y durable.
+
+Economía: los tres candidatos de order flow pierden después de costos realistas
+sobre 100 eventos de un solo día (mejor gross +0.73 bps/trade frente a 13 bps de
+costo). Ningún candidato pasa los pisos de promoción; **shadow no activado, Demo
+no alcanzable**. La muestra es insuficiente para declarar `NO_PASS` económico.
+Detalle: [`gates/b27/B27_1_ORDER_FLOW_SPRINT_2026-07-30.md`](gates/b27/B27_1_ORDER_FLOW_SPRINT_2026-07-30.md).
+
+Estrategia activa: **ninguna**. Siguiente acción: reiniciar el colector desde
+`main` para acumular trades prospectivos y reevaluar el mecanismo sobre varios
+días.
 **Misión previa, fases 0-3 completas:**
 [`missions/INTRADAY_ALPHA_DISCOVERY.md`](missions/INTRADAY_ALPHA_DISCOVERY.md)
 

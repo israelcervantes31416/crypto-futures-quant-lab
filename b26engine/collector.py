@@ -33,6 +33,11 @@ ALLOWED_REST_PATHS = frozenset(
         "/fapi/v1/depth",
         "/fapi/v1/openInterest",
         "/fapi/v1/premiumIndex",
+        # B27.1: the venue's websocket surface reachable from this environment
+        # delivers bookTicker and depth only.  Aggregate trades are the primary
+        # input of the order-flow mechanism and they are available over this
+        # public GET, so they are polled instead of silently missing.
+        "/fapi/v1/aggTrades",
     }
 )
 DEFAULT_SYMBOLS = ("btcusdt", "ethusdt", "solusdt", "bnbusdt")
@@ -263,6 +268,8 @@ class MicrostructureCollector:
         symbols: tuple[str, ...] = DEFAULT_SYMBOLS,
         segment_seconds: int = 3600,
         code_commit: str | None = None,
+        agg_trade_interval_seconds: float = 1.0,
+        slow_poll_interval_seconds: float = 60.0,
     ) -> None:
         self.root = Path(root)
         self.symbols = tuple(symbol.lower() for symbol in symbols)
@@ -289,7 +296,15 @@ class MicrostructureCollector:
             "reconnects": 0,
             "rest_polls": 0,
             "rest_errors": 0,
+            "agg_trades": 0,
+            "agg_trade_gaps": 0,
+            "clock_samples": 0,
         }
+        #: Highest aggregate-trade id already persisted, per symbol.
+        self.agg_trade_last: dict[str, int] = {}
+        self.agg_trade_interval_seconds = agg_trade_interval_seconds
+        self.slow_poll_interval_seconds = slow_poll_interval_seconds
+        self._last_slow_poll = 0.0
         self._poll_thread: threading.Thread | None = None
         self._quality_lock = threading.Lock()
         self._record_lock = threading.RLock()
@@ -472,11 +487,115 @@ class MicrostructureCollector:
                     },
                 )
 
+    def _slow_poll_due(self) -> bool:
+        """Open interest and premium index keep their slow cadence."""
+        now = time.monotonic()
+        if now - self._last_slow_poll < self.slow_poll_interval_seconds:
+            return False
+        self._last_slow_poll = now
+        return True
+
+    def _poll_agg_trades(self, symbol: str) -> int:
+        """Persist aggregate trades from the public GET, with id-gap accounting.
+
+        The websocket `aggTrade` stream is not delivered on this venue surface, and
+        a trade stream that is subscribed but never persisted is worse than one
+        that is polled: the record looks complete while the mechanism's primary
+        input is missing.  Trades are deduplicated by aggregate id upstream, so a
+        repeated page costs nothing; a genuine hole in the id sequence is recorded
+        instead of being smoothed over.
+        """
+        upper = symbol.upper()
+        last_id = self.agg_trade_last.get(upper)
+        params = {"symbol": upper, "limit": 1000}
+        if last_id is not None:
+            params["fromId"] = last_id + 1
+        trades = public_get("/fapi/v1/aggTrades", params)
+        if not isinstance(trades, list) or not trades:
+            return 0
+        recorded = 0
+        for trade in trades:
+            try:
+                aggregate_id = int(trade["a"])
+                trade_time = int(trade["T"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if last_id is not None and aggregate_id > last_id + 1 and recorded == 0:
+                self.counters["agg_trade_gaps"] += 1
+                _append_durable(
+                    self.root / "gaps.jsonl",
+                    {
+                        "type": "AGG_TRADE_ID_GAP",
+                        "symbol": upper,
+                        "expected_next": last_id + 1,
+                        "observed_first": aggregate_id,
+                        "missing": aggregate_id - last_id - 1,
+                        "receive_time_ns": time.time_ns(),
+                        "classification": "unknown",
+                    },
+                )
+            payload = dict(trade)
+            payload["e"] = "aggTrade"
+            payload["s"] = upper
+            payload["E"] = trade_time
+            self._record(f"{symbol}@aggTradeRest", payload, source="PUBLIC_REST_GET")
+            recorded += 1
+            if last_id is None or aggregate_id > last_id:
+                last_id = aggregate_id
+        if last_id is not None:
+            self.agg_trade_last[upper] = last_id
+        self.counters["agg_trades"] += recorded
+        return recorded
+
+    def _record_clock_drift(self) -> None:
+        """Measure venue-versus-local clock offset; latency alone cannot show it."""
+        before_ns = time.time_ns()
+        payload = public_get("/fapi/v1/time")
+        after_ns = time.time_ns()
+        server_ms = int(payload["serverTime"])
+        local_ms = (before_ns + after_ns) / 2_000_000.0
+        _append_durable(
+            self.root / "clock.jsonl",
+            {
+                "type": "CLOCK_DRIFT_SAMPLE",
+                "server_time_ms": server_ms,
+                "local_time_ms": local_ms,
+                "local_minus_server_ms": local_ms - server_ms,
+                "round_trip_ms": (after_ns - before_ns) / 1_000_000.0,
+                "receive_time_ns": after_ns,
+            },
+        )
+        self.counters["clock_samples"] += 1
+
     def _poll_loop(self) -> None:
         while not self.stop_event.is_set():
             self._resync_pending()
-            if self.stop_event.wait(60.0):
+            for symbol in self.symbols:
+                if self.stop_event.is_set():
+                    break
+                try:
+                    self._poll_agg_trades(symbol)
+                    self.counters["rest_polls"] += 1
+                except Exception as exc:
+                    self.counters["rest_errors"] += 1
+                    _append_durable(
+                        self.root / "disconnects.jsonl",
+                        {
+                            "type": "AGG_TRADE_POLL_ERROR",
+                            "symbol": symbol.upper(),
+                            "error": type(exc).__name__,
+                            "receive_time_ns": time.time_ns(),
+                        },
+                    )
+            if self.stop_event.wait(self.agg_trade_interval_seconds):
                 break
+            if self.counters["rest_polls"] % 60 == 0:
+                try:
+                    self._record_clock_drift()
+                except Exception:
+                    self.counters["rest_errors"] += 1
+            if not self._slow_poll_due():
+                continue
             for symbol in self.symbols:
                 if self.stop_event.is_set():
                     break
@@ -640,6 +759,7 @@ class MicrostructureCollector:
             "symbols": [symbol.upper() for symbol in self.symbols],
             "counters": dict(self.counters),
             "depth_last_sequence": dict(self.depth_last),
+            "agg_trade_last_id": dict(self.agg_trade_last),
             "public_only": True,
             "credentials_used": False,
             "order_transmission": False,
