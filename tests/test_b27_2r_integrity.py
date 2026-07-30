@@ -226,6 +226,28 @@ class CausalEpochTests(unittest.TestCase):
                     expected_code_commit="b" * 40,
                 )
 
+    def test_collector_build_reads_byte_locked_windows_lock(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            lock_path = root / "collector.lock"
+            lock_path.write_text(
+                json.dumps(
+                    {
+                        "schema": "b26-collector-lock-v1",
+                        "collector_commit": TEST_COMMIT,
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with mock.patch.object(
+                prospective,
+                "read_json_strict",
+                side_effect=PermissionError("byte zero is locked"),
+            ):
+                self.assertEqual(
+                    prospective.collector_build(root), TEST_COMMIT
+                )
+
 
 class DurableAuthorityTests(unittest.TestCase):
     def runner_with_one_boundary(

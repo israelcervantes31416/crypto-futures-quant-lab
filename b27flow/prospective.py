@@ -225,6 +225,37 @@ def read_json_strict(path: Path, *, schema: str | None = None) -> dict:
     return payload
 
 
+def read_collector_lock(path: Path) -> dict:
+    """Read the B26 lock while its first byte is kernel-locked on Windows."""
+
+    path = Path(path)
+    try:
+        return read_json_strict(path)
+    except PermissionError:
+        # B26 deliberately locks byte zero for single-writer authority.  Windows
+        # denies a normal whole-file read while that byte-range lock is held, so
+        # read the unlocked tail and restore the known leading object delimiter.
+        try:
+            with path.open("rb") as handle:
+                handle.seek(1)
+                raw = b"{" + handle.read()
+        except OSError as exc:
+            raise B27ShadowError(
+                f"{path}: live collector lock cannot be read: {exc}"
+            ) from exc
+        try:
+            payload = _json_loads_strict(raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+            raise B27ShadowError(
+                f"{path}: malformed live collector lock: {exc}"
+            ) from exc
+        if not isinstance(payload, dict):
+            raise B27ShadowError(
+                f"{path}: live collector lock must be a JSON object"
+            )
+        return payload
+
+
 def read_jsonl(path: Path) -> list[dict]:
     """Strict JSONL reader used by all shadow authorities.
 
@@ -304,7 +335,7 @@ def collector_build(collector_root: Path) -> str | None:
     lock_path = root / "collector.lock"
     if lock_path.is_file():
         try:
-            lock = read_json_strict(lock_path)
+            lock = read_collector_lock(lock_path)
         except B27ShadowError:
             lock = {}
         value = lock.get("collector_commit")
