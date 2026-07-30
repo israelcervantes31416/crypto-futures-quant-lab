@@ -1,0 +1,222 @@
+{
+  "cost_assumptions": {
+    "half_spread": "observed at entry and exit",
+    "impact_bps_per_side": 0.5,
+    "notional_usdt": 250.0,
+    "slippage_bps_per_side": 1.0,
+    "taker_fee_per_side": 0.0005
+  },
+  "generated_utc": "2026-07-30T01:17:30.962526+00:00",
+  "preregistration_sha256": "89f72e2a807df1362254e399692ce2b8e25e99256c7641b2012b3a98df47545c",
+  "promotion": {
+    "V1": {
+      "checks": {
+        "net_positive": false,
+        "nontrivial_trades": true,
+        "not_one_day": true,
+        "not_one_symbol": false,
+        "profit_factor_above_1_05": false
+      },
+      "eligible": false
+    },
+    "V2": {
+      "checks": {
+        "net_positive": false,
+        "nontrivial_trades": true,
+        "not_one_day": true,
+        "not_one_symbol": false,
+        "profit_factor_above_1_05": false
+      },
+      "eligible": false
+    },
+    "V3": {
+      "checks": {
+        "net_positive": false,
+        "nontrivial_trades": false,
+        "not_one_day": true,
+        "not_one_symbol": false,
+        "profit_factor_above_1_05": false
+      },
+      "eligible": false
+    }
+  },
+  "sample": {
+    "coverage": {
+      "BNBUSDT": {
+        "book_states": 45,
+        "boundaries_considered": 86,
+        "events_built": 25,
+        "exit_references": 31,
+        "first_boundary_utc": "2026-07-28T23:30:00+00:00",
+        "flow_buckets": 500,
+        "last_boundary_utc": "2026-07-29T20:45:00+00:00"
+      },
+      "BTCUSDT": {
+        "book_states": 45,
+        "boundaries_considered": 86,
+        "events_built": 25,
+        "exit_references": 31,
+        "first_boundary_utc": "2026-07-28T23:30:00+00:00",
+        "flow_buckets": 500,
+        "last_boundary_utc": "2026-07-29T20:45:00+00:00"
+      },
+      "ETHUSDT": {
+        "book_states": 45,
+        "boundaries_considered": 86,
+        "events_built": 25,
+        "exit_references": 31,
+        "first_boundary_utc": "2026-07-28T23:30:00+00:00",
+        "flow_buckets": 500,
+        "last_boundary_utc": "2026-07-29T20:45:00+00:00"
+      },
+      "SOLUSDT": {
+        "book_states": 45,
+        "boundaries_considered": 86,
+        "events_built": 25,
+        "exit_references": 31,
+        "first_boundary_utc": "2026-07-28T23:30:00+00:00",
+        "flow_buckets": 500,
+        "last_boundary_utc": "2026-07-29T20:45:00+00:00"
+      }
+    },
+    "events": 100,
+    "nature": "retrospective development sample from the durable collector record; not the sealed prospective confirmation interval",
+    "symbols": [
+      "BNBUSDT",
+      "BTCUSDT",
+      "ETHUSDT",
+      "SOLUSDT"
+    ],
+    "utc_days": [
+      "2026-07-29"
+    ]
+  },
+  "schema": "b27-1-pilot-result-v1",
+  "signed_flow_source": {
+    "alignment": "bucket [t0-300s, t0] closed at the boundary",
+    "endpoint": "/futures/data/takerlongshortRatio",
+    "period": "5m",
+    "verified_against": "collector aggTrade record"
+  },
+  "variants": {
+    "V1": {
+      "abstentions": 70,
+      "cost_usdt": 10.11138632148624,
+      "description": "signed aggressive-flow imbalance",
+      "directional": {
+        "correlation": -0.19620466780335785,
+        "events": 100,
+        "mean_forward_return": -0.0010660747027766092,
+        "sign_agreement": 0.38,
+        "t_stat": -1.9808285492980109
+      },
+      "events": 100,
+      "expectancy_usdt": -0.7049102925606282,
+      "fees_usdt": 7.5,
+      "gross_usdt": -11.035922455332608,
+      "hit_rate": 0.3333333333333333,
+      "impact_usdt": 0.75,
+      "long": 12,
+      "max_drawdown_usdt": 22.037622567141657,
+      "net_by_day": {
+        "2026-07-29": -21.14730877681885
+      },
+      "net_by_symbol": {
+        "BNBUSDT": -7.50394791638466,
+        "BTCUSDT": -5.028301119096928,
+        "ETHUSDT": -0.450288206256106,
+        "SOLUSDT": -8.164771535081154
+      },
+      "net_usdt": -21.147308776818846,
+      "net_without_best_day": 3.552713678800501e-15,
+      "net_without_best_symbol": -20.697020570562742,
+      "profit_factor": 0.2928647628057623,
+      "short": 18,
+      "slippage_usdt": 1.5,
+      "spread_usdt": 0.36138632148623867,
+      "threshold": 0.21685312169379953,
+      "threshold_quantile": 0.7,
+      "trades": 30,
+      "turnover_usdt": 15000.0
+    },
+    "V2": {
+      "abstentions": 70,
+      "cost_usdt": 9.778618880874728,
+      "description": "aggressive flow divided by available depth",
+      "directional": {
+        "correlation": 0.04563045396188633,
+        "events": 100,
+        "mean_forward_return": -0.0010660747027766092,
+        "sign_agreement": 0.38,
+        "t_stat": 0.4521894537503064
+      },
+      "events": 100,
+      "expectancy_usdt": -0.30778074486458323,
+      "fees_usdt": 7.5,
+      "gross_usdt": 0.545196534937231,
+      "hit_rate": 0.5,
+      "impact_usdt": 0.75,
+      "long": 12,
+      "max_drawdown_usdt": 10.37752484095615,
+      "net_by_day": {
+        "2026-07-29": -9.233422345937498
+      },
+      "net_by_symbol": {
+        "BNBUSDT": 0.6217953607027384,
+        "BTCUSDT": -2.981514803268526,
+        "ETHUSDT": -6.873702903371708
+      },
+      "net_usdt": -9.233422345937496,
+      "net_without_best_day": 1.7763568394002505e-15,
+      "net_without_best_symbol": -9.855217706640236,
+      "profit_factor": 0.5790535577630651,
+      "short": 18,
+      "slippage_usdt": 1.5,
+      "spread_usdt": 0.028618880874726662,
+      "threshold": 7.407685235756856,
+      "threshold_quantile": 0.7,
+      "trades": 30,
+      "turnover_usdt": 15000.0
+    },
+    "V3": {
+      "abstentions": 71,
+      "cost_usdt": 9.685733669428657,
+      "description": "pressure conditioned by spread and volatility",
+      "directional": {
+        "correlation": -0.14810674472102267,
+        "events": 96,
+        "mean_forward_return": -0.0013688949637430646,
+        "sign_agreement": 0.3958333333333333,
+        "t_stat": -1.451961294379058
+      },
+      "events": 96,
+      "expectancy_usdt": -0.4875562549420438,
+      "fees_usdt": 7.25,
+      "gross_usdt": -4.453397723890612,
+      "hit_rate": 0.41379310344827586,
+      "impact_usdt": 0.7250000000000001,
+      "long": 11,
+      "max_drawdown_usdt": 15.029445183642077,
+      "net_by_day": {
+        "2026-07-29": -14.139131393319271
+      },
+      "net_by_symbol": {
+        "BNBUSDT": -7.300223171666287,
+        "BTCUSDT": -4.573925038511838,
+        "ETHUSDT": 0.9373126288158629,
+        "SOLUSDT": -3.2022958119570055
+      },
+      "net_usdt": -14.13913139331927,
+      "net_without_best_day": 1.7763568394002505e-15,
+      "net_without_best_symbol": -15.076444022135131,
+      "profit_factor": 0.43931356816766787,
+      "short": 18,
+      "slippage_usdt": 1.4500000000000002,
+      "spread_usdt": 0.2607336694286579,
+      "threshold": 0.19231460065112937,
+      "threshold_quantile": 0.7,
+      "trades": 29,
+      "turnover_usdt": 14500.0
+    }
+  }
+}

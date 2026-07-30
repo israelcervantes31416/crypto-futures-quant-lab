@@ -150,3 +150,20 @@ Registro append-only. Las entradas nuevas se añaden al final.
   independiente de Codex pendiente; nada promovido a canon.
 - Evidencia: [`docs/gates/b27/`](../docs/gates/b27/B27_IMPLEMENTATION_REPORT_2026-07-29.md);
   página derivada [`40_research/B27_PROSPECTIVE_FOUNDATION.md`](40_research/B27_PROSPECTIVE_FOUNDATION.md).
+
+## [2026-07-30] mission | B27.1: colector reparado, alpha no probada
+
+- Rama:
+esearch/b27-1-order-flow-sprint; base 3ce6fc6.
+- Causa real de los streams ausentes: la superficie WebSocket de este entorno no
+  entrega ggTrade, markPriceUpdate ni orceOrder; cuatro construcciones de
+  suscripcion dieron el mismo resultado y un stream unico de trades dio 0 eventos.
+- Correccion: poller publico /fapi/v1/aggTrades cada 1 s con dedup por id y
+  huecos durables, mas medicion de deriva de reloj. Sonda de 8 min: 16 313 trades
+  persistidos, 0 huecos, 0 errores REST.
+- Estimador de flujo verificado contra el registro propio: OFI -0.5381 vs -0.5380.
+- Economia: V1 net -21.15, V2 -9.23, V3 -14.14 USDT sobre 100 eventos de un dia;
+  mejor gross +0.73 bps/trade contra 13 bps de costo. Ningun piso de promocion.
+- Shadow no activado; Demo no alcanzable. Sin NO_PASS economico: muestra
+  insuficiente para refutar el mecanismo.
+- Evidencia: [docs/gates/b27/B27_1_ORDER_FLOW_SPRINT_2026-07-30.md](../docs/gates/b27/B27_1_ORDER_FLOW_SPRINT_2026-07-30.md).
