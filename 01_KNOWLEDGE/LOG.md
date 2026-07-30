@@ -185,3 +185,20 @@ esearch/b27-2-prospective-shadow; base 1473d03.
 - Operacion: python -m b27flow status y, al completar la muestra,
   python -m b27flow decide.
 - Estado: B27_2_PROSPECTIVE_SHADOW_RUNNING. Demo bloqueado.
+
+## [2026-07-30] mission | B27.2R: reparación de integridad prospectiva
+
+- Autoridad: mandato USER
+  [`docs/missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md`](../docs/missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md).
+- El shadow pre-reparación no puede probar época, causalidad en milisegundos,
+  reconciliación ni escritor real; no es evidencia promocionable y se preserva
+  completo en cuarentena sin editar JSONL.
+- La reparación añade época inmutable, backfill acotado, estados explícitos de
+  salida, autoridad JSONL estricta, reconciliación económica recomputada,
+  cobertura consecutiva, conteo único, supervisión de proceso y decisión
+  terminal exactamente una.
+- V1/V2/V3 y sus costos siguen congelados. Demo, órdenes, credenciales,
+  VALIDATION, TEST y OOS permanecen bloqueados.
+- Evidencia focal: `tests/test_b27_2r_integrity.py` y
+  `tests/test_b27_2_prospective_shadow.py`. Estado vivo:
+  `python -m b27flow status`.

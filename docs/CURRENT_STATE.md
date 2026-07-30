@@ -1,7 +1,7 @@
 # Estado canónico actual
 
 **Estado:** ACTIVE_CANONICAL
-**Corte:** 2026-07-29
+**Corte:** 2026-07-30
 **Autoridad:** consolidación canónica intradía
 **Sustituye para operación:** `docs/core/CURRENT_STATE.md`
 
@@ -11,8 +11,9 @@
 - B25: `B25_TRAIN_NO_PASS`; baseline estadística preservada.
 - B26: `B26_TRAIN_NO_PASS`; no mejora B25.
 - VALIDATION y TEST de B24/B25/B26 permanecen sellados y no abiertos.
-- No hay autorización de shadow de estrategia, Demo, mainnet autenticado,
-  órdenes, margen, apalancamiento o dinero real.
+- Sólo B27.2R autoriza shadow prospectivo de datos públicos, con cero órdenes,
+  después de cumplir su época e invariantes reparados. Demo, mainnet
+  autenticado, órdenes, margen, apalancamiento y dinero real siguen bloqueados.
 - Track A permanece pausado; sus freezes y decisiones D-20…D-40 no cambian.
 - Track A, sólo como referencia: G1 CERRADO Y RATIFICADO; G2
   `G2_CLOSED_G3_AUTHORIZED`; G3 CERRADO; G4 CERRADO; G5 CERRADO —
@@ -28,6 +29,18 @@
 | Herramientas B22 | `8aa4ef21…` | históricas; no motor activo |
 
 Detalles: [`engineering/CANONICAL_BASELINES.md`](engineering/CANONICAL_BASELINES.md).
+
+## B27.2R — reparación prospectiva
+
+El shadow B27.2 pre-reparación no es evidencia promocionable: su build no
+registró una época inmutable ni podía probar causalidad en milisegundos,
+reconciliación completa o autoridad de proceso. Su estado debe preservarse
+íntegro en cuarentena; ningún registro se corrige o elimina selectivamente.
+
+Sólo cuentan observaciones de una época B27.2R creada desde el código reparado
+y un colector público coincidente. `python -m b27flow status` es la autoridad
+operativa viva. La economía V1/V2/V3 permanece congelada y no existe resultado
+económico B27.2R ni autorización Demo.
 
 ## Resultado económico B26
 
@@ -90,12 +103,6 @@ La conciliación Binance Futures Demo fue exclusivamente GET:
 ## Siguiente alcance
 
 La misión vigente es
-[`missions/B27_PROSPECTIVE_QUARTER_HOUR_ORDER_FLOW_ALPHA_FOUNDATION.md`](missions/B27_PROSPECTIVE_QUARTER_HOUR_ORDER_FLOW_ALPHA_FOUNDATION.md),
-autorizada por mandato USER 2026-07-29: la fundación prospectiva está construida,
-la colección prospectiva no ha iniciado por el bloqueo del stream de trades
-agregados, la confirmación prospectiva sigue sellada e intacta y la verificación
-independiente de Codex está pendiente.
-[`missions/INTRADAY_ALPHA_DISCOVERY.md`](missions/INTRADAY_ALPHA_DISCOVERY.md)
-completó FASE 3 y no inició FASE 4.
-El alcance autorizado y lo que sigue prohibido están en
-[`NEXT_MISSION.md`](NEXT_MISSION.md), única autoridad de alcance.
+[`missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md`](missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md).
+El alcance autorizado y las prohibiciones se enrutan únicamente desde
+[`NEXT_MISSION.md`](NEXT_MISSION.md).
