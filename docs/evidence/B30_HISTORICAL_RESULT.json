@@ -1,0 +1,922 @@
+{
+  "ablation_protocol": {
+    "base_design": "HARQ scale, no latent filter, no volatility-state drift, Gaussian path law, no uncertainty decomposition, hold-to-horizon only, fixed small notional, no stopping",
+    "calibration_floor_placement": "The calibration floors are acceptance criteria, not selection criteria. Using them as a veto inside the elimination loop would conflate two different roles and, because the earliest folds are fitted on only two months of history, would freeze the elimination on a data-starved artefact. Calibration is reported for every trial and enforced once, on the evaluation months.",
+    "criterion_rationale": "Adverse-cost net PnL is the most conservative economic statistic available and is the one the mission requires to be positive, so it is the only criterion allowed to admit or remove complexity. Selecting on baseline net PnL or on any academic score would admit a component on evidence weaker than the acceptance floor itself.",
+    "elimination_must_converge": true,
+    "elimination_rounds_maximum": 9,
+    "increment_order": [
+      "latent_stochastic_volatility",
+      "event_intensity_scale",
+      "volatility_state_drift",
+      "uncertainty_decomposition",
+      "resampled_path_law",
+      "distributional_ml_residual",
+      "barrier_policy",
+      "uncertainty_aware_sizing",
+      "causal_optimal_stopping"
+    ],
+    "keep_criterion": "adverse_cost_net_pnl",
+    "mandatory_components": [
+      "uncertainty_decomposition"
+    ],
+    "mandatory_rationale": "Mission section 27 makes distinguishing aleatoric, epistemic and structural uncertainty non-negotiable, and section 9.2 requires epistemic uncertainty to reduce size or force FLAT. A component the mission mandates cannot be removed for economics, so it is excluded from the elimination candidate set rather than allowed to be killed.",
+    "phase_one": "Apply the increments cumulatively in the declared order and report every stage. This is the coherent progression the mission requires and it shows what each addition does in the presence of everything before it.",
+    "phase_three": "The surviving design is evaluated once on months that neither phase could see. That single evaluation, and only that one, decides economic acceptance, and it is where the probabilistic calibration floors are applied.",
+    "phase_two": "Backward elimination from the complete design. Each eliminable component is removed in turn; the removal that most improves adverse-cost net PnL is made permanent, and the round repeats until no removal helps.",
+    "retrospective_selection_forbidden": true,
+    "selected_candidate": "the design surviving backward elimination",
+    "selection_isolation": "Phases one and two are scored exclusively on the design-selection months. Component kill decisions therefore never touch the evaluation months, so the acceptance decision is not contaminated by the dozens of designs the elimination trials.",
+    "type": "CUMULATIVE_PROGRESSION_THEN_BACKWARD_ELIMINATION",
+    "why_not_forward_selection": "The components are not additive. The volatility-state drift is only defined once a latent volatility state exists, the epistemic haircut only bites once the drift coefficient is state dependent, and the barrier family only matters once the path law generates realistic excursions. Forward selection trials each component against a design that lacks its prerequisites, so it discards complementary components and cannot identify an integrated mechanism. Backward elimination evaluates each component in the presence of the others and is the correct protocol for interacting parts."
+  },
+  "authority": "USER 2026-07-30; Claude Code scientific ownership",
+  "b27_prospective_outcomes_used": false,
+  "calibration_of_selected_design": {
+    "coverage_50": {
+      "absolute_error": 0.049201277955271516,
+      "empirical": 0.5492012779552715,
+      "mean_width_bps": 272.5853433234547,
+      "n": 3130,
+      "nominal": 0.5
+    },
+    "coverage_90": {
+      "absolute_error": 0.0389776357827476,
+      "empirical": 0.9389776357827476,
+      "mean_width_bps": 826.3294752399025,
+      "n": 3130,
+      "nominal": 0.9
+    },
+    "crps_bps": 103.05477631936486,
+    "crps_skill_vs_gaussian": 0.024168637431227658,
+    "direction_reliability": {
+      "brier": 0.24804140848600575,
+      "brier_skill_vs_base_rate": -0.08333428058848225,
+      "max_absolute_error": 0.21501340920983775,
+      "n": 3130,
+      "table": [
+        {
+          "absolute_error": 0.040966715358931594,
+          "bin": 1,
+          "mean_forecast": 0.36650928631051755,
+          "n": 599,
+          "observed_frequency": 0.32554257095158595
+        },
+        {
+          "absolute_error": 0.15077711640211638,
+          "bin": 2,
+          "mean_forecast": 0.43014219576719576,
+          "n": 630,
+          "observed_frequency": 0.27936507936507937
+        },
+        {
+          "absolute_error": 0.1406572497420021,
+          "bin": 3,
+          "mean_forecast": 0.47811855005159964,
+          "n": 646,
+          "observed_frequency": 0.33746130030959753
+        },
+        {
+          "absolute_error": 0.11126281014023726,
+          "bin": 4,
+          "mean_forecast": 0.5449197680690399,
+          "n": 618,
+          "observed_frequency": 0.4336569579288026
+        },
+        {
+          "absolute_error": 0.21501340920983775,
+          "bin": 5,
+          "mean_forecast": 0.6137575222396651,
+          "n": 637,
+          "observed_frequency": 0.3987441130298273
+        }
+      ],
+      "weighted_absolute_error": 0.13294478833865814
+    },
+    "n": 3130,
+    "pit": {
+      "bins": 10,
+      "chi_square": 301.0223642172524,
+      "chi_square_per_bin": 30.10223642172524,
+      "max_absolute_bin_deviation": 0.04984025559105432,
+      "mean": 0.43692669269675094,
+      "n": 3130
+    },
+    "scale_by_regime": [
+      {
+        "mean_forecast_sigma_bps": 188.5671367555322,
+        "n": 626,
+        "realised_sd_bps": 150.77797780466608,
+        "regime": 1,
+        "standardised_kurtosis": 4.7762265496236935,
+        "standardised_sd": 0.7994705878852127
+      },
+      {
+        "mean_forecast_sigma_bps": 214.49859588856927,
+        "n": 626,
+        "realised_sd_bps": 165.16484766301795,
+        "regime": 2,
+        "standardised_kurtosis": 3.9340444821570664,
+        "standardised_sd": 0.7307696891473836
+      },
+      {
+        "mean_forecast_sigma_bps": 233.47560496309654,
+        "n": 626,
+        "realised_sd_bps": 170.87475391780998,
+        "regime": 3,
+        "standardised_kurtosis": 3.5510882960628534,
+        "standardised_sd": 0.7820491325009432
+      },
+      {
+        "mean_forecast_sigma_bps": 276.3389295508109,
+        "n": 626,
+        "realised_sd_bps": 198.1516430134843,
+        "regime": 4,
+        "standardised_kurtosis": 4.966324460037147,
+        "standardised_sd": 0.7135347127030145
+      },
+      {
+        "mean_forecast_sigma_bps": 362.37395099521376,
+        "n": 626,
+        "realised_sd_bps": 204.56856839108184,
+        "regime": 5,
+        "standardised_kurtosis": 6.088645444300268,
+        "standardised_sd": 0.614038309886384
+      }
+    ],
+    "standardised_residual": {
+      "kurtosis": 4.611826059149759,
+      "mean": -0.17500248640926708,
+      "sd": 0.7315212950577326
+    },
+    "tail_05": {
+      "absolute_error": 0.0244408945686901,
+      "empirical_rate": 0.025559105431309903,
+      "expected_rate": 0.05,
+      "level": 0.05,
+      "n": 3130,
+      "z": -6.273970344551481
+    },
+    "tail_95": {
+      "absolute_error": 0.014536741214057555,
+      "empirical_rate": 0.03546325878594249,
+      "expected_rate": 0.050000000000000044,
+      "level": 0.95,
+      "n": 3130,
+      "z": -3.7315771330338974
+    }
+  },
+  "chronology": {
+    "design_selection_months": [
+      "2026-03",
+      "2026-04"
+    ],
+    "evaluation_months": [
+      "2026-05",
+      "2026-06",
+      "2026-07"
+    ],
+    "folds": [
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07"
+    ],
+    "purge_hours": 8,
+    "test_points": [
+      2892,
+      2892,
+      2892,
+      2892,
+      2892
+    ],
+    "train_points": [
+      5784,
+      8676,
+      11568,
+      14460,
+      17352
+    ]
+  },
+  "compact_sha256": "6efc71a6da5f32af97cd34aef6e4095ab6012e2a594715072842ff7c4f3a5226",
+  "component_selection": {
+    "designs_trialled_on_selection_months": 36,
+    "elimination_converged": true,
+    "elimination_rounds_used": 3,
+    "kept_components": [
+      "volatility_state_drift",
+      "uncertainty_decomposition",
+      "resampled_path_law",
+      "barrier_policy",
+      "uncertainty_aware_sizing",
+      "causal_optimal_stopping"
+    ],
+    "killed_components": [
+      "latent_stochastic_volatility",
+      "event_intensity_scale",
+      "distributional_ml_residual"
+    ],
+    "mandatory_components": [
+      "uncertainty_decomposition"
+    ],
+    "selection_pressure_note": "36 designs were scored on the design-selection months, so their reported economics are selected and must not be read as clean out-of-sample results. Only the evaluation-month row is unselected."
+  },
+  "concentration_and_stress": {
+    "both_directions_positive_gross": true,
+    "directions": {
+      "long_only": {
+        "adverse_cost_net_pnl": -0.4906938267398625,
+        "gross_expectancy_bps": 13.7519128786197,
+        "n": 21,
+        "net_pnl": 0.1435768399268036
+      },
+      "short_only": {
+        "adverse_cost_net_pnl": -0.2143410412759129,
+        "gross_expectancy_bps": 15.231417145725365,
+        "n": 24,
+        "net_pnl": 0.5505950003907539
+      }
+    },
+    "leave_one_day_out": {
+      "2026-05-01": 1.8523177459979656,
+      "2026-05-04": 1.566543649122752,
+      "2026-05-07": -0.2828241493762804,
+      "2026-05-09": 1.1355773974911316,
+      "2026-05-22": 1.1323415127797898,
+      "2026-05-27": 1.4848133922383804,
+      "2026-06-02": 0.14505638798387177,
+      "2026-06-03": -0.28466809146304684,
+      "2026-06-05": 0.8308992577899454,
+      "2026-06-07": 1.6380200489887655,
+      "2026-07-02": -3.5043858464185496,
+      "2026-07-04": 0.8602786949886954,
+      "2026-07-13": 1.3488360700673308,
+      "2026-07-14": 0.416602895584006,
+      "2026-07-16": 1.3789967986710494
+    },
+    "leave_one_month_out": {
+      "2026-05": 3.417910346665951,
+      "2026-06": 0.2467920823468629,
+      "2026-07": -2.2763587483776986
+    },
+    "long_gross_expectancy_inference": {
+      "blocks": 12,
+      "mean": 13.7519128786197,
+      "n": 21,
+      "p05": -18.44890937087646,
+      "p95": 63.756926544815244,
+      "standard_error": 26.33709502504372,
+      "t": 0.522149951068754
+    },
+    "minimum_leave_one_day_out": -3.5043858464185496,
+    "minimum_leave_one_month_out": -2.2763587483776986,
+    "minimum_single_symbol_net": 0.178488644452668,
+    "n": 45,
+    "net_pnl": 0.6941718403175576,
+    "per_symbol": {
+      "BTCUSDT": {
+        "adverse_cost_net_pnl": -0.024133334713998478,
+        "gross_expectancy_bps": 15.793709872822248,
+        "n": 6,
+        "net_pnl": 0.178488644452668
+      },
+      "ETHUSDT": {
+        "adverse_cost_net_pnl": -0.6809015333017783,
+        "gross_expectancy_bps": 14.348254428499716,
+        "n": 39,
+        "net_pnl": 0.5156831958648892
+      }
+    },
+    "short_gross_expectancy_inference": {
+      "blocks": 14,
+      "mean": 15.231417145725365,
+      "n": 24,
+      "p05": -8.86257326679381,
+      "p95": 31.268771382301733,
+      "standard_error": 12.114361078485647,
+      "t": 1.2573025557885522
+    },
+    "survives_every_leave_one_out": false,
+    "worst_single_day_removed": {
+      "day": "2026-07-02",
+      "net_pnl_without_it": -3.5043858464185496
+    }
+  },
+  "contract_sha256": "9bb96dc4ad964c2214ca485c2fa23800f605a9f602a0616904b96075e8a419e3",
+  "created_utc": "2026-07-30T15:58:31.367725+00:00",
+  "credentials_used": false,
+  "data_quality": {
+    "exchange_timestamp_resolution": {
+      "futures": "millisecond",
+      "spot": "microsecond"
+    },
+    "historical_receive_time": "UNAVAILABLE_FROM_OFFICIAL_ARCHIVE_NOT_FABRICATED",
+    "max_perp_event_age_ms": 10683,
+    "median_perp_event_age_ms": 136.0,
+    "p99_perp_event_age_ms": 1696.0,
+    "stale_perp_bucket_share": 0.00011423761423761423
+  },
+  "dataset": {
+    "dataset_file_sha256": "cf2c3a687cdb9775ddc2ba3b3573f6058013fd245729c8419849d1513a35d037",
+    "dataset_id": "b29_event_5s_a4aa3c39ed7fa465",
+    "days": [
+      "2026-01-20",
+      "2026-01-24",
+      "2026-01-26",
+      "2026-01-27",
+      "2026-01-30",
+      "2026-01-31",
+      "2026-02-01",
+      "2026-02-05",
+      "2026-02-06",
+      "2026-02-10",
+      "2026-02-21",
+      "2026-02-22",
+      "2026-03-04",
+      "2026-03-14",
+      "2026-03-16",
+      "2026-03-18",
+      "2026-03-23",
+      "2026-03-27",
+      "2026-04-07",
+      "2026-04-08",
+      "2026-04-12",
+      "2026-04-13",
+      "2026-04-19",
+      "2026-04-25",
+      "2026-05-01",
+      "2026-05-04",
+      "2026-05-07",
+      "2026-05-09",
+      "2026-05-22",
+      "2026-05-27",
+      "2026-06-02",
+      "2026-06-03",
+      "2026-06-05",
+      "2026-06-07",
+      "2026-06-13",
+      "2026-06-14",
+      "2026-07-02",
+      "2026-07-04",
+      "2026-07-11",
+      "2026-07-13",
+      "2026-07-14",
+      "2026-07-16"
+    ],
+    "decision_points": 20244,
+    "decision_points_per_day_symbol": 241,
+    "features": 69,
+    "primary_horizon": "8h",
+    "source_manifest_sha256": "3876f3b57d09e8c856c77ec226b459dc743478799cce5be7637aa5de89fba47a",
+    "symbols": [
+      "BTCUSDT",
+      "ETHUSDT"
+    ]
+  },
+  "demo_state": "BLOCKED_ECONOMIC_NO_PASS",
+  "economic_ablation_on_selection_months": [
+    {
+      "adverse_cost_net_pnl": 1.251292283210197,
+      "closed_trades": 37,
+      "eligible_for_shadow": false,
+      "gross_pnl": 7.286544324876864,
+      "kept": true,
+      "net_pnl": 2.4472544082101977,
+      "phase": "cumulative",
+      "profit_factor": 1.0867720786789283,
+      "stage": "harq_baseline"
+    },
+    {
+      "adverse_cost_net_pnl": 4.495706321308839,
+      "closed_trades": 37,
+      "eligible_for_shadow": false,
+      "gross_pnl": 10.534539321308841,
+      "kept": true,
+      "net_pnl": 5.698428362975508,
+      "phase": "cumulative",
+      "profit_factor": 1.21432303039291,
+      "stage": "latent_stochastic_volatility"
+    },
+    {
+      "adverse_cost_net_pnl": 9.37814819271995,
+      "closed_trades": 36,
+      "eligible_for_shadow": false,
+      "gross_pnl": 15.27544513021995,
+      "kept": true,
+      "net_pnl": 10.564534067719949,
+      "phase": "cumulative",
+      "profit_factor": 1.4283980536455643,
+      "stage": "event_intensity_scale"
+    },
+    {
+      "adverse_cost_net_pnl": 17.75461220501695,
+      "closed_trades": 35,
+      "eligible_for_shadow": false,
+      "gross_pnl": 23.459329246683616,
+      "kept": true,
+      "net_pnl": 18.858782288350287,
+      "phase": "cumulative",
+      "profit_factor": 1.980013884476424,
+      "stage": "volatility_state_drift"
+    },
+    {
+      "adverse_cost_net_pnl": 7.79887434226524,
+      "closed_trades": 13,
+      "eligible_for_shadow": false,
+      "gross_pnl": 9.237983671652582,
+      "kept": true,
+      "net_pnl": 8.077475158721983,
+      "phase": "cumulative",
+      "profit_factor": 2.8009114091704506,
+      "stage": "uncertainty_decomposition"
+    },
+    {
+      "adverse_cost_net_pnl": 6.683042082852125,
+      "closed_trades": 16,
+      "eligible_for_shadow": false,
+      "gross_pnl": 8.313966421564421,
+      "kept": true,
+      "net_pnl": 6.9936206797417615,
+      "phase": "cumulative",
+      "profit_factor": 2.440793206326826,
+      "stage": "resampled_path_law"
+    },
+    {
+      "adverse_cost_net_pnl": 3.3445952366654823,
+      "closed_trades": 22,
+      "eligible_for_shadow": false,
+      "gross_pnl": 6.138055403974487,
+      "kept": true,
+      "net_pnl": 3.906587447539443,
+      "phase": "cumulative",
+      "profit_factor": 1.3414168703036287,
+      "stage": "distributional_ml_residual"
+    },
+    {
+      "adverse_cost_net_pnl": 3.3445952366654823,
+      "closed_trades": 22,
+      "eligible_for_shadow": false,
+      "gross_pnl": 6.138055403974487,
+      "kept": true,
+      "net_pnl": 3.906587447539443,
+      "phase": "cumulative",
+      "profit_factor": 1.3414168703036287,
+      "stage": "barrier_policy"
+    },
+    {
+      "adverse_cost_net_pnl": 4.806191704307757,
+      "closed_trades": 22,
+      "eligible_for_shadow": false,
+      "gross_pnl": 8.426269120974425,
+      "kept": true,
+      "net_pnl": 5.531921412641093,
+      "phase": "cumulative",
+      "profit_factor": 1.3784183535396157,
+      "stage": "uncertainty_aware_sizing"
+    },
+    {
+      "adverse_cost_net_pnl": -0.5048790309930672,
+      "closed_trades": 26,
+      "eligible_for_shadow": false,
+      "gross_pnl": 3.740207094006934,
+      "kept": true,
+      "net_pnl": 0.3364955731735999,
+      "phase": "cumulative",
+      "profit_factor": 1.0238782255268226,
+      "stage": "causal_optimal_stopping"
+    }
+  ],
+  "evaluation_reference_designs": {
+    "reference_base_design": {
+      "adverse_cost_net_pnl": 12.285153990305034,
+      "closed_trades": 52,
+      "gross_expectancy_bps": 39.994900942894304,
+      "gross_pnl": 20.797348490305037,
+      "net_pnl": 14.007122990305035,
+      "profit_factor": 1.6086503281700961
+    },
+    "reference_complete_cumulative_design": {
+      "adverse_cost_net_pnl": -0.7544359691334881,
+      "closed_trades": 48,
+      "gross_expectancy_bps": 14.580387477499679,
+      "gross_pnl": 6.998585989199846,
+      "net_pnl": 0.7864898225331791,
+      "profit_factor": 1.049546796123624
+    },
+    "reference_drift_only_no_control_layer": {
+      "adverse_cost_net_pnl": 6.16950182828056,
+      "closed_trades": 19,
+      "gross_expectancy_bps": 65.62727480826017,
+      "gross_pnl": 8.224774503446168,
+      "net_pnl": 6.590264880388936,
+      "profit_factor": 2.6328544743795232
+    }
+  },
+  "final_evaluation": {
+    "acceptance_checks": {
+      "both_symbols_traded": true,
+      "direction_calibration_acceptable": false,
+      "drawdown_compatible": true,
+      "gross_exceeds_costs": true,
+      "interval_calibration_acceptable": true,
+      "long_and_short_present": true,
+      "minimum_closed_trades": true,
+      "minimum_positive_test_months": true,
+      "minimum_trading_days": true,
+      "positive_adverse_net": false,
+      "positive_expected_utility": true,
+      "positive_gross": true,
+      "positive_net": true,
+      "positive_without_best_day": false,
+      "positive_without_best_month": false,
+      "positive_without_best_symbol": true,
+      "profit_factor_above_one": true,
+      "risk_of_ruin_acceptable": true
+    },
+    "adverse_cost_net_pnl": -0.7050348680157761,
+    "certainty_equivalent_usdt": 0.20898105900710867,
+    "closed_trades": 45,
+    "eligible_for_shadow": false,
+    "exit_reasons": {
+      "continuation_exit": 42,
+      "horizon_or_daily_flat": 2,
+      "take_profit": 1
+    },
+    "gross_expectancy_bps": 14.540981821076052,
+    "gross_pnl": 6.543441819484224,
+    "long_count": 21,
+    "maximum_drawdown": 4.204649701248642,
+    "mean_holding_minutes": 111.0,
+    "net_by_month": {
+      "2026-05": -2.7237385063483934,
+      "2026-06": 0.4473797579706945,
+      "2026-07": 2.970530588695257
+    },
+    "net_by_symbol": {
+      "BTCUSDT": 0.178488644452668,
+      "ETHUSDT": 0.5156831958648883
+    },
+    "net_pnl": 0.6941718403175576,
+    "net_without_best_day": -3.5043858464185496,
+    "net_without_best_month": -2.2763587483776995,
+    "net_without_best_symbol": 0.17848864445266932,
+    "positive_test_months": 2,
+    "profit_factor": 1.046093841129327,
+    "short_count": 24,
+    "trading_days": 15
+  },
+  "final_evaluation_risk_of_ruin": {
+    "expected_longest_losing_streak": 5.268,
+    "median_final_equity": 250.14555946779313,
+    "median_maximum_drawdown": 5.111743413340804,
+    "median_recovery_trades": 28.0,
+    "p05_final_equity": 243.32747301249876,
+    "p95_maximum_drawdown": 8.693536800594995,
+    "probability_below_floor": 0.0,
+    "replicates": 4000
+  },
+  "final_status": "B30_ECONOMIC_NO_PASS",
+  "gate_population_on_evaluation_months": {
+    "reference_base_design": {
+      "by_month": {
+        "2026-05": {
+          "gross_bps": -5.111298772931933,
+          "n": 1818,
+          "net_bps": -18.111298772931935
+        },
+        "2026-06": {
+          "gross_bps": 50.230896285531145,
+          "n": 1861,
+          "net_bps": 37.230896285531145
+        },
+        "2026-07": {
+          "gross_bps": 26.537178960212415,
+          "n": 1387,
+          "net_bps": 13.537178960212415
+        }
+      },
+      "by_symbol": {
+        "BTCUSDT": {
+          "gross_bps": 16.480179813943355,
+          "n": 2407,
+          "net_bps": 3.4801798139433573,
+          "t": 0.8592306402171337
+        },
+        "ETHUSDT": {
+          "gross_bps": 30.58541979083723,
+          "n": 2659,
+          "net_bps": 17.585419790837225,
+          "t": 1.7206358196695497
+        }
+      },
+      "cost_bps": 13.0,
+      "gross_expectancy_bps": 23.883621009869294,
+      "gross_p05_bps": -1.287362529208077,
+      "gross_p95_bps": 52.34518014375796,
+      "gross_t_day_clustered": 1.462224851698306,
+      "independent_days": 18,
+      "n": 5066,
+      "net_expectancy_bps": 10.883621009869294,
+      "positive_months": 2,
+      "share_covering_cost": 0.5167785234899329,
+      "share_positive": 0.5582313462297671
+    },
+    "reference_complete_cumulative_design": {
+      "by_month": {
+        "2026-05": {
+          "gross_bps": 12.087471606332684,
+          "n": 1421,
+          "net_bps": -0.9125283936673101
+        },
+        "2026-06": {
+          "gross_bps": 68.54643078768476,
+          "n": 1401,
+          "net_bps": 55.54643078768475
+        },
+        "2026-07": {
+          "gross_bps": -34.582807476806686,
+          "n": 1018,
+          "net_bps": -47.582807476806686
+        }
+      },
+      "by_symbol": {
+        "BTCUSDT": {
+          "gross_bps": 16.86826613506065,
+          "n": 1667,
+          "net_bps": 3.868266135060654,
+          "t": 0.6420695919174401
+        },
+        "ETHUSDT": {
+          "gross_bps": 22.95681041307399,
+          "n": 2173,
+          "net_bps": 9.95681041307399,
+          "t": 0.9545165767987457
+        }
+      },
+      "cost_bps": 13.0,
+      "gross_expectancy_bps": 20.313684550717678,
+      "gross_p05_bps": -16.187600683660374,
+      "gross_p95_bps": 56.182146150355166,
+      "gross_t_day_clustered": 0.9251955670798708,
+      "independent_days": 18,
+      "n": 3840,
+      "net_expectancy_bps": 7.3136845507176815,
+      "positive_months": 1,
+      "share_covering_cost": 0.5278645833333333,
+      "share_positive": 0.5682291666666667
+    },
+    "reference_drift_only_no_control_layer": {
+      "by_month": {
+        "2026-05": {
+          "gross_bps": -19.208550135836056,
+          "n": 943,
+          "net_bps": -32.208550135836056
+        },
+        "2026-06": {
+          "gross_bps": 68.54643078768476,
+          "n": 1401,
+          "net_bps": 55.54643078768475
+        },
+        "2026-07": {
+          "gross_bps": 36.12659463814729,
+          "n": 786,
+          "net_bps": 23.12659463814729
+        }
+      },
+      "by_symbol": {
+        "BTCUSDT": {
+          "gross_bps": 24.237613201420068,
+          "n": 1324,
+          "net_bps": 11.237613201420066,
+          "t": 0.8275820786647573
+        },
+        "ETHUSDT": {
+          "gross_bps": 41.09899793042998,
+          "n": 1806,
+          "net_bps": 28.09899793042998,
+          "t": 1.7240234963211327
+        }
+      },
+      "cost_bps": 13.0,
+      "gross_expectancy_bps": 33.96657831982004,
+      "gross_p05_bps": -1.4600775430392345,
+      "gross_p95_bps": 71.73092291124904,
+      "gross_t_day_clustered": 1.5169170763521331,
+      "independent_days": 18,
+      "n": 3130,
+      "net_expectancy_bps": 20.966578319820034,
+      "positive_months": 2,
+      "share_covering_cost": 0.5389776357827476,
+      "share_positive": 0.576996805111821
+    },
+    "selected_candidate_evaluation": {
+      "by_month": {
+        "2026-05": {
+          "gross_bps": -19.425821545507468,
+          "n": 973,
+          "net_bps": -32.42582154550747
+        },
+        "2026-06": {
+          "gross_bps": 66.2593027151698,
+          "n": 1377,
+          "net_bps": 53.25930271516979
+        },
+        "2026-07": {
+          "gross_bps": 36.534746778920685,
+          "n": 780,
+          "net_bps": 23.534746778920685
+        }
+      },
+      "by_symbol": {
+        "BTCUSDT": {
+          "gross_bps": 22.411393913503503,
+          "n": 1328,
+          "net_bps": 9.411393913503504,
+          "t": 0.7688099982103527
+        },
+        "ETHUSDT": {
+          "gross_bps": 39.44090279990873,
+          "n": 1802,
+          "net_bps": 26.440902799908724,
+          "t": 1.6818596440613742
+        }
+      },
+      "cost_bps": 13.0,
+      "gross_expectancy_bps": 32.21560318292913,
+      "gross_p05_bps": -2.4502190786087272,
+      "gross_p95_bps": 70.52706707078035,
+      "gross_t_day_clustered": 1.4531316659222095,
+      "independent_days": 18,
+      "n": 3130,
+      "net_expectancy_bps": 19.21560318292913,
+      "positive_months": 2,
+      "share_covering_cost": 0.534185303514377,
+      "share_positive": 0.5731629392971246
+    }
+  },
+  "horizon_stability_on_evaluation_months": {
+    "2h": {
+      "by_symbol_gross_bps": {
+        "BTCUSDT": -76.52960025626666,
+        "ETHUSDT": -15.341792078161552
+      },
+      "cost_bps": 13.0,
+      "gross_expectancy_bps": -27.886572834342097,
+      "gross_p05_bps": -50.88871952093145,
+      "gross_t_day_clustered": -1.5921676316843554,
+      "n": 239,
+      "net_expectancy_bps": -40.8865728343421,
+      "share_covering_cost": 0.36401673640167365
+    },
+    "4h": {
+      "by_symbol_gross_bps": {
+        "BTCUSDT": 2.6690581637451736,
+        "ETHUSDT": 33.26199539551264
+      },
+      "cost_bps": 13.0,
+      "gross_expectancy_bps": 21.341774357008656,
+      "gross_p05_bps": -1.0103823938152148,
+      "gross_t_day_clustered": 1.5413737191238794,
+      "n": 1776,
+      "net_expectancy_bps": 8.341774357008656,
+      "share_covering_cost": 0.46283783783783783
+    },
+    "8h": {
+      "by_symbol_gross_bps": {
+        "BTCUSDT": 22.411393913503503,
+        "ETHUSDT": 39.44090279990873
+      },
+      "cost_bps": 13.0,
+      "gross_expectancy_bps": 32.21560318292913,
+      "gross_p05_bps": -4.718908808770091,
+      "gross_t_day_clustered": 1.4298601693330548,
+      "n": 3130,
+      "net_expectancy_bps": 19.21560318292913,
+      "share_covering_cost": 0.534185303514377
+    }
+  },
+  "kept_design": {
+    "barriers": [
+      "hold_to_horizon",
+      "symmetric_volatility_scaled",
+      "posterior_quantile_asymmetric"
+    ],
+    "latent": false,
+    "path": "resampled",
+    "residual_ml": false,
+    "scale": "harq",
+    "sizing": "robust_fractional_kelly",
+    "stopping": true,
+    "uncertainty": true,
+    "vol_state_drift": true
+  },
+  "long_history_priors": {
+    "available": true,
+    "bars": 187104,
+    "dataset_id": "b24_multiyear_c5837d35e1ebe8836e05",
+    "manifest_sha256": "4d93e958c87da057b83f4d500de9fa41399c6260da55be8cfbfb586a01250aa2",
+    "prior_log_variance_ar1_8h": 0.6980200726237676,
+    "prior_return_kurtosis_15m": 103.0931623448925,
+    "slow_volatility_priors": [
+      {
+        "abs_return_kurtosis": 131.63988357700836,
+        "log_variance_ar1": 0.6844746750182942,
+        "log_variance_sd": 1.2227345021272469,
+        "symbol": "BTCUSDT",
+        "tail_quantile_99_over_sd": 3.6164478162899245
+      },
+      {
+        "abs_return_kurtosis": 74.54644111277665,
+        "log_variance_ar1": 0.7115654702292411,
+        "log_variance_sd": 1.1938012822130508,
+        "symbol": "ETHUSDT",
+        "tail_quantile_99_over_sd": 3.6199029530762994
+      }
+    ],
+    "split": "WARMUP+TRAIN",
+    "symbols": [
+      "BTCUSDT",
+      "ETHUSDT"
+    ]
+  },
+  "mainnet_authenticated": false,
+  "mission": "B30",
+  "naive_benchmarks": {
+    "always_long": {
+      "adverse_cost_net_pnl": -16.357262664587957,
+      "closed_trades": 54,
+      "gross_expectancy_bps": -13.990323452940665,
+      "net_by_month": {
+        "2026-05": -5.849241683769075,
+        "2026-06": -10.279824542432271,
+        "2026-07": 1.453165561613381
+      },
+      "net_by_symbol": {
+        "BTCUSDT": -14.675900664587962
+      },
+      "net_pnl": -14.675900664587965,
+      "profit_factor": 0.5552529670447732
+    },
+    "always_short": {
+      "adverse_cost_net_pnl": -1.2477133354120404,
+      "closed_trades": 54,
+      "gross_expectancy_bps": 13.990323452940665,
+      "net_by_month": {
+        "2026-05": 1.169241683769076,
+        "2026-06": 5.599824542432268,
+        "2026-07": -6.133165561613379
+      },
+      "net_by_symbol": {
+        "BTCUSDT": 0.6359006645879619
+      },
+      "net_pnl": 0.6359006645879606,
+      "profit_factor": 1.0260823535632486
+    },
+    "unconditional_momentum": {
+      "adverse_cost_net_pnl": -13.912016900474734,
+      "closed_trades": 54,
+      "gross_expectancy_bps": -9.462090556434696,
+      "net_by_month": {
+        "2026-05": -4.2215144922941015,
+        "2026-06": -2.2762841224721075,
+        "2026-07": -5.567128285708524
+      },
+      "net_by_symbol": {
+        "BTCUSDT": -12.064926900474735
+      },
+      "net_pnl": -12.064926900474736,
+      "profit_factor": 0.6240660047054366
+    }
+  },
+  "orders_transmitted": false,
+  "profitable_strategy_demonstrated": false,
+  "real_money": false,
+  "realised_measure_definitions": {
+    "basis": "log(perpetual last price / spot last price)",
+    "bipower_variation": "BPV_w = (pi/2) * sum |r_i| |r_{i-1}|",
+    "bucket_seconds": 5,
+    "first_passage": "first 5-minute block whose extremum breaches the barrier",
+    "jump_share": "max(RV - BPV, 0) / RV",
+    "lead_lag": "(RCov(perp_t, spot_{t-1}) - RCov(perp_{t-1}, spot_t)) / sqrt(RV RV)",
+    "log_quarticity_ratio": "log(sum r_i^4) - 2 log(RV)",
+    "maximum_adverse_excursion": "min over the future window of log P - log P_entry",
+    "maximum_favourable_excursion": "max over the future window of log P - log P_entry",
+    "negative_semivariance": "RS-_w = sum of min(r_i,0)^2",
+    "order_flow_imbalance": "(buy - sell) / (buy + sell) on log1p(notional/1000) marks",
+    "positive_semivariance": "RS+_w = sum of max(r_i,0)^2",
+    "realised_variance": "RV_w = sum of r_i^2 over the w buckets ending at the decision",
+    "return": "r_i = log P_i - log P_{i-1} on last perpetual event price per bucket",
+    "semivariance_asymmetry": "(RS+ - RS-) / RV",
+    "signed_impact": "sum of side * |log price change| * log1p(notional/1000)",
+    "spot_perp_covariance_share": "RCov / sqrt(RV_perp RV_spot)",
+    "vol_expansion": "log(RV_15m / 180) - log(RV_4h / 2880)",
+    "volatility_of_volatility": "sd of log 5-minute realised variance in the window"
+  },
+  "result_sha256": "9879d32e6180f9c6af79e5068284f7376a42f40bdbc3077d251e811904b80e61",
+  "schema": "b30-compact-historical-result-v1",
+  "sealed_splits_opened": [],
+  "selected_stage": null,
+  "shadow_state": "NOT_STARTED_ECONOMIC_NO_PASS",
+  "source_sha256": "2df15462d46e8899b8ed5c8004b9fda724d2b7fba6cbe38611ae531b07fa08f9"
+}

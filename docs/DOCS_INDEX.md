@@ -13,6 +13,11 @@
 - `missions/B29_CROSS_MARKET_EVENT_LEVEL_LATENT_INTENSITY_ALPHA.md` —
   autoridad, mecanismo event-level integrado y cierre
   `B29_ECONOMIC_NO_PASS`.
+- `missions/B30_VOLATILITY_FIRST_DISTRIBUTIONAL_STOCHASTIC_CONTROL.md` —
+  mandato, alcance del mecanismo volatility-first y estados finales
+  autorizados.
+- `missions/B30_RESULT.md` — especificación matemática, protocolo anidado y
+  cierre `B30_ECONOMIC_NO_PASS`.
 - `missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md` — contrato
   operativo de la época prospectiva que continúa sin cambios.
 - `missions/INTRADAY_ALPHA_DISCOVERY.md` — mandato USER previo, fases 0-3

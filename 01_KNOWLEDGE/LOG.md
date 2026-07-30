@@ -229,3 +229,31 @@ esearch/b27-2-prospective-shadow; base 1473d03.
 - Resultado `B29_ECONOMIC_NO_PASS`; sin freeze, shadow, Demo, credenciales ni
   órdenes. Evidencia:
   [`B29_HISTORICAL_RESULT.json`](../docs/evidence/B29_HISTORICAL_RESULT.json).
+
+## [2026-07-30] research | B30: la escala se predice, la deriva no se demuestra
+
+- Fuente: panel event-level B29 `b29_event_5s_a4aa3c39ed7fa465` leído sólo de
+  lectura; 20,244 decisiones causales en rejilla de 5 min, horizonte primario 8h
+  fijado de antemano por geometría de costos. Sin splits sellados ni outcomes
+  B27.2R.
+- Cronología anidada: parámetros en meses previos, selección de componentes en
+  2026-03/04, evaluación económica única en 2026-05/06/07. 36 diseños se
+  puntuaron en selección, así que esas economías están seleccionadas.
+- Escala: `R²` fuera de muestra 0.62–0.66 en varianza realizada futura;
+  cobertura 50%=0.549 y 90%=0.939 en evaluación.
+- Teorema de paro opcional: una política de barreras sobre un martingala tiene
+  esperanza bruta cero, así que un pronóstico de volatilidad no puede pagar por
+  sí mismo; sólo puede condicionar asequibilidad, tamaño y barreras.
+- Único canal de deriva vivo: momentum condicionado por volatilidad, −0.16 bps
+  (t=−0.04) en estado tranquilo contra +46.75 bps (t=3.98) en estado activo, 8h.
+- Rechazados: reversión de basis y de premium, funding carry, lead-lag
+  spot-perpetuo y reversión tras choque de flujo (el precio continúa, +32.59 bps
+  t=2.81). El borde aparente de premium es 100% sesgo direccional.
+- Evaluación limpia: 45 trades, gross +6.543, net +0.694, adverso −0.705, PF
+  1.046; incumple cuatro pisos predeclarados.
+- Límite vinculante: 252 ventanas independientes de 8h disponibles contra ~1,166
+  necesarias para t=2 contra 13 bps de costo.
+- Resultado `B30_ECONOMIC_NO_PASS`; sin freeze, shadow, Demo, credenciales ni
+  órdenes. Evidencia:
+  [`B30_HISTORICAL_RESULT.json`](../docs/evidence/B30_HISTORICAL_RESULT.json) y
+  [`B30_RESULT.md`](../docs/missions/B30_RESULT.md).
