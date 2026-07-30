@@ -74,12 +74,19 @@ def head_commit() -> str | None:
     return prospective.git_head()
 
 
-def _read_optional_json(path: Path) -> tuple[dict | None, str | None]:
+def _read_optional_json(
+    path: Path, *, kernel_locked: bool = False
+) -> tuple[dict | None, str | None]:
     if not path.is_file():
         return None, None
     try:
-        return prospective.read_json_strict(path), None
-    except prospective.B27ShadowError as exc:
+        reader = (
+            prospective.read_kernel_locked_json
+            if kernel_locked
+            else prospective.read_json_strict
+        )
+        return reader(path), None
+    except (prospective.B27ShadowError, OSError) as exc:
         return None, str(exc)
 
 
@@ -381,7 +388,8 @@ def build_status(args) -> dict:
         shadow_root / prospective.HEARTBEAT_NAME
     )
     lock, lock_error = _read_optional_json(
-        shadow_root / prospective.LOCK_NAME
+        shadow_root / prospective.LOCK_NAME,
+        kernel_locked=True,
     )
     shadow_processes = running_shadow_processes()
     shadow = classify_shadow_authority(
