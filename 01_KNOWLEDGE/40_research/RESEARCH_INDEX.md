@@ -26,6 +26,8 @@ Unidades ejecutadas de la misión:
   `B25_REPRODUCED_WITH_EXPLAINED_DIFFERENCES`.
 - [semánticas terminales B25 vs B26](B25_B26_TERMINAL_SEMANTICS.md) — Δ = 0 en el
   modo que decide el gate; recomendación: aislar en B26.
+- [fundación prospectiva B27](B27_PROSPECTIVE_FOUNDATION.md) — `UNVERIFIED`:
+  fundación construida, colección prospectiva bloqueada por el stream de trades.
 - [atribución económica completa B25 → B26](B25_B26_ECONOMIC_ATTRIBUTION.md) —
   `B25_B26_ATTRIBUTION_COMPLETE`; la pérdida de gross domina el ahorro de
   costos y el router aprendido es el mayor bloque perjudicial aislado.

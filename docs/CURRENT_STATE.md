@@ -90,8 +90,12 @@ La conciliación Binance Futures Demo fue exclusivamente GET:
 ## Siguiente alcance
 
 La misión vigente es
-[`missions/INTRADAY_ALPHA_DISCOVERY.md`](missions/INTRADAY_ALPHA_DISCOVERY.md).
-Autorizada por mandato USER 2026-07-29, completó FASE 3 y no ha iniciado
-FASE 4.
+[`missions/B27_PROSPECTIVE_QUARTER_HOUR_ORDER_FLOW_ALPHA_FOUNDATION.md`](missions/B27_PROSPECTIVE_QUARTER_HOUR_ORDER_FLOW_ALPHA_FOUNDATION.md),
+autorizada por mandato USER 2026-07-29: la fundación prospectiva está construida,
+la colección prospectiva no ha iniciado por el bloqueo del stream de trades
+agregados, la confirmación prospectiva sigue sellada e intacta y la verificación
+independiente de Codex está pendiente.
+[`missions/INTRADAY_ALPHA_DISCOVERY.md`](missions/INTRADAY_ALPHA_DISCOVERY.md)
+completó FASE 3 y no inició FASE 4.
 El alcance autorizado y lo que sigue prohibido están en
 [`NEXT_MISSION.md`](NEXT_MISSION.md), única autoridad de alcance.
