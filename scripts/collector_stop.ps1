@@ -1,5 +1,10 @@
 param(
-    [int]$ShutdownTimeoutSeconds = 45
+    [int]$ShutdownTimeoutSeconds = 45,
+    # Opt-in, never silent: a detached collector started from a console that no
+    # longer exists cannot receive CTRL_C, so the graceful path can be
+    # unreachable through no fault of the process. -Force terminates it and
+    # records the unclean stop durably instead of pretending it was graceful.
+    [switch]$Force
 )
 
 . (Join-Path $PSScriptRoot "collector_common.ps1")
@@ -63,7 +68,68 @@ do {
 while ($null -ne $live -and [DateTime]::UtcNow -lt $deadline)
 
 if ($null -ne $live) {
-    throw "Collector did not stop gracefully; force-stop is intentionally disabled"
+    if (-not $Force) {
+        throw "Collector did not stop gracefully; rerun with -Force to record an auditable unclean stop"
+    }
+    $recoveryPath = Join-Path $root "recovery.jsonl"
+    $partial = @(
+        Get-ChildItem -LiteralPath (Join-Path $root "segments") -File -Filter "*.partial" |
+            Where-Object { $_.Name -match "-$($process.ProcessId)-" } |
+            Sort-Object LastWriteTimeUtc -Descending
+    ) | Select-Object -First 1
+    $before = [ordered]@{
+        type = "UNCLEAN_STOP_REQUESTED"
+        pid = [int]$process.ProcessId
+        creation_time_utc = $process.CreationDate.ToUniversalTime().ToString("o")
+        reason = "graceful CTRL_C unreachable for a detached process"
+        requested_utc = [DateTime]::UtcNow.ToString("o")
+        partial_path = if ($null -ne $partial) { $partial.FullName } else { $null }
+        partial_bytes = if ($null -ne $partial) { [long]$partial.Length } else { $null }
+        deleted = $false
+    }
+    Add-Content -LiteralPath $recoveryPath -Value ($before | ConvertTo-Json -Compress)
+
+    Stop-Process -Id $process.ProcessId -ErrorAction Stop
+    $forceDeadline = [DateTime]::UtcNow.AddSeconds(30)
+    do {
+        Start-Sleep -Milliseconds 500
+        $live = Get-CimInstance Win32_Process -Filter "ProcessId=$($process.ProcessId)"
+    }
+    while ($null -ne $live -and [DateTime]::UtcNow -lt $forceDeadline)
+    if ($null -ne $live) {
+        throw "Collector survived termination; investigate before restarting"
+    }
+    if (-not (Test-CollectorLockAvailable -Path $lockPath)) {
+        throw "Collector terminated but the lock was not released"
+    }
+    $partialAfter = if ($null -ne $partial -and (Test-Path -LiteralPath $partial.FullName)) {
+        $item = Get-Item -LiteralPath $partial.FullName
+        [ordered]@{
+            path = $item.FullName
+            bytes = [long]$item.Length
+            sha256 = (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+        }
+    }
+    else { $null }
+    $after = [ordered]@{
+        type = "UNCLEAN_STOP_COMPLETED"
+        pid = [int]$process.ProcessId
+        completed_utc = [DateTime]::UtcNow.ToString("o")
+        lock_released = $true
+        partial_preserved = $partialAfter
+        note = "no manifest record exists for this run; the partial stays for the next start to preserve"
+    }
+    Add-Content -LiteralPath $recoveryPath -Value ($after | ConvertTo-Json -Compress -Depth 4)
+
+    "stopped_pid=$($process.ProcessId)"
+    "stop_mode=unclean_forced"
+    "lock_released=true"
+    if ($null -ne $partialAfter) {
+        "preserved_partial=$($partialAfter.path)"
+        "preserved_bytes=$($partialAfter.bytes)"
+        "preserved_sha256=$($partialAfter.sha256)"
+    }
+    exit 0
 }
 if (-not (Test-CollectorLockAvailable -Path $lockPath)) {
     throw "Collector exited but lock was not released"
