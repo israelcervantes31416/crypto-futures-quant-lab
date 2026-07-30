@@ -167,3 +167,21 @@ esearch/b27-1-order-flow-sprint; base 3ce6fc6.
 - Shadow no activado; Demo no alcanzable. Sin NO_PASS economico: muestra
   insuficiente para refutar el mecanismo.
 - Evidencia: [docs/gates/b27/B27_1_ORDER_FLOW_SPRINT_2026-07-30.md](../docs/gates/b27/B27_1_ORDER_FLOW_SPRINT_2026-07-30.md).
+
+## [2026-07-30] mission | B27.2: shadow prospectivo congelado en marcha
+
+- Rama:
+esearch/b27-2-prospective-shadow; base 1473d03.
+- Candidatos congelados en docs/gates/b27/B27_2_FROZEN_CANDIDATES.json
+  (SHA-256 12655b2bdb4da8737f6b4bf2ce66e2586bf34d64db3d7caada6b639bba01a00b),
+  con las formulas y umbrales del piloto B27.1 sin retuning.
+- Colector reiniciado desde main; una sola instancia escritora con el poller
+  publico de trades agregados.
+- Shadow durable y restart-safe: 27flow/prospective.py, journal, snapshots y
+  ledger append-only con fsync, atribucion del horizonte de 4 h por union de
+  snapshots 16 bordes despues, cero ordenes y cero llamadas autenticadas.
+- Muestra minima congelada: 72 h operativas y 1 000 eventos validos; sin
+  evaluacion ni promocion antes de alcanzarla.
+- Operacion: python -m b27flow status y, al completar la muestra,
+  python -m b27flow decide.
+- Estado: B27_2_PROSPECTIVE_SHADOW_RUNNING. Demo bloqueado.

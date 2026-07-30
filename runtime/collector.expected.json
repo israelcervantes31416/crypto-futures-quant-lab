@@ -10,14 +10,18 @@
     "BNBUSDT"
   ],
   "feeds": [
-    "aggTrade",
     "bookTicker",
     "depth20@100ms",
-    "forceOrder",
-    "markPrice@1s",
+    "public REST aggregate trades",
     "public REST depth snapshot",
     "public REST open interest",
-    "public REST premium index"
+    "public REST premium index",
+    "public REST server time"
+  ],
+  "feeds_subscribed_but_not_delivered_by_this_venue_surface": [
+    "aggTrade",
+    "forceOrder",
+    "markPrice@1s"
   ],
   "lock": "collector.lock",
   "expected_main_commit": "DERIVE_FROM_ORIGIN_MAIN_AT_RUNTIME",

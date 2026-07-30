@@ -1,9 +1,25 @@
 # Siguiente misión
 
-**Estado:** B27_1_COLLECTOR_FIXED_ALPHA_NOT_YET_PROVEN
+**Estado:** B27_2_PROSPECTIVE_SHADOW_RUNNING
 **Mandato:** USER 2026-07-29
 **Misión vigente:**
+[`missions/B27_2_PROSPECTIVE_ORDER_FLOW_SHADOW_TO_DEMO.md`](missions/B27_2_PROSPECTIVE_ORDER_FLOW_SHADOW_TO_DEMO.md)
+**Misión previa:**
 [`missions/B27_1_ORDER_FLOW_ALPHA_TO_DEMO_SPRINT.md`](missions/B27_1_ORDER_FLOW_ALPHA_TO_DEMO_SPRINT.md)
+
+## B27.2 — estado operativo
+
+- Colector: reiniciado desde `main` con el poller público de trades agregados;
+  una sola instancia escritora.
+- Shadow prospectivo: los tres candidatos congelados
+  (`gates/b27/B27_2_FROZEN_CANDIDATES.json`, SHA-256 `12655b2b…a01a00b`) corren
+  de forma continua, durable y restart-safe, con cero órdenes.
+- Muestra mínima congelada: 72 horas operativas **y** 1 000 eventos válidos.
+  Hasta alcanzarla no se evalúa nada y no se promueve nada.
+- Estrategia activa: **ninguna**. Demo **bloqueado**.
+- Consulta y siguiente acción automática: `python -m b27flow status`.
+- Decisión económica una sola vez, al completarse la muestra:
+  `python -m b27flow decide`.
 **Fundación previa:**
 [`missions/B27_PROSPECTIVE_QUARTER_HOUR_ORDER_FLOW_ALPHA_FOUNDATION.md`](missions/B27_PROSPECTIVE_QUARTER_HOUR_ORDER_FLOW_ALPHA_FOUNDATION.md)
 
