@@ -1,15 +1,42 @@
 # Siguiente misión
 
-**Estado:** ECONOMIC_MISSION_IN_PROGRESS_PHASE_3_COMPLETE
+**Estado:** B27_PROSPECTIVE_FOUNDATION_READY_WITH_RESERVATIONS
 **Mandato:** USER 2026-07-29
 **Misión vigente:**
+[`missions/B27_PROSPECTIVE_QUARTER_HOUR_ORDER_FLOW_ALPHA_FOUNDATION.md`](missions/B27_PROSPECTIVE_QUARTER_HOUR_ORDER_FLOW_ALPHA_FOUNDATION.md)
+**Misión previa, fases 0-3 completas:**
 [`missions/INTRADAY_ALPHA_DISCOVERY.md`](missions/INTRADAY_ALPHA_DISCOVERY.md)
 
-La misión vigente es el descubrimiento de alpha intradía definido en el mandato
-enlazado. Ese archivo es el texto único de la misión; aquí sólo se declara el
+## B27 — fundación prospectiva de order flow en cuartos de hora
+
+Alcance: construir la fundación prospectiva de datos, preregistración, features,
+decisión shadow, pruebas y evidencia para **un solo** mecanismo económico. No
+autoriza Demo, órdenes, promoción, VALIDATION/TEST/OOS ni afirmar rentabilidad.
+
+Artefactos, todos en [`gates/b27/`](gates/b27/B27_IMPLEMENTATION_REPORT_2026-07-29.md):
+matriz de capacidades del colector, preregistración congelada
+(`89f72e2a…f47545c`), contratos de datos/eventos/features, protocolo shadow de
+cero órdenes, evidencia de pruebas, evidencia de seguridad y particiones,
+informe de implementación y handoff a Codex. Implementación en `b27flow/`, con
+33 pruebas focales en `tests/test_b27_prospective_foundation.py`.
+
+Estado real: la fundación está lista; la **colección prospectiva no ha
+comenzado** porque la puerta de cobertura falla. `aggTrade` está suscrito por el
+colector público pero ausente de su registro durable, y sin trades agregados el
+mecanismo no es medible (`B27-BLOCK-1`). `markPriceUpdate` y `forceOrder` también
+faltan (`B27-BLOCK-2`). No se modificó el colector.
+
+Partición prospectiva de confirmación 2026-08-28T04:00Z → 2026-09-25T04:00Z:
+**sellada e intacta**, sin registro de apertura.
+
+Siguiente paso: verificación independiente por Codex según
+[`gates/b27/B27_CODEX_VERIFICATION_HANDOFF.md`](gates/b27/B27_CODEX_VERIFICATION_HANDOFF.md).
+Sólo los hechos que Codex confirme pueden promoverse a canon.
+
+Cada archivo de misión es el texto único de su misión; aquí sólo se declara el
 alcance autorizado y el estado de ejecución. No se copian sus reglas.
 
-## Estado de ejecución
+## Estado de ejecución de la misión previa
 
 - Integración documental: hecha.
 - FASE 0: repositorio verde.
@@ -40,9 +67,11 @@ alcance autorizado y el estado de ejecución. No se copian sus reglas.
 
 ## Sigue prohibido
 
-- Abrir o reutilizar VALIDATION, TEST u OOS.
-- Estrategia shadow, Binance Demo, mainnet autenticado, órdenes, margen y
-  dinero real.
+- Abrir o reutilizar VALIDATION, TEST u OOS, y abrir la partición prospectiva de
+  confirmación de B27.
+- Binance Demo, mainnet autenticado, órdenes, margen y dinero real. B27 autoriza
+  únicamente decisiones shadow de datos públicos con cero órdenes, cero endpoints
+  autenticados y cero credenciales.
 - Cambiar D-20…D-40, freezes, manifests o resultados terminales.
 - Presentar B26 como mejora de B25 o sustituir B25 por un challenger peor.
 - Declarar rentabilidad: `profitable_strategy_demonstrated=false` sigue vigente.
@@ -50,8 +79,8 @@ alcance autorizado y el estado de ejecución. No se copian sus reglas.
 
 ## Límites de la integración
 
-- Esta integración no abre una identidad de baseline nueva; nada se numera como
-  B27 automáticamente.
+- B27 existe por mandato USER explícito de 2026-07-29; ninguna identidad de
+  baseline se abre automáticamente y B27 no es todavía una baseline.
 - Avanzar a VALIDATION, TEST, shadow, Demo o dinero real requiere una decisión
   humana posterior y explícita, según el propio mandato.
 - El estado vinculante del proyecto sigue en

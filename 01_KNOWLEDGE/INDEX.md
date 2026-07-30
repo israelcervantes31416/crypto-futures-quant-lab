@@ -18,9 +18,13 @@ Esta capa es derivada. Empezar por
 
 ## Misión vigente
 
-Mandato USER 2026-07-29, FASE 3 completada:
-[`docs/missions/INTRADAY_ALPHA_DISCOVERY.md`](../docs/missions/INTRADAY_ALPHA_DISCOVERY.md).
-El alcance autorizado sólo es válido en
+Mandato USER 2026-07-29:
+[`docs/missions/B27_PROSPECTIVE_QUARTER_HOUR_ORDER_FLOW_ALPHA_FOUNDATION.md`](../docs/missions/B27_PROSPECTIVE_QUARTER_HOUR_ORDER_FLOW_ALPHA_FOUNDATION.md)
+— fundación construida, colección prospectiva bloqueada, verificación de Codex
+pendiente ([página derivada](40_research/B27_PROSPECTIVE_FOUNDATION.md)).
+La misión previa
+[`docs/missions/INTRADAY_ALPHA_DISCOVERY.md`](../docs/missions/INTRADAY_ALPHA_DISCOVERY.md)
+completó FASE 3. El alcance autorizado sólo es válido en
 [`docs/NEXT_MISSION.md`](../docs/NEXT_MISSION.md).
 
 ## Navegación

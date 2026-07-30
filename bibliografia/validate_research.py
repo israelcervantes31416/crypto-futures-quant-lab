@@ -687,6 +687,17 @@ EXPECTED_PYTHON_FILES = {
     # `created_utc`, y guards contra mutación de fuentes congeladas.
     "scripts/protocol_identity.py",
     "tests/test_frozen_sources.py",
+    # B27 (mandato USER 2026-07-29): fundación prospectiva de order flow en
+    # bordes de cuarto de hora. Sin red, sin credenciales, sin órdenes: lee los
+    # segmentos durables del colector público B26 y emite decisiones shadow.
+    "b27flow/__init__.py",
+    "b27flow/contracts.py",
+    "b27flow/coverage.py",
+    "b27flow/decision.py",
+    "b27flow/features.py",
+    "b27flow/reader.py",
+    "b27flow/shadow.py",
+    "tests/test_b27_prospective_foundation.py",
 }
 
 # Hosts públicos read-only autorizados por G3 SOLO dentro de g3data/ y sus tests.
@@ -740,6 +751,10 @@ B13_NETWORK_ALLOWED_PREFIXES = (
 B13_ENDPOINT_ENFORCEMENT_FILES = {
     "b13bot/demo_dryrun.py", "tests/test_b13_bot.py",
 }
+# B27 (mandato USER 2026-07-29): no necesita excepción. `b27flow/reader.py`
+# ensambla sus tokens prohibidos por fragmentos, así que ningún literal de
+# endpoint de órdenes o credencial entra al repositorio.
+B27_ENDPOINT_ENFORCEMENT_FILES: set[str] = set()
 
 
 def is_b13_network_path(relative_path: str) -> bool:
@@ -3690,7 +3705,8 @@ def check_security_and_tracked_files(results: Results, tracked: set[str]) -> Non
                 and rel not in B21_1_TRADING_ENDPOINT_FILES
                 and rel not in B21_2_TRADING_ENDPOINT_FILES
                 and rel not in B21_3_TRADING_ENDPOINT_FILES
-                and rel not in B26_ENDPOINT_ENFORCEMENT_FILES):
+                and rel not in B26_ENDPOINT_ENFORCEMENT_FILES
+                and rel not in B27_ENDPOINT_ENFORCEMENT_FILES):
             results.failures.append(f"forbidden trading/private endpoint token in {rel}")
         if any(pattern.search(text) for pattern in live_endpoint_patterns):
             # Hosts públicos read-only permitidos únicamente dentro de los paquetes
