@@ -62,6 +62,7 @@ MISSING_EXIT_RECOVERY_WINDOW_MS = 3_600_000
 # Journal boundaries are exact grid points.  This tolerance documents the
 # maximum scheduling discontinuity that can still form one operational run.
 OPERATIONAL_GAP_TOLERANCE_MS = 30_000
+MAX_COLLECTOR_INTEGRITY_ERRORS = 20
 
 SEGMENT_STAMP = re.compile(r"microstructure-(\d{8}T\d{6}Z)")
 BOOK_MARK = b'"e": "bookTicker"'
@@ -526,6 +527,22 @@ class WindowData:
     segments: list[str] = field(default_factory=list)
     partial_read_errors: list[str] = field(default_factory=list)
     collector_integrity_errors: list[str] = field(default_factory=list)
+    collector_integrity_error_count: int = 0
+
+
+def collector_event_fingerprint(row: dict) -> str:
+    """Hash exchange semantics while excluding restart-dependent arrival metadata."""
+
+    return payload_sha256(
+        {
+            "schema": row.get("schema"),
+            "stream": row.get("stream"),
+            "symbol": row.get("symbol"),
+            "exchange_time_ms": row.get("exchange_time_ms"),
+            "sequence": row.get("sequence"),
+            "payload": row.get("payload"),
+        }
+    )
 
 
 def scan_window(
@@ -542,7 +559,7 @@ def scan_window(
         data.depth[symbol] = {}
         data.trades[symbol] = []
         data.premium[symbol] = {}
-    seen_event_ids: dict[str, str] = {}
+    seen_event_keys: dict[tuple[str, int], str] = {}
     for path in segments_covering(root, start_ms, end_ms):
         data.segments.append(path.name)
         try:
@@ -552,7 +569,7 @@ def scan_window(
             continue
         try:
             try:
-                for raw in handle:
+                for line_number, raw in enumerate(handle, start=1):
                     data.rows_scanned += 1
                     is_book = BOOK_MARK in raw
                     is_depth = not is_book and DEPTH_MARK in raw
@@ -593,18 +610,28 @@ def scan_window(
                         continue
                     event_id = row.get("event_id")
                     if isinstance(event_id, str) and event_id:
-                        fingerprint = payload_sha256(row)
-                        previous = seen_event_ids.get(event_id)
+                        # Some public REST rows have no native event sequence,
+                        # so B26's transport event_id can recur at later
+                        # exchange timestamps.  Those are distinct observations.
+                        event_key = (event_id, exchange_ms)
+                        fingerprint = collector_event_fingerprint(row)
+                        previous = seen_event_keys.get(event_key)
                         if previous is not None:
                             if previous != fingerprint:
-                                data.collector_integrity_errors.append(
-                                    f"conflicting collector event_id {event_id} "
-                                    f"in {path}"
-                                )
-                            # Exact duplicates are counted once; conflicts make
-                            # the complete market event ineligible below.
+                                data.collector_integrity_error_count += 1
+                                if (
+                                    len(data.collector_integrity_errors)
+                                    < MAX_COLLECTOR_INTEGRITY_ERRORS
+                                ):
+                                    data.collector_integrity_errors.append(
+                                        f"{path}:{line_number}: conflicting "
+                                        f"collector event_id {event_id} at "
+                                        f"exchange_time_ms {exchange_ms}"
+                                    )
+                            # Semantically identical restart duplicates count
+                            # once; exchange-content conflicts fail eligibility.
                             continue
-                        seen_event_ids[event_id] = fingerprint
+                        seen_event_keys[event_key] = fingerprint
                     payload = row.get("payload") or {}
                     if is_book:
                         try:
@@ -746,8 +773,11 @@ def build_features(
     quality: dict[str, object] = {
         "collector_partial_read_errors": list(data.partial_read_errors),
         "collector_integrity_errors": list(data.collector_integrity_errors),
+        "collector_integrity_error_count": (
+            data.collector_integrity_error_count
+        ),
     }
-    if data.collector_integrity_errors:
+    if data.collector_integrity_error_count:
         return None, "CONFLICTING_DUPLICATE_COLLECTOR_EVENT", quality
     quote, quote_ms = latest_at_ms(
         data.quotes[symbol],
