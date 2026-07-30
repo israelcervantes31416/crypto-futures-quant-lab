@@ -8,9 +8,10 @@
 - `START_HERE.md` — única lectura inicial.
 - `CURRENT_STATE.md` — estado vinculante.
 - `NEXT_MISSION.md` — alcance siguiente.
+- `missions/B28_ADVANCED_MATHEMATICAL_ALPHA_DISCOVERY_TO_SHADOW.md` —
+  autoridad y cierre terminal `B28_ECONOMIC_NO_PASS`.
 - `missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md` — contrato
-  operativo autorizado de la reparación vigente; el alcance se enruta desde
-  `NEXT_MISSION.md`.
+  operativo de la época prospectiva que continúa sin cambios.
 - `missions/INTRADAY_ALPHA_DISCOVERY.md` — mandato USER previo, fases 0-3
   completas; no es autoridad de alcance, se enruta desde `NEXT_MISSION.md`.
 - `gates/b27/` — fundación, freezes y evidencia B27; V1/V2/V3 permanecen

@@ -202,3 +202,15 @@ esearch/b27-2-prospective-shadow; base 1473d03.
 - Evidencia focal: `tests/test_b27_2r_integrity.py` y
   `tests/test_b27_2_prospective_shadow.py`. Estado vivo:
   `python -m b27flow status`.
+
+## [2026-07-30] research | B28: tres familias sin PASS económico
+
+- Sólo WARMUP+TRAIN público 2019-09→2024-12; BTC/ETH/BNB/SOL, siete folds
+  expanding purgados, next-open→4h y costos taker explícitos.
+- H principal: gross −33.40, net +134.58 por funding favorable; falla gross,
+  concentración y muestra.
+- S principal: gross +20.16, net −389.96, adverso −592.50 y PF 0.9074.
+- L principal: gross −815.95, net −1,533.52, adverso −1,886.46 y DD 2,020.60.
+- Resultado `B28_ECONOMIC_NO_PASS`; sin freeze, shadow, Demo, credenciales ni
+  órdenes. B27.2R no se tocó ni se usó para selección.
+- Evidencia: [`B28_HISTORICAL_RESULT.json`](../docs/evidence/B28_HISTORICAL_RESULT.json).

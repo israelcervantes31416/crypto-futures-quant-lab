@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "last_reviewed": "2026-07-30",
-  "canonical_document_count": 26,
+  "canonical_document_count": 27,
   "documents": [
     {"path":"README.md","title":"Human entrypoint","canonical_for":"human repository orientation","status":"ACTIVE_RULES","authority":"docs/START_HERE.md","required_for_tasks":["onboarding"],"supersedes":["long-form README"],"last_reviewed":"2026-07-28","gate":"GLOBAL","validation_ids":["DOC-CONS-001"]},
     {"path":"AGENTS.md","title":"Agent rules","canonical_for":"agent constraints","status":"ACTIVE_RULES","authority":"repository governance","required_for_tasks":["agent"],"supersedes":["legacy agent context"],"last_reviewed":"2026-07-29","gate":"GLOBAL","validation_ids":["DOC-CONS-002"]},
@@ -10,6 +10,7 @@
     {"path":"docs/CURRENT_STATE.md","title":"Current state","canonical_for":"current operational state","status":"ACTIVE_CANONICAL","authority":"consolidation mandate","required_for_tasks":["state"],"supersedes":["docs/core/CURRENT_STATE.md"],"last_reviewed":"2026-07-30","gate":"GLOBAL","validation_ids":["DOC-CONS-005"]},
     {"path":"docs/NEXT_MISSION.md","title":"Next mission","canonical_for":"next authorized scope","status":"ACTIVE_CANONICAL","authority":"consolidation mandate","required_for_tasks":["planning"],"supersedes":["historical next-step claims"],"last_reviewed":"2026-07-30","gate":"GLOBAL","validation_ids":["DOC-CONS-006"]},
     {"path":"docs/missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md","title":"B27.2R prospective shadow integrity repair","canonical_for":"B27.2R repair invariants and completion states","status":"ACTIVE_CANONICAL","authority":"USER mandate 2026-07-29","required_for_tasks":["research","engineering","operations"],"supersedes":["unsafe B27.2 prospective shadow semantics"],"last_reviewed":"2026-07-30","gate":"B27.2R","validation_ids":["B27-2R-001","B27-2R-018"]},
+    {"path":"docs/missions/B28_ADVANCED_MATHEMATICAL_ALPHA_DISCOVERY_TO_SHADOW.md","title":"B28 advanced mathematical alpha discovery","canonical_for":"B28 mathematical families, economic floors and terminal result","status":"ACTIVE_CANONICAL","authority":"USER mandate 2026-07-29 and Codex correction","required_for_tasks":["research","engineering"],"supersedes":[],"last_reviewed":"2026-07-30","gate":"B28","validation_ids":["B28-001","B28-010"]},
     {"path":"docs/DOCS_INDEX.md","title":"Document router","canonical_for":"canonical routing","status":"ACTIVE_CANONICAL","authority":"docs/CANONICAL_DOCS.json","required_for_tasks":["documentation"],"supersedes":["exhaustive router"],"last_reviewed":"2026-07-30","gate":"GLOBAL","validation_ids":["DOC-CONS-007"]},
     {"path":"docs/CANONICAL_DOCS.json","title":"Canonical manifest","canonical_for":"machine-readable canonical set","status":"ACTIVE_CANONICAL","authority":"consolidation mandate","required_for_tasks":["validation"],"supersedes":["331-entry manifest"],"last_reviewed":"2026-07-29","gate":"GLOBAL","validation_ids":["DOC-CONS-008"]},
     {"path":"docs/ARCHIVE_INDEX.md","title":"Archive index","canonical_for":"history and recovery routing","status":"ACTIVE_CANONICAL","authority":"published tags and bundle","required_for_tasks":["recovery"],"supersedes":["archive scans"],"last_reviewed":"2026-07-28","gate":"GLOBAL","validation_ids":["DOC-CONS-009"]},
