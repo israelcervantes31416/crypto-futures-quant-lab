@@ -695,9 +695,11 @@ EXPECTED_PYTHON_FILES = {
     "b27flow/__main__.py",
     "b27flow/pilot.py",
     "tests/test_b27_1_collector_flow.py",
-    # B27.2: shadow prospectivo congelado sobre el registro durable, sin órdenes.
+    # B27.2/B27.2R: shadow prospectivo congelado sobre el registro durable,
+    # reparación causal/contable y supervisión sin credenciales ni órdenes.
     "b27flow/prospective.py",
     "tests/test_b27_2_prospective_shadow.py",
+    "tests/test_b27_2r_integrity.py",
     "b27flow/contracts.py",
     "b27flow/coverage.py",
     "b27flow/decision.py",

@@ -3,7 +3,7 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** taxonomía, cobertura y criterios de aceptación de ingeniería
 **Autoridad:** requisitos `SA-*`, `DATA-*`, `BT-*`, `CF-*`, `RP-*`, `RM-*`, `TS-*`, ecuaciones `EQ-DOM-*` y gates
-**Última revisión:** 2026-07-22
+**Última revisión:** 2026-07-30
 **Sustituye:** pruebas futuras dispersas en blueprint, costos, riesgo, playbook y roadmap
 **No contiene:** implementación de pruebas, datos reales ni criterios científicos O-xx
 
@@ -46,6 +46,7 @@ MUST incluir: retorno cero con costos; lineal long/short/partial-close/flip; fun
 | `b234_180d_extension` | B234-180D-001…012 | config/schema/lineage/hash/boundary/gate | ventana exacta, prefijo-only, raw overlap byte-identical, OOS sellado y ausencia de candidatos/métricas (`tests/test_b234_180d_extension.py`) |
 | `b7_alpha_freeze` | B7-FRZ-001…009 | config/schema/hash/causalidad/gate/canon | closeout B5/B5.1 inmutable, tres candidatos exactos, budget 0/3, screen/costos sin relajar, funding causal, scopes sellados y siguiente paso C01 (`tests/test_b7_alpha_research_freeze.py`) |
 | `b8_demo_redirect_security` | B8-DM-004 | fault/security/integración HTTP local | opener sin redirect, allowlist exacta, 301/302/303/307/308, `Location` absoluto/relativo, downgrade simulado, endpoint firmado, sink cero y HALT persistente (`tests/test_b8_realtime_shadow_demo.py`) |
+| `b27_2r_prospective_integrity` | B27-2R-001…018 | causalidad/fault/durabilidad/reconciliación/proceso/gate | misión B27.2R, oráculos sintéticos y recomputación independiente (`tests/test_b27_2r_integrity.py`, `tests/test_b27_2_prospective_shadow.py`) |
 
 ## Pruebas de causalidad y timestamps
 
@@ -90,6 +91,17 @@ no-overwrite y state jumps. El mapa exacto machine-readable vive en
 ## Revisión adversarial
 
 El revisor intenta introducir look-ahead, double count wallet/pending, universo/liquidez futura, settlement como feature, schedule universal, fill/FLAT presumido, tier stale, fee antes del breach, trial omitido, seed no registrada, `ingested_at` en hash lógico, rounding favorable, restart duplicado y gate bypass. Un oracle derivado del mismo código no basta para golden/parity.
+
+## B27.2R — integridad del shadow prospectivo
+
+`B27-2R-001…018` cubren selección causal en milisegundos, época y backfill,
+duplicados/conflictos/truncados, salida faltante retryable→terminal inválida,
+reconciliación de identidad/P&L/costos, interrupciones operativas, conteo único,
+cero/uno/dos escritores, heartbeat/build/epoch y decisión terminal exactamente
+una. Los fixtures son sintéticos, no abren splits ni aportan evidencia
+económica. La misión
+[`B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md`](../missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md)
+es la autoridad normativa.
 
 ## Requisitos del propio sistema de pruebas
 

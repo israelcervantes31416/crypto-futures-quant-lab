@@ -1,0 +1,148 @@
+{
+  "schema": "b27-2r-requirement-test-map-v1",
+  "mission": "docs/missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md",
+  "frozen_candidates_sha256": "12655b2bdb4da8737f6b4bf2ce66e2586bf34d64db3d7caada6b639bba01a00b",
+  "economic_parameters_changed": false,
+  "requirements": [
+    {
+      "id": "B27-2R-001",
+      "invariant": "feature book and depth exchange timestamps are not later than the decision boundary",
+      "tests": [
+        "tests.test_b27_2r_integrity.CausalEpochTests.test_same_second_post_boundary_book_cannot_replace_pre_boundary",
+        "tests.test_b27_2_prospective_shadow.BoundaryDecisionTests.test_no_future_data_enters_the_decision"
+      ]
+    },
+    {
+      "id": "B27-2R-002",
+      "invariant": "one immutable epoch binds campaign, freeze, code, collector, start, universe, horizon and costs",
+      "tests": [
+        "tests.test_b27_2r_integrity.CausalEpochTests.test_epoch_is_immutable_and_build_mismatch_fails_closed",
+        "tests.test_b27_2r_integrity.CausalEpochTests.test_pre_epoch_decision_is_mechanically_refused"
+      ]
+    },
+    {
+      "id": "B27-2R-003",
+      "invariant": "restart backfill is bounded by the current epoch",
+      "tests": [
+        "tests.test_b27_2r_integrity.CausalEpochTests.test_backfill_is_bounded_by_current_epoch"
+      ]
+    },
+    {
+      "id": "B27-2R-004",
+      "invariant": "pre-repair state moves complete to hash-inventoried quarantine without rewriting JSONL",
+      "tests": [
+        "tests.test_b27_2r_integrity.DurableAuthorityTests.test_complete_state_moves_to_hashed_quarantine_without_rewrite"
+      ]
+    },
+    {
+      "id": "B27-2R-005",
+      "invariant": "missing exits remain retryable and become terminally invalid only after the documented recovery window",
+      "tests": [
+        "tests.test_b27_2r_integrity.MissingExitAndReconciliationTests.test_missing_exit_remains_retryable_and_not_terminal",
+        "tests.test_b27_2r_integrity.MissingExitAndReconciliationTests.test_missing_exit_becomes_terminal_invalid_after_window",
+        "tests.test_b27_2r_integrity.MissingExitAndReconciliationTests.test_terminal_invalid_outcome_blocks_promotion"
+      ]
+    },
+    {
+      "id": "B27-2R-006",
+      "invariant": "authoritative JSONL rejects duplicate, conflicting, malformed and truncated records with file and line",
+      "tests": [
+        "tests.test_b27_2r_integrity.DurableAuthorityTests.test_duplicate_decision_id_fails_with_exact_authority",
+        "tests.test_b27_2r_integrity.DurableAuthorityTests.test_conflicting_duplicate_snapshot_fails",
+        "tests.test_b27_2r_integrity.DurableAuthorityTests.test_truncated_authoritative_jsonl_is_never_skipped",
+        "tests.test_b27_2r_integrity.DurableAuthorityTests.test_malformed_authoritative_jsonl_reports_exact_line"
+      ]
+    },
+    {
+      "id": "B27-2R-007",
+      "invariant": "journal and ledger identities, timestamps, economics and aggregates recompute exactly",
+      "tests": [
+        "tests.test_b27_2r_integrity.MissingExitAndReconciliationTests.test_journal_ledger_identity_mismatch_fails_reconciliation",
+        "tests.test_b27_2r_integrity.MissingExitAndReconciliationTests.test_pnl_recomputation_mismatch_fails_reconciliation",
+        "tests.test_b27_2_prospective_shadow.OutcomeAttributionTests.test_profitable_long_reconciles_gross_cost_and_net"
+      ]
+    },
+    {
+      "id": "B27-2R-008",
+      "invariant": "operational hours are the current contiguous eligible quarter-hour run, not endpoint span",
+      "tests": [
+        "tests.test_b27_2r_integrity.SampleCoverageTests.test_consecutive_hours_break_on_missing_boundary"
+      ]
+    },
+    {
+      "id": "B27-2R-009",
+      "invariant": "one symbol-boundary market event counts once across three candidates",
+      "tests": [
+        "tests.test_b27_2r_integrity.SampleCoverageTests.test_three_candidates_count_as_one_market_event"
+      ]
+    },
+    {
+      "id": "B27-2R-010",
+      "invariant": "only one process with matching kernel lock and fresh heartbeat is RUNNING",
+      "tests": [
+        "tests.test_b27_2r_integrity.ProcessAuthorityTests.test_zero_one_and_two_shadow_writers",
+        "tests.test_b27_2r_integrity.ProcessAuthorityTests.test_stale_heartbeat_and_process_absence_are_distinct"
+      ]
+    },
+    {
+      "id": "B27-2R-011",
+      "invariant": "next action prioritizes stopped or invalid operation before sample collection",
+      "tests": [
+        "tests.test_b27_2r_integrity.ProcessAuthorityTests.test_next_action_never_says_collect_when_shadow_is_stopped"
+      ]
+    },
+    {
+      "id": "B27-2R-012",
+      "invariant": "the terminal decision is written once and every later decide returns the original",
+      "tests": [
+        "tests.test_b27_2r_integrity.ExactlyOnceDecisionTests.test_second_decide_returns_immutable_original_bytes"
+      ]
+    },
+    {
+      "id": "B27-2R-013",
+      "invariant": "restart does not duplicate decisions or terminal ledger states",
+      "tests": [
+        "tests.test_b27_2_prospective_shadow.BoundaryDecisionTests.test_restart_does_not_duplicate_decisions"
+      ]
+    },
+    {
+      "id": "B27-2R-014",
+      "invariant": "V1 V2 V3 formulas, signs, thresholds, horizon and cost freeze remain pinned",
+      "tests": [
+        "tests.test_b27_2_prospective_shadow.FrozenContractTests.test_frozen_file_is_pinned",
+        "tests.test_b27_2_prospective_shadow.FrozenContractTests.test_thresholds_match_the_pilot_values",
+        "tests.test_b27_2_prospective_shadow.FrozenContractTests.test_scores_are_deterministic_and_signed",
+        "tests.test_b27_2r_integrity.DurableAuthorityTests.test_journal_cannot_reinterpret_frozen_score_or_action"
+      ]
+    },
+    {
+      "id": "B27-2R-015",
+      "invariant": "duplicate collector event IDs cannot multiply a feature observation",
+      "tests": [
+        "tests.test_b27_2r_integrity.CausalEpochTests.test_duplicate_collector_line_is_counted_once"
+      ]
+    },
+    {
+      "id": "B27-2R-016",
+      "invariant": "process state fails closed on code, collector, campaign or epoch mismatch",
+      "tests": [
+        "tests.test_b27_2r_integrity.ProcessAuthorityTests.test_build_or_epoch_mismatch_is_not_running"
+      ]
+    },
+    {
+      "id": "B27-2R-017",
+      "invariant": "the repaired shadow exposes no network, credential or order transmission surface",
+      "tests": [
+        "tests.test_b27_2_prospective_shadow.SafetySurfaceTests.test_prospective_module_has_no_network_or_order_surface",
+        "tests.test_b27_2_prospective_shadow.SafetySurfaceTests.test_runner_exposes_no_transmission_method"
+      ]
+    },
+    {
+      "id": "B27-2R-018",
+      "invariant": "Demo remains blocked pending a later explicit human authorization",
+      "tests": [
+        "tests.test_b27_2_prospective_shadow.SafetySurfaceTests.test_demo_promotion_requires_explicit_authorization"
+      ]
+    }
+  ]
+}

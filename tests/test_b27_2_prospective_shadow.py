@@ -13,6 +13,7 @@ import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest import mock
 
 from b27flow import prospective
 from b27flow.prospective import Features, ShadowRunner
@@ -22,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BOUNDARY = datetime(2026, 8, 3, 12, 0, tzinfo=timezone.utc)
 BOUNDARY_MS = int(BOUNDARY.timestamp() * 1000)
 EXIT_MS = BOUNDARY_MS + 14_400_000
+TEST_COMMIT = "a" * 40
 
 
 def row(kind: str, symbol: str, exchange_ms: int, payload: dict) -> dict:
@@ -161,12 +163,34 @@ def features_fixture(**overrides) -> Features:
         "volatility": 0.0004,
         "mid": 63_000.0,
         "trades": 120,
+        "book_exchange_ms": BOUNDARY_MS - 500,
+        "depth_exchange_ms": BOUNDARY_MS - 400,
         "entry_mid": 63_000.0,
         "entry_spread": 0.00004,
         "entry_exchange_ms": BOUNDARY_MS + 1_000,
     }
     values.update(overrides)
     return Features(**values)
+
+
+def make_test_runner(
+    *,
+    collector_root: Path,
+    shadow_root: Path,
+    prospective_start_ms: int = BOUNDARY_MS,
+) -> ShadowRunner:
+    prospective.create_epoch(
+        shadow_root,
+        collector_root,
+        prospective_start_ms=prospective_start_ms,
+        code_commit=TEST_COMMIT,
+        collector_commit=TEST_COMMIT,
+    )
+    return ShadowRunner(
+        collector_root=collector_root,
+        shadow_root=shadow_root,
+        enforce_build=False,
+    )
 
 
 class FrozenContractTests(unittest.TestCase):
@@ -213,7 +237,7 @@ class BoundaryDecisionTests(unittest.TestCase):
     def make_runner(self, directory: str, rows: list[dict]) -> ShadowRunner:
         collector_root = Path(directory) / "collector"
         write_segment(collector_root, rows)
-        return ShadowRunner(
+        return make_test_runner(
             collector_root=collector_root, shadow_root=Path(directory) / "shadow"
         )
 
@@ -296,10 +320,14 @@ class BoundaryDecisionTests(unittest.TestCase):
             collector_root = Path(directory) / "collector"
             write_segment(collector_root, rows)
             shadow_root = Path(directory) / "shadow"
-            first = ShadowRunner(collector_root=collector_root, shadow_root=shadow_root)
+            first = make_test_runner(
+                collector_root=collector_root, shadow_root=shadow_root
+            )
             first.symbols = ("BTCUSDT",)
             first.run_boundary(BOUNDARY_MS)
-            restarted = ShadowRunner(collector_root=collector_root, shadow_root=shadow_root)
+            restarted = make_test_runner(
+                collector_root=collector_root, shadow_root=shadow_root
+            )
             restarted.symbols = ("BTCUSDT",)
             restarted.run_boundary(BOUNDARY_MS)
             self.assertEqual(len(prospective.read_jsonl(first.journal_path)), 3)
@@ -318,7 +346,7 @@ class OutcomeAttributionTests(unittest.TestCase):
                 exit_mid=exit_mid,
             ),
         )
-        runner = ShadowRunner(
+        runner = make_test_runner(
             collector_root=collector_root, shadow_root=Path(directory) / "shadow"
         )
         runner.symbols = ("BTCUSDT",)
@@ -333,12 +361,14 @@ class OutcomeAttributionTests(unittest.TestCase):
                 collector_root,
                 window_rows("BTCUSDT", BOUNDARY_MS, buy_notional=400_000.0, sell_notional=100_000.0),
             )
-            runner = ShadowRunner(
+            runner = make_test_runner(
                 collector_root=collector_root, shadow_root=Path(directory) / "shadow"
             )
             runner.symbols = ("BTCUSDT",)
             runner.run_boundary(BOUNDARY_MS)
-            self.assertEqual(prospective.read_jsonl(runner.ledger_path), [])
+            ledger = prospective.read_jsonl(runner.ledger_path)
+            self.assertEqual(len(ledger), 1)
+            self.assertEqual(ledger[0]["state"], "PENDING_EXIT")
 
     def test_profitable_long_reconciles_gross_cost_and_net(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -390,17 +420,98 @@ class SampleAndGateTests(unittest.TestCase):
     def runner_with_ledger(self, directory: str, rows: list[dict]) -> ShadowRunner:
         shadow_root = Path(directory) / "shadow"
         shadow_root.mkdir(parents=True, exist_ok=True)
-        runner = ShadowRunner(
+        runner = make_test_runner(
             collector_root=Path(directory) / "collector", shadow_root=shadow_root
         )
-        for row in rows:
-            prospective.append_durable(runner.ledger_path, row)
-        return ShadowRunner(collector_root=runner.collector_root, shadow_root=shadow_root)
+        for index, economic in enumerate(rows):
+            boundary_ms = (
+                BOUNDARY_MS
+                + (index // 32) * 86_400_000
+                + (index % 32) * prospective.QUARTER_MS
+            )
+            candidate = economic["candidate_id"]
+            symbol = economic["symbol"]
+            identity = prospective.decision_id(candidate, symbol, boundary_ms)
+            authority = {
+                "campaign_id": runner.epoch["campaign_id"],
+                "epoch_sha256": runner.epoch["_sha256"],
+                "frozen_sha256": runner.frozen["_sha256"],
+            }
+            decision = {
+                "schema": prospective.JOURNAL_SCHEMA,
+                **authority,
+                "decision_id": identity,
+                "market_event_id": prospective.market_event_id(symbol, boundary_ms),
+                "candidate_id": candidate,
+                "symbol": symbol,
+                "boundary_ms": boundary_ms,
+                "action": "LONG",
+                "score": (
+                    1.0
+                    if candidate == "V1"
+                    else 10.0
+                    if candidate == "V2"
+                    else 1.0
+                    * (0.0004 / (0.0004 + 0.00004))
+                ),
+                "threshold": next(
+                    item["threshold"]
+                    for item in runner.frozen["candidates"]
+                    if item["candidate_id"] == candidate
+                ),
+                "abstention_reason": None,
+                "event_valid": True,
+                "features": {
+                    "imbalance": 1.0,
+                    "signed_notional": 1000.0,
+                    "depth_imbalance": 0.1,
+                    "pressure_to_capacity": 10.0,
+                    "relative_spread": 0.00004,
+                    "volatility": 0.0004,
+                    "trades_in_window": 100,
+                },
+                "feature_reference": {
+                    "book_exchange_time_ms": boundary_ms - 500,
+                    "depth_exchange_time_ms": boundary_ms - 400,
+                },
+                "entry_reference": {
+                    "mid": 100.0,
+                    "relative_spread": 0.00004,
+                    "exchange_time_ms": boundary_ms + 1_000,
+                },
+                "exit_reference_due_ms": boundary_ms + 14_400_000,
+                "funding_state": None,
+            }
+            prospective.append_durable(runner.journal_path, decision)
+            ledger = {
+                "schema": prospective.LEDGER_SCHEMA,
+                **authority,
+                **economic,
+                "ledger_event_id": f"{index:024x}",
+                "decision_id": identity,
+                "state_version": 1,
+                "boundary_ms": boundary_ms,
+                "attempt_boundary_ms": boundary_ms + 14_400_000,
+                "recorded_utc": "2026-08-04T00:00:00+00:00",
+                "entry_mid": 100.0,
+                "exit_mid": 101.0,
+                "entry_exchange_ms": boundary_ms + 1_000,
+                "exit_exchange_ms": boundary_ms + 14_401_000,
+                "notional_usdt": 250.0,
+                "fees_usdt": 0.25,
+                "spread_usdt": 0.01,
+                "slippage_usdt": 0.05,
+                "impact_usdt": 0.025,
+                "orders_transmitted": 0,
+                "authenticated_calls": 0,
+            }
+            prospective.append_durable(runner.ledger_path, ledger)
+        return make_test_runner(
+            collector_root=runner.collector_root, shadow_root=shadow_root
+        )
 
     def ledger_row(self, candidate: str, symbol: str, day: str, net: float) -> dict:
         return {
-            "schema": "b27-2-ledger-v1",
-            "decision_id": f"{candidate}-{symbol}-{day}-{net}",
             "candidate_id": candidate,
             "symbol": symbol,
             "utc_day": day,
@@ -411,6 +522,22 @@ class SampleAndGateTests(unittest.TestCase):
             "funding_usdt": 0.0,
             "net_usdt": net,
         }
+
+    def gate(self, runner: ShadowRunner) -> dict:
+        reconciliation = {
+            "state": "PASS",
+            "counts": {
+                "actionable": 0,
+                "settled": 0,
+                "pending": 0,
+                "terminal_invalid": 0,
+            },
+            "errors": [],
+        }
+        with mock.patch.object(
+            prospective, "reconcile", return_value=reconciliation
+        ):
+            return prospective.promotion_decision(runner)
 
     def test_sample_is_incomplete_before_the_minimum(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -427,7 +554,7 @@ class SampleAndGateTests(unittest.TestCase):
                 for index in range(120)
             ]
             runner = self.runner_with_ledger(directory, rows)
-            gate = prospective.promotion_decision(runner)
+            gate = self.gate(runner)
             self.assertEqual(gate["verdict"], "SAMPLE_INCOMPLETE")
             self.assertTrue(gate["evaluations"]["V1"]["eligible"])
 
@@ -435,7 +562,7 @@ class SampleAndGateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             rows = [self.ledger_row("V2", "BTCUSDT", "2026-08-01", 0.5) for _ in range(120)]
             runner = self.runner_with_ledger(directory, rows)
-            gate = prospective.promotion_decision(runner)
+            gate = self.gate(runner)
             self.assertFalse(gate["evaluations"]["V2"]["eligible"])
             self.assertFalse(gate["evaluations"]["V2"]["checks"]["not_one_symbol"])
 
@@ -446,7 +573,7 @@ class SampleAndGateTests(unittest.TestCase):
                 for index in range(120)
             ]
             runner = self.runner_with_ledger(directory, rows)
-            gate = prospective.promotion_decision(runner)
+            gate = self.gate(runner)
             self.assertFalse(gate["evaluations"]["V3"]["eligible"])
             self.assertFalse(gate["evaluations"]["V3"]["checks"]["net_positive"])
 
@@ -459,7 +586,7 @@ class SampleAndGateTests(unittest.TestCase):
                     for index in range(120)
                 ]
             runner = self.runner_with_ledger(directory, rows)
-            gate = prospective.promotion_decision(runner)
+            gate = self.gate(runner)
             self.assertEqual(gate["selected_candidate"], "V2")
 
 
@@ -472,7 +599,7 @@ class SafetySurfaceTests(unittest.TestCase):
 
     def test_runner_exposes_no_transmission_method(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            runner = ShadowRunner(
+            runner = make_test_runner(
                 collector_root=Path(directory) / "collector",
                 shadow_root=Path(directory) / "shadow",
             )
@@ -488,7 +615,7 @@ class SafetySurfaceTests(unittest.TestCase):
 
     def test_demo_promotion_requires_explicit_authorization(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            runner = ShadowRunner(
+            runner = make_test_runner(
                 collector_root=Path(directory) / "collector",
                 shadow_root=Path(directory) / "shadow",
             )

@@ -4,7 +4,7 @@ type: index
 status: ACTIVE
 authority: derived
 created: 2026-07-28
-updated: 2026-07-29
+updated: 2026-07-30
 sources: ["docs/START_HERE.md", "docs/DOCS_INDEX.md", "docs/NEXT_MISSION.md"]
 related: ["00_HOME/START_HERE.md", "01_KNOWLEDGE/LOG.md"]
 tags: ["entrypoint", "knowledge"]
@@ -19,12 +19,9 @@ Esta capa es derivada. Empezar por
 ## Misión vigente
 
 Mandato USER 2026-07-29:
-[`docs/missions/B27_PROSPECTIVE_QUARTER_HOUR_ORDER_FLOW_ALPHA_FOUNDATION.md`](../docs/missions/B27_PROSPECTIVE_QUARTER_HOUR_ORDER_FLOW_ALPHA_FOUNDATION.md)
-— fundación construida, colección prospectiva bloqueada, verificación de Codex
-pendiente ([página derivada](40_research/B27_PROSPECTIVE_FOUNDATION.md)).
-La misión previa
-[`docs/missions/INTRADAY_ALPHA_DISCOVERY.md`](../docs/missions/INTRADAY_ALPHA_DISCOVERY.md)
-completó FASE 3. El alcance autorizado sólo es válido en
+[`docs/missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md`](../docs/missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md)
+— reparación causal, durable, contable y operativa del shadow B27.2, sin
+cambiar la economía congelada ni autorizar Demo. El alcance sólo es válido en
 [`docs/NEXT_MISSION.md`](../docs/NEXT_MISSION.md).
 
 ## Navegación

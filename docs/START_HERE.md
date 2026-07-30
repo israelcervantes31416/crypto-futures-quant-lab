@@ -1,7 +1,7 @@
 # Inicio canónico
 
 **Estado:** ACTIVE_CANONICAL
-**Autoridad:** consolidación intradía 2026-07-28
+**Autoridad:** consolidación intradía y mandato B27.2R 2026-07-29
 **Lectura obligatoria inicial:** sólo este documento
 
 ## Qué es este repositorio
@@ -13,9 +13,9 @@ demostrada y no hay autorización para dinero real, mainnet autenticado,
 
 ## Estado en una frase
 
-B21.3.4 es la baseline técnica de runtime; B25 es la baseline estadística
-`NO_PASS`; B26 conserva el colector público y la durabilidad, pero su propuesta
-económica terminó `B26_TRAIN_NO_PASS`.
+B21.3.4 es la baseline técnica; B25 y la economía B26 son `NO_PASS`; B26
+conserva el colector público. B27.2R repara la integridad del shadow
+prospectivo sin cambiar V1/V2/V3 ni autorizar Demo.
 
 ## Router mínimo
 
@@ -35,7 +35,8 @@ Consultar [`ARCHIVE_INDEX.md`](ARCHIVE_INDEX.md) sólo para linaje o recuperaci�
 - No ejecutar TRAIN, backtests, búsqueda, tuning ni campañas económicas fuera
   del alcance vigente de [`NEXT_MISSION.md`](NEXT_MISSION.md).
 - No abrir o reutilizar VALIDATION/TEST/OOS.
-- No ejecutar shadow de estrategia ni Demo.
+- No ejecutar shadow salvo la época pública de cero órdenes autorizada
+  explícitamente por B27.2R; Demo sigue bloqueado.
 - No usar endpoints de órdenes, credenciales mainnet o dinero real.
 - No cambiar D-20…D-40, freezes, manifests o resultados terminales.
 - No afirmar que B26 mejora B25.
