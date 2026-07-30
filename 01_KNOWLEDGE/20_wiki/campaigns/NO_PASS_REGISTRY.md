@@ -20,6 +20,7 @@ aliases: ["NO PASS Registry"]
 | B25 | `B25_TRAIN_NO_PASS` | No demuestra rentabilidad; el motor estadístico se preserva como baseline metodológica. |
 | B26 | `B26_TRAIN_NO_PASS` | Gross negativo, neto −504.79 USDT, PF 0.7905, 2/7 folds y 29/47 criterios fallidos. |
 | B28 | `B28_ECONOMIC_NO_PASS` | H sin gross edge; S gross insuficiente para costos; L gross/net/drawdown fallidos. |
+| B29 | `B29_ECONOMIC_NO_PASS` | Stopping neto positivo pero dependiente de ETH; fixed 8h transversal con 27/30 trades mínimos. |
 
 Fuentes: [estado canónico](../../../docs/CURRENT_STATE.md),
 [capacidades](../../../docs/engineering/PRESERVED_CAPABILITIES.md) y

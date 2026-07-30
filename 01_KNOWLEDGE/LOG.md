@@ -214,3 +214,18 @@ esearch/b27-2-prospective-shadow; base 1473d03.
 - Resultado `B28_ECONOMIC_NO_PASS`; sin freeze, shadow, Demo, credenciales ni
   órdenes. B27.2R no se tocó ni se usó para selección.
 - Evidencia: [`B28_HISTORICAL_RESULT.json`](../docs/evidence/B28_HISTORICAL_RESULT.json).
+
+## [2026-07-30] research | B29: mecanismo event-level sin PASS transversal
+
+- Fuente: 280,466,704 aggTrades Binance spot/USD-M, BTC/ETH, 42 días UTC
+  régimen-balanceados y reloj causal 5 s; cero uso de outcomes B27.2R o
+  splits sellados.
+- Arquitectura única: Hawkes marcado estable → filtro Student-t de seis
+  estados → CUSUM → posterior económico → stopping causal 2–8h.
+- Fixed 8h: net +19.44, adverso +18.49 y ambos símbolos positivos, pero 27
+  trades frente al mínimo 30.
+- Stopping final: 32 trades, gross +12.08, net +7.89, adverso +6.85, PF 1.78
+  y DD 2.72; BTC −3.90 al remover ETH.
+- Resultado `B29_ECONOMIC_NO_PASS`; sin freeze, shadow, Demo, credenciales ni
+  órdenes. Evidencia:
+  [`B29_HISTORICAL_RESULT.json`](../docs/evidence/B29_HISTORICAL_RESULT.json).

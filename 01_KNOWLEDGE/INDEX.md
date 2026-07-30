@@ -18,10 +18,11 @@ Esta capa es derivada. Empezar por
 
 ## Estado de misión
 
-B28 cerró `B28_ECONOMIC_NO_PASS`; ninguna familia H/S/L fue elegible para
-shadow. B27.2R continúa operativamente sin cambios. La autoridad de alcance es
-[`docs/NEXT_MISSION.md`](../docs/NEXT_MISSION.md) y el cierre B28 vive en
-[`docs/missions/B28_ADVANCED_MATHEMATICAL_ALPHA_DISCOVERY_TO_SHADOW.md`](../docs/missions/B28_ADVANCED_MATHEMATICAL_ALPHA_DISCOVERY_TO_SHADOW.md).
+B29 cerró `B29_ECONOMIC_NO_PASS`: el stopping fue positivo agregado pero no
+transversal, y no se inició shadow. B27.2R continúa operativamente sin
+cambios. La autoridad de alcance es
+[`docs/NEXT_MISSION.md`](../docs/NEXT_MISSION.md) y el cierre B29 vive en
+[`docs/missions/B29_CROSS_MARKET_EVENT_LEVEL_LATENT_INTENSITY_ALPHA.md`](../docs/missions/B29_CROSS_MARKET_EVENT_LEVEL_LATENT_INTENSITY_ALPHA.md).
 
 ## Navegación
 

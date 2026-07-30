@@ -11,6 +11,8 @@
 - B25: `B25_TRAIN_NO_PASS`; baseline estadística preservada.
 - B26: `B26_TRAIN_NO_PASS`; no mejora B25.
 - B28: `B28_ECONOMIC_NO_PASS`; H/S/L rechazadas y ningún shadow iniciado.
+- B29: `B29_ECONOMIC_NO_PASS`; el mecanismo event-level integrado no superó
+  la estabilidad transversal y ningún shadow fue iniciado.
 - VALIDATION y TEST de B24/B25/B26 permanecen sellados y no abiertos.
 - Sólo B27.2R autoriza shadow prospectivo de datos públicos, con cero órdenes,
   después de cumplir su época e invariantes reparados. Demo, mainnet
@@ -59,6 +61,26 @@ B27.2R no se abrieron ni usaron.
 Resultado exacto: `B28_ECONOMIC_NO_PASS`. No hay familia seleccionada, freeze,
 shadow B28 o elegibilidad Demo. Evidencia:
 [`evidence/B28_HISTORICAL_RESULT.json`](evidence/B28_HISTORICAL_RESULT.json).
+
+## B29 — intensidad latente event-level cross-market
+
+B29 consumió 280,466,704 aggTrades oficiales spot/perpetuo de BTC/ETH en 42
+días UTC preseleccionados por régimen, con reloj causal de 5 s y cinco folds
+expanding. VALIDATION/TEST/OOS y outcomes B27.2R no se abrieron ni usaron.
+
+- El modelo completo fixed 4h tuvo gross +5.154719, net +0.983943 y adverso
+  −0.074977 USDT.
+- El benchmark fixed 8h fue transversal (BTC +12.431329; ETH +7.005364),
+  net +19.436693 y adverso +18.488033, pero cerró 27 trades frente al mínimo
+  predeclarado 30.
+- El stopping causal final 2–8h cerró 32 trades: gross +12.079099, net
+  +7.886958, adverso +6.845870, PF 1.784569 y DD 2.724794. Dependió de ETH
+  (+11.785134); BTC quedó −3.898176, por lo que remover el mejor símbolo borró
+  el resultado.
+
+Resultado exacto: `B29_ECONOMIC_NO_PASS`. No se relajaron pisos, no existe
+freeze, shadow B29 o elegibilidad Demo. Evidencia:
+[`evidence/B29_HISTORICAL_RESULT.json`](evidence/B29_HISTORICAL_RESULT.json).
 
 ## Resultado económico B26
 
@@ -120,6 +142,6 @@ La conciliación Binance Futures Demo fue exclusivamente GET:
 
 ## Siguiente alcance
 
-B27.2R continúa sólo como operación prospectiva ya autorizada. B28 está
+B27.2R continúa sólo como operación prospectiva ya autorizada. B29 está
 cerrada `NO_PASS` y no existe nueva misión económica. El alcance y las
 prohibiciones se enrutan únicamente desde [`NEXT_MISSION.md`](NEXT_MISSION.md).
