@@ -77,19 +77,25 @@ def _compact_features(fs: FeatureSet) -> FeatureSet:
 
 
 def _slice_features(fs: FeatureSet, lo: int, hi: int) -> FeatureSet:
+    """Copy the split window out of the full panel.
+
+    A numpy slice is a view, so returning views would keep every symbol's full
+    four-hundred-thousand-bar arrays alive for the whole run — three times the
+    memory the split actually needs, on a machine that does not have it.
+    """
     return FeatureSet(
         symbol=fs.symbol,
-        grid=fs.grid[lo:hi],
-        close=fs.close[lo:hi],
-        open_=fs.open_[lo:hi],
-        high=fs.high[lo:hi],
-        low=fs.low[lo:hi],
-        mark=fs.mark[lo:hi],
-        quote_volume=fs.quote_volume[lo:hi],
-        columns={name: values[lo:hi] for name, values in fs.columns.items()},
-        funding_time=fs.funding_time,
-        funding_rate=fs.funding_rate,
-        tradable=fs.tradable[lo:hi],
+        grid=fs.grid[lo:hi].copy(),
+        close=fs.close[lo:hi].copy(),
+        open_=fs.open_[lo:hi].copy(),
+        high=fs.high[lo:hi].copy(),
+        low=fs.low[lo:hi].copy(),
+        mark=fs.mark[lo:hi].copy(),
+        quote_volume=fs.quote_volume[lo:hi].copy(),
+        columns={name: values[lo:hi].copy() for name, values in fs.columns.items()},
+        funding_time=fs.funding_time.copy(),
+        funding_rate=fs.funding_rate.copy(),
+        tradable=fs.tradable[lo:hi].copy(),
     )
 
 
