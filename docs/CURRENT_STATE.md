@@ -17,6 +17,11 @@
   calibrada y el canal de deriva es positivo en estimación puntual, pero no
   alcanza los pisos económicos en meses no usados para seleccionar componentes.
   Ningún freeze y ningún shadow B30 iniciado.
+- B31: `B31_ECONOMIC_NO_PASS_AFTER_AUTONOMOUS_SYNTHESIS`; la síntesis final
+  refutó el momentum condicionado por volatilidad de B30 con alta potencia y
+  probó su recíproco (reversión), que no sobrevive fills reales de un minuto,
+  stop duro obligatorio y costos escalados por volatilidad. Confirmación
+  consumida una sola vez; ningún freeze promovido ni shadow B31 iniciado.
 - VALIDATION y TEST de B24/B25/B26 permanecen sellados y no abiertos.
 - Sólo B27.2R autoriza shadow prospectivo de datos públicos, con cero órdenes,
   después de cumplir su época e invariantes reparados. Demo, mainnet
@@ -49,66 +54,31 @@ y un colector público coincidente. `python -m b27flow status` es la autoridad
 operativa viva. La economía V1/V2/V3 permanece congelada y no existe resultado
 económico B27.2R ni autorización Demo.
 
-## B28 — descubrimiento matemático
+## Campañas económicas cerradas B28–B31
 
-B28 usó sólo WARMUP+TRAIN público, cuatro símbolos operables online y siete
-bloques expanding purgados. VALIDATION/TEST/OOS y los resultados prospectivos
-B27.2R no se abrieron ni usaron.
+Cada una conserva su autoridad propia; aquí sólo el veredicto y el enlace.
 
-- H marked Hawkes: 19 trades, gross −33.404604, net +134.579147 por funding
-  favorable, pero sin gross edge, concentrado en SOL y 3/7 periodos positivos.
-- S state-space: 361 trades, gross +20.155926, net −389.962719, adverso
-  −592.496972 y PF 0.907386; costos dominaron un gross casi nulo.
-- L lead-lag: 628 trades, gross −815.954431, net −1,533.516723, adverso
-  −1,886.460845, PF 0.769103 y drawdown 2,020.600609.
+| Campaña | Estado terminal | Resultado económico decisivo | Autoridad |
+|---|---|---|---|
+| B28 | `B28_ECONOMIC_NO_PASS` | H sin gross edge; S gross +20.16 insuficiente; L neto −1,533.52 | [`evidence/B28_HISTORICAL_RESULT.json`](evidence/B28_HISTORICAL_RESULT.json) |
+| B29 | `B29_ECONOMIC_NO_PASS` | stopping neto +7.89 pero dependiente de ETH; fixed 8h con 27/30 trades | [`evidence/B29_HISTORICAL_RESULT.json`](evidence/B29_HISTORICAL_RESULT.json) |
+| B30 | `B30_ECONOMIC_NO_PASS` | evaluación limpia: 45 trades, net +0.694, adverso **−0.705 USDT** | [`missions/B30_RESULT.md`](missions/B30_RESULT.md) |
+| B31 | `B31_ECONOMIC_NO_PASS_AFTER_AUTONOMOUS_SYNTHESIS` | confirmación 2024: 61 trades, net −7.197, adverso **−28.477 USDT**, PF 0.899 | [`missions/B31_RESULT.md`](missions/B31_RESULT.md) |
 
-Resultado exacto: `B28_ECONOMIC_NO_PASS`. No hay familia seleccionada, freeze,
-shadow B28 o elegibilidad Demo. Evidencia:
-[`evidence/B28_HISTORICAL_RESULT.json`](evidence/B28_HISTORICAL_RESULT.json).
+Ninguna abrió VALIDATION/TEST, promovió freeze, inició shadow ni habilitó Demo.
 
-## B29 — intensidad latente event-level cross-market
+Dos hallazgos cambian la dirección del proyecto y no deben re-litigarse:
 
-B29 consumió 280,466,704 aggTrades oficiales spot/perpetuo de BTC/ETH en 42
-días UTC preseleccionados por régimen, con reloj causal de 5 s y cinco folds
-expanding. VALIDATION/TEST/OOS y outcomes B27.2R no se abrieron ni usaron.
-
-- El modelo completo fixed 4h tuvo gross +5.154719, net +0.983943 y adverso
-  −0.074977 USDT.
-- El benchmark fixed 8h fue transversal (BTC +12.431329; ETH +7.005364),
-  net +19.436693 y adverso +18.488033, pero cerró 27 trades frente al mínimo
-  predeclarado 30.
-- El stopping causal final 2–8h cerró 32 trades: gross +12.079099, net
-  +7.886958, adverso +6.845870, PF 1.784569 y DD 2.724794. Dependió de ETH
-  (+11.785134); BTC quedó −3.898176, por lo que remover el mejor símbolo borró
-  el resultado.
-
-Resultado exacto: `B29_ECONOMIC_NO_PASS`. No se relajaron pisos, no existe
-freeze, shadow B29 o elegibilidad Demo. Evidencia:
-[`evidence/B29_HISTORICAL_RESULT.json`](evidence/B29_HISTORICAL_RESULT.json).
-
-## B30 — ley distribucional de trayectorias y control estocástico
-
-B30 leyó sólo de lectura el panel event-level B29 `b29_event_5s_a4aa3c39ed7fa465`
-(20,244 decisiones causales, rejilla 5 min, horizonte primario 8h fijado de
-antemano por geometría de costos). Cronología anidada: parámetros en meses
-previos, selección de componentes en 2026-03/04, evaluación económica única en
-2026-05/06/07. VALIDATION/TEST/OOS y outcomes B27.2R no se abrieron ni usaron.
-
-- Escala fuerte y calibrada: `R²` fuera de muestra 0.62–0.66; cobertura 50% =
-  0.549 y 90% = 0.939.
-- Por paro opcional, una política de barreras sobre un martingala tiene
-  esperanza bruta cero: la volatilidad sola no puede pagar.
-- Único canal de deriva vivo: momentum condicionado por volatilidad, −0.16 bps
-  (t=−0.04) en estado tranquilo contra +46.75 bps (t=3.98) en estado activo.
-- Evaluación limpia: 45 trades, gross +6.543, net +0.694, **adverso −0.705
-  USDT**, PF 1.046; incumple cuatro pisos predeclarados.
-- Límite vinculante: 252 ventanas independientes de 8h contra ~1,166 necesarias
-  para t=2 frente a 13 bps de costo.
-
-Resultado exacto: `B30_ECONOMIC_NO_PASS`. Sin pisos relajados, freeze, shadow
-B30 ni elegibilidad Demo. Especificación, tablas y diagnóstico completo:
-[`missions/B30_RESULT.md`](missions/B30_RESULT.md); evidencia:
-[`evidence/B30_HISTORICAL_RESULT.json`](evidence/B30_HISTORICAL_RESULT.json).
+- **La volatilidad se predice, la dirección no.** `R²` fuera de muestra 0.62–0.66
+  en varianza realizada futura; pero por paro opcional una política de barreras
+  sobre un martingala tiene esperanza bruta exactamente cero, así que un
+  pronóstico de volatilidad sólo condiciona asequibilidad, tamaño y barreras.
+- **El momentum condicionado por volatilidad de B30 era un artefacto de
+  muestreo.** Con 1,706 días independientes es −13.70 bps (t=−4.03) a 4h en el
+  decil superior de volatilidad. Su recíproco, la reversión, es real en bruto y
+  aun así insuficiente: +20.81 bps contra 18.26 bps de costo, exigiendo −274 bps
+  de excursión adversa media. El cuello de botella es costo contra excursión, no
+  señal ni potencia estadística.
 
 ## Resultado económico B26
 
@@ -170,6 +140,6 @@ La conciliación Binance Futures Demo fue exclusivamente GET:
 
 ## Siguiente alcance
 
-B27.2R continúa sólo como operación prospectiva ya autorizada. B29 y B30 están
-cerradas `NO_PASS` y no existe nueva misión económica. El alcance y las
+B27.2R continúa sólo como operación prospectiva ya autorizada. B29, B30 y B31
+están cerradas `NO_PASS` y no existe nueva misión económica. El alcance y las
 prohibiciones se enrutan únicamente desde [`NEXT_MISSION.md`](NEXT_MISSION.md).

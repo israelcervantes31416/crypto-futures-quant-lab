@@ -18,14 +18,15 @@ Esta capa es derivada. Empezar por
 
 ## Estado de misión
 
-B30 cerró `B30_ECONOMIC_NO_PASS`: la ley de escala se predice bien y el canal de
-deriva volatility-first es positivo en estimación puntual, pero el candidato no
-alcanza los pisos económicos en meses ajenos a la selección de componentes, y no
-se inició shadow. B29 sigue cerrada `B29_ECONOMIC_NO_PASS`. B27.2R continúa
-operativamente sin cambios. La autoridad de alcance es
-[`docs/NEXT_MISSION.md`](../docs/NEXT_MISSION.md); el cierre B30 vive en
-[`docs/missions/B30_RESULT.md`](../docs/missions/B30_RESULT.md) y el B29 en
-[`docs/missions/B29_CROSS_MARKET_EVENT_LEVEL_LATENT_INTENSITY_ALPHA.md`](../docs/missions/B29_CROSS_MARKET_EVENT_LEVEL_LATENT_INTENSITY_ALPHA.md).
+B31 cerró `B31_ECONOMIC_NO_PASS_AFTER_AUTONOMOUS_SYNTHESIS`: la síntesis final
+refutó con alta potencia el momentum condicionado por volatilidad de B30 y probó
+su recíproco, la reversión, que es real en bruto pero no sobrevive fills reales de
+un minuto, stop duro obligatorio y costos escalados por volatilidad. El cuello de
+botella del proyecto es costo contra excursión. B28, B29 y B30 siguen cerradas
+`NO_PASS`. B27.2R continúa operativamente sin cambios. La autoridad de alcance es
+[`docs/NEXT_MISSION.md`](../docs/NEXT_MISSION.md); el cierre B31 vive en
+[`docs/missions/B31_RESULT.md`](../docs/missions/B31_RESULT.md) y el ledger de
+componentes B1–B31 está en la misma página.
 
 ## Navegación
 
