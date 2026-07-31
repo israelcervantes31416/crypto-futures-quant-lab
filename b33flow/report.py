@@ -218,6 +218,10 @@ def build_manifest() -> dict:
         _artifact(root / "leverage_profiles.json", "commercial leverage envelopes"),
         _artifact(EVIDENCE_DIR / "B33_FINAL_RESULT.json", "terminal result"),
     ]
+    artifacts.extend(
+        _artifact(path, "campaign ledger")
+        for path in sorted((root / "ledgers").glob("*.csv"))
+    )
     source_files = sorted((REPO_ROOT / "b33flow").glob("*.py"))
     payload = {
         "schema": "b33-artifact-manifest-v1",

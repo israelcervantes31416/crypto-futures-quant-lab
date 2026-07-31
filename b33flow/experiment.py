@@ -15,7 +15,14 @@ from pathlib import Path
 
 import numpy as np
 
-from .contracts import canonical_json_bytes, contract_hash, load_contract, mission_hash, source_hash
+from .contracts import (
+    canonical_json_bytes,
+    contract_hash,
+    load_contract,
+    mission_hash,
+    sha256_file,
+    source_hash,
+)
 from .costs import CostScenario
 from .economics import compute_metrics, confirmation_checks, selection_checks
 from .engine import FAMILY_A, FAMILY_B, FAMILY_C, PolicyParams
@@ -103,6 +110,52 @@ def load_split_features(contract: dict, split: str) -> dict[str, FeatureSet]:
 
 def _params_key(params: PolicyParams) -> dict:
     return {k: v for k, v in asdict(params).items()}
+
+
+def _safe(identity: str) -> str:
+    return "".join(c if c.isalnum() or c in "-_" else "_" for c in identity)[:120]
+
+
+LEDGER_COLUMNS = (
+    "symbol",
+    "side",
+    "open_ms",
+    "close_ms",
+    "open_index",
+    "close_index",
+    "entry_price",
+    "entry_quote",
+    "units",
+    "gross_quote",
+    "fees_quote",
+    "spread_slippage_quote",
+    "funding_quote",
+    "net_quote",
+    "max_adverse_quote",
+    "max_favourable_quote",
+    "entry_capacity_quote",
+    "partial_fills",
+    "cancelled_quote",
+    "exit_reason",
+)
+
+
+def write_ledger(campaigns, path: Path) -> str:
+    """Emit the campaign ledger before any summary is trusted."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lines = [",".join(LEDGER_COLUMNS)]
+    for campaign in campaigns:
+        row = asdict(campaign)
+        lines.append(
+            ",".join(
+                (
+                    f"{row[name]:.10g}" if isinstance(row[name], float) else str(row[name])
+                )
+                for name in LEDGER_COLUMNS
+            )
+        )
+    path.write_text("\n".join(lines) + "\n", encoding="ascii")
+    return sha256_file(path)
 
 
 def run_development(max_trials: int | None = None) -> dict:
@@ -450,9 +503,19 @@ def run_selection() -> dict:
     for finalist in finalists:
         params = PolicyParams(**finalist["params"])
         results = {}
+        ledgers = {}
         for name, scenario in scenarios.items():
             result = run_replay(features, params, scenario, contract, masks)
             results[name] = compute_metrics(result, trials=trials, seed=SEED)
+            if name == "ADVERSE":
+                ledger_path = (
+                    root / "ledgers" / f"selection_{_safe(finalist['identity'])}.csv"
+                )
+                ledgers[name] = {
+                    "path": str(ledger_path),
+                    "sha256": write_ledger(result.campaigns, ledger_path),
+                    "rows": len(result.campaigns),
+                }
         adverse = results["ADVERSE"]
         checks = selection_checks(
             adverse, contract["selection_floor"], contract["risk"]["reference_capital"]
@@ -512,6 +575,7 @@ def run_selection() -> dict:
             "failed": sorted(k for k, v in checks.items() if not v),
             "null_controls": nulls,
             "ablations": ablations,
+            "ledger": ledgers.get("ADVERSE"),
             "eligible": passed,
         }
         rows.append(row)
@@ -570,6 +634,12 @@ def run_confirmation() -> dict:
     result = run_replay(features, params, scenario, contract, masks)
     metrics = compute_metrics(result, trials=1, seed=SEED)
     checks = confirmation_checks(metrics, contract["confirmation_floor"])
+    ledger_path = root / "ledgers" / "confirmation_champion.csv"
+    ledger = {
+        "path": str(ledger_path),
+        "sha256": write_ledger(result.campaigns, ledger_path),
+        "rows": len(result.campaigns),
+    }
     payload = {
         "schema": "b33-confirmation-v1",
         "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -580,6 +650,7 @@ def run_confirmation() -> dict:
         "split": contract["splits"]["confirmation"],
         "metrics": _compact_metrics(metrics),
         "checks": checks,
+        "ledger": ledger,
         "passed": all(checks.values()),
     }
     (root / "confirmation_result.json").write_bytes(canonical_json_bytes(payload))
