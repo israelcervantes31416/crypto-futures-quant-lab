@@ -53,6 +53,7 @@ def build_result(*, shadow_started: bool = False) -> dict:
     panel = _read(data_root() / "panel" / "panel_report.json")
     mechanism = _read(root / "mechanism_study.json")
     development = _read(root / "development_result.json")
+    registry = _read(root / "trial_registry.json")
     selection = _read(root / "selection_result.json")
     confirmation = _read(root / "confirmation_result.json")
     leverage = _read(root / "leverage_profiles.json")
@@ -130,6 +131,11 @@ def build_result(*, shadow_started: bool = False) -> dict:
             else None,
             "finalists": len(development.get("finalists", [])) if development else 0,
             "failed_trials_preserved": True,
+            # Many grid points collapse onto identical campaign sets, because an
+            # exit that never binds makes its parameter inert.  The Deflated
+            # Sharpe is deflated by the nominal count, which is the conservative
+            # choice; the distinct count is recorded so the gap is visible.
+            "distinct_realised_outcomes": _distinct_outcomes(registry),
         },
         "selection": {
             "eligible_count": selection.get("eligible_count") if selection else None,
@@ -152,6 +158,19 @@ def build_result(*, shadow_started: bool = False) -> dict:
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
     (EVIDENCE_DIR / "B33_FINAL_RESULT.json").write_bytes(canonical_json_bytes(payload))
     return payload
+
+
+def _distinct_outcomes(registry: dict | None) -> int | None:
+    if not registry:
+        return None
+    seen = {
+        (
+            row["screen"].get("campaigns", 0),
+            round(float(row["screen"].get("net_quote", 0.0)), 4),
+        )
+        for row in registry.get("trials", [])
+    }
+    return len(seen)
 
 
 def _failure_histogram(selection: dict) -> dict[str, int]:
