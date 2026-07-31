@@ -13,12 +13,12 @@
     {
       "path": "development_summary.json",
       "bytes": 11164,
-      "sha256": "edfcc7aa1f4290fce22fb835693890e354361bac155d58df713ace65e511f0b6"
+      "sha256": "a2303cc6271d6c445e5e63d98564921e9449a1c22ca170c3a93dc553ea411454"
     },
     {
       "path": "selection_result.json",
       "bytes": 1117182,
-      "sha256": "e7078ee9ccdbb2e4382c49e890a36393cbaa5ddc586be89071e5e3d87400f411"
+      "sha256": "cae98cffbe3deebcc99ecdfc7943fb4813ab4444f307129b5c854beeafaeb78c"
     }
   ],
   "selection_ledgers": {
