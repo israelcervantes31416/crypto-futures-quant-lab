@@ -25,6 +25,8 @@ def main(argv: list[str] | None = None) -> int:
     command.add_parser("selection")
     command.add_parser("confirmation")
     command.add_parser("leverage-profiles")
+    report = command.add_parser("report")
+    report.add_argument("--shadow-started", action="store_true")
     args = parser.parse_args(argv)
 
     if args.command == "verify-contract":
@@ -81,5 +83,19 @@ def main(argv: list[str] | None = None) -> int:
         from .experiment import run_leverage_profiles
 
         _print(run_leverage_profiles())
+        return 0
+    if args.command == "report":
+        from .report import build_manifest, build_result
+
+        result = build_result(shadow_started=args.shadow_started)
+        manifest = build_manifest()
+        _print(
+            {
+                "final_status": result["final_status"],
+                "reason": result["reason"],
+                "failure_cause": result.get("failure_cause"),
+                "artifacts": len(manifest["artifacts"]),
+            }
+        )
         return 0
     raise AssertionError(args.command)
