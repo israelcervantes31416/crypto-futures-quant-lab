@@ -18,6 +18,10 @@
   autorizados.
 - `missions/B30_RESULT.md` — especificación matemática, protocolo anidado y
   cierre `B30_ECONOMIC_NO_PASS`.
+- `missions/B31_CHIEF_SCIENTIST_AUTONOMOUS_FINAL_BOT_SYNTHESIS.md` — mandato de
+  síntesis final y estados terminales autorizados.
+- `missions/B31_RESULT.md` — diagnóstico, ledger de componentes B1–B31 y cierre
+  `B31_ECONOMIC_NO_PASS_AFTER_AUTONOMOUS_SYNTHESIS`.
 - `missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md` — contrato
   operativo de la época prospectiva que continúa sin cambios.
 - `missions/INTRADAY_ALPHA_DISCOVERY.md` — mandato USER previo, fases 0-3
