@@ -274,13 +274,61 @@ def _compact_metrics(metrics: dict) -> dict:
     return out
 
 
-def _ablation_variants(params: PolicyParams) -> dict[str, PolicyParams | None]:
+CONTROL_SIGMAS = (0.5, 1.0, 1.5, 2.0, 2.5, 3.0)
+
+
+def _ohlcv_control(
+    params: PolicyParams, features: dict[str, FeatureSet], target_entries: int
+) -> PolicyParams:
+    """A price-only policy matched to the candidate's entry frequency.
+
+    The control keeps the candidate's side, lookback, exits and holding cap, and
+    differs only in never reading open interest, positioning, funding or premium.
+    Its threshold is calibrated so the two policies trade about as often — an
+    unmatched control would confound information with turnover.  Calibration
+    touches the control alone; the candidate is not retuned.
+    """
+    from .engine import build_signals as _signals
+
+    base = replace(
+        params,
+        family=FAMILY_OHLCV,
+        entry_state="NEW_LONGS" if params.side > 0 else "NEW_SHORTS",
+        d_oi_threshold=0.0,
+        trigger_feature="",
+        trigger_threshold=0.0,
+        flow_feature="",
+        flow_threshold=0.0,
+        crowding_filter="none",
+        crowding_threshold=0.0,
+        funding_filter="none",
+        funding_threshold=0.0,
+    )
+    best = base
+    best_gap = None
+    for sigma in CONTROL_SIGMAS:
+        candidate = replace(base, move_threshold_sigma=sigma)
+        count = sum(int(_signals(fs, candidate).entry.sum()) for fs in features.values())
+        gap = abs(count - target_entries)
+        if best_gap is None or gap < best_gap:
+            best, best_gap = candidate, gap
+    return best
+
+
+def _ablation_variants(
+    params: PolicyParams, features: dict[str, FeatureSet], target_entries: int
+) -> dict[str, PolicyParams | None]:
     """Policies with each new information source removed, one at a time."""
-    variants: dict[str, PolicyParams | None] = {}
+    variants: dict[str, PolicyParams | None] = {
+        "ohlcv_only_control": _ohlcv_control(params, features, target_entries)
+    }
     if params.family == FAMILY_B:
-        control = replace(params, family=FAMILY_OHLCV, d_oi_threshold=0.0)
-        variants["no_open_interest"] = control
-        variants["ohlcv_only_control"] = control
+        variants["no_open_interest"] = variants["ohlcv_only_control"]
+    if params.family == FAMILY_C:
+        if params.trigger_feature.startswith("funding"):
+            variants["no_funding"] = variants["ohlcv_only_control"]
+        if params.trigger_feature == "premium_z":
+            variants["no_premium"] = variants["ohlcv_only_control"]
     if params.crowding_filter != "none":
         variants["no_positioning_ratios"] = replace(
             params, crowding_filter="none", crowding_threshold=0.0
@@ -289,8 +337,6 @@ def _ablation_variants(params: PolicyParams) -> dict[str, PolicyParams | None]:
         variants["no_funding"] = replace(
             params, funding_filter="none", funding_threshold=0.0
         )
-    if params.family == FAMILY_C and params.trigger_feature == "premium_z":
-        variants["no_premium"] = None
     return variants
 
 
@@ -422,7 +468,9 @@ def run_selection() -> dict:
             features, params, adverse_scenario, contract, masks, counts
         )
         ablations = []
-        for name, variant in _ablation_variants(params).items():
+        for name, variant in _ablation_variants(
+            params, features, sum(counts.values())
+        ).items():
             if variant is None:
                 ablations.append({"ablation": name, "evaluable": False})
                 continue
@@ -542,3 +590,38 @@ def run_confirmation() -> dict:
         "net_quote": metrics["net_quote"],
         "profit_factor": metrics["profit_factor"],
     }
+
+
+def run_leverage_profiles() -> dict:
+    """Commercial envelopes, permitted only after CONFIRMATION passes."""
+    from .leverage import evaluate_all
+
+    contract = load_contract()
+    root = research_root()
+    path = root / "confirmation_result.json"
+    if not path.exists():
+        return {
+            "evaluated": False,
+            "reason": "CONFIRMATION was never opened; leverage cannot be evaluated",
+        }
+    confirmation = json.loads(path.read_text(encoding="utf-8"))
+    if not confirmation.get("passed"):
+        return {
+            "evaluated": False,
+            "reason": "CONFIRMATION did not pass; leverage cannot rescue a failed alpha",
+        }
+    params = PolicyParams(**confirmation["params"])
+    features = load_split_features(contract, "confirmation")
+    masks = {s: np.ones(fs.grid.size, dtype=bool) for s, fs in features.items()}
+    scenario = CostScenario.from_contract(contract, "adverse")
+    result = run_replay(features, params, scenario, contract, masks)
+    profiles = evaluate_all(result.campaigns, contract, params.catastrophic_stop_fraction)
+    payload = {
+        "schema": "b33-leverage-profiles-v1",
+        "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "champion_identity": confirmation["champion_identity"],
+        "alpha_unchanged": True,
+        "profiles": profiles,
+    }
+    (root / "leverage_profiles.json").write_bytes(canonical_json_bytes(payload))
+    return {"evaluated": True, "profiles": profiles}

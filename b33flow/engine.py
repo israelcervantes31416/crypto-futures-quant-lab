@@ -109,12 +109,26 @@ class Position:
 
 @dataclass
 class Signals:
+    """Boolean surfaces for the declared side and for its mirror.
+
+    ``mirror_active`` and ``mirror_flip`` describe the position a ``REVERSE``
+    creates: after a flip the engine holds the opposing state, so it must be
+    judged by the opposing state's own persistence, not by the original one's.
+    """
+
     entry: np.ndarray
     active: np.ndarray
     flip: np.ndarray
     intensity: np.ndarray
     usable: np.ndarray
+    mirror_active: np.ndarray | None = None
+    mirror_flip: np.ndarray | None = None
     extras: dict[str, np.ndarray] = field(default_factory=dict)
+
+    def for_side(self, position_side: int, declared_side: int) -> tuple[np.ndarray, np.ndarray]:
+        if position_side == declared_side or self.mirror_active is None:
+            return self.active, self.flip
+        return self.mirror_active, self.mirror_flip  # type: ignore[return-value]
 
 
 def filter_mask(fs: FeatureSet, name: str, threshold: float) -> np.ndarray:
@@ -149,7 +163,13 @@ def _positioning_signals(fs: FeatureSet, params: PolicyParams) -> Signals:
     active = usable & (state != _FLIP[target])
     flip = usable & (state == _FLIP[target]) & (magnitude >= params.move_threshold_sigma)
     return Signals(
-        entry=entry, active=active, flip=flip, intensity=magnitude, usable=usable
+        entry=entry,
+        active=active,
+        flip=flip,
+        intensity=magnitude,
+        usable=usable,
+        mirror_active=usable & (state != target),
+        mirror_flip=usable & (state == target) & (magnitude >= params.move_threshold_sigma),
     )
 
 
@@ -163,16 +183,22 @@ def _funding_signals(fs: FeatureSet, params: PolicyParams) -> Signals:
         entry = usable & (filled >= threshold)
         active = usable & (filled >= threshold * 0.5)
         flip = usable & (filled <= -threshold)
+        mirror_active = usable & (filled <= -threshold * 0.5)
+        mirror_flip = usable & (filled >= threshold)
     else:
         entry = usable & (filled <= -threshold)
         active = usable & (filled <= -threshold * 0.5)
         flip = usable & (filled >= threshold)
+        mirror_active = usable & (filled >= threshold * 0.5)
+        mirror_flip = usable & (filled <= -threshold)
     return Signals(
         entry=entry,
         active=active,
         flip=flip,
         intensity=np.abs(filled),
         usable=usable,
+        mirror_active=mirror_active,
+        mirror_flip=mirror_flip,
     )
 
 
@@ -194,7 +220,13 @@ def _flow_signals(fs: FeatureSet, params: PolicyParams) -> Signals:
     active = usable & ~opposite
     flip = usable & opposite & (magnitude >= params.move_threshold_sigma)
     return Signals(
-        entry=entry, active=active, flip=flip, intensity=magnitude, usable=usable
+        entry=entry,
+        active=active,
+        flip=flip,
+        intensity=magnitude,
+        usable=usable,
+        mirror_active=usable & ~base,
+        mirror_flip=usable & base & (magnitude >= params.move_threshold_sigma),
     )
 
 
@@ -212,10 +244,17 @@ def _price_only_signals(fs: FeatureSet, params: PolicyParams) -> Signals:
     price_up = STATE_TO_INDEX[params.entry_state] in (0, 1)
     direction = np.nan_to_num(ret_w, nan=0.0) > 0 if price_up else np.nan_to_num(ret_w, nan=0.0) < 0
     entry = usable & direction & (magnitude >= params.move_threshold_sigma)
-    active = usable & ~(~direction & (magnitude >= params.move_threshold_sigma))
-    flip = usable & ~direction & (magnitude >= params.move_threshold_sigma)
+    strong = magnitude >= params.move_threshold_sigma
+    active = usable & ~(~direction & strong)
+    flip = usable & ~direction & strong
     return Signals(
-        entry=entry, active=active, flip=flip, intensity=magnitude, usable=usable
+        entry=entry,
+        active=active,
+        flip=flip,
+        intensity=magnitude,
+        usable=usable,
+        mirror_active=usable & ~(direction & strong),
+        mirror_flip=usable & direction & strong,
     )
 
 
@@ -241,6 +280,8 @@ def build_signals(fs: FeatureSet, params: PolicyParams) -> Signals:
         flip=signals.flip,
         intensity=signals.intensity,
         usable=signals.usable,
+        mirror_active=signals.mirror_active,
+        mirror_flip=signals.mirror_flip,
     )
 
 
@@ -266,16 +307,18 @@ def decide(
         return "CLOSE"
     if take_profit_hit:
         return "CLOSE"
-    if params.exit_on_state_flip and signals.flip[index]:
+    active, flip = signals.for_side(position.side, params.side)
+    if params.exit_on_state_flip and flip[index]:
         return "CLOSE" if risk_veto else "REVERSE"
     if not signals.usable[index]:
         return "HOLD"
-    if not signals.active[index]:
+    if not active[index]:
         return "REDUCE" if position.units > 1 else "CLOSE"
     if (
         params.allow_add
         and not risk_veto
         and position.units < params.max_units
+        and position.side == params.side
         and signals.entry[index]
     ):
         return "ADD"

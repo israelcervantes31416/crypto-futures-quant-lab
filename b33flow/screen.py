@@ -11,7 +11,9 @@ can reach SELECTION:
 * the catastrophic stop is not applied intrabar, so screening is optimistic for
   configurations that would have been stopped out;
 * market impact and capacity are ignored because screening uses a nominal unit;
-* campaigns are independent rather than competing for one shared book.
+* campaigns are independent rather than competing for one shared book;
+* a flip ends the campaign instead of opening the mirrored side, so screening
+  under-counts both the turnover and the opportunity of a ``REVERSE``.
 """
 from __future__ import annotations
 

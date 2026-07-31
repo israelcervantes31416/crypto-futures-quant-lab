@@ -356,14 +356,19 @@ class TestReplay(unittest.TestCase):
             )
 
     def test_long_pays_positive_funding_and_short_receives_it(self) -> None:
-        long_result, _ = self._run(_policy(side=1, max_hold_bars=288))
-        short_result, _ = self._run(
-            _policy(side=-1, entry_state="NEW_SHORTS", max_hold_bars=288)
+        # The synthetic panel settles a constant positive rate, so the sign of a
+        # campaign's funding must follow the side it actually held, including the
+        # mirrored campaigns a REVERSE creates.
+        result, _ = self._run(
+            _policy(side=1, max_hold_bars=288, exit_on_state_flip=True), n=8000
         )
-        long_funding = sum(c.funding_quote for c in long_result.campaigns)
-        short_funding = sum(c.funding_quote for c in short_result.campaigns)
-        self.assertGreater(long_funding, 0.0)
-        self.assertLess(short_funding, 0.0)
+        longs = [c.funding_quote for c in result.campaigns if c.side == 1]
+        shorts = [c.funding_quote for c in result.campaigns if c.side == -1]
+        self.assertTrue(longs and shorts)
+        self.assertGreater(sum(longs), 0.0)
+        self.assertLess(sum(shorts), 0.0)
+        self.assertTrue(all(value >= 0.0 for value in longs))
+        self.assertTrue(all(value <= 0.0 for value in shorts))
 
     def test_exposure_never_exceeds_the_declared_cap(self) -> None:
         params = _policy(move_threshold_sigma=0.0, unit_fraction=0.10)
@@ -399,6 +404,28 @@ class TestReplay(unittest.TestCase):
         params = _policy(move_threshold_sigma=0.5)
         result, _ = self._run(params)
         self.assertTrue(set(result.actions).issubset(set(ACTIONS)))
+
+    def test_reverse_opens_the_mirrored_side(self) -> None:
+        params = _policy(
+            side=1, move_threshold_sigma=0.3, exit_on_state_flip=True, max_hold_bars=2000
+        )
+        result, _ = self._run(params, n=8000)
+        self.assertGreater(result.actions["REVERSE"], 0)
+        sides = {c.side for c in result.campaigns}
+        self.assertIn(1, sides)
+        self.assertIn(-1, sides, "a REVERSE must actually open the opposite side")
+
+    def test_reversed_campaigns_pay_their_own_round_trip(self) -> None:
+        params = _policy(
+            side=1, move_threshold_sigma=0.3, exit_on_state_flip=True, max_hold_bars=2000
+        )
+        result, _ = self._run(params, n=8000)
+        mirrored = [c for c in result.campaigns if c.side == -1]
+        self.assertTrue(mirrored)
+        for campaign in mirrored:
+            self.assertGreater(campaign.fees_quote, 0.0)
+            self.assertGreater(campaign.spread_slippage_quote, 0.0)
+            self.assertGreater(campaign.close_index, campaign.open_index)
 
 
 class TestSelectionFloor(unittest.TestCase):
