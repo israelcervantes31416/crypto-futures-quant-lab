@@ -280,13 +280,24 @@ def run_replay(
                 campaign.funding_quote += position.side * position.quote * float(
                     funding_rate
                 )
-            if np.isfinite(price_close):
-                unrealised = (
-                    position.side * (price_close / position.entry_price - 1.0)
-                ) * position.quote
-                campaign.max_adverse_quote = min(campaign.max_adverse_quote, unrealised)
+            # Excursions use the bar's extremes, not its close: a leverage
+            # profile is judged by how close the position came to liquidation,
+            # and the close hides exactly the move that would have caused it.
+            worst = fs.low[i] if position.side > 0 else fs.high[i]
+            best = fs.high[i] if position.side > 0 else fs.low[i]
+            if np.isfinite(worst):
+                campaign.max_adverse_quote = min(
+                    campaign.max_adverse_quote,
+                    position.side
+                    * (worst / position.entry_price - 1.0)
+                    * position.quote,
+                )
+            if np.isfinite(best):
                 campaign.max_favourable_quote = max(
-                    campaign.max_favourable_quote, unrealised
+                    campaign.max_favourable_quote,
+                    position.side
+                    * (best / position.entry_price - 1.0)
+                    * position.quote,
                 )
 
             stop_hit = False
