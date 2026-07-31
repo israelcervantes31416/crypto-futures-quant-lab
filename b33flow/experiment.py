@@ -29,7 +29,7 @@ from .engine import FAMILY_A, FAMILY_B, FAMILY_C, PolicyParams
 from .features import FeatureSet, build_features
 from .grid import full_grid
 from .mechanism import split_mask
-from .panel import load_symbol
+from .panel import load_cached
 from .paths import research_root
 from .replay import run_replay
 from .screen import ScreenInput, TrialAccumulator, screen_symbol
@@ -98,7 +98,7 @@ def load_split_features(contract: dict, split: str) -> dict[str, FeatureSet]:
     first, last = _bounds_ms(contract, split)
     out: dict[str, FeatureSet] = {}
     for symbol in contract["universe"]["symbols"]:
-        panel = load_symbol(symbol, contract)
+        panel = load_cached(symbol, contract)
         fs = _compact_features(build_features(panel, contract))
         lo = int(np.searchsorted(fs.grid, first, side="left"))
         hi = int(np.searchsorted(fs.grid, last, side="left"))
@@ -176,7 +176,7 @@ def run_development(max_trials: int | None = None) -> dict:
     accumulators = {p.identity(): TrialAccumulator(unit_quote, midpoint) for p in grid}
 
     for symbol in contract["universe"]["symbols"]:
-        panel = load_symbol(symbol, contract)
+        panel = load_cached(symbol, contract)
         fs = _compact_features(build_features(panel, contract))
         mask = split_mask(fs.grid, contract, "development") & fs.tradable
         data = ScreenInput.build(fs, mask)

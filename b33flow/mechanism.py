@@ -19,7 +19,7 @@ from .features import (
     build_features,
     positioning_state,
 )
-from .panel import load_symbol
+from .panel import load_cached
 from .paths import research_root
 
 LOOKBACKS = {"1h": 12, "4h": 48, "12h": 144}
@@ -147,7 +147,7 @@ def run_mechanism_study(
             pooled.setdefault(key, []).append(values)
 
     for symbol in contract["universe"]["symbols"]:
-        panel = load_symbol(symbol, contract)
+        panel = load_cached(symbol, contract)
         fs = build_features(panel, contract)
         mask = split_mask(fs.grid, contract, split) & fs.tradable
         forwards = {
