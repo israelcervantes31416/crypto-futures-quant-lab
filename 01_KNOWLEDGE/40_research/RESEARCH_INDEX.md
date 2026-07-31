@@ -4,8 +4,8 @@ type: research
 status: ACTIVE
 authority: derived
 created: 2026-07-28
-updated: 2026-07-30
-sources: ["docs/CURRENT_STATE.md", "docs/engineering/REJECTED_ECONOMIC_COMPONENTS.md", "docs/NEXT_MISSION.md", "docs/missions/B29_CROSS_MARKET_EVENT_LEVEL_LATENT_INTENSITY_ALPHA.md"]
+updated: 2026-07-31
+sources: ["docs/CURRENT_STATE.md", "docs/missions/B32_RESULT.md", "docs/engineering/REJECTED_ECONOMIC_COMPONENTS.md", "docs/NEXT_MISSION.md"]
 related: ["01_KNOWLEDGE/20_wiki/campaigns/NO_PASS_REGISTRY.md", "01_KNOWLEDGE/30_decisions/CONFLICT_LOG.md"]
 tags: ["research", "entrypoint"]
 aliases: ["Research Index"]
@@ -13,10 +13,12 @@ aliases: ["Research Index"]
 
 # Índice de investigación
 
-B29 terminó `B29_ECONOMIC_NO_PASS`: fixed 8h fue transversal pero con muestra
-insuficiente, y el stopping adaptativo dependió de ETH. Ningún candidato pasó
-a shadow. B27.2R continúa operativamente sin ser fuente de selección B29. El
-alcance sólo es válido en
+B32 terminó `B32_ECONOMIC_NO_PASS_AFTER_HORIZON_AGNOSTIC_SEARCH`: trend y
+cross-sectional conservaron PnL adverso positivo en algunos finalistas, pero
+ninguno sobrevivió simultáneamente estabilidad trimestral, drawdown, ES y
+riesgo de ruina; relative value fue negativo. CONFIRMATION no se abrió.
+B27.2R continúa operativamente sin ser fuente de selección B32. El alcance
+sólo es válido en
 [`docs/NEXT_MISSION.md`](../../docs/NEXT_MISSION.md); esta página no autoriza
 nada.
 
@@ -36,6 +38,8 @@ Unidades ejecutadas de la misión:
 - [resultado compacto B29](../../docs/evidence/B29_HISTORICAL_RESULT.json) —
   un mecanismo event-level integrado, cero candidato elegible y cero
   shadow/Demo.
+- [resultado B32](../../docs/missions/B32_RESULT.md) — 1,600 trials, diez
+  finalistas, cero candidato elegible y CONFIRMATION intacta.
 
 Conocimiento preservado que enruta esta página:
 

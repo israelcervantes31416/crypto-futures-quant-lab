@@ -4,7 +4,7 @@ type: index
 status: ACTIVE
 authority: derived
 created: 2026-07-28
-updated: 2026-07-28
+updated: 2026-07-31
 sources: ["docs/CURRENT_STATE.md", "docs/engineering/PRESERVED_CAPABILITIES.md", "docs/engineering/REJECTED_ECONOMIC_COMPONENTS.md", "docs/consolidation/ACTIVE_CODE_SURFACE.json"]
 related: ["01_KNOWLEDGE/20_wiki/campaigns/NO_PASS_REGISTRY.md", "01_KNOWLEDGE/20_wiki/authority/CURRENT_PROJECT_STATE.md"]
 tags: ["campaigns", "entrypoint"]
@@ -26,6 +26,11 @@ aliases: ["Campaign Index"]
 | B24 | investigación histórica | `B24_TRAIN_NO_PASS`, inactiva | [superficie activa](../../../docs/consolidation/ACTIVE_CODE_SURFACE.json) |
 | B25 | baseline estadística | `B25_TRAIN_NO_PASS`, inactiva | [capacidades](../../../docs/engineering/PRESERVED_CAPABILITIES.md) |
 | B26 | collector + economía | collector preservado; economía `B26_TRAIN_NO_PASS` | [estado canónico](../../../docs/CURRENT_STATE.md) |
+| B28 | investigación económica | `B28_ECONOMIC_NO_PASS` | [estado canónico](../../../docs/CURRENT_STATE.md) |
+| B29 | investigación event-level | `B29_ECONOMIC_NO_PASS` | [estado canónico](../../../docs/CURRENT_STATE.md) |
+| B30 | volatilidad/distribución | `B30_ECONOMIC_NO_PASS` | [estado canónico](../../../docs/CURRENT_STATE.md) |
+| B31 | síntesis/reversión | `B31_ECONOMIC_NO_PASS_AFTER_AUTONOMOUS_SYNTHESIS` | [resultado](../../../docs/missions/B31_RESULT.md) |
+| B32 | futures continuous opportunity | `B32_ECONOMIC_NO_PASS_AFTER_HORIZON_AGNOSTIC_SEARCH` | [resultado](../../../docs/missions/B32_RESULT.md) |
 
 No se completan campañas desconocidas por inferencia. Existencia de código no
 equivale a autorización.

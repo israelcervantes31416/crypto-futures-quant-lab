@@ -1,6 +1,6 @@
 {
   "schema": "active-code-surface-v2",
-  "generated_utc": "2026-07-30T02:40:00Z",
+  "generated_utc": "2026-07-31T03:30:00Z",
   "canonical_main": "06f71a06921ecf7d57ac4c9b4d8c833ee44ea26e",
   "canonical_tag": "intraday-canonical-2026-07-28",
   "provenance_heads": {
@@ -51,6 +51,9 @@
     {"path":"b27flow","classification":"ACTIVE_RESEARCH","tracked":true,"economic_state":"B27_2R_REPAIR_NO_ECONOMIC_RESULT","operational_state":"PROSPECTIVE_PUBLIC_ZERO_ORDER_ONLY","active_files":["b27flow/__init__.py","b27flow/__main__.py","b27flow/contracts.py","b27flow/coverage.py","b27flow/decision.py","b27flow/features.py","b27flow/pilot.py","b27flow/prospective.py","b27flow/reader.py","b27flow/shadow.py"],"network_surface":"none","order_surface":"none","reads":"durable segments written by the B26 public collector"},
     {"path":"b28alpha","classification":"ACTIVE_RESEARCH","tracked":true,"economic_state":"B28_ECONOMIC_NO_PASS","operational_state":"INACTIVE_NO_SHADOW","active_files":["b28alpha/__init__.py","b28alpha/__main__.py","b28alpha/contracts.py","b28alpha/data.py","b28alpha/economics.py","b28alpha/experiment.py","b28alpha/features.py","b28alpha/mathutils.py","b28alpha/models.py","b28alpha/status.py"],"network_surface":"none","order_surface":"none","reads":"B24 WARMUP+TRAIN and normalized public B26 metrics; never B27.2R outcomes"},
     {"path":"b29alpha","classification":"ACTIVE_RESEARCH","tracked":true,"economic_state":"B29_ECONOMIC_NO_PASS","operational_state":"INACTIVE_NO_SHADOW","active_files":["b29alpha/__init__.py","b29alpha/__main__.py","b29alpha/cli.py","b29alpha/contracts.py","b29alpha/data.py","b29alpha/economics.py","b29alpha/experiment.py","b29alpha/model.py","b29alpha/paths.py","b29alpha/status.py"],"network_surface":"official public historical GET acquisition only","order_surface":"none","reads":"isolated official Binance spot/USD-M event archives and public metrics; never B27.2R outcomes"},
+    {"path":"b30alpha","classification":"ACTIVE_RESEARCH","tracked":true,"economic_state":"B30_ECONOMIC_NO_PASS","operational_state":"INACTIVE_NO_SHADOW","network_surface":"none","order_surface":"none","reads":"hash-verified B29 event panel"},
+    {"path":"b31final","classification":"ACTIVE_RESEARCH","tracked":true,"economic_state":"B31_ECONOMIC_NO_PASS_AFTER_AUTONOMOUS_SYNTHESIS","operational_state":"INACTIVE_NO_SHADOW","network_surface":"official public historical GET acquisition only","order_surface":"none","reads":"B24 WARMUP+TRAIN and isolated B31 minute/funding panels"},
+    {"path":"b32engine","classification":"ACTIVE_RESEARCH","tracked":true,"economic_state":"B32_ECONOMIC_NO_PASS_AFTER_HORIZON_AGNOSTIC_SEARCH","operational_state":"INACTIVE_NO_SHADOW","network_surface":"none","order_surface":"none","reads":"B24 WARMUP+TRAIN only; B32 CONFIRMATION not acquired or opened"},
     {"path":"b8realtime","classification":"TRANSITIVE_DEPENDENCY","tracked":true,"operational_state":"INACTIVE"},
     {"path":"b13bot","classification":"TRANSITIVE_DEPENDENCY","tracked":true,"operational_state":"INACTIVE"},
     {"path":"b20bot","classification":"TRANSITIVE_DEPENDENCY","tracked":true,"operational_state":"INACTIVE"},
@@ -127,7 +130,7 @@
     }
   ],
   "package_graph": {
-    "tracked_python_files": 578,
+    "tracked_python_files": 623,
     "nodes": [
       {"name":"b2data","python_files":8,"imports":["b34"],"imported_by":["b10alpha","b11alpha","b12alpha","b13bot","b20bot","b34","b5","b6paper","b8realtime","b9alpha","bibliografia","tests"],"test_count":29,"entrypoints":["b2data/cli.py"]},
       {"name":"b34","python_files":5,"imports":["b2data"],"imported_by":["b2data","b5","b6paper","b9alpha","tests"],"test_count":10,"entrypoints":["b34/cli.py"]},
@@ -150,6 +153,9 @@
       {"name":"b27flow","python_files":10,"imports":[],"imported_by":["tests"],"test_count":4,"entrypoints":["b27flow/__main__.py"]},
       {"name":"b28alpha","python_files":10,"imports":["b25engine"],"imported_by":["tests"],"test_count":1,"entrypoints":["b28alpha/__main__.py"]},
       {"name":"b29alpha","python_files":10,"imports":[],"imported_by":["tests"],"test_count":1,"entrypoints":["b29alpha/__main__.py"]},
+      {"name":"b30alpha","python_files":16,"imports":[],"imported_by":["tests"],"test_count":1,"entrypoints":["b30alpha/__main__.py"]},
+      {"name":"b31final","python_files":14,"imports":[],"imported_by":["tests"],"test_count":1,"entrypoints":["b31final/__main__.py"]},
+      {"name":"b32engine","python_files":12,"imports":["b25engine"],"imported_by":["tests"],"test_count":1,"entrypoints":["b32engine/__main__.py"]},
       {"name":"g3data","python_files":17,"imports":[],"imported_by":["g5eval","tests"],"test_count":8,"entrypoints":["g3data/cli.py"]},
       {"name":"g4sim","python_files":20,"imports":[],"imported_by":["g5eval","tests"],"test_count":8,"entrypoints":["g4sim/cli.py"]},
       {"name":"g5eval","python_files":43,"imports":["g3data","g4sim"],"imported_by":["g6eval","tests"],"test_count":20,"entrypoints":["g5eval/cli.py","g5eval/v2/cli.py","g5eval/v2_1/cli.py"]},
@@ -166,6 +172,9 @@
     "tests/test_b26_durable_recovery.py",
     "tests/test_b28_alpha.py",
     "tests/test_b29_alpha.py",
+    "tests/test_b30_pathlaw.py",
+    "tests/test_b31_final.py",
+    "tests/test_b32_engine.py",
     "tests/test_canonical_docs.py"
   ],
   "hard_blocks": {
