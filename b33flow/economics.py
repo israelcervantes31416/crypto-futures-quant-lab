@@ -279,6 +279,27 @@ def compute_metrics(
         "net_by_exit_reason": by_reason,
         "net_by_quarter": by_quarter,
         "net_by_month": by_month,
+        "capacity_quote_per_campaign_p10": (
+            float(
+                np.quantile(
+                    [c.entry_capacity_quote for c in campaigns if c.entry_capacity_quote > 0],
+                    0.10,
+                )
+            )
+            if any(c.entry_capacity_quote > 0 for c in campaigns)
+            else 0.0
+        ),
+        "capacity_quote_per_campaign_median": (
+            float(
+                np.median(
+                    [c.entry_capacity_quote for c in campaigns if c.entry_capacity_quote > 0]
+                )
+            )
+            if any(c.entry_capacity_quote > 0 for c in campaigns)
+            else 0.0
+        ),
+        "minimum_operating_capital_quote": drawdown
+        + (max((c.entry_quote for c in campaigns), default=0.0)),
         "daily": daily.tolist(),
     }
 

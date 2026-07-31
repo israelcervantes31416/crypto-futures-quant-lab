@@ -44,6 +44,7 @@ class Campaign:
     cancelled_quote: float = 0.0
     max_adverse_quote: float = 0.0
     max_favourable_quote: float = 0.0
+    entry_capacity_quote: float = 0.0
 
 
 @dataclass
@@ -213,6 +214,9 @@ def run_replay(
                         campaign.entry_quote += executed
                         campaign.entry_price = blended
                         campaign.units = book.position.units
+                        campaign.entry_capacity_quote = max(
+                            campaign.entry_capacity_quote, capacity
+                        )
                         book.stop_price = blended * (1.0 - side * stop_fraction)
                     remainder = book.pending_quote - executed
                     if remainder > 1e-9:
@@ -346,13 +350,26 @@ def run_replay(
         if book.position.side and book.campaign is not None:
             fs = feature_sets[symbol]
             last = n - 1
-            price = fs.close[last]
-            if np.isfinite(price):
+            reference = fs.close[last]
+            if np.isfinite(reference):
                 campaign = book.campaign
+                # the forced close pays the same spread, slippage and impact as
+                # any other exit; a free liquidation at the last close would
+                # flatter every candidate that ends the window still holding
+                price = fill_price(
+                    reference,
+                    -book.position.side,
+                    book.position.quote,
+                    fs.quote_volume[last],
+                    scenario,
+                )
                 campaign.gross_quote += (
                     book.position.side
                     * (price / book.position.entry_price - 1.0)
                     * book.position.quote
+                )
+                campaign.spread_slippage_quote += book.position.quote * abs(
+                    price / reference - 1.0
                 )
                 campaign.fees_quote += fee_quote(book.position.quote, scenario)
                 campaign.close_index = last
