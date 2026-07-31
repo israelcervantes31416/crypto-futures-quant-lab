@@ -1,0 +1,172 @@
+{
+  "schema": "track-b-b33-flow-positioning-v1",
+  "mission": "B33",
+  "authority": "docs/missions/B33_FUTURES_FLOW_POSITIONING_MICROSTRUCTURE_ALPHA.md",
+  "opinion": "docs/missions/B33_SCIENTIFIC_OPINION.md",
+  "preregistered_utc": "2026-07-31T00:00:00Z",
+  "public_only": true,
+  "credentials_allowed": false,
+  "orders_allowed": false,
+  "spot_allowed": false,
+  "reinforcement_learning_allowed": false,
+  "archive_base": "https://data.binance.vision/data",
+  "market": "Binance USD-M perpetual futures",
+  "scientific_opinion": {
+    "primary_family": "B_POSITIONING",
+    "primary_mechanism": "open-interest initiation versus forced unwind",
+    "secondary_family": "C_FUNDING_CROWDING",
+    "diagnostic_family": "A_FLOW_LIQUIDITY",
+    "natural_horizon": "30 minutes to 3 days",
+    "registered_before_search": true
+  },
+  "universe": {
+    "symbols": [
+      "BTCUSDT",
+      "ETHUSDT",
+      "BNBUSDT",
+      "SOLUSDT",
+      "XRPUSDT",
+      "ADAUSDT",
+      "DOGEUSDT",
+      "LINKUSDT",
+      "AVAXUSDT",
+      "LTCUSDT"
+    ],
+    "selection_rule": "liquid USD-M perpetuals with metrics coverage from 2021-12-01; survivorship conditioning is declared, not compensated by relaxing floors"
+  },
+  "products": {
+    "FUTURES_UM_KLINES_5M": {
+      "cadence": "monthly",
+      "path": "futures/um/monthly/klines/{symbol}/5m/{symbol}-5m-{period}.zip",
+      "role": "price, volume, trade count and taker-buy split"
+    },
+    "FUTURES_UM_METRICS": {
+      "cadence": "daily",
+      "path": "futures/um/daily/metrics/{symbol}/{symbol}-metrics-{period}.zip",
+      "role": "open interest and positioning ratios at five minutes"
+    },
+    "FUTURES_UM_FUNDING": {
+      "cadence": "monthly",
+      "path": "futures/um/monthly/fundingRate/{symbol}/{symbol}-fundingRate-{period}.zip",
+      "role": "exact settled funding events"
+    },
+    "FUTURES_UM_PREMIUM_5M": {
+      "cadence": "monthly",
+      "path": "futures/um/monthly/premiumIndexKlines/{symbol}/5m/{symbol}-5m-{period}.zip",
+      "role": "perpetual premium against the index"
+    },
+    "FUTURES_UM_MARK_5M": {
+      "cadence": "monthly",
+      "path": "futures/um/monthly/markPriceKlines/{symbol}/5m/{symbol}-5m-{period}.zip",
+      "role": "mark price for funding settlement and liquidation distance"
+    }
+  },
+  "unavailable_sources": {
+    "FUTURES_UM_LIQUIDATION_SNAPSHOT": "absent from the public archive; liquidations are never fabricated",
+    "FUTURES_UM_BOOK_TICKER": "public coverage limited to 2023-05-16..2024-03-30; insufficient for causal maker modelling",
+    "FUTURES_UM_L2_DEPTH_DELTAS": "not published; queue position is never inferred"
+  },
+  "panel": {
+    "resolution_minutes": 5,
+    "first": "2021-12-01",
+    "last_exclusive": "2026-07-01",
+    "timezone": "UTC",
+    "alignment": "left-closed bar open; every feature uses only information closed at or before the decision boundary"
+  },
+  "splits": {
+    "development": {"first": "2021-12-01", "last_exclusive": "2024-01-01"},
+    "selection": {"first": "2024-01-01", "last_exclusive": "2025-07-01"},
+    "confirmation": {"first": "2025-07-01", "last_exclusive": "2026-07-01"},
+    "confirmation_single_use": true
+  },
+  "execution": {
+    "maker_allowed": false,
+    "maker_reason": "no public queue, depth-delta or continuous best bid/ask history covers the panel; passive fills cannot be justified",
+    "decision_bar_minutes": 5,
+    "fill_rule": "first executable posterior bar open, never the observation that produced the decision",
+    "base": {
+      "taker_fee_bps_per_side": 5.0,
+      "half_spread_bps": 0.5,
+      "slippage_bps_per_side": 0.5,
+      "latency_bars": 1
+    },
+    "adverse": {
+      "taker_fee_bps_per_side": 5.5,
+      "half_spread_bps": 1.0,
+      "slippage_bps_per_side": 1.5,
+      "latency_bars": 3
+    },
+    "severe": {
+      "taker_fee_bps_per_side": 6.0,
+      "half_spread_bps": 2.0,
+      "slippage_bps_per_side": 3.0,
+      "latency_bars": 9
+    },
+    "impact_model": "square-root of executed notional over fill-bar quote volume",
+    "spread_counted_once": true,
+    "funding": "exact settled event rate applied to signed notional at the contemporaneous mark",
+    "catastrophic_stop_fraction": 0.12
+  },
+  "risk": {
+    "reference_capital": 100000.0,
+    "base_gross_exposure_cap": 1.0,
+    "per_symbol_exposure_cap": 0.25,
+    "leverage_allowed_before_confirmation": false
+  },
+  "limits": {
+    "max_screening_trials": 5000,
+    "max_exact_replay_candidates": 50,
+    "max_selection_finalists": 12,
+    "confirmation_candidates": 1
+  },
+  "selection_floor": {
+    "immutable": true,
+    "adverse_cost_net_pnl_min_exclusive": 0.0,
+    "adverse_profit_factor_min": 1.15,
+    "adverse_net_expectancy_min_exclusive": 0.0,
+    "closed_campaigns_preferred_min": 100,
+    "closed_campaigns_exceptional_min": 60,
+    "both_chronological_halves_positive": true,
+    "positive_quarters_rule": "at least 75 percent of complete selection quarters, rounded up; the selection window holds 6 quarters so the binding threshold is 5 of 6",
+    "positive_quarters_required": 5,
+    "selection_quarters_total": 6,
+    "max_drawdown_fraction_of_reference_capital": 0.20,
+    "expected_shortfall_975_daily_fraction": 0.025,
+    "annual_risk_of_ruin_max_exclusive": 0.01,
+    "leave_best_trade_day_week_month_stays_positive": true,
+    "max_single_month_share_of_net_pnl": 0.35,
+    "hidden_single_symbol_dependence_forbidden": true,
+    "causality_and_integrity_must_pass": true,
+    "multiple_testing_adjusted_superiority_required": true,
+    "gross_edge_must_exceed_execution_model_error": true
+  },
+  "confirmation_floor": {
+    "adverse_net_pnl_min_exclusive": 0.0,
+    "profit_factor_min_exclusive": 1.0,
+    "adverse_net_expectancy_min_exclusive": 0.0,
+    "frozen_risk_limits_respected": true,
+    "no_integrity_violation": true,
+    "mechanism_consistent_behaviour": true
+  },
+  "ablations_required": [
+    "no_open_interest",
+    "no_positioning_ratios",
+    "no_funding",
+    "no_premium",
+    "ohlcv_only_control"
+  ],
+  "null_controls_required": [
+    "shifted_timestamps",
+    "block_permuted_events",
+    "random_entry_matched_frequency",
+    "inverted_signal",
+    "placebo_events_matched_hour"
+  ],
+  "terminal_states": [
+    "B33_CONFIRMED_AND_SHADOW_RUNNING",
+    "B33_CONFIRMED_SHADOW_BLOCKED",
+    "B33_DEMO_ELIGIBLE_AWAITING_AUTHORIZATION",
+    "B33_ECONOMIC_NO_PASS_AFTER_NEW_INFORMATION_SEARCH",
+    "B33_BLOCKED_BY_REQUIRED_EVENT_DATA_OR_COMPUTE"
+  ]
+}
