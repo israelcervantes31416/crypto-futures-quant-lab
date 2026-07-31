@@ -6,6 +6,7 @@ the value of any particular claim.
 """
 from __future__ import annotations
 
+import json
 import unittest
 
 import numpy as np
@@ -587,3 +588,53 @@ class TestMetrics(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestEvidenceSerialisation(unittest.TestCase):
+    """Evidence that cannot be written is not evidence."""
+
+    def test_numpy_scalars_never_block_an_artifact(self) -> None:
+        from b33flow.contracts import canonical_json_bytes
+
+        payload = {
+            "bool": np.bool_(True),
+            "float": np.float32(1.5),
+            "int": np.int64(7),
+            "nested": {"checks": {"a": np.bool_(False)}},
+        }
+        decoded = json.loads(canonical_json_bytes(payload))
+        self.assertIs(decoded["bool"], True)
+        self.assertAlmostEqual(decoded["float"], 1.5)
+        self.assertEqual(decoded["int"], 7)
+        self.assertIs(decoded["nested"]["checks"]["a"], False)
+
+    def test_unserialisable_objects_still_raise(self) -> None:
+        from b33flow.contracts import canonical_json_bytes
+
+        with self.assertRaises(TypeError):
+            canonical_json_bytes({"bad": object()})
+
+    def test_selection_checks_return_plain_bools(self) -> None:
+        from b33flow.contracts import canonical_json_bytes
+
+        metrics = {
+            "campaigns": 200,
+            "net_quote": np.float64(1.0),
+            "profit_factor": np.float64(2.0),
+            "net_expectancy_quote": np.float64(0.01),
+            "chronological_halves": {"first": 1.0, "second": 1.0},
+            "positive_quarters": 6,
+            "total_quarters": 6,
+            "max_drawdown_fraction": np.float64(0.01),
+            "expected_shortfall_975_daily_fraction": np.float64(0.001),
+            "risk_of_ruin": np.float64(0.0),
+            "net_without_best_trade": np.float64(1.0),
+            "net_without_best_day": np.float64(1.0),
+            "net_without_best_week": np.float64(1.0),
+            "net_without_best_month": np.float64(1.0),
+            "max_month_share_of_net": 0.2,
+            "net_without_best_symbol": np.float64(1.0),
+        }
+        checks = selection_checks(metrics, load_contract()["selection_floor"], 100_000.0)
+        self.assertTrue(all(type(v) is bool for v in checks.values()))
+        canonical_json_bytes(checks)
