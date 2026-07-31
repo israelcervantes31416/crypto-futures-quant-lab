@@ -6,7 +6,7 @@
   "git_head_at_start": "b2de585109243e9a28115ab4a4f2a4abd9dc063b",
   "mission_sha256": "f3558395918c5d5a8790fc0410f2f66e9502083b8492505dcb36f75c693d6303",
   "contract_sha256": "ac56a1b09db78f401daf13f587e07b675de576318f1b855fa9188a133da1cbe4",
-  "source_sha256_at_selection": "a1ac40b782fe90b5456ffb58f9d9ce7bc7f7d196eb7ec6f0687a28926f5f95cd",
+  "source_sha256_at_selection": "1d9754a50bc39cb0d832147fcf4da91a837f80f6835c85c54dca4e7e02d9aee8",
   "delivered_source_sha256": "1d9754a50bc39cb0d832147fcf4da91a837f80f6835c85c54dca4e7e02d9aee8",
   "scientific_opinion": {
     "primary": "low-turnover multi-day futures trend",
