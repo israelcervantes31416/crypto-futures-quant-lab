@@ -236,9 +236,31 @@ def run_mechanism_study(
         key=lambda r: r["directional_edge_bps"],
         reverse=True,
     )[:25]
+    # A cell "separates from zero" when its bootstrap interval excludes zero.
+    # Reported next to the count expected by chance, because 240 cells inspected
+    # at 95% produce about twelve such cells even when nothing is there.
+    separated = [
+        r
+        for r in results
+        if r["n"] >= 100 and (r["ci95_low_bps"] > 0) == (r["ci95_high_bps"] > 0)
+    ]
+    above_cost = [
+        r
+        for r in separated
+        if r["directional_edge_bps"] > payload["cost_reference_bps_round_trip"]
+    ]
     return {
         "mechanism_study": str(path),
         "rows": len(results),
+        "cells_with_sample_at_least_100": sum(1 for r in results if r["n"] >= 100),
+        "cells_separated_from_zero": len(separated),
+        "cells_expected_by_chance_at_95pct": round(
+            0.05 * sum(1 for r in results if r["n"] >= 100), 1
+        ),
+        "cells_above_adverse_round_trip": len(above_cost),
+        "best_excess_over_unconditional_bps": round(
+            max((r["edge_over_unconditional_bps"] for r in results), default=0.0), 2
+        ),
         "top_by_directional_edge": [
             {
                 "state": r["state"],
