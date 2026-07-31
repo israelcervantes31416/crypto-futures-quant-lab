@@ -35,30 +35,62 @@ def finite_or(values: np.ndarray, fill: float = 0.0) -> np.ndarray:
     return np.where(np.isfinite(values), values, fill)
 
 
-def rolling_sum(values: np.ndarray, window: int) -> np.ndarray:
-    """Trailing sum over ``window`` bars ending at and including each index."""
+#: A trailing statistic may be computed once this share of its window is present.
+MIN_WINDOW_COVERAGE = 0.9
+
+
+def _trailing_totals(values: np.ndarray, window: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     finite = finite_or(values, 0.0)
     valid = np.isfinite(values).astype(float)
     csum = np.concatenate(([0.0], np.cumsum(finite)))
+    csq = np.concatenate(([0.0], np.cumsum(finite * finite)))
     cvalid = np.concatenate(([0.0], np.cumsum(valid)))
     idx = np.arange(values.size)
     lo = np.maximum(idx - window + 1, 0)
-    total = csum[idx + 1] - csum[lo]
-    count = cvalid[idx + 1] - cvalid[lo]
+    return (
+        csum[idx + 1] - csum[lo],
+        csq[idx + 1] - csq[lo],
+        cvalid[idx + 1] - cvalid[lo],
+    )
+
+
+def rolling_sum(values: np.ndarray, window: int) -> np.ndarray:
+    """Trailing sum over ``window`` bars, requiring a complete window.
+
+    Sums stay strict: a partial window would silently understate a quantity like
+    traded volume, which is not the same thing as a smaller quantity.
+    """
+    total, _, count = _trailing_totals(values, window)
     out = np.where(count >= window, total, np.nan)
     out[: window - 1] = np.nan
     return out
 
 
 def rolling_mean(values: np.ndarray, window: int) -> np.ndarray:
-    return rolling_sum(values, window) / window
+    """Trailing mean over the observations actually present in the window.
+
+    Statistics are tolerant where sums are strict.  Requiring a perfect window
+    would be catastrophic here: the archive is missing roughly one bar in a
+    thousand, and under a strict rule a single gap invalidates every window that
+    contains it, which silently deleted about half of the z-scored history and
+    made tradability depend on where the gaps happened to fall.
+    """
+    total, _, count = _trailing_totals(values, window)
+    floor = max(2.0, MIN_WINDOW_COVERAGE * window)
+    out = np.where(count >= floor, total / np.maximum(count, 1.0), np.nan)
+    out[: int(floor) - 1] = np.nan
+    return out
 
 
 def rolling_std(values: np.ndarray, window: int) -> np.ndarray:
-    mean = rolling_mean(values, window)
-    mean_sq = rolling_mean(values * values, window)
-    var = np.maximum(mean_sq - mean * mean, 0.0)
-    return np.sqrt(var)
+    total, total_sq, count = _trailing_totals(values, window)
+    floor = max(2.0, MIN_WINDOW_COVERAGE * window)
+    safe = np.maximum(count, 1.0)
+    mean = total / safe
+    var = np.maximum(total_sq / safe - mean * mean, 0.0)
+    out = np.where(count >= floor, np.sqrt(var), np.nan)
+    out[: int(floor) - 1] = np.nan
+    return out
 
 
 def zscore(values: np.ndarray, window: int) -> np.ndarray:
@@ -196,7 +228,10 @@ def build_features(panel, contract: dict) -> FeatureSet:
         columns["premium_1h"] = rolling_mean(premium, 12)
         columns["premium_1d"] = rolling_mean(premium, BARS_PER_DAY)
         columns["premium_z"] = zscore(premium, 30 * BARS_PER_DAY)
-        columns["funding_last_z"] = zscore(last_funding, 90 * 3)
+        # ``funding_last`` only changes three times a day, so its z-score window
+        # is expressed in bars of history, not in settlements: thirty days is
+        # about ninety funding events.
+        columns["funding_last_z"] = zscore(last_funding, 30 * BARS_PER_DAY)
         columns["funding_sum_3d"] = rolling_sum(charged_funding, 3 * BARS_PER_DAY)
         columns["global_account_ratio_z"] = zscore(global_ratio, 30 * BARS_PER_DAY)
         columns["toptrader_position_ratio_z"] = zscore(top_position, 30 * BARS_PER_DAY)
