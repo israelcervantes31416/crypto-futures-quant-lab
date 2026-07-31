@@ -1,0 +1,763 @@
+{
+  "accepted": false,
+  "authority": "USER 2026-07-30; Claude Code as chief scientist",
+  "b27_prospective_outcomes_used": false,
+  "candidate_set": [
+    {
+      "gate_quantile": 0.95,
+      "gate_reference": "expanding",
+      "hard_stop_bps": 300.0,
+      "hold_hours": 4,
+      "id": "C1"
+    },
+    {
+      "gate_quantile": 0.95,
+      "gate_reference": "rolling_6m",
+      "hard_stop_bps": 300.0,
+      "hold_hours": 4,
+      "id": "C2"
+    },
+    {
+      "gate_quantile": 0.9,
+      "gate_reference": "rolling_6m",
+      "hard_stop_bps": 300.0,
+      "hold_hours": 4,
+      "id": "C3"
+    },
+    {
+      "gate_quantile": 0.95,
+      "gate_reference": "rolling_6m",
+      "hard_stop_bps": 300.0,
+      "hold_hours": 2,
+      "id": "C4"
+    },
+    {
+      "gate_quantile": 0.95,
+      "gate_reference": "rolling_6m",
+      "hard_stop_bps": 300.0,
+      "hold_hours": 8,
+      "id": "C5"
+    },
+    {
+      "gate_quantile": 0.95,
+      "gate_reference": "rolling_6m",
+      "hard_stop_bps": 150.0,
+      "hold_hours": 4,
+      "id": "C6"
+    }
+  ],
+  "cause_analysis": {
+    "gross_edge_by_volatility_quartile": [
+      {
+        "gross_expectancy_bps": 32.572575264804264,
+        "mean_mae_bps": -223.4438954366925,
+        "n": 152,
+        "net_expectancy_bps": 16.29341624751832,
+        "percentile_from": 0.9500046921921922,
+        "percentile_to": 0.9560352233676976
+      },
+      {
+        "gross_expectancy_bps": -6.526959389353333,
+        "mean_mae_bps": -254.66110216860056,
+        "n": 152,
+        "net_expectancy_bps": -24.12765058977236,
+        "percentile_from": 0.9560352233676976,
+        "percentile_to": 0.9653351022012578
+      },
+      {
+        "gross_expectancy_bps": 10.780533480196135,
+        "mean_mae_bps": -299.75703148158357,
+        "n": 152,
+        "net_expectancy_bps": -6.856468562383088,
+        "percentile_from": 0.9653351022012578,
+        "percentile_to": 0.9758256621447028
+      },
+      {
+        "gross_expectancy_bps": 63.70356631709401,
+        "mean_mae_bps": -317.9286927191538,
+        "n": 152,
+        "net_expectancy_bps": 44.368543293741084,
+        "percentile_from": 0.9758256621447028,
+        "percentile_to": 0.9981404958677685
+      }
+    ],
+    "gross_edge_monotone_in_volatility_state": false,
+    "mean_mae_bps_unmanaged": -274.26647487314983,
+    "note": "Run after the frozen confirmation was preserved. Development only; no selection or confirmation data is touched and no candidate is re-selected.",
+    "thesis_super_linearity_supported": false,
+    "variants": [
+      {
+        "adverse_net_pnl": -252.12258699236634,
+        "closed_trades": 760,
+        "gross_expectancy_bps": 20.80681658837701,
+        "hard_stop_exits": 261,
+        "mean_cost_bps": 18.256703629188898,
+        "mean_mae_bps": -199.00258144525952,
+        "net_expectancy_bps": 2.7006830907670567,
+        "net_pnl": 20.52519148982961,
+        "net_t_day_clustered": 0.19663496876576567,
+        "profit_factor": 1.0213729389074768,
+        "variant": "as_confirmed_15m_cadence_stop_300"
+      },
+      {
+        "adverse_net_pnl": -330.591342000533,
+        "closed_trades": 618,
+        "gross_expectancy_bps": -2.722094509454742,
+        "hard_stop_exits": 214,
+        "mean_cost_bps": 18.35584565013771,
+        "mean_mae_bps": -198.1182652778998,
+        "net_expectancy_bps": -20.84710148645329,
+        "net_pnl": -128.83508718628133,
+        "net_t_day_clustered": -1.5786060547768581,
+        "profit_factor": 0.8369362583439126,
+        "variant": "cadence_1h"
+      },
+      {
+        "adverse_net_pnl": -149.4837942694096,
+        "closed_trades": 605,
+        "gross_expectancy_bps": 24.648993616804784,
+        "hard_stop_exits": 0,
+        "mean_cost_bps": 18.010793373101098,
+        "mean_mae_bps": -274.26647487314983,
+        "net_expectancy_bps": 6.968927681720211,
+        "net_pnl": 42.16201247440729,
+        "net_t_day_clustered": 0.526290916126003,
+        "profit_factor": 1.0612179784009663,
+        "variant": "no_hard_stop"
+      },
+      {
+        "adverse_net_pnl": -151.4707176354189,
+        "closed_trades": 499,
+        "gross_expectancy_bps": 17.1041004996126,
+        "hard_stop_exits": 0,
+        "mean_cost_bps": 18.071998123779213,
+        "mean_mae_bps": -266.7804463467074,
+        "net_expectancy_bps": -0.9606489267718301,
+        "net_pnl": -4.7936381445914265,
+        "net_t_day_clustered": -0.07528917644232566,
+        "profit_factor": 0.991491996436485,
+        "variant": "cadence_1h_and_no_hard_stop"
+      },
+      {
+        "adverse_net_pnl": -329.317865632712,
+        "closed_trades": 776,
+        "gross_expectancy_bps": 14.049578661688855,
+        "hard_stop_exits": 265,
+        "mean_cost_bps": 18.269075661153394,
+        "mean_mae_bps": -201.6259950232817,
+        "net_expectancy_bps": -4.102654344825358,
+        "net_pnl": -31.836597715844782,
+        "net_t_day_clustered": -0.37796876861944684,
+        "profit_factor": 0.9678113815011548,
+        "variant": "latency_zero_minutes"
+      },
+      {
+        "adverse_net_pnl": -243.32857399236633,
+        "closed_trades": 760,
+        "gross_expectancy_bps": 20.80681658837701,
+        "hard_stop_exits": 261,
+        "mean_cost_bps": 18.256703629188898,
+        "mean_mae_bps": -199.00258144525952,
+        "net_expectancy_bps": 2.550112959188108,
+        "net_pnl": 19.38085848982963,
+        "net_t_day_clustered": 0.18592718072076686,
+        "profit_factor": 1.020173178886006,
+        "variant": "no_funding_charged"
+      },
+      {
+        "adverse_net_pnl": -252.12258699236634,
+        "closed_trades": 760,
+        "gross_expectancy_bps": 20.80681658837701,
+        "hard_stop_exits": 261,
+        "mean_cost_bps": 18.256703629188898,
+        "mean_mae_bps": -199.00258144525952,
+        "net_expectancy_bps": 2.7006830907670567,
+        "net_pnl": 20.52519148982961,
+        "net_t_day_clustered": 0.19663496876576567,
+        "profit_factor": 1.0213729389074768,
+        "variant": "no_daily_loss_limit"
+      },
+      {
+        "adverse_net_pnl": -210.00206884195137,
+        "closed_trades": 715,
+        "gross_expectancy_bps": 25.24520456061666,
+        "hard_stop_exits": 236,
+        "mean_cost_bps": 18.584720592586873,
+        "mean_mae_bps": -196.59934048263557,
+        "net_expectancy_bps": 6.8590210309668525,
+        "net_pnl": 49.042000371413,
+        "net_t_day_clustered": 0.5797787730079978,
+        "profit_factor": 1.0562651917523016,
+        "variant": "gate_elevated_at_least_1_bars"
+      },
+      {
+        "adverse_net_pnl": -104.05829905982785,
+        "closed_trades": 674,
+        "gross_expectancy_bps": 37.35039547592024,
+        "hard_stop_exits": 220,
+        "mean_cost_bps": 18.69780450383887,
+        "mean_mae_bps": -193.21708043636096,
+        "net_expectancy_bps": 18.80046975546416,
+        "net_pnl": 126.71516615182847,
+        "net_t_day_clustered": 1.2415147178359742,
+        "profit_factor": 1.1558746190789964,
+        "variant": "gate_elevated_at_least_2_bars"
+      },
+      {
+        "adverse_net_pnl": -245.25369958077488,
+        "closed_trades": 536,
+        "gross_expectancy_bps": 12.43588493111808,
+        "hard_stop_exits": 205,
+        "mean_cost_bps": 19.148778925497776,
+        "mean_mae_bps": -210.61490249894584,
+        "net_expectancy_bps": -6.655432613782679,
+        "net_pnl": -35.67311880987514,
+        "net_t_day_clustered": -0.46442957446073363,
+        "profit_factor": 0.9524677143873667,
+        "variant": "gate_elevated_at_least_4_bars"
+      },
+      {
+        "adverse_net_pnl": -198.77399123526516,
+        "closed_trades": 434,
+        "gross_expectancy_bps": 10.911398345303873,
+        "hard_stop_exits": 180,
+        "mean_cost_bps": 19.35800297287369,
+        "mean_mae_bps": -209.68039403303774,
+        "net_expectancy_bps": -8.75397651697074,
+        "net_pnl": -37.99225808365297,
+        "net_t_day_clustered": -0.4924601185118069,
+        "profit_factor": 0.9405619420821772,
+        "variant": "gate_elevated_at_least_8_bars"
+      },
+      {
+        "adverse_net_pnl": -311.45341660918075,
+        "closed_trades": 745,
+        "gross_expectancy_bps": 7.6204806167080825,
+        "hard_stop_exits": 0,
+        "mean_cost_bps": 18.77269746918372,
+        "mean_mae_bps": -216.78196980538243,
+        "net_expectancy_bps": -11.020107188046103,
+        "net_pnl": -82.09979855094348,
+        "net_t_day_clustered": -1.3902943945393456,
+        "profit_factor": 0.8925774959707675,
+        "variant": "hold_2h_elevated_4_bars_no_stop"
+      },
+      {
+        "adverse_net_pnl": -122.10353855739943,
+        "closed_trades": 414,
+        "gross_expectancy_bps": 21.74768240352045,
+        "hard_stop_exits": 0,
+        "mean_cost_bps": 18.744742434872094,
+        "mean_mae_bps": -294.4067159059973,
+        "net_expectancy_bps": 3.183019678793283,
+        "net_pnl": 13.177701470204205,
+        "net_t_day_clustered": 0.19637469436904434,
+        "profit_factor": 1.0251746523253344,
+        "variant": "hold_4h_elevated_4_bars_no_stop"
+      },
+      {
+        "adverse_net_pnl": -93.68953421969813,
+        "closed_trades": 212,
+        "gross_expectancy_bps": 8.965164940451785,
+        "hard_stop_exits": 0,
+        "mean_cost_bps": 18.74938408837261,
+        "mean_mae_bps": -366.1165169019435,
+        "net_expectancy_bps": -9.442188015845346,
+        "net_pnl": -20.017438593592146,
+        "net_t_day_clustered": -0.310591845183878,
+        "profit_factor": 0.9410536547309686,
+        "variant": "hold_8h_elevated_4_bars_no_stop"
+      }
+    ]
+  },
+  "chronology": {
+    "confirmation": {
+      "first": "2024-01-01T00:00:00",
+      "last": "2024-12-31T23:59:59"
+    },
+    "development": {
+      "first": "2019-09-01T00:00:00",
+      "last": "2022-12-31T23:59:59"
+    },
+    "selection": {
+      "first": "2023-01-01T00:00:00",
+      "last": "2023-12-31T23:59:59"
+    }
+  },
+  "code_changed_after_confirmation": {
+    "changed": true,
+    "confirmation_rerun": false,
+    "what": "a mandatory-daily-flat clamp was corrected and the reporting, status and cause-analysis modules were added after confirmation was preserved"
+  },
+  "compact_sha256": "cf0cfa14a8a6ff8c9f9d09e00fcbd0ef0de06f1b93d935b4479342ac16d74a5e",
+  "confirmation": {
+    "acceptance_checks": {
+      "both_symbols_traded": true,
+      "drawdown_acceptable": true,
+      "gross_exceeds_costs": false,
+      "long_and_short_present": true,
+      "minimum_closed_trades": true,
+      "minimum_positive_months": false,
+      "minimum_trading_days": true,
+      "positive_adverse_net": false,
+      "positive_expected_net_per_trade": false,
+      "positive_gross": true,
+      "positive_net": false,
+      "positive_without_best_day": false,
+      "positive_without_best_month": false,
+      "positive_without_best_symbol": false,
+      "profit_factor_above_one": false,
+      "risk_of_ruin_acceptable": true
+    },
+    "adverse_net_pnl": -28.476691822428176,
+    "calendar_months": 9,
+    "closed_trades": 61,
+    "eligible": false,
+    "exit_reasons": {
+      "hard_stop": 17,
+      "horizon": 44
+    },
+    "expected_shortfall_usdt": 3.23594371518254,
+    "gross_expectancy_bps": 5.546197904383943,
+    "gross_expectancy_inference": {
+      "blocks": 33,
+      "mean": 5.546197904383943,
+      "n": 61,
+      "p05": -41.90711940179315,
+      "p95": 63.03636927486486,
+      "standard_error": 31.512658391408035,
+      "t": 0.17599904887415405
+    },
+    "gross_pnl": 3.38318072167421,
+    "hit_rate": 0.45901639344262296,
+    "long_count": 40,
+    "maximum_drawdown": 23.077436490477723,
+    "mean_cost_bps": 17.313130336449266,
+    "mean_mae_bps": -201.93891679445576,
+    "mean_minutes_held": 196.85245901639345,
+    "net_by_month": {
+      "2024-01": 1.965449596379912,
+      "2024-02": 1.6189377072297602,
+      "2024-03": 8.110544069149352,
+      "2024-04": -3.7648729582328153,
+      "2024-05": -1.8405821100940623,
+      "2024-07": -5.1246172916033546,
+      "2024-08": -5.760420776360306,
+      "2024-11": -0.8988910574482467,
+      "2024-12": -1.5022189625800864
+    },
+    "net_by_side": {
+      "long": 11.658404693569423,
+      "short": -18.85507647712927
+    },
+    "net_by_symbol": {
+      "BTCUSDT": 0.2209459946515684,
+      "ETHUSDT": -7.417617778211415
+    },
+    "net_expectancy_bps": -11.797822595999751,
+    "net_expectancy_inference": {
+      "blocks": 33,
+      "mean": -11.797822595999751,
+      "n": 61,
+      "p05": -60.48734989889064,
+      "p95": 44.91030527168387,
+      "standard_error": 32.1192439872052,
+      "t": -0.3673132095107671
+    },
+    "net_pnl": -7.196671783559847,
+    "net_without_best_day": -17.3288389564485,
+    "net_without_best_month": -15.307215852709199,
+    "net_without_best_symbol": -7.417617778211415,
+    "p95_cost_bps": 19.302487084819226,
+    "positive_months": 3,
+    "profit_factor": 0.8987764551373582,
+    "risk_of_ruin": {
+      "expected_longest_losing_streak": 5.33275,
+      "median_final_equity": 243.61340629272456,
+      "median_maximum_drawdown": 23.738562029240555,
+      "p05_final_equity": 211.32691492735754,
+      "p95_maximum_drawdown": 47.55432456152107,
+      "probability_below_floor": 0.0,
+      "replicates": 4000
+    },
+    "short_count": 21,
+    "signals_available": 480,
+    "trading_days": 33
+  },
+  "confirmation_single_use_respected": true,
+  "confirmation_stress": {
+    "both_directions_positive": false,
+    "directions": {
+      "long_only": {
+        "adverse_net_pnl": 0.3197488196113074,
+        "gross_expectancy_bps": 46.71956730095222,
+        "inference": {
+          "blocks": 23,
+          "mean": 46.71956730095222,
+          "n": 40,
+          "p05": -17.298930459531192,
+          "p95": 136.2896605750346,
+          "standard_error": 47.47209446689325,
+          "t": 0.9841480100174252
+        },
+        "n": 40,
+        "net_pnl": 11.658404693569421
+      },
+      "short_only": {
+        "adverse_net_pnl": -28.796440642039492,
+        "gross_expectancy_bps": -72.87926761288898,
+        "inference": {
+          "blocks": 14,
+          "mean": -72.87926761288898,
+          "n": 21,
+          "p05": -136.7514671973894,
+          "p95": -9.420414556470071,
+          "standard_error": 38.507556661458906,
+          "t": -1.8925965169281105
+        },
+        "n": 21,
+        "net_pnl": -18.85507647712927
+      }
+    },
+    "leave_one_month_out": {
+      "2024-01": -9.162121379939759,
+      "2024-02": -8.815609490789607,
+      "2024-03": -15.307215852709199,
+      "2024-04": -3.4317988253270304,
+      "2024-05": -5.356089673465784,
+      "2024-07": -2.072054491956492,
+      "2024-08": -1.4362510071995391,
+      "2024-11": -6.2977807261116,
+      "2024-12": -5.694452820979761
+    },
+    "minimum_leave_one_day_out": -17.3288389564485,
+    "minimum_leave_one_month_out": -15.307215852709199,
+    "minimum_single_symbol_net": -7.417617778211417,
+    "n": 61,
+    "net_pnl": -7.196671783559847,
+    "per_symbol": {
+      "BTCUSDT": {
+        "adverse_net_pnl": -9.10260688155234,
+        "inference": {
+          "blocks": 11,
+          "mean": 19.09940341715103,
+          "n": 19,
+          "p05": -32.420796195316264,
+          "p95": 105.7574044680282,
+          "standard_error": 42.632490567321504,
+          "t": 0.4480011175277438
+        },
+        "n": 19,
+        "net_pnl": 0.22094599465156972
+      },
+      "ETHUSDT": {
+        "adverse_net_pnl": -19.374084940875843,
+        "inference": {
+          "blocks": 27,
+          "mean": -0.5850141132963989,
+          "n": 42,
+          "p05": -76.26924733331283,
+          "p95": 72.60440550954833,
+          "standard_error": 44.15255203293911,
+          "t": -0.013249836903197827
+        },
+        "n": 42,
+        "net_pnl": -7.417617778211417
+      }
+    },
+    "survives_every_leave_one_out": false,
+    "worst_case_fill_net_pnl": -28.476691822428183,
+    "worst_day_removed": "2024-03-20",
+    "worst_month_removed": "2024-03"
+  },
+  "contract_sha256": "b3a1c91599d42d84b3eac8affb3fe2cd4f2bf9ae4a166036aca5a7b01ec20ee2",
+  "cost_model": {
+    "adverse_multiplier": 2.0,
+    "fee_bps_per_side": 5.0,
+    "fee_round_trip_bps": 10.0,
+    "median_sigma_bar_bps": 31.69628532040651,
+    "multiplier_cap": 8.0,
+    "variable_bps_at_median_volatility": 3.0
+  },
+  "created_utc": "2026-07-31T00:53:47.607931+00:00",
+  "credentials_used": false,
+  "data": {
+    "external_macro_acquired": false,
+    "external_macro_decision": "No credential-free official archive of comparable trustworthiness exists inside this pipeline for Nasdaq, VIX, DXY or rates, so cross-asset information is tested using additional Binance perpetuals from the same authorised source instead of importing a weaker external series.",
+    "funding_rows": {
+      "BTCUSDT": 5819,
+      "ETHUSDT": 5585
+    },
+    "minute_panel": {
+      "dataset_id": "b31_minute_48a8dc4b6f146784",
+      "first_minute": "2020-01-01T00:00:00.000",
+      "last_minute": "2024-12-31T23:59:00.000",
+      "minutes": 2630880,
+      "panel_file_sha256": "a566151fb534a8b68d71135667d7cc391be4dcae7339e40641ff57c15b339c48",
+      "symbols": [
+        "BTCUSDT",
+        "ETHUSDT"
+      ]
+    },
+    "screening": {
+      "bars": 187104,
+      "by_symbol": {
+        "BTCUSDT": {
+          "median_daily_quote_volume_usdt": 11056852869.47034,
+          "observed_share": 0.9374037968188815,
+          "tradable_share": 0.8753206772703951
+        },
+        "ETHUSDT": {
+          "median_daily_quote_volume_usdt": 5263552192.95742,
+          "observed_share": 0.9374037968188815,
+          "tradable_share": 0.8753206772703951
+        }
+      },
+      "dataset_id": "b24_multiyear_c5837d35e1ebe8836e05",
+      "first_bar": "2019-09-01T00:00:00.000",
+      "last_bar": "2024-12-31T23:45:00.000",
+      "resolution_ms": 900000,
+      "sealed_splits_opened": [],
+      "symbols_in_panel": 40
+    }
+  },
+  "demo_state": "BLOCKED_CONFIRMATION_FAILED",
+  "development": {
+    "C1": {
+      "adverse_net_pnl": -252.80643077610836,
+      "closed_trades": 760,
+      "gross_expectancy_bps": 20.732472801042533,
+      "mean_cost_bps": 18.256703629188898,
+      "net_expectancy_inference": {
+        "blocks": 226,
+        "mean": 2.627270487643106,
+        "n": 760,
+        "p05": -19.51437598295093,
+        "p95": 27.274927745124735,
+        "standard_error": 14.160763004897818,
+        "t": 0.18553170381669445
+      },
+      "net_pnl": 19.96725570608759,
+      "profit_factor": 1.0207756333885718
+    },
+    "C2": {
+      "adverse_net_pnl": -260.40059029138945,
+      "closed_trades": 799,
+      "gross_expectancy_bps": 18.827274289416692,
+      "mean_cost_bps": 17.883611221221916,
+      "net_expectancy_inference": {
+        "blocks": 238,
+        "mean": 1.0561432934763786,
+        "n": 799,
+        "p05": -15.205404447381333,
+        "p95": 18.73930597241661,
+        "standard_error": 10.320802654951837,
+        "t": 0.10233150742104827
+      },
+      "net_pnl": 8.438584914876287,
+      "profit_factor": 1.0089057886262762
+    },
+    "C3": {
+      "adverse_net_pnl": -272.0278079273862,
+      "closed_trades": 1251,
+      "gross_expectancy_bps": 23.03024266004927,
+      "mean_cost_bps": 16.77155478111963,
+      "net_expectancy_inference": {
+        "blocks": 379,
+        "mean": 6.326526248234202,
+        "n": 1251,
+        "p05": -7.727086788599367,
+        "p95": 21.399126321061818,
+        "standard_error": 8.970946633645866,
+        "t": 0.7052239308286967
+      },
+      "net_pnl": 79.14484336540988,
+      "profit_factor": 1.0614168150774743
+    },
+    "C4": {
+      "adverse_net_pnl": -616.3077390506236,
+      "closed_trades": 1278,
+      "gross_expectancy_bps": -0.4656766961598915,
+      "mean_cost_bps": 17.835057404501622,
+      "net_expectancy_inference": {
+        "blocks": 245,
+        "mean": -18.242885196123172,
+        "n": 1278,
+        "p05": -27.856311221852224,
+        "p95": -8.401657827794121,
+        "standard_error": 5.804929376712437,
+        "t": -3.1426541155363457
+      },
+      "net_pnl": -233.14407280645418,
+      "profit_factor": 0.8138972157497768
+    },
+    "C5": {
+      "adverse_net_pnl": -298.89698433851595,
+      "closed_trades": 481,
+      "gross_expectancy_bps": -9.712971515485059,
+      "mean_cost_bps": 17.91452751580069,
+      "net_expectancy_inference": {
+        "blocks": 220,
+        "mean": -27.385052461639166,
+        "n": 481,
+        "p05": -53.64322608554734,
+        "p95": 0.07656455926287384,
+        "standard_error": 16.30535534693364,
+        "t": -1.6795127661409204
+      },
+      "net_pnl": -131.7221023404844,
+      "profit_factor": 0.824483004439655
+    },
+    "C6": {
+      "adverse_net_pnl": -598.0187719068128,
+      "closed_trades": 1116,
+      "gross_expectancy_bps": -1.6116060830796919,
+      "mean_cost_bps": 18.03567476646982,
+      "net_expectancy_inference": {
+        "blocks": 238,
+        "mean": -19.5735300430979,
+        "n": 1116,
+        "p05": -31.134136384134873,
+        "p95": -7.146240545799615,
+        "standard_error": 7.177965991991621,
+        "t": -2.7268908859328502
+      },
+      "net_pnl": -218.44059528097256,
+      "profit_factor": 0.812536514461323
+    }
+  },
+  "final_status": "B31_ECONOMIC_NO_PASS_AFTER_AUTONOMOUS_SYNTHESIS",
+  "freeze_sha256": "dfb5cf0219b6a410ac429f1d5080e789b50c69cabb69be9b2273de30768e065c",
+  "mainnet_authenticated": false,
+  "mission": "B31",
+  "orders_transmitted": false,
+  "profitable_strategy_demonstrated": false,
+  "real_money": false,
+  "result_sha256": "63a185bc3e877879bc93dd31c641b43b202eaf5cdd7c40afb08078017aca1d95",
+  "schema": "b31-compact-final-result-v1",
+  "sealed_splits_opened": [],
+  "selected_candidate": {
+    "gate_quantile": 0.95,
+    "gate_reference": "expanding",
+    "hard_stop_bps": 300.0,
+    "hold_hours": 4,
+    "id": "C1"
+  },
+  "selection": {
+    "C1": {
+      "adverse_net_pnl": -1.1672468593671712,
+      "closed_trades": 17,
+      "gross_expectancy_bps": 46.31621841905378,
+      "mean_cost_bps": 17.824885523602365,
+      "net_expectancy_inference": {
+        "blocks": 10,
+        "mean": 28.728821130745555,
+        "n": 17,
+        "p05": -36.14203306642362,
+        "p95": 143.30384979011447,
+        "standard_error": 57.67080853925241,
+        "t": 0.4981518702168341
+      },
+      "net_pnl": 4.883899592226743,
+      "profit_factor": 1.3681830251102194
+    },
+    "C2": {
+      "adverse_net_pnl": -67.90780970046714,
+      "closed_trades": 202,
+      "gross_expectancy_bps": -1.7384668686173137,
+      "mean_cost_bps": 14.169734074203038,
+      "net_expectancy_inference": {
+        "blocks": 96,
+        "mean": -15.880863814107483,
+        "n": 202,
+        "p05": -31.356816467617637,
+        "p95": 1.0759066631027572,
+        "standard_error": 9.911294716599773,
+        "t": -1.602299625649278
+      },
+      "net_pnl": -32.079344904497106,
+      "profit_factor": 0.745069912616819
+    },
+    "C3": {
+      "adverse_net_pnl": -123.15726785276685,
+      "closed_trades": 372,
+      "gross_expectancy_bps": -6.4198276935034375,
+      "mean_cost_bps": 13.514480647700928,
+      "net_expectancy_inference": {
+        "blocks": 155,
+        "mean": -19.9009857605592,
+        "n": 372,
+        "p05": -30.335321292248395,
+        "p95": -9.18012458894705,
+        "standard_error": 6.487029170493989,
+        "t": -3.067811973326418
+      },
+      "net_pnl": -74.03166702928026,
+      "profit_factor": 0.6628512457281123
+    },
+    "C4": {
+      "adverse_net_pnl": -89.1592852475971,
+      "closed_trades": 302,
+      "gross_expectancy_bps": 1.235827016909769,
+      "mean_cost_bps": 14.090913781004378,
+      "net_expectancy_inference": {
+        "blocks": 99,
+        "mean": -12.934246697869444,
+        "n": 302,
+        "p05": -24.882776191725682,
+        "p95": -1.8274070819503878,
+        "standard_error": 6.899115779890978,
+        "t": -1.8747687545075284
+      },
+      "net_pnl": -39.06142502756572,
+      "profit_factor": 0.7319796436622485
+    },
+    "C5": {
+      "adverse_net_pnl": -16.410903216021108,
+      "closed_trades": 118,
+      "gross_expectancy_bps": 18.56450727954981,
+      "mean_cost_bps": 14.283079622378182,
+      "net_expectancy_inference": {
+        "blocks": 79,
+        "mean": 4.303099691069936,
+        "n": 118,
+        "p05": -19.94229875473085,
+        "p95": 29.34051444245972,
+        "standard_error": 15.035222034675412,
+        "t": 0.2862012733264457
+      },
+      "net_pnl": 5.077657635462531,
+      "profit_factor": 1.060266778595934
+    },
+    "C6": {
+      "adverse_net_pnl": -78.04133439822948,
+      "closed_trades": 232,
+      "gross_expectancy_bps": -1.670004738186155,
+      "mean_cost_bps": 14.229705133081072,
+      "net_expectancy_inference": {
+        "blocks": 96,
+        "mean": -15.880796509198264,
+        "n": 232,
+        "p05": -29.036401416728587,
+        "p95": -1.3201237712049656,
+        "standard_error": 8.460628240663885,
+        "t": -1.8770233199552728
+      },
+      "net_pnl": -36.84344790133997,
+      "profit_factor": 0.7393732584831963
+    }
+  },
+  "shadow_state": "NOT_STARTED_CONFIRMATION_FAILED",
+  "source_sha256_at_confirmation": "f42e8c2c6412c96c240a82168b139c4ae53c954d0ba244c662d332e384259028",
+  "thesis": {
+    "economic_mechanism": "Liquidation cascades and forced deleveraging move price away from the marginal informed level. The displacement decays as balance-sheet pressure clears, which is a genuine non-martingale drift rather than a barrier or sizing artefact.",
+    "falsifier": "If reversion conditioned on the extreme volatility state is not materially positive net of volatility-scaled costs on untouched 2024 history, or if it depends on a single symbol, month or day, the thesis is refuted.",
+    "name": "VOLATILITY_CONDITIONED_SHORT_HORIZON_REVERSION",
+    "statement": "In liquid USD-M perpetuals, when the causal volatility state reaches its extreme upper tail, the most recent hour of price movement is largely transient forced flow and reverts over the following four hours. The reversion magnitude grows super-linearly in the volatility state while the cost of trading grows roughly linearly in it, so the trade is affordable only in the extreme tail.",
+    "why_prior_campaigns_missed_it": [
+      "B29 and B30 sampled 42 days by regime extremes that included extreme monthly returns, which mechanically selects trending days and inverts the sign of the conditional effect; B30 therefore concluded momentum-in-high-volatility from a selection artefact.",
+      "B28 tested transient impact at five-second and one-minute scales where the displacement is smaller than the round-trip cost.",
+      "Establishing the effect needs on the order of a thousand independent day observations; only the B24 long panel has them and no prior economic campaign screened it at this cadence."
+    ]
+  }
+}

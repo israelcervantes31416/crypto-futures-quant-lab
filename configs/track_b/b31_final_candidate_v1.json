@@ -1,0 +1,132 @@
+{
+  "schema": "track_b.b31_final_candidate.v1",
+  "mission": "B31",
+  "declared_before_selection_and_confirmation": true,
+  "thesis": {
+    "name": "VOLATILITY_CONDITIONED_SHORT_HORIZON_REVERSION",
+    "statement": "In liquid USD-M perpetuals, when the causal volatility state reaches its extreme upper tail, the most recent hour of price movement is largely transient forced flow and reverts over the following four hours. The reversion magnitude grows super-linearly in the volatility state while the cost of trading grows roughly linearly in it, so the trade is affordable only in the extreme tail.",
+    "economic_mechanism": "Liquidation cascades and forced deleveraging move price away from the marginal informed level. The displacement decays as balance-sheet pressure clears, which is a genuine non-martingale drift rather than a barrier or sizing artefact.",
+    "why_prior_campaigns_missed_it": [
+      "B29 and B30 sampled 42 days by regime extremes that included extreme monthly returns, which mechanically selects trending days and inverts the sign of the conditional effect; B30 therefore concluded momentum-in-high-volatility from a selection artefact.",
+      "B28 tested transient impact at five-second and one-minute scales where the displacement is smaller than the round-trip cost.",
+      "Establishing the effect needs on the order of a thousand independent day observations; only the B24 long panel has them and no prior economic campaign screened it at this cadence."
+    ],
+    "falsifier": "If reversion conditioned on the extreme volatility state is not materially positive net of volatility-scaled costs on untouched 2024 history, or if it depends on a single symbol, month or day, the thesis is refuted."
+  },
+  "universe": {
+    "symbols": ["BTCUSDT", "ETHUSDT"],
+    "market": "BINANCE_USDM_PERPETUAL",
+    "rationale": "The effect measured strictly stronger in the most liquid symbols (BTC+ETH 27.77 bps, top-10 liquid 23.78, all-40 17.97 on development), which is the opposite of a thin-market cost artefact, and only these two support a defensible small-notional cost assumption."
+  },
+  "data": {
+    "screening_panel": {
+      "source": "B24 hash-verified WARMUP+TRAIN research panel",
+      "resolution": "15m",
+      "access": "READ_ONLY",
+      "sealed_splits_reachable": false
+    },
+    "execution_panel": {
+      "source": "BINANCE_OFFICIAL_PUBLIC_DATA_VISION monthly 1m klines",
+      "resolution": "1m",
+      "role": "realistic fills, intrabar barrier ordering, worst-case slippage bound"
+    },
+    "funding": "public fundingRate REST history, GET only",
+    "external_macro_acquired": false,
+    "external_macro_decision": "No credential-free official archive of comparable trustworthiness exists inside this pipeline for Nasdaq, VIX, DXY or rates, so cross-asset information is tested using additional Binance perpetuals from the same authorised source instead of importing a weaker external series."
+  },
+  "chronology": {
+    "type": "consecutive_disjoint_blocks",
+    "development": {"first": "2019-09-01", "last": "2022-12-31"},
+    "selection": {"first": "2023-01-01", "last": "2023-12-31"},
+    "confirmation": {"first": "2024-01-01", "last": "2024-12-31"},
+    "confirmation_single_use": true,
+    "random_cross_validation_forbidden": true,
+    "exploratory_screening_disclosure": "The sign of the volatility-conditioned reversion effect was first observed in one aggregate exploratory screen over the whole B24 TRAIN span. No parameter was fitted there. All design, fitting and bounded selection then used development and selection only, and confirmation was opened once."
+  },
+  "decision_clock": {
+    "cadence_minutes": 15,
+    "state_uses_bars_through_decision_close": true,
+    "fill_rule": "first executable one-minute open strictly after the decision close plus latency",
+    "latency_minutes": 1,
+    "warmup_bars": 288,
+    "mandatory_flat_utc": "00:00",
+    "require_full_horizon_before_daily_flat": true,
+    "horizon_truncation_rationale": "Mission section 13 forbids silently mixing effective horizons. A trade is only opened when its whole declared hold fits before mandatory daily flat, so every 4h trade is a 4h trade. This removes opportunities rather than blending horizons."
+  },
+  "state": {
+    "volatility_estimator": "equal-weight mean of log realised variance per bar over 1h, 4h, 1d and 3d windows of 15-minute returns",
+    "volatility_state": "causal percentile of the volatility estimator against a strictly past reference, recomputed monthly",
+    "direction": "negative sign of the one-hour trailing log return",
+    "direction_is_not_fitted": true,
+    "free_parameters_in_the_core_signal": 0
+  },
+  "candidates": {
+    "selection_is_bounded": true,
+    "set": [
+      {"id": "C1", "gate_reference": "expanding", "gate_quantile": 0.95, "hold_hours": 4, "hard_stop_bps": 300},
+      {"id": "C2", "gate_reference": "rolling_6m", "gate_quantile": 0.95, "hold_hours": 4, "hard_stop_bps": 300},
+      {"id": "C3", "gate_reference": "rolling_6m", "gate_quantile": 0.90, "hold_hours": 4, "hard_stop_bps": 300},
+      {"id": "C4", "gate_reference": "rolling_6m", "gate_quantile": 0.95, "hold_hours": 2, "hard_stop_bps": 300},
+      {"id": "C5", "gate_reference": "rolling_6m", "gate_quantile": 0.95, "hold_hours": 8, "hard_stop_bps": 300},
+      {"id": "C6", "gate_reference": "rolling_6m", "gate_quantile": 0.95, "hold_hours": 4, "hard_stop_bps": 150}
+    ],
+    "selection_criterion": "adverse-cost net PnL on the selection block, with ties broken toward the simpler and higher-frequency candidate",
+    "tuning_after_confirmation_forbidden": true
+  },
+  "economics": {
+    "starting_capital_usdt": 250.0,
+    "notional_per_trade_usdt": 100.0,
+    "maximum_positions": 1,
+    "leverage": false,
+    "taker_fee_bps_per_side": 5.0,
+    "variable_cost_bps_at_median_volatility": 3.0,
+    "variable_cost_scales_with": "contemporaneous volatility state relative to its development median",
+    "variable_cost_multiplier_cap": 8.0,
+    "adverse_variable_cost_multiplier": 2.0,
+    "capital_floor_usdt": 150.0,
+    "daily_loss_limit_usdt": 25.0,
+    "cost_rationale": "A flat round-trip cost is the optimistic case for a policy that trades only extreme volatility. Slippage is therefore proportional to the contemporaneous volatility, calibrated so its unconditional mean equals the 3 bps of variable cost prior campaigns assumed, which makes the traded tail several times more expensive than the average bar."
+  },
+  "risk": {
+    "hard_stop_is_mandatory": true,
+    "no_leverage_rescue": true,
+    "no_overnight": true,
+    "mandatory_daily_flat": true,
+    "one_position_only": true
+  },
+  "acceptance_on_confirmation": {
+    "declared_before_confirmation": true,
+    "minimum_closed_trades": 40,
+    "minimum_trading_days": 20,
+    "minimum_positive_months": 6,
+    "maximum_drawdown_usdt": 60.0,
+    "maximum_risk_of_ruin": 0.05,
+    "require_positive_gross": true,
+    "require_gross_exceeds_costs": true,
+    "require_positive_net": true,
+    "require_positive_adverse_net": true,
+    "require_profit_factor_above_one": true,
+    "require_positive_expected_net_per_trade": true,
+    "require_positive_without_best_symbol": true,
+    "require_positive_without_best_month": true,
+    "require_positive_without_best_day": true,
+    "require_both_symbols_traded": true,
+    "require_long_and_short": true,
+    "promotion_when_close_forbidden": true
+  },
+  "safety": {
+    "mainnet_authenticated": false,
+    "real_money": false,
+    "orders_transmitted": false,
+    "credentials_used": false,
+    "b27_state_shared": false,
+    "sealed_splits_opened": []
+  },
+  "terminal_states": [
+    "B31_FINAL_CANDIDATE_CONFIRMED_AND_SHADOW_RUNNING",
+    "B31_FINAL_CANDIDATE_CONFIRMED_SHADOW_BLOCKED",
+    "B31_DEMO_ELIGIBLE_AWAITING_AUTHORIZATION",
+    "B31_ECONOMIC_NO_PASS_AFTER_AUTONOMOUS_SYNTHESIS",
+    "B31_BLOCKED_BY_REQUIRED_DATA_OR_COMPUTE"
+  ]
+}

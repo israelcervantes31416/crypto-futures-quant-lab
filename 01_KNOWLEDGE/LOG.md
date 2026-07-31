@@ -257,3 +257,39 @@ esearch/b27-2-prospective-shadow; base 1473d03.
   órdenes. Evidencia:
   [`B30_HISTORICAL_RESULT.json`](../docs/evidence/B30_HISTORICAL_RESULT.json) y
   [`B30_RESULT.md`](../docs/missions/B30_RESULT.md).
+
+## [2026-07-30] research | B31: la dirección de B30 refutada; el costo es el muro
+
+- Acelerador decisivo: el panel B24 WARMUP+TRAIN ya estaba en disco (40 símbolos,
+  15m, 2019-09…2024-12, universo point-in-time). Ninguna campaña económica previa
+  lo había usado para probar una hipótesis direccional intradía: da ~190,000
+  ventanas independientes de 8h contra las 252 de B30.
+- Panel de ejecución propio adquirido: klines 1m oficiales públicos de BTC/ETH,
+  2020-01…2024-12, 2,630,880 minutos, cobertura 1.000, cero huecos, cada archivo
+  verificado contra su CHECKSUM publicado.
+- **B30 refutado con alta potencia.** El momentum condicionado por volatilidad es
+  negativo: −13.70 bps (t=−4.03) a 4h en el decil superior de volatilidad, y
+  −30.95 bps (t=−3.20) en el percentil 90. Los 42 días de B29/B30 se muestrearon
+  por extremos de retorno mensual, lo que selecciona mecánicamente días con
+  tendencia. El muestreo por extremos de régimen queda `REJECT_HARMFUL`.
+- La recíproca (reversión a 4h del movimiento de 1h en volatilidad extrema) mide
+  +27.77 bps (t=5.41) en BTC+ETH con fills al cierre de barra, es más fuerte en
+  los símbolos más líquidos y sobrevive 30 minutos de retraso.
+- **No sobrevive la ejecución real.** Con fills de un minuto, un minuto de
+  latencia, stop duro con orden intrabar, flat diario obligatorio y costos
+  escalados por volatilidad: bruto +20.81 bps contra 18.26 bps de costo, t=0.19.
+- El muro es costo contra excursión: cosechar ~20 bps exige soportar −274 bps de
+  excursión adversa media. El stop de 300 bps que protege 250 USDT se activa en
+  34% de los trades y borra ~7 bps de los ~20. El borde bruto por cuartil de
+  volatilidad dentro del gate es **no monótono** (+32.6, −6.5, +10.8, +63.7), así
+  que la super-linealidad que justificaba la tesis no se sostiene.
+- Los seis candidatos predeclarados tuvieron neto adverso negativo en selección;
+  el congelado `dfb5cf0219b6a410…` falló confirmación 2024 (61 trades, net
+  −7.197, adverso −28.477 USDT, PF 0.899). Confirmación consumida una vez y
+  preservada antes de cualquier análisis.
+- Hallazgo transversal: los fills instantáneos al precio de cierre de la barra de
+  señal son la mayor fuente de borde ilusorio encontrada en el proyecto.
+- Resultado `B31_ECONOMIC_NO_PASS_AFTER_AUTONOMOUS_SYNTHESIS`; sin freeze
+  promovido, shadow, Demo, credenciales ni órdenes. Evidencia:
+  [`B31_FINAL_RESULT.json`](../docs/evidence/B31_FINAL_RESULT.json) y
+  [`B31_RESULT.md`](../docs/missions/B31_RESULT.md).

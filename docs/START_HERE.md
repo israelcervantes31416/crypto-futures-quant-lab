@@ -1,7 +1,7 @@
 # Inicio canónico
 
 **Estado:** ACTIVE_CANONICAL
-**Autoridad:** consolidación intradía, B27.2R operativo y cierre B30
+**Autoridad:** consolidación intradía, B27.2R operativo y cierre B31
 **Lectura obligatoria inicial:** sólo este documento
 
 ## Qué es este repositorio
@@ -13,9 +13,9 @@ demostrada y no hay autorización para dinero real, mainnet autenticado,
 
 ## Estado en una frase
 
-B21.3.4 es la baseline técnica; B25, la economía B26, B28, B29 y B30 son
+B21.3.4 es la baseline técnica; B25, la economía B26, B28, B29, B30 y B31 son
 `NO_PASS`; B26 conserva el colector público y B27.2R continúa
-prospectivamente sin cambios. No existe candidato B29 ni B30 para shadow o Demo.
+prospectivamente sin cambios. No existe candidato para shadow o Demo.
 
 ## Router mínimo
 
