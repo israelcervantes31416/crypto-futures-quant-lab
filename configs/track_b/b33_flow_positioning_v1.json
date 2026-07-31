@@ -102,6 +102,13 @@
       "slippage_bps_per_side": 3.0,
       "latency_bars": 9
     },
+    "perturbed": {
+      "comment": "ADVERSE plus a two basis point round trip and one extra bar of latency; a candidate whose edge lives inside this perturbation is inside the execution model's own error",
+      "taker_fee_bps_per_side": 5.5,
+      "half_spread_bps": 1.5,
+      "slippage_bps_per_side": 2.0,
+      "latency_bars": 4
+    },
     "impact_model": "square-root of executed notional over fill-bar quote volume",
     "spread_counted_once": true,
     "funding": "exact settled event rate applied to signed notional at the contemporaneous mark",
@@ -138,7 +145,9 @@
     "hidden_single_symbol_dependence_forbidden": true,
     "causality_and_integrity_must_pass": true,
     "multiple_testing_adjusted_superiority_required": true,
-    "gross_edge_must_exceed_execution_model_error": true
+    "deflated_sharpe_probability_min": 0.95,
+    "gross_edge_must_exceed_execution_model_error": true,
+    "perturbed_cost_net_pnl_min_exclusive": 0.0
   },
   "confirmation_floor": {
     "adverse_net_pnl_min_exclusive": 0.0,

@@ -135,6 +135,28 @@ def deflated_sharpe(daily: np.ndarray, trials: int) -> dict:
     }
 
 
+def reality_check(daily: np.ndarray, seed: int = 330019) -> dict:
+    """Block-bootstrap test of ``H0: mean daily PnL <= 0``.
+
+    Reported as a diagnostic beside the Deflated Sharpe rather than as a second
+    multiple-testing gate; correcting twice for the same search would be theatre.
+    """
+    if daily.size < 20:
+        return {"interpretable": False, "reason": "fewer than 20 days"}
+    rng = np.random.default_rng(seed)
+    observed = float(np.mean(daily))
+    centered = daily - observed
+    paths = _stationary_bootstrap_paths(centered, daily.size, 2000, rng)
+    means = np.mean(paths, axis=1)
+    return {
+        "interpretable": True,
+        "observed_mean_daily": observed,
+        "p_value": float(np.mean(means >= observed)),
+        "replicates": 2000,
+        "block_days": BLOCK_DAYS,
+    }
+
+
 def compute_metrics(
     result: ReplayResult, *, trials: int = 1, seed: int = 330011
 ) -> dict:
@@ -222,6 +244,7 @@ def compute_metrics(
         "risk_of_ruin": ruin["probability"],
         "risk_of_ruin_detail": ruin,
         "deflated_sharpe": deflated_sharpe(daily, trials),
+        "reality_check": reality_check(daily, seed=seed + 7),
         "sortino": (
             float(np.mean(daily) / np.std(daily[daily < 0]))
             if daily.size and np.any(daily < 0) and float(np.std(daily[daily < 0])) > 0
@@ -294,6 +317,11 @@ def selection_checks(metrics: dict, floor: dict, capital: float) -> dict[str, bo
         "month_concentration": month_share is not None
         and month_share <= floor["max_single_month_share_of_net_pnl"],
         "symbol_dependence": metrics["net_without_best_symbol"] > 0,
+        "multiple_testing_adjusted": bool(
+            metrics.get("deflated_sharpe", {}).get("interpretable")
+            and metrics["deflated_sharpe"].get("deflated_sharpe_probability", 0.0)
+            >= floor["deflated_sharpe_probability_min"]
+        ),
     }
 
 
