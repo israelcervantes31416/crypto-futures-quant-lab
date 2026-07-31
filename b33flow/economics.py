@@ -318,7 +318,7 @@ def selection_checks(metrics: dict, floor: dict, capital: float) -> dict[str, bo
     if total_quarters and total_quarters != floor["selection_quarters_total"]:
         required_quarters = math.ceil(0.75 * total_quarters)
     month_share = metrics.get("max_month_share_of_net")
-    return {
+    checks = {
         "adverse_net_pnl_positive": metrics["net_quote"]
         > floor["adverse_cost_net_pnl_min_exclusive"],
         "adverse_profit_factor": metrics["profit_factor"]
@@ -349,14 +349,21 @@ def selection_checks(metrics: dict, floor: dict, capital: float) -> dict[str, bo
             >= floor["deflated_sharpe_probability_min"]
         ),
     }
+    # Several comparisons run against numpy scalars, which are not JSON types.
+    # The floor is written to evidence, so it is coerced here rather than left
+    # to the encoder.
+    return {name: bool(value) for name, value in checks.items()}
 
 
 def confirmation_checks(metrics: dict, floor: dict) -> dict[str, bool]:
     return {
-        "adverse_net_pnl_positive": metrics["net_quote"]
-        > floor["adverse_net_pnl_min_exclusive"],
-        "profit_factor_above_one": metrics["profit_factor"]
-        > floor["profit_factor_min_exclusive"],
-        "adverse_net_expectancy_positive": metrics["net_expectancy_quote"]
-        > floor["adverse_net_expectancy_min_exclusive"],
+        "adverse_net_pnl_positive": bool(
+            metrics["net_quote"] > floor["adverse_net_pnl_min_exclusive"]
+        ),
+        "profit_factor_above_one": bool(
+            metrics["profit_factor"] > floor["profit_factor_min_exclusive"]
+        ),
+        "adverse_net_expectancy_positive": bool(
+            metrics["net_expectancy_quote"] > floor["adverse_net_expectancy_min_exclusive"]
+        ),
     }
