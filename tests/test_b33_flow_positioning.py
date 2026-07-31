@@ -200,13 +200,21 @@ class TestCosts(unittest.TestCase):
         self.assertAlmostEqual(impact_bps(0.0, 0.0, scenario), 0.0)
 
     def test_scenarios_are_monotonically_worse(self) -> None:
-        base = CostScenario.from_contract(self.contract, "base")
+        names = ("base", "adverse", "perturbed", "severe")
+        scenarios = [CostScenario.from_contract(self.contract, n) for n in names]
+        costs = [s.round_trip_bps for s in scenarios]
+        latencies = [s.latency_bars for s in scenarios]
+        self.assertEqual(costs, sorted(costs))
+        self.assertEqual(latencies, sorted(latencies))
+        self.assertEqual(len(set(costs)), len(costs))
+
+    def test_perturbation_is_small_and_plausible(self) -> None:
         adverse = CostScenario.from_contract(self.contract, "adverse")
-        severe = CostScenario.from_contract(self.contract, "severe")
-        self.assertLess(base.round_trip_bps, adverse.round_trip_bps)
-        self.assertLess(adverse.round_trip_bps, severe.round_trip_bps)
-        self.assertLess(base.latency_bars, adverse.latency_bars)
-        self.assertLess(adverse.latency_bars, severe.latency_bars)
+        perturbed = CostScenario.from_contract(self.contract, "perturbed")
+        delta = perturbed.round_trip_bps - adverse.round_trip_bps
+        self.assertGreater(delta, 0.0)
+        self.assertLessEqual(delta, 4.0)
+        self.assertEqual(perturbed.latency_bars, adverse.latency_bars + 1)
 
 
 def _policy(**kwargs) -> PolicyParams:
@@ -479,6 +487,34 @@ class TestSelectionFloor(unittest.TestCase):
             "symbol_dependence",
         ):
             self.assertFalse(checks[economic], economic)
+
+    def test_multiple_testing_gate_needs_a_deflated_sharpe(self) -> None:
+        metrics = {
+            "campaigns": 200,
+            "net_quote": 1.0,
+            "profit_factor": 2.0,
+            "net_expectancy_quote": 0.01,
+            "chronological_halves": {"first": 1.0, "second": 1.0},
+            "positive_quarters": 6,
+            "total_quarters": 6,
+            "max_drawdown_fraction": 0.01,
+            "expected_shortfall_975_daily_fraction": 0.001,
+            "risk_of_ruin": 0.0,
+            "net_without_best_trade": 1.0,
+            "net_without_best_day": 1.0,
+            "net_without_best_week": 1.0,
+            "net_without_best_month": 1.0,
+            "max_month_share_of_net": 0.2,
+            "net_without_best_symbol": 1.0,
+        }
+        self.assertFalse(selection_checks(metrics, self.floor, 100_000.0)["multiple_testing_adjusted"])
+        metrics["deflated_sharpe"] = {
+            "interpretable": True,
+            "deflated_sharpe_probability": 0.90,
+        }
+        self.assertFalse(selection_checks(metrics, self.floor, 100_000.0)["multiple_testing_adjusted"])
+        metrics["deflated_sharpe"]["deflated_sharpe_probability"] = 0.97
+        self.assertTrue(selection_checks(metrics, self.floor, 100_000.0)["multiple_testing_adjusted"])
 
     def test_quarter_rule_scales_proportionally(self) -> None:
         metrics = {

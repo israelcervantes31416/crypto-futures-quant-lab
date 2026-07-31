@@ -441,7 +441,7 @@ def run_selection() -> dict:
     masks = {s: np.ones(fs.grid.size, dtype=bool) for s, fs in features.items()}
     scenarios = {
         name: CostScenario.from_contract(contract, name.lower())
-        for name in ("BASE", "ADVERSE", "SEVERE")
+        for name in ("BASE", "ADVERSE", "PERTURBED", "SEVERE")
     }
     trials = development["trials"]
     rows: list[dict] = []
@@ -495,6 +495,10 @@ def run_selection() -> dict:
         ) if ablations else False
         checks["beats_null_controls"] = beats_nulls
         checks["new_information_is_incremental"] = incremental_ok
+        checks["survives_small_cost_perturbation"] = (
+            results["PERTURBED"]["net_quote"]
+            > contract["selection_floor"]["perturbed_cost_net_pnl_min_exclusive"]
+        )
         passed = all(checks.values())
         row = {
             "identity": finalist["identity"],
@@ -502,6 +506,7 @@ def run_selection() -> dict:
             "params": finalist["params"],
             "base": _compact_metrics(results["BASE"]),
             "adverse": _compact_metrics(adverse),
+            "perturbed": _compact_metrics(results["PERTURBED"]),
             "severe": _compact_metrics(results["SEVERE"]),
             "checks": checks,
             "failed": sorted(k for k, v in checks.items() if not v),
