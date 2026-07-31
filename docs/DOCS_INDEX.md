@@ -22,6 +22,10 @@
   síntesis final y estados terminales autorizados.
 - `missions/B31_RESULT.md` — diagnóstico, ledger de componentes B1–B31 y cierre
   `B31_ECONOMIC_NO_PASS_AFTER_AUTONOMOUS_SYNTHESIS`.
+- `missions/B32_FUTURES_ONLY_CONTINUOUS_OPPORTUNITY_DISCOVERY.md` — mandato,
+  floors y estados terminales de B32.
+- `missions/B32_RESULT.md` — protocolo ejecutado, selección cerrada y resultado
+  `B32_ECONOMIC_NO_PASS_AFTER_HORIZON_AGNOSTIC_SEARCH`.
 - `missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md` — contrato
   operativo de la época prospectiva que continúa sin cambios.
 - `missions/INTRADAY_ALPHA_DISCOVERY.md` — mandato USER previo, fases 0-3

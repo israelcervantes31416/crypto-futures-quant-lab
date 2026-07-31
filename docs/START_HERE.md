@@ -1,7 +1,7 @@
 # Inicio canónico
 
 **Estado:** ACTIVE_CANONICAL
-**Autoridad:** consolidación intradía, B27.2R operativo y cierre B31
+**Autoridad:** consolidación intradía, B27.2R operativo y cierre B32
 **Lectura obligatoria inicial:** sólo este documento
 
 ## Qué es este repositorio
@@ -13,9 +13,9 @@ demostrada y no hay autorización para dinero real, mainnet autenticado,
 
 ## Estado en una frase
 
-B21.3.4 es la baseline técnica; B25, la economía B26, B28, B29, B30 y B31 son
-`NO_PASS`; B26 conserva el colector público y B27.2R continúa
-prospectivamente sin cambios. No existe candidato para shadow o Demo.
+B21.3.4 es la baseline técnica; B25, la economía B26 y B28–B32 son `NO_PASS`;
+B26 conserva el colector público y B27.2R continúa prospectivamente sin
+cambios. No existe candidato económico para shadow o Demo.
 
 ## Router mínimo
 
@@ -32,11 +32,11 @@ Consultar [`ARCHIVE_INDEX.md`](ARCHIVE_INDEX.md) sólo para linaje o recuperaci�
 
 ## Límites duros
 
-- No ejecutar TRAIN, backtests, búsqueda, tuning ni campañas económicas fuera
-  del alcance vigente de [`NEXT_MISSION.md`](NEXT_MISSION.md).
+- No ejecutar TRAIN, backtests, búsqueda, tuning ni campañas económicas sin
+  un nuevo mandato en [`NEXT_MISSION.md`](NEXT_MISSION.md).
 - No abrir o reutilizar VALIDATION/TEST/OOS.
 - No ejecutar shadow salvo la época pública de cero órdenes autorizada
-  explícitamente por B27.2R; B29 no autorizó shadow y Demo sigue bloqueado.
+  explícitamente por B27.2R; B32 no autorizó shadow y Demo sigue bloqueado.
 - No usar endpoints de órdenes, credenciales mainnet o dinero real.
 - No cambiar D-20…D-40, freezes, manifests o resultados terminales.
 - No afirmar que B26 mejora B25.

@@ -1,0 +1,40 @@
+{
+  "schema": "b32-external-artifact-manifest-v1",
+  "mission": "B32",
+  "created_utc": "2026-07-31T03:30:00Z",
+  "root": "~\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b32\\research",
+  "artifacts": [
+    {
+      "path": "development_trial_registry.jsonl",
+      "bytes": 2294762,
+      "rows": 1600,
+      "sha256": "ff3f7fd51720ad145bba4840ddc5f6db7bf086a16bd3256ee2a7d1cd10898244"
+    },
+    {
+      "path": "development_summary.json",
+      "bytes": 11164,
+      "sha256": "edfcc7aa1f4290fce22fb835693890e354361bac155d58df713ace65e511f0b6"
+    },
+    {
+      "path": "selection_result.json",
+      "bytes": 1117182,
+      "sha256": "e7078ee9ccdbb2e4382c49e890a36393cbaa5ddc586be89071e5e3d87400f411"
+    }
+  ],
+  "selection_ledgers": {
+    "files": 20,
+    "bytes": 8158386,
+    "set_hash_algorithm": "sha256(canonical_json([{path,bytes,sha256}...]) sorted lexicographically by path; UTF-8; sort_keys=true; separators=(',',':'))",
+    "set_sha256": "e1b280c3b5171b72c14c6a33f3a7f2c4fe072d4106a1c395be3bb36b4ffa48bb",
+    "contents": "event and closed-cycle ledgers for ten finalists under ADVERSE_COST"
+  },
+  "dataset": {
+    "dataset_id": "b24_multiyear_c5837d35e1ebe8836e05",
+    "manifest_sha256": "4d93e958c87da057b83f4d500de9fa41399c6260da55be8cfbfb586a01250aa2",
+    "access": "WARMUP+TRAIN_ONLY",
+    "sealed_splits_opened": []
+  },
+  "credentials_used": false,
+  "orders_transmitted": false,
+  "confirmation_data_acquired": false
+}

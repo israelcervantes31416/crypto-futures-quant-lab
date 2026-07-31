@@ -4,7 +4,7 @@ type: authority
 status: ACTIVE
 authority: derived
 created: 2026-07-28
-updated: 2026-07-30
+updated: 2026-07-31
 sources: ["docs/CURRENT_STATE.md", "docs/START_HERE.md", "docs/NEXT_MISSION.md"]
 related: ["00_HOME/CURRENT_STATE.md", "01_KNOWLEDGE/20_wiki/campaigns/CAMPAIGN_INDEX.md"]
 tags: ["state", "authority"]
@@ -25,6 +25,10 @@ Esta página no es autoridad primaria. Consultar
   `B26_TRAIN_NO_PASS` y no mejora B25.
 - B28 terminó `B28_ECONOMIC_NO_PASS`; ninguna familia pasó a shadow.
 - B29 terminó `B29_ECONOMIC_NO_PASS`; ningún candidato pasó a shadow.
+- B30 terminó `B30_ECONOMIC_NO_PASS`.
+- B31 terminó `B31_ECONOMIC_NO_PASS_AFTER_AUTONOMOUS_SYNTHESIS`.
+- B32 terminó `B32_ECONOMIC_NO_PASS_AFTER_HORIZON_AGNOSTIC_SEARCH`;
+  `eligible_count=0` y CONFIRMATION permaneció sin abrir.
 - Track A está pausado; G5 cerró `INCONCLUSIVE` y G6 no tiene resultado válido.
 
 ## Restricciones
@@ -33,17 +37,16 @@ Esta página no es autoridad primaria. Consultar
 - Sólo continúa el shadow público B27.2R ya autorizado. Shadow B29, Demo,
   mainnet autenticado, órdenes, margen, apalancamiento y dinero real están
   bloqueados.
-- TRAIN, backtests, búsqueda y tuning sólo dentro del alcance vigente de
+- TRAIN, backtests, búsqueda y tuning requieren un nuevo mandato en
   [`docs/NEXT_MISSION.md`](../../../docs/NEXT_MISSION.md).
-- Misión B29 terminal:
-  [`docs/missions/B29_CROSS_MARKET_EVENT_LEVEL_LATENT_INTENSITY_ALPHA.md`](../../../docs/missions/B29_CROSS_MARKET_EVENT_LEVEL_LATENT_INTENSITY_ALPHA.md).
+- Misión B32 terminal:
+  [`docs/missions/B32_RESULT.md`](../../../docs/missions/B32_RESULT.md).
 
 ## Última unidad científica
 
-- B29 fixed 8h: net +19.44, adverso +18.49 y ambos símbolos positivos, pero
-  27/30 trades mínimos.
-- B29 stopping final: gross +12.88, net +8.44, adverso +7.33 y PF 1.94;
-  BTC −0.82 tras remover ETH.
-- VALIDATION/TEST/OOS y resultados prospectivos B27.2R no se usaron.
+- B32: 1,600 trials DEVELOPMENT y diez finalistas SELECTION.
+- Mejor trend adverso +16,057.34 y PF 1.473, pero DD 8,194.13, ES 801.56,
+  4/8 trimestres positivos y riesgo de ruina 19.1%.
+- Ningún candidato pasó toda la floor; CONFIRMATION no se adquirió ni abrió.
 - Evidencia:
-  [`B29_HISTORICAL_RESULT.json`](../../../docs/evidence/B29_HISTORICAL_RESULT.json).
+  [`B32_FINAL_RESULT.json`](../../../docs/evidence/B32_FINAL_RESULT.json).

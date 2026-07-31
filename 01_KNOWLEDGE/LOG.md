@@ -4,7 +4,7 @@ type: log
 status: ACTIVE
 authority: derived
 created: 2026-07-28
-updated: 2026-07-30
+updated: 2026-07-31
 sources: []
 related: ["01_KNOWLEDGE/INDEX.md"]
 tags: ["log", "entrypoint"]
@@ -293,3 +293,21 @@ esearch/b27-2-prospective-shadow; base 1473d03.
   promovido, shadow, Demo, credenciales ni órdenes. Evidencia:
   [`B31_FINAL_RESULT.json`](../docs/evidence/B31_FINAL_RESULT.json) y
   [`B31_RESULT.md`](../docs/missions/B31_RESULT.md).
+
+## [2026-07-31] research | B32: trend rentable en punto, no producto estable
+
+- Opinión preregistrada: trend multiday de baja rotación como mecanismo
+  primario, momentum cross-sectional como alternativa, relative value acotado
+  y volatilidad sólo como filtro de riesgo.
+- Sólo B24 WARMUP+TRAIN: DEVELOPMENT 2020–2022 y SELECTION 2023–2024; 1,600
+  trials preservados, 636 survivors y diez finalistas en replay exacto.
+- Mejor trend adverso: +16,057.34 USDT, PF 1.473, pero DD 8,194.13, ES diario
+  801.56, 4/8 trimestres positivos y riesgo de ruina 19.1%.
+- Mejor cross-sectional adverso: +13,704.77, PF 1.345, pero DD 5,335.55, ES
+  626.13, 4/8 trimestres y ruin 14.7%. Relative value fue negativo.
+- `eligible_count=0`; CONFIRMATION no fue adquirida ni abierta. Sin freeze,
+  leverage, shadow, Demo, credenciales u órdenes.
+- Resultado:
+  [`B32_RESULT.md`](../docs/missions/B32_RESULT.md); evidencia externa
+  hash-bound en
+  [`B32_ARTIFACT_MANIFEST.json`](../docs/evidence/B32_ARTIFACT_MANIFEST.json).

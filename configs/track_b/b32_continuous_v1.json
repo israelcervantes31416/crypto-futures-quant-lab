@@ -1,0 +1,199 @@
+{
+  "schema": "track_b.b32_continuous.v1",
+  "mission": "B32",
+  "declared_before_development_search": true,
+  "scientific_opinion": {
+    "primary_family": "A_TREND_BREAKOUT",
+    "secondary_family": "B_CROSS_SECTIONAL_MOMENTUM",
+    "bounded_diagnostic_family": "C_RELATIVE_VALUE",
+    "family_d_role": "RISK_FILTER_ONLY",
+    "thesis": "Persistent multi-day repricing and cross-sectional diffusion in liquid USD-M perpetuals can produce a gross move large enough to survive taker execution when turnover is kept low and positions are held only while causal trend strength remains economically superior to FLAT.",
+    "falsifier": "No candidate may reach CONFIRMATION unless every SELECTION floor is satisfied under adverse costs, including positive net PnL, profit factor above one, positive expectancy, chronological and symbol stability, and positive leave-best-period results.",
+    "rejected_rescues": [
+      "wider stops for B30 or B31",
+      "optimistic same-bar fills",
+      "additional indicators attached to a losing family",
+      "leverage applied before positive base-exposure economics"
+    ]
+  },
+  "data": {
+    "development_selection": {
+      "source": "B24 hash-verified WARMUP+TRAIN panel",
+      "access": "READ_ONLY",
+      "resolution": "15m",
+      "sealed_splits_reachable": false
+    },
+    "confirmation": {
+      "source": "BINANCE_OFFICIAL_PUBLIC_DATA_VISION",
+      "market": "USD-M perpetual",
+      "resolution": "1h",
+      "first": "2025-01-01",
+      "last_exclusive": "2026-07-01",
+      "declared_before_search": true,
+      "must_not_be_loaded_before_selection_pass": true
+    },
+    "spot_features": false
+  },
+  "chronology": {
+    "development": {
+      "first": "2020-01-01",
+      "last_exclusive": "2023-01-01"
+    },
+    "selection": {
+      "first": "2023-01-01",
+      "last_exclusive": "2025-01-01"
+    },
+    "confirmation": {
+      "first": "2025-01-01",
+      "last_exclusive": "2026-07-01"
+    },
+    "confirmation_single_use": true,
+    "random_cross_validation_forbidden": true
+  },
+  "universe": {
+    "research_point_in_time": true,
+    "confirmation_symbols": [
+      "BTCUSDT",
+      "ETHUSDT",
+      "BNBUSDT",
+      "SOLUSDT",
+      "XRPUSDT",
+      "DOGEUSDT",
+      "ADAUSDT",
+      "LINKUSDT",
+      "LTCUSDT",
+      "BCHUSDT"
+    ],
+    "maximum_simultaneous_positions": 4,
+    "maximum_gross_exposure": 1.0,
+    "maximum_absolute_symbol_exposure": 0.5
+  },
+  "decision_policy": {
+    "cadence_hours": 4,
+    "signal_uses_closed_bars_only": true,
+    "base_fill": "first 15m open strictly after the signal bar close",
+    "adverse_fill_latency_minutes": 15,
+    "severe_fill_latency_minutes": 45,
+    "actions": [
+      "OPEN_LONG",
+      "OPEN_SHORT",
+      "HOLD",
+      "ADD",
+      "REDUCE",
+      "CLOSE",
+      "REVERSE",
+      "FLAT"
+    ],
+    "fixed_holding_horizon": false,
+    "catastrophic_stop_fraction": 0.12,
+    "post_stop_cooldown_hours": 24
+  },
+  "development_search": {
+    "maximum_families": 4,
+    "maximum_trials": 6000,
+    "family_a": {
+      "trend_lookback_days": [1, 3, 7, 14, 30, 60, 90],
+      "entry_strength": [0.0, 0.25, 0.5, 0.75, 1.0],
+      "rebalance_hours": [4, 8, 12, 24, 48],
+      "universe_size": [5, 10, 20, 40],
+      "positions": [1, 2, 3, 4],
+      "volatility_lookback_days": [7, 14, 30]
+    },
+    "family_b": {
+      "momentum_lookback_days": [3, 7, 14, 30, 60, 90],
+      "rebalance_hours": [12, 24, 48, 72, 168],
+      "universe_size": [5, 10, 20, 40],
+      "pairs": [1, 2]
+    },
+    "family_c": {
+      "pairs": [
+        ["BTCUSDT", "ETHUSDT"],
+        ["ETHUSDT", "SOLUSDT"],
+        ["BTCUSDT", "SOLUSDT"]
+      ],
+      "lookback_days": [7, 14, 30, 60, 90],
+      "entry_z": [0.5, 1.0, 1.5, 2.0],
+      "mode": ["trend", "reversion"],
+      "rebalance_hours": [4, 12, 24]
+    },
+    "selection_finalists_per_family": 4
+  },
+  "economics": {
+    "starting_capital_usdt": 10000.0,
+    "leverage": false,
+    "base_cost": {
+      "taker_fee_bps_per_side": 5.0,
+      "minimum_slippage_bps_per_side": 1.0,
+      "spread_multiplier": 1.0,
+      "impact_coefficient_bps": 15.0,
+      "participation_cap": 0.001,
+      "missed_fill_modulus": null
+    },
+    "adverse_cost": {
+      "taker_fee_bps_per_side": 5.5,
+      "minimum_slippage_bps_per_side": 2.5,
+      "spread_multiplier": 1.5,
+      "impact_coefficient_bps": 25.0,
+      "participation_cap": 0.0005,
+      "missed_fill_modulus": 29
+    },
+    "severe_cost": {
+      "taker_fee_bps_per_side": 6.0,
+      "minimum_slippage_bps_per_side": 4.0,
+      "spread_multiplier": 2.0,
+      "impact_coefficient_bps": 40.0,
+      "participation_cap": 0.00025,
+      "missed_fill_modulus": 13
+    },
+    "funding_cashflow": "-side * quantity * mark * exact_settled_rate",
+    "spread_counted_once": true
+  },
+  "selection_floor": {
+    "adverse_cost_net_pnl_gt": 0.0,
+    "profit_factor_gt": 1.0,
+    "net_expectancy_gt": 0.0,
+    "minimum_closed_cycles": 40,
+    "minimum_active_months": 12,
+    "minimum_positive_quarters": 5,
+    "minimum_positive_years": 2,
+    "net_without_best_month_gt": 0.0,
+    "net_without_best_symbol_gt": 0.0,
+    "maximum_drawdown_fraction": 0.25,
+    "expected_shortfall_daily_fraction_lt": 0.03,
+    "risk_of_ruin_lt": 0.05,
+    "causal_fills_required": true,
+    "integrity_violations_allowed": 0
+  },
+  "confirmation_floor": {
+    "adverse_cost_net_pnl_gt": 0.0,
+    "profit_factor_gt": 1.0,
+    "net_expectancy_gt": 0.0,
+    "minimum_closed_cycles": 30,
+    "minimum_active_months": 9,
+    "minimum_positive_quarters": 3,
+    "net_without_best_month_gt": 0.0,
+    "net_without_best_symbol_gt": 0.0,
+    "maximum_drawdown_fraction": 0.25,
+    "expected_shortfall_daily_fraction_lt": 0.03,
+    "risk_of_ruin_lt": 0.05,
+    "causal_fills_required": true,
+    "integrity_violations_allowed": 0
+  },
+  "leverage_profiles": [2, 3, 5, 10],
+  "safety": {
+    "mainnet_authenticated": false,
+    "real_money": false,
+    "orders_transmitted": false,
+    "credentials_used": false,
+    "demo_authorized": false,
+    "b27_state_shared": false,
+    "sealed_splits_opened": []
+  },
+  "terminal_states": [
+    "B32_CONFIRMED_AND_SHADOW_RUNNING",
+    "B32_CONFIRMED_SHADOW_BLOCKED",
+    "B32_DEMO_ELIGIBLE_AWAITING_AUTHORIZATION",
+    "B32_ECONOMIC_NO_PASS_AFTER_HORIZON_AGNOSTIC_SEARCH",
+    "B32_BLOCKED_BY_REQUIRED_DATA_OR_COMPUTE"
+  ]
+}
