@@ -19,10 +19,12 @@ def main(argv: list[str] | None = None) -> int:
     command.add_parser("build-panel")
     mechanism = command.add_parser("mechanism")
     mechanism.add_argument("--split", default="development")
+    mechanism.add_argument("--label", default="mechanism_study")
     development = command.add_parser("development")
     development.add_argument("--max-trials", type=int, default=0)
     command.add_parser("selection")
     command.add_parser("confirmation")
+    command.add_parser("leverage-profiles")
     args = parser.parse_args(argv)
 
     if args.command == "verify-contract":
@@ -58,7 +60,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "mechanism":
         from .mechanism import run_mechanism_study
 
-        _print(run_mechanism_study(split=args.split))
+        _print(run_mechanism_study(split=args.split, label=args.label))
         return 0
     if args.command == "development":
         from .experiment import run_development
@@ -74,5 +76,10 @@ def main(argv: list[str] | None = None) -> int:
         from .experiment import run_confirmation
 
         _print(run_confirmation())
+        return 0
+    if args.command == "leverage-profiles":
+        from .experiment import run_leverage_profiles
+
+        _print(run_leverage_profiles())
         return 0
     raise AssertionError(args.command)

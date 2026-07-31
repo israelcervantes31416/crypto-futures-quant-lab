@@ -72,6 +72,7 @@ class _Book:
     pending_bars: int = 0
     pending_is_exit: bool = False
     stop_price: float = 0.0
+    reverse_to_side: int = 0
 
 
 def _day_key(ms: int) -> int:
@@ -178,6 +179,23 @@ def run_replay(
                             day = _day_key(int(grid[i]))
                             daily[day] = daily.get(day, 0.0) + campaign.net_quote
                             book.campaign = None
+                            if book.reverse_to_side:
+                                # A genuine flip: the closing fill has settled, so
+                                # the mirrored entry is queued for the next bar's
+                                # open and pays its own full round trip.
+                                mirrored = Campaign(
+                                    symbol=symbol,
+                                    side=book.reverse_to_side,
+                                    open_index=i,
+                                    open_ms=int(grid[i]),
+                                )
+                                book.campaign = mirrored
+                                book.pending_side = book.reverse_to_side
+                                book.pending_quote = unit_quote
+                                book.pending_is_exit = False
+                                book.pending_bars = 0
+                                book.reverse_to_side = 0
+                                continue
                     else:
                         previous = book.position.quote
                         blended = (
@@ -298,6 +316,7 @@ def run_replay(
                 book.pending_quote = position.quote
                 book.pending_is_exit = True
                 book.pending_bars = 0
+                book.reverse_to_side = -position.side if action == "REVERSE" else 0
                 campaign.exit_reason = (
                     "CATASTROPHIC_STOP"
                     if stop_hit
