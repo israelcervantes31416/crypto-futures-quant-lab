@@ -284,6 +284,40 @@ def panel_path(symbol: str) -> Path:
     return panel_root() / f"{symbol}_5m.npz"
 
 
+def load_cached(symbol: str, contract: dict) -> SymbolPanel:
+    """Load the serialised panel instead of re-parsing every archive.
+
+    ``build_panel`` writes a byte-exact serialisation of the parsed panel and
+    records its hash, so every later stage reads that rather than re-decoding
+    around nineteen hundred ZIPs per symbol.  The grid is re-derived from the
+    contract and checked against the stored one, so a panel built for a
+    different window cannot be silently reused.
+    """
+    path = panel_path(symbol)
+    if not path.exists():
+        return load_symbol(symbol, contract)
+    grid = build_grid(contract)
+    with np.load(path) as stored:
+        cached_grid = stored["grid_ms"]
+        if cached_grid.size != grid.size or int(cached_grid[0]) != int(grid[0]):
+            raise B33PanelError(
+                f"cached panel for {symbol} does not match the contract window"
+            )
+        values = {field: stored[field] for field in ALL_FIELDS}
+        funding_time = stored["funding_time_ms"]
+        funding_rate = stored["funding_rate"]
+        funding_interval = stored["funding_interval_hours"]
+    return SymbolPanel(
+        symbol=symbol,
+        grid=cached_grid,
+        values=values,
+        funding_time=funding_time,
+        funding_rate=funding_rate,
+        funding_interval=funding_interval,
+        sources=[{"cached_panel": str(path)}],
+    )
+
+
 def build_panel(contract: dict | None = None) -> dict:
     contract = contract or load_contract()
     root = panel_root()
