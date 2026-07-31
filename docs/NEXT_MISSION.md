@@ -1,53 +1,62 @@
 # Siguiente misión
 
-**Estado:** B30_ECONOMIC_NO_PASS
-**Mandato ejecutado:** USER 2026-07-30, Claude Code como arquitecto científico
+**Estado:** B31_ECONOMIC_NO_PASS_AFTER_AUTONOMOUS_SYNTHESIS
+**Mandato ejecutado:** USER 2026-07-30, Claude Code como científico jefe
 **Misión terminal:**
-[`missions/B30_VOLATILITY_FIRST_DISTRIBUTIONAL_STOCHASTIC_CONTROL.md`](missions/B30_VOLATILITY_FIRST_DISTRIBUTIONAL_STOCHASTIC_CONTROL.md)
-**Resultado:** [`missions/B30_RESULT.md`](missions/B30_RESULT.md)
-**Misión económica previa:**
-[`missions/B29_CROSS_MARKET_EVENT_LEVEL_LATENT_INTENSITY_ALPHA.md`](missions/B29_CROSS_MARKET_EVENT_LEVEL_LATENT_INTENSITY_ALPHA.md)
+[`missions/B31_CHIEF_SCIENTIST_AUTONOMOUS_FINAL_BOT_SYNTHESIS.md`](missions/B31_CHIEF_SCIENTIST_AUTONOMOUS_FINAL_BOT_SYNTHESIS.md)
+**Resultado:** [`missions/B31_RESULT.md`](missions/B31_RESULT.md)
 **Operación prospectiva que continúa sin cambios:**
 [`missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md`](missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md)
 
 ## Resultado y alcance permitido
 
-B30 modeló la ley condicional de trayectorias intradía y la convirtió en una
-política económica bajo costos, cola e incertidumbre, y terminó
-`B30_ECONOMIC_NO_PASS`. La ley de escala es fuerte y está bien calibrada, y el
-único canal de deriva que sobrevive es momentum condicionado por volatilidad,
-positivo en estimación puntual en todos los cortes. En los meses no usados para
-seleccionar componentes el candidato quedó en neto adverso −0.705 USDT e
-incumplió cuatro pisos predeclarados. No existe candidato congelado, shadow B30
-ni elegibilidad Demo.
+B31 sintetizó B1–B30, formó una tesis propia y la ejecutó hasta confirmación
+congelada. Terminó `B31_ECONOMIC_NO_PASS_AFTER_AUTONOMOUS_SYNTHESIS`. No existe
+candidato final, freeze promovido, shadow B31 ni elegibilidad Demo.
 
-El límite vinculante es potencia estadística, no modelado: con flat diario
-obligatorio el horizonte de 8h admite 252 ventanas independientes frente a las
-~1,166 necesarias para t=2 contra 13 bps de costo.
+Lo que queda establecido y no debe re-litigarse:
 
-B27.2R continúa prospectivamente desde su época y procesos existentes. Se
-permite sólo observarlo y operarlo bajo su misión ya autorizada; B30 no cambió
-su código, estado, candidatos, datos ni procesos, y leyó el panel B29 sólo de
-lectura.
+- La volatilidad se predice bien; la dirección no. Por paro opcional, barreras y
+  stopping no pueden crear borde sobre un martingala.
+- El momentum condicionado por volatilidad de B30 fue un artefacto del muestreo
+  por extremos de retorno mensual; con 1,706 días independientes el signo se
+  invierte (−13.70 bps, t=−4.03 a 4h en el decil superior).
+- La reversión condicionada por volatilidad es real en bruto y aun así
+  insuficiente: +20.81 bps contra 18.26 bps de costo, exigiendo −274 bps de
+  excursión adversa media. El stop que protege 250 USDT destruye el borde.
+- El cuello de botella no es señal, datos, duración de régimen ni potencia
+  estadística: es **costo contra excursión**.
+
+## Defecto de proceso a corregir en cualquier misión futura
+
+El contrato B31 declaró un *criterio* de selección pero no un *piso*: los seis
+candidatos tuvieron neto adverso negativo en selección y aun así uno pasó a
+confirmación, elegido sobre 17 trades. Una misión futura MUST exigir un resultado
+positivo en el bloque de selección antes de gastar confirmación.
 
 ## Sigue prohibido
 
 - nuevas corridas TRAIN, tuning, familias o candidatos sin mandato USER;
 - abrir VALIDATION, TEST u OOS;
-- iniciar shadow o Demo B29 o B30;
+- reabrir la confirmación B31 2024 o construir una segunda confirmación final
+  sobre la misma historia;
+- iniciar shadow o Demo de B29, B30 o B31;
 - mainnet autenticado, órdenes, dinero real, margen o apalancamiento;
 - usar resultados prospectivos B27.2R para selección retrospectiva;
-- retunear B29 o B30 ni relajar sus pisos para fabricar un PASS.
+- reintroducir el momentum condicionado por volatilidad o el muestreo por
+  extremos de régimen como diseño de desarrollo.
 
 ## Próxima autoridad humana
 
-No hay una nueva misión económica autorizada. Cualquier continuación requiere un
-mandato USER separado. Si se autoriza continuar sobre el mecanismo B30, la única
-vía honesta es muestra independiente materialmente mayor —más días UTC completos
-al nivel de eventos— y no más ajuste sobre los 42 días existentes.
+No hay una nueva misión económica autorizada. La única dirección que B31 dejó
+abierta y no pudo probar es **ejecución con órdenes límite** en lugar de mercado:
+una estrategia de reversión quiere colocarse dentro del spread, lo que cambiaría
+el término de costo dominante. Requiere datos de libro o de cola de órdenes para
+estimar probabilidad de ejecución, y un mandato USER explícito. Fabricar esa
+probabilidad sería exactamente el fill optimista que B31 eliminó.
 
-## Operación B30
+## Operación B31
 
 ```powershell
-python -m b30alpha status
+python -m b31final status
 ```

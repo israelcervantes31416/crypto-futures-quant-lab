@@ -756,6 +756,25 @@ EXPECTED_PYTHON_FILES = {
     "b30alpha/status.py",
     "b30alpha/summarise.py",
     "tests/test_b30_pathlaw.py",
+    # B31 (mandato USER 2026-07-30): sintesis final. Consume de solo lectura el
+    # panel B24 WARMUP+TRAIN y adquiere klines 1m publicos oficiales (GET, sin
+    # credenciales). Cero ordenes, splits sellados, freeze promovido o shadow tras
+    # el NO_PASS economico en confirmacion.
+    "b31final/__init__.py",
+    "b31final/__main__.py",
+    "b31final/acquire.py",
+    "b31final/cli.py",
+    "b31final/contracts.py",
+    "b31final/data.py",
+    "b31final/diagnose.py",
+    "b31final/economics.py",
+    "b31final/execution.py",
+    "b31final/experiment.py",
+    "b31final/paths.py",
+    "b31final/policy.py",
+    "b31final/status.py",
+    "b31final/summarise.py",
+    "tests/test_b31_final.py",
 }
 
 # Hosts públicos read-only autorizados por G3 SOLO dentro de g3data/ y sus tests.
@@ -816,6 +835,13 @@ B27_ENDPOINT_ENFORCEMENT_FILES: set[str] = set()
 B29_READONLY_NETWORK_FILES = {
     "b29alpha/data.py",
     "configs/track_b/b29_event_level_v1.json",
+}
+# B31 (mandato USER 2026-07-30): descarga de archivos mensuales publicos oficiales y
+# del historial publico de funding. GET exclusivamente, sin credenciales, sin firma y
+# sin ningun endpoint de ordenes o privado; misma clase read-only que b29alpha/data.py.
+B31_READONLY_NETWORK_FILES = {
+    "b31final/acquire.py",
+    "configs/track_b/b31_final_candidate_v1.json",
 }
 
 
@@ -958,6 +984,7 @@ def is_readonly_live_endpoint_allowed(relative_path: str) -> bool:
         or is_b24_network_path(relative_path)
         or is_b26_network_path(relative_path)
         or relative_path in B29_READONLY_NETWORK_FILES
+        or relative_path in B31_READONLY_NETWORK_FILES
         # B10: descargador de datos públicos (GET sin credenciales, allowlist
         # interna de paths fapi públicos; misma clase read-only que b2data)
         or relative_path == "b10alpha/download.py"
