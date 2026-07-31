@@ -43,10 +43,17 @@ class ScreenInput:
     tradable: np.ndarray
     funding_cumsum: np.ndarray
     mask: np.ndarray
+    #: Exclusive upper bound of the split window.  Screening runs on the full
+    #: panel so that warmup history is available, which makes it possible for a
+    #: campaign opened near the boundary to exit inside the next split.  Every
+    #: index a campaign touches is clamped below this bound instead.
+    limit: int
 
     @classmethod
     def build(cls, fs: FeatureSet, mask: np.ndarray) -> "ScreenInput":
         funding = np.nan_to_num(fs.get("funding_charged"), nan=0.0)
+        inside = np.flatnonzero(mask)
+        limit = int(inside[-1]) + 1 if inside.size else 0
         return cls(
             symbol=fs.symbol,
             open_=fs.open_,
@@ -54,6 +61,7 @@ class ScreenInput:
             tradable=fs.tradable,
             funding_cumsum=np.concatenate(([0.0], np.cumsum(funding))),
             mask=mask,
+            limit=limit,
         )
 
 
@@ -64,7 +72,9 @@ def screen_symbol(
     scenario: CostScenario,
 ) -> dict:
     signals = build_signals(fs, params)
-    n = data.open_.size
+    n = min(data.open_.size, data.limit)
+    if n <= 1:
+        return {"count": 0}
     entry = signals.entry & data.mask
     candidates = np.flatnonzero(entry)
     if candidates.size == 0:
@@ -79,7 +89,7 @@ def screen_symbol(
     cursor = -1
     for index in candidates:
         index = int(index)
-        if index <= cursor:
+        if index <= cursor or index >= n:
             continue
         fill = index + latency
         if fill >= n or not data.tradable[fill]:
