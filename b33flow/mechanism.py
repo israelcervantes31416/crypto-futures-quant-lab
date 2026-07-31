@@ -67,15 +67,23 @@ def decorrelate(indices: np.ndarray, cooldown: int) -> np.ndarray:
 def block_bootstrap_mean_ci(
     values: np.ndarray, block: int, draws: int, rng: np.random.Generator
 ) -> tuple[float, float, float]:
-    if values.size == 0:
+    """Moving-block bootstrap of the mean, built as one index matrix.
+
+    The study calls this several hundred times, so the resampling is vectorised
+    rather than looped: block starts are drawn once per replicate and expanded
+    into a ``(draws, n)`` index matrix in a single gather.
+    """
+    n = values.size
+    if n == 0:
         return float("nan"), float("nan"), float("nan")
-    blocks = max(1, int(np.ceil(values.size / block)))
-    starts_high = max(1, values.size - block + 1)
-    means = np.empty(draws)
-    for d in range(draws):
-        starts = rng.integers(0, starts_high, size=blocks)
-        sample = np.concatenate([values[s : s + block] for s in starts])[: values.size]
-        means[d] = float(np.mean(sample))
+    block = max(1, min(block, n))
+    blocks = int(np.ceil(n / block))
+    starts_high = max(1, n - block + 1)
+    starts = rng.integers(0, starts_high, size=(draws, blocks))
+    offsets = np.arange(block)
+    index = (starts[:, :, None] + offsets[None, None, :]).reshape(draws, -1)[:, :n]
+    np.clip(index, 0, n - 1, out=index)
+    means = values[index].mean(axis=1)
     return (
         float(np.mean(means)),
         float(np.quantile(means, 0.025)),
