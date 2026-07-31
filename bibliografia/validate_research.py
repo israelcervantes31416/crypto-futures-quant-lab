@@ -775,6 +775,22 @@ EXPECTED_PYTHON_FILES = {
     "b31final/status.py",
     "b31final/summarise.py",
     "tests/test_b31_final.py",
+    # B32 (mandato USER 2026-07-30): motor de futuros horizon-agnostic,
+    # investigación WARMUP+TRAIN y SELECTION sin red, credenciales u órdenes.
+    # CONFIRMATION quedó sin adquirir/abrir tras fallar la floor completa.
+    "b32engine/__init__.py",
+    "b32engine/__main__.py",
+    "b32engine/cli.py",
+    "b32engine/confirmation.py",
+    "b32engine/contracts.py",
+    "b32engine/data.py",
+    "b32engine/economics.py",
+    "b32engine/experiment.py",
+    "b32engine/features.py",
+    "b32engine/health.py",
+    "b32engine/paths.py",
+    "b32engine/policy.py",
+    "tests/test_b32_engine.py",
 }
 
 # Hosts públicos read-only autorizados por G3 SOLO dentro de g3data/ y sus tests.
