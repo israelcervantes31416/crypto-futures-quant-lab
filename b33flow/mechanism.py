@@ -107,13 +107,14 @@ def _summary(
         return {"n": 0}
     mean_bps = float(np.mean(values) * 1e4)
     _, lo, hi = block_bootstrap_mean_ci(values, block, draws, rng)
-    order = np.argsort(np.abs(values))[::-1]
-    top = max(1, int(round(values.size * 0.05)))
-    top_share = (
-        float(np.sum(values[order[:top]]) / np.sum(values))
-        if abs(np.sum(values)) > 0
-        else float("nan")
-    )
+    # Concentration as a share of the sum is degenerate whenever the sum is near
+    # zero, which is exactly where it would be quoted most misleadingly.  The
+    # mean recomputed without the largest five percent of moves is bounded,
+    # always interpretable, and answers the same question: how much of this cell
+    # is a handful of events?
+    order = np.argsort(np.abs(values))
+    keep = order[: max(1, int(round(values.size * 0.95)))]
+    trimmed_bps = float(np.mean(values[keep]) * 1e4)
     return {
         "n": int(values.size),
         "mean_bps": mean_bps,
@@ -122,7 +123,10 @@ def _summary(
         "ci95_high_bps": float(hi * 1e4),
         "hit_rate": float(np.mean(values > 0)),
         "std_bps": float(np.std(values) * 1e4),
-        "top5pct_share_of_sum": top_share,
+        "mean_bps_excluding_top5pct": trimmed_bps,
+        "top5pct_share_of_mean": (
+            float(1.0 - trimmed_bps / mean_bps) if abs(mean_bps) > 1e-9 else float("nan")
+        ),
     }
 
 
@@ -273,6 +277,7 @@ def run_mechanism_study(
                 "ci95": [round(r["ci95_low_bps"], 2), round(r["ci95_high_bps"], 2)],
                 "control_bps": round(r["control_all_moves_mean_bps"] or 0.0, 2),
                 "excess_bps": round(r["edge_over_unconditional_bps"], 2),
+                "mean_bps_excluding_top5pct": round(r["mean_bps_excluding_top5pct"], 2),
             }
             for r in strong
         ],
