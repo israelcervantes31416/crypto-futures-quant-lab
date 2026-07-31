@@ -68,18 +68,23 @@ def _max_drawdown(equity: np.ndarray) -> tuple[float, int]:
 def _stationary_bootstrap_paths(
     daily: np.ndarray, horizon: int, replicates: int, rng: np.random.Generator
 ) -> np.ndarray:
+    """Moving-block bootstrap paths, expanded as one index matrix.
+
+    Blocks preserve the short-range autocorrelation of daily PnL, which an i.i.d.
+    resample would destroy and thereby understate both drawdown and ruin.
+    """
     if daily.size == 0:
         return np.zeros((replicates, horizon))
-    blocks = int(np.ceil(horizon / BLOCK_DAYS))
-    starts_high = max(1, daily.size - BLOCK_DAYS + 1)
-    paths = np.empty((replicates, horizon))
-    for r in range(replicates):
-        starts = rng.integers(0, starts_high, size=blocks)
-        sample = np.concatenate([daily[s : s + BLOCK_DAYS] for s in starts])
-        if sample.size < horizon:
-            sample = np.resize(sample, horizon)
-        paths[r] = sample[:horizon]
-    return paths
+    block = max(1, min(BLOCK_DAYS, daily.size))
+    blocks = int(np.ceil(horizon / block))
+    starts_high = max(1, daily.size - block + 1)
+    starts = rng.integers(0, starts_high, size=(replicates, blocks))
+    offsets = np.arange(block)
+    index = (starts[:, :, None] + offsets[None, None, :]).reshape(replicates, -1)[
+        :, :horizon
+    ]
+    np.clip(index, 0, daily.size - 1, out=index)
+    return daily[index]
 
 
 def risk_of_ruin(daily: np.ndarray, capital: float, seed: int = 330011) -> dict:
