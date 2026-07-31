@@ -2,8 +2,8 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** taxonomía, cobertura y criterios de aceptación de ingeniería
-**Autoridad:** requisitos `SA-*`, `DATA-*`, `BT-*`, `CF-*`, `RP-*`, `RM-*`, `TS-*`, ecuaciones `EQ-DOM-*` y gates
-**Última revisión:** 2026-07-30
+**Autoridad:** requisitos `SA-*`, `DATA-*`, `BT-*`, `CF-*`, `RP-*`, `RM-*`, `TS-*`, `B32-*`, ecuaciones `EQ-DOM-*` y gates
+**Última revisión:** 2026-07-31
 **Sustituye:** pruebas futuras dispersas en blueprint, costos, riesgo, playbook y roadmap
 **No contiene:** implementación de pruebas, datos reales ni criterios científicos O-xx
 
@@ -230,6 +230,21 @@ causado. Los replays económicos B25 y el single-writer B21.3.4 permanecen como
 regresiones focales. El TRAIN exacto B26 es la única evidencia que podría
 decidir promoción; un fallo técnico causado deja métricas no evaluables y
 mantiene VALIDATION y TEST sellados.
+
+## B32 — futures-only continuous opportunity discovery
+
+La autoridad de alcance y de los requisitos es
+[`../missions/B32_FUTURES_ONLY_CONTINUOUS_OPPORTUNITY_DISCOVERY.md`](../missions/B32_FUTURES_ONLY_CONTINUOUS_OPPORTUNITY_DISCOVERY.md);
+este documento sólo enruta cobertura. El mapa exacto `B32-001…016` está en
+[`../evidence/B32_REQUIREMENT_TEST_MAP.json`](../evidence/B32_REQUIREMENT_TEST_MAP.json)
+y la suite focal es `tests/test_b32_engine.py`.
+
+Los fixtures cubren causalidad, fill posterior, fee/funding/notional, spread
+sin doble conteo, LONG/SHORT/FLAT, partial, reverse, stop, floor de selección,
+CONFIRMATION single-use, alpha inmutable bajo perfiles de leverage, health
+fail-closed, no mainnet y reconciliación. Los tests no aportan evidencia
+económica; el resultado real de SELECTION está únicamente en
+`../missions/B32_RESULT.md`.
 
 ## Track B26 — orthogonal regime MoE
 

@@ -1,62 +1,41 @@
 # Siguiente misión
 
-**Estado:** B31_ECONOMIC_NO_PASS_AFTER_AUTONOMOUS_SYNTHESIS
-**Mandato ejecutado:** USER 2026-07-30, Claude Code como científico jefe
-**Misión terminal:**
-[`missions/B31_CHIEF_SCIENTIST_AUTONOMOUS_FINAL_BOT_SYNTHESIS.md`](missions/B31_CHIEF_SCIENTIST_AUTONOMOUS_FINAL_BOT_SYNTHESIS.md)
-**Resultado:** [`missions/B31_RESULT.md`](missions/B31_RESULT.md)
-**Operación prospectiva que continúa sin cambios:**
+**Estado:** NO_NEW_ECONOMIC_MISSION_B32_CLOSED
+**Último mandato económico:** USER 2026-07-30
+**Última misión:**
+[`missions/B32_FUTURES_ONLY_CONTINUOUS_OPPORTUNITY_DISCOVERY.md`](missions/B32_FUTURES_ONLY_CONTINUOUS_OPPORTUNITY_DISCOVERY.md)
+**Resultado:**
+[`missions/B32_RESULT.md`](missions/B32_RESULT.md)
+**Operación concurrente preservada:**
 [`missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md`](missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md)
 
-## Resultado y alcance permitido
+## Estado terminal económico
 
-B31 sintetizó B1–B30, formó una tesis propia y la ejecutó hasta confirmación
-congelada. Terminó `B31_ECONOMIC_NO_PASS_AFTER_AUTONOMOUS_SYNTHESIS`. No existe
-candidato final, freeze promovido, shadow B31 ni elegibilidad Demo.
+B32 terminó
+`B32_ECONOMIC_NO_PASS_AFTER_HORIZON_AGNOSTIC_SEARCH`. Ninguno de los diez
+finalistas superó íntegramente la floor de SELECTION. CONFIRMATION no fue
+adquirida ni abierta; no hubo freeze, leverage, shadow, Demo, credenciales,
+órdenes, mainnet ni dinero real.
 
-Lo que queda establecido y no debe re-litigarse:
+No existe otra misión económica autorizada. Los trials, resultados y ledgers
+B32 se preservan por hash, pero no autorizan retuning, una nueva familia,
+reutilizar SELECTION ni abrir CONFIRMATION.
 
-- La volatilidad se predice bien; la dirección no. Por paro opcional, barreras y
-  stopping no pueden crear borde sobre un martingala.
-- El momentum condicionado por volatilidad de B30 fue un artefacto del muestreo
-  por extremos de retorno mensual; con 1,706 días independientes el signo se
-  invierte (−13.70 bps, t=−4.03 a 4h en el decil superior).
-- La reversión condicionada por volatilidad es real en bruto y aun así
-  insuficiente: +20.81 bps contra 18.26 bps de costo, exigiendo −274 bps de
-  excursión adversa media. El stop que protege 250 USDT destruye el borde.
-- El cuello de botella no es señal, datos, duración de régimen ni potencia
-  estadística: es **costo contra excursión**.
+## Operación B27.2R
 
-## Defecto de proceso a corregir en cualquier misión futura
+B27.2R puede continuar únicamente bajo su contrato congelado, desde el checkout
+principal y sin cambios económicos. Su estado vivo se consulta con:
 
-El contrato B31 declaró un *criterio* de selección pero no un *piso*: los seis
-candidatos tuvieron neto adverso negativo en selección y aun así uno pasó a
-confirmación, elegido sobre 17 trades. Una misión futura MUST exigir un resultado
-positivo en el bloque de selección antes de gastar confirmación.
+```powershell
+python -m b27flow status
+```
+
+Esta continuidad operativa no convierte B27.2R en una misión económica nueva y
+no habilita Demo.
 
 ## Sigue prohibido
 
-- nuevas corridas TRAIN, tuning, familias o candidatos sin mandato USER;
-- abrir VALIDATION, TEST u OOS;
-- reabrir la confirmación B31 2024 o construir una segunda confirmación final
-  sobre la misma historia;
-- iniciar shadow o Demo de B29, B30 o B31;
-- mainnet autenticado, órdenes, dinero real, margen o apalancamiento;
-- usar resultados prospectivos B27.2R para selección retrospectiva;
-- reintroducir el momentum condicionado por volatilidad o el muestreo por
-  extremos de régimen como diseño de desarrollo.
-
-## Próxima autoridad humana
-
-No hay una nueva misión económica autorizada. La única dirección que B31 dejó
-abierta y no pudo probar es **ejecución con órdenes límite** en lugar de mercado:
-una estrategia de reversión quiere colocarse dentro del spread, lo que cambiaría
-el término de costo dominante. Requiere datos de libro o de cola de órdenes para
-estimar probabilidad de ejecución, y un mandato USER explícito. Fabricar esa
-probabilidad sería exactamente el fill optimista que B31 eliminó.
-
-## Operación B31
-
-```powershell
-python -m b31final status
-```
+TRAIN, backtests, búsqueda, tuning, VALIDATION, TEST, OOS, nuevas capacidades
+cuantitativas, estrategia shadow distinta de la época pública B27.2R, Demo,
+mainnet autenticado, órdenes, dinero real, margen y apalancamiento. Una nueva
+campaña requiere mandato USER explícito.

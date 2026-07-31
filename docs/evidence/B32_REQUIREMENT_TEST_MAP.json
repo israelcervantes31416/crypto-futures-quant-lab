@@ -1,0 +1,22 @@
+{
+  "schema": "b32-requirement-test-map-v1",
+  "authority": "docs/missions/B32_FUTURES_ONLY_CONTINUOUS_OPPORTUNITY_DISCOVERY.md",
+  "requirements": [
+    {"id": "B32-001", "requirement": "causal features and no look-ahead", "tests": ["test_lagged_return_has_no_lookahead", "test_policy_before_a_future_change_is_identical"]},
+    {"id": "B32-002", "requirement": "first executable fill after the signal", "tests": ["test_fill_is_after_signal_and_fee_uses_filled_notional"]},
+    {"id": "B32-003", "requirement": "fees use executed notional", "tests": ["test_fill_is_after_signal_and_fee_uses_filled_notional"]},
+    {"id": "B32-004", "requirement": "spread is not double-counted", "tests": ["test_spread_is_charged_once"]},
+    {"id": "B32-005", "requirement": "funding has correct timestamp, sign and notional", "tests": ["test_funding_sign_and_exact_mark_notional"]},
+    {"id": "B32-006", "requirement": "LONG SHORT FLAT and lifecycle actions", "tests": ["test_action_vocabulary_covers_lifecycle"]},
+    {"id": "B32-007", "requirement": "partial fills are explicit and retried", "tests": ["test_partial_fill_is_explicit_and_retried"]},
+    {"id": "B32-008", "requirement": "reverse safely closes and opens cycles", "tests": ["test_reverse_closes_and_opens_explicit_cycles"]},
+    {"id": "B32-009", "requirement": "independent catastrophic stop", "tests": ["test_catastrophic_stop_closes_and_starts_cooldown"]},
+    {"id": "B32-010", "requirement": "selection floor blocks unstable positive PnL", "tests": ["test_selection_floor_cannot_promote_positive_but_unstable"]},
+    {"id": "B32-011", "requirement": "CONFIRMATION refuses failed SELECTION", "tests": ["test_confirmation_refuses_failed_selection"]},
+    {"id": "B32-012", "requirement": "CONFIRMATION opens once", "tests": ["test_confirmation_is_single_use"]},
+    {"id": "B32-013", "requirement": "leverage profiles preserve frozen alpha and cannot rescue failure", "tests": ["test_leverage_profiles_cannot_rescue_unconfirmed_alpha"]},
+    {"id": "B32-014", "requirement": "edge health cannot self-reactivate or open while degrading", "tests": ["test_edge_health_cannot_self_reactivate"]},
+    {"id": "B32-015", "requirement": "no mainnet, orders, credentials, Demo or leverage", "tests": ["test_contract_is_unlevered_futures_only_and_safe"]},
+    {"id": "B32-016", "requirement": "gross, fees, execution, funding and net reconcile", "tests": ["test_interval_ledger_reconciles_components"]}
+  ]
+}
