@@ -1,55 +1,41 @@
 # Siguiente misión
 
-**Estado:** B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR
-**Mandato:** USER 2026-07-29
-**Misión vigente:**
+**Estado:** NO_NEW_ECONOMIC_MISSION_B32_CLOSED
+**Último mandato económico:** USER 2026-07-30
+**Última misión:**
+[`missions/B32_FUTURES_ONLY_CONTINUOUS_OPPORTUNITY_DISCOVERY.md`](missions/B32_FUTURES_ONLY_CONTINUOUS_OPPORTUNITY_DISCOVERY.md)
+**Resultado:**
+[`missions/B32_RESULT.md`](missions/B32_RESULT.md)
+**Operación concurrente preservada:**
 [`missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md`](missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md)
-**Misión previa:**
-[`missions/B27_2_PROSPECTIVE_ORDER_FLOW_SHADOW_TO_DEMO.md`](missions/B27_2_PROSPECTIVE_ORDER_FLOW_SHADOW_TO_DEMO.md)
 
-## Alcance autorizado
+## Estado terminal económico
 
-B27.2R repara exclusivamente causalidad, época prospectiva, backfill,
-durabilidad, contabilidad, reconciliación, progreso, supervisión y decisión
-terminal del shadow público B27.2. El Markdown de misión contiene el contrato
-operativo completo y es la autoridad de estos invariantes.
+B32 terminó
+`B32_ECONOMIC_NO_PASS_AFTER_HORIZON_AGNOSTIC_SEARCH`. Ninguno de los diez
+finalistas superó íntegramente la floor de SELECTION. CONFIRMATION no fue
+adquirida ni abierta; no hubo freeze, leverage, shadow, Demo, credenciales,
+órdenes, mainnet ni dinero real.
 
-El estado pre-reparación no puede autorizar Demo: carece de época inmutable,
-resolución causal en milisegundos, reconciliación vinculante y autoridad real
-de proceso. Debe detenerse, preservarse completo sin reescribir JSONL y
-cuarentenarse antes de crear una época limpia.
+No existe otra misión económica autorizada. Los trials, resultados y ledgers
+B32 se preservan por hash, pero no autorizan retuning, una nueva familia,
+reutilizar SELECTION ni abrir CONFIRMATION.
 
-## Invariantes
+## Operación B27.2R
 
-- V1, V2 y V3 conservan fórmulas, signos, thresholds, universo, cuadrícula,
-  horizonte, elegibilidad y costos congelados; SHA-256
-  `12655b2b…a01a00b`.
-- El colector B26 continúa público, sin credenciales ni órdenes, y sus datos
-  se preservan.
-- Sólo una época B27.2R y un escritor shadow correcto pueden contar muestra.
-- La muestra mínima sigue siendo 72 horas operativas consecutivas y 1 000
-  eventos únicos `(symbol, boundary_ms)`.
-- Una salida terminalmente inválida, corrupción durable o reconciliación FAIL
-  bloquea promoción.
-- La decisión terminal es exactamente una e inmutable.
-
-## Sigue prohibido
-
-Demo, mainnet autenticado, órdenes, dinero real, margen, apalancamiento,
-VALIDATION, TEST y OOS. No se autoriza retuning, un candidato adicional, otro
-mecanismo ni afirmar rentabilidad.
-
-## Operación
-
-La verdad viva se consulta con:
+B27.2R puede continuar únicamente bajo su contrato congelado, desde el checkout
+principal y sin cambios económicos. Su estado vivo se consulta con:
 
 ```powershell
 python -m b27flow status
 ```
 
-La reparación sólo termina si el estado muestra colector íntegro, exactamente
-un shadow reparado observable, época/hash/build coincidentes, integridad PASS,
-reconciliación PASS o PENDING normal y Demo BLOCKED.
+Esta continuidad operativa no convierte B27.2R en una misión económica nueva y
+no habilita Demo.
 
-La dirección matemática posterior se limita al `next_action` de la misión; no
-forma parte de esta reparación.
+## Sigue prohibido
+
+TRAIN, backtests, búsqueda, tuning, VALIDATION, TEST, OOS, nuevas capacidades
+cuantitativas, estrategia shadow distinta de la época pública B27.2R, Demo,
+mainnet autenticado, órdenes, dinero real, margen y apalancamiento. Una nueva
+campaña requiere mandato USER explícito.

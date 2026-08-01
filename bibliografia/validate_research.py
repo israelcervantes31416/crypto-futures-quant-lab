@@ -707,6 +707,90 @@ EXPECTED_PYTHON_FILES = {
     "b27flow/reader.py",
     "b27flow/shadow.py",
     "tests/test_b27_prospective_foundation.py",
+    # B28 (mandato USER 2026-07-29, autoridad Codex): exactamente tres
+    # familias matemáticas sobre WARMUP+TRAIN público. Sin red, credenciales,
+    # órdenes, splits sellados ni shadow tras el NO_PASS económico.
+    "b28alpha/__init__.py",
+    "b28alpha/__main__.py",
+    "b28alpha/contracts.py",
+    "b28alpha/data.py",
+    "b28alpha/economics.py",
+    "b28alpha/experiment.py",
+    "b28alpha/features.py",
+    "b28alpha/mathutils.py",
+    "b28alpha/models.py",
+    "b28alpha/status.py",
+    "tests/test_b28_alpha.py",
+    # B29 (mandato USER 2026-07-29): mecanismo integrado event-level sobre
+    # archivos públicos oficiales. Adquisición GET-only, cero credenciales,
+    # órdenes, splits sellados o shadow tras el NO_PASS económico.
+    "b29alpha/__init__.py",
+    "b29alpha/__main__.py",
+    "b29alpha/cli.py",
+    "b29alpha/contracts.py",
+    "b29alpha/data.py",
+    "b29alpha/economics.py",
+    "b29alpha/experiment.py",
+    "b29alpha/model.py",
+    "b29alpha/paths.py",
+    "b29alpha/status.py",
+    "tests/test_b29_alpha.py",
+    # B30 (mandato USER 2026-07-30): ley distribucional de trayectorias y control
+    # estocastico volatility-first. Sin red: consume de solo lectura el panel
+    # event-level B29 verificado por hash. Cero credenciales, ordenes, splits
+    # sellados, freeze o shadow tras el NO_PASS economico.
+    "b30alpha/__init__.py",
+    "b30alpha/__main__.py",
+    "b30alpha/calibration.py",
+    "b30alpha/channels.py",
+    "b30alpha/cli.py",
+    "b30alpha/contracts.py",
+    "b30alpha/control.py",
+    "b30alpha/data.py",
+    "b30alpha/economics.py",
+    "b30alpha/experiment.py",
+    "b30alpha/freeze.py",
+    "b30alpha/measures.py",
+    "b30alpha/pathlaw.py",
+    "b30alpha/paths.py",
+    "b30alpha/status.py",
+    "b30alpha/summarise.py",
+    "tests/test_b30_pathlaw.py",
+    # B31 (mandato USER 2026-07-30): sintesis final. Consume de solo lectura el
+    # panel B24 WARMUP+TRAIN y adquiere klines 1m publicos oficiales (GET, sin
+    # credenciales). Cero ordenes, splits sellados, freeze promovido o shadow tras
+    # el NO_PASS economico en confirmacion.
+    "b31final/__init__.py",
+    "b31final/__main__.py",
+    "b31final/acquire.py",
+    "b31final/cli.py",
+    "b31final/contracts.py",
+    "b31final/data.py",
+    "b31final/diagnose.py",
+    "b31final/economics.py",
+    "b31final/execution.py",
+    "b31final/experiment.py",
+    "b31final/paths.py",
+    "b31final/policy.py",
+    "b31final/status.py",
+    "b31final/summarise.py",
+    "tests/test_b31_final.py",
+    # B32 (mandato USER 2026-07-30): motor de futuros horizon-agnostic,
+    # investigación WARMUP+TRAIN y SELECTION sin red, credenciales u órdenes.
+    # CONFIRMATION quedó sin adquirir/abrir tras fallar la floor completa.
+    "b32engine/__init__.py",
+    "b32engine/__main__.py",
+    "b32engine/cli.py",
+    "b32engine/confirmation.py",
+    "b32engine/contracts.py",
+    "b32engine/data.py",
+    "b32engine/economics.py",
+    "b32engine/experiment.py",
+    "b32engine/features.py",
+    "b32engine/health.py",
+    "b32engine/paths.py",
+    "b32engine/policy.py",
+    "tests/test_b32_engine.py",
 }
 
 # Hosts públicos read-only autorizados por G3 SOLO dentro de g3data/ y sus tests.
@@ -764,6 +848,17 @@ B13_ENDPOINT_ENFORCEMENT_FILES = {
 # ensambla sus tokens prohibidos por fragmentos, así que ningún literal de
 # endpoint de órdenes o credencial entra al repositorio.
 B27_ENDPOINT_ENFORCEMENT_FILES: set[str] = set()
+B29_READONLY_NETWORK_FILES = {
+    "b29alpha/data.py",
+    "configs/track_b/b29_event_level_v1.json",
+}
+# B31 (mandato USER 2026-07-30): descarga de archivos mensuales publicos oficiales y
+# del historial publico de funding. GET exclusivamente, sin credenciales, sin firma y
+# sin ningun endpoint de ordenes o privado; misma clase read-only que b29alpha/data.py.
+B31_READONLY_NETWORK_FILES = {
+    "b31final/acquire.py",
+    "configs/track_b/b31_final_candidate_v1.json",
+}
 
 
 def is_b13_network_path(relative_path: str) -> bool:
@@ -904,6 +999,8 @@ def is_readonly_live_endpoint_allowed(relative_path: str) -> bool:
         or is_b21_3_network_path(relative_path)
         or is_b24_network_path(relative_path)
         or is_b26_network_path(relative_path)
+        or relative_path in B29_READONLY_NETWORK_FILES
+        or relative_path in B31_READONLY_NETWORK_FILES
         # B10: descargador de datos públicos (GET sin credenciales, allowlist
         # interna de paths fapi públicos; misma clase read-only que b2data)
         or relative_path == "b10alpha/download.py"

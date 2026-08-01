@@ -4,7 +4,7 @@ type: index
 status: ACTIVE
 authority: derived
 created: 2026-07-28
-updated: 2026-07-30
+updated: 2026-07-31
 sources: ["docs/START_HERE.md", "docs/DOCS_INDEX.md", "docs/NEXT_MISSION.md"]
 related: ["00_HOME/START_HERE.md", "01_KNOWLEDGE/LOG.md"]
 tags: ["entrypoint", "knowledge"]
@@ -16,13 +16,15 @@ aliases: ["Knowledge Index"]
 Esta capa es derivada. Empezar por
 [`docs/START_HERE.md`](../docs/START_HERE.md) para autoridad canónica.
 
-## Misión vigente
+## Estado de misión
 
-Mandato USER 2026-07-29:
-[`docs/missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md`](../docs/missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md)
-— reparación causal, durable, contable y operativa del shadow B27.2, sin
-cambiar la economía congelada ni autorizar Demo. El alcance sólo es válido en
-[`docs/NEXT_MISSION.md`](../docs/NEXT_MISSION.md).
+B32 cerró `B32_ECONOMIC_NO_PASS_AFTER_HORIZON_AGNOSTIC_SEARCH`: trend y
+cross-sectional conservaron PnL adverso positivo en algunos finalistas, pero
+ninguno combinó estabilidad trimestral y supervivencia; relative value fue
+negativo. CONFIRMATION no se abrió y no existe nueva misión económica.
+B27.2R continúa operativamente sin cambios. La autoridad de alcance es
+[`docs/NEXT_MISSION.md`](../docs/NEXT_MISSION.md) y el cierre B32 vive en
+[`docs/missions/B32_RESULT.md`](../docs/missions/B32_RESULT.md).
 
 ## Navegación
 

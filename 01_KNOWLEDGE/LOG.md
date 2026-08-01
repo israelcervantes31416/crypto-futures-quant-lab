@@ -4,7 +4,7 @@ type: log
 status: ACTIVE
 authority: derived
 created: 2026-07-28
-updated: 2026-07-30
+updated: 2026-07-31
 sources: []
 related: ["01_KNOWLEDGE/INDEX.md"]
 tags: ["log", "entrypoint"]
@@ -202,3 +202,112 @@ esearch/b27-2-prospective-shadow; base 1473d03.
 - Evidencia focal: `tests/test_b27_2r_integrity.py` y
   `tests/test_b27_2_prospective_shadow.py`. Estado vivo:
   `python -m b27flow status`.
+
+## [2026-07-30] research | B28: tres familias sin PASS económico
+
+- Sólo WARMUP+TRAIN público 2019-09→2024-12; BTC/ETH/BNB/SOL, siete folds
+  expanding purgados, next-open→4h y costos taker explícitos.
+- H principal: gross −33.40, net +134.58 por funding favorable; falla gross,
+  concentración y muestra.
+- S principal: gross +20.16, net −389.96, adverso −592.50 y PF 0.9074.
+- L principal: gross −815.95, net −1,533.52, adverso −1,886.46 y DD 2,020.60.
+- Resultado `B28_ECONOMIC_NO_PASS`; sin freeze, shadow, Demo, credenciales ni
+  órdenes. B27.2R no se tocó ni se usó para selección.
+- Evidencia: [`B28_HISTORICAL_RESULT.json`](../docs/evidence/B28_HISTORICAL_RESULT.json).
+
+## [2026-07-30] research | B29: mecanismo event-level sin PASS transversal
+
+- Fuente: 280,466,704 aggTrades Binance spot/USD-M, BTC/ETH, 42 días UTC
+  régimen-balanceados y reloj causal 5 s; cero uso de outcomes B27.2R o
+  splits sellados.
+- Arquitectura única: Hawkes marcado estable → filtro Student-t de seis
+  estados → CUSUM → posterior económico → stopping causal 2–8h.
+- Fixed 8h: net +19.44, adverso +18.49 y ambos símbolos positivos, pero 27
+  trades frente al mínimo 30.
+- Stopping final: 32 trades, gross +12.08, net +7.89, adverso +6.85, PF 1.78
+  y DD 2.72; BTC −3.90 al remover ETH.
+- Resultado `B29_ECONOMIC_NO_PASS`; sin freeze, shadow, Demo, credenciales ni
+  órdenes. Evidencia:
+  [`B29_HISTORICAL_RESULT.json`](../docs/evidence/B29_HISTORICAL_RESULT.json).
+
+## [2026-07-30] research | B30: la escala se predice, la deriva no se demuestra
+
+- Fuente: panel event-level B29 `b29_event_5s_a4aa3c39ed7fa465` leído sólo de
+  lectura; 20,244 decisiones causales en rejilla de 5 min, horizonte primario 8h
+  fijado de antemano por geometría de costos. Sin splits sellados ni outcomes
+  B27.2R.
+- Cronología anidada: parámetros en meses previos, selección de componentes en
+  2026-03/04, evaluación económica única en 2026-05/06/07. 36 diseños se
+  puntuaron en selección, así que esas economías están seleccionadas.
+- Escala: `R²` fuera de muestra 0.62–0.66 en varianza realizada futura;
+  cobertura 50%=0.549 y 90%=0.939 en evaluación.
+- Teorema de paro opcional: una política de barreras sobre un martingala tiene
+  esperanza bruta cero, así que un pronóstico de volatilidad no puede pagar por
+  sí mismo; sólo puede condicionar asequibilidad, tamaño y barreras.
+- Único canal de deriva vivo: momentum condicionado por volatilidad, −0.16 bps
+  (t=−0.04) en estado tranquilo contra +46.75 bps (t=3.98) en estado activo, 8h.
+- Rechazados: reversión de basis y de premium, funding carry, lead-lag
+  spot-perpetuo y reversión tras choque de flujo (el precio continúa, +32.59 bps
+  t=2.81). El borde aparente de premium es 100% sesgo direccional.
+- Evaluación limpia: 45 trades, gross +6.543, net +0.694, adverso −0.705, PF
+  1.046; incumple cuatro pisos predeclarados.
+- Límite vinculante: 252 ventanas independientes de 8h disponibles contra ~1,166
+  necesarias para t=2 contra 13 bps de costo.
+- Resultado `B30_ECONOMIC_NO_PASS`; sin freeze, shadow, Demo, credenciales ni
+  órdenes. Evidencia:
+  [`B30_HISTORICAL_RESULT.json`](../docs/evidence/B30_HISTORICAL_RESULT.json) y
+  [`B30_RESULT.md`](../docs/missions/B30_RESULT.md).
+
+## [2026-07-30] research | B31: la dirección de B30 refutada; el costo es el muro
+
+- Acelerador decisivo: el panel B24 WARMUP+TRAIN ya estaba en disco (40 símbolos,
+  15m, 2019-09…2024-12, universo point-in-time). Ninguna campaña económica previa
+  lo había usado para probar una hipótesis direccional intradía: da ~190,000
+  ventanas independientes de 8h contra las 252 de B30.
+- Panel de ejecución propio adquirido: klines 1m oficiales públicos de BTC/ETH,
+  2020-01…2024-12, 2,630,880 minutos, cobertura 1.000, cero huecos, cada archivo
+  verificado contra su CHECKSUM publicado.
+- **B30 refutado con alta potencia.** El momentum condicionado por volatilidad es
+  negativo: −13.70 bps (t=−4.03) a 4h en el decil superior de volatilidad, y
+  −30.95 bps (t=−3.20) en el percentil 90. Los 42 días de B29/B30 se muestrearon
+  por extremos de retorno mensual, lo que selecciona mecánicamente días con
+  tendencia. El muestreo por extremos de régimen queda `REJECT_HARMFUL`.
+- La recíproca (reversión a 4h del movimiento de 1h en volatilidad extrema) mide
+  +27.77 bps (t=5.41) en BTC+ETH con fills al cierre de barra, es más fuerte en
+  los símbolos más líquidos y sobrevive 30 minutos de retraso.
+- **No sobrevive la ejecución real.** Con fills de un minuto, un minuto de
+  latencia, stop duro con orden intrabar, flat diario obligatorio y costos
+  escalados por volatilidad: bruto +20.81 bps contra 18.26 bps de costo, t=0.19.
+- El muro es costo contra excursión: cosechar ~20 bps exige soportar −274 bps de
+  excursión adversa media. El stop de 300 bps que protege 250 USDT se activa en
+  34% de los trades y borra ~7 bps de los ~20. El borde bruto por cuartil de
+  volatilidad dentro del gate es **no monótono** (+32.6, −6.5, +10.8, +63.7), así
+  que la super-linealidad que justificaba la tesis no se sostiene.
+- Los seis candidatos predeclarados tuvieron neto adverso negativo en selección;
+  el congelado `dfb5cf0219b6a410…` falló confirmación 2024 (61 trades, net
+  −7.197, adverso −28.477 USDT, PF 0.899). Confirmación consumida una vez y
+  preservada antes de cualquier análisis.
+- Hallazgo transversal: los fills instantáneos al precio de cierre de la barra de
+  señal son la mayor fuente de borde ilusorio encontrada en el proyecto.
+- Resultado `B31_ECONOMIC_NO_PASS_AFTER_AUTONOMOUS_SYNTHESIS`; sin freeze
+  promovido, shadow, Demo, credenciales ni órdenes. Evidencia:
+  [`B31_FINAL_RESULT.json`](../docs/evidence/B31_FINAL_RESULT.json) y
+  [`B31_RESULT.md`](../docs/missions/B31_RESULT.md).
+
+## [2026-07-31] research | B32: trend rentable en punto, no producto estable
+
+- Opinión preregistrada: trend multiday de baja rotación como mecanismo
+  primario, momentum cross-sectional como alternativa, relative value acotado
+  y volatilidad sólo como filtro de riesgo.
+- Sólo B24 WARMUP+TRAIN: DEVELOPMENT 2020–2022 y SELECTION 2023–2024; 1,600
+  trials preservados, 636 survivors y diez finalistas en replay exacto.
+- Mejor trend adverso: +16,057.34 USDT, PF 1.473, pero DD 8,194.13, ES diario
+  801.56, 4/8 trimestres positivos y riesgo de ruina 19.1%.
+- Mejor cross-sectional adverso: +13,704.77, PF 1.345, pero DD 5,335.55, ES
+  626.13, 4/8 trimestres y ruin 14.7%. Relative value fue negativo.
+- `eligible_count=0`; CONFIRMATION no fue adquirida ni abierta. Sin freeze,
+  leverage, shadow, Demo, credenciales u órdenes.
+- Resultado:
+  [`B32_RESULT.md`](../docs/missions/B32_RESULT.md); evidencia externa
+  hash-bound en
+  [`B32_ARTIFACT_MANIFEST.json`](../docs/evidence/B32_ARTIFACT_MANIFEST.json).

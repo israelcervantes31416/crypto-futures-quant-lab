@@ -10,6 +10,24 @@
 - `profitable_strategy_demonstrated=false`.
 - B25: `B25_TRAIN_NO_PASS`; baseline estadística preservada.
 - B26: `B26_TRAIN_NO_PASS`; no mejora B25.
+- B28: `B28_ECONOMIC_NO_PASS`; H/S/L rechazadas y ningún shadow iniciado.
+- B29: `B29_ECONOMIC_NO_PASS`; el mecanismo event-level integrado no superó
+  la estabilidad transversal y ningún shadow fue iniciado.
+- B30: `B30_ECONOMIC_NO_PASS`; la ley distribucional de trayectorias está bien
+  calibrada y el canal de deriva es positivo en estimación puntual, pero no
+  alcanza los pisos económicos en meses no usados para seleccionar componentes.
+  Ningún freeze y ningún shadow B30 iniciado.
+- B31: `B31_ECONOMIC_NO_PASS_AFTER_AUTONOMOUS_SYNTHESIS`; la síntesis final
+  refutó el momentum condicionado por volatilidad de B30 con alta potencia y
+  probó su recíproco (reversión), que no sobrevive fills reales de un minuto,
+  stop duro obligatorio y costos escalados por volatilidad. Confirmación
+  consumida una sola vez; ningún freeze promovido ni shadow B31 iniciado.
+- B32: `B32_ECONOMIC_NO_PASS_AFTER_HORIZON_AGNOSTIC_SEARCH`; 1,600 trials
+  DEVELOPMENT y diez finalistas SELECTION probaron trend de baja rotación,
+  momentum cross-sectional y relative value exclusivamente en futuros. Varios
+  finalistas tuvieron PnL adverso positivo, pero todos fallaron estabilidad
+  cronológica y/o supervivencia; `eligible_count=0`. CONFIRMATION permaneció
+  sin adquirir y sin abrir; ningún freeze, leverage o shadow B32 fue iniciado.
 - VALIDATION y TEST de B24/B25/B26 permanecen sellados y no abiertos.
 - Sólo B27.2R autoriza shadow prospectivo de datos públicos, con cero órdenes,
   después de cumplir su época e invariantes reparados. Demo, mainnet
@@ -41,6 +59,34 @@ Sólo cuentan observaciones de una época B27.2R creada desde el código reparad
 y un colector público coincidente. `python -m b27flow status` es la autoridad
 operativa viva. La economía V1/V2/V3 permanece congelada y no existe resultado
 económico B27.2R ni autorización Demo.
+
+## Campañas económicas cerradas B28–B32
+
+Cada una conserva su autoridad propia; aquí sólo el veredicto y el enlace.
+
+| Campaña | Estado terminal | Resultado económico decisivo | Autoridad |
+|---|---|---|---|
+| B28 | `B28_ECONOMIC_NO_PASS` | H sin gross edge; S gross +20.16 insuficiente; L neto −1,533.52 | [`evidence/B28_HISTORICAL_RESULT.json`](evidence/B28_HISTORICAL_RESULT.json) |
+| B29 | `B29_ECONOMIC_NO_PASS` | stopping neto +7.89 pero dependiente de ETH; fixed 8h con 27/30 trades | [`evidence/B29_HISTORICAL_RESULT.json`](evidence/B29_HISTORICAL_RESULT.json) |
+| B30 | `B30_ECONOMIC_NO_PASS` | evaluación limpia: 45 trades, net +0.694, adverso **−0.705 USDT** | [`missions/B30_RESULT.md`](missions/B30_RESULT.md) |
+| B31 | `B31_ECONOMIC_NO_PASS_AFTER_AUTONOMOUS_SYNTHESIS` | confirmación 2024: 61 trades, net −7.197, adverso **−28.477 USDT**, PF 0.899 | [`missions/B31_RESULT.md`](missions/B31_RESULT.md) |
+| B32 | `B32_ECONOMIC_NO_PASS_AFTER_HORIZON_AGNOSTIC_SEARCH` | 10 finalistas, 0 elegibles; mejor adverso +16,057.34 pero DD 8,194.13, ES 801.56, 4/8 trimestres y ruin 19.1% | [`missions/B32_RESULT.md`](missions/B32_RESULT.md) |
+
+Ninguna abrió VALIDATION/TEST, promovió freeze, inició shadow ni habilitó Demo.
+B32 tampoco abrió su CONFIRMATION declarada.
+
+Dos hallazgos cambian la dirección del proyecto y no deben re-litigarse:
+
+- **La volatilidad se predice, la dirección no.** `R²` fuera de muestra 0.62–0.66
+  en varianza realizada futura; pero por paro opcional una política de barreras
+  sobre un martingala tiene esperanza bruta exactamente cero, así que un
+  pronóstico de volatilidad sólo condiciona asequibilidad, tamaño y barreras.
+- **El momentum condicionado por volatilidad de B30 era un artefacto de
+  muestreo.** Con 1,706 días independientes es −13.70 bps (t=−4.03) a 4h en el
+  decil superior de volatilidad. Su recíproco, la reversión, es real en bruto y
+  aun así insuficiente: +20.81 bps contra 18.26 bps de costo, exigiendo −274 bps
+  de excursión adversa media. El cuello de botella es costo contra excursión, no
+  señal ni potencia estadística.
 
 ## Resultado económico B26
 
@@ -102,7 +148,6 @@ La conciliación Binance Futures Demo fue exclusivamente GET:
 
 ## Siguiente alcance
 
-La misión vigente es
-[`missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md`](missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md).
-El alcance autorizado y las prohibiciones se enrutan únicamente desde
-[`NEXT_MISSION.md`](NEXT_MISSION.md).
+B27.2R continúa sólo como operación prospectiva ya autorizada. B29–B32 están
+cerradas `NO_PASS` y no existe nueva misión económica. El alcance y las
+prohibiciones se enrutan únicamente desde [`NEXT_MISSION.md`](NEXT_MISSION.md).
