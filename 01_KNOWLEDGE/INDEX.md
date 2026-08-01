@@ -18,13 +18,11 @@ Esta capa es derivada. Empezar por
 
 ## Estado de misión
 
-B32 cerró `B32_ECONOMIC_NO_PASS_AFTER_HORIZON_AGNOSTIC_SEARCH`: trend y
-cross-sectional conservaron PnL adverso positivo en algunos finalistas, pero
-ninguno combinó estabilidad trimestral y supervivencia; relative value fue
-negativo. CONFIRMATION no se abrió y no existe nueva misión económica.
-B27.2R continúa operativamente sin cambios. La autoridad de alcance es
-[`docs/NEXT_MISSION.md`](../docs/NEXT_MISSION.md) y el cierre B32 vive en
-[`docs/missions/B32_RESULT.md`](../docs/missions/B32_RESULT.md).
+El laboratorio está archivado, no demostró una estrategia rentable y no tiene
+campañas activas. El estado compacto y los punteros de recuperación viven en
+[`PROJECTS/crypto-futures-quant-lab/LEGACY_FINAL_STATE.md`](PROJECTS/crypto-futures-quant-lab/LEGACY_FINAL_STATE.md).
+La autoridad de alcance permanece en
+[`docs/NEXT_MISSION.md`](../docs/NEXT_MISSION.md).
 
 ## Navegación
 

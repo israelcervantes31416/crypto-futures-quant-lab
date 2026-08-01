@@ -1,13 +1,20 @@
 # Estado canónico actual
 
-**Estado:** ACTIVE_CANONICAL
-**Corte:** 2026-07-30
-**Autoridad:** consolidación canónica intradía
+**Estado:** ARCHIVED_LABORATORY
+**Corte:** 2026-07-31
+**Autoridad:** cierre final legado
 **Sustituye para operación:** `docs/core/CURRENT_STATE.md`
 
 ## Veredicto operativo
 
 - `profitable_strategy_demonstrated=false`.
+- Todas las campañas y procesos están detenidos; B27 terminó `NO_PASS` con
+  muestra incompleta y reconciliación fallida.
+- B33 se preserva como `INCONCLUSIVE_REPLAY_DEFECTS`: no es PASS ni NO_PASS
+  definitivo y su replay no debe copiarse. Sus 12 finalistas exactos están
+  congelados para reproducción sin retuning en un motor nuevo.
+- El estado reproducible, los punteros de datos y los contratos reutilizables
+  viven en [`../artifacts/legacy_final_export/`](../artifacts/legacy_final_export/).
 - B25: `B25_TRAIN_NO_PASS`; baseline estadística preservada.
 - B26: `B26_TRAIN_NO_PASS`; no mejora B25.
 - B28: `B28_ECONOMIC_NO_PASS`; H/S/L rechazadas y ningún shadow iniciado.
@@ -29,9 +36,9 @@
   cronológica y/o supervivencia; `eligible_count=0`. CONFIRMATION permaneció
   sin adquirir y sin abrir; ningún freeze, leverage o shadow B32 fue iniciado.
 - VALIDATION y TEST de B24/B25/B26 permanecen sellados y no abiertos.
-- Sólo B27.2R autoriza shadow prospectivo de datos públicos, con cero órdenes,
-  después de cumplir su época e invariantes reparados. Demo, mainnet
-  autenticado, órdenes, margen, apalancamiento y dinero real siguen bloqueados.
+- B27.2R ya no autoriza continuidad: colector y shadow están detenidos. Demo,
+  mainnet autenticado, órdenes, margen, apalancamiento y dinero real siguen
+  bloqueados.
 - Track A permanece pausado; sus freezes y decisiones D-20…D-40 no cambian.
 - Track A, sólo como referencia: G1 CERRADO Y RATIFICADO; G2
   `G2_CLOSED_G3_AUTHORIZED`; G3 CERRADO; G4 CERRADO; G5 CERRADO —
