@@ -1,0 +1,100 @@
+{
+  "b33_bundle": "artifacts/legacy_final_export/B33_FROZEN_BUNDLE",
+  "build_commit": "a88f8fd2b89e37c4f0b709d44a24858fe9dc21c2",
+  "campaign_processes_active": false,
+  "campaigns": {
+    "B27": {
+      "classification": "NO_PASS",
+      "collector": "STOPPED",
+      "continue_collection": false,
+      "reconciliation": "FAIL",
+      "sample": "608/1000 unique valid events; 12/72 consecutive hours",
+      "shadow": "STOPPED"
+    },
+    "B31": {
+      "adverse_usdt": -28.476691822428176,
+      "classification": "NO_PASS",
+      "gross_usdt": 3.38318072167421,
+      "net_usdt": -7.196671783559847,
+      "profit_factor": 0.8987764551373582
+    },
+    "B32": {
+      "classification": "NO_PASS",
+      "confirmation_opened": false,
+      "eligible_candidates": 0,
+      "finalists": 10,
+      "survivors": 636,
+      "trials": 1600
+    },
+    "B33": {
+      "branch": "b33/futures-flow-positioning-alpha",
+      "candidate_count": 12,
+      "classification": "INCONCLUSIVE_REPLAY_DEFECTS",
+      "commit": "7c66b88de4c749c29f87854b75386546d18411e3",
+      "historical_selection_authoritative": false,
+      "reproduce_without_retuning": true
+    }
+  },
+  "canonical_base_commit": "856456850f34504cc205f89793a032a1bbb0382b",
+  "closure_branch": "archive/legacy-final-freeze-export",
+  "credentials_used": false,
+  "data_pointer_file": "artifacts/legacy_final_export/DATA_POINTERS.json",
+  "dataset_ids": [
+    "b24_multiyear_c5837d35e1ebe8836e05",
+    "B27.2R-20260730T034500Z-12655b2bdb4d",
+    "b31_isolated_futures_panel",
+    "b32_research_on_b24_multiyear_c5837d35e1ebe8836e05",
+    "b33_public_futures_panel_2021-12_2026-06"
+  ],
+  "datasets_added_to_git": false,
+  "final_commit_resolution": "git rev-list -n 1 legacy-final-freeze-2026-07-31",
+  "freeze_local_date": "2026-07-31",
+  "freeze_tag": "legacy-final-freeze-2026-07-31",
+  "fundamental_artifacts": [
+    "docs/evidence/B31_FINAL_RESULT.json",
+    "docs/evidence/B32_FINAL_RESULT.json",
+    "docs/evidence/B32_ARTIFACT_MANIFEST.json",
+    "docs/gates/b27/B27_2_FROZEN_CANDIDATES.json",
+    "docs/engineering/PRESERVED_CAPABILITIES.md",
+    "docs/engineering/CODE_PROVENANCE.json"
+  ],
+  "known_errors": [
+    "declared latency was not applied correctly",
+    "spread, slippage and impact may be double counted",
+    "funding event order is not established",
+    "forced close semantics are defective",
+    "null-control implementation is not trusted",
+    "manifests are incomplete",
+    "causality requires re-verification",
+    "accounting requires re-verification"
+  ],
+  "new_project_created": false,
+  "new_research_started": false,
+  "orders_transmitted": false,
+  "profitable_strategy_demonstrated": false,
+  "relevant_commits": {
+    "b27_recorded_runtime": "006b42fada22ce7d303aca571ef4d179da7ba44d",
+    "b31_result": "see docs/evidence/B31_FINAL_RESULT.json",
+    "b32_merge": "856456850f34504cc205f89793a032a1bbb0382b",
+    "b33_preserved_head": "7c66b88de4c749c29f87854b75386546d18411e3"
+  },
+  "repository": "israelcervantes31416/crypto-futures-quant-lab",
+  "reproducibility_warnings": [
+    "B33 development and selection were emitted by different source hashes",
+    "B33 source artifacts contain no native candidate_hash field",
+    "B33 historical economic output is reference-only because replay defects are unresolved",
+    "B27 has terminal-invalid outcomes and failed reconciliation",
+    "external data is preserved by pointer and checksum, not copied into Git"
+  ],
+  "runtime_contract_file": "artifacts/legacy_final_export/RUNTIME_CONTRACTS.json",
+  "runtime_state": {
+    "classification": "TECHNICALLY_PRESERVED_INACTIVE",
+    "collector_writers": 0,
+    "demo": "BLOCKED",
+    "mainnet": "BLOCKED",
+    "orders": "BLOCKED",
+    "shadow_writers": 0
+  },
+  "schema": "legacy-final-manifest-v1",
+  "scientific_state": "ARCHIVED_LABORATORY"
+}

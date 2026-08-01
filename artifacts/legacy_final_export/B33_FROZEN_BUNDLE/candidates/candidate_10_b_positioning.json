@@ -1,0 +1,42 @@
+{
+  "candidate_hash_algorithm": "sha256(canonical_json({identity,family,parameters}); UTF-8; sort_keys=true; separators=(',',':'))",
+  "candidate_sha256": "cb9e41a559368ea172d1f65896b3d3989600031178345bd28f6acd6d82beca30",
+  "family": "B_POSITIONING",
+  "historical_results_authoritative": false,
+  "identity": "B_POSITIONING|12h|s+1|h864|f0|tp0.0|stNEW_LONGS|m3.0|o0.005|tr:0.0:1|fl:0.0|cnone:0.0|funone:0.0|u0.1",
+  "ordinal": 10,
+  "parameters": {
+    "allow_add": false,
+    "catastrophic_stop_fraction": 0.12,
+    "crowding_filter": "none",
+    "crowding_threshold": 0.0,
+    "d_oi_threshold": 0.005,
+    "entry_state": "NEW_LONGS",
+    "exit_on_state_flip": false,
+    "family": "B_POSITIONING",
+    "flow_feature": "",
+    "flow_threshold": 0.0,
+    "funding_filter": "none",
+    "funding_threshold": 0.0,
+    "lookback": "12h",
+    "max_hold_bars": 864,
+    "max_units": 1,
+    "move_threshold_sigma": 3.0,
+    "side": 1,
+    "take_profit_sigma": 0.0,
+    "trigger_direction": 1,
+    "trigger_feature": "",
+    "trigger_threshold": 0.0,
+    "unit_fraction": 0.1
+  },
+  "reconstruction_status": "RECONSTRUCTIBLE_WITHOUT_RETUNING",
+  "schema": "b33-frozen-candidate-v1",
+  "source": {
+    "artifact": "C:\\Users\\israe\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b33\\research\\development_result.json",
+    "artifact_sha256": "5b372d584e4c6013a5f1cceb4e3e47958ea11c298d799cb8fb9109850a5427b6",
+    "branch": "b33/futures-flow-positioning-alpha",
+    "commit": "7c66b88de4c749c29f87854b75386546d18411e3"
+  },
+  "source_candidate_hash": null,
+  "source_candidate_hash_status": "MISSING"
+}
