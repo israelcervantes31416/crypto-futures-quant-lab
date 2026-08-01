@@ -1,3 +1,12 @@
+# ARCHIVED LABORATORY
+
+This repository preserves historical evidence, NO_PASS results,
+datasets and reusable runtime knowledge.
+
+It is not the active alpha-research repository.
+
+New research continues in `crypto-futures-autonomous-alpha`.
+
 # Crypto Futures Quant Lab
 
 Repositorio canónico del proyecto personal de investigación y automatización

@@ -1,0 +1,145 @@
+{
+  "datasets_copied": false,
+  "generated_utc": "2026-08-01T04:17:52.058157+00:00",
+  "pointers": [
+    {
+      "availability": "AVAILABLE",
+      "campaigns": [
+        "B24",
+        "B28",
+        "B30",
+        "B31",
+        "B32"
+      ],
+      "checksum": {
+        "path": "C:\\Users\\israe\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b24\\dataset\\manifest.json",
+        "sha256": "4d93e958c87da057b83f4d500de9fa41399c6260da55be8cfbfb586a01250aa2"
+      },
+      "coverage": "2020-01 through 2026-06; WARMUP+TRAIN economic through 2024-12-31",
+      "dataset_id": "b24_multiyear_c5837d35e1ebe8836e05",
+      "defects_known": "VALIDATION and TEST remain sealed; never infer access from path presence",
+      "format": "official archives plus JSON manifest and panel artifacts",
+      "frequency": "15m source bars; downstream decisions vary",
+      "gaps_known": "574 official archive keys absent in the versioned inventory",
+      "path": "C:\\Users\\israe\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b24",
+      "schema": "B24 versioned dataset",
+      "timezone": "UTC",
+      "universe": "40 configured USD-M perpetuals; point-in-time active set"
+    },
+    {
+      "availability": "AVAILABLE_STOPPED",
+      "campaigns": [
+        "B27",
+        "B27.2",
+        "B27.2R"
+      ],
+      "checksum": {
+        "collector_manifest_sha256": "2d1d0542d8052324acc8528f48db10866511375b2f7a3293606b05c0791640f4",
+        "decisions_sha256": "72e5bf5e5823c016cda8a297855d99651bbb8acf7bc0b56ad43e1c97109e2a16",
+        "epoch_sha256": "2267d8214cb1223bc7821b0504a36c65edd947b9e70eda420c47d83e5b09234e",
+        "ledger_sha256": "10f09876e87fea62a2e16998be033bfcbeb387cf73c7f94929d6a02eacb5a008"
+      },
+      "coverage": "2026-07-30T03:45:00Z through 2026-07-31T17:45:00Z",
+      "dataset_id": "B27.2R-20260730T034500Z-12655b2bdb4d",
+      "defects_known": "4 terminal-invalid outcomes; reconciliation FAIL",
+      "format": "durable JSONL decisions, snapshots and ledger; collector segments external",
+      "frequency": "UTC quarter-hour decisions; public event streams",
+      "gaps_known": "sample incomplete: 608/1000 events and 12/72 consecutive hours",
+      "path": "C:\\Users\\israe\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b27_shadow",
+      "schema": "b27-2r epoch/operator evidence",
+      "timezone": "UTC",
+      "universe": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "SOLUSDT",
+        "BNBUSDT"
+      ]
+    },
+    {
+      "availability": "AVAILABLE",
+      "campaigns": [
+        "B31"
+      ],
+      "checksum": {
+        "final_result_sha256": "c5a60e9cd20f0462f9ca6ec7036c2769228e368c6f5576910dfecda038cbbab7",
+        "frozen_candidate_sha256": "ad6db978b914f55fcb13abd70deccb6e960271736f45aafef27875c0e646d801"
+      },
+      "coverage": "development 2019-09..2022-12; selection 2023; confirmation 2024",
+      "dataset_id": "b31_isolated_futures_panel",
+      "defects_known": "economic result is NO_PASS; do not promote or retune",
+      "format": "isolated minute/funding panel and JSON research evidence",
+      "frequency": "1m source; 15m decision cadence",
+      "gaps_known": null,
+      "path": "C:\\Users\\israe\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b31",
+      "schema": "B31 frozen-candidate confirmation evidence",
+      "timezone": "UTC",
+      "universe": [
+        "BTCUSDT",
+        "ETHUSDT"
+      ]
+    },
+    {
+      "availability": "AVAILABLE",
+      "campaigns": [
+        "B32"
+      ],
+      "checksum": {
+        "artifact_manifest_sha256": "e6325edd3bcc73ad757019bab483b1d4106508b5558edb513d1ad7bd696dfcd1"
+      },
+      "coverage": "DEVELOPMENT 2020-2022; SELECTION 2023-2024",
+      "dataset_id": "b32_research_on_b24_multiyear_c5837d35e1ebe8836e05",
+      "defects_known": "CONFIRMATION was never acquired or opened",
+      "format": "JSON/JSONL registries and selection ledgers; underlying data is B24",
+      "frequency": "4h decisions from 15m futures bars",
+      "gaps_known": null,
+      "path": "C:\\Users\\israe\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b32",
+      "schema": "b32 external research artifacts",
+      "timezone": "UTC",
+      "universe": "liquid USD-M perpetuals"
+    },
+    {
+      "availability": "AVAILABLE",
+      "campaigns": [
+        "B33"
+      ],
+      "checksum": {
+        "data_gate_sha256": "f3b9cca9e57d7845523d6d1dc82630e5b4c6bee18f5844a9c0a799eeea745a3d",
+        "panel_report_sha256": "b89844faf9b71bf5169ec57664c240f33551150db0fa20a4e4ee67938724fdf8",
+        "symbol_panels": {
+          "ADAUSDT": "064075fa5b1c79e063286cc91876fb7f373145c3ca6d034620732d10b782ec2d",
+          "AVAXUSDT": "1da272da047dfe4b4a33589c8efddc504515a6c48da8b792e3db2a47771b2167",
+          "BNBUSDT": "3f0522451c79295eaf1d9289bf5a3b52a5a3ab08c64631ba15c15e98927421b5",
+          "BTCUSDT": "cd3fb5a6a2e720a08c140ae9bfd234ac2bf1cc899fbc64d89b65fd54c6580f57",
+          "DOGEUSDT": "d4629d382d69e275a8dd0aec79533949d7357bad40f271a5e5783d2bbf46a640",
+          "ETHUSDT": "e7deea6fddc54d8688090684faa130168575e276ea9fac18929c08101ddc79bb",
+          "LINKUSDT": "edc676b20d9c7e4d8c892853e70af2c91e201106492063fe5f2649dedfe3dda9",
+          "LTCUSDT": "588aacde839d326851ae7c036f4c0c129e1bff011bc393a7caf41a10982c6265",
+          "SOLUSDT": "7ce254b26dbcbdb8af1fc85e3a3071d7aabddef619c007c0d6b9c378be21ff58",
+          "XRPUSDT": "fcc1bf3d629c1b29019dfe868eb9ce1da75b1dd2d4d038344d6c7a885c07f7a5"
+        }
+      },
+      "coverage": "2021-12-01 through 2026-07-01 exclusive",
+      "dataset_id": "b33_public_futures_panel_2021-12_2026-06",
+      "defects_known": "legacy replay defects; dataset remains usable for a fresh causal implementation",
+      "format": "official ZIP archives, ten compressed NPZ panels and JSON manifests",
+      "frequency": "5m plus exact funding events",
+      "gaps_known": "positioning-ratio coverage is approximately 80.8%; see panel_report.json",
+      "path": "C:\\Users\\israe\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b33",
+      "schema": "b33-panel-report-v1",
+      "timezone": "UTC",
+      "universe": [
+        "ADAUSDT",
+        "AVAXUSDT",
+        "BNBUSDT",
+        "BTCUSDT",
+        "DOGEUSDT",
+        "ETHUSDT",
+        "LINKUSDT",
+        "LTCUSDT",
+        "SOLUSDT",
+        "XRPUSDT"
+      ]
+    }
+  ],
+  "schema": "legacy-data-pointers-v1"
+}

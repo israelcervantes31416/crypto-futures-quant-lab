@@ -1,13 +1,11 @@
 # Siguiente misión
 
-**Estado:** NO_NEW_ECONOMIC_MISSION_B32_CLOSED
+**Estado:** ARCHIVED_LABORATORY_NO_NEW_MISSION
 **Último mandato económico:** USER 2026-07-30
 **Última misión:**
-[`missions/B32_FUTURES_ONLY_CONTINUOUS_OPPORTUNITY_DISCOVERY.md`](missions/B32_FUTURES_ONLY_CONTINUOUS_OPPORTUNITY_DISCOVERY.md)
-**Resultado:**
-[`missions/B32_RESULT.md`](missions/B32_RESULT.md)
-**Operación concurrente preservada:**
-[`missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md`](missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md)
+[`missions/LEGACY_FINAL_FREEZE_AND_EXPORT.md`](missions/LEGACY_FINAL_FREEZE_AND_EXPORT.md)
+**Export final:**
+[`../artifacts/legacy_final_export/`](../artifacts/legacy_final_export/)
 
 ## Estado terminal económico
 
@@ -23,19 +21,12 @@ reutilizar SELECTION ni abrir CONFIRMATION.
 
 ## Operación B27.2R
 
-B27.2R puede continuar únicamente bajo su contrato congelado, desde el checkout
-principal y sin cambios económicos. Su estado vivo se consulta con:
-
-```powershell
-python -m b27flow status
-```
-
-Esta continuidad operativa no convierte B27.2R en una misión económica nueva y
-no habilita Demo.
+B27.2R terminó `NO_PASS`; colector y shadow están detenidos. No reiniciar la
+campaña. Sus datos se preservan externamente por puntero y checksum.
 
 ## Sigue prohibido
 
-TRAIN, backtests, búsqueda, tuning, VALIDATION, TEST, OOS, nuevas capacidades
-cuantitativas, estrategia shadow distinta de la época pública B27.2R, Demo,
-mainnet autenticado, órdenes, dinero real, margen y apalancamiento. Una nueva
-campaña requiere mandato USER explícito.
+TRAIN, backtests, búsqueda, tuning, VALIDATION, TEST, OOS, colectores o shadow
+legados, nuevas capacidades cuantitativas, Demo, mainnet autenticado, órdenes,
+dinero real, margen y apalancamiento. Este repositorio no autoriza ni crea la
+misión del proyecto sucesor.
