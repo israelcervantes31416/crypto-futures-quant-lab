@@ -18,27 +18,20 @@ La meta no era producir indicadores aislados, curvas de equity visualmente atrac
 
 En términos económicos, una estrategia solo podía considerarse viable cuando:
 
-$$
-\mathrm{PnL}_{neto}
-=
-\mathrm{PnL}_{bruto}
--
-C_{\mathrm{fees}}
--
-C_{\mathrm{spread}}
--
-C_{\mathrm{slippage}}
--
-C_{\mathrm{impacto}}
--
-C_{\mathrm{funding}}
-$$
+```text
+PnL neto = PnL bruto
+           − fees
+           − spread
+           − slippage
+           − impacto de mercado
+           − funding
+```
 
 y cuando su expectativa permanecía positiva fuera de muestra:
 
-$$
-\mathbb{E}[R_{\mathrm{neto}}] > 0
-$$
+```text
+E[retorno neto] > 0
+```
 
 No bastaba con observar correlación, accuracy, information coefficient o rentabilidad bruta. La señal debía convertirse en PnL neto, conservar estabilidad cronológica y transversal, y demostrar que su comportamiento no dependía de unos pocos trades, días, símbolos o regímenes excepcionales.
 
@@ -71,24 +64,11 @@ La evaluación no se limitó a una sola métrica. Se revisaron simultáneamente:
 
 Una propiedad fundamental del replay debía ser:
 
-$$
-\Delta S = 0
-\quad \Longrightarrow \quad
-\mathrm{PnL}_{neto}
-=
--
-\left(
-C_{\mathrm{fees}}
-+
-C_{\mathrm{spread}}
-+
-C_{\mathrm{slippage}}
-+
-C_{\mathrm{impacto}}
-+
-C_{\mathrm{funding}}
-\right)
-$$
+```text
+Si ΔS = 0, entonces:
+
+PnL neto = −(fees + spread + slippage + impacto + funding)
+```
 
 Es decir, en un mercado sin movimiento, un round trip debe perder exactamente los costos aplicables. Este principio permitió detectar fees omitidos, costos duplicados, funding fuera de orden, latencia declarada pero no aplicada y discrepancias entre fills, ledger, posiciones, equity y métricas.
 
