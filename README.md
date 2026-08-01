@@ -20,6 +20,9 @@ siguiente misión, capacidades, código activo y archivo.
   `B26_TRAIN_NO_PASS`.
 - B26 no mejora B25: gross −220.92 USDT, costos 283.87, net −504.79,
   PF 0.7905 y 2/7 folds positivos.
+- B28–B32: campañas económicas cerradas `NO_PASS`; B32 no abrió
+  CONFIRMATION y no existe nueva misión económica autorizada.
+- B27.2R continúa únicamente como shadow público congelado de cero órdenes.
 - VALIDATION/TEST sellados; shadow de estrategia, Demo, live y dinero real
   bloqueados.
 

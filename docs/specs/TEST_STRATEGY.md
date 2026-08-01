@@ -2,8 +2,8 @@
 
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** taxonomía, cobertura y criterios de aceptación de ingeniería
-**Autoridad:** requisitos `SA-*`, `DATA-*`, `BT-*`, `CF-*`, `RP-*`, `RM-*`, `TS-*`, ecuaciones `EQ-DOM-*` y gates
-**Última revisión:** 2026-07-30
+**Autoridad:** requisitos `SA-*`, `DATA-*`, `BT-*`, `CF-*`, `RP-*`, `RM-*`, `TS-*`, `B32-*`, ecuaciones `EQ-DOM-*` y gates
+**Última revisión:** 2026-07-31
 **Sustituye:** pruebas futuras dispersas en blueprint, costos, riesgo, playbook y roadmap
 **No contiene:** implementación de pruebas, datos reales ni criterios científicos O-xx
 
@@ -47,6 +47,8 @@ MUST incluir: retorno cero con costos; lineal long/short/partial-close/flip; fun
 | `b7_alpha_freeze` | B7-FRZ-001…009 | config/schema/hash/causalidad/gate/canon | closeout B5/B5.1 inmutable, tres candidatos exactos, budget 0/3, screen/costos sin relajar, funding causal, scopes sellados y siguiente paso C01 (`tests/test_b7_alpha_research_freeze.py`) |
 | `b8_demo_redirect_security` | B8-DM-004 | fault/security/integración HTTP local | opener sin redirect, allowlist exacta, 301/302/303/307/308, `Location` absoluto/relativo, downgrade simulado, endpoint firmado, sink cero y HALT persistente (`tests/test_b8_realtime_shadow_demo.py`) |
 | `b27_2r_prospective_integrity` | B27-2R-001…018 | causalidad/fault/durabilidad/reconciliación/proceso/gate | misión B27.2R, oráculos sintéticos y recomputación independiente (`tests/test_b27_2r_integrity.py`, `tests/test_b27_2_prospective_shadow.py`) |
+| `b28_alpha` | B28-001…010 | causalidad/modelo/economía/gate | WARMUP+TRAIN real para el resultado económico; fixtures sintéticos para contratos (`tests/test_b28_alpha.py`) |
+| `b29_alpha` | B29-001…010 | evento nativo/causalidad/Hawkes/estado/economía/gate | archivos públicos oficiales para economía; fixtures sintéticos para resolución, estabilidad, causalidad y bloqueo (`tests/test_b29_alpha.py`) |
 
 ## Pruebas de causalidad y timestamps
 
@@ -102,6 +104,24 @@ una. Los fixtures son sintéticos, no abren splits ni aportan evidencia
 económica. La misión
 [`B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md`](../missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md)
 es la autoridad normativa.
+
+## B28 — descubrimiento matemático
+
+`B28-001…010` cubren tres familias exactas, carga exclusiva WARMUP+TRAIN,
+objetivo next-open→4h, flat UTC, ajuste cronológico purgado, costos
+reconciliados, gross obligatorio, neto adverso, concentración temporal/símbolo
+y bloqueo de shadow/Demo tras `NO_PASS`. La evidencia económica real vive en
+`docs/evidence/B28_HISTORICAL_RESULT.json`; los tests no prueban alpha.
+
+## B29 — mecanismo event-level integrado
+
+`B29-001…010` cubren muestreo de días declarado antes del ajuste, timestamps
+nativos µs/ms, reloj causal de 5 s, cuatro intensidades Hawkes con radio
+espectral estable, filtro Student-t causal, CUSUM, folds expanding, costos
+base/adversos, concentración por símbolo/mes y bloqueo de shadow/Demo tras
+`NO_PASS`. La evidencia económica real vive en
+`docs/evidence/B29_HISTORICAL_RESULT.json`; los fixtures sintéticos no prueban
+alpha.
 
 ## Requisitos del propio sistema de pruebas
 
@@ -210,6 +230,21 @@ causado. Los replays económicos B25 y el single-writer B21.3.4 permanecen como
 regresiones focales. El TRAIN exacto B26 es la única evidencia que podría
 decidir promoción; un fallo técnico causado deja métricas no evaluables y
 mantiene VALIDATION y TEST sellados.
+
+## B32 — futures-only continuous opportunity discovery
+
+La autoridad de alcance y de los requisitos es
+[`../missions/B32_FUTURES_ONLY_CONTINUOUS_OPPORTUNITY_DISCOVERY.md`](../missions/B32_FUTURES_ONLY_CONTINUOUS_OPPORTUNITY_DISCOVERY.md);
+este documento sólo enruta cobertura. El mapa exacto `B32-001…016` está en
+[`../evidence/B32_REQUIREMENT_TEST_MAP.json`](../evidence/B32_REQUIREMENT_TEST_MAP.json)
+y la suite focal es `tests/test_b32_engine.py`.
+
+Los fixtures cubren causalidad, fill posterior, fee/funding/notional, spread
+sin doble conteo, LONG/SHORT/FLAT, partial, reverse, stop, floor de selección,
+CONFIRMATION single-use, alpha inmutable bajo perfiles de leverage, health
+fail-closed, no mainnet y reconciliación. Los tests no aportan evidencia
+económica; el resultado real de SELECTION está únicamente en
+`../missions/B32_RESULT.md`.
 
 ## Track B26 — orthogonal regime MoE
 

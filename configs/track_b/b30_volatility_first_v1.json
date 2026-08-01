@@ -1,0 +1,219 @@
+{
+  "schema": "track_b.b30_volatility_first.v1",
+  "mission": "B30",
+  "declared_before_economic_evaluation": true,
+  "upstream_event_dataset": {
+    "provider": "BINANCE_OFFICIAL_PUBLIC",
+    "reused_from": "B29",
+    "dataset_id": "b29_event_5s_a4aa3c39ed7fa465",
+    "dataset_file_sha256": "cf2c3a687cdb9775ddc2ba3b3573f6058013fd245729c8419849d1513a35d037",
+    "source_manifest_sha256": "3876f3b57d09e8c856c77ec226b459dc743478799cce5be7637aa5de89fba47a",
+    "access": "READ_ONLY_HASH_VERIFIED",
+    "symbols": ["BTCUSDT", "ETHUSDT"],
+    "complete_utc_days": 42,
+    "bucket_ms": 5000,
+    "b27_prospective_outcomes_used": false,
+    "sealed_splits_opened": []
+  },
+  "decision_clock": {
+    "cadence_seconds": 300,
+    "within_day_warmup_buckets": 1440,
+    "decision_uses_events_through_bucket_end": true,
+    "entry_price": "perpetual last event price in the next 5s bucket",
+    "checkpoint_cadence_seconds": 300,
+    "mandatory_flat_utc": "24:00"
+  },
+  "horizon": {
+    "primary_hours": 8,
+    "auxiliary_hours": [2, 4],
+    "selection_rule": "PREDECLARED_FROM_COST_GEOMETRY_NOT_FROM_PNL",
+    "derivation": "Round-trip cost is fixed at 13.0 bps while E|R_H| grows as sqrt(H) and the sigma-unit drift m is approximately horizon invariant, so gross expectancy sigma_H*m grows as sqrt(H) and net expectancy sigma_H*m - c is strictly increasing in H. The primary horizon is therefore the longest value inside the mission's fixed 2-8h envelope that still admits an entry before mandatory daily flat.",
+    "auxiliary_role": "reported for calibration and stability, never selected retrospectively"
+  },
+  "scale_model": {
+    "family": "HAR_DRIVEN_MEAN_PLUS_LATENT_AR1_ROBUST_FILTER",
+    "observation": "log realised variance of 5-minute perpetual returns",
+    "har_windows_buckets": [60, 180, 720, 2880],
+    "covariates": [
+      "log realised variance per bucket at 5m/15m/1h/4h",
+      "realised semivariance asymmetry",
+      "bipower jump share",
+      "log realised quarticity ratio",
+      "volatility of volatility",
+      "aggressive event intensity",
+      "signed order flow imbalance magnitude",
+      "spot-perpetual realised covariance share",
+      "absolute basis and premium",
+      "open interest change",
+      "time of day harmonics",
+      "symbol indicator"
+    ],
+    "latent_state": "AR(1) deviation of log variance from the HAR mean",
+    "observation_noise": "Student-t, score-driven robust update",
+    "estimation": "chronological expanding ridge for the HAR mean; method-of-moments for phi and the noise scale",
+    "forecast": "analytic sum of mean-reverting log-variance forecasts with lognormal correction",
+    "epistemic": "block bootstrap over day blocks of the HAR coefficients plus filter posterior variance"
+  },
+  "drift_model": {
+    "family": "VOLATILITY_STATE_MODULATED_TIME_SERIES_MOMENTUM",
+    "specification": "m_t = (a + b * g_t) * T_t  with  T_t = 0.5*(z_1h + z_4h) clipped to +-3",
+    "trend_input": "sigma-normalised trailing perpetual log returns at 1h and 4h look-backs, equal weight, not fitted",
+    "vol_state_input": "g_t = causal expanding past-only percentile of the filtered log variance state, in [0,1]",
+    "free_parameters": 2,
+    "parsimony_rationale": "The effectively independent sample is 3 non-overlapping 8h windows per day-symbol, i.e. about 250 observations. A drift model with more than a handful of parameters is not identifiable at this sample size, so the scale model may be rich and the drift model must not be.",
+    "shrinkage": "ridge toward zero with a fixed prior weight, chronologically applied",
+    "estimation": "chronological expanding weighted least squares on sigma-standardised returns"
+  },
+  "path_law": {
+    "generator": "CONDITIONAL_BLOCK_BOOTSTRAP_OF_STANDARDISED_PATH_SHAPES",
+    "rationale": "Barrier and first-passage probabilities are functionals of the whole path, so they are far more sensitive to path shape, roughness, autocorrelation and jump clustering than to any parametric marginal. With 42 complete days a fitted SDE would be a misspecification risk with no compensating sample, whereas resampling realised standardised path shapes from past days in a comparable volatility state preserves the empirical microstructure exactly and remains causal.",
+    "baseline_generator": "arithmetic Brownian motion with drift, analytic two-sided first-passage series",
+    "shape_pool": "5-minute standardised increments of complete past decision windows, drawn from the same causal volatility-state tercile",
+    "paths_per_decision": 512,
+    "recentering": "each drawn shape is demeaned then rescaled by sigma_H and shifted by the predicted drift",
+    "functionals": [
+      "terminal return quantiles",
+      "integrated variance",
+      "upside and downside semivariance",
+      "jump probability",
+      "MFE and MAE quantiles",
+      "probability take-profit precedes stop-loss and daily flat",
+      "expected first-passage time",
+      "probability neither barrier before daily flat",
+      "expected shortfall",
+      "probability the gross move covers all costs"
+    ]
+  },
+  "uncertainty": {
+    "aleatoric": "predictive dispersion of the path law at fixed parameters",
+    "epistemic": "day-block bootstrap ensemble over scale and drift coefficients, propagated to the drift and to barrier probabilities",
+    "structural": "two-sided causal CUSUM on sigma-standardised drift residuals with a train-calibrated boundary; a breach forces FLAT and resets the latent filter",
+    "collapse_forbidden": true
+  },
+  "barriers": {
+    "family": [
+      "hold_to_horizon",
+      "symmetric_volatility_scaled",
+      "posterior_quantile_asymmetric"
+    ],
+    "symmetric_k_rule": "median MFE/sigma of the past training window, not a tuned grid",
+    "asymmetric_rule": "take profit at the past training quantile 0.70 of MFE/sigma, stop at quantile 0.55 of MAE/sigma",
+    "hard_maximum_loss_bps": 300.0,
+    "minimum_stop_bps": 39.0,
+    "minimum_stop_rationale": "three round trips of baseline cost. A stop closer than that is not a risk control but a cost generator, because ordinary microstructure noise triggers it and every trigger pays the full round trip again. This clamp only ever removes actions.",
+    "grid_search_forbidden": true
+  },
+  "control": {
+    "actions": ["FLAT", "LONG", "SHORT"],
+    "utility": "exponential (CARA) certainty equivalent on trade wealth change",
+    "risk_aversion_per_usdt": 0.02,
+    "expected_shortfall_alpha": 0.95,
+    "expected_shortfall_form": "LAGRANGIAN_ON_A_TAIL_RISK_BUDGET",
+    "expected_shortfall_budget_fraction": 0.04,
+    "expected_shortfall_weight": 1.0,
+    "expected_shortfall_rationale": "The CARA certainty equivalent already prices dispersion and tail thickness. A linear lambda*ES term would double-count risk aversion and, at a per-trade ES of a few USDT against an expectancy of a fraction of a USDT, would reject every admissible action regardless of edge. The economically meaningful object is a tail-risk budget relative to reference capital, so the weight is the Lagrange multiplier on that constraint and binds only on the excess.",
+    "uncertainty_penalty_weight": 1.0,
+    "sizing_family": [
+      "fixed_small_notional",
+      "volatility_target",
+      "robust_fractional_kelly"
+    ],
+    "kelly_fraction_cap": 0.25,
+    "full_kelly_forbidden": true,
+    "stopping": "posterior continuation value recomputed from the checkpoint state at every 5-minute checkpoint; exit when the cost-adjusted continuation value is negative",
+    "entry_model_reuse_as_continuation_model_forbidden": true,
+    "reinforcement_learning_forbidden": true
+  },
+  "economics": {
+    "starting_capital_usdt": 250.0,
+    "notional_per_trade_usdt": 100.0,
+    "maximum_notional_usdt": 100.0,
+    "maximum_positions": 1,
+    "leverage": false,
+    "taker_fee_bps_per_side": 5.0,
+    "baseline_spread_slippage_bps_roundtrip": 2.0,
+    "baseline_impact_bps_roundtrip": 1.0,
+    "adverse_variable_cost_multiplier": 2.0,
+    "round_trip_cost_bps_baseline": 13.0,
+    "capital_floor_usdt": 150.0
+  },
+  "ablation": {
+    "type": "CUMULATIVE_PROGRESSION_THEN_BACKWARD_ELIMINATION",
+    "base_design": "HARQ scale, no latent filter, no volatility-state drift, Gaussian path law, no uncertainty decomposition, hold-to-horizon only, fixed small notional, no stopping",
+    "increment_order": [
+      "latent_stochastic_volatility",
+      "event_intensity_scale",
+      "volatility_state_drift",
+      "uncertainty_decomposition",
+      "resampled_path_law",
+      "distributional_ml_residual",
+      "barrier_policy",
+      "uncertainty_aware_sizing",
+      "causal_optimal_stopping"
+    ],
+    "phase_one": "Apply the increments cumulatively in the declared order and report every stage. This is the coherent progression the mission requires and it shows what each addition does in the presence of everything before it.",
+    "phase_two": "Backward elimination from the complete design. Each eliminable component is removed in turn; the removal that most improves adverse-cost net PnL is made permanent, and the round repeats until no removal helps.",
+    "phase_three": "The surviving design is evaluated once on months that neither phase could see. That single evaluation, and only that one, decides economic acceptance, and it is where the probabilistic calibration floors are applied.",
+    "calibration_floor_placement": "The calibration floors are acceptance criteria, not selection criteria. Using them as a veto inside the elimination loop would conflate two different roles and, because the earliest folds are fitted on only two months of history, would freeze the elimination on a data-starved artefact. Calibration is reported for every trial and enforced once, on the evaluation months.",
+    "mandatory_components": ["uncertainty_decomposition"],
+    "mandatory_rationale": "Mission section 27 makes distinguishing aleatoric, epistemic and structural uncertainty non-negotiable, and section 9.2 requires epistemic uncertainty to reduce size or force FLAT. A component the mission mandates cannot be removed for economics, so it is excluded from the elimination candidate set rather than allowed to be killed.",
+    "selection_isolation": "Phases one and two are scored exclusively on the design-selection months. Component kill decisions therefore never touch the evaluation months, so the acceptance decision is not contaminated by the dozens of designs the elimination trials.",
+    "elimination_rounds_maximum": 9,
+    "elimination_must_converge": true,
+    "why_not_forward_selection": "The components are not additive. The volatility-state drift is only defined once a latent volatility state exists, the epistemic haircut only bites once the drift coefficient is state dependent, and the barrier family only matters once the path law generates realistic excursions. Forward selection trials each component against a design that lacks its prerequisites, so it discards complementary components and cannot identify an integrated mechanism. Backward elimination evaluates each component in the presence of the others and is the correct protocol for interacting parts.",
+    "keep_criterion": "adverse_cost_net_pnl",
+    "criterion_rationale": "Adverse-cost net PnL is the most conservative economic statistic available and is the one the mission requires to be positive, so it is the only criterion allowed to admit or remove complexity. Selecting on baseline net PnL or on any academic score would admit a component on evidence weaker than the acceptance floor itself.",
+    "selected_candidate": "the design surviving backward elimination",
+    "retrospective_selection_forbidden": true
+  },
+  "chronology": {
+    "type": "expanding_monthly_purged_nested",
+    "train_months": ["2026-01", "2026-02"],
+    "test_months": ["2026-03", "2026-04", "2026-05", "2026-06", "2026-07"],
+    "design_selection_months": ["2026-03", "2026-04"],
+    "evaluation_months": ["2026-05", "2026-06", "2026-07"],
+    "nesting_rationale": "Model parameters are always fitted on strictly prior months. On top of that, the choice of which components survive is itself a fitted decision, so it is confined to the design-selection months. The evaluation months are touched exactly once, by the surviving design, and decide acceptance.",
+    "purge_hours": 8,
+    "random_shuffle_forbidden": true,
+    "future_normalisation_forbidden": true,
+    "smoothed_state_in_decisions_forbidden": true
+  },
+  "acceptance": {
+    "evaluated_on": "evaluation_months",
+    "floor_scaling_rule": "The trade-count, trading-day and positive-month floors are scaled to the three-month evaluation span at no less than the proportional equivalent of the original five-month floors (30 trades, 10 days, 3 of 5 months). Proportional would be 18 trades, 6 days and 2 of 3 months; the declared floors are stricter on trades and days. Every other floor is unchanged.",
+    "minimum_closed_trades": 20,
+    "minimum_trading_days": 8,
+    "minimum_positive_test_months": 2,
+    "maximum_drawdown_usdt": 100.0,
+    "require_positive_gross": true,
+    "require_positive_net": true,
+    "require_positive_adverse_net": true,
+    "require_profit_factor_above_one": true,
+    "require_positive_expected_utility": true,
+    "require_positive_without_best_symbol": true,
+    "require_positive_without_best_month": true,
+    "require_positive_without_best_day": true,
+    "require_both_symbols_traded": true,
+    "require_long_and_short": true,
+    "require_barrier_calibration": true,
+    "maximum_barrier_calibration_abs_error": 0.10,
+    "maximum_interval_coverage_abs_error": 0.10,
+    "maximum_risk_of_ruin": 0.05,
+    "tune_to_cross_floors_forbidden": true
+  },
+  "final_states": [
+    "B30_SHADOW_RUNNING_NET_POSITIVE_HISTORICALLY",
+    "B30_CANDIDATE_POSITIVE_SHADOW_BLOCKED",
+    "B30_DEMO_ELIGIBLE_AWAITING_AUTHORIZATION",
+    "B30_ECONOMIC_NO_PASS",
+    "B30_BLOCKED_BY_DATA_OR_COMPUTE"
+  ],
+  "safety": {
+    "mainnet_authenticated": false,
+    "real_money": false,
+    "orders_transmitted": false,
+    "credentials_used": false,
+    "b27_authoritative_state_shared": false,
+    "sealed_splits_reachable": false
+  }
+}
