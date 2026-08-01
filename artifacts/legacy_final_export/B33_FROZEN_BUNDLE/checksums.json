@@ -1,0 +1,128 @@
+{
+  "algorithm": "SHA-256",
+  "external_authorities": [
+    {
+      "availability": "AVAILABLE",
+      "bytes": 37596,
+      "path": "~\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b33\\data_gate.json",
+      "sha256": "f3b9cca9e57d7845523d6d1dc82630e5b4c6bee18f5844a9c0a799eeea745a3d"
+    },
+    {
+      "availability": "AVAILABLE",
+      "bytes": 477,
+      "path": "~\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b33\\raw\\acquisition_journal.json",
+      "sha256": "8b101bca914984655f2a8223af2c17969c08a45f204b8b43fc26061106966a66"
+    },
+    {
+      "availability": "AVAILABLE",
+      "bytes": 2703733,
+      "path": "~\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b33\\panel\\panel_report.json",
+      "sha256": "b89844faf9b71bf5169ec57664c240f33551150db0fa20a4e4ee67938724fdf8"
+    },
+    {
+      "availability": "AVAILABLE",
+      "bytes": 4542340,
+      "path": "~\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b33\\research\\trial_registry.json",
+      "sha256": "a3e6050130ed835fe03e72e20050cde66c5b1f5617f8eeeddb3e4f9f96fa8304"
+    },
+    {
+      "availability": "AVAILABLE",
+      "bytes": 55086,
+      "path": "~\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b33\\research\\development_result.json",
+      "sha256": "5b372d584e4c6013a5f1cceb4e3e47958ea11c298d799cb8fb9109850a5427b6"
+    },
+    {
+      "availability": "AVAILABLE",
+      "bytes": 179719,
+      "path": "~\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b33\\research\\development_exact_replay.json",
+      "sha256": "10ee0b43a608a461a45ec7cea51bbb89d525a566036b12ec79ef119a6314a373"
+    },
+    {
+      "availability": "AVAILABLE",
+      "bytes": 196990,
+      "path": "~\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b33\\research\\selection_result.json",
+      "sha256": "318af3213419b723932bcfbf95837fd3da61def5527fb85d0097e8b15c1e62aa"
+    }
+  ],
+  "files": [
+    {
+      "bytes": 6879,
+      "path": "configs/b33_flow_positioning_v1.json",
+      "sha256": "06f9508891b8c4bb376142be00d509e83e973860f721ca6f703b439d7ffddd2b"
+    },
+    {
+      "bytes": 1627,
+      "candidate_sha256": "b3c8e1c1463df0afb33154288d7dee9fadae2d99f16f795504b291b8f1643e4a",
+      "path": "candidates/candidate_01_c_funding_crowding.json",
+      "sha256": "2c50c72636aa0d32dd61ff8d3296ae6f1226fbc80a489b91a16a6540a5eb9f20"
+    },
+    {
+      "bytes": 1628,
+      "candidate_sha256": "46f570ea42e0d5d7a0a91f04db5cd372bc3913e2363a8d3b85ebd7be69e190cd",
+      "path": "candidates/candidate_02_c_funding_crowding.json",
+      "sha256": "45bdf0538ef3dd8d2c424586da3ca5b3875688499a4c798d73874074bbef7eec"
+    },
+    {
+      "bytes": 1629,
+      "candidate_sha256": "1d16f1e8d36d24bf52b2cf49017ca469843411e6ef446a67950e173de1792965",
+      "path": "candidates/candidate_03_c_funding_crowding.json",
+      "sha256": "239a4d085092b116772f6c26886c1db0b76464db1f627622afffa3388837f47e"
+    },
+    {
+      "bytes": 1630,
+      "candidate_sha256": "be5c87f773ef686bab3d96978e5e57824c7b9f45a2213764458cab74d27f34e2",
+      "path": "candidates/candidate_04_c_funding_crowding.json",
+      "sha256": "df010879210ede65239dc5bf28c65b63b422e0b6bfdde0542896e05bf62fb469"
+    },
+    {
+      "bytes": 1634,
+      "candidate_sha256": "4da9fff54777690bbe34f56d735b61d849988deb168cdb285863771abe7e2649",
+      "path": "candidates/candidate_05_c_funding_crowding.json",
+      "sha256": "db1acf6dc61f8991aebdaf7d2fc1b588dada8bbb2653514d1b5244a1182a449e"
+    },
+    {
+      "bytes": 1632,
+      "candidate_sha256": "1ad726a1d47dfa53320578abbed5c5368e4a6d60fe3156b533e9fab8dbeef39b",
+      "path": "candidates/candidate_06_c_funding_crowding.json",
+      "sha256": "817f73d9e21ca3d3fc658b744eb865f39004e0202d7dafbcd64f67a005ad6804"
+    },
+    {
+      "bytes": 1633,
+      "candidate_sha256": "7685ee1fdeedb0a60799b7b626b34c8e6566a3717795353ef45bdc418ca24ac6",
+      "path": "candidates/candidate_07_c_funding_crowding.json",
+      "sha256": "9b6ea9daf1d6a00c8049503304aabb85b441136c52e60b00a694b33b038bb079"
+    },
+    {
+      "bytes": 1631,
+      "candidate_sha256": "d4be6a9c540e350252c780e5b818906e36809a918eb8828143f4fffe21c15345",
+      "path": "candidates/candidate_08_c_funding_crowding.json",
+      "sha256": "aa9daaa21671ef9c57da86a2d88e9ef6dfdf90e82cb849b089cd9f66433d3655"
+    },
+    {
+      "bytes": 1602,
+      "candidate_sha256": "d65a3c1d8c3cf6528cd3f4fd2930be910f878b24a5d659e636d713f750540bf7",
+      "path": "candidates/candidate_09_b_positioning.json",
+      "sha256": "3325c3e316298dea4ded80cb8aac113bd043b303027d3c8208a17d9a3fb4bd36"
+    },
+    {
+      "bytes": 1604,
+      "candidate_sha256": "cb9e41a559368ea172d1f65896b3d3989600031178345bd28f6acd6d82beca30",
+      "path": "candidates/candidate_10_b_positioning.json",
+      "sha256": "80849067d731a550185dca9e6fb481c6b7263386c154193cde1a3a8e654647a9"
+    },
+    {
+      "bytes": 1632,
+      "candidate_sha256": "3561e2f1adaab71708c496b26b668bed47bb85ac78610669174f9d2bfafcb3fd",
+      "path": "candidates/candidate_11_c_funding_crowding.json",
+      "sha256": "111c8e0014f59819b6bac71840a5e22395d928b2316977fc6407dd521e908556"
+    },
+    {
+      "bytes": 1633,
+      "candidate_sha256": "4bfafdb1f84bee7e67ff92ef90fd81288037e9cf2e451cd5731fe84c8dd596f5",
+      "path": "candidates/candidate_12_c_funding_crowding.json",
+      "sha256": "316119f9eda98c01c41bae1656794419a45255431a253daa30a237ef26cd7f18"
+    }
+  ],
+  "generated_utc": "2026-08-01T04:17:52.058157+00:00",
+  "schema": "b33-frozen-bundle-checksums-v1"
+}

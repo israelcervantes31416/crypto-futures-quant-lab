@@ -1,0 +1,106 @@
+{
+  "branch": "b33/futures-flow-positioning-alpha",
+  "branch_commit": "7c66b88de4c749c29f87854b75386546d18411e3",
+  "branch_source_sha256": "d648cb39844575e70268dd85fe00e2097b3be73894584edbcc61243503057e5e",
+  "candidate_count": 12,
+  "candidate_paths": [
+    "candidates/candidate_01_c_funding_crowding.json",
+    "candidates/candidate_02_c_funding_crowding.json",
+    "candidates/candidate_03_c_funding_crowding.json",
+    "candidates/candidate_04_c_funding_crowding.json",
+    "candidates/candidate_05_c_funding_crowding.json",
+    "candidates/candidate_06_c_funding_crowding.json",
+    "candidates/candidate_07_c_funding_crowding.json",
+    "candidates/candidate_08_c_funding_crowding.json",
+    "candidates/candidate_09_b_positioning.json",
+    "candidates/candidate_10_b_positioning.json",
+    "candidates/candidate_11_c_funding_crowding.json",
+    "candidates/candidate_12_c_funding_crowding.json"
+  ],
+  "classification": "INCONCLUSIVE_REPLAY_DEFECTS",
+  "component_inventory": {
+    "candidate_derived_hashes": "RECONSTRUCTIBLE_WITHOUT_RETUNING",
+    "candidate_source_hashes": "MISSING",
+    "config": "AVAILABLE",
+    "corrected_replay": "MISSING",
+    "data_hashes": "AVAILABLE",
+    "dataset": "AVAILABLE",
+    "declared_costs": "AVAILABLE",
+    "entries_and_exits": "AMBIGUOUS",
+    "features_and_thresholds": "AVAILABLE",
+    "historical_results": "AVAILABLE",
+    "horizon": "AVAILABLE",
+    "seed": "AVAILABLE",
+    "signals": "RECONSTRUCTIBLE_WITHOUT_RETUNING",
+    "splits": "AVAILABLE",
+    "twelve_exact_candidates": "AVAILABLE",
+    "universe": "AVAILABLE"
+  },
+  "contract_sha256": "06f9508891b8c4bb376142be00d509e83e973860f721ca6f703b439d7ffddd2b",
+  "dataset": {
+    "first": "2021-12-01",
+    "last_exclusive": "2026-07-01",
+    "market": "Binance USD-M perpetual futures",
+    "panel_report_sha256": "b89844faf9b71bf5169ec57664c240f33551150db0fa20a4e4ee67938724fdf8",
+    "provider": "Binance public data archive",
+    "resolution_minutes": 5,
+    "root": "~\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b33",
+    "splits": {
+      "confirmation": {
+        "first": "2025-07-01",
+        "last_exclusive": "2026-07-01"
+      },
+      "confirmation_single_use": true,
+      "development": {
+        "first": "2021-12-01",
+        "last_exclusive": "2024-01-01"
+      },
+      "selection": {
+        "first": "2024-01-01",
+        "last_exclusive": "2025-07-01"
+      }
+    },
+    "timezone": "UTC",
+    "universe": [
+      "BTCUSDT",
+      "ETHUSDT",
+      "BNBUSDT",
+      "SOLUSDT",
+      "XRPUSDT",
+      "ADAUSDT",
+      "DOGEUSDT",
+      "LINKUSDT",
+      "AVAXUSDT",
+      "LTCUSDT"
+    ]
+  },
+  "definitive_no_pass_claimed": false,
+  "development_source_sha256": "eb637f6d17656d402cf1ad080a7cf962d348bf7eec4306ba2f0effebc6255788",
+  "generated_utc": "2026-08-01T04:17:52.058157+00:00",
+  "historical_run_reference": {
+    "authority": "reference only; replay defects invalidate an economic verdict",
+    "confirmation_opened": false,
+    "development_finalists": 12,
+    "development_survivors": 40,
+    "development_trials": 2664,
+    "selection_eligible_count": 0,
+    "selection_finalists": 12
+  },
+  "known_replay_defects": [
+    "declared latency was not applied correctly",
+    "spread, slippage and impact may be double counted",
+    "funding event order is not established",
+    "forced close semantics are defective",
+    "null-control implementation is not trusted",
+    "manifests are incomplete",
+    "causality requires re-verification",
+    "accounting requires re-verification"
+  ],
+  "pass_claimed": false,
+  "replay_copied": false,
+  "reproduction_rule": "Reproduce these exact 12 candidates in a new correct engine without retuning, threshold changes, feature changes, universe changes, split changes or reuse of the legacy replay implementation.",
+  "retuning_performed": false,
+  "schema": "b33-frozen-bundle-manifest-v1",
+  "seed": 330033,
+  "selection_source_sha256": "d648cb39844575e70268dd85fe00e2097b3be73894584edbcc61243503057e5e"
+}

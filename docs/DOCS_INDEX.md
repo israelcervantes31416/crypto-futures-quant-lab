@@ -1,6 +1,6 @@
 # Router documental canónico
 
-**Estado:** ACTIVE_CANONICAL
+**Estado:** ARCHIVED_LABORATORY
 **Autoridad:** `CANONICAL_DOCS.json`
 
 ## Inicio y estado
@@ -8,6 +8,10 @@
 - `START_HERE.md` — única lectura inicial.
 - `CURRENT_STATE.md` — estado vinculante.
 - `NEXT_MISSION.md` — alcance siguiente.
+- `missions/LEGACY_FINAL_FREEZE_AND_EXPORT.md` — autoridad del cierre técnico,
+  export final, clasificación B33 y límites de reutilización.
+- `../artifacts/legacy_final_export/` — manifiesto final, punteros de datos,
+  fallos conocidos, contratos runtime y bundle congelado B33.
 - `missions/B28_ADVANCED_MATHEMATICAL_ALPHA_DISCOVERY_TO_SHADOW.md` —
   autoridad y cierre terminal `B28_ECONOMIC_NO_PASS`.
 - `missions/B29_CROSS_MARKET_EVENT_LEVEL_LATENT_INTENSITY_ALPHA.md` —

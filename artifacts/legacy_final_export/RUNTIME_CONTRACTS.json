@@ -1,0 +1,109 @@
+{
+  "baseline": {
+    "classification": "CANONICAL_TECHNICAL_RUNTIME_BASELINE",
+    "implementation": "b21_3bot",
+    "provenance": "docs/engineering/CODE_PROVENANCE.json",
+    "recovery_tag": "archive/claude-b21-3-4-resilience"
+  },
+  "classification": "REUSABLE_KNOWLEDGE_ONLY",
+  "contracts": [
+    {
+      "implementation": [
+        "b21_3bot/intent.py",
+        "b21_3bot/runtime.py"
+      ],
+      "invariants": [
+        "IntentResolver.resolve is the only authority that may open a position",
+        "raw entry_signals never directly authorize execution",
+        "an open position with no exit condition receives HOLD even when no fresh signal exists",
+        "entry_targets are the resolved new_entries/plans, not the raw signal collection",
+        "a symbol without a position or authorized entry remains flat"
+      ],
+      "name": "intent_authority",
+      "tests": [
+        "tests/test_b21_3_2_intent_authority.py",
+        "tests/test_b21_3_2_hold_probe.py"
+      ]
+    },
+    {
+      "implementation": [
+        "b21_3bot/intent.py",
+        "b21_3bot/lifecycle.py",
+        "b21_3bot/state.py"
+      ],
+      "invariants": [
+        "PositionBook persists one net position record per symbol",
+        "lifecycle transitions are durable and idempotent",
+        "EXIT_REQUESTED repeats the original exit identity instead of generating a second exit",
+        "partial cumulative fills apply deltas exactly once",
+        "restart recovery uses journal/checkpoint state; the journal is authoritative"
+      ],
+      "name": "position_and_lifecycle",
+      "tests": [
+        "tests/test_b21_3_1_lifecycle_recovery.py",
+        "tests/test_b21_3_2_crash_window.py",
+        "tests/test_b21_3_2_checkpoint_material.py"
+      ]
+    },
+    {
+      "implementation": [
+        "b21_3bot/execution.py",
+        "b21_3bot/runtime.py"
+      ],
+      "invariants": [
+        "all stops, partial reductions and closes are reduceOnly",
+        "protective orders are primary and the local stop is a fail-safe backstop",
+        "close quantity comes from confirmed remaining exchange position, never an assumed original quantity",
+        "partial de-risk cannot reverse exposure",
+        "unknown submission state is resolved before retry"
+      ],
+      "name": "order_protection_and_exact_close",
+      "tests": [
+        "tests/test_b21_3_2_protection.py",
+        "tests/test_b21_3_2_resize.py",
+        "tests/test_b21_3_3_resize_close_identity.py"
+      ]
+    },
+    {
+      "implementation": [
+        "b21_3bot/accounting.py",
+        "b21_3bot/runtime.py"
+      ],
+      "invariants": [
+        "gross, fees, funding, partial realizations and net reconcile exactly once",
+        "AccountAttributionLedger and StrategyLedger remain separate authorities",
+        "CampaignBoundary seals immutable campaign identity",
+        "dual reconciliation and ReconciliationLatch fail closed",
+        "technical probes and non-strategy activity cannot receive economic attribution"
+      ],
+      "name": "ledger_reconciliation_and_isolation",
+      "tests": [
+        "tests/test_b21_3_3_partial_exactly_once.py",
+        "tests/test_b21_3_3_dual_binding.py",
+        "tests/test_b21_3_3_campaign_integrity.py",
+        "tests/test_b21_3_3_contamination_reproduction.py"
+      ]
+    },
+    {
+      "implementation": [
+        "b21_3bot/scheduler.py",
+        "b21_3bot/service.py",
+        "b21_3bot/state.py"
+      ],
+      "invariants": [
+        "one writer owns runtime state",
+        "process identity binds PID and start time",
+        "journal/checkpoint recovery is verified before continuation",
+        "scheduler reservations and completions are durable"
+      ],
+      "name": "single_writer_restart_recovery",
+      "tests": [
+        "tests/test_b21_3_4_single_writer_recovery.py"
+      ]
+    }
+  ],
+  "generated_utc": "2026-08-01T04:17:52.058157+00:00",
+  "orders_authorized": false,
+  "runtime_authorized": false,
+  "schema": "legacy-runtime-contracts-v1"
+}
