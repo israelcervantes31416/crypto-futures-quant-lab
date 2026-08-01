@@ -9,8 +9,8 @@ New research continues in `crypto-futures-autonomous-alpha`.
 
 # Crypto Futures Quant Lab
 
-Repositorio canónico del proyecto personal de investigación y automatización
-intradía de futuros cripto.
+Archivo histórico del laboratorio de investigación cuantitativa de futuros
+cripto. No es una superficie activa de investigación u operación.
 
 No existe una estrategia rentable demostrada. No hay autorización para dinero
 real, mainnet autenticado, órdenes, margen o apalancamiento.
@@ -19,21 +19,17 @@ real, mainnet autenticado, órdenes, margen o apalancamiento.
 
 La única lectura obligatoria inicial es
 [`docs/START_HERE.md`](docs/START_HERE.md). Desde allí se enrutan estado,
-siguiente misión, capacidades, código activo y archivo.
+siguiente misión, capacidades preservadas y archivo.
 
 ## Estado resumido
 
-- B21.3.4: baseline técnica de runtime, preservada e inactiva.
-- B25: baseline estadística, `B25_TRAIN_NO_PASS`.
-- B26: colector público/durabilidad preservados; propuesta económica
-  `B26_TRAIN_NO_PASS`.
-- B26 no mejora B25: gross −220.92 USDT, costos 283.87, net −504.79,
-  PF 0.7905 y 2/7 folds positivos.
-- B28–B32: campañas económicas cerradas `NO_PASS`; B32 no abrió
-  CONFIRMATION y no existe nueva misión económica autorizada.
-- B27.2R continúa únicamente como shadow público congelado de cero órdenes.
-- VALIDATION/TEST sellados; shadow de estrategia, Demo, live y dinero real
-  bloqueados.
+- `profitable_strategy_demonstrated = false`.
+- B27: `NO_PASS`, detenido y sin procesos activos.
+- B31: `NO_PASS`.
+- B32: `NO_PASS`.
+- B33: `INCONCLUSIVE_REPLAY_DEFECTS`.
+- No hay campañas, shadow, Demo, live ni nueva misión activa.
+- Toda investigación nueva continúa en `crypto-futures-autonomous-alpha`.
 
 ## Superficies canónicas
 

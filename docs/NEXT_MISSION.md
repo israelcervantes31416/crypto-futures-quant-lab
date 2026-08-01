@@ -9,15 +9,17 @@
 
 ## Estado terminal económico
 
-B32 terminó
-`B32_ECONOMIC_NO_PASS_AFTER_HORIZON_AGNOSTIC_SEARCH`. Ninguno de los diez
-finalistas superó íntegramente la floor de SELECTION. CONFIRMATION no fue
-adquirida ni abierta; no hubo freeze, leverage, shadow, Demo, credenciales,
-órdenes, mainnet ni dinero real.
+- `profitable_strategy_demonstrated = false`.
+- B27: `NO_PASS`, detenido y sin procesos activos.
+- B31: `NO_PASS`.
+- B32: `NO_PASS`; CONFIRMATION no fue adquirida ni abierta.
+- B33: `INCONCLUSIVE_REPLAY_DEFECTS`.
+- No hay campañas, shadow, Demo, live ni nueva misión activa.
 
 No existe otra misión económica autorizada. Los trials, resultados y ledgers
-B32 se preservan por hash, pero no autorizan retuning, una nueva familia,
-reutilizar SELECTION ni abrir CONFIRMATION.
+se preservan por hash, pero no autorizan retuning, una nueva familia,
+reutilizar SELECTION ni abrir CONFIRMATION. Toda investigación nueva continúa
+en `crypto-futures-autonomous-alpha`.
 
 ## Operación B27.2R
 

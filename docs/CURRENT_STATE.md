@@ -10,6 +10,8 @@
 - `profitable_strategy_demonstrated=false`.
 - Todas las campañas y procesos están detenidos; B27 terminó `NO_PASS` con
   muestra incompleta y reconciliación fallida.
+- No hay shadow, Demo, live ni nueva misión activa. Toda investigación nueva
+  continúa en `crypto-futures-autonomous-alpha`.
 - B33 se preserva como `INCONCLUSIVE_REPLAY_DEFECTS`: no es PASS ni NO_PASS
   definitivo y su replay no debe copiarse. Sus 12 finalistas exactos están
   congelados para reproducción sin retuning en un motor nuevo.
@@ -55,17 +57,17 @@
 
 Detalles: [`engineering/CANONICAL_BASELINES.md`](engineering/CANONICAL_BASELINES.md).
 
-## B27.2R — reparación prospectiva
+## B27.2R — estado histórico final
 
 El shadow B27.2 pre-reparación no es evidencia promocionable: su build no
 registró una época inmutable ni podía probar causalidad en milisegundos,
 reconciliación completa o autoridad de proceso. Su estado debe preservarse
 íntegro en cuarentena; ningún registro se corrige o elimina selectivamente.
 
-Sólo cuentan observaciones de una época B27.2R creada desde el código reparado
-y un colector público coincidente. `python -m b27flow status` es la autoridad
-operativa viva. La economía V1/V2/V3 permanece congelada y no existe resultado
-económico B27.2R ni autorización Demo.
+La época B27.2R terminó `NO_PASS`, con muestra incompleta y reconciliación
+fallida. Colector y shadow están detenidos y no hay procesos activos. La
+economía V1/V2/V3 permanece congelada; no reiniciar la campaña ni interpretar
+su runtime preservado como autorización operativa o Demo.
 
 ## Campañas económicas cerradas B28–B32
 
@@ -155,6 +157,7 @@ La conciliación Binance Futures Demo fue exclusivamente GET:
 
 ## Siguiente alcance
 
-B27.2R continúa sólo como operación prospectiva ya autorizada. B29–B32 están
-cerradas `NO_PASS` y no existe nueva misión económica. El alcance y las
-prohibiciones se enrutan únicamente desde [`NEXT_MISSION.md`](NEXT_MISSION.md).
+No existe misión, campaña u operación activa en este repositorio. B27, B31 y
+B32 están cerradas `NO_PASS`; B33 permanece `INCONCLUSIVE_REPLAY_DEFECTS`. Las
+prohibiciones se enrutan desde [`NEXT_MISSION.md`](NEXT_MISSION.md) y toda
+investigación nueva continúa en `crypto-futures-autonomous-alpha`.
