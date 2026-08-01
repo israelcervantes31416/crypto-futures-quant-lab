@@ -6,10 +6,10 @@
 
 ## Qué es este repositorio
 
-Es el repositorio canónico del proyecto personal de investigación y
-automatización intradía de futuros cripto. No existe una estrategia rentable
-demostrada y no hay autorización para dinero real, mainnet autenticado,
-órdenes, margen o apalancamiento.
+Es el archivo histórico del laboratorio de investigación cuantitativa de
+futuros cripto. No es el repositorio activo de investigación u operación. No
+existe una estrategia rentable demostrada y no hay autorización para dinero
+real, mainnet autenticado, órdenes, margen o apalancamiento.
 
 ## Estado en una frase
 
@@ -40,21 +40,18 @@ Consultar [`ARCHIVE_INDEX.md`](ARCHIVE_INDEX.md) sólo para linaje o recuperaci�
 - No usar endpoints de órdenes, credenciales mainnet o dinero real.
 - No cambiar D-20…D-40, freezes, manifests o resultados terminales.
 - No afirmar que B26 mejora B25.
-- El colector B26 permitido es público, GET/WebSocket de mercado, sin
-  credenciales ni transmisión de órdenes.
+- No iniciar colectores, campañas, shadow, Demo o live desde este repositorio.
 
-## Operación única
+## Diagnóstico y recuperación
 
-- Estado del proyecto: `scripts/project_status.ps1`.
-- Colector público: `scripts/collector_start.ps1`,
-  `scripts/collector_status.ps1`, `scripts/collector_stop.ps1` y
-  `scripts/collector_verify.ps1`.
-- Protecciones locales: `scripts/install_git_hooks.ps1`.
+- Estado histórico: `scripts/project_status.ps1`.
+- Export final: [`../artifacts/legacy_final_export/`](../artifacts/legacy_final_export/).
+- Protecciones locales de mantenimiento: `scripts/install_git_hooks.ps1`.
 
-No crear un worktree por experimento. Mantener una sola rama activa de
-investigación, eliminarla al integrar o rechazar, no abrir B27
-automáticamente y no ejecutar investigación desde `main`. El mantenimiento
-pequeño puede usar una rama temporal corta.
+No crear experimentos ni ramas de investigación en el laboratorio legado. El
+mantenimiento documental pequeño puede usar una rama temporal corta y debe
+cerrarla tras integrarla o rechazarla. No ejecutar investigación desde `main`.
+Toda investigación nueva continúa en `external-research`.
 
 ## Validación focal habitual
 
