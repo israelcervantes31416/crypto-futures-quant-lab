@@ -49,6 +49,9 @@
 - `consolidation/WORKTREE_DISPOSITION.json`
 - `consolidation/PR_DISPOSITION.json`
 - `consolidation/REMOVED_DOCUMENTS.json`
+- `data/DATA_LOCATION.md` — resolución operativa de la raíz externa.
+- `data/QUANT_LAB_DATA_INVENTORY.md` — inventario de la migración legado.
+- `operations/WORKTREE_BRANCH_CLEANUP.md` — disposición local de worktrees y ramas.
 
 ## Contratos activos de gobierno
 
