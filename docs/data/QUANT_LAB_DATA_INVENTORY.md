@@ -17,6 +17,10 @@ La ruta antigua del primer árbol quedó como junction, por lo que no constituye
 una segunda copia física. El segundo árbol no tiene junction por el contrato de
 confinamiento de rutas.
 
+Verificación post-migración: coincidieron con los fingerprints congelados el
+manifest B24 (`4d93e958...`), el manifest del colector B26 (`2d1d0542...`), el
+data gate B33 (`f3b9cca9...`) y el panel report B33 (`b89844fa...`).
+
 ## Datasets y clases principales
 
 | Superficie | Tamaño / archivos | Fuente, cobertura y formato | Clase / fingerprint |
