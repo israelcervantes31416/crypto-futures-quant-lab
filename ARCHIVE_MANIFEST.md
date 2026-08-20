@@ -10,6 +10,13 @@
 
 **Final tag:** `archive-final-20260820`
 
+**Global-memory maintenance tag:** `archive-final-20260820-global-memory`
+
+The maintenance tag corrects the successor to `btc-futures-autonomous-alpha` and
+installs the permanent global prior-art gate. It changes no result, verdict, freeze,
+holdout, dataset, runtime or economic authority; the original tag remains the
+immutable scientific archive baseline.
+
 ## Terminal verdict
 
 `profitable_strategy_demonstrated=false`. No campaign, collector, shadow, Demo,

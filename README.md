@@ -6,7 +6,7 @@
 >
 > Ya no es una superficie activa de investigación, ejecución ni operación.
 >
-> El desarrollo nuevo continúa en `crypto-futures-autonomous-alpha`.
+> El desarrollo nuevo continúa en `btc-futures-autonomous-alpha`.
 
 ## Descripción
 
@@ -162,7 +162,7 @@ Los límites vigentes y el único alcance permitido se declaran en [`docs/NEXT_M
 La investigación activa continúa en:
 
 ```text
-crypto-futures-autonomous-alpha
+btc-futures-autonomous-alpha
 ```
 
 El nuevo proyecto parte de un repositorio limpio. Este laboratorio queda como archivo científico, fuente histórica de evidencia, referencia de datos, catálogo de fallos y reserva de contratos operativos.

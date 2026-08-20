@@ -11,7 +11,7 @@
 - Todas las campañas y procesos están detenidos; B27 terminó `NO_PASS` con
   muestra incompleta y reconciliación fallida.
 - No hay shadow, Demo, live ni nueva misión activa. Toda investigación nueva
-  continúa en `crypto-futures-autonomous-alpha`.
+  continúa en `btc-futures-autonomous-alpha` después del gate global de prior art.
 - B33 se preserva como `INCONCLUSIVE_REPLAY_DEFECTS`: no es PASS ni NO_PASS
   definitivo y su replay no debe copiarse. Sus 12 finalistas exactos están
   congelados para reproducción sin retuning en un motor nuevo.
@@ -170,4 +170,4 @@ La conciliación Binance Futures Demo fue exclusivamente GET:
 No existe misión, campaña u operación activa en este repositorio. B27, B31 y
 B32 están cerradas `NO_PASS`; B33 permanece `INCONCLUSIVE_REPLAY_DEFECTS`. Las
 prohibiciones se enrutan desde [`NEXT_MISSION.md`](NEXT_MISSION.md) y toda
-investigación nueva continúa en `crypto-futures-autonomous-alpha`.
+investigación nueva continúa en `btc-futures-autonomous-alpha`.
