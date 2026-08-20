@@ -1,5 +1,39 @@
 # Componentes económicos rechazados
 
+## B33
+
+Clasificación terminal: `B33_ECONOMIC_NO_PASS_AFTER_NEW_INFORMATION_SEARCH`.
+
+Quedan rechazadas como propuesta económica, y no deben activarse, retunearse ni
+presentarse como mejora:
+
+- la familia B de posicionamiento por estado precio/interés abierto
+  (`NEW_LONGS`, `SHORT_COVERING`, `NEW_SHORTS`, `LONG_LIQUIDATION`);
+- la familia C de funding, premium, basis y crowding, incluida la entrada larga
+  por funding acumulado profundamente negativo;
+- la familia A de flujo agresor y liquidez, que no produjo un solo superviviente
+  en 216 trials.
+
+Motivo principal, y distinto del de B32: los doce finalistas fallaron
+`new_information_is_incremental`. Un control OHLCV que conserva lado, ventana,
+salidas y tope de duración, y cuyo umbral se calibra para operar con la misma
+frecuencia, superó a todos. El mejor candidato obtuvo +10,770 adverso frente a
++24,873…+36,143 del mismo motor sin interés abierto: la información nueva restó
+entre −14,102 y −25,373. También fallaron `multiple_testing_adjusted` (Deflated
+Sharpe máximo 0.0026 frente a 2,664 trials) y `month_concentration` (48.9% del
+neto en un solo mes).
+
+El mecanismo de desapalancamiento forzado sí tuvo borde bruto real —30.70 bps
+por campaña frente a 16 de viaje redondo adverso— pero se descartó por
+inestabilidad cronológica: −3,137 en la primera mitad de DEVELOPMENT y +15,538
+en la segunda. La primera mitad es 2022, el año con más liquidaciones forzadas
+de la muestra; el estado falló exactamente donde el mecanismo debía ser más
+fuerte.
+
+CONFIRMATION nunca se abrió y no se evaluó ningún perfil de leverage.
+Autoridad: [`../evidence/B33_FINAL_RESULT.json`](../evidence/B33_FINAL_RESULT.json)
+y [`../missions/B33_RESULT.md`](../missions/B33_RESULT.md).
+
 ## B29
 
 Clasificación terminal: `B29_ECONOMIC_NO_PASS`.

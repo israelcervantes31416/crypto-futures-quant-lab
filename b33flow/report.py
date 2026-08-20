@@ -37,8 +37,26 @@ def _read(path: Path) -> dict | None:
 
 
 def _artifact(path: Path, role: str) -> dict:
+    """Record an artifact relative to whichever root contains it.
+
+    External research artifacts are relative to the B33 data root and in-repo
+    ones to the repository, so the manifest stays readable and portable while
+    still binding every file by hash.
+    """
+    root = data_root()
+    try:
+        relative = path.relative_to(root)
+        base = "data_root"
+    except ValueError:
+        try:
+            relative = path.relative_to(REPO_ROOT)
+            base = "repo_root"
+        except ValueError:
+            relative = path
+            base = "absolute"
     return {
-        "path": str(path),
+        "path": str(relative).replace("\\", "/"),
+        "base": base,
         "role": role,
         "exists": path.exists(),
         "bytes": path.stat().st_size if path.exists() else 0,

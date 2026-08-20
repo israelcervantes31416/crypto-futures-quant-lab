@@ -18,13 +18,19 @@ Esta capa es derivada. Empezar por
 
 ## Estado de misión
 
-B32 cerró `B32_ECONOMIC_NO_PASS_AFTER_HORIZON_AGNOSTIC_SEARCH`: trend y
-cross-sectional conservaron PnL adverso positivo en algunos finalistas, pero
-ninguno combinó estabilidad trimestral y supervivencia; relative value fue
-negativo. CONFIRMATION no se abrió y no existe nueva misión económica.
+B33 cerró `B33_ECONOMIC_NO_PASS_AFTER_NEW_INFORMATION_SEARCH`: 2,664 trials y
+doce finalistas sobre flujo, posicionamiento por interés abierto y funding con
+datos públicos verificados por checksum. `eligible_count=0`. Los doce fallaron
+`new_information_is_incremental` — un control OHLCV de igual frecuencia superó a
+todos, de modo que la información nueva restó en lugar de sumar. CONFIRMATION no
+se abrió y no existe nueva misión económica.
+
+B32 había cerrado antes `B32_ECONOMIC_NO_PASS_AFTER_HORIZON_AGNOSTIC_SEARCH` por
+inestabilidad cronológica de trend y cross-sectional.
+
 B27.2R continúa operativamente sin cambios. La autoridad de alcance es
-[`docs/NEXT_MISSION.md`](../docs/NEXT_MISSION.md) y el cierre B32 vive en
-[`docs/missions/B32_RESULT.md`](../docs/missions/B32_RESULT.md).
+[`docs/NEXT_MISSION.md`](../docs/NEXT_MISSION.md) y el cierre B33 vive en
+[`docs/missions/B33_RESULT.md`](../docs/missions/B33_RESULT.md).
 
 ## Navegación
 
