@@ -3,7 +3,7 @@
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** qué se versiona, qué es local y cómo se restaura
 **Autoridad:** realineación intradía 2026-07-17 + `.gitignore`
-**Última revisión:** 2026-07-29
+**Última revisión:** 2026-08-09
 **Sustituye:** ninguno
 **No contiene:** valores de secretos ni rutas de datos activas modificadas
 
@@ -38,18 +38,26 @@
 
 ## Raíz externa canónica local
 
+- Raíz global configurable: variable `TRADING_DATA_ROOT`; valor local actual
+  `C:\Users\israe\Desktop\TradingData`.
+- Contenedor legado indivisible (datos descargados, derivados y evidencia):
+  `%TRADING_DATA_ROOT%\External\crypto-futures-quant-lab-data`.
 - Datos mutables del antiguo `data/`:
-  `C:\Users\israe\TradingData\repository-local\data`.
+  `%TRADING_DATA_ROOT%\External\crypto-futures-quant-lab-repository-local\data`.
 - Artefactos locales G5:
-  `C:\Users\israe\TradingData\repository-local\artifacts\g5`.
+  `%TRADING_DATA_ROOT%\External\crypto-futures-quant-lab-repository-local\artifacts\g5`.
 - Evidencia local:
-  `C:\Users\israe\TradingData\repository-local\evidence_local`.
+  `%TRADING_DATA_ROOT%\External\crypto-futures-quant-lab-repository-local\evidence_local`.
 - No se montan junctions dentro del repo: `Path.resolve()` debe conservar los
   límites de confinamiento. Las tareas autorizadas deben recibir la raíz
   externa por configuración o argumento explícito; rutas ausentes fallan
   cerradas.
+- La ruta histórica externa
+  `C:\Users\israe\TradingData\crypto-futures-quant-lab-data` es una junction de
+  compatibilidad hacia el contenedor legado. No se reescriben punteros ni
+  evidencia congelada. `repository-local` no usa junction.
 - El inventario mecánico está en
-  `C:\Users\israe\TradingData\repository-local\externalization_manifest.json`.
+  `%TRADING_DATA_ROOT%\External\crypto-futures-quant-lab-repository-local\externalization_manifest.json`.
 - Secretos reales, si aparecen, deben moverse sin lectura a
   `C:\Users\israe\TradingSecrets`; en el repo sólo se admite el ejemplo
   sanitizado rastreado.
@@ -62,3 +70,5 @@
   manifest en
   `C:\Users\israe\TradingData\archives\legacy_local_20260717_manifest.json`.
 - Estado del repo: tag `pre-intraday-realignment-20260717`.
+
+Inventario operativo de la migración: [`../data/QUANT_LAB_DATA_INVENTORY.md`](../data/QUANT_LAB_DATA_INVENTORY.md).
