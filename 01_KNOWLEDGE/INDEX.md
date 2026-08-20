@@ -22,13 +22,26 @@ el índice plano.
 ## Estado de misión
 
 El laboratorio está archivado, no demostró una estrategia rentable y no tiene
-campañas activas. El estado compacto y los punteros de recuperación viven en
+campañas activas. B33 sí emitió el artefacto histórico
+`B33_ECONOMIC_NO_PASS_AFTER_NEW_INFORMATION_SEARCH`, pero la auditoría final
+reprodujo defectos de latencia, doble costo y controles nulos contaminados; por
+eso su autoridad económica exacta permanece `INCONCLUSIVE_REPLAY_DEFECTS`. El
+estado compacto y los punteros de recuperación viven en
 [`PROJECTS/crypto-futures-quant-lab/LEGACY_FINAL_STATE.md`](PROJECTS/crypto-futures-quant-lab/LEGACY_FINAL_STATE.md).
 La autoridad de alcance permanece en
 [`docs/NEXT_MISSION.md`](../docs/NEXT_MISSION.md).
 
 ## Navegación
 
+- [Canon final del archivo](50_final_canon/FINAL_OVERVIEW.md)
+- [Mecanismos y clases de fallo](50_final_canon/MECHANISM_AND_FAILURE_MAP.md)
+- [Near-misses](50_final_canon/NEAR_MISSES.md)
+- [Capacidades recuperadas](50_final_canon/CAPABILITY_CATALOG.md)
+- [Datos externos](50_final_canon/DATA_ASSETS.md)
+- [Activos subutilizados y preguntas](50_final_canon/UNDERUSED_ASSETS_AND_OPEN_QUESTIONS.md)
+- [Historia experimental](50_final_canon/EXPERIMENT_HISTORY_MAP.md)
+- [Procedencia y contradicciones](50_final_canon/PROVENANCE_AND_CONTRADICTIONS.md)
+- [Auditoría adversarial B33](50_final_canon/B33_ADVERSARIAL_AUDIT.md)
 - [Mapa de contenido](MOC.md)
 - [Pipeline de investigación](20_wiki/RESEARCH_PIPELINE.md)
 - [Travesía de investigación](40_research/RESEARCH_JOURNEY.md)

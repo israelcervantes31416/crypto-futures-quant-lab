@@ -312,6 +312,26 @@ esearch/b27-2-prospective-shadow; base 1473d03.
   hash-bound en
   [`B32_ARTIFACT_MANIFEST.json`](../docs/evidence/B32_ARTIFACT_MANIFEST.json).
 
+## [2026-07-31] research | B33: artefacto NO_PASS emitido, autoridad exacta degradada
+
+- La campaña histórica registró 18,930 objetos oficiales verificados, diez
+  perpetuos USD-M y 481,824 barras de cinco minutos por símbolo.
+- El estudio de mecanismo encontró que el desapalancamiento forzado rebota
+  +25…+57 bps a 1–12h, pero el incremento mediano sobre condicionar sólo por
+  precio fue 1.9…4.4 bps frente a 16 bps de viaje redondo adverso.
+- Se emitió `B33_ECONOMIC_NO_PASS_AFTER_NEW_INFORMATION_SEARCH`: 2,664 trials,
+  40 supervivientes, doce finalistas y `eligible_count=0`; CONFIRMATION quedó
+  sin abrir.
+- La auditoría adversarial de archivo reprodujo tres defectos materiales del
+  replay: `latency_bars` no afecta la ejecución, los costos adversos se cargan
+  dentro del fill y vuelven a restarse, y los controles nulos sólo sustituyen
+  `entry` mientras conservan estado del candidato. Por ello el artefacto NO_PASS
+  se preserva como hecho histórico, pero su autoridad económica exacta queda
+  `INCONCLUSIVE_REPLAY_DEFECTS`.
+- La inferioridad frente al control OHLCV y los fallos de multiplicidad y
+  concentración siguen siendo evidencia negativa sugerente, no una medición
+  económica exacta. No se repara ni reejecuta B33.
+
 ## [2026-08-20] maintenance | cierre documental del master y capa de navegación
 
 - Alineada la capa derivada con el canon archivado: `CURRENT_PROJECT_STATE.md` y
@@ -335,3 +355,17 @@ esearch/b27-2-prospective-shadow; base 1473d03.
   contenido.
 - Sin cambios científicos: ningún resultado, cifra, veredicto, freeze ni
   clasificación fue modificado. `profitable_strategy_demonstrated=false`.
+
+## [2026-08-20] archive | canon definitivo de investigación y toolbox
+
+- Recuperada genealógicamente la rama B23 cerrada fuera de `main`: causalidad
+  next-open, nueve ledgers y evidencia TRAIN `B23_NO_PASS`. Dos fallos de test
+  eran sólo CRLF/LF; los cinco pares JSON son semánticamente idénticos.
+- Recuperada la rama B33 y su artefacto terminal local antes de archivarla. La
+  auditoría adversarial reproduce latencia inoperante, doble costo y nulls
+  contaminados; se preserva el NO_PASS emitido y se mantiene
+  `INCONCLUSIVE_REPLAY_DEFECTS` como autoridad exacta.
+- Creado `50_final_canon/` como router por mecanismo, clase de fallo, near-miss,
+  capacidad, dataset, activos subutilizados, historia y procedencia.
+- Estado final: `ARCHIVED_RESEARCH_AND_TOOLBOX_CANON`. No se abrió holdout, no
+  se ejecutó investigación nueva y no se tocó dinero real/mainnet.

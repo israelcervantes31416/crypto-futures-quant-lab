@@ -1,6 +1,6 @@
 # Inicio canónico
 
-**Estado:** ARCHIVED_LABORATORY
+**Estado:** ARCHIVED_RESEARCH_AND_TOOLBOX_CANON
 **Autoridad:** cierre final legado y export reproducible
 **Lectura obligatoria inicial:** sólo este documento
 
@@ -27,6 +27,8 @@ final se exportó en [`../artifacts/legacy_final_export/`](../artifacts/legacy_f
 4. Superficie de código e imports:
    [`consolidation/ACTIVE_CODE_SURFACE.json`](consolidation/ACTIVE_CODE_SURFACE.json).
 5. Índice por tema: [`DOCS_INDEX.md`](DOCS_INDEX.md).
+6. Síntesis científica final:
+   [`../01_KNOWLEDGE/50_final_canon/FINAL_OVERVIEW.md`](../01_KNOWLEDGE/50_final_canon/FINAL_OVERVIEW.md).
 
 No leer `docs/archive/`, cierres históricos ni el canon antiguo por defecto.
 Consultar [`ARCHIVE_INDEX.md`](ARCHIVE_INDEX.md) sólo para linaje o recuperación.
