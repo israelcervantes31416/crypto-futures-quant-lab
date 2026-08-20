@@ -1,0 +1,910 @@
+{
+  "calibration": {
+    "base_participation": 0.001,
+    "base_roundtrip_bps_distribution": {
+      "count": 392832,
+      "mean": 13.949066252689878,
+      "p10": 13.948683298050515,
+      "p50": 13.948683298050515,
+      "p90": 13.948683298050515,
+      "p99": 13.948683298050515
+    },
+    "impact_coefficient_bps": 15.0,
+    "impact_formula": "15 * sqrt(participation) bps per side",
+    "minimum_slippage_bps_per_side": 1.5,
+    "participation_grid": [
+      0.0001,
+      0.001,
+      0.01
+    ],
+    "quote_volume_15m_usdt": {
+      "count": 392832,
+      "mean": 39561280.36881673,
+      "p10": 1848064.8991945,
+      "p50": 8057466.09806,
+      "p90": 98858523.04356301,
+      "p99": 481065570.171602
+    },
+    "spread_proxy_bps": {
+      "count": 392832,
+      "mean": 0.6356566888381552,
+      "p10": 0.5,
+      "p50": 0.5,
+      "p90": 0.9587202186942688,
+      "p99": 1.6027252157778489
+    },
+    "taker_fee_bps_per_side": 5.0
+  },
+  "cost_surface_sha256": "1a87cade41f7e70668af70ba0562992c8b8fbcaadbc5ea84c892330bcc42805a",
+  "dataset_id": "b10_multiasset_6d0133d5494d6aa2a3a0",
+  "fixed_roundtrip_sensitivity_bps": [
+    6,
+    8,
+    10,
+    13,
+    16,
+    20
+  ],
+  "mainnet_authenticated": false,
+  "maker": {
+    "attempts": 785568,
+    "by_direction": {
+      "LONG": {
+        "attempts": 392784,
+        "cancel_rate": 0.03292140209377159,
+        "fill_rate": 0.9670785979062284,
+        "fills": 379853,
+        "mean_one_hour_markout_bps": -1.587618608900458,
+        "negative_markout_share": 0.5088810671496605
+      },
+      "SHORT": {
+        "attempts": 392784,
+        "cancel_rate": 0.034876675220986586,
+        "fill_rate": 0.9651233247790134,
+        "fills": 379085,
+        "mean_one_hour_markout_bps": -0.7496379840938185,
+        "negative_markout_share": 0.5030138359470832
+      }
+    },
+    "by_hour_utc": {
+      "0": {
+        "attempts": 32736,
+        "cancel_rate": 0.032227517106549364,
+        "fill_rate": 0.9677724828934506,
+        "fills": 31681,
+        "mean_one_hour_markout_bps": -0.9958472602033076,
+        "negative_markout_share": 0.5048767400018939
+      },
+      "1": {
+        "attempts": 32736,
+        "cancel_rate": 0.03192204301075274,
+        "fill_rate": 0.9680779569892473,
+        "fills": 31691,
+        "mean_one_hour_markout_bps": -0.8584606828729623,
+        "negative_markout_share": 0.5051591934618661
+      },
+      "10": {
+        "attempts": 32736,
+        "cancel_rate": 0.03402981427174978,
+        "fill_rate": 0.9659701857282502,
+        "fills": 31622,
+        "mean_one_hour_markout_bps": -0.8204733842727078,
+        "negative_markout_share": 0.5058819808993739
+      },
+      "11": {
+        "attempts": 32736,
+        "cancel_rate": 0.032624633431085015,
+        "fill_rate": 0.967375366568915,
+        "fills": 31668,
+        "mean_one_hour_markout_bps": -0.8072823913170168,
+        "negative_markout_share": 0.504420866489832
+      },
+      "12": {
+        "attempts": 32736,
+        "cancel_rate": 0.03351050830889546,
+        "fill_rate": 0.9664894916911045,
+        "fills": 31639,
+        "mean_one_hour_markout_bps": -1.3487834204554923,
+        "negative_markout_share": 0.5048200006321313
+      },
+      "13": {
+        "attempts": 32736,
+        "cancel_rate": 0.02843963831867058,
+        "fill_rate": 0.9715603616813294,
+        "fills": 31805,
+        "mean_one_hour_markout_bps": -1.249574436880049,
+        "negative_markout_share": 0.5050149347586858
+      },
+      "14": {
+        "attempts": 32736,
+        "cancel_rate": 0.026454056695992212,
+        "fill_rate": 0.9735459433040078,
+        "fills": 31870,
+        "mean_one_hour_markout_bps": -1.0856755012374681,
+        "negative_markout_share": 0.5057106997176027
+      },
+      "15": {
+        "attempts": 32736,
+        "cancel_rate": 0.02905058651026393,
+        "fill_rate": 0.9709494134897361,
+        "fills": 31785,
+        "mean_one_hour_markout_bps": -1.6066793487820266,
+        "negative_markout_share": 0.5060563158722667
+      },
+      "16": {
+        "attempts": 32736,
+        "cancel_rate": 0.024040811339198442,
+        "fill_rate": 0.9759591886608016,
+        "fills": 31949,
+        "mean_one_hour_markout_bps": -0.8731032842381992,
+        "negative_markout_share": 0.503646436508185
+      },
+      "17": {
+        "attempts": 32736,
+        "cancel_rate": 0.027065004887585564,
+        "fill_rate": 0.9729349951124144,
+        "fills": 31850,
+        "mean_one_hour_markout_bps": -0.9579522099735386,
+        "negative_markout_share": 0.5049293563579278
+      },
+      "18": {
+        "attempts": 32736,
+        "cancel_rate": 0.028042521994134928,
+        "fill_rate": 0.9719574780058651,
+        "fills": 31818,
+        "mean_one_hour_markout_bps": -0.6892908759312718,
+        "negative_markout_share": 0.5044628826450437
+      },
+      "19": {
+        "attempts": 32736,
+        "cancel_rate": 0.03305229716520042,
+        "fill_rate": 0.9669477028347996,
+        "fills": 31654,
+        "mean_one_hour_markout_bps": -1.1817199966940366,
+        "negative_markout_share": 0.505686485120364
+      },
+      "2": {
+        "attempts": 32736,
+        "cancel_rate": 0.03406036168132942,
+        "fill_rate": 0.9659396383186706,
+        "fills": 31621,
+        "mean_one_hour_markout_bps": -1.1183408914910704,
+        "negative_markout_share": 0.5056133582113153
+      },
+      "20": {
+        "attempts": 32736,
+        "cancel_rate": 0.03448802541544482,
+        "fill_rate": 0.9655119745845552,
+        "fills": 31607,
+        "mean_one_hour_markout_bps": -1.4322554899464517,
+        "negative_markout_share": 0.506533362862657
+      },
+      "21": {
+        "attempts": 32736,
+        "cancel_rate": 0.048295454545454586,
+        "fill_rate": 0.9517045454545454,
+        "fills": 31155,
+        "mean_one_hour_markout_bps": -1.8946439224362701,
+        "negative_markout_share": 0.5081688332530894
+      },
+      "22": {
+        "attempts": 32736,
+        "cancel_rate": 0.04169721407624638,
+        "fill_rate": 0.9583027859237536,
+        "fills": 31371,
+        "mean_one_hour_markout_bps": -1.6637539765658262,
+        "negative_markout_share": 0.5077619457460713
+      },
+      "23": {
+        "attempts": 32640,
+        "cancel_rate": 0.035263480392156876,
+        "fill_rate": 0.9647365196078431,
+        "fills": 31489,
+        "mean_one_hour_markout_bps": -1.0131377632391578,
+        "negative_markout_share": 0.5061132458953921
+      },
+      "3": {
+        "attempts": 32736,
+        "cancel_rate": 0.03818426197458458,
+        "fill_rate": 0.9618157380254154,
+        "fills": 31486,
+        "mean_one_hour_markout_bps": -1.1037172755148417,
+        "negative_markout_share": 0.5060979482944801
+      },
+      "4": {
+        "attempts": 32736,
+        "cancel_rate": 0.03894794721407624,
+        "fill_rate": 0.9610520527859238,
+        "fills": 31461,
+        "mean_one_hour_markout_bps": -1.4688603702976675,
+        "negative_markout_share": 0.5081211658879248
+      },
+      "5": {
+        "attempts": 32736,
+        "cancel_rate": 0.0356182795698925,
+        "fill_rate": 0.9643817204301075,
+        "fills": 31570,
+        "mean_one_hour_markout_bps": -1.359393524064952,
+        "negative_markout_share": 0.5074754513778904
+      },
+      "6": {
+        "attempts": 32736,
+        "cancel_rate": 0.037878787878787845,
+        "fill_rate": 0.9621212121212122,
+        "fills": 31496,
+        "mean_one_hour_markout_bps": -1.2331017604565415,
+        "negative_markout_share": 0.5054610109220219
+      },
+      "7": {
+        "attempts": 32736,
+        "cancel_rate": 0.038062072336265906,
+        "fill_rate": 0.9619379276637341,
+        "fills": 31490,
+        "mean_one_hour_markout_bps": -1.2883710192587268,
+        "negative_markout_share": 0.5082248332804065
+      },
+      "8": {
+        "attempts": 32736,
+        "cancel_rate": 0.03387707722385147,
+        "fill_rate": 0.9661229227761485,
+        "fills": 31627,
+        "mean_one_hour_markout_bps": -0.881012151154572,
+        "negative_markout_share": 0.5059284788313783
+      },
+      "9": {
+        "attempts": 32736,
+        "cancel_rate": 0.03674853372434017,
+        "fill_rate": 0.9632514662756598,
+        "fills": 31533,
+        "mean_one_hour_markout_bps": -1.1491410230088932,
+        "negative_markout_share": 0.5067706846795421
+      }
+    },
+    "by_liquidity_quintile": {
+      "1": {
+        "attempts": 157114,
+        "cancel_rate": 0.03937904960729155,
+        "fill_rate": 0.9606209503927085,
+        "fills": 150927,
+        "mean_one_hour_markout_bps": -1.3173372311955713,
+        "negative_markout_share": 0.5062579922744108
+      },
+      "2": {
+        "attempts": 157114,
+        "cancel_rate": 0.03088203470091777,
+        "fill_rate": 0.9691179652990822,
+        "fills": 152262,
+        "mean_one_hour_markout_bps": -1.2630686032081866,
+        "negative_markout_share": 0.5054248597811667
+      },
+      "3": {
+        "attempts": 157112,
+        "cancel_rate": 0.02724171291817301,
+        "fill_rate": 0.972758287081827,
+        "fills": 152832,
+        "mean_one_hour_markout_bps": -1.194296252067012,
+        "negative_markout_share": 0.5048484610552764
+      },
+      "4": {
+        "attempts": 157114,
+        "cancel_rate": 0.029768193795587927,
+        "fill_rate": 0.9702318062044121,
+        "fills": 152437,
+        "mean_one_hour_markout_bps": -1.0321356810297184,
+        "negative_markout_share": 0.5052644699121605
+      },
+      "5": {
+        "attempts": 157114,
+        "cancel_rate": 0.04222411751976274,
+        "fill_rate": 0.9577758824802373,
+        "fills": 150480,
+        "mean_one_hour_markout_bps": -1.0382558950524943,
+        "negative_markout_share": 0.5079877724614567
+      }
+    },
+    "by_symbol": {
+      "1000BONKUSDT": {
+        "attempts": 5952,
+        "cancel_rate": 0.02620967741935487,
+        "fill_rate": 0.9737903225806451,
+        "fills": 5796,
+        "one_hour_markout_bps": {
+          "count": 5796,
+          "mean": -1.217510802278251,
+          "p10": -129.80984659013262,
+          "p50": -1.5879234702781408,
+          "p90": 124.922741561046,
+          "p99": 305.94856156922543
+        }
+      },
+      "1000PEPEUSDT": {
+        "attempts": 65464,
+        "cancel_rate": 0.02719051692533303,
+        "fill_rate": 0.972809483074667,
+        "fills": 63684,
+        "one_hour_markout_bps": {
+          "count": 63684,
+          "mean": -1.403151700480634,
+          "p10": -124.1317276572309,
+          "p50": -1.0322374840604498,
+          "p90": 120.91767783034994,
+          "p99": 333.25214602877986
+        }
+      },
+      "AAVEUSDT": {
+        "attempts": 5952,
+        "cancel_rate": 0.03461021505376349,
+        "fill_rate": 0.9653897849462365,
+        "fills": 5746,
+        "one_hour_markout_bps": {
+          "count": 5746,
+          "mean": -1.3180868355122637,
+          "p10": -100.62748864968884,
+          "p50": -1.0057079179476291,
+          "p90": 97.89194859263606,
+          "p99": 221.5104466556149
+        }
+      },
+      "ADAUSDT": {
+        "attempts": 58368,
+        "cancel_rate": 0.03308319627192979,
+        "fill_rate": 0.9669168037280702,
+        "fills": 56437,
+        "one_hour_markout_bps": {
+          "count": 56437,
+          "mean": -1.1510786607828407,
+          "p10": -102.87934460019365,
+          "p50": -1.0905098364721866,
+          "p90": 100.20146947155696,
+          "p99": 275.9241343654265
+        }
+      },
+      "AUCTIONUSDT": {
+        "attempts": 5760,
+        "cancel_rate": 0.03645833333333337,
+        "fill_rate": 0.9635416666666666,
+        "fills": 5550,
+        "one_hour_markout_bps": {
+          "count": 5550,
+          "mean": -1.1158011662892184,
+          "p10": -121.22449679004454,
+          "p50": -1.23476785837906,
+          "p90": 119.17075944690893,
+          "p99": 339.5533662212204
+        }
+      },
+      "AVAXUSDT": {
+        "attempts": 7288,
+        "cancel_rate": 0.031147091108671754,
+        "fill_rate": 0.9688529088913282,
+        "fills": 7061,
+        "one_hour_markout_bps": {
+          "count": 7061,
+          "mean": -1.3328496904449894,
+          "p10": -92.20521061739429,
+          "p50": -1.0249065690925985,
+          "p90": 90.0196312402457,
+          "p99": 264.0075290098291
+        }
+      },
+      "BNBUSDT": {
+        "attempts": 47800,
+        "cancel_rate": 0.053974895397489564,
+        "fill_rate": 0.9460251046025104,
+        "fills": 45220,
+        "one_hour_markout_bps": {
+          "count": 45220,
+          "mean": -1.1157788501918653,
+          "p10": -62.27308863515578,
+          "p50": -0.9134542258248946,
+          "p90": 59.99025978804951,
+          "p99": 180.54094887442332
+        }
+      },
+      "BTCUSDT": {
+        "attempts": 65464,
+        "cancel_rate": 0.07298667970182082,
+        "fill_rate": 0.9270133202981792,
+        "fills": 60686,
+        "one_hour_markout_bps": {
+          "count": 60686,
+          "mean": -1.1233777926174873,
+          "p10": -46.16824169134781,
+          "p50": -0.9452445026092438,
+          "p90": 43.808505905382766,
+          "p99": 135.67215184639588
+        }
+      },
+      "DOGEUSDT": {
+        "attempts": 65464,
+        "cancel_rate": 0.026762800928754715,
+        "fill_rate": 0.9732371990712453,
+        "fills": 63712,
+        "one_hour_markout_bps": {
+          "count": 63712,
+          "mean": -0.9524004503545257,
+          "p10": -100.84378533042171,
+          "p50": -0.8426967074215419,
+          "p90": 98.36278439139328,
+          "p99": 282.67758510123826
+        }
+      },
+      "ENAUSDT": {
+        "attempts": 34752,
+        "cancel_rate": 0.03309162062615101,
+        "fill_rate": 0.966908379373849,
+        "fills": 33602,
+        "one_hour_markout_bps": {
+          "count": 33602,
+          "mean": -1.774906383887748,
+          "p10": -154.16979102637217,
+          "p50": -1.39961692253332,
+          "p90": 150.56621242056735,
+          "p99": 385.00190430386175
+        }
+      },
+      "ETHUSDT": {
+        "attempts": 65464,
+        "cancel_rate": 0.03828058169375537,
+        "fill_rate": 0.9617194183062446,
+        "fills": 62958,
+        "one_hour_markout_bps": {
+          "count": 62958,
+          "mean": -1.0550729394888687,
+          "p10": -76.42605119940701,
+          "p50": -0.8329889407704405,
+          "p90": 74.01331642623455,
+          "p99": 216.0502659136344
+        }
+      },
+      "FARTCOINUSDT": {
+        "attempts": 35136,
+        "cancel_rate": 0.023138661202185773,
+        "fill_rate": 0.9768613387978142,
+        "fills": 34323,
+        "one_hour_markout_bps": {
+          "count": 34323,
+          "mean": -1.6663470237609843,
+          "p10": -194.05984169591494,
+          "p50": -1.2991188317457159,
+          "p90": 190.14140130055867,
+          "p99": 478.23811329876776
+        }
+      },
+      "HBARUSDT": {
+        "attempts": 5952,
+        "cancel_rate": 0.029401881720430123,
+        "fill_rate": 0.9705981182795699,
+        "fills": 5777,
+        "one_hour_markout_bps": {
+          "count": 5777,
+          "mean": -1.9756825252551897,
+          "p10": -145.1508240317012,
+          "p50": -1.8521156508999326,
+          "p90": 142.8429609705829,
+          "p99": 354.1775387173256
+        }
+      },
+      "HYPEUSDT": {
+        "attempts": 7096,
+        "cancel_rate": 0.024239007891770026,
+        "fill_rate": 0.97576099210823,
+        "fills": 6924,
+        "one_hour_markout_bps": {
+          "count": 6924,
+          "mean": -1.0182465193891905,
+          "p10": -145.68083373417818,
+          "p50": -1.1110016048154758,
+          "p90": 143.74314790297493,
+          "p99": 311.36152979891807
+        }
+      },
+      "LABUSDT": {
+        "attempts": 0,
+        "cancel_rate": 0.0,
+        "fill_rate": 0.0,
+        "fills": 0,
+        "one_hour_markout_bps": {
+          "count": 0
+        }
+      },
+      "LINKUSDT": {
+        "attempts": 34752,
+        "cancel_rate": 0.029063075506445712,
+        "fill_rate": 0.9709369244935543,
+        "fills": 33742,
+        "one_hour_markout_bps": {
+          "count": 33742,
+          "mean": -1.1205516913983982,
+          "p10": -106.57238591478068,
+          "p50": -0.8886763072191162,
+          "p90": 104.111681087544,
+          "p99": 278.0090737931895
+        }
+      },
+      "LTCUSDT": {
+        "attempts": 7288,
+        "cancel_rate": 0.03306805708013172,
+        "fill_rate": 0.9669319429198683,
+        "fills": 7047,
+        "one_hour_markout_bps": {
+          "count": 7047,
+          "mean": -1.0950581804136215,
+          "p10": -91.94190640971556,
+          "p50": -0.9682993792625716,
+          "p90": 90.0946921013728,
+          "p99": 249.53503023017964
+        }
+      },
+      "MOODENGUSDT": {
+        "attempts": 5760,
+        "cancel_rate": 0.028298611111111094,
+        "fill_rate": 0.9717013888888889,
+        "fills": 5597,
+        "one_hour_markout_bps": {
+          "count": 5597,
+          "mean": -1.6289099090099912,
+          "p10": -158.56845140982153,
+          "p50": -1.292180265956011,
+          "p90": 154.96577052689113,
+          "p99": 402.4825107399715
+        }
+      },
+      "NEARUSDT": {
+        "attempts": 0,
+        "cancel_rate": 0.0,
+        "fill_rate": 0.0,
+        "fills": 0,
+        "one_hour_markout_bps": {
+          "count": 0
+        }
+      },
+      "PAXGUSDT": {
+        "attempts": 0,
+        "cancel_rate": 0.0,
+        "fill_rate": 0.0,
+        "fills": 0,
+        "one_hour_markout_bps": {
+          "count": 0
+        }
+      },
+      "PENGUUSDT": {
+        "attempts": 5952,
+        "cancel_rate": 0.022513440860215006,
+        "fill_rate": 0.977486559139785,
+        "fills": 5818,
+        "one_hour_markout_bps": {
+          "count": 5818,
+          "mean": -1.3298398965910776,
+          "p10": -145.90729686991733,
+          "p50": -0.8892343355959564,
+          "p90": 143.90596324300046,
+          "p99": 346.86856830271074
+        }
+      },
+      "PIPPINUSDT": {
+        "attempts": 0,
+        "cancel_rate": 0.0,
+        "fill_rate": 0.0,
+        "fills": 0,
+        "one_hour_markout_bps": {
+          "count": 0
+        }
+      },
+      "PNUTUSDT": {
+        "attempts": 5760,
+        "cancel_rate": 0.029340277777777812,
+        "fill_rate": 0.9706597222222222,
+        "fills": 5591,
+        "one_hour_markout_bps": {
+          "count": 5591,
+          "mean": -1.9056037802303871,
+          "p10": -165.37064879060927,
+          "p50": -1.6244092407258215,
+          "p90": 160.18339138781147,
+          "p99": 396.0569652299485
+        }
+      },
+      "RAVEUSDT": {
+        "attempts": 0,
+        "cancel_rate": 0.0,
+        "fill_rate": 0.0,
+        "fills": 0,
+        "one_hour_markout_bps": {
+          "count": 0
+        }
+      },
+      "RIVERUSDT": {
+        "attempts": 0,
+        "cancel_rate": 0.0,
+        "fill_rate": 0.0,
+        "fills": 0,
+        "one_hour_markout_bps": {
+          "count": 0
+        }
+      },
+      "SIRENUSDT": {
+        "attempts": 0,
+        "cancel_rate": 0.0,
+        "fill_rate": 0.0,
+        "fills": 0,
+        "one_hour_markout_bps": {
+          "count": 0
+        }
+      },
+      "SOLUSDT": {
+        "attempts": 65464,
+        "cancel_rate": 0.025510204081632626,
+        "fill_rate": 0.9744897959183674,
+        "fills": 63794,
+        "one_hour_markout_bps": {
+          "count": 63794,
+          "mean": -0.8011629785165113,
+          "p10": -94.27332536860055,
+          "p50": -0.6964954704286042,
+          "p90": 92.46362995209323,
+          "p99": 252.00871294817577
+        }
+      },
+      "SUIUSDT": {
+        "attempts": 65464,
+        "cancel_rate": 0.026442013931321062,
+        "fill_rate": 0.9735579860686789,
+        "fills": 63733,
+        "one_hour_markout_bps": {
+          "count": 63733,
+          "mean": -1.1403365993824799,
+          "p10": -118.16724521347942,
+          "p50": -0.939727976349003,
+          "p90": 115.17164638733006,
+          "p99": 305.74110740543733
+        }
+      },
+      "TAOUSDT": {
+        "attempts": 0,
+        "cancel_rate": 0.0,
+        "fill_rate": 0.0,
+        "fills": 0,
+        "one_hour_markout_bps": {
+          "count": 0
+        }
+      },
+      "TRUMPUSDT": {
+        "attempts": 11712,
+        "cancel_rate": 0.031933060109289646,
+        "fill_rate": 0.9680669398907104,
+        "fills": 11338,
+        "one_hour_markout_bps": {
+          "count": 11338,
+          "mean": -1.1793802657085728,
+          "p10": -102.13902011204245,
+          "p50": -0.6633978315262468,
+          "p90": 99.39562836453058,
+          "p99": 283.4376818107688
+        }
+      },
+      "UNIUSDT": {
+        "attempts": 5952,
+        "cancel_rate": 0.03293010752688175,
+        "fill_rate": 0.9670698924731183,
+        "fills": 5756,
+        "one_hour_markout_bps": {
+          "count": 5756,
+          "mean": -1.2539906258623632,
+          "p10": -122.30201282066977,
+          "p50": -0.9583305110355544,
+          "p90": 118.79679596888515,
+          "p99": 317.8316758773428
+        }
+      },
+      "WIFUSDT": {
+        "attempts": 28992,
+        "cancel_rate": 0.024937913907284726,
+        "fill_rate": 0.9750620860927153,
+        "fills": 28269,
+        "one_hour_markout_bps": {
+          "count": 28269,
+          "mean": -1.734048515315686,
+          "p10": -167.31591371388666,
+          "p50": -1.3906778526584507,
+          "p90": 164.07247657582994,
+          "p99": 421.87135834763546
+        }
+      },
+      "WLDUSDT": {
+        "attempts": 0,
+        "cancel_rate": 0.0,
+        "fill_rate": 0.0,
+        "fills": 0,
+        "one_hour_markout_bps": {
+          "count": 0
+        }
+      },
+      "XRPUSDT": {
+        "attempts": 65464,
+        "cancel_rate": 0.025510204081632626,
+        "fill_rate": 0.9744897959183674,
+        "fills": 63794,
+        "one_hour_markout_bps": {
+          "count": 63794,
+          "mean": -0.7300702326012918,
+          "p10": -85.74158858919344,
+          "p50": -0.6439192808999072,
+          "p90": 84.07341168022809,
+          "p99": 248.7058245943884
+        }
+      },
+      "ZECUSDT": {
+        "attempts": 7096,
+        "cancel_rate": 0.015924464487034995,
+        "fill_rate": 0.984075535512965,
+        "fills": 6983,
+        "one_hour_markout_bps": {
+          "count": 6983,
+          "mean": -1.2380670990347609,
+          "p10": -273.49982358431464,
+          "p50": -1.2792509872816549,
+          "p90": 268.12060089560975,
+          "p99": 650.5718077252504
+        }
+      }
+    },
+    "by_volatility_quintile": {
+      "1": {
+        "attempts": 157114,
+        "cancel_rate": 0.05970187252568204,
+        "fill_rate": 0.940298127474318,
+        "fills": 147734,
+        "mean_one_hour_markout_bps": -1.0424183232330524,
+        "negative_markout_share": 0.5110536504799166
+      },
+      "2": {
+        "attempts": 157114,
+        "cancel_rate": 0.034821849103198965,
+        "fill_rate": 0.965178150896801,
+        "fills": 151643,
+        "mean_one_hour_markout_bps": -1.0046540971397866,
+        "negative_markout_share": 0.5057668339455168
+      },
+      "3": {
+        "attempts": 157112,
+        "cancel_rate": 0.02942486888334439,
+        "fill_rate": 0.9705751311166556,
+        "fills": 152489,
+        "mean_one_hour_markout_bps": -1.1786214731240579,
+        "negative_markout_share": 0.505439736636741
+      },
+      "4": {
+        "attempts": 157114,
+        "cancel_rate": 0.025319194979441684,
+        "fill_rate": 0.9746808050205583,
+        "fills": 153136,
+        "mean_one_hour_markout_bps": -1.2105881058422954,
+        "negative_markout_share": 0.5041923518963536
+      },
+      "5": {
+        "attempts": 157114,
+        "cancel_rate": 0.020227350840790748,
+        "fill_rate": 0.9797726491592093,
+        "fills": 153936,
+        "mean_one_hour_markout_bps": -1.4017344015585071,
+        "negative_markout_share": 0.5034884627377612
+      }
+    },
+    "by_weekday_utc": {
+      "0": {
+        "attempts": 110592,
+        "cancel_rate": 0.02930591724537035,
+        "fill_rate": 0.9706940827546297,
+        "fills": 107351,
+        "mean_one_hour_markout_bps": -1.336661244870765,
+        "negative_markout_share": 0.5052584512487075
+      },
+      "1": {
+        "attempts": 110592,
+        "cancel_rate": 0.03039098668981477,
+        "fill_rate": 0.9696090133101852,
+        "fills": 107231,
+        "mean_one_hour_markout_bps": -1.1391187547077934,
+        "negative_markout_share": 0.5059544348182895
+      },
+      "2": {
+        "attempts": 112896,
+        "cancel_rate": 0.033083545918367374,
+        "fill_rate": 0.9669164540816326,
+        "fills": 109161,
+        "mean_one_hour_markout_bps": -1.1089490594459674,
+        "negative_markout_share": 0.5054644057859492
+      },
+      "3": {
+        "attempts": 112896,
+        "cancel_rate": 0.031037414965986443,
+        "fill_rate": 0.9689625850340136,
+        "fills": 109392,
+        "mean_one_hour_markout_bps": -0.9976085511985575,
+        "negative_markout_share": 0.5051649115108966
+      },
+      "4": {
+        "attempts": 112896,
+        "cancel_rate": 0.03168402777777779,
+        "fill_rate": 0.9683159722222222,
+        "fills": 109319,
+        "mean_one_hour_markout_bps": -1.2863653806403808,
+        "negative_markout_share": 0.5057675244010648
+      },
+      "5": {
+        "attempts": 112896,
+        "cancel_rate": 0.041764101473922954,
+        "fill_rate": 0.958235898526077,
+        "fills": 108181,
+        "mean_one_hour_markout_bps": -0.9237748015706835,
+        "negative_markout_share": 0.5065214778935303
+      },
+      "6": {
+        "attempts": 112800,
+        "cancel_rate": 0.03986702127659569,
+        "fill_rate": 0.9601329787234043,
+        "fills": 108303,
+        "mean_one_hour_markout_bps": -1.3928884739743164,
+        "negative_markout_share": 0.5075298006518748
+      }
+    },
+    "cancel_rate": 0.03389903865737909,
+    "fill_rate": 0.9661009613426209,
+    "fills": 758938,
+    "limitations": "No order book, queue position, latency, partial-fill sequence or trade-level path is available. This cannot justify maker P&L.",
+    "model": "post-only limit at estimated half-spread; fill only if next-bar low/high crosses; unfilled attempts cancel; one-hour markout measures selection",
+    "quintile_edges": {
+      "intrabar_range_fraction": [
+        0.0032671282822896394,
+        0.004868308071613029,
+        0.006814356902927391,
+        0.010098339744623057
+      ],
+      "quote_volume_15m_usdt": [
+        2875572.31372508,
+        5679246.34235082,
+        12152821.442207994,
+        40883483.25138401
+      ]
+    }
+  },
+  "maker_assumed_fill": false,
+  "maker_can_justify_pass": false,
+  "manifest_sha256": "46e1bc1f874cd633cf8eb4c5d5a074ed556de266427155c0e2d8f40dcdda846d",
+  "real_money": false,
+  "scenarios": {
+    "ADVERSE_DYNAMIC_TAKER": {
+      "distribution": {
+        "count": 392832,
+        "mean": 20.923599379034815,
+        "p10": 20.923024947075774,
+        "p50": 20.923024947075774,
+        "p90": 20.923024947075774,
+        "p99": 20.923024947075774
+      },
+      "formula": "1.5 * BASE_DYNAMIC_TAKER",
+      "use_for_promotion": true
+    },
+    "BASE_DYNAMIC_TAKER": {
+      "distribution": {
+        "count": 392832,
+        "mean": 13.949066252689878,
+        "p10": 13.948683298050515,
+        "p50": 13.948683298050515,
+        "p90": 13.948683298050515,
+        "p99": 13.948683298050515
+      },
+      "formula": "10 + 2*(max(1.5, spread_proxy/2) + 15*sqrt(participation))",
+      "participation": 0.001,
+      "use_for_promotion": true
+    },
+    "OPTIMISTIC": {
+      "roundtrip_bps": 12.0,
+      "use_for_promotion": false
+    }
+  },
+  "schema": "b23-cost-surface-v1",
+  "scope": "TRAIN_ONLY",
+  "sealed_splits_opened": []
+}
