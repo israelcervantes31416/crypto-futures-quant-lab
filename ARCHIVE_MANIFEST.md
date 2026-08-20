@@ -10,7 +10,8 @@
 
 **Final tag:** `archive-final-20260820`
 
-**Global-memory maintenance tag:** `archive-final-20260820-global-memory`
+**Global-memory maintenance tags:** `archive-final-20260820-global-memory`,
+`archive-final-20260820-global-memory-v2`
 
 The maintenance tag corrects the successor to `external-research` and
 installs the permanent global prior-art gate. It changes no result, verdict, freeze,
@@ -62,9 +63,11 @@ The primary Git author identities in the preserved graph belong to Israel
 Cervantes Juárez. The inherited history contains 166 legacy
 `Co-Authored-By: ...` trailer lines, created before this archive mission. They
 remain because removing them would rewrite scientific provenance and require a
-forbidden force-push. Every commit created by the archive mission uses only
-`Israel Cervantes Juárez <israelcervantes31416@users.noreply.github.com>` and
-adds no co-author trailer.
+forbidden force-push. All archive content commits and this corrective commit use
+`Israel Cervantes Juárez <israelcervantes31416@users.noreply.github.com>` and add
+no co-author trailer. GitHub's server-generated merge commit `a6a0065...` used the
+same user's verified personal email instead of the requested noreply address. It
+has no co-author or agent attribution and is preserved rather than rewritten.
 
 ## Validation gates
 
