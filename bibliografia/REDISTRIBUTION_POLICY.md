@@ -12,9 +12,9 @@
 | `official_documents/*.pdf` | documentos oficiales (BIS, RiskMetrics/MSCI) con copyright del emisor | **NO** (local; misma regla) |
 | `user_provided/**` (incl. libros comprados) | material licenciado personalmente al usuario | **NO**, nunca; excepción única: `inbox/README.md` |
 
-## Clasificación por fuente descargada (18 filas del manifest)
+## Clasificación por fuente descargada (27 filas del manifest)
 
-- **Redistribución NO asumida (todas las descargas actuales):** las 16 de `open_access/` y las 2 de `official_documents/`. Ninguna declara una licencia abierta de redistribución (CC-BY o equivalente); permanecen locales.
+- **Redistribución NO asumida (todas las descargas actuales):** las 23 de `open_access/` y las 4 de `official_documents/`. Ninguna declara una licencia abierta de redistribución (CC-BY o equivalente); permanecen locales.
 - **Reconstrucción:** cualquier clon del repo puede reconstruir la biblioteca local ejecutando las URLs del manifest y verificando SHA-256 (el manifest y los hashes SÍ están versionados).
 - Si en el futuro una fuente tiene licencia explícita de redistribución (p. ej. CC-BY en Project Euclid/arXiv), puede pasarse a versionable añadiendo la evidencia de licencia a su fila del manifest; hasta entonces, no.
 

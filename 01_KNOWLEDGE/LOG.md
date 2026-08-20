@@ -311,3 +311,27 @@ esearch/b27-2-prospective-shadow; base 1473d03.
   [`B32_RESULT.md`](../docs/missions/B32_RESULT.md); evidencia externa
   hash-bound en
   [`B32_ARTIFACT_MANIFEST.json`](../docs/evidence/B32_ARTIFACT_MANIFEST.json).
+
+## [2026-08-20] maintenance | cierre documental del master y capa de navegación
+
+- Alineada la capa derivada con el canon archivado: `CURRENT_PROJECT_STATE.md` y
+  `RESEARCH_INDEX.md` afirmaban que el shadow público B27.2R seguía operando,
+  cuando [`docs/CURRENT_STATE.md`](../docs/CURRENT_STATE.md) declara colector y
+  shadow detenidos. Corregido en ambas páginas.
+- Añadidos B27 (`NO_PASS`) y B33 (`INCONCLUSIVE_REPLAY_DEFECTS`) al
+  [índice de campañas](20_wiki/campaigns/CAMPAIGN_INDEX.md); B27 al
+  [registro `NO_PASS`](20_wiki/campaigns/NO_PASS_REGISTRY.md), con nota explícita
+  de que B33 no es un NO_PASS definitivo y por eso no aparece en esa tabla.
+- Nueva capa de navegación, sin mover ni renombrar páginas existentes:
+  [mapa de contenido](MOC.md), [pipeline de investigación](20_wiki/RESEARCH_PIPELINE.md),
+  [métodos](20_wiki/methods/RESEARCH_METHODS_INDEX.md),
+  [backtesting](20_wiki/backtesting/BACKTESTING_INDEX.md),
+  [validación estadística](20_wiki/validation/STATISTICAL_VALIDATION_INDEX.md),
+  [capacidades preservadas](20_wiki/capabilities/PRESERVED_CAPABILITIES_INDEX.md)
+  y [travesía de investigación](40_research/RESEARCH_JOURNEY.md).
+- `00_HOME`: estado derivado actualizado al cierre archivado; guía de Obsidian
+  corregida (la bóveda ya no está en OneDrive ni se llama `Trading/`); los seis
+  documentos `PLAN_ONLY` de la migración llevan banner histórico sin alterar su
+  contenido.
+- Sin cambios científicos: ningún resultado, cifra, veredicto, freeze ni
+  clasificación fue modificado. `profitable_strategy_demonstrated=false`.

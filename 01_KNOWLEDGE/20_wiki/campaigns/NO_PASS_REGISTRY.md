@@ -4,7 +4,7 @@ type: campaign
 status: NO_PASS
 authority: derived
 created: 2026-07-28
-updated: 2026-07-31
+updated: 2026-08-20
 sources: ["docs/CURRENT_STATE.md", "docs/missions/B32_RESULT.md", "docs/engineering/PRESERVED_CAPABILITIES.md", "docs/engineering/REJECTED_ECONOMIC_COMPONENTS.md", "docs/consolidation/ACTIVE_CODE_SURFACE.json"]
 related: ["01_KNOWLEDGE/20_wiki/campaigns/CAMPAIGN_INDEX.md", "01_KNOWLEDGE/20_wiki/failures/FAILURE_REGISTRY.md"]
 tags: ["campaigns", "no-pass"]
@@ -19,6 +19,7 @@ aliases: ["NO PASS Registry"]
 | B24 | `B24_TRAIN_NO_PASS` | La fuente seleccionada no detalla la causa; investigación preservada, inactiva. |
 | B25 | `B25_TRAIN_NO_PASS` | No demuestra rentabilidad; el motor estadístico se preserva como baseline metodológica. |
 | B26 | `B26_TRAIN_NO_PASS` | Gross negativo, neto −504.79 USDT, PF 0.7905, 2/7 folds y 29/47 criterios fallidos. |
+| B27 | `NO_PASS` | Order flow prospectivo con muestra incompleta y reconciliación fallida; colector y shadow detenidos. |
 | B28 | `B28_ECONOMIC_NO_PASS` | H sin gross edge; S gross insuficiente para costos; L gross/net/drawdown fallidos. |
 | B29 | `B29_ECONOMIC_NO_PASS` | Stopping neto positivo pero dependiente de ETH; fixed 8h transversal con 27/30 trades mínimos. |
 | B30 | `B30_ECONOMIC_NO_PASS` | Escala bien predicha, pero el candidato limpio tuvo net adverso negativo y muestra insuficiente. |
@@ -32,6 +33,11 @@ El estado exacto de B24 está en la
 [superficie activa](../../../docs/consolidation/ACTIVE_CODE_SURFACE.json).
 El cierre B32 está en
 [`docs/missions/B32_RESULT.md`](../../../docs/missions/B32_RESULT.md).
+
+B33 no aparece en esta tabla: se preserva como
+`INCONCLUSIVE_REPLAY_DEFECTS` y no es un NO_PASS definitivo. Su estado vive en
+el [estado vigente](../authority/CURRENT_PROJECT_STATE.md) y en el
+[índice de campañas](CAMPAIGN_INDEX.md).
 
 Un `NO_PASS` no es una hipótesis vigente y no autoriza retuning o nuevas
 corridas.

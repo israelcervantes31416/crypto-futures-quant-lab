@@ -4,9 +4,9 @@ type: index
 status: ACTIVE
 authority: derived
 created: 2026-07-28
-updated: 2026-07-28
+updated: 2026-08-20
 sources: ["docs/START_HERE.md"]
-related: ["01_KNOWLEDGE/INDEX.md"]
+related: ["01_KNOWLEDGE/INDEX.md", "01_KNOWLEDGE/MOC.md"]
 tags: ["entrypoint", "workspace"]
 aliases: ["Workspace Home"]
 ---
@@ -17,6 +17,9 @@ Este portal de Obsidian no es autoridad canónica. La entrada canónica sigue
 siendo [`docs/START_HERE.md`](../docs/START_HERE.md); el canon permanece en
 `docs/`.
 
+- [Mapa de contenido de la bóveda](../01_KNOWLEDGE/MOC.md) — entrada humana recomendada
+- [Pipeline de investigación](../01_KNOWLEDGE/20_wiki/RESEARCH_PIPELINE.md)
+- [Travesía de investigación](../01_KNOWLEDGE/40_research/RESEARCH_JOURNEY.md)
 - [Mapa del workspace](WORKSPACE_MAP.md)
 - [Estado derivado](CURRENT_STATE.md)
 - [Índice de conocimiento](../01_KNOWLEDGE/INDEX.md)

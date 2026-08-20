@@ -1,0 +1,10 @@
+{
+  "newFileLocation": "folder",
+  "newFileFolderPath": "01_KNOWLEDGE/00_inbox",
+  "attachmentFolderPath": "01_KNOWLEDGE/10_sources/attachments",
+  "alwaysUpdateLinks": true,
+  "trashOption": "system",
+  "showUnsupportedFiles": false,
+  "useMarkdownLinks": true,
+  "propertiesInDocument": "visible"
+}
