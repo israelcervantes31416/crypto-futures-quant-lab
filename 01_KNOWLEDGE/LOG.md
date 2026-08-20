@@ -355,3 +355,17 @@ esearch/b27-2-prospective-shadow; base 1473d03.
   contenido.
 - Sin cambios científicos: ningún resultado, cifra, veredicto, freeze ni
   clasificación fue modificado. `profitable_strategy_demonstrated=false`.
+
+## [2026-08-20] archive | canon definitivo de investigación y toolbox
+
+- Recuperada genealógicamente la rama B23 cerrada fuera de `main`: causalidad
+  next-open, nueve ledgers y evidencia TRAIN `B23_NO_PASS`. Dos fallos de test
+  eran sólo CRLF/LF; los cinco pares JSON son semánticamente idénticos.
+- Recuperada la rama B33 y su artefacto terminal local antes de archivarla. La
+  auditoría adversarial reproduce latencia inoperante, doble costo y nulls
+  contaminados; se preserva el NO_PASS emitido y se mantiene
+  `INCONCLUSIVE_REPLAY_DEFECTS` como autoridad exacta.
+- Creado `50_final_canon/` como router por mecanismo, clase de fallo, near-miss,
+  capacidad, dataset, activos subutilizados, historia y procedencia.
+- Estado final: `ARCHIVED_RESEARCH_AND_TOOLBOX_CANON`. No se abrió holdout, no
+  se ejecutó investigación nueva y no se tocó dinero real/mainnet.

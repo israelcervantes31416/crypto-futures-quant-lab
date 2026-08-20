@@ -28,6 +28,7 @@ El laboratorio está archivado. `profitable_strategy_demonstrated=false`.
 | ver todos los veredictos | [registro `NO_PASS`](20_wiki/campaigns/NO_PASS_REGISTRY.md) |
 | saber qué vale la pena reutilizar | [capacidades preservadas](20_wiki/capabilities/PRESERVED_CAPABILITIES_INDEX.md) |
 | saber qué NO repetir | [fallos verificables](20_wiki/failures/FAILURE_REGISTRY.md) |
+| recuperar el canon final por mecanismo/activo | [visión final del archivo](50_final_canon/FINAL_OVERVIEW.md) |
 
 ## El recorrido
 
@@ -64,6 +65,9 @@ Mapa completo de etapas: [pipeline de investigación](20_wiki/RESEARCH_PIPELINE.
 
 **Qué quedó**
 
+- [canon final del archivo](50_final_canon/FINAL_OVERVIEW.md)
+- [near-misses](50_final_canon/NEAR_MISSES.md)
+- [activos subutilizados](50_final_canon/UNDERUSED_ASSETS_AND_OPEN_QUESTIONS.md)
 - [capacidades preservadas](20_wiki/capabilities/PRESERVED_CAPABILITIES_INDEX.md)
 - [registro `NO_PASS`](20_wiki/campaigns/NO_PASS_REGISTRY.md)
 - [fallos verificables](20_wiki/failures/FAILURE_REGISTRY.md)

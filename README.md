@@ -1,6 +1,6 @@
 # Crypto Futures Quant Lab
 
-> **LABORATORIO ARCHIVADO**
+> **ARCHIVED_RESEARCH_AND_TOOLBOX_CANON — SOLO LECTURA CIENTÍFICA**
 >
 > Este repositorio conserva la investigación cuantitativa, financiera, estadística, computacional y operativa desarrollada para estudiar la viabilidad de un sistema automatizado de trading de futuros cripto.
 >

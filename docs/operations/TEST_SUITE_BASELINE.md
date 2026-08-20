@@ -23,17 +23,18 @@ una condición heredada. Aquí queda el corte exacto.
 
 ## Corte medido
 
-`python -m unittest discover -s tests`, en `main` a la altura del merge
-`f70fa854172c5413656921c33e8957364e4af1e2`:
+`python -m unittest discover -s tests`, repetido durante el cierre terminal del
+canon el 2026-08-20 tras integrar las ramas históricas B23 y B33:
 
 ```text
-Ran 2891 tests
+Ran 2992 tests
 FAILED (failures=11, errors=10, skipped=10)
 ```
 
-El mismo comando se ejecutó dos veces: una sobre `main` limpio y otra con el
-mantenimiento documental de 2026-08-20 aplicado. Los conjuntos de fallos
-resultaron **idénticos**, así que ese mantenimiento no introdujo regresiones.
+El corte previo sobre `main` era 2,891 tests con los mismos 11 fallos, 10 errores
+y 10 skips. Los 101 tests añadidos por B23 (24) y B33 (77) pasan; el conjunto de
+21 hallazgos resultó **idéntico**, así que la recuperación genealógica y el
+canon final no introdujeron regresiones.
 
 ## Causas de los 21 hallazgos
 
