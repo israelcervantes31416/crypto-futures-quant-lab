@@ -5,7 +5,8 @@
   "archive_date": "2026-08-20",
   "default_branch": "main",
   "final_tag": "archive-final-20260820",
-  "global_memory_maintenance_tag": "archive-final-20260820-global-memory",
+  "global_memory_maintenance_tag": "archive-final-20260820-global-memory-v2",
+  "prior_global_memory_maintenance_tag": "archive-final-20260820-global-memory",
   "global_prior_art_gate_installed": true,
   "remote_required_state": {
     "private": true,
@@ -44,7 +45,14 @@
   "external_data_policy": "resolve_through_TRADING_DATA_ROOT_manifests_never_copy_tapes_to_git",
   "secrets_policy": "no_secrets_signed_payloads_exact_account_metadata_or_runtime_state",
   "authorship": {
-    "archive_mission_commits": "Israel Cervantes Juárez <israelcervantes31416@users.noreply.github.com>",
+    "archive_content_and_corrective_commits": "Israel Cervantes Juárez <israelcervantes31416@users.noreply.github.com>",
+    "github_server_merge_commit_exception": {
+      "commit": "a6a0065cf9b48d54744ce5eb2b225012a2a2a462",
+      "author": "Israel Cervantes Juárez",
+      "email_class": "same_user_verified_personal_email_not_requested_noreply",
+      "coauthor_or_agent_attribution": false,
+      "disposition": "preserve_no_history_rewrite"
+    },
     "archive_mission_coauthor_trailers_added": 0,
     "inherited_legacy_coauthor_trailer_lines": 166,
     "disposition": "preserved_without_history_rewrite_or_force_push"
