@@ -89,7 +89,7 @@ La fuente de estado es `docs/CURRENT_STATE.md`; el canon anterior en
   `00_HOME/START_HERE.md` es sólo el portal del workspace y Obsidian.
 - Antes de tareas históricas, científicas, arquitectónicas, de investigación
   o evaluación de campañas, leer `01_KNOWLEDGE/INDEX.md`.
-- No recorrer todo `Trading` por defecto: usar índices, manifests y `rg`, y
+- No recorrer toda la bóveda por defecto: usar índices, manifests y `rg`, y
   leer sólo las páginas necesarias.
 - Tratar `01_KNOWLEDGE/` como capa derivada: no inventar hechos internos,
   completarlos con web, mezclar campañas/datasets/splits/configuraciones,
