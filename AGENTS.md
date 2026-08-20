@@ -5,6 +5,23 @@
 Leer sólo `docs/START_HERE.md` al comenzar. Seguir sus enlaces según la tarea;
 no cargar todo el canon ni `docs/archive/` por defecto.
 
+## Gate global de prior art
+
+Antes de cualquier mantenimiento, reactivación propuesta o implementación:
+
+1. Leer `~/research-workspace/00_HOME.md` y
+   `~/research-workspace/Global/00_MASTER_INDEX.md`.
+2. Buscar Alpha Map, Negative Knowledge, Open Hypotheses, Underused Assets, Data
+   Assets, Capability Registry y Experiment Registry.
+3. Seguir sólo enlaces locales relevantes, verificar decisiones materiales en
+   artefactos/código y buscar implementación existente en los cuatro repositorios.
+4. Registrar `PREWORK`: conocimiento, fallos, código, datos y tests reutilizados,
+   incertidumbre abierta y necesidad del trabajo propuesto.
+
+Nada puede llamarse nuevo ni implementarse antes de cerrar el gate. Este archivo no
+queda reactivado: investigación económica nueva pertenece exclusivamente a
+`external-research` y requiere mandato explícito.
+
 ## Objetivo
 
 Preservar y mantener una plataforma reproducible para investigación y

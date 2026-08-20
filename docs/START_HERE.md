@@ -53,7 +53,8 @@ Consultar [`ARCHIVE_INDEX.md`](ARCHIVE_INDEX.md) sólo para linaje o recuperaci�
 No crear experimentos ni ramas de investigación en el laboratorio legado. El
 mantenimiento documental pequeño puede usar una rama temporal corta y debe
 cerrarla tras integrarla o rechazarla. No ejecutar investigación desde `main`.
-Toda investigación nueva continúa en `external-research`.
+Toda investigación nueva continúa en `external-research`, después del
+gate global de `~/research-workspace/00_HOME.md`.
 
 ## Validación focal habitual
 
