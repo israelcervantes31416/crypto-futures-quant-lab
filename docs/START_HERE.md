@@ -61,5 +61,23 @@ python -m unittest tests.test_canonical_docs
 git diff --check
 ```
 
+Para la bóveda derivada, además:
+
+```powershell
+python scripts/validate_knowledge.py
+```
+
 Elegir pruebas adicionales únicamente desde la superficie afectada. La suite
 completa no es un ritual de inicio.
+
+`--mode repo` es el modo vinculante y el único reproducible desde un clon
+limpio. `--mode local-full` **falla por diseño en este cierre**: exige los
+respaldos previos a Git (`_baseline_original_*`, `_pre_claude_review_*`,
+`_pre_v12_cleanup_*`, `_pre_expert_consolidation_*`, `_archive_deprecated_*`),
+retirados de la máquina porque la historia Git y los dos PDF de origen
+versionados ya cubren su función. No es una regresión y no debe «arreglarse»
+cambiando resultados.
+
+La suite completa tampoco pasa limpia en este cierre. Su corte exacto, las
+causas y qué cuenta como regresión nueva están en
+[`operations/TEST_SUITE_BASELINE.md`](operations/TEST_SUITE_BASELINE.md).

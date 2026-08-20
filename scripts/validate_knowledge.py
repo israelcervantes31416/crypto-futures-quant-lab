@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import os
 import re
+import subprocess
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -29,6 +30,7 @@ REQUIRED_PAGES = {
         "00_HOME/OBSIDIAN_GUIDE.md",
         "00_HOME/MIGRATION_REPORT.md",
         "01_KNOWLEDGE/INDEX.md",
+        "01_KNOWLEDGE/MOC.md",
         "01_KNOWLEDGE/LOG.md",
         "01_KNOWLEDGE/00_inbox/README.md",
         "01_KNOWLEDGE/10_sources/README.md",
@@ -39,7 +41,12 @@ REQUIRED_PAGES = {
         "01_KNOWLEDGE/20_wiki/authority/CURRENT_PROJECT_STATE.md",
         "01_KNOWLEDGE/20_wiki/campaigns/CAMPAIGN_INDEX.md",
         "01_KNOWLEDGE/20_wiki/campaigns/NO_PASS_REGISTRY.md",
+        "01_KNOWLEDGE/20_wiki/RESEARCH_PIPELINE.md",
         "01_KNOWLEDGE/20_wiki/architecture/SYSTEM_MAP.md",
+        "01_KNOWLEDGE/20_wiki/methods/RESEARCH_METHODS_INDEX.md",
+        "01_KNOWLEDGE/20_wiki/backtesting/BACKTESTING_INDEX.md",
+        "01_KNOWLEDGE/20_wiki/validation/STATISTICAL_VALIDATION_INDEX.md",
+        "01_KNOWLEDGE/20_wiki/capabilities/PRESERVED_CAPABILITIES_INDEX.md",
         "01_KNOWLEDGE/20_wiki/strategies/STRATEGY_INDEX.md",
         "01_KNOWLEDGE/20_wiki/execution/EXECUTION_INDEX.md",
         "01_KNOWLEDGE/20_wiki/risk/RISK_INDEX.md",
@@ -50,6 +57,7 @@ REQUIRED_PAGES = {
         "01_KNOWLEDGE/30_decisions/DECISION_LOG.md",
         "01_KNOWLEDGE/30_decisions/CONFLICT_LOG.md",
         "01_KNOWLEDGE/40_research/RESEARCH_INDEX.md",
+        "01_KNOWLEDGE/40_research/RESEARCH_JOURNEY.md",
         "01_KNOWLEDGE/50_templates/SOURCE.md",
         "01_KNOWLEDGE/50_templates/CAMPAIGN.md",
         "01_KNOWLEDGE/50_templates/DECISION.md",
@@ -104,6 +112,37 @@ WIKILINK = re.compile(r"\[\[([^\]]+)\]\]")
 EXTERNAL_SCHEMES = ("http://", "https://", "mailto:", "obsidian:")
 
 
+def git_ignored(paths: list[Path]) -> set[Path]:
+    """Return the subset of paths Git ignores.
+
+    The derived layer that this validator governs is the versioned one.  Local
+    only material - for example notes about the successor project - is ignored on
+    purpose and must not make the lint result depend on one machine's contents.
+    Any Git failure yields an empty set so the validator still runs standalone.
+    """
+    if not paths:
+        return set()
+    try:
+        completed = subprocess.run(
+            ["git", "check-ignore", "--stdin", "-z"],
+            cwd=ROOT,
+            input="\0".join(str(path) for path in paths),
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return set()
+    if completed.returncode not in {0, 1}:
+        return set()
+    ignored: set[Path] = set()
+    for entry in completed.stdout.split("\0"):
+        candidate = entry.strip()
+        if candidate:
+            ignored.add((ROOT / candidate).resolve())
+    return ignored
+
+
 def markdown_files() -> list[Path]:
     files: list[Path] = []
     if KNOWLEDGE.exists():
@@ -119,7 +158,9 @@ def markdown_files() -> list[Path]:
                 if name.lower().endswith(".md")
             )
     files.extend(path for path in PORTAL_PAGES if path.exists())
-    return sorted(set(files))
+    unique = sorted(set(files))
+    ignored = git_ignored(unique)
+    return [path for path in unique if path.resolve() not in ignored]
 
 
 def parse_scalar(value: str):
