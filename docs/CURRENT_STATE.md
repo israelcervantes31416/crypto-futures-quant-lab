@@ -11,7 +11,7 @@
 - Todas las campañas y procesos están detenidos; B27 terminó `NO_PASS` con
   muestra incompleta y reconciliación fallida.
 - No hay shadow, Demo, live ni nueva misión activa. Toda investigación nueva
-  continúa en `external-research`.
+  continúa en `external-research` después del gate global de prior art.
 - B33 se preserva como `INCONCLUSIVE_REPLAY_DEFECTS`: no es PASS ni NO_PASS
   definitivo y su replay no debe copiarse. Sus 12 finalistas exactos están
   congelados para reproducción sin retuning en un motor nuevo.

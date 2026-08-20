@@ -369,3 +369,12 @@ esearch/b27-2-prospective-shadow; base 1473d03.
   capacidad, dataset, activos subutilizados, historia y procedencia.
 - Estado final: `ARCHIVED_RESEARCH_AND_TOOLBOX_CANON`. No se abrió holdout, no
   se ejecutó investigación nueva y no se tocó dinero real/mainnet.
+
+## [2026-08-20] archive maintenance | global prior-art gate
+
+- Corregido el sucesor obsoleto `external-research`: el único frontier
+  activo es `external-research`.
+- Instalado el gate global de recuperación/PREWORK en ambos contratos de agente.
+- Sin cambios científicos: resultados, freezes, splits sellados, datos, runtime y
+  economía permanecen intactos. Tag de mantenimiento:
+  `archive-final-20260820-global-memory`.
