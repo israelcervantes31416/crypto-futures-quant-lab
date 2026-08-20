@@ -45,7 +45,7 @@
     {"path":"README.md","classification":"DOCUMENTATION","tracked":true},
     {"path":"references.bib","classification":"ACTIVE_RESEARCH","tracked":true,"economic_state":"REFERENCE_ONLY"},
     {"path":"requirements-b8.txt","classification":"CONFIGURATION","tracked":true},
-    {"path":"artifacts","classification":"PAUSED_TRACK_A_PRESERVED","tracked":true,"tracked_files":3,"local_external_path":"~\\TradingData\\repository-local\\artifacts","reason":"Sanitized G6 terminal evidence remains tracked; mutable G5 artifacts are external and absent fail-closed from the repository tree"},
+    {"path":"artifacts","classification":"PAUSED_TRACK_A_PRESERVED","tracked":true,"tracked_files":3,"local_external_path":"%TRADING_DATA_ROOT%\\External\\crypto-futures-quant-lab-repository-local\\artifacts","reason":"Sanitized G6 terminal evidence remains tracked; mutable G5 artifacts are external and absent fail-closed from the repository tree"},
     {"path":"b25engine","classification":"ACTIVE_RESEARCH","tracked":true,"economic_state":"B25_TRAIN_NO_PASS","operational_state":"INACTIVE"},
     {"path":"b26engine","classification":"ACTIVE_COLLECTOR","tracked":true,"economic_state":"B26_TRAIN_NO_PASS","active_files":["b26engine/collector.py","b26engine/durable.py","b26engine/paths.py","b26engine/cli.py"],"rejected_economic_files":["b26engine/campaign.py","b26engine/campaign2.py","b26engine/evaluation.py","b26engine/features.py","b26engine/model.py","b26engine/pipeline.py","b26engine/portfolio.py","b26engine/regime.py","b26engine/router.py","b26engine/stats.py","b26engine/survival.py","b26engine/terminal.py"]},
     {"path":"b27flow","classification":"ACTIVE_RESEARCH","tracked":true,"economic_state":"B27_2R_REPAIR_NO_ECONOMIC_RESULT","operational_state":"PROSPECTIVE_PUBLIC_ZERO_ORDER_ONLY","active_files":["b27flow/__init__.py","b27flow/__main__.py","b27flow/contracts.py","b27flow/coverage.py","b27flow/decision.py","b27flow/features.py","b27flow/pilot.py","b27flow/prospective.py","b27flow/reader.py","b27flow/shadow.py"],"network_surface":"none","order_surface":"none","reads":"durable segments written by the B26 public collector"},
@@ -75,7 +75,7 @@
     {"path":"b12alpha","classification":"TRANSITIVE_DEPENDENCY","tracked":true,"operational_state":"INACTIVE"},
     {"path":"b5","classification":"TRANSITIVE_DEPENDENCY","tracked":true,"operational_state":"INACTIVE"},
     {"path":"b6paper","classification":"TRANSITIVE_DEPENDENCY","tracked":true,"operational_state":"INACTIVE"},
-    {"path":"data","classification":"LOCAL_ONLY_EXTERNALIZE","tracked":false,"external_path":"~\\TradingData\\repository-local\\data","local_mount":"none","reason":"Mutable market data; no tracked files; no junction so path-confinement guards remain valid"},
+    {"path":"data","classification":"LOCAL_ONLY_EXTERNALIZE","tracked":false,"external_path":"%TRADING_DATA_ROOT%\\External\\crypto-futures-quant-lab-repository-local\\data","local_mount":"none","reason":"Mutable market data; no tracked files; no junction so path-confinement guards remain valid"},
     {"path":"g5evidence","classification":"PAUSED_TRACK_A_PRESERVED","tracked":true,"operational_state":"INACTIVE"},
     {"path":"g6eval","classification":"PAUSED_TRACK_A_PRESERVED","tracked":true,"operational_state":"INACTIVE_NO_VALID_RESULT"},
     {"path":"g3data","classification":"PAUSED_TRACK_A_PRESERVED","tracked":true,"operational_state":"INACTIVE"},
@@ -84,7 +84,7 @@
     {"path":"g4sim","classification":"PAUSED_TRACK_A_PRESERVED","tracked":true,"operational_state":"INACTIVE"},
     {"path":"b2data","classification":"TRANSITIVE_DEPENDENCY","tracked":true,"operational_state":"INACTIVE"},
     {"path":"configs","classification":"CONFIGURATION","tracked":true},
-    {"path":"evidence_local","classification":"LOCAL_ONLY_EXTERNALIZE","tracked":false,"external_path":"~\\TradingData\\repository-local\\evidence_local","local_mount":"none"},
+    {"path":"evidence_local","classification":"LOCAL_ONLY_EXTERNALIZE","tracked":false,"external_path":"%TRADING_DATA_ROOT%\\External\\crypto-futures-quant-lab-repository-local\\evidence_local","local_mount":"none"},
     {"path":"secrets","classification":"SECRET_EXAMPLE_ONLY","tracked":true,"tracked_files":["secrets/binance-demo.env.example"],"real_secret_files":0}
   ],
   "active_entrypoints": [

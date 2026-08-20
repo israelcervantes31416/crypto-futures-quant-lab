@@ -43,12 +43,16 @@ bibliografia/user_provided/manifests/*
 # ============================================================
 # Datos de mercado, outputs y artefactos regenerables
 # ============================================================
-data/
+/data/
 !data/schemas/
 !data/fixtures/
-datasets/
+/datasets/
+/downloads/
+/market_data/
+/raw/
 *.parquet
 *.feather
+*.arrow
 *.h5
 *.hdf5
 *.db
