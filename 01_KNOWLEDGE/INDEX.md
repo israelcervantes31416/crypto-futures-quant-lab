@@ -4,9 +4,9 @@ type: index
 status: ACTIVE
 authority: derived
 created: 2026-07-28
-updated: 2026-07-31
+updated: 2026-08-20
 sources: ["docs/START_HERE.md", "docs/DOCS_INDEX.md", "docs/NEXT_MISSION.md"]
-related: ["00_HOME/START_HERE.md", "01_KNOWLEDGE/LOG.md"]
+related: ["00_HOME/START_HERE.md", "01_KNOWLEDGE/LOG.md", "01_KNOWLEDGE/MOC.md"]
 tags: ["entrypoint", "knowledge"]
 aliases: ["Knowledge Index"]
 ---
@@ -15,6 +15,9 @@ aliases: ["Knowledge Index"]
 
 Esta capa es derivada. Empezar por
 [`docs/START_HERE.md`](../docs/START_HERE.md) para autoridad canónica.
+
+Para lectura humana guiada, usar el [mapa de contenido](MOC.md); esta página es
+el índice plano.
 
 ## Estado de misión
 
@@ -26,6 +29,9 @@ La autoridad de alcance permanece en
 
 ## Navegación
 
+- [Mapa de contenido](MOC.md)
+- [Pipeline de investigación](20_wiki/RESEARCH_PIPELINE.md)
+- [Travesía de investigación](40_research/RESEARCH_JOURNEY.md)
 - [Fuentes](10_sources/SOURCE_REGISTRY.md)
 - [Jerarquía de autoridad](20_wiki/authority/AUTHORITY_HIERARCHY.md)
 - [Estado vigente](20_wiki/authority/CURRENT_PROJECT_STATE.md)
@@ -39,6 +45,10 @@ La autoridad de alcance permanece en
 - [Datasets](20_wiki/datasets/DATASET_INDEX.md)
 - [Fallos](20_wiki/failures/FAILURE_REGISTRY.md)
 - [Conceptos](20_wiki/concepts/CONCEPT_INDEX.md)
+- [Métodos de investigación](20_wiki/methods/RESEARCH_METHODS_INDEX.md)
+- [Backtesting](20_wiki/backtesting/BACKTESTING_INDEX.md)
+- [Validación estadística](20_wiki/validation/STATISTICAL_VALIDATION_INDEX.md)
+- [Capacidades preservadas](20_wiki/capabilities/PRESERVED_CAPABILITIES_INDEX.md)
 - [Decisiones](30_decisions/DECISION_LOG.md)
 - [Conflictos](30_decisions/CONFLICT_LOG.md)
 - [Investigación](40_research/RESEARCH_INDEX.md)

@@ -1,5 +1,16 @@
 # Registro de riesgos
 
+> **DOCUMENTO HISTÓRICO — 2026-07-28**
+>
+> Es un registro de la etapa de diagnóstico y migración del workspace, no el
+> estado actual. La bóveda ya no está en OneDrive y su raíz ya no se llama
+> `Trading/`: hoy es la raíz del repositorio
+> `crypto-futures-quant-lab`. Para el estado vigente usar
+> [`docs/CURRENT_STATE.md`](../docs/CURRENT_STATE.md) y
+> [`00_HOME/CURRENT_STATE.md`](CURRENT_STATE.md); para la configuración real de
+> Obsidian, [`00_HOME/OBSIDIAN_GUIDE.md`](OBSIDIAN_GUIDE.md).
+> Se conserva sin alterar su contenido por trazabilidad.
+
 **Estado:** `PLAN_ONLY`
 **Escala:** probabilidad e impacto `LOW`, `MEDIUM`, `HIGH`; severidad incluye
 `BLOCKED`.
