@@ -41,5 +41,10 @@
   ],
   "external_data_policy": "resolve_through_TRADING_DATA_ROOT_manifests_never_copy_tapes_to_git",
   "secrets_policy": "no_secrets_signed_payloads_exact_account_metadata_or_runtime_state",
-  "authorship": "Israel Cervantes Juárez <israelcervantes31416@users.noreply.github.com>"
+  "authorship": {
+    "archive_mission_commits": "Israel Cervantes Juárez <israelcervantes31416@users.noreply.github.com>",
+    "archive_mission_coauthor_trailers_added": 0,
+    "inherited_legacy_coauthor_trailer_lines": 166,
+    "disposition": "preserved_without_history_rewrite_or_force_push"
+  }
 }
