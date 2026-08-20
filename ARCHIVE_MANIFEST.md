@@ -1,0 +1,61 @@
+# Archive manifest — crypto-futures-quant-lab
+
+**Final role:** `ARCHIVED_RESEARCH_AND_TOOLBOX_CANON`
+
+**Archive date:** 2026-08-20
+
+**Remote:** `israelcervantes31416/crypto-futures-quant-lab`
+
+**Visibility:** PRIVATE
+
+**Final tag:** `archive-final-20260820`
+
+## Terminal verdict
+
+`profitable_strategy_demonstrated=false`. No campaign, collector, shadow, Demo,
+mainnet session or order is active or authorized. The repository is a read-only
+scientific memory and engineering toolbox. New economic work belongs to
+`external-research`.
+
+## Canon
+
+- Entry: [`docs/START_HERE.md`](docs/START_HERE.md)
+- State: [`docs/CURRENT_STATE.md`](docs/CURRENT_STATE.md)
+- Final knowledge overview:
+  [`01_KNOWLEDGE/50_final_canon/FINAL_OVERVIEW.md`](01_KNOWLEDGE/50_final_canon/FINAL_OVERVIEW.md)
+- Mechanisms/failures:
+  [`01_KNOWLEDGE/50_final_canon/MECHANISM_AND_FAILURE_MAP.md`](01_KNOWLEDGE/50_final_canon/MECHANISM_AND_FAILURE_MAP.md)
+- Near-misses: [`01_KNOWLEDGE/50_final_canon/NEAR_MISSES.md`](01_KNOWLEDGE/50_final_canon/NEAR_MISSES.md)
+- Capabilities: [`01_KNOWLEDGE/50_final_canon/CAPABILITY_CATALOG.md`](01_KNOWLEDGE/50_final_canon/CAPABILITY_CATALOG.md)
+- Data: [`01_KNOWLEDGE/50_final_canon/DATA_ASSETS.md`](01_KNOWLEDGE/50_final_canon/DATA_ASSETS.md)
+- Underused/open:
+  [`01_KNOWLEDGE/50_final_canon/UNDERUSED_ASSETS_AND_OPEN_QUESTIONS.md`](01_KNOWLEDGE/50_final_canon/UNDERUSED_ASSETS_AND_OPEN_QUESTIONS.md)
+- History: [`01_KNOWLEDGE/50_final_canon/EXPERIMENT_HISTORY_MAP.md`](01_KNOWLEDGE/50_final_canon/EXPERIMENT_HISTORY_MAP.md)
+- Provenance:
+  [`01_KNOWLEDGE/50_final_canon/PROVENANCE_AND_CONTRADICTIONS.md`](01_KNOWLEDGE/50_final_canon/PROVENANCE_AND_CONTRADICTIONS.md)
+
+## Recovered unique history
+
+- B23: four unique commits ending at `da5bc108a7c519ba886502c0420d70959038d8de`;
+  closed PR #69 had not merged them. Integrated genealogically.
+- B33: sixteen unique campaign commits plus terminal evidence commit
+  `6756f492c4e3e1ea1c6a12e77a86166ce180d9ae`. Integrated genealogically.
+
+## Holdouts and external state
+
+- No reserved VALIDATION, TEST, OOS or B33 CONFIRMATION was opened by the archive
+  mission.
+- Market history remains outside Git under `TRADING_DATA_ROOT` and is addressed
+  only by manifests/checksums.
+- Secrets, signed requests, exact account metadata and runtime state are absent.
+
+## Validation gates
+
+- Repository validator and knowledge validator must pass.
+- B23 focal tests: 24/24 pass.
+- B33 focal tests: 77/77 pass.
+- Full-suite differences must not exceed the inherited external-data/bundle
+  baseline recorded in `docs/operations/TEST_SUITE_BASELINE.md`.
+- Git object integrity, authorship and secret scans must pass before tagging.
+
+The machine-readable companion is [`archive_manifest.json`](archive_manifest.json).

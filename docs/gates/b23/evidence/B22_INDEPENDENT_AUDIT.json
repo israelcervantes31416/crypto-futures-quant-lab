@@ -1,0 +1,584 @@
+{
+  "candidate_reproduction": {
+    "H1_MULTI_HORIZON_FORECAST_LCB": {
+      "fold_positive_share": 0.5,
+      "gross_bps_per_round_trip": 30.14378081147045,
+      "independent": {
+        "best_month": "2025-11",
+        "best_symbol": "ZECUSDT",
+        "expectancy_usdt": 0.3851285954170177,
+        "fold_positive_share": 0.5,
+        "maximum_fee_recalculation_error": 1.1102230246251565e-16,
+        "maximum_funding_recalculation_error": 0.0,
+        "maximum_net_identity_error": 0.0,
+        "maximum_slippage_recalculation_error": 0.0,
+        "maximum_stop_price_error": 5.684341886080802e-14,
+        "net_by_month": {
+          "2025-04": -30.744427680457992,
+          "2025-05": -38.074273539851276,
+          "2025-06": 73.41697838720542,
+          "2025-07": 8.508082301636657,
+          "2025-08": 16.739523124777545,
+          "2025-09": -28.521414017091026,
+          "2025-10": -8.86590702584598,
+          "2025-11": 79.94561438802599
+        },
+        "net_by_symbol": {
+          "1000PEPEUSDT": -32.89934226476719,
+          "ADAUSDT": -19.904990425951368,
+          "AUCTIONUSDT": 9.25946138701941,
+          "AVAXUSDT": 32.12435851670472,
+          "BNBUSDT": -9.88051666206064,
+          "BTCUSDT": 9.644482048953833,
+          "DOGEUSDT": 21.566042659925856,
+          "ENAUSDT": -40.330861564968124,
+          "ETHUSDT": 4.833347224729991,
+          "FARTCOINUSDT": -10.536688190052924,
+          "HYPEUSDT": 4.235466265229593,
+          "LINKUSDT": 31.97610271702038,
+          "MOODENGUSDT": -12.835419111988251,
+          "PENGUUSDT": 7.611255619954688,
+          "PNUTUSDT": -16.967565372860975,
+          "SOLUSDT": 5.651352227196002,
+          "SUIUSDT": 8.536709746891557,
+          "TRUMPUSDT": -20.77736959599864,
+          "UNIUSDT": -2.5074657221110974,
+          "WIFUSDT": 18.72821866941593,
+          "XRPUSDT": 2.0894770054981873,
+          "ZECUSDT": 82.7881207606184
+        },
+        "net_pnl_usdt": 72.40417593839933,
+        "per_fold_net": {
+          "0": -30.744427680457992,
+          "1": -38.074273539851276,
+          "2": 73.41697838720542,
+          "3": 8.508082301636657,
+          "4": 16.739523124777545,
+          "5": -37.83660326737098,
+          "6": -13.215639808715995,
+          "7": 93.61053642117598
+        },
+        "profit_factor": 1.0835925948706935,
+        "quantization_failures": 0,
+        "round_trips": 188,
+        "symbol_concentration_hhi": 0.1769501217486281
+      },
+      "net_pnl_usdt": 72.40417593839933,
+      "round_trips": 188
+    },
+    "H2_RESIDUAL_REVERSION": {
+      "fold_positive_share": 0.25,
+      "gross_bps_per_round_trip": 203.57978095543405,
+      "independent": {
+        "best_month": "2025-10",
+        "best_symbol": "1000PEPEUSDT",
+        "expectancy_usdt": 3.7607473773810765,
+        "fold_positive_share": 0.25,
+        "maximum_fee_recalculation_error": 5.551115123125783e-17,
+        "maximum_funding_recalculation_error": 0.0,
+        "maximum_net_identity_error": 0.0,
+        "maximum_slippage_recalculation_error": 0.0,
+        "maximum_stop_price_error": 8.673617379884035e-19,
+        "net_by_month": {
+          "2025-10": 133.88237168365737,
+          "2025-11": -6.01696085270075
+        },
+        "net_by_symbol": {
+          "1000PEPEUSDT": 61.40639935260274,
+          "ADAUSDT": 61.405076409393295,
+          "BTCUSDT": 1.09279840040598,
+          "ETHUSDT": 7.075149863235297,
+          "XRPUSDT": -3.1140131946807066
+        },
+        "net_pnl_usdt": 127.8654108309566,
+        "per_fold_net": {
+          "0": 0.0,
+          "1": 0.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 0.0,
+          "6": 122.81147576199605,
+          "7": 5.0539350689605715
+        },
+        "profit_factor": 2.390676371442695,
+        "quantization_failures": 0,
+        "round_trips": 34,
+        "symbol_concentration_hhi": 0.44257134881863747
+      },
+      "net_pnl_usdt": 127.8654108309566,
+      "round_trips": 34
+    },
+    "H3_CARRY_AND_BASIS": {
+      "fold_positive_share": 0.375,
+      "gross_bps_per_round_trip": 303.1131891007158,
+      "independent": {
+        "best_month": "2025-04",
+        "best_symbol": "FARTCOINUSDT",
+        "expectancy_usdt": 5.361703325902395,
+        "fold_positive_share": 0.375,
+        "maximum_fee_recalculation_error": 2.7755575615628914e-17,
+        "maximum_funding_recalculation_error": 0.0,
+        "maximum_net_identity_error": 0.0,
+        "maximum_slippage_recalculation_error": 0.0,
+        "maximum_stop_price_error": 1.1102230246251565e-16,
+        "net_by_month": {
+          "2025-04": 57.58372776330511,
+          "2025-10": 48.021352451065184,
+          "2025-11": 49.88431623679919
+        },
+        "net_by_symbol": {
+          "1000PEPEUSDT": -6.841227583966236,
+          "ADAUSDT": 10.604653147006886,
+          "AUCTIONUSDT": 3.7164224655360236,
+          "AVAXUSDT": 39.58096119179021,
+          "ENAUSDT": 7.51485568101356,
+          "FARTCOINUSDT": 53.867305297769086,
+          "LINKUSDT": -2.837889984779226,
+          "ZECUSDT": 49.88431623679919
+        },
+        "net_pnl_usdt": 155.48939645116945,
+        "per_fold_net": {
+          "0": 57.58372776330511,
+          "1": 0.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 0.0,
+          "6": 48.021352451065184,
+          "7": 49.88431623679919
+        },
+        "profit_factor": 2.3341098082117,
+        "quantization_failures": 0,
+        "round_trips": 29,
+        "symbol_concentration_hhi": 0.2617067676121361
+      },
+      "net_pnl_usdt": 155.48939645116945,
+      "round_trips": 29
+    },
+    "H4_FLOW_CONTINUATION": {
+      "fold_positive_share": 0.25,
+      "gross_bps_per_round_trip": 140.01456046859124,
+      "independent": {
+        "best_month": "2025-10",
+        "best_symbol": "ADAUSDT",
+        "expectancy_usdt": 2.2882266802307956,
+        "fold_positive_share": 0.25,
+        "maximum_fee_recalculation_error": 2.7755575615628914e-17,
+        "maximum_funding_recalculation_error": 0.0,
+        "maximum_net_identity_error": 0.0,
+        "maximum_slippage_recalculation_error": 0.0,
+        "maximum_stop_price_error": 4.440892098500626e-16,
+        "net_by_month": {
+          "2025-04": -1.9359025830440253,
+          "2025-05": -4.723922401731061,
+          "2025-06": 7.508189743070031,
+          "2025-10": 145.598142776476
+        },
+        "net_by_symbol": {
+          "1000PEPEUSDT": 9.07077639912109,
+          "ADAUSDT": 71.05532562564628,
+          "AUCTIONUSDT": 5.612825437293614,
+          "DOGEUSDT": 14.198822076425772,
+          "ETHUSDT": 9.090639608929619,
+          "FARTCOINUSDT": -17.70987841300537,
+          "PNUTUSDT": -17.226060784123366,
+          "SUIUSDT": 56.635646855600164,
+          "XRPUSDT": 15.71841072888307
+        },
+        "net_pnl_usdt": 146.44650753477092,
+        "per_fold_net": {
+          "0": -1.9359025830440253,
+          "1": -4.723922401731061,
+          "2": 7.508189743070031,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 0.0,
+          "6": 145.598142776476,
+          "7": 0.0
+        },
+        "profit_factor": 1.5718900033317658,
+        "quantization_failures": 0,
+        "round_trips": 64,
+        "symbol_concentration_hhi": 0.27056728563195886
+      },
+      "net_pnl_usdt": 146.44650753477092,
+      "round_trips": 64
+    }
+  },
+  "dataset": {
+    "bars": 35712,
+    "dataset_id": "b10_multiasset_6d0133d5494d6aa2a3a0",
+    "features": 28,
+    "last_open_ms": 1765151100000,
+    "manifest_sha256": "46e1bc1f874cd633cf8eb4c5d5a074ed556de266427155c0e2d8f40dcdda846d",
+    "sealed_from_ms": 1765152000000
+  },
+  "defects": [
+    {
+      "candidate_evaluated_bars": 21504,
+      "extra_bars": 1316,
+      "finding": "incumbent benchmark includes bars between evaluation folds while challengers exclude them",
+      "id": "B22-AUDIT-001",
+      "incumbent_round_trips_inside_folds": 660,
+      "published_incumbent_evaluated_bars": 22820,
+      "published_incumbent_round_trips": 699,
+      "severity": "MATERIAL"
+    },
+    {
+      "base_entry_delay_bars": 0,
+      "finding": "base engine fills an entry on the same bar close that generated the decision; next-bar execution is only an adverse scenario, not the base causal contract",
+      "id": "B22-AUDIT-002",
+      "required_for_b23": 1,
+      "severity": "MATERIAL"
+    },
+    {
+      "finding": "several frozen promotion criteria are not evaluated in each candidate verdict",
+      "id": "B22-AUDIT-003",
+      "missing_candidate_criteria": [
+        "ablation_survival",
+        "beats_trivial_baselines",
+        "multiple_testing",
+        "perturbation_survival",
+        "placebo_and_permutation"
+      ],
+      "severity": "MATERIAL"
+    },
+    {
+      "absolute_ic_tolerance": 0.01,
+      "finding": "the independently permuted-label information sentinel does not collapse below the frozen tolerance",
+      "id": "B22-AUDIT-004",
+      "permuted_label_ic_mean": 0.05294494830969708,
+      "severity": "MATERIAL"
+    }
+  ],
+  "engine_checks": {
+    "fees_slippage_funding_recomputed": true,
+    "production_sizer_wired": true,
+    "quantity_quantization_recomputed": true,
+    "stop_prices_recomputed": true,
+    "trade_net_identities_reconciled": true
+  },
+  "incumbent": {
+    "comparable_evaluation_folds_only": {
+      "abstention_share": 0.9671223958333334,
+      "abstentions": 20797,
+      "active_days": 184,
+      "average_loss_usdt": -3.332178498455806,
+      "average_win_usdt": 3.385251588301898,
+      "calmar": -1.1245825437277717,
+      "cost_bps_per_round_trip": 13.216840669371663,
+      "decisions": 21504,
+      "downside_deviation": 0.0003367041130766288,
+      "entry_reason_counts": {
+        "BREAKOUT": 351,
+        "DAY_TSMOM": 309
+      },
+      "evaluated_bars": 21504,
+      "evaluated_days": 224.0,
+      "exit_reason_counts": {
+        "END_OF_SAMPLE_FLATTEN": 7,
+        "EXIT_MAX_HORIZON": 650,
+        "STOP": 3
+      },
+      "expectancy_usdt": -0.3805804300319662,
+      "expected_shortfall_fraction": 0.0008356724357322717,
+      "fees_usdt": 201.3104547008001,
+      "fold_positive_share": 0.125,
+      "folds": 8,
+      "funding_usdt": 4.206787355248479,
+      "gross_bps_per_round_trip": 0.7320071820403061,
+      "gross_usdt": 14.727294645190945,
+      "long_net_pnl_usdt": -15.734475596828139,
+      "long_round_trips": 340,
+      "maximum_drawdown_fraction": 0.07279036413020021,
+      "mean_duration_hours": 3.9731060606060606,
+      "mean_mae_fraction": -0.013767210204460653,
+      "mean_mfe_fraction": 0.014654255024304967,
+      "median_duration_hours": 4.0,
+      "net_by_symbol": {
+        "1000BONKUSDT": -12.001904922180747,
+        "1000PEPEUSDT": -38.72082522673016,
+        "AAVEUSDT": 2.5437466744999875,
+        "ADAUSDT": -33.90989443660523,
+        "AUCTIONUSDT": -21.08472881817969,
+        "AVAXUSDT": -5.5016501576387205,
+        "BNBUSDT": -16.838500442843227,
+        "BTCUSDT": -22.409780092006937,
+        "DOGEUSDT": 55.295431111132054,
+        "ENAUSDT": 16.332875752575678,
+        "ETHUSDT": 40.20576071343121,
+        "FARTCOINUSDT": -75.17186253234615,
+        "HYPEUSDT": -2.6106138047500504,
+        "LINKUSDT": -34.756462578412254,
+        "MOODENGUSDT": 4.402508698944782,
+        "PENGUUSDT": 11.809677593352815,
+        "PNUTUSDT": -4.51709255658244,
+        "SOLUSDT": -8.717125766649387,
+        "SUIUSDT": -23.67123893799084,
+        "TRUMPUSDT": -47.30181711583887,
+        "UNIUSDT": 15.003246666888776,
+        "WIFUSDT": -17.75763507502273,
+        "XRPUSDT": -10.19518426767075,
+        "ZECUSDT": -21.610014300474806
+      },
+      "net_pnl_usdt": -251.18308382109768,
+      "payoff_ratio": 1.015927445024535,
+      "per_fold": {
+        "0": {
+          "net_pnl_usdt": -54.31593202342005,
+          "round_trips": 94
+        },
+        "1": {
+          "net_pnl_usdt": -39.8084045285342,
+          "round_trips": 74
+        },
+        "2": {
+          "net_pnl_usdt": -89.88183098997018,
+          "round_trips": 95
+        },
+        "3": {
+          "net_pnl_usdt": 92.04106191685001,
+          "round_trips": 71
+        },
+        "4": {
+          "net_pnl_usdt": -20.957691658173346,
+          "round_trips": 89
+        },
+        "5": {
+          "net_pnl_usdt": -72.3521996913072,
+          "round_trips": 95
+        },
+        "6": {
+          "net_pnl_usdt": -50.72793722649268,
+          "round_trips": 77
+        },
+        "7": {
+          "net_pnl_usdt": -15.180149620050019,
+          "round_trips": 65
+        }
+      },
+      "profit_factor": 0.796267456911122,
+      "rejected": {
+        "ALREADY_OPEN": 332,
+        "MAX_POSITIONS": 121
+      },
+      "round_trips": 660,
+      "sharpe_informative": -1.928728465909665,
+      "short_net_pnl_usdt": -235.44860822426952,
+      "short_round_trips": 320,
+      "slippage_usdt": 60.393136410240025,
+      "symbol_concentration_hhi": 0.25150589002871887,
+      "turnover_notional": 201190.5758102251,
+      "win_rate": 0.4393939393939394
+    },
+    "published_contiguous_reproduction": {
+      "abstention_share": 0.9674408413672217,
+      "abstentions": 22077,
+      "active_days": 195,
+      "average_loss_usdt": -3.3516655204039125,
+      "average_win_usdt": 3.265343476536197,
+      "calmar": -1.1436180847148483,
+      "cost_bps_per_round_trip": 13.19748767812545,
+      "decisions": 22820,
+      "downside_deviation": 0.00033343413689048253,
+      "entry_reason_counts": {
+        "BREAKOUT": 376,
+        "DAY_TSMOM": 323
+      },
+      "evaluated_bars": 22820,
+      "evaluated_days": 237.70833333333334,
+      "exit_reason_counts": {
+        "EXIT_MAX_HORIZON": 696,
+        "STOP": 3
+      },
+      "expectancy_usdt": -0.4738819223069262,
+      "expected_shortfall_fraction": 0.0008366681829134045,
+      "fees_usdt": 213.31418608439984,
+      "fold_positive_share": 0.125,
+      "folds": 8,
+      "funding_usdt": 4.054400247970033,
+      "gross_bps_per_round_trip": -2.339679550558777,
+      "gross_usdt": -49.88062153485166,
+      "long_net_pnl_usdt": -53.99919813633699,
+      "long_round_trips": 353,
+      "maximum_drawdown_fraction": 0.08894975492153143,
+      "mean_duration_hours": 3.994277539341917,
+      "mean_mae_fraction": -0.013784646822123086,
+      "mean_mfe_fraction": 0.014418023711569907,
+      "median_duration_hours": 4.0,
+      "net_by_symbol": {
+        "1000BONKUSDT": -12.588858323627779,
+        "1000PEPEUSDT": -46.30690253813569,
+        "AAVEUSDT": 2.5330166569999872,
+        "ADAUSDT": -37.515487549398124,
+        "AUCTIONUSDT": -20.127719885079696,
+        "AVAXUSDT": -5.441089251664538,
+        "BNBUSDT": -17.31740813055838,
+        "BTCUSDT": -23.004440725956993,
+        "DOGEUSDT": 51.01357706070292,
+        "ENAUSDT": 18.352379351345338,
+        "ETHUSDT": 29.047474058068712,
+        "FARTCOINUSDT": -75.08988724783237,
+        "HYPEUSDT": -2.5657367839000482,
+        "LINKUSDT": -33.72310591750603,
+        "MOODENGUSDT": 4.392141108547845,
+        "PENGUUSDT": 5.969455930132395,
+        "PNUTUSDT": -4.51709255658244,
+        "SOLUSDT": -27.05300454290144,
+        "SUIUSDT": -40.866319784462505,
+        "TRUMPUSDT": -53.193627699105605,
+        "UNIUSDT": 14.943391364278078,
+        "WIFUSDT": -17.711122711554314,
+        "XRPUSDT": -19.212954714560393,
+        "ZECUSDT": -21.260140859790397
+      },
+      "net_pnl_usdt": -331.2434636925414,
+      "payoff_ratio": 0.9742450303163566,
+      "per_fold": {
+        "0": {
+          "net_pnl_usdt": -54.31593202342005,
+          "round_trips": 94
+        },
+        "1": {
+          "net_pnl_usdt": -39.729012441750605,
+          "round_trips": 74
+        },
+        "2": {
+          "net_pnl_usdt": -89.62831706106881,
+          "round_trips": 95
+        },
+        "3": {
+          "net_pnl_usdt": 91.62518532605652,
+          "round_trips": 71
+        },
+        "4": {
+          "net_pnl_usdt": -25.789168530187382,
+          "round_trips": 89
+        },
+        "5": {
+          "net_pnl_usdt": -70.37557088506664,
+          "round_trips": 95
+        },
+        "6": {
+          "net_pnl_usdt": -49.374032515428084,
+          "round_trips": 77
+        },
+        "7": {
+          "net_pnl_usdt": -14.854970767757559,
+          "round_trips": 65
+        }
+      },
+      "profit_factor": 0.7497987068763858,
+      "rejected": {
+        "ALREADY_OPEN": 345,
+        "MAX_POSITIONS": 126
+      },
+      "round_trips": 699,
+      "sharpe_informative": -2.4571134571517153,
+      "short_net_pnl_usdt": -277.2442655562045,
+      "short_round_trips": 346,
+      "slippage_usdt": 63.99425582531994,
+      "symbol_concentration_hhi": 0.2551909529230077,
+      "turnover_notional": 213194.2450107702,
+      "win_rate": 0.43490701001430615
+    }
+  },
+  "independent_metrics_path_matches": true,
+  "interpretation": "The published arithmetic is reproducible and its no-pass direction remains plausible, but the claimed same-protocol comparison and causal base execution are not valid.  B22 cannot serve as a promoted economic baseline without correction.",
+  "leakage_sentinels": {
+    "causal_ic_mean": 0.030390827127594902,
+    "future_shift_improves_information": true,
+    "future_shift_one_hour_ic_mean": 0.15667682031679653,
+    "horizon_bars": 92,
+    "permutation_collapses_information": false,
+    "permuted_label_ic_mean": 0.05294494830969708,
+    "permuted_positive_net_lcb_observations": 0
+  },
+  "mainnet_authenticated": false,
+  "pbo_independent": {
+    "method": "LEAVE_ONE_FOLD_OUT_SELECTION_RANK",
+    "probability_of_backtest_overfitting_proxy": 0.875,
+    "trials": [
+      {
+        "below_or_equal_median": true,
+        "held_out_fold": 0,
+        "held_out_median": -0.9679512915220126,
+        "selected": "H4_FLOW_CONTINUATION",
+        "selected_held_out_net": -1.9359025830440253,
+        "selected_train_net": 148.38241011781497
+      },
+      {
+        "below_or_equal_median": false,
+        "held_out_fold": 1,
+        "held_out_median": -2.3619612008655304,
+        "selected": "H3_CARRY_AND_BASIS",
+        "selected_held_out_net": 0.0,
+        "selected_train_net": 155.48939645116948
+      },
+      {
+        "below_or_equal_median": true,
+        "held_out_fold": 2,
+        "held_out_median": 3.7540948715350155,
+        "selected": "H3_CARRY_AND_BASIS",
+        "selected_held_out_net": 0.0,
+        "selected_train_net": 155.48939645116948
+      },
+      {
+        "below_or_equal_median": true,
+        "held_out_fold": 3,
+        "held_out_median": 0.0,
+        "selected": "H3_CARRY_AND_BASIS",
+        "selected_held_out_net": 0.0,
+        "selected_train_net": 155.48939645116948
+      },
+      {
+        "below_or_equal_median": true,
+        "held_out_fold": 4,
+        "held_out_median": 0.0,
+        "selected": "H3_CARRY_AND_BASIS",
+        "selected_held_out_net": 0.0,
+        "selected_train_net": 155.48939645116948
+      },
+      {
+        "below_or_equal_median": true,
+        "held_out_fold": 5,
+        "held_out_median": 0.0,
+        "selected": "H3_CARRY_AND_BASIS",
+        "selected_held_out_net": 0.0,
+        "selected_train_net": 155.48939645116948
+      },
+      {
+        "below_or_equal_median": true,
+        "held_out_fold": 6,
+        "held_out_median": 85.41641410653062,
+        "selected": "H3_CARRY_AND_BASIS",
+        "selected_held_out_net": 48.021352451065184,
+        "selected_train_net": 107.4680440001043
+      },
+      {
+        "below_or_equal_median": true,
+        "held_out_fold": 7,
+        "held_out_median": 27.469125652879878,
+        "selected": "H4_FLOW_CONTINUATION",
+        "selected_held_out_net": 0.0,
+        "selected_train_net": 146.44650753477094
+      }
+    ]
+  },
+  "pbo_published": 0.75,
+  "profitable_strategy_demonstrated": false,
+  "protocol_sha256": "8384c86da874d0cd38914944a2481c0ca43d0904023f028236b4d02c84053d01",
+  "published_results_reproduced_exactly": true,
+  "real_money": false,
+  "schema": "b23-b22-independent-audit-v1",
+  "scope": "TRAIN_ONLY",
+  "sealed_splits_opened": [],
+  "source_hashes": {
+    "B22_ADVERSARIAL_AUDIT.json": "fb91b2aaf3b814147029f829e2f7c27df28810c13bfbe1f988d125882f1a1266",
+    "B22_CANDIDATE_RESULTS.json": "f9050301ab802a30c68289fdd0d2da286f4fbb60d1fdbd5c3c3d6bd55d0e5383",
+    "B22_INCUMBENT_BENCHMARK.json": "f616a9cb98e5646178d95931b09e3d71060600706789a16c9571fcce61a89a7c",
+    "B22_PROTOCOL_FREEZE.json": "245607ad3212071c006d83539e6ed654f07c6a866ce3dae0546fd8b71d6deff1"
+  },
+  "state": "B22_AUDIT_INVALIDATED"
+}

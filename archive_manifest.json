@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "repository": "israelcervantes31416/crypto-futures-quant-lab",
+  "final_role": "ARCHIVED_RESEARCH_AND_TOOLBOX_CANON",
+  "archive_date": "2026-08-20",
+  "default_branch": "main",
+  "final_tag": "archive-final-20260820",
+  "remote_required_state": {
+    "private": true,
+    "archived": true
+  },
+  "economic_state": {
+    "profitable_strategy_demonstrated": false,
+    "active_campaigns": 0,
+    "active_collectors": 0,
+    "active_shadow_or_demo": 0,
+    "mainnet_authorized": false,
+    "real_capital_authorized": false
+  },
+  "holdouts_opened_by_archive_mission": [],
+  "recovered_history": [
+    {
+      "name": "B23 causal audit",
+      "source_tip": "da5bc108a7c519ba886502c0420d70959038d8de",
+      "unique_commits": 4,
+      "former_pr": 69,
+      "integration": "genealogical_merge"
+    },
+    {
+      "name": "B33 flow and positioning",
+      "source_tip": "6756f492c4e3e1ea1c6a12e77a86166ce180d9ae",
+      "unique_campaign_commits": 16,
+      "integration": "genealogical_merge"
+    }
+  ],
+  "canonical_entrypoints": [
+    "docs/START_HERE.md",
+    "docs/CURRENT_STATE.md",
+    "01_KNOWLEDGE/INDEX.md",
+    "01_KNOWLEDGE/50_final_canon/FINAL_OVERVIEW.md"
+  ],
+  "external_data_policy": "resolve_through_TRADING_DATA_ROOT_manifests_never_copy_tapes_to_git",
+  "secrets_policy": "no_secrets_signed_payloads_exact_account_metadata_or_runtime_state",
+  "authorship": "Israel Cervantes Juárez <israelcervantes31416@users.noreply.github.com>"
+}

@@ -1,8 +1,8 @@
 # Estado canónico actual
 
-**Estado:** ARCHIVED_LABORATORY
-**Corte:** 2026-07-31
-**Autoridad:** cierre final legado
+**Estado:** ARCHIVED_RESEARCH_AND_TOOLBOX_CANON
+**Corte:** 2026-08-20
+**Autoridad:** cierre final legado + arqueología Git/adversarial 2026-08-20
 **Sustituye para operación:** `docs/core/CURRENT_STATE.md`
 
 ## Veredicto operativo
@@ -37,6 +37,16 @@
   finalistas tuvieron PnL adverso positivo, pero todos fallaron estabilidad
   cronológica y/o supervivencia; `eligible_count=0`. CONFIRMATION permaneció
   sin adquirir y sin abrir; ningún freeze, leverage o shadow B32 fue iniciado.
+- B33 emitió el artefacto histórico
+  `B33_ECONOMIC_NO_PASS_AFTER_NEW_INFORMATION_SEARCH`: 2,664 trials y doce
+  finalistas, `eligible_count=0`; CONFIRMATION no fue abierta ni consumida y no
+  hubo freeze, leverage o shadow. La auditoría final reprodujo que
+  `latency_bars` no cambia los fills, que spread/slippage/impact se incorporan
+  al fill y luego vuelven a restarse, y que los controles nulos conservan estado
+  del candidato. Por tanto, las magnitudes y comparaciones del resultado no son
+  economía exacta y la clasificación canónica permanece
+  `INCONCLUSIVE_REPLAY_DEFECTS`. El artefacto NO_PASS se preserva como
+  procedencia, no como una prueba exacta reparada.
 - VALIDATION y TEST de B24/B25/B26 permanecen sellados y no abiertos.
 - B27.2R ya no autoriza continuidad: colector y shadow están detenidos. Demo,
   mainnet autenticado, órdenes, margen, apalancamiento y dinero real siguen

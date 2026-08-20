@@ -1,6 +1,6 @@
 # Siguiente misión
 
-**Estado:** ARCHIVED_LABORATORY_NO_NEW_MISSION
+**Estado:** ARCHIVED_RESEARCH_AND_TOOLBOX_CANON_NO_NEW_MISSION
 **Último mandato económico:** USER 2026-07-30
 **Última misión:**
 [`missions/LEGACY_FINAL_FREEZE_AND_EXPORT.md`](missions/LEGACY_FINAL_FREEZE_AND_EXPORT.md)
@@ -13,7 +13,9 @@
 - B27: `NO_PASS`, detenido y sin procesos activos.
 - B31: `NO_PASS`.
 - B32: `NO_PASS`; CONFIRMATION no fue adquirida ni abierta.
-- B33: `INCONCLUSIVE_REPLAY_DEFECTS`.
+- B33: emitió `B33_ECONOMIC_NO_PASS_AFTER_NEW_INFORMATION_SEARCH`, pero la
+  autoridad económica exacta queda `INCONCLUSIVE_REPLAY_DEFECTS` por defectos
+  reproducidos de latencia, doble costo y controles nulos contaminados.
 - No hay campañas, shadow, Demo, live ni nueva misión activa.
 
 No existe otra misión económica autorizada. Los trials, resultados y ledgers

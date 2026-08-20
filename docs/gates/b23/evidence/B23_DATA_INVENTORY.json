@@ -1,0 +1,1579 @@
+{
+  "core": {
+    "classification": "CORE",
+    "coverage": {
+      "close": {
+        "finite_fraction_train": 0.8930509007121911,
+        "finite_observations_train": 1023222
+      },
+      "count": {
+        "finite_fraction_train": 0.8930509007121911,
+        "finite_observations_train": 1023222
+      },
+      "high": {
+        "finite_fraction_train": 0.8930509007121911,
+        "finite_observations_train": 1023222
+      },
+      "low": {
+        "finite_fraction_train": 0.8930509007121911,
+        "finite_observations_train": 1023222
+      },
+      "open": {
+        "finite_fraction_train": 0.8930509007121911,
+        "finite_observations_train": 1023222
+      },
+      "quote": {
+        "finite_fraction_train": 0.8930509007121911,
+        "finite_observations_train": 1023222
+      },
+      "taker_buy_base": {
+        "finite_fraction_train": 0.8930509007121911,
+        "finite_observations_train": 1023222
+      },
+      "taker_buy_quote": {
+        "finite_fraction_train": 0.8930509007121911,
+        "finite_observations_train": 1023222
+      },
+      "volume": {
+        "finite_fraction_train": 0.8930509007121911,
+        "finite_observations_train": 1023222
+      }
+    },
+    "fields": [
+      "open",
+      "high",
+      "low",
+      "close",
+      "volume",
+      "quote",
+      "count",
+      "taker_buy_base",
+      "taker_buy_quote"
+    ],
+    "ready_for_train_experiment": true
+  },
+  "dataset_id": "b10_multiasset_6d0133d5494d6aa2a3a0",
+  "enhanced": {
+    "aggtrades_available": false,
+    "classification": "ENHANCED",
+    "coverage": {
+      "adv_usd": {
+        "finite_fraction_train": 0.8842899036447424,
+        "finite_observations_train": 1013184
+      },
+      "funding_applied": {
+        "finite_fraction_train": 1.0,
+        "finite_observations_train": 1145760
+      },
+      "index_close": {
+        "finite_fraction_train": 0.9003848973607038,
+        "finite_observations_train": 1031625
+      },
+      "mark_close": {
+        "finite_fraction_train": 0.8932368035190615,
+        "finite_observations_train": 1023435
+      },
+      "premium_close": {
+        "finite_fraction_train": 0.8930509007121911,
+        "finite_observations_train": 1023222
+      }
+    },
+    "fields": [
+      "mark_close",
+      "index_close",
+      "premium_close",
+      "funding_applied",
+      "adv_usd"
+    ],
+    "maker_fill_is_diagnostic_only": true,
+    "order_book_available": false
+  },
+  "mainnet_authenticated": false,
+  "manifest_file_sha256": "e43076bc35b9af4b540602fde0548dcd2a06b929218700e1a6efe2d352c658ca",
+  "manifest_sha256": "46e1bc1f874cd633cf8eb4c5d5a074ed556de266427155c0e2d8f40dcdda846d",
+  "manifest_state": "COMPLETE",
+  "panel": {
+    "bars_including_warmup": 35712,
+    "sealed_from_ms": 1765152000000,
+    "sealed_from_utc": "2025-12-08T00:00:00+00:00",
+    "sealed_splits_opened": [],
+    "symbols": 35,
+    "train_bars": 32736,
+    "train_last_open_ms": 1765151100000,
+    "train_last_open_utc": "2025-12-07T23:45:00+00:00",
+    "train_start_ms": 1735689600000,
+    "train_start_utc": "2025-01-01T00:00:00+00:00"
+  },
+  "raw": {
+    "feeds": {
+      "funding": {
+        "bytes": 9053415,
+        "feed": "funding",
+        "first_page_start_ms": 1733011200000,
+        "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+        "last_page_start_ms": 1784750400001,
+        "last_page_start_utc": "2026-07-22T20:00:00.001000+00:00",
+        "page_count": 134,
+        "symbol_count": 35,
+        "symbols": {
+          "1000BONKUSDT": {
+            "bytes": 382038,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784750400001,
+            "last_page_start_utc": "2026-07-22T20:00:00.001000+00:00",
+            "pages": 5
+          },
+          "1000PEPEUSDT": {
+            "bytes": 191075,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784736000002,
+            "last_page_start_utc": "2026-07-22T16:00:00.002000+00:00",
+            "pages": 3
+          },
+          "AAVEUSDT": {
+            "bytes": 186971,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784736000002,
+            "last_page_start_utc": "2026-07-22T16:00:00.002000+00:00",
+            "pages": 3
+          },
+          "ADAUSDT": {
+            "bytes": 182044,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784736000002,
+            "last_page_start_utc": "2026-07-22T16:00:00.002000+00:00",
+            "pages": 3
+          },
+          "AUCTIONUSDT": {
+            "bytes": 386383,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784750400001,
+            "last_page_start_utc": "2026-07-22T20:00:00.001000+00:00",
+            "pages": 5
+          },
+          "AVAXUSDT": {
+            "bytes": 185284,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784736000002,
+            "last_page_start_utc": "2026-07-22T16:00:00.002000+00:00",
+            "pages": 3
+          },
+          "BNBUSDT": {
+            "bytes": 185430,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784736000002,
+            "last_page_start_utc": "2026-07-22T16:00:00.002000+00:00",
+            "pages": 3
+          },
+          "BTCUSDT": {
+            "bytes": 189683,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784736000002,
+            "last_page_start_utc": "2026-07-22T16:00:00.002000+00:00",
+            "pages": 3
+          },
+          "DOGEUSDT": {
+            "bytes": 183821,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784736000002,
+            "last_page_start_utc": "2026-07-22T16:00:00.002000+00:00",
+            "pages": 3
+          },
+          "ENAUSDT": {
+            "bytes": 364343,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784750400001,
+            "last_page_start_utc": "2026-07-22T20:00:00.001000+00:00",
+            "pages": 5
+          },
+          "ETHUSDT": {
+            "bytes": 187297,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784736000002,
+            "last_page_start_utc": "2026-07-22T16:00:00.002000+00:00",
+            "pages": 3
+          },
+          "FARTCOINUSDT": {
+            "bytes": 368420,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784750400001,
+            "last_page_start_utc": "2026-07-22T20:00:00.001000+00:00",
+            "pages": 5
+          },
+          "HBARUSDT": {
+            "bytes": 183935,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784736000002,
+            "last_page_start_utc": "2026-07-22T16:00:00.002000+00:00",
+            "pages": 3
+          },
+          "HYPEUSDT": {
+            "bytes": 258936,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784750400001,
+            "last_page_start_utc": "2026-07-22T20:00:00.001000+00:00",
+            "pages": 4
+          },
+          "LABUSDT": {
+            "bytes": 208806,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784750400001,
+            "last_page_start_utc": "2026-07-22T20:00:00.001000+00:00",
+            "pages": 4
+          },
+          "LINKUSDT": {
+            "bytes": 184982,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784736000002,
+            "last_page_start_utc": "2026-07-22T16:00:00.002000+00:00",
+            "pages": 3
+          },
+          "LTCUSDT": {
+            "bytes": 184304,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784736000002,
+            "last_page_start_utc": "2026-07-22T16:00:00.002000+00:00",
+            "pages": 3
+          },
+          "MOODENGUSDT": {
+            "bytes": 378342,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784750400001,
+            "last_page_start_utc": "2026-07-22T20:00:00.001000+00:00",
+            "pages": 5
+          },
+          "NEARUSDT": {
+            "bytes": 183847,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784736000002,
+            "last_page_start_utc": "2026-07-22T16:00:00.002000+00:00",
+            "pages": 3
+          },
+          "PAXGUSDT": {
+            "bytes": 304616,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784750400001,
+            "last_page_start_utc": "2026-07-22T20:00:00.001000+00:00",
+            "pages": 4
+          },
+          "PENGUUSDT": {
+            "bytes": 360949,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784750400001,
+            "last_page_start_utc": "2026-07-22T20:00:00.001000+00:00",
+            "pages": 5
+          },
+          "PIPPINUSDT": {
+            "bytes": 480303,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784750400001,
+            "last_page_start_utc": "2026-07-22T20:00:00.001000+00:00",
+            "pages": 6
+          },
+          "PNUTUSDT": {
+            "bytes": 367346,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784750400001,
+            "last_page_start_utc": "2026-07-22T20:00:00.001000+00:00",
+            "pages": 5
+          },
+          "RAVEUSDT": {
+            "bytes": 156512,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784750400001,
+            "last_page_start_utc": "2026-07-22T20:00:00.001000+00:00",
+            "pages": 3
+          },
+          "RIVERUSDT": {
+            "bytes": 280231,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784750400001,
+            "last_page_start_utc": "2026-07-22T20:00:00.001000+00:00",
+            "pages": 4
+          },
+          "SIRENUSDT": {
+            "bytes": 350903,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784750400001,
+            "last_page_start_utc": "2026-07-22T20:00:00.001000+00:00",
+            "pages": 5
+          },
+          "SOLUSDT": {
+            "bytes": 185370,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784736000002,
+            "last_page_start_utc": "2026-07-22T16:00:00.002000+00:00",
+            "pages": 3
+          },
+          "SUIUSDT": {
+            "bytes": 182055,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784736000002,
+            "last_page_start_utc": "2026-07-22T16:00:00.002000+00:00",
+            "pages": 3
+          },
+          "TAOUSDT": {
+            "bytes": 371195,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784750400001,
+            "last_page_start_utc": "2026-07-22T20:00:00.001000+00:00",
+            "pages": 5
+          },
+          "TRUMPUSDT": {
+            "bytes": 342754,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784750400001,
+            "last_page_start_utc": "2026-07-22T20:00:00.001000+00:00",
+            "pages": 5
+          },
+          "UNIUSDT": {
+            "bytes": 182121,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784736000002,
+            "last_page_start_utc": "2026-07-22T16:00:00.002000+00:00",
+            "pages": 3
+          },
+          "WIFUSDT": {
+            "bytes": 364067,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784750400001,
+            "last_page_start_utc": "2026-07-22T20:00:00.001000+00:00",
+            "pages": 5
+          },
+          "WLDUSDT": {
+            "bytes": 182100,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784736000002,
+            "last_page_start_utc": "2026-07-22T16:00:00.002000+00:00",
+            "pages": 3
+          },
+          "XRPUSDT": {
+            "bytes": 182174,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784736000002,
+            "last_page_start_utc": "2026-07-22T16:00:00.002000+00:00",
+            "pages": 3
+          },
+          "ZECUSDT": {
+            "bytes": 184778,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784736000002,
+            "last_page_start_utc": "2026-07-22T16:00:00.002000+00:00",
+            "pages": 3
+          }
+        }
+      },
+      "index15": {
+        "bytes": 205416137,
+        "feed": "index15",
+        "first_page_start_ms": 1733011200000,
+        "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+        "last_page_start_ms": 1784311200000,
+        "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+        "page_count": 2030,
+        "symbol_count": 35,
+        "symbols": {
+          "1000BONKUSDT": {
+            "bytes": 6133390,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "1000PEPEUSDT": {
+            "bytes": 6133390,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "AAVEUSDT": {
+            "bytes": 6550630,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "ADAUSDT": {
+            "bytes": 6133390,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "AUCTIONUSDT": {
+            "bytes": 6217243,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "AVAXUSDT": {
+            "bytes": 6300162,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "BNBUSDT": {
+            "bytes": 6608895,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "BTCUSDT": {
+            "bytes": 7135750,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "DOGEUSDT": {
+            "bytes": 6133390,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "ENAUSDT": {
+            "bytes": 6133390,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "ETHUSDT": {
+            "bytes": 6823042,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "FARTCOINUSDT": {
+            "bytes": 5932733,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "HBARUSDT": {
+            "bytes": 6133390,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "HYPEUSDT": {
+            "bytes": 4458362,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "LABUSDT": {
+            "bytes": 2881887,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "LINKUSDT": {
+            "bytes": 6300500,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "LTCUSDT": {
+            "bytes": 6437421,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "MOODENGUSDT": {
+            "bytes": 6133390,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "NEARUSDT": {
+            "bytes": 6133390,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "PAXGUSDT": {
+            "bytes": 6822016,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "PENGUUSDT": {
+            "bytes": 5964427,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "PIPPINUSDT": {
+            "bytes": 5580181,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "PNUTUSDT": {
+            "bytes": 6133390,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "RAVEUSDT": {
+            "bytes": 2282582,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "RIVERUSDT": {
+            "bytes": 2906286,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "SIRENUSDT": {
+            "bytes": 5019022,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "SOLUSDT": {
+            "bytes": 6528167,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "SUIUSDT": {
+            "bytes": 6133390,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "TAOUSDT": {
+            "bytes": 6593422,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "TRUMPUSDT": {
+            "bytes": 5692100,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "UNIUSDT": {
+            "bytes": 6171015,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "WIFUSDT": {
+            "bytes": 6133345,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "WLDUSDT": {
+            "bytes": 6133390,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "XRPUSDT": {
+            "bytes": 6133390,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "ZECUSDT": {
+            "bytes": 6476269,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          }
+        }
+      },
+      "k15": {
+        "bytes": 254144037,
+        "feed": "k15",
+        "first_page_start_ms": 1733011200000,
+        "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+        "last_page_start_ms": 1784311200000,
+        "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+        "page_count": 2030,
+        "symbol_count": 35,
+        "symbols": {
+          "1000BONKUSDT": {
+            "bytes": 8261780,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "1000PEPEUSDT": {
+            "bytes": 8517923,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "AAVEUSDT": {
+            "bytes": 7233545,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "ADAUSDT": {
+            "bytes": 7546056,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "AUCTIONUSDT": {
+            "bytes": 7988048,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "AVAXUSDT": {
+            "bytes": 7140736,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "BNBUSDT": {
+            "bytes": 7577835,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "BTCUSDT": {
+            "bytes": 8101485,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "DOGEUSDT": {
+            "bytes": 8062588,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "ENAUSDT": {
+            "bytes": 8225180,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "ETHUSDT": {
+            "bytes": 7963365,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "FARTCOINUSDT": {
+            "bytes": 8241026,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "HBARUSDT": {
+            "bytes": 7450687,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "HYPEUSDT": {
+            "bytes": 5701787,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "LABUSDT": {
+            "bytes": 3710156,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "LINKUSDT": {
+            "bytes": 7390647,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "LTCUSDT": {
+            "bytes": 7281960,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "MOODENGUSDT": {
+            "bytes": 8038141,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "NEARUSDT": {
+            "bytes": 7007092,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "PAXGUSDT": {
+            "bytes": 6475041,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "PENGUUSDT": {
+            "bytes": 8064050,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "PIPPINUSDT": {
+            "bytes": 7338291,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "PNUTUSDT": {
+            "bytes": 8081331,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "RAVEUSDT": {
+            "bytes": 2928279,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "RIVERUSDT": {
+            "bytes": 3730735,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "SIRENUSDT": {
+            "bytes": 6407607,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "SOLUSDT": {
+            "bytes": 8007273,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "SUIUSDT": {
+            "bytes": 8202170,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "TAOUSDT": {
+            "bytes": 7361702,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "TRUMPUSDT": {
+            "bytes": 7641955,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "UNIUSDT": {
+            "bytes": 6983574,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "WIFUSDT": {
+            "bytes": 8486722,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "WLDUSDT": {
+            "bytes": 8124485,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "XRPUSDT": {
+            "bytes": 7632847,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "ZECUSDT": {
+            "bytes": 7237938,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          }
+        }
+      },
+      "mark15": {
+        "bytes": 203838983,
+        "feed": "mark15",
+        "first_page_start_ms": 1733011200000,
+        "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+        "last_page_start_ms": 1784311200000,
+        "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+        "page_count": 2030,
+        "symbol_count": 35,
+        "symbols": {
+          "1000BONKUSDT": {
+            "bytes": 6133388,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "1000PEPEUSDT": {
+            "bytes": 6133388,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "AAVEUSDT": {
+            "bytes": 6542709,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "ADAUSDT": {
+            "bytes": 6133370,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "AUCTIONUSDT": {
+            "bytes": 6216627,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "AVAXUSDT": {
+            "bytes": 6299412,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "BNBUSDT": {
+            "bytes": 6594343,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "BTCUSDT": {
+            "bytes": 6993320,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "DOGEUSDT": {
+            "bytes": 6133388,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "ENAUSDT": {
+            "bytes": 6133361,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "ETHUSDT": {
+            "bytes": 6787760,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "FARTCOINUSDT": {
+            "bytes": 5932686,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "HBARUSDT": {
+            "bytes": 6133388,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "HYPEUSDT": {
+            "bytes": 4458038,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "LABUSDT": {
+            "bytes": 2881773,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "LINKUSDT": {
+            "bytes": 6299853,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "LTCUSDT": {
+            "bytes": 6429512,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "MOODENGUSDT": {
+            "bytes": 6133388,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "NEARUSDT": {
+            "bytes": 6132821,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "PAXGUSDT": {
+            "bytes": 5481595,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "PENGUUSDT": {
+            "bytes": 5964425,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "PIPPINUSDT": {
+            "bytes": 5580179,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "PNUTUSDT": {
+            "bytes": 6133388,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "RAVEUSDT": {
+            "bytes": 2282561,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "RIVERUSDT": {
+            "bytes": 2905943,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "SIRENUSDT": {
+            "bytes": 5019020,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "SOLUSDT": {
+            "bytes": 6519226,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "SUIUSDT": {
+            "bytes": 6133316,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "TAOUSDT": {
+            "bytes": 6586112,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "TRUMPUSDT": {
+            "bytes": 5691328,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "UNIUSDT": {
+            "bytes": 6170215,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "WIFUSDT": {
+            "bytes": 6133361,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "WLDUSDT": {
+            "bytes": 6133325,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "XRPUSDT": {
+            "bytes": 6133334,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "ZECUSDT": {
+            "bytes": 6469130,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          }
+        }
+      },
+      "prem15": {
+        "bytes": 197853824,
+        "feed": "prem15",
+        "first_page_start_ms": 1733011200000,
+        "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+        "last_page_start_ms": 1784311200000,
+        "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+        "page_count": 2030,
+        "symbol_count": 35,
+        "symbols": {
+          "1000BONKUSDT": {
+            "bytes": 6120694,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "1000PEPEUSDT": {
+            "bytes": 6235963,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "AAVEUSDT": {
+            "bytes": 6128336,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "ADAUSDT": {
+            "bytes": 6146211,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "AUCTIONUSDT": {
+            "bytes": 5918340,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "AVAXUSDT": {
+            "bytes": 6172914,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "BNBUSDT": {
+            "bytes": 6160770,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "BTCUSDT": {
+            "bytes": 6338747,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "DOGEUSDT": {
+            "bytes": 6258445,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "ENAUSDT": {
+            "bytes": 6122776,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "ETHUSDT": {
+            "bytes": 6320431,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "FARTCOINUSDT": {
+            "bytes": 5892572,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "HBARUSDT": {
+            "bytes": 6063995,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "HYPEUSDT": {
+            "bytes": 4248503,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "LABUSDT": {
+            "bytes": 2640799,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "LINKUSDT": {
+            "bytes": 6183717,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "LTCUSDT": {
+            "bytes": 6158887,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "MOODENGUSDT": {
+            "bytes": 5975606,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "NEARUSDT": {
+            "bytes": 6007786,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "PAXGUSDT": {
+            "bytes": 5046793,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "PENGUUSDT": {
+            "bytes": 5867595,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "PIPPINUSDT": {
+            "bytes": 5331836,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "PNUTUSDT": {
+            "bytes": 6069083,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "RAVEUSDT": {
+            "bytes": 2226800,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "RIVERUSDT": {
+            "bytes": 2796510,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "SIRENUSDT": {
+            "bytes": 4552199,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "SOLUSDT": {
+            "bytes": 6293715,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "SUIUSDT": {
+            "bytes": 6240387,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "TAOUSDT": {
+            "bytes": 6131442,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "TRUMPUSDT": {
+            "bytes": 5719874,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "UNIUSDT": {
+            "bytes": 6074876,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "WIFUSDT": {
+            "bytes": 6174144,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "WLDUSDT": {
+            "bytes": 6153353,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "XRPUSDT": {
+            "bytes": 6281140,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          },
+          "ZECUSDT": {
+            "bytes": 5798585,
+            "first_page_start_ms": 1733011200000,
+            "first_page_start_utc": "2024-12-01T00:00:00+00:00",
+            "last_page_start_ms": 1784311200000,
+            "last_page_start_utc": "2026-07-17T18:00:00+00:00",
+            "pages": 58
+          }
+        }
+      }
+    },
+    "limitation": "Local raw page names cover less than two years. No backward extension was performed and sealed panel artifacts were not opened.",
+    "multiyear_requirement_met": false,
+    "multiyear_requirement_minimum_years": 2.0,
+    "observed_filename_span_years": 1.6395163130592947
+  },
+  "real_money": false,
+  "schema": "b23-data-inventory-v1",
+  "scope": "READ_ONLY_LOCAL_INVENTORY",
+  "source_root": "~\\TradingData\\crypto-futures-quant-lab-data\\track_b\\b10"
+}
