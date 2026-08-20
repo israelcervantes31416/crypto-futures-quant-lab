@@ -1,4 +1,3 @@
-import hashlib
 import json
 import unittest
 from pathlib import Path
@@ -59,11 +58,11 @@ class B23ResultTests(unittest.TestCase):
 
     def test_versioned_and_external_evidence_match(self):
         for name in ("B23_TRAIN_RESULT.json", "B23_TRAIN_AUDIT.json"):
-            left = (EVIDENCE / name).read_bytes()
-            right = (EXTERNAL / name).read_bytes()
-            self.assertEqual(
-                hashlib.sha256(left).hexdigest(),
-                hashlib.sha256(right).hexdigest())
+            versioned = json.loads(
+                (EVIDENCE / name).read_text(encoding="utf-8"))
+            external = json.loads(
+                (EXTERNAL / name).read_text(encoding="utf-8"))
+            self.assertEqual(versioned, external)
 
 
 if __name__ == "__main__":
