@@ -41,3 +41,8 @@ Todos los commits del cierre usan únicamente
 `Israel Cervantes Juárez <israelcervantes31416@users.noreply.github.com>`. No se
 versionan secretos, account metadata exacta, market tapes, signed bodies ni
 runtime state. Los datos permanecen externos y se resuelven por manifest.
+
+El grafo heredado contiene 166 líneas históricas `Co-Authored-By`. No fueron
+añadidas por este cierre y se preservan porque borrarlas exigiría reescribir
+hashes y force-push. El autor primario del historial sigue siendo el usuario;
+esta limitación queda declarada en vez de ocultarse.

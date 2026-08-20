@@ -49,6 +49,16 @@ scientific memory and engineering toolbox. New economic work belongs to
   only by manifests/checksums.
 - Secrets, signed requests, exact account metadata and runtime state are absent.
 
+## Authorship limitation
+
+The primary Git author identities in the preserved graph belong to Israel
+Cervantes Juárez. The inherited history contains 166 legacy
+`Co-Authored-By: ...` trailer lines, created before this archive mission. They
+remain because removing them would rewrite scientific provenance and require a
+forbidden force-push. Every commit created by the archive mission uses only
+`Israel Cervantes Juárez <israelcervantes31416@users.noreply.github.com>` and
+adds no co-author trailer.
+
 ## Validation gates
 
 - Repository validator and knowledge validator must pass.
