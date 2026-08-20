@@ -33,6 +33,15 @@ La autoridad de alcance permanece en
 
 ## Navegación
 
+- [Canon final del archivo](50_final_canon/FINAL_OVERVIEW.md)
+- [Mecanismos y clases de fallo](50_final_canon/MECHANISM_AND_FAILURE_MAP.md)
+- [Near-misses](50_final_canon/NEAR_MISSES.md)
+- [Capacidades recuperadas](50_final_canon/CAPABILITY_CATALOG.md)
+- [Datos externos](50_final_canon/DATA_ASSETS.md)
+- [Activos subutilizados y preguntas](50_final_canon/UNDERUSED_ASSETS_AND_OPEN_QUESTIONS.md)
+- [Historia experimental](50_final_canon/EXPERIMENT_HISTORY_MAP.md)
+- [Procedencia y contradicciones](50_final_canon/PROVENANCE_AND_CONTRADICTIONS.md)
+- [Auditoría adversarial B33](50_final_canon/B33_ADVERSARIAL_AUDIT.md)
 - [Mapa de contenido](MOC.md)
 - [Pipeline de investigación](20_wiki/RESEARCH_PIPELINE.md)
 - [Travesía de investigación](40_research/RESEARCH_JOURNEY.md)

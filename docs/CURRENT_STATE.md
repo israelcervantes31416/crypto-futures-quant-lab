@@ -1,8 +1,8 @@
 # Estado canónico actual
 
-**Estado:** ARCHIVED_LABORATORY
-**Corte:** 2026-07-31
-**Autoridad:** cierre final legado
+**Estado:** ARCHIVED_RESEARCH_AND_TOOLBOX_CANON
+**Corte:** 2026-08-20
+**Autoridad:** cierre final legado + arqueología Git/adversarial 2026-08-20
 **Sustituye para operación:** `docs/core/CURRENT_STATE.md`
 
 ## Veredicto operativo

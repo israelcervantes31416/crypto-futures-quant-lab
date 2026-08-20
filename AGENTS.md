@@ -12,10 +12,13 @@ automatización intradía, sin afirmar alpha ni rentabilidad.
 
 ## Estado vinculante
 
+- Repositorio: `ARCHIVED_RESEARCH_AND_TOOLBOX_CANON`; sin campañas activas.
 - B21.3.4: `CANONICAL_TECHNICAL_RUNTIME_BASELINE`, inactiva.
 - B25: `CANONICAL_STATISTICAL_RESEARCH_BASELINE`, `B25_TRAIN_NO_PASS`.
 - B26: `DATA_COLLECTOR_AND_DURABILITY_BASELINE`; economía
   `B26_TRAIN_NO_PASS`.
+- B33: artefacto NO_PASS histórico preservado; autoridad económica exacta
+  `INCONCLUSIVE_REPLAY_DEFECTS`.
 - `profitable_strategy_demonstrated=false`.
 - VALIDATION/TEST, estrategia shadow, Demo, mainnet autenticado, órdenes y
   dinero real están bloqueados.
@@ -39,7 +42,7 @@ MUST NOT:
 - trabajo dentro del alcance vigente de `docs/NEXT_MISSION.md`;
 - mantenimiento y pruebas focales;
 - documentación/procedencia;
-- colector público B26 sin credenciales ni órdenes;
+- inspección/recuperación del colector B26, sin reiniciarlo;
 - recuperación por tags/bundle.
 
 ## Reglas de trabajo

@@ -1,6 +1,6 @@
 # Siguiente misión
 
-**Estado:** ARCHIVED_LABORATORY_NO_NEW_MISSION
+**Estado:** ARCHIVED_RESEARCH_AND_TOOLBOX_CANON_NO_NEW_MISSION
 **Último mandato económico:** USER 2026-07-30
 **Última misión:**
 [`missions/LEGACY_FINAL_FREEZE_AND_EXPORT.md`](missions/LEGACY_FINAL_FREEZE_AND_EXPORT.md)
