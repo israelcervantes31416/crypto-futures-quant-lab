@@ -25,6 +25,17 @@ aliases: ["Dataset Index"]
 - B32 reutilizó exclusivamente B24 WARMUP+TRAIN: DEVELOPMENT 2020–2022 y
   SELECTION 2023–2024, con decisiones 4h derivadas causalmente de barras 15m.
   La CONFIRMATION declarada 2025-01→2026-06 no fue adquirida ni abierta.
+- B33 adquirió un panel propio de 18,930 archivos oficiales verificados por
+  checksum: klines 5m, métricas 5m (interés abierto y cuatro ratios de
+  posicionamiento), funding liquidado, premium index y mark price, para diez
+  perpetuos USD-M entre 2021-12-01 y 2026-07-01 (481,824 barras por símbolo,
+  50,265 eventos de funding sin duplicados). DEVELOPMENT 2021-12→2024-01,
+  SELECTION 2024-01→2025-07, CONFIRMATION 2025-07→2026-07 declarada y **no
+  abierta**.
+- B33 verificó por sondeo del archivo público, no por supuesto, que **las
+  liquidaciones USD-M no se publican** y que el best bid/ask USD-M sólo cubre
+  2023-05-16→2024-03-30. Sin secuencia de libro no hay queue position, de modo
+  que la ejecución maker no es justificable y B33 fue taker en su totalidad.
 - VALIDATION, TEST y OOS permanecen sellados.
 
 Autoridad de inventario:

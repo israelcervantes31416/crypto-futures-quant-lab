@@ -311,3 +311,32 @@ esearch/b27-2-prospective-shadow; base 1473d03.
   [`B32_RESULT.md`](../docs/missions/B32_RESULT.md); evidencia externa
   hash-bound en
   [`B32_ARTIFACT_MANIFEST.json`](../docs/evidence/B32_ARTIFACT_MANIFEST.json).
+
+## [2026-07-31] research | B33: la información nueva restó, no faltó
+
+- Opinión preregistrada: el interés abierto es la única variable mecánicamente
+  ortogonal a OHLCV, porque distingue si una operación **creó** o **destruyó**
+  riesgo; el actor pagador es la posición apalancada que cierra por margen.
+- Gate de datos PASS con 18,930 archivos oficiales verificados por checksum,
+  diez perpetuos USD-M y 481,824 barras de cinco minutos por símbolo. Dos
+  categorías se probaron ausentes por sondeo: **las liquidaciones USD-M no se
+  publican** y el best bid/ask sólo cubre 320 días. Sin queue position, toda la
+  ejecución fue taker.
+- Estudio de mecanismo antes de modelar: 34 de 240 celdas se separan de cero
+  frente a 12 esperadas por azar. El desapalancamiento forzado (caída ≥3σ en
+  4–12h con interés abierto cayendo) rebota +25…+57 bps en 1–12h, con acierto
+  0.60–0.64. Pero el incremento **mediano** sobre condicionar sólo por el mismo
+  movimiento de precio es de 1.9 a 4.4 bps, contra 16 de viaje redondo adverso.
+- El mecanismo primario murió por su propia falsación: borde bruto real de 30.70
+  bps por campaña, pero −3,137 en la primera mitad de DEVELOPMENT y +15,538 en
+  la segunda. La primera mitad es 2022, el año con más liquidaciones forzadas.
+- 2,664 trials, 40 supervivientes, 40 replays exactos, 12 finalistas,
+  `eligible_count=0`. Los doce fallaron `new_information_is_incremental`,
+  `multiple_testing_adjusted` y `month_concentration`.
+- Hallazgo central, distinto del de B32: el control OHLCV de igual frecuencia
+  **superó** a todos los finalistas. El mejor candidato dio +10,770 adverso
+  frente a +24,873…+36,143 sin interés abierto. La información nueva no fue
+  insuficiente: fue negativa.
+- CONFIRMATION no se abrió; leverage rechazado por contrato. Resultado:
+  [`B33_RESULT.md`](../docs/missions/B33_RESULT.md); evidencia hash-bound en
+  [`B33_ARTIFACT_MANIFEST.json`](../docs/evidence/B33_ARTIFACT_MANIFEST.json).

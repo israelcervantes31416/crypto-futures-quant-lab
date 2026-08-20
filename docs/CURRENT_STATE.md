@@ -28,6 +28,14 @@
   finalistas tuvieron PnL adverso positivo, pero todos fallaron estabilidad
   cronológica y/o supervivencia; `eligible_count=0`. CONFIRMATION permaneció
   sin adquirir y sin abrir; ningún freeze, leverage o shadow B32 fue iniciado.
+- B33: `B33_ECONOMIC_NO_PASS_AFTER_NEW_INFORMATION_SEARCH`; 2,664 trials
+  DEVELOPMENT y doce finalistas SELECTION probaron flujo agresor,
+  posicionamiento por interés abierto y funding/basis con datos públicos
+  verificados por checksum. `eligible_count=0`. Los doce fallaron
+  `new_information_is_incremental`: un control OHLCV con la misma frecuencia de
+  operación superó a todos, de modo que la información nueva restó en lugar de
+  sumar. CONFIRMATION (2025-07-01 → 2026-07-01) no fue abierta ni consumida;
+  ningún freeze, leverage o shadow B33 fue iniciado.
 - VALIDATION y TEST de B24/B25/B26 permanecen sellados y no abiertos.
 - Sólo B27.2R autoriza shadow prospectivo de datos públicos, con cero órdenes,
   después de cumplir su época e invariantes reparados. Demo, mainnet

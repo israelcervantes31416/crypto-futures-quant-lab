@@ -26,6 +26,11 @@
   floors y estados terminales de B32.
 - `missions/B32_RESULT.md` — protocolo ejecutado, selección cerrada y resultado
   `B32_ECONOMIC_NO_PASS_AFTER_HORIZON_AGNOSTIC_SEARCH`.
+- `missions/B33_FUTURES_FLOW_POSITIONING_MICROSTRUCTURE_ALPHA.md` — mandato,
+  gate de datos, floors y estados terminales de B33.
+- `missions/B33_RESULT.md` — protocolo ejecutado, valor incremental medido de la
+  información nueva y resultado
+  `B33_ECONOMIC_NO_PASS_AFTER_NEW_INFORMATION_SEARCH`.
 - `missions/B27_2R_PROSPECTIVE_SHADOW_INTEGRITY_REPAIR.md` — contrato
   operativo de la época prospectiva que continúa sin cambios.
 - `missions/INTRADAY_ALPHA_DISCOVERY.md` — mandato USER previo, fases 0-3
