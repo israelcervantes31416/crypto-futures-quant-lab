@@ -5,6 +5,8 @@
   "archive_date": "2026-08-20",
   "default_branch": "main",
   "final_tag": "archive-final-20260820",
+  "global_memory_maintenance_tag": "archive-final-20260820-global-memory",
+  "global_prior_art_gate_installed": true,
   "remote_required_state": {
     "private": true,
     "archived": true
