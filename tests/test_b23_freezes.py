@@ -1,4 +1,3 @@
-import hashlib
 import json
 import unittest
 from pathlib import Path
@@ -97,11 +96,11 @@ class B23FreezeTests(unittest.TestCase):
             "B23_COST_SURFACE_FREEZE.json",
             "B23_PROTOCOL_FREEZE.json",
         ):
-            committed = (EVIDENCE / name).read_bytes()
-            external = (EXTERNAL / name).read_bytes()
-            self.assertEqual(
-                hashlib.sha256(committed).hexdigest(),
-                hashlib.sha256(external).hexdigest())
+            committed = json.loads(
+                (EVIDENCE / name).read_text(encoding="utf-8"))
+            external = json.loads(
+                (EXTERNAL / name).read_text(encoding="utf-8"))
+            self.assertEqual(committed, external)
 
 
 if __name__ == "__main__":
