@@ -32,7 +32,7 @@ aliases: ["Campaign Index"]
 | B30 | volatilidad/distribución | `B30_ECONOMIC_NO_PASS` | [estado canónico](../../../docs/CURRENT_STATE.md) |
 | B31 | síntesis/reversión | `B31_ECONOMIC_NO_PASS_AFTER_AUTONOMOUS_SYNTHESIS` | [resultado](../../../docs/missions/B31_RESULT.md) |
 | B32 | futures continuous opportunity | `B32_ECONOMIC_NO_PASS_AFTER_HORIZON_AGNOSTIC_SEARCH` | [resultado](../../../docs/missions/B32_RESULT.md) |
-| B33 | futures flow / positioning | `INCONCLUSIVE_REPLAY_DEFECTS`; no es PASS ni NO_PASS definitivo | [estado canónico](../../../docs/CURRENT_STATE.md) |
+| B33 | futures flow / positioning | artefacto emitido `B33_ECONOMIC_NO_PASS_AFTER_NEW_INFORMATION_SEARCH`; autoridad económica exacta `INCONCLUSIVE_REPLAY_DEFECTS` | [resultado histórico](../../../docs/missions/B33_RESULT.md) · [estado canónico](../../../docs/CURRENT_STATE.md) |
 
 No se completan campañas desconocidas por inferencia. Existencia de código no
 equivale a autorización.

@@ -25,6 +25,7 @@ aliases: ["NO PASS Registry"]
 | B30 | `B30_ECONOMIC_NO_PASS` | Escala bien predicha, pero el candidato limpio tuvo net adverso negativo y muestra insuficiente. |
 | B31 | `B31_ECONOMIC_NO_PASS_AFTER_AUTONOMOUS_SYNTHESIS` | Reversión bruta insuficiente ante fill posterior, stop y costos; confirmación net −7.20. |
 | B32 | `B32_ECONOMIC_NO_PASS_AFTER_HORIZON_AGNOSTIC_SEARCH` | 1,600 trials y 10 finalistas; ninguno combinó PnL adverso, estabilidad trimestral y supervivencia. CONFIRMATION no se abrió. |
+| B33 | artefacto emitido `B33_ECONOMIC_NO_PASS_AFTER_NEW_INFORMATION_SEARCH`; autoridad exacta degradada | 2,664 trials y 12 finalistas; los doce fallaron los gates emitidos y CONFIRMATION no se abrió. Defectos reproducidos del replay impiden tratar sus magnitudes como economía exacta; clasificación canónica `INCONCLUSIVE_REPLAY_DEFECTS`. |
 
 Fuentes: [estado canónico](../../../docs/CURRENT_STATE.md),
 [capacidades](../../../docs/engineering/PRESERVED_CAPABILITIES.md) y

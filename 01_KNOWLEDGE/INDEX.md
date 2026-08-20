@@ -22,7 +22,11 @@ el índice plano.
 ## Estado de misión
 
 El laboratorio está archivado, no demostró una estrategia rentable y no tiene
-campañas activas. El estado compacto y los punteros de recuperación viven en
+campañas activas. B33 sí emitió el artefacto histórico
+`B33_ECONOMIC_NO_PASS_AFTER_NEW_INFORMATION_SEARCH`, pero la auditoría final
+reprodujo defectos de latencia, doble costo y controles nulos contaminados; por
+eso su autoridad económica exacta permanece `INCONCLUSIVE_REPLAY_DEFECTS`. El
+estado compacto y los punteros de recuperación viven en
 [`PROJECTS/crypto-futures-quant-lab/LEGACY_FINAL_STATE.md`](PROJECTS/crypto-futures-quant-lab/LEGACY_FINAL_STATE.md).
 La autoridad de alcance permanece en
 [`docs/NEXT_MISSION.md`](../docs/NEXT_MISSION.md).

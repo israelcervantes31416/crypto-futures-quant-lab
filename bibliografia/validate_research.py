@@ -809,6 +809,35 @@ EXPECTED_PYTHON_FILES = {
     "b32engine/paths.py",
     "b32engine/policy.py",
     "tests/test_b32_engine.py",
+    # B33 (mandato USER 2026-07-30): flujo, posicionamiento y microestructura de
+    # futuros. Adquisición pública verificada por checksum, panel causal de cinco
+    # minutos, política 24/7, replay exacto taker-only y envolturas de leverage
+    # bloqueadas antes de CONFIRMATION. Sin red privada, credenciales ni órdenes.
+    "b33flow/__init__.py",
+    "b33flow/__main__.py",
+    "b33flow/acquire.py",
+    "b33flow/cli.py",
+    "b33flow/contracts.py",
+    "b33flow/costs.py",
+    "b33flow/datagate.py",
+    "b33flow/economics.py",
+    "b33flow/engine.py",
+    "b33flow/experiment.py",
+    "b33flow/features.py",
+    "b33flow/grid.py",
+    "b33flow/health.py",
+    "b33flow/leverage.py",
+    "b33flow/mechanism.py",
+    "b33flow/panel.py",
+    "b33flow/paths.py",
+    "b33flow/replay.py",
+    "b33flow/report.py",
+    "b33flow/screen.py",
+    "b33flow/shadow.py",
+    "tests/test_b33_flow_positioning.py",
+    "tests/test_b33_leverage_and_health.py",
+    "tests/test_b33_shadow.py",
+    "tests/test_b33_split_isolation.py",
 }
 
 # Hosts públicos read-only autorizados por G3 SOLO dentro de g3data/ y sus tests.
