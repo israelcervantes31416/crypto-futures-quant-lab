@@ -17,6 +17,31 @@
 - `user_provided/inbox/`: bandeja para libros aportados por el usuario (ver su README; excluida de Git).
 - La validación vigente se ejecuta con `validate_research.py`; los reportes antiguos son archivo histórico y no autoridad operativa.
 
+## Los PDF viven ahora en la biblioteca global
+
+Los 52 PDF que estaban bajo `open_access/`, `official_documents/` y
+`user_provided/` se consolidaron en:
+
+```
+~\Desktop\LocalArchive\GlobalKnowledge\00_RAW_SOURCES
+```
+
+Cada uno se copio primero, se releyo y se volvio a hashear en destino, y solo
+despues se elimino de este arbol. Ninguno estaba versionado en Git, de modo que
+la historia del repositorio no cambia y nada se reescribio.
+
+Lo que permanece aqui es el trabajo propio del repositorio y es lo que hace
+reconstruible la biblioteca: `sources_manifest.csv` con procedencia, URL, hash y
+tamano de cada fuente; las notas de lectura en `notes/`; la politica de
+redistribucion; y `validate_research.py`.
+
+El ledger del movimiento esta en
+`GlobalKnowledge\40_MANIFEST\MOVE_LEDGER.jsonl` y el manifiesto canonico en
+`GlobalKnowledge\40_MANIFEST\SOURCE_MANIFEST.json`.
+
+Las cuentas de la tabla "Estado verificable" de mas abajo describen el estado
+del 2026-08-20, antes de la consolidacion. Se conservan como registro historico.
+
 ## Reglas de uso
 
 1. La presencia de un PDF no implica que el resultado sea aplicable: debe leerse su nota, supuestos y limitaciones.
