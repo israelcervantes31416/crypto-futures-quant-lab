@@ -378,3 +378,19 @@ esearch/b27-2-prospective-shadow; base 1473d03.
 - Sin cambios científicos: resultados, freezes, splits sellados, datos, runtime y
   economía permanecen intactos. Tag de mantenimiento:
   `archive-final-20260820-global-memory`.
+
+## [2026-08-29] maintenance | bibliography move and vault reconciliation
+
+- 54 libros/papers movidos fuera del working tree hacia la biblioteca externa
+  `GlobalKnowledge/00_RAW_SOURCES` (2 rastreados vía `git rm`, 52 sin rastrear),
+  con hash verificado en ambos extremos y cero duplicados.
+- `CONFLICT-BIB-001` resuelto: `bibliografia/README.md` y `sources_manifest.csv`
+  coinciden ahora en 27 filas (23 open_access + 4 official).
+- `docs/DOCS_INDEX.md`: conteo de documentos canónicos corregido 25 → 37,
+  verificado contra `docs/CANONICAL_DOCS.json` (37 entradas, todas existentes).
+- `INDEX.md` enlaza ahora `50_templates/`.
+- Auditado externamente contra `GlobalKnowledge/20_CROSS_REPO_AUDITS/Repo_01_.../AUDITORIA_01_CRYPTO_FUTURES_QUANT_LAB_CANONICA.md`
+  (cycle AF-0015 del proyecto sucesor); doce enlaces de índice verificados,
+  cero páginas huérfanas, cero duplicados semánticos nuevos.
+- Sin cambios científicos: ningún resultado, veredicto, freeze ni clasificación
+  fue modificado.
