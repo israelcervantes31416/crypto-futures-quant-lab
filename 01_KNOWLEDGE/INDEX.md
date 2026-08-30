@@ -4,7 +4,7 @@ type: index
 status: ACTIVE
 authority: derived
 created: 2026-07-28
-updated: 2026-08-20
+updated: 2026-08-29
 sources: ["docs/START_HERE.md", "docs/DOCS_INDEX.md", "docs/NEXT_MISSION.md"]
 related: ["00_HOME/START_HERE.md", "01_KNOWLEDGE/LOG.md", "01_KNOWLEDGE/MOC.md"]
 tags: ["entrypoint", "knowledge"]
