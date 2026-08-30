@@ -66,6 +66,9 @@ La autoridad de alcance permanece en
 - [Conflictos](30_decisions/CONFLICT_LOG.md)
 - [Investigación](40_research/RESEARCH_INDEX.md)
 - [Log](LOG.md)
+- [Plantillas de página](50_templates/) (`CAMPAIGN`, `CONCEPT`, `DATASET`,
+  `DECISION`, `HYPOTHESIS`, `INCIDENT`, `SOURCE`): esqueletos para páginas
+  nuevas, no contenido navegable por sí mismos.
 
 ## Regla de uso
 

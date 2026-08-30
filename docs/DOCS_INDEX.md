@@ -76,5 +76,5 @@
 - `archive/` — narrativa reemplazada; no autoridad operativa.
 
 Los documentos históricos siguen presentes, pero no son canónicos ni lectura
-de inicio. La lista machine-readable de las 25 autoridades actuales está en
-`CANONICAL_DOCS.json`.
+de inicio. La lista machine-readable de las 37 autoridades actuales está en
+`CANONICAL_DOCS.json` (`canonical_document_count`, revisado 2026-08-09).
