@@ -21,7 +21,7 @@
 No existe otra misión económica autorizada. Los trials, resultados y ledgers
 se preservan por hash, pero no autorizan retuning, una nueva familia,
 reutilizar SELECTION ni abrir CONFIRMATION. Toda investigación nueva continúa
-en `crypto-futures-autonomous-alpha`.
+en `btc-futures-autonomous-alpha`.
 
 ## Operación B27.2R
 

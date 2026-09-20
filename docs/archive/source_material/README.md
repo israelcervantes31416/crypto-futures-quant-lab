@@ -1,3 +1,7 @@
+> HISTÓRICO / NO OPERATIVO.
+> No usar como instrucción actual.
+> Sustituido por: `bibliografia/README.md`.
+
 # source_material — moved to the global knowledge library
 
 The two PDFs that lived here are now in the global library and no longer in this

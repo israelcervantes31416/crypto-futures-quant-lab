@@ -4,7 +4,7 @@ type: research
 status: ACTIVE
 authority: derived
 created: 2026-08-20
-updated: 2026-08-20
+updated: 2026-09-19
 sources: ["docs/CURRENT_STATE.md", "docs/ARCHIVE_INDEX.md", "docs/consolidation/ACTIVE_CODE_SURFACE.json"]
 related: ["01_KNOWLEDGE/40_research/RESEARCH_INDEX.md", "01_KNOWLEDGE/20_wiki/RESEARCH_PIPELINE.md"]
 tags: ["research", "history", "entrypoint"]
@@ -128,7 +128,7 @@ profitable_strategy_demonstrated = false
 
 El laboratorio está archivado. Lo que se conserva es el método, la evidencia
 negativa, los contratos operativos y el catálogo de fallos. Continuación:
-`crypto-futures-autonomous-alpha`.
+`btc-futures-autonomous-alpha`.
 
 Ver también: [pipeline de investigación](../20_wiki/RESEARCH_PIPELINE.md),
 [índice de campañas](../20_wiki/campaigns/CAMPAIGN_INDEX.md),

@@ -29,10 +29,12 @@ ALLOWED_LEDGER_STATES = {
     "ACCESS_PENDING",
     "VERIFIED_METADATA_ONLY",
 }
-ALLOWED_TRACKED_BINARIES = {
-    "docs/archive/source_material/Marco de investigación a fondo.pdf",
-    "docs/archive/source_material/MVP Trading Cuantitativo en Python.pdf",
-}
+# The two historical PDFs that lived here moved to
+# TradingArchive/GlobalKnowledge/00_RAW_SOURCES on 2026-08-29 (commit 301bd55),
+# hash-verified at the destination before removal.  Their SHA-256 digests remain
+# in docs/archive/source_material/README.md.  With the set empty every private
+# binary suffix is now rejected without exception, which is stricter than before.
+ALLOWED_TRACKED_BINARIES: set[str] = set()
 PRIVATE_BINARY_SUFFIXES = {
     ".pdf", ".epub", ".mobi", ".jpg", ".jpeg", ".png", ".doc", ".docx"
 }
