@@ -4,7 +4,7 @@ type: research
 status: ACTIVE
 authority: derived
 created: 2026-08-20
-updated: 2026-08-20
+updated: 2026-09-19
 sources: ["docs/CURRENT_STATE.md", "docs/ARCHIVE_INDEX.md", "docs/consolidation/ACTIVE_CODE_SURFACE.json"]
 related: ["01_KNOWLEDGE/40_research/RESEARCH_INDEX.md", "01_KNOWLEDGE/20_wiki/RESEARCH_PIPELINE.md"]
 tags: ["research", "history", "entrypoint"]

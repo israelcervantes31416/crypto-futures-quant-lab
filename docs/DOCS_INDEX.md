@@ -1,6 +1,6 @@
 # Router documental canónico
 
-**Estado:** ARCHIVED_LABORATORY
+**Estado:** ARCHIVED_RESEARCH_AND_TOOLBOX_CANON
 **Autoridad:** `CANONICAL_DOCS.json`
 
 ## Inicio y estado

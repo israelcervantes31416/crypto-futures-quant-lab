@@ -1,5 +1,13 @@
 # Estado operativo actual
 
+> **SUPERSEDIDO PARA OPERACIÓN.** El estado vinculante es
+> [`docs/CURRENT_STATE.md`](../CURRENT_STATE.md)
+> (`ARCHIVED_RESEARCH_AND_TOOLBOX_CANON`, corte 2026-08-20).
+> Este documento sigue siendo canónico únicamente para el **snapshot
+> histórico de los gates de Track A**, congelado el 2026-07-28. Sus
+> afirmaciones operativas — incluido el colector público — describen ese
+> corte, no el estado actual. No usarlo como instrucción vigente.
+
 **Estado:** ACTIVE_CANONICAL
 **Canónico para:** estado global operativo actual (Track B principal; Track A pausado) y snapshot histórico de gates de Track A
 **Autoridad:** realineación intradía 2026-07-17, apertura B2, mandatos B3/B4 mínimo 2026-07-18, B5-C03, extensión pública B2/B34 180d 2026-07-19, B5-C04/B5-C05 2026-07-20, B5-C06 2026-07-21/2026-07-22, corridas B5.1, cierre científico B5/B5.1, B6 paper local, auditoría/release final B6, apertura/freeze/cierre B7, mandato/cierre B8 realtime shadow + Demo ready 2026-07-22 (USER), cierres B9/B10 y freeze B11 + mandato/cierre B11-A 2026-07-23 (USER), mandato/cierre técnico B20 2026-07-24, mandato/freeze/selección/cierre técnico B21, mandatos B21.1/B21.2, mandato B21.3 de decisión live + leverage adaptativo Demo 2026-07-24/2026-07-25, mandato B21.3.4 de endurecimiento técnico y mandato B24 multiyear robust alpha 2026-07-28 (USER) para el estado actual; estados G2/G3/G4 legibles por máquina y actos humanos de gate para el snapshot histórico de Track A

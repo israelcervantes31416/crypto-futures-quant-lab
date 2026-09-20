@@ -4,7 +4,7 @@ type: campaign
 status: NO_PASS
 authority: derived
 created: 2026-07-28
-updated: 2026-08-20
+updated: 2026-09-19
 sources: ["docs/CURRENT_STATE.md", "docs/missions/B32_RESULT.md", "docs/engineering/PRESERVED_CAPABILITIES.md", "docs/engineering/REJECTED_ECONOMIC_COMPONENTS.md", "docs/consolidation/ACTIVE_CODE_SURFACE.json"]
 related: ["01_KNOWLEDGE/20_wiki/campaigns/CAMPAIGN_INDEX.md", "01_KNOWLEDGE/20_wiki/failures/FAILURE_REGISTRY.md"]
 tags: ["campaigns", "no-pass"]
@@ -35,8 +35,9 @@ El estado exacto de B24 está en la
 El cierre B32 está en
 [`docs/missions/B32_RESULT.md`](../../../docs/missions/B32_RESULT.md).
 
-B33 no aparece en esta tabla: se preserva como
-`INCONCLUSIVE_REPLAY_DEFECTS` y no es un NO_PASS definitivo. Su estado vive en
+B33 aparece en la tabla con el artefacto que emitió, pero no es un
+`NO_PASS` definitivo: su autoridad económica exacta se preserva como
+`INCONCLUSIVE_REPLAY_DEFECTS`. Su estado vive en
 el [estado vigente](../authority/CURRENT_PROJECT_STATE.md) y en el
 [índice de campañas](CAMPAIGN_INDEX.md).
 

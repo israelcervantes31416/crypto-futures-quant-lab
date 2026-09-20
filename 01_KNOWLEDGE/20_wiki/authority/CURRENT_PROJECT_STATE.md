@@ -4,7 +4,7 @@ type: authority
 status: ACTIVE
 authority: derived
 created: 2026-07-28
-updated: 2026-08-20
+updated: 2026-09-19
 sources: ["docs/CURRENT_STATE.md", "docs/START_HERE.md", "docs/NEXT_MISSION.md"]
 related: ["00_HOME/CURRENT_STATE.md", "01_KNOWLEDGE/20_wiki/campaigns/CAMPAIGN_INDEX.md"]
 tags: ["state", "authority"]
@@ -15,7 +15,7 @@ aliases: ["Current Project State"]
 
 Esta página no es autoridad primaria. Consultar
 [`docs/CURRENT_STATE.md`](../../../docs/CURRENT_STATE.md), cuyo estado es
-`ARCHIVED_LABORATORY` con corte 2026-07-31.
+`ARCHIVED_RESEARCH_AND_TOOLBOX_CANON` con corte 2026-08-20.
 
 ## Hechos
 

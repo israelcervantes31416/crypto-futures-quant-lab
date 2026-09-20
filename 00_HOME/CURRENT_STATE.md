@@ -4,7 +4,7 @@ type: authority
 status: ACTIVE
 authority: derived
 created: 2026-07-28
-updated: 2026-08-20
+updated: 2026-09-19
 sources: ["docs/CURRENT_STATE.md"]
 related: ["01_KNOWLEDGE/20_wiki/authority/CURRENT_PROJECT_STATE.md"]
 tags: ["state", "entrypoint"]
@@ -15,7 +15,7 @@ aliases: ["Current State"]
 
 La única fuente de verdad es
 [`docs/CURRENT_STATE.md`](../docs/CURRENT_STATE.md), cuyo estado es
-`ARCHIVED_LABORATORY` con corte 2026-07-31.
+`ARCHIVED_RESEARCH_AND_TOOLBOX_CANON` con corte 2026-08-20.
 
 - No existe una estrategia rentable demostrada:
   `profitable_strategy_demonstrated=false`.
