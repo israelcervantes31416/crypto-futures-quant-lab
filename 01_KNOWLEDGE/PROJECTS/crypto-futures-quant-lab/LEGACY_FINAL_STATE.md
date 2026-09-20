@@ -4,7 +4,7 @@ type: authority
 status: ARCHIVED
 authority: derived
 created: 2026-07-31
-updated: 2026-08-20
+updated: 2026-09-19
 sources: ["docs/missions/LEGACY_FINAL_FREEZE_AND_EXPORT.md", "artifacts/legacy_final_export/LEGACY_MANIFEST.json"]
 related: ["01_KNOWLEDGE/INDEX.md"]
 tags: ["archive", "legacy", "crypto-futures"]
@@ -27,7 +27,7 @@ aliases: ["Legacy Final State"]
 - Reutilizable: especificaciones exactas, configuración, punteros y checksums de datos, e interfaces contractuales inventariadas.
 - No copiar: replay B33, resultados históricos como evidencia económica exacta,
   datasets, logs extensos ni el runtime completo.
-- Continuación separada: [external-research](obsidian://open?vault=external-research).
+- Continuación separada: `external-research`.
 - Commit final: objetivo inmutable del tag `legacy-final-freeze-2026-07-31` (`git rev-list -n 1 legacy-final-freeze-2026-07-31`).
 - Tag final: `legacy-final-freeze-2026-07-31`.
 - Tag terminal de consolidación: `archive-final-20260820`.

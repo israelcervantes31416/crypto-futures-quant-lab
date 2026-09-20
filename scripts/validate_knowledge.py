@@ -1,4 +1,14 @@
-"""Read-only validator for the derived Markdown knowledge layer."""
+"""Read-only validator for the derived Markdown knowledge layer.
+
+Structure is checked here, and so are two cross-authority assertions.  The
+difference matters: the 2026-08-29 reconciliation passed every structural check
+and still left four contradictions standing, because nothing ever compared what
+a derived page *claims* against the canonical file its own ``sources:`` names.
+``check_canonical_assertions`` closes that gap for the two claims that drifted
+in practice -- the successor repository and the archive state label -- and reads
+both expected values out of ``docs/CURRENT_STATE.md`` at run time, so correcting
+the canon propagates instead of forking.
+"""
 
 from __future__ import annotations
 
@@ -106,6 +116,18 @@ ALLOWED_TYPES = {
     "research",
     "index",
     "log",
+}
+CANONICAL_STATE = ROOT / "docs" / "CURRENT_STATE.md"
+CANONICAL_SUCCESSOR = re.compile(r"contin[uú]a en `([^`]+)`")
+CANONICAL_STATE_LABEL = re.compile(r"^\*\*Estado:\*\*\s*(\S+)\s*$", re.MULTILINE)
+SUCCESSOR_TOKEN = re.compile(r"`([A-Za-z0-9._-]*autonomous-alpha)`")
+STATE_LABEL_TOKEN = re.compile(r"`(ARCHIVED_[A-Z0-9_]+)`")
+# Append-only records deliberately quote superseded values: that is what makes
+# them a history.  They are exempt from assertion checks, never from structure.
+HISTORICAL_LOGS = {
+    KNOWLEDGE / "LOG.md",
+    KNOWLEDGE / "30_decisions" / "CONFLICT_LOG.md",
+    KNOWLEDGE / "30_decisions" / "DECISION_LOG.md",
 }
 MARKDOWN_LINK = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
 WIKILINK = re.compile(r"\[\[([^\]]+)\]\]")
@@ -244,6 +266,53 @@ def resolve_wikilink(
     return None, f"unresolved Wikilink [[{raw_target}]]"
 
 
+def check_canonical_assertions(texts: dict[Path, str]) -> list[str]:
+    """Compare derived claims against the canon they restate.
+
+    Both expected values come from ``docs/CURRENT_STATE.md``.  A page may omit
+    either claim; it may not contradict one.
+    """
+    errors: list[str] = []
+    try:
+        canon = CANONICAL_STATE.read_text(encoding="utf-8-sig")
+    except OSError:
+        return [f"{CANONICAL_STATE.relative_to(ROOT)}: canonical state is unreadable"]
+
+    successor_match = CANONICAL_SUCCESSOR.search(canon)
+    label_match = CANONICAL_STATE_LABEL.search(canon)
+    if successor_match is None:
+        errors.append(
+            f"{CANONICAL_STATE.relative_to(ROOT)}: no successor repository found"
+        )
+    if label_match is None:
+        errors.append(
+            f"{CANONICAL_STATE.relative_to(ROOT)}: no archive state label found"
+        )
+    if errors:
+        return errors
+
+    successor = successor_match.group(1)
+    label = label_match.group(1)
+
+    for path, text in sorted(texts.items()):
+        if path in HISTORICAL_LOGS:
+            continue
+        relative = path.relative_to(ROOT)
+        for found in sorted(set(SUCCESSOR_TOKEN.findall(text))):
+            if found != successor:
+                errors.append(
+                    f"{relative}: names successor {found!r} but "
+                    f"docs/CURRENT_STATE.md names {successor!r}"
+                )
+        for found in sorted(set(STATE_LABEL_TOKEN.findall(text))):
+            if found != label:
+                errors.append(
+                    f"{relative}: quotes archive state {found!r} but "
+                    f"docs/CURRENT_STATE.md carries {label!r}"
+                )
+    return errors
+
+
 def validate() -> list[str]:
     errors: list[str] = []
     files = markdown_files()
@@ -363,6 +432,8 @@ def validate() -> list[str]:
             continue
         if inbound[path.resolve()] == 0:
             errors.append(f"{path.relative_to(ROOT)}: orphan wiki page")
+
+    errors.extend(check_canonical_assertions(texts))
 
     return sorted(set(errors))
 
