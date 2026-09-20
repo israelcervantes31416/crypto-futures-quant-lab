@@ -4,7 +4,7 @@ type: component
 status: ARCHIVED
 authority: derived
 created: 2026-08-20
-updated: 2026-08-20
+updated: 2026-09-19
 sources: ["docs/engineering/PRESERVED_CAPABILITIES.md", "docs/engineering/CODE_PROVENANCE.json", "docs/consolidation/ACTIVE_CODE_SURFACE.json"]
 related: ["01_KNOWLEDGE/50_final_canon/DATA_ASSETS.md", "01_KNOWLEDGE/50_final_canon/PROVENANCE_AND_CONTRADICTIONS.md"]
 tags: ["capabilities", "toolbox", "reuse"]
@@ -15,9 +15,9 @@ aliases: ["Quant Lab Capability Catalog"]
 
 | Capacidad | Superficie | Valor reutilizable | Límite |
 |---|---|---|---|
-| Motor estadístico | `b25lab/` | CSCV/PBO, DSR, Reality Check, bootstrap, calibración, sentinels | no heredar candidatos/resultados |
+| Motor estadístico | `b25engine/` | CSCV/PBO, DSR, Reality Check, bootstrap, calibración, sentinels | no heredar candidatos/resultados |
 | Auditoría causal B23 | `b23lab/` | next-open, nueve ledgers, costos dinámicos, baseline/ablations | TRAIN histórico; NO_PASS |
-| Colector durable público | `b26lab/`, scripts B26 | segmentos, checksums, reanudación y durabilidad | sin credenciales; no economía |
+| Colector durable público | `b26engine/`, scripts B26 | segmentos, checksums, reanudación y durabilidad | sin credenciales; no economía |
 | Runtime técnico | B21.3.4 surfaces | locks, supervisor, journal, reconciliación, recuperación | supersedido por seguridad del flagship |
 | Replay/eventos B29 | paquete B29 | agregación de 5 s, intensidad y event windows | 42 días extremos; no generalizar |
 | Escala/volatilidad B30 | paquete B30 | pronóstico de distribución/escala | no aporta dirección |
