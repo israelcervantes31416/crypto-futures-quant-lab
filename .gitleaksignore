@@ -1,0 +1,10 @@
+# Reviewed false positives in historical commits.
+# Bibliographic citation keys and integrity digests only.
+388c13ca057595f91c19b5545070f1de51d9c498:docs/gates/g5/runtime_v2_1/control.json:generic-api-key:1
+b40c61ebeda420d04b82628f9e275430c622139f:configs/track_b/b7_c02_v1.0.json:generic-api-key:14
+b40c61ebeda420d04b82628f9e275430c622139f:configs/track_b/b7_c02_v1.0.json:generic-api-key:19
+b40c61ebeda420d04b82628f9e275430c622139f:configs/track_b/b7_c03_v1.0.json:generic-api-key:19
+b40c61ebeda420d04b82628f9e275430c622139f:schemas/track_b_b7_candidate.schema.json:generic-api-key:197
+b40c61ebeda420d04b82628f9e275430c622139f:schemas/track_b_b7_candidate.schema.json:generic-api-key:202
+b40c61ebeda420d04b82628f9e275430c622139f:schemas/track_b_b7_candidate.schema.json:generic-api-key:387
+cc49047415da899d0982d01c97f8ebf69471f1cd:docs/gates/g5/pretrial_v2_1/G5_V2_1_PRETRIAL_FREEZE.json:generic-api-key:12

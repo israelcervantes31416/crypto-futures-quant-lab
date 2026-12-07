@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" role="img" aria-labelledby="title description">
+  <title id="title">Crypto Futures Quant Lab</title>
+  <desc id="description">An abstract research diagram connecting inputs, reconciliation and evidence.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#101C2C"/>
+      <stop offset="1" stop-color="#142D39"/>
+    </linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 H 0 V 28" fill="none" stroke="#BCE7E6" stroke-opacity=".13"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="340" rx="24" fill="url(#background)"/>
+  <path d="M740 0H1176Q1200 0 1200 24V316Q1200 340 1176 340H740Z" fill="url(#grid)"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="68" y="84" fill="#95F0D5" font-size="18" font-weight="650" letter-spacing="4">OFFLINE RESEARCH ARCHIVE</text>
+    <text x="65" y="163" fill="#F6FAFB" font-size="61" font-weight="730">Crypto Futures</text>
+    <text x="65" y="236" fill="#F6FAFB" font-size="61" font-weight="730">Quant Lab</text>
+    <text x="70" y="291" fill="#B7CDD6" font-size="22">Market data, execution controls and experimental evidence</text>
+  </g>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M822 88h34l44 56h33m-111 38h111m-111 77h34l44-48h33m74-29h71" stroke="#8FE5CF" stroke-width="3"/>
+    <rect x="933" y="128" width="74" height="108" rx="14" fill="#123B44" stroke="#8FE5CF" stroke-width="3"/>
+    <path d="M952 163h36m-36 19h36m-36 19h24" stroke="#C4F5E8" stroke-width="3"/>
+    <circle cx="816" cy="88" r="7" fill="#9DE8D5"/>
+    <circle cx="816" cy="182" r="7" fill="#9DE8D5"/>
+    <circle cx="816" cy="259" r="7" fill="#9DE8D5"/>
+    <circle cx="1096" cy="182" r="22" fill="#B8F5E6"/>
+    <path d="m1086 182 7 7 13-14" stroke="#123B44" stroke-width="4"/>
+  </g>
+</svg>

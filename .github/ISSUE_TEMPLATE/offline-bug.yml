@@ -1,0 +1,22 @@
+name: Report a reproducible issue
+description: Share a documentation issue or an offline bug with synthetic inputs.
+body:
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps and observed behavior
+      description: Describe the smallest safe reproduction.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Revision, operating system and Python version
+    validations:
+      required: true

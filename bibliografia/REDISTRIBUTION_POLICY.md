@@ -3,6 +3,10 @@
 **Versión:** v1.2 · 2026-07-12
 **Principio:** poseer legalmente una copia local no autoriza redistribuirla. Un repositorio Git (incluso privado) cuenta como redistribución potencial; la política es conservadora por defecto.
 
+**Candidato de distribución:** los dos PDF históricos se conservan en el
+archivo privado. La copia saneada conserva sus identificadores y checksums
+para procedencia, sujetos a las restricciones originales.
+
 ## Clasificación por carpeta
 
 | Contenido | Clasificación | ¿Se versiona en Git? |

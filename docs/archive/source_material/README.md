@@ -1,6 +1,8 @@
 > HISTÓRICO / NO OPERATIVO.
 > No usar como instrucción actual.
 > Sustituido por: `bibliografia/README.md`.
+> Edición pública saneada · los PDF se conservan en el archivo privado. El
+> texto siguiente describe el traslado histórico en el repositorio de origen.
 
 # source_material — moved to the global knowledge library
 
