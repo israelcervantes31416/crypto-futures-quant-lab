@@ -46,6 +46,7 @@ LOCAL_EXCLUDED_PREFIXES = (
     "_pre_v12_cleanup", "_pre_expert_consolidation", ".git", ".claude",
 )
 EXPECTED_PYTHON_FILES = {
+    "examples/offline_reconciliation.py",
     "bibliografia/hash_preregistration.py",
     "bibliografia/validate_research.py",
     "tests/test_b0_1_canonical_consistency.py",
