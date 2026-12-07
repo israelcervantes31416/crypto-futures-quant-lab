@@ -372,8 +372,7 @@ esearch/b27-2-prospective-shadow; base 1473d03.
 
 ## [2026-08-20] archive maintenance | global prior-art gate
 
-- Corregido el sucesor obsoleto `external-research`: el único frontier
-  activo es `external-research`.
+- Corregido el enrutamiento documental del laboratorio archivado.
 - Instalado el gate global de recuperación/PREWORK en ambos contratos de agente.
 - Sin cambios científicos: resultados, freezes, splits sellados, datos, runtime y
   economía permanecen intactos. Tag de mantenimiento:
@@ -389,18 +388,16 @@ esearch/b27-2-prospective-shadow; base 1473d03.
 - `docs/DOCS_INDEX.md`: conteo de documentos canónicos corregido 25 → 37,
   verificado contra `docs/CANONICAL_DOCS.json` (37 entradas, todas existentes).
 - `INDEX.md` enlaza ahora `50_templates/`.
-- Auditado externamente contra `GlobalKnowledge/20_CROSS_REPO_AUDITS/Repo_01_.../AUDITORIA_01_CRYPTO_FUTURES_QUANT_LAB_CANONICA.md`
-  (historical review cycle del proyecto sucesor); doce enlaces de índice verificados,
-  cero páginas huérfanas, cero duplicados semánticos nuevos.
+- Una auditoría documental externa verificó doce enlaces de índice y registró
+  cero páginas huérfanas y cero duplicados semánticos nuevos.
 - Sin cambios científicos: ningún resultado, veredicto, freeze ni clasificación
   fue modificado.
 
 ## [2026-09-19] maintenance | PASS 2 structural normalization
 
-- Sucesor corregido de `external-research` a
-  `external-research` en cinco páginas que aún lo enrutaban mal,
-  incluida la canon `docs/NEXT_MISSION.md`. La corrección de 2026-08-20 llegó al
-  canon pero nunca se propagó a la capa derivada.
+- Se corrigió el enrutamiento en cinco páginas, incluida
+  `docs/NEXT_MISSION.md`. La corrección de 2026-08-20 llegó al canon antes que
+  a la capa derivada.
 - Etiqueta de estado corregida de `ARCHIVED_LABORATORY` a
   `ARCHIVED_RESEARCH_AND_TOOLBOX_CANON` y corte de 2026-07-31 a 2026-08-20 en
   `docs/DOCS_INDEX.md`, `00_HOME/CURRENT_STATE.md` y
@@ -410,10 +407,10 @@ esearch/b27-2-prospective-shadow; base 1473d03.
   es un `NO_PASS` definitivo sino `INCONCLUSIVE_REPLAY_DEFECTS`.
 - `50_final_canon/CAPABILITY_CATALOG.md` citaba `b25lab/` y `b26lab/`, que nunca
   existieron; las rutas reales son `b25engine/` y `b26engine/`.
-- Retirado el enlace muerto `obsidian://open?vault=external-research`
-  de `PROJECTS/crypto-futures-quant-lab/LEGACY_FINAL_STATE.md`.
+- Retirado un enlace obsoleto de
+  `PROJECTS/crypto-futures-quant-lab/LEGACY_FINAL_STATE.md`.
 - `validate_knowledge.py` comprueba ahora dos aserciones cruzadas contra el canon
-  (nombre del sucesor y etiqueta de estado), derivadas en tiempo de ejecución de
+  (enrutamiento y etiqueta de estado), derivadas en tiempo de ejecución de
   `docs/CURRENT_STATE.md`. Estructura validada no es semántica validada: esa fue
   la causa de que la reconciliación de 2026-08-29 dejara cuatro contradicciones
   en pie.

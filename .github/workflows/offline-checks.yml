@@ -2,20 +2,27 @@ name: Offline archive checks
 
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   offline:
+    if: ${{ github.event.repository.private == false }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python: ['3.12', '3.14']
-    runs-on: '${{ matrix.os }}'
+        python: ['3.12', '3.13', '3.14']
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 12
+    env:
+      PYTHONNOUSERSITE: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -26,10 +33,14 @@ jobs:
           python-version: '${{ matrix.python }}'
       - run: python bibliografia/validate_research.py --mode repo
       - run: python scripts/validate_knowledge.py
-      - run: python -m unittest tests.test_canonical_docs tests.test_b21_3_3_campaign_integrity tests.test_b26_durable_recovery
+      - run: python -m unittest tests.test_canonical_docs tests.test_b21_3_3_campaign_integrity tests.test_b26_durable_recovery tests.test_public_examples
+      - run: python -m examples.execution_costs
+      - run: python -m examples.temporal_validation
       - run: python -m examples.offline_reconciliation
+      - run: git diff --check
 
   secrets:
+    if: ${{ github.event.repository.private == false }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:

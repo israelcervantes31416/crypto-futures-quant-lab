@@ -2,7 +2,9 @@
 
 ## Propósito
 
-Cerrar `crypto-futures-quant-lab` como laboratorio histórico y extraer únicamente el conocimiento, evidencia, datos referenciados y contratos operativos necesarios para iniciar `external-research`.
+Cerrar `crypto-futures-quant-lab` como laboratorio histórico y exportar el
+conocimiento, la evidencia, los datos referenciados y los contratos operativos
+necesarios para conservar su procedencia.
 
 Esta misión **no** busca:
 
@@ -389,7 +391,7 @@ Debe contener:
 - defectos económicos principales;
 - qué puede reutilizarse;
 - qué no debe copiarse;
-- enlace hacia `external-research`;
+- referencia de procedencia del archivo;
 - commit final;
 - tag final.
 
@@ -409,9 +411,7 @@ ARCHIVED LABORATORY
 This repository preserves historical evidence, NO_PASS results,
 datasets and reusable runtime knowledge.
 
-It is not the active alpha-research repository.
-
-New research continues in external-research.
+The historical laboratory has no active research mandate.
 ```
 
 No reescribir el README completo.

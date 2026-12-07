@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 556" role="img" aria-labelledby="t d">
+<title id="t">Execution costs and temporal eligibility</title>
+<desc id="d">Synthetic fills have growing shortfall and nearly constant fees. A contract is available from 120 ms up to 180 ms, excluding expiry.</desc>
+<rect x="0" y="0" width="1000" height="556" rx="24" fill="#0D1E2D"/>
+<rect x="42" y="32" width="916" height="281" rx="16" fill="#152B3B"/>
+<rect x="42" y="329" width="916" height="194" rx="16" fill="#152B3B"/>
+<g font-family="system-ui, Arial, sans-serif">
+<text x="70" y="72" fill="#F4F8FC" font-weight="700" font-size="26">Execution cost per synthetic fill</text>
+<text x="70" y="100" fill="#B1C3D1" font-size="16">Quote units · reference 1,000 · quantity 2</text>
+<circle cx="708" cy="72" r="7" fill="#64D1B5"/><text x="724" y="77" fill="#D9E9EF" font-size="15">Shortfall</text>
+<circle cx="837" cy="72" r="7" fill="#84A9E7"/><text x="853" y="77" fill="#D9E9EF" font-size="15">Fee</text>
+<path d="M190 120v147" stroke="#466174" stroke-opacity=".6"/>
+<text x="190" y="290" text-anchor="middle" fill="#AEC1D0" font-size="15">0</text>
+<path d="M316 120v147" stroke="#466174" stroke-opacity=".6"/>
+<text x="316" y="290" text-anchor="middle" fill="#AEC1D0" font-size="15">1</text>
+<path d="M442 120v147" stroke="#466174" stroke-opacity=".6"/>
+<text x="442" y="290" text-anchor="middle" fill="#AEC1D0" font-size="15">2</text>
+<path d="M568 120v147" stroke="#466174" stroke-opacity=".6"/>
+<text x="568" y="290" text-anchor="middle" fill="#AEC1D0" font-size="15">3</text>
+<path d="M694 120v147" stroke="#466174" stroke-opacity=".6"/>
+<text x="694" y="290" text-anchor="middle" fill="#AEC1D0" font-size="15">4</text>
+<path d="M820 120v147" stroke="#466174" stroke-opacity=".6"/>
+<text x="820" y="290" text-anchor="middle" fill="#AEC1D0" font-size="15">5</text>
+<text x="70" y="149" fill="#DCEAF1" font-weight="600" font-size="17">Base</text>
+<rect x="190" y="130" width="50.40" height="28" rx="4" fill="#64D1B5"/>
+<rect x="240.40" y="130" width="100.82" height="28" rx="4" fill="#84A9E7"/>
+<text x="353.22" y="150" fill="#F4F8FC" font-weight="650" font-size="16">1.20</text>
+<text x="70" y="192" fill="#DCEAF1" font-weight="600" font-size="17">Adverse</text>
+<rect x="190" y="173" width="201.60" height="28" rx="4" fill="#64D1B5"/>
+<rect x="391.60" y="173" width="100.88" height="28" rx="4" fill="#84A9E7"/>
+<text x="504.48" y="193" fill="#F4F8FC" font-weight="650" font-size="16">2.40</text>
+<text x="70" y="235" fill="#DCEAF1" font-weight="600" font-size="17">Stress</text>
+<rect x="190" y="216" width="504.00" height="28" rx="4" fill="#64D1B5"/>
+<rect x="694.00" y="216" width="101.00" height="28" rx="4" fill="#84A9E7"/>
+<text x="807.00" y="236" fill="#F4F8FC" font-weight="650" font-size="16">4.80</text>
+<text x="70" y="371" fill="#F4F8FC" font-weight="700" font-size="26">When can a decision use the contract?</text>
+<text x="70" y="398" fill="#B1C3D1" font-size="16">Synthetic decision time (ms)</text>
+<path d="M118 449H892" stroke="#547481" stroke-width="5" stroke-linecap="round"/>
+<path d="M312 449H892" stroke="#64D1B5" stroke-width="7" stroke-linecap="round"/>
+<circle cx="118.0" cy="449" r="8" fill="#152B3B" stroke="#A7D8CF" stroke-width="2"/>
+<text x="118.0" y="479" text-anchor="middle" fill="#DCEAF1" font-size="16">100 · Effective</text>
+<circle cx="311.5" cy="449" r="8" fill="#64D1B5" stroke="#A7D8CF" stroke-width="2"/>
+<text x="311.5" y="479" text-anchor="middle" fill="#DCEAF1" font-size="16">120 · Available</text>
+<circle cx="892.0" cy="449" r="8" fill="#152B3B" stroke="#A7D8CF" stroke-width="2"/>
+<text x="892.0" y="479" text-anchor="middle" fill="#DCEAF1" font-size="16">180 · Expired</text>
+<text x="615" y="437" text-anchor="middle" fill="#AEF1DF" font-weight="600" font-size="16">Usable from 120 until 180, excluding expiry</text>
+</g>
+</svg>

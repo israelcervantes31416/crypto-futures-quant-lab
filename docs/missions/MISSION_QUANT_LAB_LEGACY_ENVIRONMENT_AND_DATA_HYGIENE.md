@@ -30,7 +30,7 @@ The long-term convention will be:
 - Project-specific code, configs, small evidence and reproducibility metadata remain inside Git.
 - Large datasets, caches and secrets remain outside Git.
 
-This mission concerns **only `crypto-futures-quant-lab` and the local worktrees/data associated with it**. Do not modify `external-research` or `separate-research` yet.
+This mission is limited to **`crypto-futures-quant-lab` and its associated local worktrees and data**.
 
 ---
 
