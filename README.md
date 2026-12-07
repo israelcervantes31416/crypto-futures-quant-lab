@@ -1,6 +1,8 @@
 # Crypto Futures Quant Lab
 
-**A quantitative research laboratory for crypto futures, realistic execution modelling, and reproducible negative results.**
+**Season 1 — the first repository in my journey to build an automated crypto futures trading bot.**
+
+A quantitative research laboratory for realistic execution modelling, systematic trading experiments, and reproducible negative results.
 
 > Historical research toolbox — no profitable strategy demonstrated. Not a live trading bot.
 
@@ -8,6 +10,14 @@
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 ![Research](https://img.shields.io/badge/Research-historical%20archive-blue)
 ![Execution](https://img.shields.io/badge/Execution-inactive-lightgrey)
+
+## The journey: Season 1 — Foundations
+
+This was my first repository created with the goal of building an automated trading bot for crypto futures. I started with a question: can a systematic trading idea survive realistic transaction costs, uncertainty, and rigorous out-of-sample testing?
+
+Rather than presenting a finished or profitable bot, this first chapter shares the foundations, experiments, engineering challenges, and lessons learned along the way. It is intended to stand on its own as a research and learning resource. Future public chapters may explore different approaches as the research evolves; their scope and release dates are not announced here.
+
+If you are building your own trading research tools, learning quantitative finance, or exploring Python and AI-assisted development, contributions that improve reproducibility and understanding are welcome.
 
 ## Why this project exists
 
