@@ -5,12 +5,23 @@
 [![Apache 2.0 license](https://img.shields.io/badge/license-Apache_2.0-125D65)](LICENSE)
 [![Python 3.12–3.14](https://img.shields.io/badge/Python-3.12%E2%80%933.14-1C537D)](docs/PUBLIC_QUICKSTART.md)
 [![Offline examples](https://img.shields.io/badge/examples-offline-236848)](docs/PUBLIC_QUICKSTART.md#try-the-examples)
+[![Offline archive checks](https://github.com/israelcervantes31416/crypto-futures-quant-lab/actions/workflows/offline-checks.yml/badge.svg?branch=main)](https://github.com/israelcervantes31416/crypto-futures-quant-lab/actions/workflows/offline-checks.yml)
 
 **An open research archive for crypto futures, from market-data integrity to the mechanics of a simulated fill.**
 
 I started this as my first project to build an automated trading bot. It became a laboratory for an even harder question: could I trace a trading result back to the data available at the time, the assumptions about execution, and the costs recorded in the ledger?
 
 The archive preserves the software and the evidence needed to investigate that question. It includes market-data tooling, statistical research, simulation and risk models, and a historical runtime. **The research did not demonstrate a profitable strategy.** The repository welcomes improvements to the code, tests, and documentation.
+
+## Contribute
+
+Interested in Python, quantitative finance, statistics, or reproducible research? Open tasks are available for newcomers and experienced reviewers. No exchange account or market data is needed for the supported offline contribution path.
+
+- [Good first issues](https://github.com/israelcervantes31416/crypto-futures-quant-lab/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22): documentation, synthetic fixtures, and execution-cost tests.
+- [Help wanted](https://github.com/israelcervantes31416/crypto-futures-quant-lab/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22): temporal validation, reproducibility, risk diagnostics, and historical evidence review.
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) and comment on an issue with your proposed approach before submitting a focused pull request.
+
+This is an archived research toolbox, not a live trading bot. Contributions must preserve frozen research evidence and use synthetic, offline examples.
 
 ## Try the examples
 
