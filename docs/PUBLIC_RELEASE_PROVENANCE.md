@@ -8,10 +8,16 @@ The history of the public branches and tags was rewritten to replace contact and
 
 - **Commit IDs.** Rewriting changes commit and tag IDs. Older IDs quoted in archival reports identify the original commits and may not resolve here.
 - **Checksums.** Files that contained personal paths now have different bytes. Digests in historical evidence still describe the original files.
-- **Source documents.** Two PDFs from the start of the project are not part of the public branches, tags or releases. Their names and checksums remain for identification. See the [redistribution policy](../bibliografia/REDISTRIBUTION_POLICY.md) (in Spanish).
+- **Source documents.** Two PDFs from the start of the project are not part of the public branches, tags or releases. They are my own material, and copies remain in the older pull request history described below. See the [redistribution policy](../bibliografia/REDISTRIBUTION_POLICY.md) (in Spanish).
 - **Data.** Market datasets and local operational records are not distributed. Documents refer to them by path or digest.
 
 The Apache 2.0 license covers the project's own code. Cited works and other third-party material keep their own rights.
+
+### Older pull requests
+
+GitHub keeps a read-only reference for every pull request. Most of those opened before publication still point to the history as it was before the rewrite, which includes the two PDFs. A normal clone does not download them, and a push cannot change them.
+
+I reviewed this and decided on 22 December 2026 to leave that history available. A secret scan of it on the same day found no credentials. Use the public branches and tags as the current edition.
 
 ## Maintenance after publication
 
@@ -25,7 +31,7 @@ The B26 protocol check compares current files with those digests and refuses to 
 
 ## Checks
 
-The [quick start](PUBLIC_QUICKSTART.md) lists the reproducible checks. CI also scans the history reachable from the checked-out branches and tags for secrets. `.gitleaksignore` holds exact fingerprints for reviewed false positives, which are bibliography keys and integrity digests. The scan does not cover references that Git does not download in a normal clone.
+The [quick start](PUBLIC_QUICKSTART.md) lists the reproducible checks. CI also scans the history reachable from the checked-out branches and tags for secrets. `.gitleaksignore` holds exact fingerprints for reviewed false positives, which are bibliography keys and integrity digests. The CI scan does not cover references that Git does not download in a normal clone. The older pull request history was scanned separately, as noted above.
 
 ## Reassigned archive-document digests
 
