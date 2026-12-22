@@ -1,7 +1,20 @@
 # Security and privacy
 
-Report possible unintended disclosures, unsafe authorization boundaries and vulnerabilities privately. Use **Report a vulnerability** in GitHub's Security tab when enabled, or an existing private channel with the maintainer. Include the affected revision, the impacted component and enough context to verify the issue safely. Keep secret values, personal data and exploit details outside public issues and pull requests.
+## Report a problem
 
-This archive preserves historical engineering evidence. Use synthetic inputs for public examples, keep local operational files outside the repository, and follow the [repository scope](docs/NEXT_MISSION.md). Security and privacy responses are best effort.
+This repository does not have GitHub's private vulnerability reporting enabled, and it does not publish a security email address.
 
-The [supported offline route](docs/PUBLIC_QUICKSTART.md) requires no third-party packages. Historical environments and artifacts are preserved for provenance and can contain older dependency versions. Treat serialized Python objects as trusted archival inputs and avoid deserializing files from untrusted sources.
+To report a vulnerability or an unintended disclosure, open an [issue](https://github.com/israelcervantes31416/crypto-futures-quant-lab/issues/new/choose) titled "Private contact request". Say only that you need a private channel. Do not include the details, the affected file, secret values or personal data. I will reply there to agree on one. Responses are best effort.
+
+Ordinary bugs that expose nothing sensitive can go straight to a public issue.
+
+## What is supported
+
+Fixes go to the `main` branch. They cover the [offline quick start](docs/PUBLIC_QUICKSTART.md) and the modules that it tests. Those parts need no third-party packages, credentials or network access.
+
+The historical runtimes and their dependency lists are kept as records and do not receive security updates. Some listed versions have known advisories, so do not install them for new work.
+
+## Use it safely
+
+- `StageStore.load_pickle` in `b26engine/durable.py` uses Python's `pickle`, which can run code while loading. Its checksum detects changes to a file but does not make an unknown file safe. Load only artifacts that you created.
+- Keep credentials and local data outside the repository.

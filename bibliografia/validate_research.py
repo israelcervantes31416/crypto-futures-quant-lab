@@ -50,6 +50,10 @@ EXPECTED_PYTHON_FILES = {
     "examples/offline_reconciliation.py",
     "examples/temporal_validation.py",
     "tests/test_public_examples.py",
+    # Superficie pública offline: figura derivada de los ejemplos, salidas
+    # documentadas y enlaces. Biblioteca estándar, sin red ni datos.
+    "scripts/render_offline_examples.py",
+    "tests/test_public_surface.py",
     "bibliografia/hash_preregistration.py",
     "bibliografia/validate_research.py",
     "tests/test_b0_1_canonical_consistency.py",

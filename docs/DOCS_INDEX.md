@@ -3,6 +3,15 @@
 **Estado:** ARCHIVED_RESEARCH_AND_TOOLBOX_CANON
 **Autoridad:** `CANONICAL_DOCS.json`
 
+## Entrada pública (en inglés)
+
+- `../README.md` — propósito, ejemplos, módulos y estado.
+- `PUBLIC_QUICKSTART.md` — instalación, salidas esperadas y validación offline.
+- `REPOSITORY_MAP.md` — todas las carpetas por función y glosario de estados.
+- `UNITS_AND_METRICS.md` — unidades de los ejemplos y casos límite de métricas.
+- `PUBLIC_RELEASE_PROVENANCE.md` — qué contiene y qué excluye la edición pública.
+- `../CONTRIBUTING.md`, `../SECURITY.md` — contribución y reportes.
+
 ## Inicio y estado
 
 - `START_HERE.md` — única lectura inicial.

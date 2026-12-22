@@ -22,6 +22,11 @@ Nada puede llamarse nuevo ni implementarse antes de cerrar el gate. Este archivo
 queda reactivado: investigación económica nueva pertenece exclusivamente a
 `external-research` y requiere mandato explícito.
 
+Las rutas `~/research-workspace` y el repositorio `external-research` son
+privados del mantenedor. Si no existen en el entorno, registrar
+`NOT_AVAILABLE_IN_PUBLIC_CHECKOUT` y continuar sólo con mantenimiento público según
+`CONTRIBUTING.md`; no recrearlos ni iniciar investigación.
+
 ## Objetivo
 
 Preservar y mantener una plataforma reproducible para investigación y

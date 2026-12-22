@@ -1,48 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 556" role="img" aria-labelledby="t d">
-<title id="t">Execution costs and temporal eligibility</title>
-<desc id="d">Synthetic fills have growing shortfall and nearly constant fees. A contract is available from 120 ms up to 180 ms, excluding expiry.</desc>
-<rect x="0" y="0" width="1000" height="556" rx="24" fill="#0D1E2D"/>
-<rect x="42" y="32" width="916" height="281" rx="16" fill="#152B3B"/>
-<rect x="42" y="329" width="916" height="194" rx="16" fill="#152B3B"/>
-<g font-family="system-ui, Arial, sans-serif">
-<text x="70" y="72" fill="#F4F8FC" font-weight="700" font-size="26">Execution cost per synthetic fill</text>
-<text x="70" y="100" fill="#B1C3D1" font-size="16">Quote units · reference 1,000 · quantity 2</text>
-<circle cx="708" cy="72" r="7" fill="#64D1B5"/><text x="724" y="77" fill="#D9E9EF" font-size="15">Shortfall</text>
-<circle cx="837" cy="72" r="7" fill="#84A9E7"/><text x="853" y="77" fill="#D9E9EF" font-size="15">Fee</text>
-<path d="M190 120v147" stroke="#466174" stroke-opacity=".6"/>
-<text x="190" y="290" text-anchor="middle" fill="#AEC1D0" font-size="15">0</text>
-<path d="M316 120v147" stroke="#466174" stroke-opacity=".6"/>
-<text x="316" y="290" text-anchor="middle" fill="#AEC1D0" font-size="15">1</text>
-<path d="M442 120v147" stroke="#466174" stroke-opacity=".6"/>
-<text x="442" y="290" text-anchor="middle" fill="#AEC1D0" font-size="15">2</text>
-<path d="M568 120v147" stroke="#466174" stroke-opacity=".6"/>
-<text x="568" y="290" text-anchor="middle" fill="#AEC1D0" font-size="15">3</text>
-<path d="M694 120v147" stroke="#466174" stroke-opacity=".6"/>
-<text x="694" y="290" text-anchor="middle" fill="#AEC1D0" font-size="15">4</text>
-<path d="M820 120v147" stroke="#466174" stroke-opacity=".6"/>
-<text x="820" y="290" text-anchor="middle" fill="#AEC1D0" font-size="15">5</text>
-<text x="70" y="149" fill="#DCEAF1" font-weight="600" font-size="17">Base</text>
-<rect x="190" y="130" width="50.40" height="28" rx="4" fill="#64D1B5"/>
-<rect x="240.40" y="130" width="100.82" height="28" rx="4" fill="#84A9E7"/>
-<text x="353.22" y="150" fill="#F4F8FC" font-weight="650" font-size="16">1.20</text>
-<text x="70" y="192" fill="#DCEAF1" font-weight="600" font-size="17">Adverse</text>
-<rect x="190" y="173" width="201.60" height="28" rx="4" fill="#64D1B5"/>
-<rect x="391.60" y="173" width="100.88" height="28" rx="4" fill="#84A9E7"/>
-<text x="504.48" y="193" fill="#F4F8FC" font-weight="650" font-size="16">2.40</text>
-<text x="70" y="235" fill="#DCEAF1" font-weight="600" font-size="17">Stress</text>
-<rect x="190" y="216" width="504.00" height="28" rx="4" fill="#64D1B5"/>
-<rect x="694.00" y="216" width="101.00" height="28" rx="4" fill="#84A9E7"/>
-<text x="807.00" y="236" fill="#F4F8FC" font-weight="650" font-size="16">4.80</text>
-<text x="70" y="371" fill="#F4F8FC" font-weight="700" font-size="26">When can a decision use the contract?</text>
-<text x="70" y="398" fill="#B1C3D1" font-size="16">Synthetic decision time (ms)</text>
-<path d="M118 449H892" stroke="#547481" stroke-width="5" stroke-linecap="round"/>
-<path d="M312 449H892" stroke="#64D1B5" stroke-width="7" stroke-linecap="round"/>
-<circle cx="118.0" cy="449" r="8" fill="#152B3B" stroke="#A7D8CF" stroke-width="2"/>
-<text x="118.0" y="479" text-anchor="middle" fill="#DCEAF1" font-size="16">100 · Effective</text>
-<circle cx="311.5" cy="449" r="8" fill="#64D1B5" stroke="#A7D8CF" stroke-width="2"/>
-<text x="311.5" y="479" text-anchor="middle" fill="#DCEAF1" font-size="16">120 · Available</text>
-<circle cx="892.0" cy="449" r="8" fill="#152B3B" stroke="#A7D8CF" stroke-width="2"/>
-<text x="892.0" y="479" text-anchor="middle" fill="#DCEAF1" font-size="16">180 · Expired</text>
-<text x="615" y="437" text-anchor="middle" fill="#AEF1DF" font-weight="600" font-size="16">Usable from 120 until 180, excluding expiry</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 732" role="img" aria-labelledby="t d">
+<title id="t">Synthetic execution costs and contract availability</title>
+<desc id="d">Costs in quote units: base 0.40 shortfall plus 0.80 fee, total 1.20; adverse 1.60 shortfall plus 0.80 fee, total 2.40; stress 4.00 shortfall plus 0.80 fee, total 4.80. The contract is effective at 100 ms, available at 120 ms and expired at 180 ms; 100 ms no, 119 ms no, 120 ms yes, 179 ms yes, 180 ms no.</desc>
+<rect width="800" height="732" rx="24" fill="#0D1E2D"/>
+<g font-family="system-ui, -apple-system, 'Segoe UI', Arial, sans-serif">
+<rect x="24" y="24" width="752" height="396" rx="16" fill="#152B3B"/>
+<text x="48" y="68" fill="#F4F8FC" font-size="30" font-weight="700">Cost of one synthetic fill</text>
+<text x="48" y="100" fill="#B8CAD6" font-size="20">BUY 2 at reference 1,000, in quote units</text>
+<circle cx="56" cy="131" r="8" fill="#64D1B5"/>
+<text x="74" y="138" fill="#F4F8FC" font-size="20">Shortfall</text>
+<circle cx="196" cy="131" r="8" fill="#84A9E7"/>
+<text x="214" y="138" fill="#F4F8FC" font-size="20">Fee</text>
+<text x="752" y="138" fill="#B8CAD6" font-size="20" text-anchor="end">shortfall + fee = total</text>
+<path d="M176 172V372" stroke="#466174" stroke-opacity=".6"/>
+<text x="176" y="399" fill="#B8CAD6" font-size="20" text-anchor="middle">0</text>
+<path d="M248 172V372" stroke="#466174" stroke-opacity=".6"/>
+<text x="248" y="399" fill="#B8CAD6" font-size="20" text-anchor="middle">1</text>
+<path d="M320 172V372" stroke="#466174" stroke-opacity=".6"/>
+<text x="320" y="399" fill="#B8CAD6" font-size="20" text-anchor="middle">2</text>
+<path d="M392 172V372" stroke="#466174" stroke-opacity=".6"/>
+<text x="392" y="399" fill="#B8CAD6" font-size="20" text-anchor="middle">3</text>
+<path d="M464 172V372" stroke="#466174" stroke-opacity=".6"/>
+<text x="464" y="399" fill="#B8CAD6" font-size="20" text-anchor="middle">4</text>
+<path d="M536 172V372" stroke="#466174" stroke-opacity=".6"/>
+<text x="536" y="399" fill="#B8CAD6" font-size="20" text-anchor="middle">5</text>
+<text x="48" y="202" fill="#F4F8FC" font-size="22" font-weight="600">Base</text>
+<text x="48" y="226" fill="#B8CAD6" font-size="20">2 bp</text>
+<rect x="176" y="184" width="28.80" height="36" fill="#64D1B5"/>
+<rect x="204.80" y="184" width="57.61" height="36" fill="#84A9E7"/>
+<text x="752" y="209" fill="#F4F8FC" font-size="20" font-weight="600" text-anchor="end">0.40 + 0.80 = 1.20</text>
+<text x="48" y="266" fill="#F4F8FC" font-size="22" font-weight="600">Adverse</text>
+<text x="48" y="290" fill="#B8CAD6" font-size="20">8 bp</text>
+<rect x="176" y="248" width="115.20" height="36" fill="#64D1B5"/>
+<rect x="291.20" y="248" width="57.65" height="36" fill="#84A9E7"/>
+<text x="752" y="273" fill="#F4F8FC" font-size="20" font-weight="600" text-anchor="end">1.60 + 0.80 = 2.40</text>
+<text x="48" y="330" fill="#F4F8FC" font-size="22" font-weight="600">Stress</text>
+<text x="48" y="354" fill="#B8CAD6" font-size="20">20 bp</text>
+<rect x="176" y="312" width="288.00" height="36" fill="#64D1B5"/>
+<rect x="464.00" y="312" width="57.72" height="36" fill="#84A9E7"/>
+<text x="752" y="337" fill="#F4F8FC" font-size="20" font-weight="600" text-anchor="end">4.00 + 0.80 = 4.80</text>
+<rect x="24" y="440" width="752" height="268" rx="16" fill="#152B3B"/>
+<text x="48" y="484" fill="#F4F8FC" font-size="30" font-weight="700">When is the contract usable?</text>
+<text x="48" y="516" fill="#B8CAD6" font-size="20">Synthetic decision time t, in milliseconds</text>
+<path d="M104.0 588H252.0" stroke="#7A95A3" stroke-width="5"/>
+<path d="M252.0 588H696.0" stroke="#64D1B5" stroke-width="8"/>
+<text x="474.0" y="566" fill="#AEF1DF" font-size="22" font-weight="600" text-anchor="middle">usable: 120 ≤ t &lt; 180</text>
+<circle cx="104.0" cy="588" r="10" fill="#152B3B" stroke="#AEF1DF" stroke-width="3"/>
+<text x="104.0" y="626" fill="#F4F8FC" font-size="22" font-weight="600" text-anchor="middle">100</text>
+<text x="104.0" y="650" fill="#B8CAD6" font-size="20" text-anchor="middle">effective</text>
+<circle cx="252.0" cy="588" r="10" fill="#64D1B5" stroke="#AEF1DF" stroke-width="3"/>
+<text x="252.0" y="626" fill="#F4F8FC" font-size="22" font-weight="600" text-anchor="middle">120</text>
+<text x="252.0" y="650" fill="#B8CAD6" font-size="20" text-anchor="middle">available</text>
+<circle cx="696.0" cy="588" r="10" fill="#152B3B" stroke="#AEF1DF" stroke-width="3"/>
+<text x="696.0" y="626" fill="#F4F8FC" font-size="22" font-weight="600" text-anchor="middle">180</text>
+<text x="696.0" y="650" fill="#B8CAD6" font-size="20" text-anchor="middle">expired</text>
+<text x="400" y="690" fill="#F4F8FC" font-size="20" text-anchor="middle">Checked: 100 no · 119 no · 120 yes · 179 yes · 180 no</text>
 </g>
 </svg>

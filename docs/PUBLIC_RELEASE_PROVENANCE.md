@@ -1,22 +1,35 @@
 # Public release provenance
 
-This candidate preserves the original repository and its Git genealogy in a local, sanitized history. It includes the implementation, configurations, tests, historical research, architectural records and scientific conclusions. Human author attribution remains with Israel Cervantes (`israelcervantes31416`).
+This repository is the public edition of a private research archive. It includes the implementation, configurations, tests, research records and scientific conclusions, with the Git genealogy of the original work. The author is Israel Cervantes (`israelcervantes31416`).
 
-A local history rewrite replaced sensitive contact and environment metadata, generalized personal filesystem paths, and removed confidential cross-project references. The two restricted historical source PDFs remain in the private archive. The [redistribution policy](../bibliografia/REDISTRIBUTION_POLICY.md) explains the scope of that exception. Historical references to their filenames and checksums are retained for identification.
+## What changed before publication
 
-Commit IDs and tag object IDs can change when Git contents or metadata change. Original commit IDs and evidence digests written in archival reports remain provenance identifiers for the corresponding source artifacts. Redacted copies of files containing personal paths have different byte hashes. The archived inputs, verifiable only against the protected original, retain their original digests and conclusions.
+The history of the public branches and tags was rewritten to replace contact and environment details, generalize personal filesystem paths, and remove references to other private projects. The conclusions did not change.
 
-The Apache 2.0 license applies to project-owned code. Bibliographic citations and externally sourced material retain their respective rights. External datasets and local operational evidence referenced by path or digest remain with the original archive.
+- **Commit IDs.** Rewriting changes commit and tag IDs. Older IDs quoted in archival reports identify the original commits and may not resolve here.
+- **Checksums.** Files that contained personal paths now have different bytes. Digests in historical evidence still describe the original files.
+- **Source documents.** Two PDFs from the start of the project are not part of the public branches, tags or releases. Their names and checksums remain for identification. See the [redistribution policy](../bibliografia/REDISTRIBUTION_POLICY.md) (in Spanish).
+- **Data.** Market datasets and local operational records are not distributed. Documents refer to them by path or digest.
 
-The [offline guide](PUBLIC_QUICKSTART.md) describes the reproducible checks. Full research reruns depend on authorized access to the historic environments, inputs and governing protocols.
+The Apache 2.0 license covers the project's own code. Cited works and other third-party material keep their own rights.
 
-The history scan records exact fingerprints for reviewed false positives in
-`.gitleaksignore`. They identify historical bibliography keys and integrity
-digests flagged as generic credentials at specific commits and locations.
+## Maintenance after publication
+
+Fixes to reusable modules change the current code, not the historical record. When a frozen protocol lists the digest of a file that was later repaired, the digest identifies the historical version.
+
+| File | Historical SHA-256 | Where to find that version | Later change |
+| --- | --- | --- | --- |
+| `b26engine/durable.py` | `e488a84a8a80024587327790c0c68296b8965d072110fdf0a1e45c7c0655fa05` | tag `archive/b26-data-collector-durability` | Consistent path identity on Windows and stricter containment ([issue 120](https://github.com/israelcervantes31416/crypto-futures-quant-lab/issues/120)) |
+
+The B26 protocol check compares current files with those digests and refuses to run when they differ. It already refused before this repair, because three other listed files had changed since the freeze. That is intended: the campaign is closed, and its results came from the historical versions.
+
+## Checks
+
+The [quick start](PUBLIC_QUICKSTART.md) lists the reproducible checks. CI also scans the history reachable from the checked-out branches and tags for secrets. `.gitleaksignore` holds exact fingerprints for reviewed false positives, which are bibliography keys and integrity digests. The scan does not cover references that Git does not download in a normal clone.
 
 ## Reassigned archive-document digests
 
-The archive index verifies the bytes distributed in this candidate. The original and sanitized digests below distinguish the two versions of each document.
+The archive index verifies the bytes distributed here. The original and sanitized digests below distinguish the two versions of each document.
 
 | Archived document | Original SHA-256 | Sanitized SHA-256 |
 | --- | --- | --- |

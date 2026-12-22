@@ -6,7 +6,7 @@
 Aplicar íntegramente el gate de `AGENTS.md`: empezar por
 `~/research-workspace/00_HOME.md`, completar `PREWORK` global y buscar los
 cuatro repositorios antes de llamar nuevo a un trabajo. Esto no reactiva el archivo;
-el único frontier económico es `external-research`.
+el único frontier económico es `external-research`. Si faltan, por ser privados del mantenedor, seguir `AGENTS.md`.
 
 Empieza únicamente por `docs/START_HERE.md`, la entrada canónica; `00_HOME/START_HERE.md` es sólo el portal del workspace y Obsidian.
 Las capacidades de Claude Code que deben preservarse están en `docs/engineering/CLAUDE_CODE_CONTRIBUTIONS.md` y su procedencia exacta en `docs/engineering/CODE_PROVENANCE.json`.

@@ -31,13 +31,53 @@ jobs:
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
         with:
           python-version: '${{ matrix.python }}'
+      - name: Record the tested revision
+        run: |
+          git rev-parse HEAD
+          python -VV
       - run: python bibliografia/validate_research.py --mode repo
       - run: python scripts/validate_knowledge.py
       - run: python -m unittest tests.test_canonical_docs tests.test_b21_3_3_campaign_integrity tests.test_b26_durable_recovery tests.test_public_examples
+      - run: python -m unittest tests.test_public_surface tests.test_g3_quality tests.test_g4_accounting tests.test_g4_risk_execution
       - run: python -m examples.execution_costs
       - run: python -m examples.temporal_validation
       - run: python -m examples.offline_reconciliation
       - run: git diff --check
+      - name: Confirm that the checks left no files behind
+        shell: bash
+        run: |
+          left="$(git status --porcelain --ignored)"
+          printf '%s\n' "${left:-clean}"
+          test -z "$left"
+
+  shallow-clone:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Follow the documented recovery from a clone without tags
+        shell: bash
+        run: |
+          set -euo pipefail
+          git switch --quiet --force-create shallow-source
+          git clone --quiet --depth 1 "file://$GITHUB_WORKSPACE" "$RUNNER_TEMP/shallow"
+          cd "$RUNNER_TEMP/shallow"
+          test "$(git rev-parse --is-shallow-repository)" = true
+          python3 -m examples.execution_costs
+          if python3 bibliografia/validate_research.py --mode repo > before.log 2>&1; then
+            echo "expected the validator to need g1-ratified"
+            exit 1
+          fi
+          grep "cannot load ratified Git baseline g1-ratified" before.log
+          rm before.log
+          git fetch --quiet --unshallow --tags origin
+          python3 bibliografia/validate_research.py --mode repo
 
   secrets:
     if: ${{ github.event.repository.private == false }}

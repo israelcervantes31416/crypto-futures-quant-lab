@@ -8,7 +8,7 @@ from tests.g4_oracles import equity as oracle_equity
 from tests.g4_oracles import fee as oracle_fee
 from tests.g4_oracles import funding as oracle_funding
 from tests.g4_oracles import linear_pnl
-from g4sim.costs import trading_fee
+from g4sim.costs import ShortfallScenario, embed_shortfall, trading_fee
 from g4sim.funding import FundingBook, FundingSettlement, funding_cashflow
 from g4sim.ledger import Ledger
 from g4sim.positions import apply_fill, unrealized_pnl
@@ -75,6 +75,28 @@ class CostAndFundingTests(unittest.TestCase):
     def test_fee_matches_independent_notional_oracle(self):
         item = fill(side=Side.BUY, qty="2", price="101", fee_rate="0.0005")
         self.assertEqual(trading_fee(item), oracle_fee("2", "101", "0.0005"))
+
+    def test_zero_rates_leave_price_and_fee_exact(self):
+        scenario = ShortfallScenario("base", Decimal("0"), "synthetic_fixture")
+        for side in (Side.BUY, Side.SELL):
+            with self.subTest(side=side):
+                self.assertEqual(
+                    embed_shortfall(Decimal("100.25"), side, scenario),
+                    (Decimal("100.25"), Decimal("0")),
+                )
+                item = fill(side=side, qty="3", price="100.25", fee_rate="0")
+                self.assertEqual(trading_fee(item), Decimal("0"))
+
+    def test_contract_multiplier_scales_the_fee_but_not_the_shortfall(self):
+        # 3 contracts x 200 x 0.01 x 0.0005 = 0.003
+        item = fill(side=Side.SELL, qty="3", price="200", fee_rate="0.0005")
+        self.assertEqual(trading_fee(item, Decimal("0.01")), Decimal("0.003"))
+        scenario = ShortfallScenario("adverse", Decimal("0.0010"), "synthetic_fixture")
+        # A sell receives less: 200 - 200 x 0.0010 = 199.80, or 0.20 per unit.
+        self.assertEqual(
+            embed_shortfall(Decimal("200"), Side.SELL, scenario),
+            (Decimal("199.80"), Decimal("0.20")),
+        )
 
     def test_funding_sign_long_and_short(self):
         settlement = FundingSettlement("fund-1", "BTCUSDT", 10, 10,

@@ -1,7 +1,16 @@
-## Change
+## What changes and why
 
-Describe the problem, the scope and the historical contracts affected.
+<!-- Describe the problem and the result. Link the issue if there is one. -->
 
-## Verification
+## Historical records
 
-List the focused commands you ran, their results and any limitations. Use synthetic inputs and cite the evidence for changes to historical documentation.
+<!-- Name any frozen protocol, verdict or evidence file involved, or write "None". -->
+
+## Checks
+
+<!-- List the commands you ran, your OS and Python version, and the result.
+The commands are in docs/PUBLIC_QUICKSTART.md#verify-a-checkout. -->
+
+## Limitations
+
+<!-- Say what you did not test, or write "None known". -->

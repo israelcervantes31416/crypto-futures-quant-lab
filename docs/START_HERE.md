@@ -4,6 +4,10 @@
 **Autoridad:** cierre final legado y export reproducible
 **Lectura obligatoria inicial:** sólo este documento
 
+> **English readers:** begin with the [README](../README.md) and the
+> [offline quick start](PUBLIC_QUICKSTART.md). This page routes maintainers
+> through the Spanish records.
+
 ## Qué es este repositorio
 
 Es el archivo histórico del laboratorio de investigación cuantitativa de
@@ -51,10 +55,12 @@ Consultar [`ARCHIVE_INDEX.md`](ARCHIVE_INDEX.md) sólo para linaje o recuperaci�
 - Protecciones locales de mantenimiento: `scripts/install_git_hooks.ps1`.
 
 No crear experimentos ni ramas de investigación en el laboratorio legado. El
-mantenimiento documental pequeño puede usar una rama temporal corta y debe
+mantenimiento pequeño puede usar una rama temporal corta y debe
 cerrarla tras integrarla o rechazarla. No ejecutar investigación desde `main`.
 Toda investigación nueva continúa en `external-research`, después del
-gate global de `~/research-workspace/00_HOME.md`.
+gate global de `~/research-workspace/00_HOME.md`. Ambos son privados del
+mantenedor: una contribución pública no los necesita y sigue
+[`../CONTRIBUTING.md`](../CONTRIBUTING.md).
 
 ## Validación focal habitual
 
@@ -70,15 +76,16 @@ Para la bóveda derivada, además:
 python scripts/validate_knowledge.py
 ```
 
-Elegir pruebas adicionales únicamente desde la superficie afectada. La suite
+La ruta pública completa, que CI repite en Ubuntu y Windows, está en
+[`PUBLIC_QUICKSTART.md`](PUBLIC_QUICKSTART.md#verify-a-checkout). Elegir pruebas
+adicionales únicamente desde la superficie afectada. La suite
 completa no es un ritual de inicio.
 
 `--mode repo` es el modo vinculante y el único reproducible desde un clon
 limpio. `--mode local-full` **falla por diseño en este cierre**: exige los
 respaldos previos a Git (`_baseline_original_*`, `_pre_claude_review_*`,
 `_pre_v12_cleanup_*`, `_pre_expert_consolidation_*`, `_archive_deprecated_*`),
-retirados de la máquina porque la historia Git y los dos PDF de origen
-versionados ya cubren su función. No es una regresión y no debe «arreglarse»
+retirados de la máquina porque la historia Git ya cubre su función. No es una regresión y no debe «arreglarse»
 cambiando resultados.
 
 La suite completa tampoco pasa limpia en este cierre. Su corte exacto, las

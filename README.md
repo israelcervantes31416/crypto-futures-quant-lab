@@ -4,97 +4,94 @@
 
 [![Apache 2.0 license](https://img.shields.io/badge/license-Apache_2.0-125D65)](LICENSE)
 [![Python 3.12–3.14](https://img.shields.io/badge/Python-3.12%E2%80%933.14-1C537D)](docs/PUBLIC_QUICKSTART.md)
-[![Offline examples](https://img.shields.io/badge/examples-offline-236848)](docs/PUBLIC_QUICKSTART.md#try-the-examples)
 [![Offline archive checks](https://github.com/israelcervantes31416/crypto-futures-quant-lab/actions/workflows/offline-checks.yml/badge.svg?branch=main)](https://github.com/israelcervantes31416/crypto-futures-quant-lab/actions/workflows/offline-checks.yml)
 
-**An open research archive for crypto futures, from market-data integrity to the mechanics of a simulated fill.**
+**An open research archive for crypto futures, with small offline examples of execution costs, point-in-time data and account reconciliation.**
 
-I started this as my first project to build an automated trading bot. It became a laboratory for an even harder question: could I trace a trading result back to the data available at the time, the assumptions about execution, and the costs recorded in the ledger?
+I started this as my first project to build an automated trading bot. It became a laboratory for a harder question: can a trading result be traced back to the data available at the time, the assumptions about execution and the costs in the ledger?
 
-The archive preserves the software and the evidence needed to investigate that question. It includes market-data tooling, statistical research, simulation and risk models, and a historical runtime. **The research did not demonstrate a profitable strategy.** The repository welcomes improvements to the code, tests, and documentation.
+The archive keeps the code, tests and records from that work. It is for people who build or review trading research in Python. You can run the examples now, reuse the tested modules, or read how each study ended. **The research did not demonstrate a profitable strategy**, and this is not a trading bot to deploy.
 
-## Contribute
+## Try it
 
-Interested in Python, quantitative finance, statistics, or reproducible research? Open tasks are available for newcomers and experienced reviewers. No exchange account or market data is needed for the supported offline contribution path.
-
-- [Good first issues](https://github.com/israelcervantes31416/crypto-futures-quant-lab/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22): documentation, synthetic fixtures, and execution-cost tests.
-- [Help wanted](https://github.com/israelcervantes31416/crypto-futures-quant-lab/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22): temporal validation, reproducibility, risk diagnostics, and historical evidence review.
-- Read [CONTRIBUTING.md](CONTRIBUTING.md) and comment on an issue with your proposed approach before submitting a focused pull request.
-
-This is an archived research toolbox, not a live trading bot. Contributions must preserve frozen research evidence and use synthetic, offline examples.
-
-## Try the examples
-
-From a full Git clone with Python 3.12–3.14, run:
+You need Git and Python 3.12, 3.13 or 3.14. There is nothing to install, and no account or market data is involved.
 
 ```console
+git clone https://github.com/israelcervantes31416/crypto-futures-quant-lab.git
+cd crypto-futures-quant-lab
 python -m examples.execution_costs
 python -m examples.temporal_validation
 python -m examples.offline_reconciliation
 ```
 
-All three use the standard library, synthetic inputs, and the original research modules.
+Use `py` on Windows or `python3` on Linux if `python` is not found. The [quick start](docs/PUBLIC_QUICKSTART.md) has the steps for each system, the expected output and fixes for common errors.
 
-| Example | What you can verify |
+![Two charts generated from the examples: shortfall and fee for three cost scenarios, and the time window in which a synthetic contract is usable](docs/assets/offline-examples.svg)
+
+| Example | What it shows |
 | --- | --- |
-| [Execution costs](examples/execution_costs.py) | Three hypothetical cost assumptions change an entry price. The table reports shortfall and trading fees separately. |
-| [Temporal validation](examples/temporal_validation.py) | A synthetic contract becomes usable only after its availability time and stops being usable at the exclusive expiry boundary. |
-| [Reconciliation and persistence](examples/offline_reconciliation.py) | The ledger reconciles one synthetic balance and flags a second. A SHA-256 check verifies the saved report. |
+| [Execution costs](examples/execution_costs.py) | The same order under three cost assumptions, with price shortfall and trading fee kept apart. |
+| [Temporal validation](examples/temporal_validation.py) | A contract becomes usable when its details are known, not when they take effect, and stops at expiry. |
+| [Offline reconciliation](examples/offline_reconciliation.py) | A ledger explains one balance change, flags another that it cannot explain, and saves a report verified by SHA-256. |
 
-![Synthetic execution costs and contract availability, derived from the examples](docs/assets/offline-examples.svg)
+The numbers are invented. [Units and metrics](docs/UNITS_AND_METRICS.md) gives the formulas behind them.
 
-[Setup, test commands and example outputs](docs/PUBLIC_QUICKSTART.md)
+## What you can reuse
 
-## Architecture
+These modules use only the standard library. Their tests run on Ubuntu and Windows for every change.
+
+| Module | Use it for |
+| --- | --- |
+| [`g4sim`](g4sim/) | Decimal arithmetic for simulated fills, fees, positions, margin and risk vetoes |
+| [`g3data/quality.py`](g3data/quality.py) | Checks for misaligned, duplicated, incomplete or prematurely available bars |
+| [`b21_3bot/accounting.py`](b21_3bot/accounting.py) | Attributing every change in account equity and exposing what is left over |
+| [`b26engine/durable.py`](b26engine/durable.py) | Atomic, checksummed artifacts and staged work that can resume safely |
+
+## How it fits together
 
 ```mermaid
 flowchart LR
-    source[Public-market data interfaces] --> quality[Normalization and data quality]
-    quality --> partitions[Time partitions and provenance]
-    partitions --> research[Statistical research]
-    partitions --> sim[Simulation, costs and risk]
-    research --> evidence[Evidence and terminal decisions]
-    sim --> evidence
-    runtime[Historical runtime] --> ledger[Journal, recovery and reconciliation]
-    ledger --> evidence
+    subgraph run["Examples you can run"]
+        costs["execution_costs"]
+        time["temporal_validation"]
+        recon["offline_reconciliation"]
+    end
+    subgraph tested["Modules tested on every change"]
+        g4["g4sim"]
+        ledger["b21_3bot.accounting"]
+        store["b26engine.durable"]
+    end
+    costs --- g4
+    time --- g4
+    recon --- ledger
+    recon --- store
 ```
 
-These are responsibilities drawn from the preserved code. Each campaign documents its own inputs, scope and evidence.
+Each line joins an example to a module that it imports. In the preserved research, `g5eval` also uses `g4sim`, and several later studies build on `b25engine`.
 
-| Layer | What is preserved | Entry points |
-| --- | --- | --- |
-| Market data | Public-market interfaces, OHLCV and funding normalization, coverage checks, acquisition records | [Interfaces](b2data/), [quality controls](g3data/), [schema registry](schemas/) |
-| Durability | Segmented collection, staged artifacts, checksums and recovery | [B26 collector](b26engine/collector.py), [artifact store](b26engine/durable.py) |
-| Temporal evaluation | Exclusive time boundaries, partition access controls, rolling-origin folds with purge and embargo | [G5 partitions](g5eval/partitions.py), [B25 folds](b25engine/folds.py) |
-| Statistical modeling | Feature and regime research, state-space estimation, forecasts and validation | [B25 engine](b25engine/), [preserved capabilities](docs/engineering/PRESERVED_CAPABILITIES.md) |
-| Simulation and risk | Decimal execution arithmetic, fill fees and shortfall, position and margin accounting, risk vetoes | [Simulation](g4sim/), [costs](g4sim/costs.py), [risk](g4sim/risk.py) |
-| Evidence and backtesting | Research trials, replay math, stress checks, and campaign-specific terminal evidence | [G5 evaluation](g5eval/), [G6 evaluation](g6eval/), [research record](artifacts/legacy_final_export/KNOWN_ECONOMIC_FAILURES.md) |
-| Historical execution | Scheduler, intent and order lifecycle, journal recovery, reconciliation and state guards | [B21.3 runtime](b21_3bot/), [runtime contracts](artifacts/legacy_final_export/RUNTIME_CONTRACTS.json) |
+Folder names follow the numbering of the original campaigns, because tests, checksums and evidence depend on those paths. The [repository map](docs/REPOSITORY_MAP.md) groups every folder by purpose.
 
-The offline interface runs on Python's standard library, including `decimal` for execution mechanics and `hashlib` for provenance. The historical numerical research uses NumPy. The historical streaming tree includes `websocket-client`. Git, JSON/JSONL, JSON Schema, and PowerShell support evidence tracking, interchange, and legacy tooling. The [environment notes](docs/PUBLIC_QUICKSTART.md#historical-environments) explain which dependencies belong to past experiments.
+## Research status
 
-## Methodology and results
+The research is closed: no campaign, data collector or trading process runs from here. The repository itself stays open to fixes, tests and documentation.
 
-- **Time and information availability.** The B25 fold implementation applies chronological evaluation, purges observations around splits and imposes an embargo. G5 guards partitions and records access. These controls make an assumption reviewable in code. [Folds](b25engine/folds.py) · [partition guard](g5eval/partitions.py)
-- **Execution and accounting boundaries.** G4 computes shortfall through the simulated execution price and calculates trading fees separately. The historical runtime accounts for strategy, technical costs and other adjustments in distinct buckets. [G4 costs](g4sim/costs.py) · [attribution ledger](b21_3bot/accounting.py)
-- **Evidence before promotion.** The statistical and runtime baselines each have their own authority. Results document when sample size, execution accounting or control construction limits the conclusion. [Canonical state](docs/CURRENT_STATE.md) · [final evidence export](artifacts/legacy_final_export/)
-
-| Baseline or study | Outcome |
+| Study | Outcome |
 | --- | --- |
-| B21.3.4 | Technical baseline for single-writer recovery and resilience. |
-| B25 | `B25_TRAIN_NO_PASS`. Statistical infrastructure was preserved. |
-| B26 | `B26_TRAIN_NO_PASS`. Data collection and durability were preserved. |
-| B27 | `NO_PASS`. The operational sample was incomplete and reconciliation failed. |
-| B31 | `NO_PASS`. Confirmation was negative after costs. |
-| B32 | `NO_PASS`. No finalist passed selection. Confirmation stayed sealed. |
-| B33 | `INCONCLUSIVE_REPLAY_DEFECTS`. Reviewed latency, cost accounting and null-control defects limit interpretation of the historical output. |
+| B25, B26 | Did not pass on development data. Their statistical methods and durable data collection were kept. |
+| B27 | Did not pass. The live-data sample was incomplete and reconciliation failed. |
+| B28–B32 | Did not pass. No candidate met its preset economic criteria. |
+| B33 | Inconclusive. It first reported a negative result, but an [audit](01_KNOWLEDGE/50_final_canon/B33_ADVERSARIAL_AUDIT.md) found defects in latency, cost accounting and control tests. |
 
-Read the [B33 adversarial audit](01_KNOWLEDGE/50_final_canon/B33_ADVERSARIAL_AUDIT.md) for the specific defects and [Start Here](docs/START_HERE.md) for the governing data and operational limits.
+The exact verdicts and figures are in the [canonical state](docs/CURRENT_STATE.md) (in Spanish) and the [final evidence export](artifacts/legacy_final_export/).
 
-## Navigate and contribute
+Three limits matter if you go further:
 
-- `examples/` contains the synthetic entry points. `tests/` holds the historical tests and focused regressions. See the [test baseline](docs/operations/TEST_SUITE_BASELINE.md) for inherited constraints.
-- `docs/`, `01_KNOWLEDGE/` and `bibliografia/` contain the [documentation map](docs/DOCS_INDEX.md), [knowledge index](01_KNOWLEDGE/INDEX.md) and [bibliographic notes](bibliografia/README.md).
-- `configs/`, `schemas/` and `artifacts/legacy_final_export/` preserve research contracts, evidence and their provenance.
+- **Data.** The original market data is not included, so historical results cannot be fully rerun from this repository.
+- **Tests.** The public checks cover the examples and the modules above. The full historical suite has [known failures](docs/operations/TEST_SUITE_BASELINE.md).
+- **Runtime.** Code that once connected to exchanges is kept as a record. Nothing in the quick start uses it.
 
-A useful first contribution is a synthetic counterexample, a portability regression test, or a clearer link from a reported result to its evidence. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and use [private reporting](SECURITY.md) for security or privacy concerns. The original code is available under [Apache License 2.0](LICENSE). See the [release provenance](docs/PUBLIC_RELEASE_PROVENANCE.md) for historical checksums and redistribution restrictions.
+## Contribute
+
+Good contributions include a synthetic counterexample, a portability fix or a clearer link between a result and its evidence. Read [CONTRIBUTING.md](CONTRIBUTING.md), then look at the [open issues](https://github.com/israelcervantes31416/crypto-futures-quant-lab/issues) or propose a small change of your own.
+
+For a security or privacy concern, follow [SECURITY.md](SECURITY.md). The project's own code is under the [Apache License 2.0](LICENSE). [Release provenance](docs/PUBLIC_RELEASE_PROVENANCE.md) explains what the public history contains and what it leaves out.
