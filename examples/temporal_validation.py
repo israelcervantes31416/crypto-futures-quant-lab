@@ -4,9 +4,11 @@ from decimal import Decimal
 
 from g4sim.types import InstrumentSpec
 
+DECISION_TIMES = (100, 119, 120, 179, 180)
 
-def availability_rows() -> list[tuple[int, bool]]:
-    spec = InstrumentSpec(
+
+def synthetic_contract() -> InstrumentSpec:
+    return InstrumentSpec(
         symbol="BTCUSDT",
         venue="synthetic",
         tick_size=Decimal("0.01"),
@@ -20,7 +22,11 @@ def availability_rows() -> list[tuple[int, bool]]:
         valid_to=180,
         source_hash="synthetic-contract-boundary",
     )
-    return [(decision, spec.known_and_effective(decision)) for decision in (100, 119, 120, 179, 180)]
+
+
+def availability_rows() -> list[tuple[int, bool]]:
+    spec = synthetic_contract()
+    return [(decision, spec.known_and_effective(decision)) for decision in DECISION_TIMES]
 
 
 def main() -> None:

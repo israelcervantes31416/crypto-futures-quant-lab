@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tests"))
 
 
 import unittest
@@ -54,6 +55,32 @@ class BarQualityTests(unittest.TestCase):
         series = fx.bars_series("BTCUSDT", 3)
         cut = series[-1]["interval_end"] - 1
         self.assertTrue(any("beyond cutoff" in e for e in check_bars(series, "4h", cut)))
+
+    def test_combined_violations_each_keep_their_diagnostic(self):
+        control = fx.bars_series("BTCUSDT", 4)
+        broken = [dict(record) for record in control]
+        broken[1]["record_id"] = broken[0]["record_id"]
+        broken[2]["source_close_time"] += 1
+        broken[3]["available_time"] = broken[3]["interval_end"] - 1
+
+        self.assertEqual(check_bars(broken, "4h", CUT), [
+            f"duplicate record_id {control[0]['record_id']}",
+            f"source_close_time != interval_end-1 at {control[2]['interval_start']}",
+            f"available_time before close at {control[3]['interval_start']}",
+        ])
+        # The control shares no state with the damaged copy and stays clean.
+        self.assertEqual(control, fx.bars_series("BTCUSDT", 4))
+        self.assertEqual(check_bars(control, "4h", CUT), [])
+
+    def test_one_bar_can_report_several_violations(self):
+        record = fx.bar("BTCUSDT", fx.T0, h="80", v="-1")
+        record["event_time"] += 1
+        start = record["interval_start"]
+        self.assertEqual(check_bars([record], "4h", CUT), [
+            f"event_time != interval_end at {start}",
+            f"invalid OHLC at {start}",
+            f"negative volume at {start}",
+        ])
 
 
 class FundingQualityTests(unittest.TestCase):

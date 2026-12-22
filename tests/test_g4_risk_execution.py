@@ -177,6 +177,28 @@ class RiskTests(unittest.TestCase):
                 self.assertEqual(decision.state, RunState.PAUSED)
                 self.assertFalse(decision.approved)
 
+    def test_simultaneous_missing_inputs_report_every_reason(self):
+        control = RiskEngine().evaluate(self._inputs())
+        self.assertTrue(control.approved)
+        self.assertEqual(control.allowed_qty, Decimal("10"))
+        cases = (
+            ({"mark_fresh": False, "costs_available": False,
+              "funding_provenance": False},
+             ("mark stale", "cost missing", "funding provenance missing")),
+            ({"data_fresh": False, "spec": None, "tier": None},
+             ("required data stale", "spec missing", "tier missing")),
+            # An input failure is reported before the drawdown veto is reached.
+            ({"mark_fresh": False, "reconciled_equity": Decimal("800")},
+             ("mark stale",)),
+        )
+        for changes, reasons in cases:
+            with self.subTest(reasons=reasons):
+                decision = RiskEngine().evaluate(self._inputs(**changes))
+                self.assertFalse(decision.approved)
+                self.assertEqual(decision.allowed_qty, Decimal(0))
+                self.assertEqual(decision.state, RunState.PAUSED)
+                self.assertEqual(decision.reasons, reasons)
+
     def test_invalid_equity_fails_closed(self):
         result = RiskEngine().evaluate(self._inputs(reconciled_equity=Decimal(0)))
         self.assertEqual(result.state, RunState.FAILED_CLOSED)
