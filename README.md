@@ -61,17 +61,13 @@ flowchart LR
         ledger["b21_3bot.accounting"]
         store["b26engine.durable"]
     end
-    subgraph archive["Preserved research"]
-        evaluation["g5eval"]
-    end
     costs --- g4
     time --- g4
     recon --- ledger
     recon --- store
-    g4 --- evaluation
 ```
 
-Each line joins code to a module that it imports. Several later studies build on `b25engine`, which is not shown because it needs NumPy and data that is not included.
+Each line joins an example to a module that it imports. In the preserved research, `g5eval` also uses `g4sim`, and several later studies build on `b25engine`.
 
 Folder names follow the numbering of the original campaigns, because tests, checksums and evidence depend on those paths. The [repository map](docs/REPOSITORY_MAP.md) groups every folder by purpose.
 
