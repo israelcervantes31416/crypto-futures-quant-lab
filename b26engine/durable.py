@@ -138,7 +138,11 @@ class StageStore:
         candidate_ids: Iterable[str],
         fold_ids: Iterable[int],
     ) -> None:
-        self.root = Path(root)
+        root = Path(root)
+        root.mkdir(parents=True, exist_ok=True)
+        # Short names, links and relative roots can all spell this directory.
+        # Resolve it once so descriptors and containment use one identity.
+        self.root = root.resolve()
         self.stage_root = self.root / "stages"
         self.artifact_root = self.root / "artifacts"
         self.journal_path = self.root / "journal.jsonl"
@@ -150,7 +154,6 @@ class StageStore:
             "candidate_ids": list(candidate_ids),
             "fold_ids": [int(value) for value in fold_ids],
         }
-        self.root.mkdir(parents=True, exist_ok=True)
         binding_path = self.root / "binding.json"
         encoded = canonical_json(self.binding)
         if binding_path.exists():
@@ -201,6 +204,13 @@ class StageStore:
             },
         )
 
+    def _artifact_path(self, relative: str) -> Path:
+        """Resolve a name to a path strictly below this store's artifacts."""
+        path = (self.artifact_root / relative).resolve()
+        if self.artifact_root not in path.parents:
+            raise B26DurabilityError("artifact path escapes runtime root")
+        return path
+
     def persist_bytes(
         self,
         relative: str,
@@ -208,10 +218,7 @@ class StageStore:
         *,
         kind: str,
     ) -> Artifact:
-        path = (self.artifact_root / relative).resolve()
-        root = self.artifact_root.resolve()
-        if path != root and root not in path.parents:
-            raise B26DurabilityError("artifact path escapes runtime root")
+        path = self._artifact_path(relative)
         digest = atomic_write(path, value)
         artifact = Artifact(
             path=path.relative_to(self.root).as_posix(),
@@ -236,11 +243,13 @@ class StageStore:
         )
 
     def artifact(self, relative: str) -> Artifact | None:
-        path = self.artifact_root / relative
+        path = self._artifact_path(relative)
         sidecar = path.with_name(path.name + ".artifact.json")
         if not path.is_file() or not sidecar.is_file():
             return None
         descriptor = json.loads(sidecar.read_text(encoding="utf-8"))
+        if descriptor["path"] != path.relative_to(self.root).as_posix():
+            raise B26DurabilityError(f"artifact descriptor names another path: {path}")
         if sha256_file(path) != descriptor["sha256"]:
             raise B26DurabilityError(f"artifact was altered: {path}")
         if path.stat().st_size != descriptor["bytes"]:
