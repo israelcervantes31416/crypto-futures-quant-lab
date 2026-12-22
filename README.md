@@ -50,7 +50,7 @@ These modules use only the standard library. Their tests run on Ubuntu and Windo
 ## How it fits together
 
 ```mermaid
-flowchart TB
+flowchart LR
     subgraph run["Examples you can run"]
         costs["execution_costs"]
         time["temporal_validation"]
@@ -61,20 +61,19 @@ flowchart TB
         ledger["b21_3bot.accounting"]
         store["b26engine.durable"]
     end
-    subgraph archive["Preserved research, not running"]
-        g5["g5eval, g6eval"]
-        research["b26engine, b28alpha, b30alpha, b31final, b32engine"]
-        b25["b25engine"]
+    subgraph archive["Preserved research"]
+        evaluation["g5eval"]
     end
-    costs --> g4
-    time --> g4
-    recon --> ledger
-    recon --> store
-    g5 --> g4
-    research --> b25
+    costs --- g4
+    time --- g4
+    recon --- ledger
+    recon --- store
+    g4 --- evaluation
 ```
 
-Arrows mean "imports from". Folder names follow the numbering of the original campaigns, because tests, checksums and evidence depend on those paths. The [repository map](docs/REPOSITORY_MAP.md) groups every folder by purpose.
+Each line joins code to a module that it imports. Several later studies build on `b25engine`, which is not shown because it needs NumPy and data that is not included.
+
+Folder names follow the numbering of the original campaigns, because tests, checksums and evidence depend on those paths. The [repository map](docs/REPOSITORY_MAP.md) groups every folder by purpose.
 
 ## Research status
 
@@ -97,6 +96,6 @@ Three limits matter if you go further:
 
 ## Contribute
 
-Good contributions include a synthetic counterexample, a portability fix or a clearer link between a result and its evidence. Read [CONTRIBUTING.md](CONTRIBUTING.md), then pick a [good first issue](https://github.com/israelcervantes31416/crypto-futures-quant-lab/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) or one marked [help wanted](https://github.com/israelcervantes31416/crypto-futures-quant-lab/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22).
+Good contributions include a synthetic counterexample, a portability fix or a clearer link between a result and its evidence. Read [CONTRIBUTING.md](CONTRIBUTING.md), then look at the [open issues](https://github.com/israelcervantes31416/crypto-futures-quant-lab/issues) or propose a small change of your own.
 
 For a security or privacy concern, follow [SECURITY.md](SECURITY.md). The project's own code is under the [Apache License 2.0](LICENSE). [Release provenance](docs/PUBLIC_RELEASE_PROVENANCE.md) explains what the public history contains and what it leaves out.
