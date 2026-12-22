@@ -28,6 +28,12 @@ en `external-research`.
 B27.2R terminó `NO_PASS`; colector y shadow están detenidos. No reiniciar la
 campaña. Sus datos se preservan externamente por puntero y checksum.
 
+## Mantenimiento público
+
+El repositorio público acepta correcciones, pruebas sintéticas, documentación y
+accesibilidad mediante PR, según [`../CONTRIBUTING.md`](../CONTRIBUTING.md). Ese
+mantenimiento no autoriza investigación, cambios de veredicto ni operación.
+
 ## Sigue prohibido
 
 TRAIN, backtests, búsqueda, tuning, VALIDATION, TEST, OOS, colectores o shadow

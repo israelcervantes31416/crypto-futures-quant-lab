@@ -3,9 +3,9 @@
 **Versión:** v1.2 · 2026-07-12
 **Principio:** poseer legalmente una copia local no autoriza redistribuirla. Un repositorio Git (incluso privado) cuenta como redistribución potencial; la política es conservadora por defecto.
 
-**Candidato de distribución:** los dos PDF históricos se conservan en el
-archivo privado. La copia saneada conserva sus identificadores y checksums
-para procedencia, sujetos a las restricciones originales.
+**Distribución pública:** los dos PDF históricos no forman parte de las ramas,
+los tags ni las releases públicas. Se conservan sus nombres y checksums sólo
+para identificar la procedencia.
 
 ## Clasificación por carpeta
 
@@ -26,5 +26,5 @@ para procedencia, sujetos a las restricciones originales.
 
 1. Nuevas descargas: siempre registrar procedencia, condición de acceso, SHA-256 y tamaño en `sources_manifest.csv` antes de citarlas.
 2. Libros comprados: flujo de `user_provided/inbox/README.md`; jamás preparados para publicación.
-3. Los dos PDF históricos permitidos viven en `docs/archive/source_material/`: son material propio del usuario y exigen repositorio **privado** mientras el usuario no autorice publicación. Ningún otro PDF privado se versiona.
+3. Los dos PDF históricos son material propio del usuario. Estuvieron en `docs/archive/source_material/` cuando el repositorio era privado y no se redistribuyen mientras el usuario no autorice su publicación. Ningún PDF se versiona.
 4. Datos de mercado descargados en fases futuras: NO se versionan (ver `.gitignore`); se versionan sus manifests/hashes/schemas.

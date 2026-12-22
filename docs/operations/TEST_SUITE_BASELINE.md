@@ -5,6 +5,12 @@
 **Autoridad de alcance:** [`../NEXT_MISSION.md`](../NEXT_MISSION.md)
 **No contiene:** autorización de gate, resultado científico ni cambio de veredicto
 
+> **English summary.** This is a dated record, not a current test result. On
+> 2026-08-20 the full historical suite ran 2,992 tests, with 11 failures, 10
+> errors and 10 skips. The causes are data that is not distributed, two document
+> contracts from different periods, and a retired local bundle. Public CI runs the
+> narrower set in the [quick start](../PUBLIC_QUICKSTART.md#verify-a-checkout).
+
 ## Por qué existe este documento
 
 La validación focal vinculante del laboratorio archivado es:

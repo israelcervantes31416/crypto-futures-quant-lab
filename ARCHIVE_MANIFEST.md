@@ -6,7 +6,11 @@
 
 **Remote:** `israelcervantes31416/crypto-futures-quant-lab`
 
-**Visibility:** PRIVATE
+**Visibility on the archive date:** PRIVATE
+
+> This manifest and `archive_manifest.json` record the state on 2026-08-20. The
+> repository was published in December 2026 and accepts maintenance. See
+> [`docs/PUBLIC_RELEASE_PROVENANCE.md`](docs/PUBLIC_RELEASE_PROVENANCE.md).
 
 **Final tag:** `archive-final-20260820`
 

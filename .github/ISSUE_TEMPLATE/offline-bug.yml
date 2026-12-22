@@ -1,22 +1,30 @@
 name: Report a reproducible issue
-description: Share a documentation issue or an offline bug with synthetic inputs.
+description: Report a problem with the examples, checks or documentation.
+labels: [bug]
 body:
+  - type: markdown
+    attributes:
+      value: >-
+        Use synthetic inputs, and leave out credentials, account records and private paths.
+        For a security or privacy problem, follow
+        [SECURITY.md](https://github.com/israelcervantes31416/crypto-futures-quant-lab/blob/main/SECURITY.md) instead.
   - type: textarea
     id: reproduction
     attributes:
-      label: Steps and observed behavior
-      description: Describe the smallest safe reproduction.
+      label: Steps and result
+      description: Give the smallest command or input that shows the problem, and the full error message.
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: Expected behavior
+      label: Expected result
     validations:
       required: true
   - type: input
     id: environment
     attributes:
       label: Revision, operating system and Python version
+      placeholder: main at 0123abc, Windows 11, Python 3.14.6
     validations:
       required: true
