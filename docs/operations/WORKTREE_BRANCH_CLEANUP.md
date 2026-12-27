@@ -1,7 +1,7 @@
 # Limpieza de worktrees y ramas
 
 **Estado:** registro operativo
-**Fecha:** 2026-08-09; actualizado 2026-08-20
+**Fecha:** 2026-08-09; actualizado 2026-12-26
 **Repositorio:** `israelcervantes31416/crypto-futures-quant-lab`
 
 ## Worktrees antes
@@ -93,3 +93,31 @@ intacto y existe una copia de seguridad fuera de Git en
 
 Riesgo residual: mientras el trabajo siga sólo en el working tree, depende de un
 único disco. La copia externa lo mitiga, no lo elimina.
+
+## Limpieza remota del lanzamiento público — 2026-12-26
+
+Esta revisión se limita al repositorio público. Las secciones anteriores son
+el registro histórico del entorno local; no se ha inspeccionado ni modificado
+ningún worktree, bundle o cambio local del mantenedor.
+
+| Rama remota al comenzar | Commit exacto | Relación con `main` |
+|---|---|---|
+| `main` | `0dfd331c7cefe6cf4a640610622a78e30c3f3364` | base de mantenimiento; release `v0.3.0-offline-archive` |
+| `opensource/public-launch` | `20192e491c7ecfc613090f4f14b3a80104f8f221` | 4 commits fuera de `main`; propuesta del PR #109, cerrado sin integrar |
+| `archive/retained-review-merge` | `db48364237abb549cc972d14f2703a585eed7f89` | 5 commits fuera de `main`; incluye íntegramente la rama anterior |
+
+Las dos ramas laterales conservan una propuesta anterior de `README.md`,
+`CONTRIBUTING.md` y `LICENSE`, reemplazada por el trabajo de publicación ya
+integrado. No aportan cambios nuevos del motor. La comparación entre sus puntas
+no muestra diferencias de archivos: el quinto commit es un merge conservado.
+
+El cierre incorpora `db48364237abb549cc972d14f2703a585eed7f89` como segundo padre
+de un merge de preservación en una rama temporal. Para los archivos se conserva
+el árbol vigente de `main`; sólo se añade el enlace a la release en el README y
+se actualiza este registro. Así, ambos commits y sus ancestros permanecen
+alcanzables desde `main` sin restaurar la documentación antigua.
+
+Las dos ramas laterales y la rama temporal se retiran sólo después de integrar
+el PR y comprobar la ascendencia de las dos puntas. No se reescriben commits, no
+se mueven tags ni se altera la release. Para recuperar cualquiera de las ramas,
+se puede crear una nueva referencia en su commit exacto, registrado arriba.

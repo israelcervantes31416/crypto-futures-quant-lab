@@ -3,6 +3,7 @@
 # Crypto Futures Quant Lab
 
 [![Apache 2.0 license](https://img.shields.io/badge/license-Apache_2.0-125D65)](LICENSE)
+[![Release v0.3.0-offline-archive](https://img.shields.io/badge/release-v0.3.0--offline--archive-125D65)](https://github.com/israelcervantes31416/crypto-futures-quant-lab/releases/tag/v0.3.0-offline-archive)
 [![Python 3.12–3.14](https://img.shields.io/badge/Python-3.12%E2%80%933.14-1C537D)](docs/PUBLIC_QUICKSTART.md)
 [![Offline archive checks](https://github.com/israelcervantes31416/crypto-futures-quant-lab/actions/workflows/offline-checks.yml/badge.svg?branch=main)](https://github.com/israelcervantes31416/crypto-futures-quant-lab/actions/workflows/offline-checks.yml)
 
